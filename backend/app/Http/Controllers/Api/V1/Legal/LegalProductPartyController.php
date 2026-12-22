@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\ProductFileView;
 use App\Domain\Legal\Products\ProductSupplyChain;
 use App\Http\Controllers\Controller;
@@ -44,7 +45,7 @@ final class LegalProductPartyController extends Controller
         $searching = $request->filled('search');
 
         $query = ProductParty::query()
-            ->with(['sites.certificates.document'])
+            ->with(['sites.certificates.document', 'legalEntity'])
             ->when($request->filled('legal_entity_id'), fn ($query) => $query->where('legal_entity_id', $request->integer('legal_entity_id')))
             // A search that matched a withheld name would hand the name over one letter at a time.
             ->when($searching && $shown, fn ($query) => $query->where(
@@ -120,7 +121,7 @@ final class LegalProductPartyController extends Controller
         }
 
         return response()->json(['data' => ProductFileView::certificate(
-            $certificate->load('document'), CarbonImmutable::today(), DocumentDisclosure::visibleTo($request->user()),
+            $certificate->load('document'), self::today((int) $site->legal_entity_id), DocumentDisclosure::visibleTo($request->user()),
         )], 201);
     }
 
@@ -136,8 +137,14 @@ final class LegalProductPartyController extends Controller
         }
 
         return response()->json(['data' => ProductFileView::certificate(
-            $row->load('document'), CarbonImmutable::today(), DocumentDisclosure::visibleTo($request->user()),
+            $row->load('document'), self::today((int) $row->legal_entity_id), DocumentDisclosure::visibleTo($request->user()),
         )]);
+    }
+
+    /** The day it is for whoever keeps the certificate, which is the day it is in force on or not. */
+    private static function today(int $entityId): CarbonImmutable
+    {
+        return (new EntityClock)->date(LegalEntity::query()->findOrFail($entityId));
     }
 
     /** @return array<string, mixed> */
@@ -145,7 +152,7 @@ final class LegalProductPartyController extends Controller
     {
         $shown = ProductFileView::showsParties($reader);
         $documents = DocumentDisclosure::visibleTo($reader);
-        $today = CarbonImmutable::today();
+        $today = (new EntityClock)->date($party->loadMissing('legalEntity')->legalEntity);
 
         return [
             ...ProductFileView::party($party, $shown),

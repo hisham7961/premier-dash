@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Notifications\NoticeAccess;
+use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Http\Support\NoticeRows;
 use App\Http\Support\OfficerTrace;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,7 +33,14 @@ final class LegalInboxController extends Controller
     /** Starting, stopping and finishing are the holder's to say. Calling work off is not. */
     private const THE_HOLDER_MAY = [Task::IN_PROGRESS, Task::BLOCKED, Task::DONE];
 
-    public function __construct(private readonly Inbox $inbox) {}
+    /** Alerts stand beside the work and never crowd it out. All of them are on the notifications page. */
+    private const ALERTS_SHOWN = 5;
+
+    public function __construct(
+        private readonly Inbox $inbox,
+        private readonly CompanyContext $companies,
+        private readonly CapabilityStates $parts,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -54,6 +68,7 @@ final class LegalInboxController extends Controller
             'company' => $company,
             'jurisdiction' => isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
         ]);
+        $waiting = $this->inbox->waiting($request->user());
 
         // Work a run put on somebody's list says so, and which run it was.
         $made = OfficerTrace::ofMany('task', array_map(intval(...), array_column(array_filter(
@@ -66,13 +81,41 @@ final class LegalInboxController extends Controller
             ], $inbox['items']),
             'meta' => [
                 'counts' => $inbox['counts'],
-                'elsewhere' => $inbox['elsewhere'],
+                // Choosing one company narrows every legal page to it. On a list of a person's own work
+                // that would read as having nothing to do, so the rest is counted and not described.
+                'elsewhere' => max(0, $waiting - $inbox['in_view']),
+                // What the menu shows from now on, so that it need not ask.
+                'waiting' => $waiting,
                 'limit' => Inbox::LIMIT,
+                'alerts' => $this->alerts($request->user()),
                 'kinds' => Worded::all('inbox_kind', Inbox::KINDS),
                 'due_states' => Worded::all('due_state', Inbox::DUE),
                 'states' => Worded::all('work_state', Inbox::STATES),
             ],
         ]);
+    }
+
+    /**
+     * What this person was told about the centre and has not read, the latest first.
+     *
+     * Of every company they hold, as on the notifications page. That a request waits for their
+     * decision is a row of the list itself, so the notice of it is not said a second time.
+     *
+     * @return array{unread: int, latest: list<array<string, mixed>>}
+     */
+    private function alerts(User $reader): array
+    {
+        $granted = $this->companies->grantedIds();
+        $about = array_values(array_diff(
+            CapabilityRegister::notices($this->parts->offForReader($reader)),
+            [NotificationTypes::LEGAL_APPROVAL_PENDING],
+        ));
+        $unread = NoticeAccess::readableBy($reader, $granted)->whereIn('type', $about)->whereNull('read_at');
+
+        return [
+            'unread' => (clone $unread)->count(),
+            'latest' => NoticeRows::of($unread->with('acknowledger:id,name')->orderByDesc('id')->limit(self::ALERTS_SHOWN)->get(), $granted),
+        ];
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Notices\NoticeDisclosure;
@@ -99,10 +99,10 @@ class ComplianceRegisterController extends Controller
             ->orderByDesc('id')
             ->paginate((int) ($data['per_page'] ?? 50));
 
-        $today = BusinessTime::today()->toDateString();
+        $today = (new EntityClock)->today($entity);
 
         return response()->json([
-            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record), $page->items()),
+            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record, $today), $page->items()),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'total' => $page->total(),
@@ -111,7 +111,7 @@ class ComplianceRegisterController extends Controller
                 'pages' => $page->lastPage(),
                 'live' => (clone $scope)->live()->count(),
                 'ended' => (clone $scope)->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => (clone $scope)->live()->whereDate('ends_on', '<', $today)->count(),
+                'expired' => (clone $scope)->live()->whereDate('ends_on', '<', $today->toDateString())->count(),
                 'may_read_people' => $disclosure->people,
                 'may_read_money' => $disclosure->money,
             ],

@@ -154,6 +154,11 @@ final class CompanyContext
             return OdooConnection::query()->pluck('id')->map(intval(...))->sort()->values()->all();
         }
 
+        // An adviser reads what an engagement opens and administers nothing.
+        if ($this->user->isFromOutside()) {
+            return [];
+        }
+
         $granted = $this->user->companyAccess()->pluck('company_id');
 
         if ($granted->isEmpty()) {
@@ -196,7 +201,33 @@ final class CompanyContext
             return [];
         }
 
-        return $this->user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+        return self::givenTo($this->user);
+    }
+
+    /**
+     * The companies one person was given: the rows that say so, or for somebody from outside the
+     * ones whose accounts their engagement opens.
+     *
+     * @return list<int>
+     */
+    public static function givenTo(User $user): array
+    {
+        return $user->isFromOutside()
+            ? app(EngagementInForce::class)->companyIds($user)
+            : $user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+    }
+
+    /**
+     * Those of these companies whose names this reader may be shown, by id.
+     *
+     * @param  list<int>  $companyIds
+     * @return Collection<int, Company>
+     */
+    public function nameable(array $companyIds): Collection
+    {
+        return Company::query()
+            ->whereKey(array_values(array_intersect($companyIds, $this->nameableCompanyIds())))
+            ->orderBy('id')->get()->keyBy('id');
     }
 
     public function administersConnection(int $connectionId): bool
@@ -293,7 +324,7 @@ final class CompanyContext
          * from the one §9 asks, and guessing at it inside a selection change would hide data
          * somebody may be relying on.
          */
-        $granted = $user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+        $granted = self::givenTo($user);
 
         if ($granted === []) {
             return [];

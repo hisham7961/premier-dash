@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\BatchView;
 use App\Domain\Legal\Products\ProductClaims;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
@@ -86,23 +88,10 @@ final class LegalProductController extends Controller
         $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
         $markets = ($within === null ? $all : $all->whereIn('id', $within)->values())->take(ProductMarketMatrix::MARKETS_SHOWN);
 
-        $files = ProductComplianceProfile::query()
-            ->when($within !== null, fn ($query) => $query->whereIn('jurisdiction_id', $within));
-
-        $query = Product::query()
-            ->where('active', true)
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $term = '%'.addcslashes($request->string('search')->trim()->value(), '%_\\').'%';
-                $query->where(fn ($inner) => $inner
-                    ->where('name', 'ilike', $term)
-                    ->orWhere('default_code', 'ilike', $term)
-                    ->orWhere('barcode', 'ilike', $term));
-            })
-            ->when($request->boolean('on_file'), fn ($query) => $query->whereIn('id', (clone $files)->select('product_id')));
-
+        $query = $matrix->products($request->string('search')->trim()->value(), $request->boolean('on_file'), $within);
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'name', 'asc');
         $products = collect($page->items());
-        $squares = $matrix->squares($products, $markets, $asOf);
+        $squares = $matrix->squares($products, $markets, isset($data['as_of']) ? $asOf : null);
 
         return response()->json([
             'data' => $products->map(static fn (Product $product): array => [
@@ -142,13 +131,14 @@ final class LegalProductController extends Controller
         $until = $asOf->addDays(self::HORIZON_DAYS)->toDateString();
 
         $here(ProductComplianceProfile::query())
-            ->with(['records', 'parties', 'safetyDocuments', 'siteCertificateCoverages', 'jurisdiction:id,name,name_ar', 'product:id,name,default_code'])
+            ->with(['records', 'parties', 'safetyDocuments', 'siteCertificateCoverages', 'jurisdiction:id,name,name_ar', 'product:id,name,default_code', 'legalEntity'])
             ->orderBy('id')
-            ->chunk(200, function ($files) use ($matrix, $asOf, $until, &$statuses, &$expiring): void {
+            ->chunk(200, function ($files) use ($matrix, $data, $until, &$statuses, &$expiring): void {
                 foreach ($files as $file) {
-                    $statuses[$matrix->statusOf($file, $asOf)]++;
+                    $day = self::asOf($data, $file->legalEntity);
+                    $statuses[$matrix->statusOf($file, $day)]++;
 
-                    foreach (ProductExpiry::of($file, $asOf) as $row) {
+                    foreach (ProductExpiry::of($file, $day) as $row) {
                         if ($row['on'] <= $until) {
                             $expiring[] = [
                                 ...$row,
@@ -166,7 +156,7 @@ final class LegalProductController extends Controller
 
         usort($expiring, static fn (array $a, array $b): int => [$a['on'], $a['file_id']] <=> [$b['on'], $b['file_id']]);
 
-        $products = Product::query()->where('active', true)->count();
+        $products = $matrix->products()->count();
         $onFile = $here(ProductComplianceProfile::query())->distinct()->count('product_id');
 
         return response()->json(['data' => [
@@ -188,7 +178,7 @@ final class LegalProductController extends Controller
     /** One product: its files, what it is made of, what is claimed for it, and what went wrong. */
     public function show(Request $request, Product $product, ProductFileView $view): JsonResponse
     {
-        $asOf = self::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]));
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
         $reader = $request->user();
         $product->loadMissing(['brand:id,name']);
 
@@ -198,6 +188,7 @@ final class LegalProductController extends Controller
 
         $files = ProductComplianceProfile::query()
             ->where('product_id', $product->id)
+            ->with('legalEntity')
             ->orderBy('jurisdiction_id')
             ->orderBy('role')
             ->get();
@@ -223,7 +214,7 @@ final class LegalProductController extends Controller
                 // How the books group it. It says nothing about how a regulator classifies it, and
                 // each file carries that beside its own source.
                 'category' => $category?->complete_name ?? $category?->name,
-                'files' => $files->map(fn (ProductComplianceProfile $file): array => $view->brief($file, $asOf, $reader))->all(),
+                'files' => $files->map(fn (ProductComplianceProfile $file): array => $view->brief($file, self::asOf($data, $file->legalEntity), $reader))->all(),
                 'formulations' => $formulations->map(static fn (ProductFormulation $row): array => [
                     ...ProductFileView::formulation($row),
                     'legal_entity_id' => (int) $row->legal_entity_id,
@@ -254,7 +245,7 @@ final class LegalProductController extends Controller
                     ->orderByDesc('id')->limit(20)->get()
                     ->map(LegalProductRecallController::summary(...))->all(),
             ],
-            'meta' => ['as_of' => $asOf->toDateString()],
+            'meta' => ['as_of' => self::asOf($data)->toDateString()],
         ]);
     }
 
@@ -372,11 +363,18 @@ final class LegalProductController extends Controller
         ];
     }
 
-    /** @param  array<string, mixed>  $data */
-    public static function asOf(array $data): CarbonImmutable
+    /**
+     * The day asked about, or today where the entity is. An answer about several of them keeps the
+     * business's own.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function asOf(array $data, ?LegalEntity $entity = null): CarbonImmutable
     {
-        return isset($data['as_of'])
-            ? CarbonImmutable::parse((string) $data['as_of'])->startOfDay()
-            : CarbonImmutable::today();
+        return match (true) {
+            isset($data['as_of']) => CarbonImmutable::parse((string) $data['as_of'])->startOfDay(),
+            $entity !== null => (new EntityClock)->date($entity),
+            default => CarbonImmutable::parse(BusinessTime::today()->toDateString()),
+        };
     }
 }

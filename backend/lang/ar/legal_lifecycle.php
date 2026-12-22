@@ -39,6 +39,7 @@ return [
         'the_person_has_no_active_account' => 'ليس لهذا الشخص حساب نشط.',
         'the_person_may_not_read_legal_work' => 'لا يستطيع هذا الشخص فتح السجلات القانونية.',
         'the_person_does_not_reach_this_entity' => 'لا يستطيع هذا الشخص فتح هذه الشركة.',
+        'the_person_is_from_outside' => 'هذا الشخص مستشار خارجي، والخطوات تبقى مع أهل الشركة.',
     ],
 
     'cases' => [

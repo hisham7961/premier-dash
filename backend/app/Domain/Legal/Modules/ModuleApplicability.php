@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Domain\Legal\Modules\Requirements\ModuleRules;
@@ -101,7 +102,7 @@ final readonly class ModuleApplicability
      */
     public function forEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null, ?array $modules = null): array
     {
-        $asOf ??= CarbonImmutable::now();
+        $asOf ??= (new EntityClock)->date($entity);
         $covered = $this->jurisdictionHasCoverage($entity);
         $reach = $this->rules->reach($entity, $asOf);
         $ruled = $this->byModule($this->rules->answersFor($entity, $asOf));
@@ -135,7 +136,7 @@ final readonly class ModuleApplicability
      */
     public function lines(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
     {
-        $asOf ??= CarbonImmutable::now();
+        $asOf ??= (new EntityClock)->date($entity);
         $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf, $module->key);
         $activities = array_values(array_unique(array_merge(...array_values($this->rules->activityCodes($entity, $asOf)))));
         sort($activities);

@@ -116,6 +116,9 @@ final class JurisdictionRetention
         // What the legal officer suggested about a gap there, and what somebody decided about it.
         'legal_officer_proposals',
 
+        // Where an adviser may practise. A licence of no country is a licence to do nothing.
+        'advisor_standings',
+
         /*
          * §19's comparison content. Counted among the RECORDS rather than the knowledge, and the
          * distinction is worth stating: a country pack is knowledge about a jurisdiction's law, and

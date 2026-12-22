@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Money\Money;
 use App\Models\Company;
 use App\Models\IntercompanyLink;
@@ -331,9 +333,12 @@ final readonly class IntercompanyLedgers
         $read = SyncCheckpoint::query()->whereIn('step_key', self::READ_BY)->whereIn('odoo_connection_id', $connections)
             ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies))
             ->min('last_success_at');
-        $readOn = $read === null ? null : substr((string) $read, 0, 10);
+        // Both by the clock of whoever keeps these books: the day they were read and the day it is.
+        $clock = new EntityClock;
+        $readOn = $read === null ? null
+            : BusinessTime::dayOf(CarbonImmutable::parse((string) $read, 'UTC'), $clock->zoneOf($whose)['zone']);
 
-        return $readOn === null || $readOn >= $to->min(CarbonImmutable::today())->toDateString()
+        return $readOn === null || $readOn >= min($to->toDateString(), $clock->today($whose)->toDateString())
             ? []
             : [['side' => $side, 'key' => $side.'_was_read_before_the_end', 'on' => $readOn, 'is_silent' => false]];
     }

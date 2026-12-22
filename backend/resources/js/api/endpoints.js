@@ -485,8 +485,6 @@ export const legal = {
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
-    // How many wait, and how many of those for this reader. For the number beside the menu.
-    approvalsWaiting: (signal) => api.get('/legal/approvals/waiting', { signal }),
     approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
@@ -612,6 +610,9 @@ export const risks = {
     grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
     forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
     record: (entity, payload) => api.post(risksOf(entity), payload),
+    rules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/rules`, { params, signal }),
+    // The conditions of the rule are read again each time, so nothing sent is a second look.
+    nameRule: (entity, risk, payload) => api.put(`${risksOf(entity)}/${risk}/rule`, payload),
     confirm: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/promotion`, payload),
     move: (entity, risk, state) => api.post(`${risksOf(entity)}/${risk}/remediation`, { remediation_state: state }),
     addEvidence: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/evidence`, payload),

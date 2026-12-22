@@ -23,6 +23,11 @@ class ComplianceWorkflowRun extends Model
         return ['started_on' => 'date', 'ended_at' => 'datetime'];
     }
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     public function workflow(): BelongsTo
     {
         return $this->belongsTo(ComplianceWorkflow::class, 'compliance_workflow_id');

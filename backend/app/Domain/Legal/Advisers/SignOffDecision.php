@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Advisers;
+
+use App\Domain\Approvals\DecisionRule;
+use App\Models\Approval;
+use App\Models\LegalAdviceReview;
+use App\Models\User;
+
+/**
+ * Who may put an adviser's name under a rule's text or a report: that adviser, and nobody for them.
+ *
+ * Holding the permission to approve rules is not enough here. An approval of this kind says that a
+ * professional stands behind a version, and somebody else saying it would be a false statement
+ * about that professional.
+ */
+final class SignOffDecision implements DecisionRule
+{
+    public function entrusts(Approval $request, User $by): bool
+    {
+        return (int) (((array) $request->payload)['adviser_id'] ?? 0) === (int) $by->id;
+    }
+
+    public function objections(Approval $request, User $by, string $decision): array
+    {
+        if (! $this->entrusts($request, $by)) {
+            return ['only_the_one_asked'];
+        }
+
+        $review = LegalAdviceReview::query()->find($request->subject_id);
+
+        if ($review === null || ! $review->isOpen()) {
+            return ['unknown:subject'];
+        }
+
+        if ($decision !== Approval::APPROVED) {
+            return [];
+        }
+
+        $now = AdviceSubject::find((string) $review->subject_kind, (int) $review->subject_id, (int) $review->legal_entity_id);
+
+        return $now === null || $now->digest !== $request->subject_version ? ['state_moved'] : [];
+    }
+
+    /** What follows from it is written with the verdict, in the same transaction, by {@see Reviews}. */
+    public function decided(Approval $decided, User $by): void {}
+}

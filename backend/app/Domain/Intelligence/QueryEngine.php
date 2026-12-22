@@ -998,7 +998,7 @@ final class QueryEngine
 
         foreach ([$minuend, $subtrahend] as $side) {
             if (! $side->isAvailable()) {
-                return Metric::unavailable((string) $side->reason, $side->detail);
+                return Metric::missingAs($side);
             }
         }
 
@@ -1056,11 +1056,11 @@ final class QueryEngine
         }
 
         if (! $numerator->isAvailable()) {
-            return Metric::unavailable((string) $numerator->reason, $numerator->detail);
+            return Metric::missingAs($numerator);
         }
 
         if (! $denominator->isAvailable()) {
-            return Metric::unavailable((string) $denominator->reason, $denominator->detail);
+            return Metric::missingAs($denominator);
         }
 
         $bottom = $this->decimalOf($denominator);

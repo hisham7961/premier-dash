@@ -52,6 +52,12 @@ final class EntityBooks
             ->all();
     }
 
+    /** One of those companies, for what their currency was worth on a day; null where there is none. */
+    public static function anyOf(LegalEntity $entity): ?Company
+    {
+        return Company::query()->find(self::verifiedCompanies($entity)[0] ?? null);
+    }
+
     /** Linked but not verified: counted, named as excluded, and never summed. */
     public static function proposedCompanyCount(LegalEntity $entity): int
     {

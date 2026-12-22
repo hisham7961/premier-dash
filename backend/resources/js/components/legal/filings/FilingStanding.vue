@@ -49,7 +49,7 @@ const why = computed(() => ({
     reviewed: () => t('legal.filing.why.reviewed', signature(REVIEW)),
     approved: () => t('legal.filing.why.approved', signature(APPROVAL)),
     invalidated: () => t('legal.filing.why.invalidated', signature(APPROVAL)),
-    submitted: () => t('legal.filing.why.submitted', { name: asWritten(last.value?.submitted_by), date: day(last.value?.submitted_at) }),
+    submitted: () => t('legal.filing.why.submitted', { name: asWritten(last.value?.submitted_by), date: day(last.value?.submitted_on) }),
     accepted: () => t('legal.filing.why.accepted', { date: day(last.value?.outcome_on) }),
     rejected: () => t('legal.filing.why.rejected', { date: day(last.value?.outcome_on), reason: asWritten(last.value?.outcome_reason) }),
 }[standing.value]()));

@@ -288,8 +288,8 @@ final class BooksAudit
      * and withholds from its own answer what a reader may not read.
      *
      * Only the checks that ask whether the books agree with themselves. The rest look for things
-     * worth asking about, and several of them say "not checked" for as long as the copy holds no
-     * bank statement or a company has not named its accounts: a period held open by one of those
+     * worth asking about, and several of them say "not checked" for as long as nobody enters bank
+     * statements in Odoo or a company has not named its accounts: a period held open by one of those
      * would never close.
      *
      * @return array{clean: bool, checks_run: int, findings: list<array<string, mixed>>, not_checked: list<array<string, mixed>>, withheld: list<string>, companies: list<int>, period: array<string, mixed>, coverage: list<array<string, mixed>>}

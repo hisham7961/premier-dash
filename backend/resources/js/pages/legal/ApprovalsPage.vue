@@ -18,8 +18,10 @@ import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
@@ -42,6 +44,8 @@ const queue = useCompanyResource(
 
 const rows = computed(() => queue.data.value?.data ?? []);
 const meta = computed(() => queue.data.value?.meta ?? null);
+const auth = useAuthStore();
+watch(meta, () => auth.heardWaiting(meta.value?.waiting));
 
 const STATUSES = ['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
 
@@ -53,10 +57,9 @@ function when(value) {
     return value ? formatDateTime(value, locale.value) : null;
 }
 
-/** The page of what the request is about, where it has one. */
-const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.subject_id
-    ? { name: 'legal.letter', params: { letter: row.subject_id }, query: { entity: row.legal_entity_id } }
-    : null);
+/** The page of what the request is about, where this reader can open it. */
+const openable = useOpenable();
+const opensWhat = (row) => t(row.operation === 'legal.correspondence.send' ? 'legal.letter.openOne' : 'legal.approval.openRecord');
 </script>
 
 <template>
@@ -95,7 +98,7 @@ const pageOf = (row) => (row.operation === 'legal.correspondence.send' && row.su
             <div>
               <p class="approval-row__title">{{ labelFor(row) }}</p>
               <p class="approval-row__meta">
-                <router-link v-if="pageOf(row)" :to="pageOf(row)">{{ t('legal.letter.openOne') }}</router-link>
+                <router-link v-if="openable(row.record)" :to="row.record">{{ opensWhat(row) }}</router-link>
                 <template v-else-if="row.subject_id">{{ isolateFigures(t('legal.approval.record', { id: row.subject_id })) }}</template>
               </p>
             </div>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
@@ -110,6 +111,25 @@ final class LegalEntityApiTest extends TestCase
         // §4: a planned entity is counted separately and never inside a compliance denominator.
         $this->assertSame(3, $body['meta']['registered']);
         $this->assertSame(1, $body['meta']['planned']);
+    }
+
+    /** The platform's own activities have a name in both languages. An authority's number has none. */
+    #[Test]
+    public function an_activity_the_platform_knows_is_named_beside_its_key(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $this->factOn($entity, LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Import and export', 'code' => ActivityRegistry::IMPORT_EXPORT]);
+        $this->factOn($entity, LegalFactKey::ACTUAL_ACTIVITY, ['label' => 'General trading', 'code' => 'EX-4669']);
+
+        $facts = collect($this->actingAs($this->userWith([Permissions::LEGAL_VIEW], [$first->id]))
+            ->getJson('/api/v1/legal/entities/'.$entity->id)->assertOk()->json('data.facts'))->keyBy('fact_key');
+        $known = ActivityRegistry::get(ActivityRegistry::IMPORT_EXPORT);
+
+        $this->assertSame(['code' => ['name' => $known?->label, 'name_ar' => $known?->labelAr, 'withheld' => false]], $facts[LegalFactKey::LICENSED_ACTIVITY]['names']);
+        $this->assertSame([], $facts[LegalFactKey::ACTUAL_ACTIVITY]['names']);
     }
 
     #[Test]

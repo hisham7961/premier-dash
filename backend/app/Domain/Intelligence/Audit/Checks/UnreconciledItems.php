@@ -19,7 +19,7 @@ use Illuminate\Database\Query\Builder;
  *
  * Odoo posts a payment to an account that should come to nothing once the bank confirms it. What is
  * still open there long afterwards is either money the bank never moved or a statement nobody
- * matched, and this copy of the books cannot say which: it holds no statement.
+ * matched, and the ledger alone cannot say which. `BankStatementAgreement` asks the bank's side.
  */
 final class UnreconciledItems extends CompanyCheck
 {

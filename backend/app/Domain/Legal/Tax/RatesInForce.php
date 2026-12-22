@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -105,6 +106,13 @@ final readonly class RatesInForce
         return array_values($found);
     }
 
+    /**
+     * Whether a rule states what this tax is charged at.
+     *
+     * A sales tax is also charged on goods as they cross a border, on their declared value. That rate
+     * is the same tax and not the one on a sale, and beside it no sale would have a rate that is
+     * settled.
+     */
     public static function isARateFor(string $tax, LegalRule $rule, LegalRuleVersion $version): bool
     {
         $outcome = (array) $version->outcome;
@@ -112,6 +120,7 @@ final readonly class RatesInForce
         return ($outcome['unit'] ?? null) === 'percent'
             && isset($outcome['rate'])
             && RateBasis::of($outcome) === null
+            && ($tax === TaxType::CUSTOMS || ! ChargeBasis::isAtTheBorder($outcome['basis'] ?? null))
             && TaxType::of($outcome, (string) $rule->key) === $tax;
     }
 

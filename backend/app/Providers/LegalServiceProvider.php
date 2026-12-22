@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Closing\ClosingApproval;
@@ -22,6 +27,7 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -40,6 +46,11 @@ use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Work\WorkFailures;
 use App\Domain\Legal\Workspace\LegalSearch;
+use App\Domain\Legal\Workspace\Memory\CorporateMemory;
+use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
+use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
+use App\Domain\Legal\Workspace\Memory\LettersInMemory;
+use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Reporting\Definition\LegalReports;
@@ -128,6 +139,15 @@ class LegalServiceProvider extends ServiceProvider
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
         $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
+        // An entity's history is read out of these and out of nothing else. A store added here is read
+        // under the same question, and stops answering with everything else when somebody's access ends.
+        $this->app->bind(CorporateMemory::class, static fn (Application $app): CorporateMemory => new CorporateMemory([
+            $app->make(ConsultationsInMemory::class),
+            $app->make(LettersInMemory::class),
+            $app->make(DecisionsInMemory::class),
+            $app->make(FilingsInMemory::class),
+            $app->make(PapersInMemory::class),
+        ], $app->make(EntityClock::class)));
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.
@@ -153,6 +173,12 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (PublishedLibrary::OPERATIONS as $operation) {
                 $rules->register($operation, AdoptionDecision::class);
+            }
+
+            $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
+
+            foreach (AdviceSubject::SIGNED as $operation) {
+                $rules->register($operation, SignOffDecision::class);
             }
 
             return $rules;

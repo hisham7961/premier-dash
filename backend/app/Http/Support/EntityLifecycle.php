@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\LegalFactKey;
@@ -107,7 +107,7 @@ final readonly class EntityLifecycle
                 'owner' => $task->assignee?->name,
                 'due_on' => $task->target_on?->toDateString(),
                 'is_late' => ! $stage->isSettled() && $task->target_on !== null
-                    && $task->target_on->toDateString() < BusinessTime::today()->toDateString(),
+                    && $task->target_on->toDateString() < (new EntityClock)->today($case->loadMissing('legalEntity')->legalEntity)->toDateString(),
                 'blocked_reason' => $task->blocked_reason,
             ],
             'outcome' => $stage->outcome,

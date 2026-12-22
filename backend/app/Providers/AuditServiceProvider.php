@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Intelligence\Audit\ArchivedPapers;
 use App\Domain\Intelligence\Audit\DeductionRules;
 use App\Domain\Intelligence\Audit\LinkedCompanies;
 use App\Domain\Intelligence\Audit\RelatedParties;
 use App\Providers\Audit\ApprovedCompanyLinks;
 use App\Providers\Audit\ApprovedDeductionRules;
+use App\Providers\Audit\PapersGivenForFindings;
 use App\Providers\Audit\RecordedRelatedParties;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,5 +22,6 @@ class AuditServiceProvider extends ServiceProvider
         $this->app->bind(RelatedParties::class, RecordedRelatedParties::class);
         $this->app->bind(LinkedCompanies::class, ApprovedCompanyLinks::class);
         $this->app->bind(DeductionRules::class, ApprovedDeductionRules::class);
+        $this->app->bind(ArchivedPapers::class, PapersGivenForFindings::class);
     }
 }

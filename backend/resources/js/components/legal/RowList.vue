@@ -17,6 +17,8 @@ defineProps({
      * `id` lets a link name the row, and `marked` shows which one it named (`useNamedRow`).
      */
     rows: { type: Array, required: true },
+    /** Without a frame of its own, inside a region that has one. */
+    bare: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -24,7 +26,7 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 </script>
 
 <template>
-  <ul class="rows">
+  <ul class="rows" :class="{ 'rows--bare': bare }">
     <li v-for="row in rows" :id="row.id" :key="row.key" class="rows__row" :class="{ 'rows__row--marked': row.marked }">
       <span v-if="row.done !== undefined" class="rows__mark" :class="{ 'rows__mark--done': row.done }">
         <UiIcon v-if="row.done" name="check" :size="13" />
@@ -55,6 +57,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
+.rows--bare { background: none; border: 0; border-radius: 0; }
+.rows--bare > .rows__row { padding-inline: 0; }
 .rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; padding: 12px 16px; }
 .rows__row + .rows__row { border-block-start: 1px solid var(--border); }
 .rows__row[id] { scroll-margin-block: 80px; }

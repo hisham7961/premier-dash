@@ -36,6 +36,14 @@ class OdooVerifyReadonly extends Command
 
     protected $description = 'Verify that the Odoo integration user holds read access only';
 
+    /**
+     * Models every user of Odoo may write, whatever their profile.
+     *
+     * Odoo lets each internal user keep files of their own, and no profile takes that away. The right
+     * is printed and does not decide: a check no user can pass is one nobody reads.
+     */
+    private const OPEN_TO_EVERY_USER = ['ir.attachment'];
+
     public function handle(ProviderFactory $providers): int
     {
         $connections = $this->selectedConnections();
@@ -70,9 +78,16 @@ class OdooVerifyReadonly extends Command
         $rows = [];
         $violations = [];
         $unknown = [];
+        $open = [];
 
         foreach (array_keys(ModelRegistry::all()) as $model) {
             $read = $provider->checkAccessRights($model, 'read');
+
+            if ($read === null && ModelRegistry::mayBeLeftOut($model)) {
+                $rows[] = [$model, '—', '—', '—', '—', 'not offered, and not needed'];
+
+                continue;
+            }
 
             if ($read === null) {
                 $rows[] = [$model, '—', '—', '—', '—', 'not reachable'];
@@ -89,7 +104,10 @@ class OdooVerifyReadonly extends Command
             $granted = array_keys(array_filter($mutating, fn (?bool $v) => $v === true));
             $unanswered = array_keys(array_filter($mutating, fn (?bool $v) => $v === null));
 
-            if ($granted !== []) {
+            if ($granted !== [] && in_array($model, self::OPEN_TO_EVERY_USER, true)) {
+                $open[] = $model;
+                $verdict = 'open to every Odoo user: '.implode(', ', $granted);
+            } elseif ($granted !== []) {
                 $violations[] = $model.': '.implode(', ', $granted);
                 $verdict = 'WRITE ACCESS: '.implode(', ', $granted);
             } elseif ($unanswered !== []) {
@@ -114,6 +132,11 @@ class OdooVerifyReadonly extends Command
 
         $this->line('Application-side allowlist: '.count(MethodAllowlist::READ_ONLY).' permitted methods, '
             .'no write method exists on the provider interface.');
+
+        if ($open !== []) {
+            $this->line('Odoo lets every internal user keep files of their own, so the right to write on '
+                .implode(', ', $open).' is shown above and does not decide this check.');
+        }
 
         if ($violations !== []) {
             $this->newLine();

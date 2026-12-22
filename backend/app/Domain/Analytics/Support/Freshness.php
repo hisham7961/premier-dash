@@ -213,6 +213,9 @@ final class Freshness implements JsonSerializable
      *    screen, frozen at the last sync, and the reader is owed the stale banner that says
      *    so. Only a step that never produced a measurement has nothing to report.
      *
+     * What an account may do without is left out from the start, before any job has said so: no
+     * figure rests on it, and one that has been read counts here like every other.
+     *
      * @return list<string>
      */
     private static function absentFromOdoo(OdooConnection $connection): array
@@ -229,11 +232,10 @@ final class Freshness implements JsonSerializable
             )
             ->where('status', 'skipped')
             ->pluck('step_key')
+            ->merge(MapperRegistry::keysThatMayBeLeftOut())
+            ->unique()
+            ->values()
             ->all();
-
-        if ($skipped === []) {
-            return [];
-        }
 
         $measured = SyncCheckpoint::query()
             ->where('odoo_connection_id', $connection->id)

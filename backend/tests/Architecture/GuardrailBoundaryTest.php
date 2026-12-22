@@ -42,6 +42,8 @@ final class GuardrailBoundaryTest extends TestCase
         'api.v1.legal.entities.documents.download' => 'Opens a document somebody put on file. Nothing is produced from the company\'s records, and the entity, the permission and the audit row are the route\'s own.',
         'api.v1.legal.entities.correspondence.evidence.download' => 'The same document, opened from the letter it was sent with.',
         'api.v1.legal.closing.documents.download' => 'Opens a paper somebody attached to a close, as it was attached.',
+        'api.v1.legal.portal.documents.download' => 'Gives an adviser back a paper they brought in, or one a person here handed them in answer to their request.',
+        'api.v1.legal.portal.reviews.file' => 'The file was produced under the guard and put to the adviser by whoever made it. Its bytes are compared with the digest in the question first.',
         'api.v1.legal.closing.packages.download' => 'The package was made under the guard. What its reader may have is asked again here.',
         'api.v1.legal.filings.documents.download' => 'The document was made under the guard. Whether its reader may have the figures in it is asked again here.',
         'api.v1.ai.conversations.attachments.download' => 'Gives a person back the file they attached themselves.',
@@ -64,6 +66,11 @@ final class GuardrailBoundaryTest extends TestCase
         'app/Http/Controllers/Api/V1/Legal/FilingDecisionController.php' => [
             'api.v1.legal.filings.review.decide' => ApprovalOperation::FILING_REVIEW,
             'api.v1.legal.filings.approval.decide' => ApprovalOperation::FILING_APPROVE,
+        ],
+        'app/Domain/Legal/Advisers/EngagementDesk.php' => ['api.v1.legal.entities.engagements.store' => ApprovalOperation::ADVISER_ENGAGE],
+        'app/Domain/Legal/Advisers/Reviews.php' => [
+            'api.v1.legal.portal.reviews.sign-rule' => ApprovalOperation::ADVISER_RULE_SIGN_OFF,
+            'api.v1.legal.portal.reviews.approve-report' => ApprovalOperation::ADVISER_REPORT_APPROVAL,
         ],
         'app/Domain/Legal/Status/StatusOverrides.php' => ['api.v1.legal.obligations.overrides.approve' => ApprovalOperation::STATUS_OVERRIDE],
         'app/Domain/Legal/Status/EvidenceRegister.php' => ['api.v1.legal.obligations.evidence.accept' => ApprovalOperation::EVIDENCE_ACCEPT],

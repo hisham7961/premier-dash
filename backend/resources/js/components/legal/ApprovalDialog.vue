@@ -25,7 +25,6 @@ import { useAct } from '../../composables/useAct.js';
 import { useResource } from '../../composables/useResource.js';
 import { named } from '../../lib/legalWords.js';
 import { useI18n } from '../../i18n/index.js';
-import { useLegalWaitingStore } from '../../stores/legalWaiting.js';
 
 const props = defineProps({
     /** The number of the request to read, or null while the dialog is closed. */
@@ -66,7 +65,6 @@ async function decide(how) {
     doing.value = how;
     if (!await run(() => decisions[how](request.value))) return;
 
-    useLegalWaitingStore().again();
     emit('decided', how);
     emit('close');
 }

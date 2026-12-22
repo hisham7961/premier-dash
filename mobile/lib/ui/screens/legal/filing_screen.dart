@@ -118,7 +118,7 @@ class _Standing extends StatelessWidget {
         'askedApproval' => said('why.$standing', by(waiting, 'requested_by', 'requested_at')),
         'reviewedHeld' || 'reviewed' => said('why.$standing', by(signature(reviewAct))),
         'approved' || 'invalidated' => said('why.$standing', by(signature(approvalAct))),
-        'submitted' => said('why.submitted', by(last, 'submitted_by', 'submitted_at')),
+        'submitted' => said('why.submitted', by(last, 'submitted_by', 'submitted_on')),
         'accepted' => said('why.accepted', {'date': day(last?['outcome_on'])}),
         'rejected' => said('why.rejected', {
           'date': day(last?['outcome_on']),
@@ -598,7 +598,7 @@ class _Authority extends StatelessWidget {
           .firstOrNull;
 
       return RecordRow(
-        title: said('handedIn', {'date': day(row['submitted_at'])}),
+        title: said('handedIn', {'date': day(row['submitted_on'])}),
         end: StateChip(
           said('outcome.${row['outcome'] ?? 'waiting'}'),
           row['outcome'] == null ? Signal.none : statusSignal(row['outcome']),

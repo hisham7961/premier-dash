@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\LawOfAPlace;
@@ -88,7 +88,7 @@ final class RiskConditions
         }
 
         return $risk->detected_on === null
-            ? [CarbonImmutable::now(BusinessTime::zone())->startOfDay(), 'today']
+            ? [(new EntityClock)->date($risk->loadMissing('legalEntity')->legalEntity), 'today']
             : [CarbonImmutable::parse($risk->detected_on->toDateString()), 'the_day_it_was_found'];
     }
 
@@ -288,6 +288,7 @@ final class RiskConditions
             'asks' => $version === null ? [] : array_map(static fn (array $one): array => [
                 ...$one,
                 'value' => $disclosure->parties ? ($answers[$one['input']] ?? null) : null,
+                'is_answered' => array_key_exists($one['input'], $answers),
             ], self::questions($version, (int) $risk->jurisdiction_id)),
             'may_change' => $mayChange,
         ];

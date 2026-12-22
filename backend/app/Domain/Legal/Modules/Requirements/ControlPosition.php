@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Requirements;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Controls\InternalControls;
 use App\Models\ComplianceControl;
@@ -38,7 +39,7 @@ final readonly class ControlPosition
 
     public static function of(ComplianceRequirement $requirement, ?CarbonImmutable $asOf = null): self
     {
-        $asOf ??= CarbonImmutable::now();
+        $asOf ??= (new EntityClock)->date($requirement->loadMissing('legalEntity')->legalEntity);
         $since = $asOf->subDays(InternalControls::DEFAULT_WINDOW_DAYS)->toDateString();
         $lines = [];
         $states = [];

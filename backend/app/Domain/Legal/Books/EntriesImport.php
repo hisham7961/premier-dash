@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Books;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -169,12 +169,14 @@ final class EntriesImport
     /** What somebody said about where this company's books are kept, today. */
     public static function sourceOf(int $entityId): ?LegalEntityFact
     {
-        return LegalEntityFact::query()
+        $entity = LegalEntity::query()->find($entityId);
+
+        return $entity === null ? null : LegalEntityFact::query()
             ->where('legal_entity_id', $entityId)
             ->ofKind(LegalFactKey::ACCOUNTING_SOURCE)
             ->authoritative()
             ->whereNull('withdrawn_at')
-            ->effectiveOn(BusinessTime::today()->toDateString())
+            ->effectiveOn((new EntityClock)->date($entity))
             ->orderByDesc('effective_from')->orderByDesc('id')
             ->first();
     }

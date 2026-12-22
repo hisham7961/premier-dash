@@ -6,8 +6,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Invoices\InvoiceReadiness;
 use App\Domain\Legal\Modules\Knowledge\KnowledgeSearch;
@@ -33,7 +33,7 @@ class ComplianceEntityController extends Controller
             'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        $to = isset($data['to']) ? CarbonImmutable::parse($data['to']) : BusinessTime::today();
+        $to = (new EntityClock)->asked($entity, $data['to'] ?? null);
         $from = isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->startOfMonth();
 
         // An invoice belongs to a company as well as to the entity, so reading it costs that too.

@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Reporting\ExportNames;
+use App\Models\LegalAdviceNote;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
+use App\Models\ReportExport;
+use App\Models\User;
+
+/**
+ * What passes between a business and its adviser, as either of them reads it.
+ *
+ * One shape for both, so that neither is told less than the other about a verdict or an answer. What
+ * a review is about is described from its own record each time, and the version it was asked about,
+ * the one it was answered on and the one that stands now are all named.
+ */
+final class AdviceView
+{
+    /** What a list of reviews reads. */
+    public const REVIEW_WITH = ['reviewer:id,name,deleted_at', 'askedBy:id,name,deleted_at', 'approval:id,status'];
+
+    public const REQUEST_WITH = ['askedBy:id,name,deleted_at', 'askedOf:id,name,deleted_at', 'answeredBy:id,name,deleted_at', 'answerDocument'];
+
+    public const NOTE_WITH = ['writtenBy:id,name,role_id,deleted_at', 'writtenBy.role'];
+
+    /** @return array<string, mixed> */
+    public static function review(LegalAdviceReview $review, ?User $reader = null): array
+    {
+        $now = AdviceSubject::find((string) $review->subject_kind, (int) $review->subject_id, (int) $review->legal_entity_id);
+        $signed = AdviceSubject::isSigned((string) $review->subject_kind);
+        $asked = (string) $review->asked_digest;
+        $answered = $review->answered_digest;
+
+        return [
+            'id' => (int) $review->id,
+            'engagement_id' => (int) $review->engagement_id,
+            'state' => $review->state,
+            'state_label' => Words::name('legal_advisers.review_state.'.$review->state),
+            'subject' => self::subject($review, $now),
+            'question' => $review->question,
+            'wanted_by' => $review->wanted_by?->toDateString(),
+            'asked_by' => $review->askedBy?->name,
+            'asked_at' => $review->asked_at?->toIso8601String(),
+            'adviser' => ['id' => (int) $review->reviewer_id, 'name' => (string) $review->reviewer?->name],
+            'needs_a_signature' => $signed,
+            'verdict' => $review->verdict,
+            'verdict_label' => $review->verdict === null ? null : Words::name(
+                $signed && $review->verdict === LegalAdviceReview::ACCEPTED
+                    ? 'legal_advisers.verdict_signed.'.$review->subject_kind
+                    : 'legal_advisers.verdict.'.$review->verdict,
+            ),
+            'remarks' => $review->remarks,
+            'answered_at' => $review->answered_at?->toIso8601String(),
+            'signed_as' => $review->signed_as,
+            'versions' => [
+                'asked' => $asked,
+                'answered' => $answered,
+                'now' => $now?->digest,
+                // Null where the record is gone: nothing can be compared with it.
+                'moved_since_asked' => $now === null ? null : $now->digest !== $asked,
+                'moved_since_answered' => $answered === null || $now === null ? null : $now->digest !== $answered,
+            ],
+            'may_answer' => $review->isOpen() && $reader !== null && (int) $review->reviewer_id === (int) $reader->id,
+            'has_a_file' => $now?->record instanceof ReportExport,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function request(LegalAdviceRequest $request, ?User $reader = null): array
+    {
+        $about = $request->subject_kind === null
+            ? null
+            : AdviceSubject::find((string) $request->subject_kind, (int) $request->subject_id, (int) $request->legal_entity_id);
+        $paper = $request->answerDocument;
+        $mine = $reader !== null && (int) $request->asked_by === (int) $reader->id;
+
+        return [
+            'id' => (int) $request->id,
+            'engagement_id' => (int) $request->engagement_id,
+            'kind' => $request->kind,
+            'kind_label' => Words::name('legal_advisers.request_kind.'.$request->kind),
+            'title' => $request->title,
+            'detail' => $request->detail,
+            'about' => $about === null ? null : self::subject($request, $about),
+            'needed_on' => $request->needed_on?->toDateString(),
+            'state' => $request->state,
+            'state_label' => Words::name('legal_advisers.request_state.'.$request->state),
+            'asked_by' => $request->askedBy?->name,
+            'asked_at' => $request->created_at?->toIso8601String(),
+            'asked_of' => $request->askedOf?->name,
+            'answer' => $request->answer,
+            'answered_by' => $request->answeredBy?->name,
+            'answered_at' => $request->answered_at?->toIso8601String(),
+            'document' => $paper === null ? null : ['id' => (int) $paper->id, 'title' => $paper->title, 'title_ar' => $paper->title_ar],
+            'closed_at' => $request->closed_at?->toIso8601String(),
+            'may_close' => $mine && in_array($request->state, LegalAdviceRequest::LIVE, true),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function note(LegalAdviceNote $note, User $reader): array
+    {
+        return [
+            'id' => (int) $note->id,
+            'body' => $note->body,
+            'written_by' => $note->writtenBy?->name,
+            'by_the_adviser' => $note->writtenBy?->isFromOutside() === true,
+            'mine' => (int) $note->written_by === (int) $reader->id,
+            'written_at' => $note->created_at?->toIso8601String(),
+            // Only ever true for a reader who may read such notes: the others were never given it.
+            'privileged' => $note->privileged_at !== null,
+        ];
+    }
+
+    /**
+     * What it is about, named from the record as it is now or as it was when it was asked.
+     *
+     * @return array<string, mixed>
+     */
+    private static function subject(LegalAdviceReview|LegalAdviceRequest $row, ?AdviceSubject $now): array
+    {
+        $kind = (string) $row->subject_kind;
+        $facts = $now->facts ?? (array) ($row->getAttribute('subject_facts') ?? []);
+        $name = $now?->record instanceof ReportExport ? ExportNames::of($now->record) : null;
+
+        return [
+            'kind' => $kind,
+            'kind_label' => Words::name('legal_advisers.subject.'.$kind),
+            'id' => (int) $row->subject_id,
+            'title' => $name['en'] ?? $now?->title,
+            'title_ar' => $name['ar'] ?? $now?->titleAr,
+            'gone' => $now === null,
+            'period' => $facts['period'] ?? null,
+            'from' => $facts['period_from'] ?? $facts['effective_from'] ?? null,
+            'until' => $facts['period_to'] ?? $facts['effective_to'] ?? null,
+            'due_on' => $facts['due_on'] ?? null,
+            'version' => $facts['version'] ?? $facts['label'] ?? null,
+        ];
+    }
+}

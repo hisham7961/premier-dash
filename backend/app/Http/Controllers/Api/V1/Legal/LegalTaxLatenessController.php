@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
@@ -29,7 +29,7 @@ final class LegalTaxLatenessController extends Controller
 
     public function show(Request $request, LegalEntity $entity, TaxLateness $lateness, ReadableBooks $books): JsonResponse
     {
-        $today = BusinessTime::today()->toDateString();
+        $today = (new EntityClock)->today($entity)->toDateString();
         $asked = $request->validate([
             'company_id' => ['required', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],

@@ -70,18 +70,18 @@ Put the certificate where nginx expects it — `infrastructure/nginx/tls/fullcha
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-The entrypoint builds the config, route and view caches, and the `php` container runs the
-migrations. Watch the first boot:
+The entrypoint builds the config, route and view caches, and the `migrate` container brings in the
+schema, the permissions and the roles before anything else starts. Watch the first boot:
 
 ```bash
-docker compose -f infrastructure/docker-compose.prod.yml logs -f php worker
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod logs -f migrate php worker
 ```
 
 Create the owner's account. The password is typed at a hidden prompt and never appears in
 the shell history or in a file:
 
 ```bash
-docker compose -f infrastructure/docker-compose.prod.yml exec php \
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod exec php \
   php artisan premier:create-owner
 ```
 
@@ -103,7 +103,7 @@ chromium --version
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && chmod 600 .env && $EDITOR .env
 php artisan key:generate
-php artisan migrate --force
+php artisan premier:upgrade        # the schema, the permissions and the roles; docs/UPGRADE.md
 
 npm ci && npm run build
 
@@ -184,6 +184,10 @@ API key expiry reminders:
 
 ## 5. Updating
 
+[docs/UPGRADE.md](docs/UPGRADE.md) has the whole order for both kinds of installation: the backup
+before it, what `premier:upgrade` asks before it changes anything, and the ways back. On the host,
+once the backup is taken and verified:
+
 ```bash
 cd /var/www/premier
 git fetch origin
@@ -192,15 +196,18 @@ git checkout <tag-or-branch>
 cd backend
 php artisan down --render="errors::503"
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force
+php artisan config:clear
+php artisan premier:upgrade --dry-run   # what would be done; it stops here where something is missing
+php artisan premier:upgrade
 npm ci && npm run build
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 systemctl restart php8.3-fpm premier-horizon
 php artisan up
 ```
 
-With Docker, `up -d --build` does the same and the entrypoint handles the caches and the
-migration.
+With Docker, `up -d --build` does the same: the `migrate` container runs `premier:upgrade`, and
+nothing else starts until it has finished. From a release before the legal centre, stop the old
+`nginx`, `worker` and `scheduler` first; docs/UPGRADE.md §2 says why.
 
 **Restart php-fpm on every deployment.** `opcache.validate_timestamps` is off, so PHP does
 not notice new files until it is restarted — that is the trade for not stat-ing every file on

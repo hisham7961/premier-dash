@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
@@ -57,8 +58,8 @@ final class CapabilityDiscovery
     /**
      * Probe one model now and store what Odoo said.
      *
-     * @throws Exceptions\OdooException when Odoo could not be asked; nothing is stored then, so
-     *                                  a half-known map never replaces a known one
+     * @throws OdooException when Odoo could not be asked; nothing is stored then, so
+     *                       a half-known map never replaces a known one
      */
     public function discover(string $model): OdooCapability
     {
@@ -72,6 +73,14 @@ final class CapabilityDiscovery
             }
 
             return $this->store($model, true, false, [], $spec['required'], Redactor::string($e->getMessage()));
+        } catch (OdooException $e) {
+            // Over XML-RPC and JSON-RPC a model that is not there is an ordinary error in these words,
+            // the same in Odoo 17, 18 and 19. For a model the account needs, it stays an error.
+            if (! ModelRegistry::mayBeLeftOut($model) || preg_match('/\bObject \S+ doesn.t exist/', $e->getMessage()) !== 1) {
+                throw $e;
+            }
+
+            return $this->store($model, false, false, [], $spec['required'], 'This model is not installed on the Odoo database.');
         }
 
         if ($fields === []) {
@@ -101,6 +110,21 @@ final class CapabilityDiscovery
         }
 
         return $this->store($model, true, $readable, $fields, [...$missingRequired, ...$missingOptional], $note);
+    }
+
+    /**
+     * Remember that Odoo turned down a reading of a model it had offered.
+     *
+     * Rights are asked about once a day and can be taken away in between. Only for a model the account
+     * may do without: any other has to go on failing where people can see it.
+     */
+    public static function turnedDown(OdooCapability $capability, string $why): void
+    {
+        $capability->forceFill([
+            'readable' => false,
+            'notes' => Redactor::string($why),
+            'probed_at' => CarbonImmutable::now(),
+        ])->save();
     }
 
     public function isStale(OdooCapability $capability): bool

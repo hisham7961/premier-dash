@@ -85,13 +85,10 @@ final class OutwardActs
             return [null, $problems];
         }
 
-        // An entity itself stands under no one company, and has no such column.
-        $companyId = $record->getAttributes()['company_id'] ?? null;
-
         return [new OutwardAct(
             operation: $operation,
             legalEntityId: (int) $entity->id,
-            companyId: $companyId === null ? null : (int) $companyId,
+            companyId: self::companyOf($record),
             subjectKind: $kind,
             subjectType: $record::class,
             subjectId: (int) $record->getKey(),
@@ -136,9 +133,17 @@ final class OutwardActs
         };
 
         $record = $model === null ? null : $model::query()->whereKey($id)->where('legal_entity_id', '=', $entity->id)->first();
-        $companyId = $record?->getAttributes()['company_id'] ?? null;
+        $companyId = self::companyOf($record);
 
-        return $companyId === null || $this->companies->isGranted((int) $companyId) ? $record : null;
+        return $companyId === null || $this->companies->isGranted($companyId) ? $record : null;
+    }
+
+    /** The company a record is of. A paper, a contract and a duty are of the legal person and name none. */
+    private static function companyOf(?Model $record): ?int
+    {
+        $company = $record?->getAttributes()['company_id'] ?? null;
+
+        return $company === null ? null : (int) $company;
     }
 
     /** @return array{0: array<string, mixed>, 1: list<string>, 2: ?string, 3: ?string} */

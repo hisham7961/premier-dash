@@ -17,9 +17,9 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart';
+import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'letter_screen.dart';
 import 'paper_pieces.dart';
 
 const _statuses = ['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
@@ -76,15 +76,17 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
             if (value != null) setState(() => _status = value);
           },
         ),
-        AsyncSection<Json>(
-          key: ValueKey((_status, _asked)),
-          rows: 4,
-          load: () =>
-              LegalRepository(widget.auth.api).approvals(status: _status == 'all' ? null : _status),
-          builder: _queue,
-        ),
+        AsyncSection<Json>(key: ValueKey((_status, _asked)), rows: 4, load: _read, builder: _queue),
       ],
     );
+  }
+
+  Future<Json> _read() async {
+    final answer = await LegalRepository(widget.auth.api)
+        .approvals(status: _status == 'all' ? null : _status);
+    widget.auth.heardWaiting((mapOf(answer['meta'])['waiting'] as num?)?.toInt());
+
+    return answer;
   }
 
   Widget _queue(BuildContext context, Json answer) {
@@ -132,15 +134,8 @@ class _Request extends StatelessWidget {
     final mayDecide = row['may_decide'] == true;
     final isMine = row['is_mine'] == true;
     final letter = isAboutLetter(row) && row['subject_id'] != null;
-
-    Future<Json?> openLetter() async {
-      final desk = await Desk.ofEntity(auth, filters, idOf(row['legal_entity_id']));
-      if (context.mounted) {
-        await openPage<void>(context, LetterScreen(desk: desk, id: idOf(row['subject_id'])));
-      }
-
-      return const {};
-    }
+    // The page of what it is about, where this reader can open it.
+    final open = legalLink(context, row['record'] as String?, auth: auth, filters: filters);
 
     return PanelRow(
       children: [
@@ -183,7 +178,12 @@ class _Request extends StatelessWidget {
                 strings('legal.approval.look'),
                 () => ApprovalSheet(auth: auth, filters: filters, id: idOf(row['id'])),
               ),
-            if (letter) RecordAct(strings('legal.letter.openOne'), openLetter, quiet: true),
+            if (open != null)
+              RecordAct(
+                strings(letter ? 'legal.letter.openOne' : 'legal.approval.openRecord'),
+                () => open().then((_) => true),
+                quiet: true,
+              ),
           ], done: (_) => SectionedPage.refresh(context)),
         ),
       ],

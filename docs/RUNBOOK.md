@@ -128,7 +128,7 @@ prune by name and version rather than with `docker image prune -a`.
 
 ## 3. What a rollback does not undo
 
-**Migrations.** The `migrate` service runs `php artisan migrate --force` once per `up`, and
+**Migrations.** The `migrate` service runs `php artisan premier:upgrade` once per `up`, and
 php, worker and scheduler each wait on it with `service_completed_successfully`. (It used to
 run inside the `php` container's entrypoint, where the other two roles had no way to wait for
 it; this sentence described that arrangement and is corrected here because a reader deciding
@@ -186,27 +186,47 @@ PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
   scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age "$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)"
 
 # Redis was deliberately left running through all of that, and it is now holding state about a
-# database that no longer exists. Two residuals, and neither self-heals quickly enough to be
-# ignored: jobs enqueued before the restore are popped afterwards against rolled-back ids, and
-# on the sync lanes `tries: 1` means they fail rather than retry; and a held
-# ConnectionConcurrency slot (TTL 1800s) can suppress the first post-restore sync for up to
-# half an hour.
+# database that no longer exists. Not FLUSHALL: that would also discard Horizon's own metrics and
+# supervisor records, which is how you lose the ability to see whether the worker came back.
 #
-# Not FLUSHALL: that would also discard Horizon's own metrics and supervisor records, which is
-# how you lose the ability to see whether the worker came back.
-compose run --rm php php artisan cache:clear
-# Every lane, by name. `queue:clear redis` on its own clears the `default` lane and nothing
-# else, and the jobs that matter here are on the sync lanes — config/horizon.php supervises
-# sync, sync-2, sync-3, sync-4, notifications, exports, legal and default.
-for lane in sync sync-2 sync-3 sync-4 notifications exports legal default; do
-  compose run --rm php php artisan queue:clear redis --queue="$lane" --force
-done
+# First what there is, then the same with --write, which puts it away. The workers have to be
+# stopped, as they are here. Everybody signs in again afterwards.
+compose run --rm php php artisan premier:after-restore
+compose run --rm php php artisan premier:after-restore --write
 
 compose up -d --no-build
 ```
 
-The analytics cache needs no clearing of its own — `KpiService::remember()` holds a figure for
-at most 60 seconds — but `cache:clear` is cheap and covers every other cached answer.
+What a restore leaves behind, and what `premier:after-restore --write` does with each:
+
+| What | Why it cannot stay | What is done |
+|---|---|---|
+| Jobs waiting in the lanes `sync`, `sync-2`, `sync-3`, `sync-4`, `notifications`, `exports`, `legal` and `default` | They name records by numbers of the old database. On the sync lanes `tries: 1` means they fail instead of being retried; elsewhere the number may now be another record | Every lane is emptied, with what was put off and what was in a worker's hands |
+| Held places: the slots of an Odoo account (up to 30 minutes), jobs that are queued once at a time, scheduled work that runs one at a time | A job that is gone goes on keeping its place, and until it lapses the next one is dropped without a word | They are let go, by name |
+| Sessions, telephones' sign-ins and their registration for notices | Somebody signed out after the backup was taken would be signed in again, and a new account may be given the number of one that is gone | All are ended |
+| Readings of Odoo, comparisons and reports that were under way when the backup was taken | The database says that they are running, and nothing runs them | They are closed as stopped or failed, and can be asked for again |
+| Every cached answer | It was worked out from the other database | Forgotten |
+| Stored files the database names and the disk does not have | — | Counted and never named: `scripts/restore.sh` brings them back from a backup that has them |
+
+What it leaves alone: failed jobs from before the backup are kept and counted; a pass over a company
+that did not finish is taken up again by itself after half an hour, and one over its books the next
+morning; a scheduled report whose day has passed is made and sent once more. What people decided
+after the backup was taken, approvals among it, is not in the database any more and has to be
+decided again.
+
+**A release from before this command** has two of its own that do part of it, `cache:clear` and one
+`queue:clear` for each lane it has. On its own `queue:clear` empties `default` and nothing else:
+
+```bash
+compose run --rm php php artisan cache:clear
+for lane in sync sync-2 sync-3 sync-4 notifications exports legal default; do
+  compose run --rm php php artisan queue:clear redis --queue="$lane" --force
+done
+```
+
+They let go of no held place: those are kept beside the queues and not in the cache, and lapse by
+themselves within half an hour. Do not reach for `cache:clear` with its option for locks. It empties
+the whole of that database, with the queues, the sessions and Horizon's records in it.
 
 `restore.sh` checks the identity and the checksum before it drops anything, so a wrong key
 cannot destroy the database you were protecting and then fail to refill it. DEPLOYMENT.md §6
