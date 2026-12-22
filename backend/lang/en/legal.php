@@ -288,7 +288,15 @@ return [
         // the other is what an authority did about it.
         'legal.governance_act.record' => 'Record a governance decision',
         'legal.governance_registration.attest' => 'Record that an authority registered an act',
+        // §12's two closing stages. Two entries because they are two claims: one says an
+        // accountant looked at the close, the other that somebody signed it off.
+        'legal.closing_period.review' => 'Record an accountant review of a closing period',
+        'legal.closing_period.approve' => 'Approve a closing period',
     ],
+    'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
+    'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',
+    'closing_period_not_found' => 'No such closing period.',
+    'closing_export_refused' => 'This export was refused because a figure it needs is unavailable. The figures and their reasons are listed.',
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',
