@@ -186,24 +186,21 @@ class _Asked extends StatelessWidget {
     final named = mapOf(study['named']);
     final band = mapOrNull(profile['turnover_band']);
     final currency = '${study['reporting_currency'] ?? ''}';
-    String places(String key) =>
-        namesOf(strings, [for (final place in rowsOf(named[key])) wordsOf(strings, place, 'name')]);
+    String namesIn(String key) =>
+        namesOf(strings, [for (final one in rowsOf(named[key])) wordsOf(strings, one, 'name')]);
     String money(Object? amount) => figureRun(unpadded(amount), currency: currency);
 
     return [
       for (final (label, says) in [
-        (
-          'legal.expansion.form.activities',
-          namesOf(strings, [for (final one in listOf(named['activities'])) '$one']),
-        ),
+        ('legal.expansion.form.activities', namesIn('activities')),
         (
           'legal.expansion.ownership',
           strings('legal.expansion.ownershipOf', {
             'share': percentOf(profile['intended_ownership_percent']),
-            'nationalities': places('owner_nationalities'),
+            'nationalities': namesIn('owner_nationalities'),
           }),
         ),
-        ('legal.expansion.form.markets', places('target_markets')),
+        ('legal.expansion.form.markets', namesIn('target_markets')),
         (
           'legal.expansion.form.headcount',
           profile['headcount'] == null ? '' : isolated('${profile['headcount']}'),

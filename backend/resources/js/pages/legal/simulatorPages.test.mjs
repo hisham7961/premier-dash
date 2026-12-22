@@ -293,7 +293,7 @@ test('lower sales are sent as a negative change of what the books show for the t
 });
 
 test('a change of legal form is offered the forms the rules of the place name', async () => {
-    const named = (code) => ({ code, jurisdiction_ids: [KUWAIT], named_by: 1 });
+    const named = (code) => ({ code, label: code, label_ar: code, jurisdiction_ids: [KUWAIT], named_by: 1 });
     const words = { data: { entity_form: [named('WLL'), named('HOLDING')], activity_codes: [named('4649')], classification_code: [] }, meta: {} };
 
     await read('/legal/simulator', answers({ '/legal/simulation-vocabulary': words }), {}, async (page) => {
@@ -500,6 +500,61 @@ test('a relief stands among the rates as what it leaves, and a charge in money k
 
     assert.match(text, /Tax on profit\n?9%/);
     assert.match(text, /Relief for a small company\n?Exempt\n?Yearly minimum\n?1,200 AED for each year/);
+});
+
+test('what a treaty would allow is offered with its article, its amount and what must be shown, beside a tax it does not lower', async () => {
+    const offered = (id, rate, amount, over = {}) => ({
+        jurisdiction_id: EMIRATES, rule_id: null, rule_version_id: null, rule_key: null, title: 'Example treaty', title_ar: 'اتفاقية المثال', is_full: false, reduced_rate_percent: rate,
+        treaty: { treaty_version_id: 3, treaty_rate_id: id, version: 'Example 2020', article: '10' }, would_withhold: supposed(amount), is_a_qualification_finding: false,
+        conditions: [{ input: null, label: 'residence for tax in Lebanon', label_ar: 'الإقامة الضريبية في لبنان', is_established: null }], ...over,
+    });
+    const paid = (options) => outcome({
+        scenario_type: 'dividends', employment: [], risks: [], sensitivity: [], outflows: [],
+        optimization: { options, coverage: null, verification: 'Ask an expert before relying on any of these.', verification_ar: 'اسأل خبيراً قبل الاعتماد على أيٍّ منها.' },
+    });
+    const amounts = paid([offered(1, '0.0000', '0.00'), offered(2, '7.5000', '3750.00', { conditions: [] })]);
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': amounts }));
+
+    assert.match(text, /What might reduce it\n?Ask an expert before relying on any of these\./);
+    assert.match(text, /Brings the rate to 0%, under article 10\.\n?Would have to be shown: residence for tax in Lebanon\./);
+    assert.match(text, /Brings the rate to 7\.5%, under article 10\.\n?3,750\.00 AED would then be withheld\./);
+
+    // Whoever may not see the amounts is told of the treaty all the same.
+    const hidden = paid([offered(1, '5.0000', '0.00', { would_withhold: unavailable('not_permitted') })]);
+    const withheld = await read(PAGE, answers({ '/legal/simulations/7/outcome': hidden }), { permissions: ['legal.view'] });
+    assert.match(withheld, /Brings the rate to 5%, under article 10\.\n?Would have to be shown/);
+    assert.doesNotMatch(withheld, /would then be withheld/);
+
+    const arabic = await read(PAGE, answers({ '/legal/simulations/7/outcome': amounts }), { locale: 'ar' });
+    assert.match(arabic, /يجعل النسبة 7\.5% بموجب المادة 10\.\n?فيُستقطع عندها 3,750\.00 AED\./);
+});
+
+test('a duty names the activity that brings it and whose text it is from, once where it is the same for all', async () => {
+    const [office, tax] = [{ authority_id: 1, name: 'Example Licensing Office', name_ar: 'مكتب الترخيص (مثال)' }, { authority_id: 2, name: 'Example Tax Office', name_ar: 'مكتب الضرائب (مثال)' }];
+    const asked = (...issuers) => outcome({
+        legal_impact: [
+            duty(1, 'Hold a cosmetics licence', 'رخصة مستحضرات', { because_of: 'Cosmetics', because_of_ar: 'مستحضرات التجميل', issued_by: issuers[0] }),
+            duty(2, 'Renew the licence', 'جدّد الرخصة', { issued_by: issuers[1] }),
+        ],
+        assumptions: [{ input: 'activity_codes', label: 'Activities', label_ar: 'الأنشطة', kind: 'codes', value: ['cosmetics', '01.11'], says: 'Cosmetics, 01.11', says_ar: 'مستحضرات التجميل، 01.11' }],
+    });
+    const page = (answer, locale = 'en') => read(PAGE, answers({ '/legal/simulations/7/outcome': answer }), { locale });
+
+    const same = await page(asked([office], [office]));
+    assert.match(same, /Hold a cosmetics licence ?Brought by: Cosmetics\n/);
+    assert.equal(same.split('Example Licensing Office').length - 1, 1);
+    assert.match(same, /All of them come from texts issued by Example Licensing Office\./);
+    assert.match(same, /Activities\n?Cosmetics, 01\.11/);
+
+    const apart = await page(asked([office], [tax]));
+    assert.match(apart, /Brought by: Cosmetics ?From a text issued by Example Licensing Office\n/);
+    assert.match(apart, /Renew the licence ?From a text issued by Example Tax Office\n/);
+    assert.doesNotMatch(apart, /All of them/);
+
+    // A text whose authority nobody recorded is not put down to the one beside it.
+    const silent = await page(asked([office], []), 'ar');
+    assert.match(silent, /يترتب على مزاولة: مستحضرات التجميل ?من نص صادر عن مكتب الترخيص \(مثال\)/);
+    assert.doesNotMatch(silent, /تستند كلها/);
 });
 
 test('an answer no rule asked about is said to change nothing', async () => {

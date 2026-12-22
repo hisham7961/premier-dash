@@ -207,6 +207,7 @@ export default {
             period: 'Filing period',
             books: 'Its figures come from the books of {companies}.',
             noBooks: 'No Odoo company is linked to this entity, so it has no figures from any books.',
+            closedBooks: 'This entity’s books are not open to you, so nothing that comes from them is shown here.',
             planned: 'A planned company. It does not exist yet and has no books.',
             companiesCounted: { one: '1 company counted', other: '{n} companies counted' },
             companiesExcluded: { one: '1 left out: linked and not yet verified', other: '{n} left out: linked and not yet verified' },
@@ -457,7 +458,7 @@ export default {
             file: {
                 action: 'Download',
                 title: 'Download the findings',
-                body: 'Findings that need the right to see parties are left out of the file, and it says so.',
+                body: 'Findings that need the right to see parties, and what was found between two companies, are left out of the file. It says so.',
                 which: 'Which findings',
                 format: 'Kind of file',
                 pdf: 'PDF',
@@ -1878,6 +1879,7 @@ export default {
             none: 'No filing has been opened for this entity yet. Open one to see what it still needs.',
             noneLike: 'No filing stands there now.',
             notShown: 'Filings from the books of {names} are not listed, because you are not looking at those companies.',
+            notOpen: 'Filings from books that are not open to you are not listed.',
             form: 'Form',
             formVersion: '{form}, version {version}',
             noForm: 'None described here',
@@ -4821,6 +4823,7 @@ export default {
                 crossed: 'Limit reached',
                 under: 'Under the limit',
                 unknown: 'Not compared',
+                near: 'Near the limit',
             },
             window: {
                 calendar_year: 'this calendar year',
@@ -4835,6 +4838,7 @@ export default {
             },
             rolling: { one: 'the last month', other: 'the last {n} months' },
             openRegistrations: 'Open the tax registrations',
+            ofTax: '{tax}, {place}',
         },
         // The seven statuses a duty can have, worded as the server words them.
         status: {
@@ -7419,7 +7423,9 @@ export default {
             keptYears: { one: 'Kept for 1 year', other: 'Kept for {n} years' },
             keptMonths: { one: 'Kept for 1 month', other: 'Kept for {n} months' },
             registerBetween: 'Registration due: {days}',
-            becauseOf: 'Brought by the activity {activity}',
+            becauseOf: 'Brought by: {activity}',
+            issuedBy: 'From a text issued by {who}',
+            allIssuedBy: 'All of them come from texts issued by {who}.',
             noRule: 'What no approved rule answers',
             ruledOut: { one: '1 rule on file would not apply', other: '{n} rules on file would not apply' },
             differs: {
@@ -7466,6 +7472,8 @@ export default {
                 title: 'What might reduce it',
                 full: 'Takes it off entirely.',
                 reduced: 'Brings the rate to {rate}.',
+                underArticle: 'Brings the rate to {rate}, under article {article}.',
+                wouldWithhold: '{amount} would then be withheld.',
                 asks: 'Would have to be shown: {what}.',
             },
             findings: {
@@ -9730,6 +9738,8 @@ export default {
             permissionOverrides: 'Extra permissions',
             allCompanies: 'All companies',
             allCompaniesHint: 'The owner reaches every company, including any Odoo adds later. There is nothing to choose here.',
+            noCompany: 'No company',
+            noCompanyHint: 'With no company, this person sees the figures of none and opens only the legal entities somebody lets them into by name.',
             createdHint: 'Hand the password to the person. They can sign in with it straight away.',
             emailOptional: 'Email address — optional',
             identifierHint: 'A username or an email address. Either one is enough to sign in with.',
@@ -10372,6 +10382,8 @@ export default {
                     user_tokens_revoked: 'User\'s sessions revoked',
                     user_password_set: 'Password set by an administrator',
                     user_updated: 'User changed',
+                    company_access_changed: 'Access to companies changed',
+                    permissions_changed: 'Extra permissions changed',
                     company_selected: 'Company added to the dashboard',
                     company_deselected: 'Company taken off the dashboard',
                     company_profile_set: 'Company details set',
@@ -11508,6 +11520,8 @@ export default {
         errorBody: 'The server could not answer that request.',
         forbiddenTitle: 'Not available to your role',
         forbiddenBody: 'You do not have the permission this page needs. Ask the owner if you need it.',
+        // The way back for somebody whose role has no dashboard.
+        start: 'Your start page',
         emptyTitle: 'Nothing here yet',
         // Nobody can answer yet. Not empty, which says there is nothing.
         unknownTitle: 'Not known yet',

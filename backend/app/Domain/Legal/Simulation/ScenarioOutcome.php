@@ -50,7 +50,8 @@ final class ScenarioOutcome
      * The scenario's answer for one reader, and the rule versions it rested on.
      *
      * `rule_versions` is not for display. It is what the caller pins, so that the next reader gets a
-     * refusal rather than a quietly different answer when one of them is withdrawn.
+     * refusal rather than a quietly different answer when one of them is withdrawn. Nor is `reliefs`,
+     * which {@see LawfulPlanning} offers beside the ones a rule grants.
      *
      * @param  string|null  $supposedTurnover  exact decimal, from the author or the what-if engine
      * @param  ScenarioRun|null  $run  who is asking, about which entity, under which rules; null only for code that answers no reader
@@ -103,6 +104,7 @@ final class ScenarioOutcome
 
             'ruled_out' => [],
             'comparisons' => [],
+            'reliefs' => [],
             ...$blocks,
             'penalties_naming_no_duty' => $this->penalties->namingNoDuty($run, array_values(array_filter(array_column($blocks['risks'], 'jurisdiction_id')))),
             'counts' => ScenarioEntries::counts($blocks['legal_impact']),

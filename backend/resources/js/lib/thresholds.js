@@ -9,6 +9,9 @@ const amount = (value, row) => (value === null || value === undefined
     ? null
     : { state: 'ok', value, currency: row.currency, decimals: row.decimals });
 
+/** The server says where a limit stands, and from which share of it on it calls it near. */
+const STATES = { below: 'under', approaching: 'near', crossed: 'crossed' };
+
 /**
  * One row per limit.
  *
@@ -23,8 +26,7 @@ export function limitRows(position, forecast = null) {
     const projected = new Map((forecast?.forecasts ?? []).map((row) => [row.rule_version_id, row]));
 
     return (position?.thresholds ?? []).map((row) => {
-        const compared = row.crossed !== null && row.crossed !== undefined && isAvailable(row.figure);
-        const limit = Number(row.amount);
+        const compared = Object.hasOwn(STATES, row.position ?? '') && isAvailable(row.figure);
         const over = compared && String(row.headroom ?? '').startsWith('-');
 
         return {
@@ -32,8 +34,8 @@ export function limitRows(position, forecast = null) {
             limit: amount(row.amount, row),
             over,
             room: compared ? amount(over ? String(row.headroom).slice(1) : row.headroom, row) : null,
-            share: compared && limit > 0 ? (Number(row.figure.value) / limit) * 100 : null,
-            state: compared ? (row.crossed ? 'crossed' : 'under') : 'unknown',
+            share: compared && row.share_used !== null ? Number(row.share_used) : null,
+            state: compared ? STATES[row.position] : 'unknown',
             projected: projected.get(row.rule_version_id) ?? null,
         };
     });

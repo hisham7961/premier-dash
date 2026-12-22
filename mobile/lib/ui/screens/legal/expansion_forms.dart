@@ -18,9 +18,15 @@ import 'searched_list.dart' show bothOf;
 
 const studyNeeds = ['residence_needed', 'premises_needed', 'warehousing_needed'];
 
-List<Choice> _activities(Json offered) => [
-  for (final one in rowsOf(offered['activities']))
-    ('${one['value']}', isolated('${one['label']}'), null),
+/// The activities on file, and the [study]'s own: one that was typed is on no list.
+List<Choice> _activities(Strings strings, Json offered, [Json? study]) => [
+  for (final MapEntry(key: code, value: name) in {
+    for (final one in rowsOf(mapOf(study?['named'])['activities']))
+      '${one['code']}': wordsOf(strings, one, 'name'),
+    for (final one in rowsOf(offered['activities']))
+      '${one['value']}': wordsOf(strings, one, 'label'),
+  }.entries)
+    (code, named(name ?? code), null),
 ];
 
 // ─── The question ───
@@ -105,7 +111,7 @@ FormSheet studySheet(
       pickAsk(
         'activities',
         strings('legal.expansion.form.activities'),
-        _activities(offered),
+        _activities(strings, offered, study),
         hint: strings('legal.expansion.form.activitiesHint'),
         other: orWritten(strings),
         required: true,
@@ -286,7 +292,7 @@ FormSheet findingSheet(
           pickAsk(
             'activities',
             strings('legal.expansion.form.lookedUpFor'),
-            _activities(offered),
+            _activities(strings, offered),
             hint: strings('legal.expansion.form.lookedUpForHint'),
             other: orWritten(strings),
             required: true,

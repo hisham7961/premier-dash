@@ -6,6 +6,7 @@
  */
 import { computed } from 'vue';
 import { useLegalEntity } from './useLegalScope.js';
+import { booksAreKept } from '../lib/legalEntities.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 
@@ -29,6 +30,8 @@ export function useEntityBooks() {
         entityId,
         books,
         book,
+        /** With no book to read: whether that is because none of them is open to this reader. */
+        closed: computed(() => book.value === null && booksAreKept(entity.value)),
         choose: (id) => filters.setBooksCompany(Number(id)),
         /** The report centre reads the companies and the days chosen last: these books, over these days. */
         readInReports({ from, to }) {

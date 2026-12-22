@@ -19,6 +19,7 @@ use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -53,6 +54,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
         ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        UserAdminController::class => ['admin.company_access_changed', 'admin.permissions_changed'],
         EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
@@ -112,6 +114,19 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         foreach (array_keys(self::PUT_TOGETHER) as $class) {
             self::assertContains($class, array_column($this->calls(), 0), $class.' no longer writes to the trail');
         }
+    }
+
+    /**
+     * The security log is a copy of part of the trail, and the part is a list of names. A name that
+     * nothing writes any more is an event nobody will ever be told of, and the list looks complete.
+     */
+    #[Test]
+    public function every_act_the_security_log_waits_for_is_one_that_something_writes(): void
+    {
+        $awaited = (new ReflectionClass(AuditLogger::class))->getConstant('SECURITY_ACTIONS');
+        self::assertGreaterThan(50, count($awaited));
+
+        self::assertSame([], array_values(array_diff($awaited, $this->acts())));
     }
 
     /** @return list<string> */
@@ -178,7 +193,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             }
 
             $class = $namespace[1].'\\'.basename((string) $file, '.php');
-            preg_match_all('/(?:audit(?:s|Logger|or)?|trail|AuditLogger::class\))(?:\(\))?->log(?:Change)?\(\s*/i', $source, $found, PREG_OFFSET_CAPTURE);
+            preg_match_all('/(?:audit(?:s|Logger|or)?|trail|log|AuditLogger::class\))(?:\(\))?->log(?:Change)?\(\s*/i', $source, $found, PREG_OFFSET_CAPTURE);
 
             foreach ($found[0] as [$call, $at]) {
                 $calls[] = [$class, self::firstArgument($source, $at + strlen($call))];

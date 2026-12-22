@@ -141,10 +141,17 @@ class _RegisterState extends State<_Register> with Acts {
     final disclaimer = mapOf(meta['disclaimer']);
     String said(String key, [Json? args]) => strings('legal.filing.$key', args);
 
+    // Filings are kept with the books: some of this entity's may be there and not be this reader's.
+    final closed = (meta['books_closed'] as num? ?? 0) > 0;
+
     if (listOf(widget.first['data']).isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(state: LoadState.empty, title: said('title'), body: said('none')),
+        child: StateBlock(
+          state: LoadState.empty,
+          title: said('title'),
+          body: said(closed ? 'notOpen' : 'none'),
+        ),
       );
     }
 
@@ -192,6 +199,7 @@ class _RegisterState extends State<_Register> with Acts {
             }),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+        if (closed) ProseText(said('notOpen'), style: Theme.of(context).textTheme.bodySmall),
         ProseText(
           inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
           style: Theme.of(context).textTheme.bodySmall,

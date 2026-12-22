@@ -162,6 +162,8 @@ final class IntercompanyMirrorsTest extends TestCase
         $this->purchase('61', more: ['state' => 'draft', ...$quoting($this->sale('61'))]);
         $this->purchase('62', more: ['state' => 'cancel', ...$quoting($this->sale('62'))]);
         $this->sale('250.500');
+        // Not posted by us, so there is nothing for them to have booked.
+        $this->sale('260', more: ['state' => 'draft']);
         $this->sale('700', '2026-11-01');
         $this->purchase('700', '2026-11-25');
         $this->sale('300', '2026-11-03');

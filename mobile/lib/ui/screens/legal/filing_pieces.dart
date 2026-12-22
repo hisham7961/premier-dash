@@ -9,6 +9,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/filings.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart' show Company;
+import '../../../state/legal_scope.dart' show booksAreKept;
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../reports_screen.dart';
@@ -87,6 +88,11 @@ Company? bookInUse(Desk desk) {
 
   return books.where((company) => company.id == chosen).firstOrNull ?? books.firstOrNull;
 }
+
+/// Why there is no book to read. [none] is the page's own sentence, for an entity nobody keeps books
+/// for; a reader none of whose companies keeps them is told that instead.
+String withoutBooks(Strings strings, Desk desk, String none) =>
+    strings(booksAreKept(desk.entity) ? 'legal.frame.closedBooks' : none);
 
 /// Asks whose books to read, where the entity answers for several companies.
 class BookChoice extends StatelessWidget {

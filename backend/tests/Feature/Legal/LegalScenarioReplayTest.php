@@ -183,8 +183,8 @@ final class LegalScenarioReplayTest extends TestCase
 
         /*
          * And nowhere on the row for a figure to be. Every column here is part of the question or
-         * part of its provenance: `pinned_rule_versions` holds identifiers, not amounts, and
-         * `legal_definition` holds what was supposed.
+         * part of its provenance: `pinned_rule_versions` and `pinned_treaty_versions` hold
+         * identifiers, not amounts, and `legal_definition` holds what was supposed.
          */
         $columns = array_map(
             static fn (object $c): string => (string) $c->column_name,
@@ -195,7 +195,7 @@ final class LegalScenarioReplayTest extends TestCase
             'id', 'user_id', 'name', 'description', 'definition', 'definition_version', 'shared',
             'last_run_at', 'created_at', 'updated_at', 'legal_scenario_type', 'legal_definition',
             'legal_definition_version', 'legal_entity_id', 'planning_status',
-            'planning_approval_id', 'pinned_rule_versions',
+            'planning_approval_id', 'pinned_rule_versions', 'pinned_treaty_versions',
         ], $columns);
     }
 

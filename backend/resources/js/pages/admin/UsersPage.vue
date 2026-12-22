@@ -295,7 +295,8 @@ onMounted(load);
                         stale the day Odoo turns up another company.
                     -->
                     <span v-if="row.implicit_companies">{{ t('admin.users.allCompanies') }}</span>
-                    <bdi v-else>{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
+                    <bdi v-else-if="row.companies.length">{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
+                    <span v-else class="muted">{{ t('admin.users.noCompany') }}</span>
                 </template>
                 <template #cell-status="{ row }">
                     <StatusChip v-if="row.is_deactivated" tone="neutral" :label="t('admin.users.remove')" />
@@ -407,7 +408,11 @@ onMounted(load);
                     <UiSelect v-model="form.role_id" :options="roleOptions" />
                 </UiField>
 
-                <UiField :label="t('admin.users.companies')" :error="errors.company_ids" required>
+                <UiField
+                    :label="t('admin.users.companies')"
+                    :error="errors.company_ids"
+                    :hint="form.company_ids.length ? null : t('admin.users.noCompanyHint')"
+                >
                     <div class="companies">
                         <UiSwitch
                             v-for="company in companies"

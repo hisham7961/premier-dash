@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\NamedPlaces;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
@@ -99,12 +100,16 @@ final class ComparisonMatrix
     /** The company whose exchange rates are used, or null for the shared ones alone. */
     private ?int $ratesOf = null;
 
+    /** @var array<string, array{en: string, ar: string}> what each activity named in this matrix is called */
+    private array $called = [];
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
         private readonly ?CostTotals $totals = null,
         private readonly MarketRequirements $markets = new MarketRequirements,
         private readonly PlaceTaxRules $taxRules = new PlaceTaxRules,
+        private readonly ActivityNames $activities = new ActivityNames,
     ) {}
 
     /**
@@ -138,6 +143,7 @@ final class ComparisonMatrix
         $comparable = NamedPlaces::covered($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
+        $this->called = $this->activities->of(self::activitiesIn($facts, $profile));
         $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
         $rules = [];
 
@@ -223,6 +229,25 @@ final class ComparisonMatrix
             // R19.18, attached to every response rather than to a screen.
             ...$this->notice(),
         ];
+    }
+
+    /**
+     * The activities the study intends and the ones a place was looked up for.
+     *
+     * @param  array<int, array<string, ExpansionFact>>  $facts
+     * @return list<string>
+     */
+    private static function activitiesIn(array $facts, ExpansionProfile $profile): array
+    {
+        $these = $profile->activities;
+
+        foreach ($facts as $ofAPlace) {
+            foreach ($ofAPlace as $fact) {
+                $these = [...$these, ...array_filter((array) ($fact->conditions()['activities'] ?? []), is_string(...))];
+            }
+        }
+
+        return array_values(array_unique($these));
     }
 
     private function currencyFor(): string
@@ -506,7 +531,7 @@ final class ComparisonMatrix
             'as_of' => $fact?->as_of?->toDateString(),
             'assumptions' => $fact?->assumptions ?? [],
             'applicability' => $fact?->conditions() ?? [],
-            'holds_under' => Conditions::inWords($fact),
+            'holds_under' => Conditions::inWords($fact, $this->called),
 
             /*
              * R19.5. A cell is `authoritative` only where somebody has looked: not a model's
@@ -556,7 +581,7 @@ final class ComparisonMatrix
              * whether what they want is.
              */
             'for_this_study' => $spec['evaluated']
-                ? $this->outcomes->for($dimension, $fact, $profile, $this->currency, $this->converter, $this->ratesOf)
+                ? $this->outcomes->for($dimension, $fact, $profile, $this->currency, $this->converter, $this->ratesOf, $this->called)
                 : null,
 
             /*

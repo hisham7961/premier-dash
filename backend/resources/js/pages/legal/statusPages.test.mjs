@@ -333,6 +333,11 @@ test('a duty recorded from a paper says which in the reader\'s language, and lea
     const arabic = await duty(byHand({ came_from: from }), { locale: 'ar' }, (page) => assert.equal(leads(page, 'يستند إلى المستند'), from.link));
     assert.ok(!arabic.includes('Renewal'));
 
+    // One read off the company's own record was recorded by nobody, and no empty name is printed for it.
+    const licence = { en: 'It rests on a licence on the company\'s own record.', ar: 'يستند إلى ترخيص في سجل الشركة.', link: '/legal/entities/1' };
+    const read = await duty(byHand({ recorded_by: null, came_from: licence }), {}, (page) => assert.equal(leads(page, 'It rests on a licence'), licence.link));
+    assert.ok(!read.includes('Recorded by'), read);
+
     // What a person wrote about it is shown as they wrote it, and a paper nobody may be told about is not hinted at.
     assert.match(await duty(byHand({ came_from: null, manual_provenance: 'Asked for by the landlord.' })), /Asked for by the landlord\./);
     assert.match(await duty(byHand({ came_from: null, manual_provenance: null })), /not worked out from a rule\.\n/);

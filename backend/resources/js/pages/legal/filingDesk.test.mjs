@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { legalEntities } from '../../testing/legal.mjs';
 import { inOrder, times, visit as open, written } from '../../testing/visit.mjs';
 
 const visit = (path, answers, options, look = () => {}) => open(path, answers, options, async (page) => {
@@ -67,6 +68,28 @@ test('the reports say what kind of document each is, and open in the report cent
         const ran = page.asked.filter(({ path }) => path === '/reports/vat_return').at(-1)?.query;
         assert.ok(ran === undefined || (ran.get('start') === asked.get('start') && ran.get('end') === asked.get('end')), 'over the days that were chosen');
     });
+});
+
+test('books that are not open to a reader are said to be closed, and never to be missing', async () => {
+    const pages = {
+        '/legal/filings/reports': 'there is nothing to report from',
+        '/legal/filings/adjustments': 'there is no profit to adjust',
+        '/legal/tax-ledger': 'there are no books to set payments against',
+    };
+    // Somebody let into the entity by name, and into no company: the link is told and its name is not.
+    const kept = [{ id: 1, company_id: 8, company_name: null, link_state: 'verified' }];
+    const proposed = [{ ...kept[0], link_state: 'proposed' }];
+
+    for (const [path, none] of Object.entries(pages)) {
+        const said = (company_links, locale = 'en') => visit(path, { '/legal/entities': legalEntities({ company_links }), '/legal/custom-reports': { data: [] } }, { companies: [], locale });
+
+        const closed = await said(kept);
+        assert.equal(times(closed, 'This entity’s books are not open to you'), 2, `${path}: under the entity, and where its figures would stand\n${closed}`);
+        assert.ok(!closed.includes(none) && !closed.includes('No Odoo company is linked'), closed);
+        inOrder(await said(kept, 'ar'), 'دفاتر هذا الكيان غير متاحة لك', 'دفاتر هذا الكيان غير متاحة لك');
+
+        inOrder(await said(proposed), 'No Odoo company is linked', none);
+    }
 });
 
 test('a reader is shown the ways in that will open for them', async () => {

@@ -12,6 +12,7 @@ use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\LawOfAPlace;
@@ -62,6 +63,7 @@ final class LegalSimulation
         private readonly ScenarioSensitivity $sensitivity = new ScenarioSensitivity,
         private readonly ProfitTax $profitTax = new ProfitTax,
         private readonly LawOfAPlace $rules = new LawOfAPlace,
+        private readonly ActivityNames $activities = new ActivityNames,
     ) {}
 
     /**
@@ -85,7 +87,7 @@ final class LegalSimulation
         $ask = fn (LegalScenarioDefinition $at): array => $this->ask($at, $financial, $entity, $disclosure, $context, $rules, $record);
 
         [$outcome, $figures] = $ask($legal);
-        $planning = $this->planning->for($legal, $rules);
+        $planning = $this->planning->for($legal, $rules, $outcome['reliefs']);
         $versions = [];
 
         // Both, because a relief withdrawn is as much a change to the answer as a limit withdrawn.
@@ -96,7 +98,7 @@ final class LegalSimulation
         $outflows = ScenarioOutflows::from($legal, $outcome);
         $sensitivity = $this->sensitivity->around($legal, $outcome, static fn (LegalScenarioDefinition $at): array => $ask($at)[0]);
 
-        unset($outcome['rule_versions'], $planning['rule_versions']);
+        unset($outcome['rule_versions'], $outcome['reliefs'], $planning['rule_versions']);
 
         return [
             'answer' => [
@@ -155,7 +157,7 @@ final class LegalSimulation
         RuleSource $rules,
         ScenarioRecord $record,
     ): array {
-        $run = new ScenarioRun($legal, $disclosure, $rules, $entity, $record, $this->restated($legal, $financial, $disclosure, $record));
+        $run = new ScenarioRun($legal, $disclosure, $rules, $entity, $record, $this->restated($legal, $financial, $disclosure, $record), $this->activities);
 
         return match ($legal->type) {
             LegalScenarioType::SALES_GROWTH => $this->growth($run, $financial, $context),

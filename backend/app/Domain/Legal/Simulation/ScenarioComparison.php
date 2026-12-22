@@ -54,7 +54,7 @@ final class ScenarioComparison
                     ...array_intersect_key($entry, array_flip([
                         'jurisdiction_id', 'rule_id', 'rule_key', 'rule_version_id', 'rule_version_label',
                         'pack', 'pack_version', 'source_version_ids', 'title', 'title_ar', 'kind', 'category', 'topic',
-                        'rate_percent',
+                        'rate_percent', 'issued_by',
                     ])),
                     'answers' => [$first['key'] => RuleEvaluator::NO, $second['key'] => RuleEvaluator::NO],
                 ];

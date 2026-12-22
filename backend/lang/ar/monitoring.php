@@ -35,7 +35,7 @@ return [
         'its_conditions_are_not_met' => 'ما هو مسجّل عن هذا الكيان لا يستوفي شروط القاعدة.',
         'something_it_reads_is_missing' => 'ينقص شيء تحتاج القاعدة إلى معرفته، فلا أحد يستطيع الجزم بعد.',
         'an_exemption_lets_it_go' => 'استثناء معتمد يعفي هذا الكيان من الالتزام.',
-        'recorded_by_hand' => 'سجّله شخص بنفسه، ولم تُسأل أي قاعدة.',
+        'recorded_by_hand' => 'أُدرج في السجل، ولم تُسأل أي قاعدة.',
     ],
 
     // ما لا تشمله نسبة الالتزام، ولماذا لا توجد نسبة.
@@ -137,7 +137,7 @@ return [
 
     'rule_standing' => [
         'in_force' => 'معتمدة ونافذة في هذه الفترة.',
-        'stated_by_hand' => 'مسجَّل يدويًا، ومصدره المذكور يقوم مقام القاعدة.',
+        'stated_by_hand' => 'لا تنص عليه قاعدة، ومصدره المذكور يقوم مقامها.',
         'not_approved' => 'غير معتمدة.',
         'withdrawn' => 'سُحبت بعد نشرها.',
         'outside_its_dates' => 'غير نافذة في هذه الفترة.',
@@ -181,6 +181,8 @@ return [
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان، وليست كلها ضمن صلاحيتك.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدّد الكيان عملة، وشركاته تستخدم عملات مختلفة، فلا يمكن جمع أرقامها.',
         'the_figures_could_not_be_stated_in_one_currency' => 'ينقص سعر صرف، فلا يمكن عرض الأرقام بعملة واحدة.',
+        'part_of_the_window_has_not_been_read' => 'ترجع القاعدة إلى أيام لم تُقرأ من أودو بعد.',
+        'no_document_of_this_side_carries_a_tax' => 'لا يحمل شيء في الدفاتر ضريبة، فلا يُعرف كم منها خاضع للضريبة.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'لا توجد سنة مالية مسجَّلة لهذا الكيان.',
         'no_formation_date_is_recorded_for_this_entity' => 'لا يوجد تاريخ تأسيس مسجَّل لهذا الكيان.',
     ],
@@ -211,6 +213,8 @@ return [
         'approve_a_rule' => 'يلزم مراجعة قاعدة لهذه التواريخ واعتمادها.',
         'state_the_time_zone' => 'سجّل المنطقة الزمنية لهذا النطاق القضائي.',
         'ask_for_access' => 'اطلب ممن يدير الصلاحيات الاطلاع على بقية شركات الكيان.',
+        'wait_for_odoo' => 'لا شيء مطلوب هنا، فما زالت المستندات الأقدم تُقرأ من أودو.',
+        'check_the_taxes' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشاراً ضريبياً عمّا يُحتسب ضمن الحدّ.',
     ],
 
     // How far a source can still be relied on.

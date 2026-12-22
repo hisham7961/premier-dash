@@ -11,7 +11,7 @@ import UiField from '../UiField.vue';
 import UiSelect from '../UiSelect.vue';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
-import { booksOf } from '../../lib/legalEntities.js';
+import { booksAreKept, booksOf } from '../../lib/legalEntities.js';
 import { formatList } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -27,10 +27,9 @@ const books = computed(() => {
     if (entity.value.kind === 'planned') return t('legal.frame.planned');
 
     const names = booksOf(entity.value);
+    if (names.length > 0) return t('legal.frame.books', { companies: formatList(names, locale.value) });
 
-    return names.length > 0
-        ? t('legal.frame.books', { companies: formatList(names, locale.value) })
-        : t('legal.frame.noBooks');
+    return t(booksAreKept(entity.value) ? 'legal.frame.closedBooks' : 'legal.frame.noBooks');
 });
 </script>
 

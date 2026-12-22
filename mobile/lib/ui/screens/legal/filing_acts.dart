@@ -69,7 +69,11 @@ Widget openFilingSheet(Strings strings, Formats formats, Desk desk, Json options
       why: books.isNotEmpty
           ? said('nothing')
           : others.isEmpty
-          ? said('noBooks')
+          ? strings(
+              (options['books_closed'] as num? ?? 0) > 0
+                  ? 'legal.frame.closedBooks'
+                  : 'legal.filing.open.noBooks',
+            )
           : said('chooseBooks', {'names': formats.list(others)}),
     );
   }

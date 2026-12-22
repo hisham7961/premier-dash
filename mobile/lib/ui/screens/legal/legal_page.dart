@@ -242,13 +242,14 @@ class _Choices extends StatelessWidget {
     if (entity['kind'] == 'planned') return strings('legal.frame.planned');
 
     final names = booksOf(entity);
+    if (names.isEmpty) {
+      return strings(booksAreKept(entity) ? 'legal.frame.closedBooks' : 'legal.frame.noBooks');
+    }
 
-    return names.isEmpty
-        ? strings('legal.frame.noBooks')
-        : strings('legal.frame.books', {
-            'companies': Formats(strings.locale.languageCode)
-                .list([for (final name in names) isolated(name)]),
-          });
+    return strings('legal.frame.books', {
+      'companies': Formats(strings.locale.languageCode)
+          .list([for (final name in names) isolated(name)]),
+    });
   }
 
   Future<void> _chooseEntity(BuildContext context, Strings strings) async {

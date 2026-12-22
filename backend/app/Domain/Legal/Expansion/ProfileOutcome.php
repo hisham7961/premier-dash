@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Support\Figures;
 use App\Models\ExpansionFact;
@@ -27,6 +28,7 @@ final class ProfileOutcome
      * Narrow one cell against the profile, or say why it cannot be narrowed.
      *
      * @param  string  $currency  the study's own, which its turnover is stated in
+     * @param  array<string, array{en: string, ar: string}>  $called  what the activities are called, by code
      * @return array{outcome: string, reason: string, reason_ar: string, basis: array<string, mixed>}
      */
     public function for(
@@ -36,6 +38,7 @@ final class ProfileOutcome
         string $currency,
         ?CurrencyConverter $converter = null,
         ?int $ratesOf = null,
+        array $called = [],
     ): array {
         if (! $fact instanceof ExpansionFact || $fact->outcome === null) {
             return $this->answer(
@@ -55,7 +58,7 @@ final class ProfileOutcome
 
         return match ($dimension) {
             ExpansionDimension::FOREIGN_OWNERSHIP => $this->ownership($fact, $profile),
-            ExpansionDimension::PERMITTED_ACTIVITIES => $this->activities($fact, $profile),
+            ExpansionDimension::PERMITTED_ACTIVITIES => $this->activities($fact, $profile, $called),
             ExpansionDimension::RESIDENCE => $this->residence($fact, $profile),
             ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter, $ratesOf),
             default => throw new \LogicException("{$dimension} is described and not answered against a profile."),
@@ -125,9 +128,12 @@ final class ProfileOutcome
      * nobody looked, and the difference between "this is not allowed" and "nobody checked" is the
      * difference between abandoning a plan and asking a question. The same holds for a prohibition,
      * which is about the activities it was found for and no others.
+     *
+     * @param  array<string, array{en: string, ar: string}>  $called
      */
-    private function activities(ExpansionFact $fact, ExpansionProfile $profile): array
+    private function activities(ExpansionFact $fact, ExpansionProfile $profile, array $called): array
     {
+        $named = static fn (array $activities): array => ActivityNames::listed(ActivityNames::among($called, $activities));
         $researched = $this->listOf($fact->conditions()['activities'] ?? []);
 
         if ($researched === []) {
@@ -147,8 +153,8 @@ final class ProfileOutcome
         if ($outcome === ExpansionDimension::NOT_PERMITTED && $covered !== []) {
             return $this->answer(
                 $outcome,
-                self::named($covered, 'en').(count($covered) === 1 ? ' is' : ' are').' not permitted here.',
-                'غير مسموح هنا بما يلي: '.self::named($covered, 'ar').'.',
+                $named($covered)['en'].(count($covered) === 1 ? ' is' : ' are').' not permitted here.',
+                'غير مسموح هنا بما يلي: '.$named($covered)['ar'].'.',
                 [...$basis, 'covered_activities' => $covered],
             );
         }
@@ -161,8 +167,8 @@ final class ProfileOutcome
 
         return $this->answer(
             ExpansionDimension::UNKNOWN,
-            'Nobody has looked up '.self::named($missing, 'en').' here. That does not mean it is prohibited.',
-            'لم يبحث أحد هنا: '.self::named($missing, 'ar').'. وهذا لا يعني أنه محظور.',
+            'Nobody has looked up '.$named($missing)['en'].' here. That does not mean it is prohibited.',
+            'لم يبحث أحد هنا: '.$named($missing)['ar'].'. وهذا لا يعني أنه محظور.',
             [...$basis, 'unresearched_activities' => $missing, 'covered_activities' => $covered],
         );
     }
@@ -311,19 +317,6 @@ final class ProfileOutcome
     private static function percent(BigDecimal $share): string
     {
         return $share->strippedOfTrailingZeros().'%';
-    }
-
-    /**
-     * Activities in a sentence. A code written with underscores is read as the words in it.
-     *
-     * @param  list<string>  $activities
-     */
-    private static function named(array $activities, string $language): string
-    {
-        return implode($language === 'ar' ? '، ' : ', ', array_map(
-            static fn (string $activity): string => (string) Figures::name(str_replace('_', ' ', $activity)),
-            $activities,
-        ));
     }
 
     /** The threshold in the study's currency, on the day it was read, or null where no rate says. */
