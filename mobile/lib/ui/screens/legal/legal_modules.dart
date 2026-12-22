@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
+import 'calendar_screen.dart';
 import 'control_tower_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
@@ -49,6 +50,7 @@ enum LegalModule {
   otherTaxes(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
 
+  calendar(LegalGroup.work, ['legal.view']),
   approvals(LegalGroup.work, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -73,6 +75,7 @@ enum LegalModule {
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
+    calendar => CalendarScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };
 }

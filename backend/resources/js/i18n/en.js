@@ -1153,6 +1153,7 @@ export default {
             readElsewhere: 'Read in another notice',
             readWhere: 'Where you read it',
             readWhereHint: 'The official notice, with its number and date.',
+            howItWorks: 'Where these dates come from',
             howRead: 'The calendar keeps no dates of its own. Each one is read from its record when this page opens, so a date that changes there has changed here.',
             howCertain: 'A date worked out from a rule is not certain when the official text behind the rule has changed, was not read in time or was never checked by a person.',
             howPassed: 'Whatever was due and is not settled stays at the top, whichever days are chosen.',

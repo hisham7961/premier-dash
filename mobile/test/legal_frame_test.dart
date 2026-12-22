@@ -61,7 +61,6 @@ const _stillToCome = {
   'simulator',
   'risks',
   'cases',
-  'calendar',
 };
 
 const _longName = 'Fixture International General Trading and Contracting Company W.L.L.';
