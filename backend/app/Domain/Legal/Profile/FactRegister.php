@@ -387,7 +387,7 @@ final class FactRegister
                 FactField::ENTITY => (int) $given !== (int) $entity->id && $this->entities->isGranted((int) $given),
                 FactField::USER => User::query()->whereKey((int) $given)->exists(),
                 FactField::JURISDICTION => Jurisdiction::query()->where('code', (string) $given)->exists(),
-                FactField::RULE_VERSION => LegalRuleVersion::query()->whereKey((int) $given)->first()?->isReadable() === true,
+                FactField::RULE_VERSION => LegalRuleVersion::query()->real()->whereIn('status', LegalRuleVersion::READABLE)->whereKey((int) $given)->exists(),
                 default => true,
             };
 

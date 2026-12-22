@@ -136,6 +136,7 @@ final readonly class KnowledgeSearch
     private function rules(array $words): array
     {
         return LegalRuleVersion::query()
+            ->real()
             ->where('status', LegalRuleVersion::ACTIVE)
             ->whereHas('rule', static function (Builder $rule) use ($words): void {
                 foreach ($words as $word) {

@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -1514,6 +1515,15 @@ final class GovernanceRegistry
             if (! $exists) {
                 $problems[] = $key;
             }
+        }
+
+        // "The law asks for no registration" is said by an approved rule and by no draft or invention.
+        if ($payload['requirement_rule_version_id'] !== null && ! LegalRuleVersion::query()
+            ->real()
+            ->whereIn('status', LegalRuleVersion::READABLE)
+            ->whereKey($payload['requirement_rule_version_id'])
+            ->exists()) {
+            $problems[] = 'the_ground_is_not_an_approved_rule';
         }
 
         if ($payload['supersedes_registration_id'] !== null) {
