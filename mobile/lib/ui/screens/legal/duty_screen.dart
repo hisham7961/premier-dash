@@ -18,6 +18,7 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'legal_links.dart';
+import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 
 class DutyScreen extends StatelessWidget {
@@ -89,6 +90,8 @@ class _Duty {
         named(inLanguage(strings, duty['legal_entity'], duty['legal_entity_ar'])),
       ],
     ),
+    if (duty['from_the_officer'] case final trace?)
+      OfficerMark(trace, link: linkerOf(context, desk)),
     _stands(),
     _due(),
     if (rowsOf(duty['missing']) case final missing when missing.isNotEmpty)
