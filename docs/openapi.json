@@ -14853,7 +14853,7 @@
         "/api/v1/legal/closing/periods/{period}/bank-and-cash": {
             "get": {
                 "operationId": "legalClosingBankAndCash",
-                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. The ledger's own record: the bank's statement is not read from Odoo, so nothing here says the bank agrees. Without finance.view_bank_balances the answer carries the reason and no figures.",
+                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. The ledger's own record, compared here with no statement: the financial audit does that, where statements are entered in Odoo. Without finance.view_bank_balances the answer carries the reason and no figures.",
                 "tags": [
                     "Analytics"
                 ],
