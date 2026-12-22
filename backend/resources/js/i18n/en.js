@@ -7414,7 +7414,9 @@ export default {
             keptYears: { one: 'Kept for 1 year', other: 'Kept for {n} years' },
             keptMonths: { one: 'Kept for 1 month', other: 'Kept for {n} months' },
             registerBetween: 'Registration due: {days}',
-            becauseOf: 'Brought by the activity {activity}',
+            becauseOf: 'Brought by: {activity}',
+            issuedBy: 'From a text issued by {who}',
+            allIssuedBy: 'All of them come from texts issued by {who}.',
             noRule: 'What no approved rule answers',
             ruledOut: { one: '1 rule on file would not apply', other: '{n} rules on file would not apply' },
             differs: {
@@ -7461,6 +7463,8 @@ export default {
                 title: 'What might reduce it',
                 full: 'Takes it off entirely.',
                 reduced: 'Brings the rate to {rate}.',
+                underArticle: 'Brings the rate to {rate}, under article {article}.',
+                wouldWithhold: '{amount} would then be withheld.',
                 asks: 'Would have to be shown: {what}.',
             },
             findings: {

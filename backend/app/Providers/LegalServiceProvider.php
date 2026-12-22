@@ -9,7 +9,10 @@ use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
+use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -70,6 +73,12 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(IntegrationSignal::class, static fn ($app): IntegrationSignal => new IntegrationSignal(
             static fn (array $companyIds): ?string => $app->make(ProvenanceLine::class)->troubleWith($companyIds),
         ));
+
+        // A rule compares the codes of the business profiles, whose names the legal module may not read.
+        $this->app->bind(ActivityNames::class, static fn (): ActivityNames => new ActivityNames(array_map(
+            static fn (BusinessActivity $one): array => ['en' => $one->label, 'ar' => $one->labelAr],
+            ActivityRegistry::all(),
+        )));
 
         // One search box. The legal records join it here, because neither module may name the other.
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([

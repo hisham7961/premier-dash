@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
@@ -246,7 +247,8 @@ final class ScenarioHeadline
         $brought = count(array_filter($applying, static fn (array $entry): bool => ($entry['because_of'] ?? null) !== null));
         $either = count($applying) - $brought;
         $open = array_sum(array_column($answer['counts'], 'not_settled'));
-        $unnamed = array_values(array_unique(array_filter(array_column($answer['legal_impact'], 'activity'))));
+        $unnamed = array_column($answer['legal_impact'], 'activity_ar', 'activity');
+        $listed = ActivityNames::listed(array_map(static fn (string|int $en, string $ar): array => ['en' => (string) $en, 'ar' => $ar], array_keys($unnamed), $unnamed));
 
         return self::sentence(
             'asked_for',
@@ -259,8 +261,8 @@ final class ScenarioHeadline
             },
             [
                 ...($unnamed === [] ? [] : [self::counted('activity_not_named', count($unnamed), [], [
-                    'en' => ['activities' => implode(', ', $unnamed)],
-                    'ar' => ['activities' => implode('، ', $unnamed)],
+                    'en' => ['activities' => $listed['en']],
+                    'ar' => ['activities' => $listed['ar']],
                 ])]),
                 ...($either === 0 ? [] : [self::counted('owed_whatever_the_activity', $either)]),
                 ...self::open($open),

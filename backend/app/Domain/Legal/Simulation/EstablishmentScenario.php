@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Support\Figures;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 
@@ -125,6 +127,7 @@ final class EstablishmentScenario implements ScenarioBlocks
 
         foreach ($run->places() as $place) {
             $named = [];
+            $brought = [];
 
             // One activity at a time as well as together: a rule reading a single activity is asked
             // about each of them, and a rule reading the list sees all of them.
@@ -133,35 +136,48 @@ final class EstablishmentScenario implements ScenarioBlocks
                 $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency(), about: self::turnsOnTheActivity(...));
 
                 foreach ($found['asked'] as $index => $entry) {
-                    $id = (int) $entry['rule_version_id'];
+                    $key = $place.':'.$entry['rule_version_id'];
+                    $isNamed = $this->names($found['readings'][$index], $code);
+
+                    if (! isset($after[$key]) || $entry['applies'] === 'yes') {
+                        $after[$key] = [...$entry, 'because_of' => null, 'because_of_ar' => null];
+                    }
 
                     // Whichever activity a rule says yes to is the one that brings the duty, if the
                     // rule asks about an activity at all. A licence renewed every year is owed for
                     // having a licence, not for this one.
-                    if (! isset($after[$place.':'.$id]) || $entry['applies'] === 'yes') {
-                        $brings = $entry['applies'] === 'yes' && self::readsAnActivity($found['readings'][$index]->version);
-                        $after[$place.':'.$id] = [...$entry, 'because_of' => $brings ? $code : null];
+                    if ($entry['applies'] === 'yes' && self::readsAnActivity($found['readings'][$index]->version)) {
+                        $brought[$key][$isNamed ? 'by_name' : 'in_general'][] = $code;
                     }
 
-                    if ($this->names($found['readings'][$index], $code)) {
+                    if ($isNamed) {
                         $named[$code] = true;
                     }
                 }
             }
 
+            // A rule that reads the whole list says yes whichever of them it is asked about, so a duty
+            // is put down to the ones the rule names, wherever it names any.
+            foreach ($brought as $key => $by) {
+                $called = ActivityNames::listed($run->activitiesNamed($by['by_name'] ?? $by['in_general']));
+                $after[$key] = [...$after[$key], 'because_of' => $called['en'], 'because_of_ar' => $called['ar']];
+            }
+
             foreach ($codes as $code) {
                 if (! isset($named[$code])) {
+                    [['en' => $en, 'ar' => $ar]] = $run->activitiesNamed([$code]);
                     $answer['legal_impact'][] = [
                         ...ScenarioEntries::unknown(
                             $place,
                             'activity_not_named',
-                            'No approved rule here names the activity "'.$code.'". Whether it needs a '
+                            'No approved rule here names the activity "'.Figures::name($en).'". Whether it needs a '
                                 .'licence is unknown, which is not the same as needing none.',
-                            'لا توجد هنا قاعدة معتمدة تسمّي النشاط «'.$code.'». وحاجته إلى رخصة غير '
+                            'لا توجد هنا قاعدة معتمدة تسمّي النشاط «'.Figures::name($ar).'». وحاجته إلى رخصة غير '
                                 .'معروفة، وهذا ليس كعدم حاجته.',
                             ScenarioEntries::LICENCE,
                         ),
-                        'activity' => $code,
+                        'activity' => $en,
+                        'activity_ar' => $ar,
                     ];
                 }
             }
@@ -402,9 +418,14 @@ final class EstablishmentScenario implements ScenarioBlocks
         ));
     }
 
-    /** Whether a rule's own condition mentions this activity by its code. */
+    /**
+     * Whether a rule's own condition mentions this activity by its code.
+     *
+     * Asked of the rule as it was approved: once a supposed list answers it, what was put to the
+     * evaluator no longer says which fact the rule reads.
+     */
     private function names(RuleReading $reading, string $code): bool
     {
-        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->declared)), true);
+        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->version->inputs ?? [])), true);
     }
 }

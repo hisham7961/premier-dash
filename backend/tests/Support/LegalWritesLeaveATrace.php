@@ -51,7 +51,7 @@ trait LegalWritesLeaveATrace
      * @var array<string, list<string>>
      */
     private static array $bookkeeping = [
-        'what_if_scenarios' => ['last_run_at', 'pinned_rule_versions', 'updated_at'],
+        'what_if_scenarios' => ['last_run_at', 'pinned_rule_versions', 'pinned_treaty_versions', 'updated_at'],
         'saved_analyses' => ['last_run_at', 'updated_at'],
     ];
 

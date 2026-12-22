@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -76,6 +77,7 @@ final class ScenarioRun
          * @var (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
          */
         private readonly ?Closure $restated = null,
+        private readonly ActivityNames $activities = new ActivityNames,
     ) {
         $this->record = $record ?? ScenarioRecord::live();
     }
@@ -316,7 +318,8 @@ final class ScenarioRun
     /**
      * What the author supposed, by the name each thing has on the form.
      *
-     * `says` is what a value is called where the value itself is a code: a country, or what is sold.
+     * `says` is what a value is called where the value itself is a code: a country, an activity, or
+     * what is sold.
      * What they answered because a rule asked is in {@see ScenarioRun::answered()}.
      *
      * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: string|null, says_ar: string|null}>
@@ -336,11 +339,29 @@ final class ScenarioRun
                 'label_ar' => $labels[$name]['ar'] ?? $name,
                 'kind' => $kind,
                 'value' => $value,
-                ...SuppositionName::says($name, ['type' => $kind === ScenarioInput::COUNTRY ? RuleInputs::COUNTRY_CODE : ''], $value),
+                ...($name === 'activity_codes'
+                    ? array_combine(['says', 'says_ar'], array_values(ActivityNames::listed($this->activitiesNamed((array) $value))))
+                    : SuppositionName::says($name, ['type' => $kind === ScenarioInput::COUNTRY ? RuleInputs::COUNTRY_CODE : ''], $value)),
             ];
         }
 
         return $stated;
+    }
+
+    /**
+     * What these activities are called.
+     *
+     * Kept with the run: a name read from a company's own file may be written differently next year.
+     *
+     * @param  list<string>  $codes  of the ones the scenario supposes
+     * @return list<array{en: string, ar: string}>
+     */
+    public function activitiesNamed(array $codes): array
+    {
+        /** @var array<string, array{en: string, ar: string}> $names */
+        $names = $this->record->remember('activities', fn (): array => $this->activities->of($this->definition->codes('activity_codes')));
+
+        return ActivityNames::among($names, $codes);
     }
 
     /** @return list<array{en: string, ar: string}> */

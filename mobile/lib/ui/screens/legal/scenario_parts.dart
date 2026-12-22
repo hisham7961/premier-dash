@@ -171,6 +171,7 @@ class DutiesAsked extends StatelessWidget {
   Widget build(BuildContext context) {
     final Reading(:strings) = reading;
     final whereIs = reading.whereOf(asked);
+    final issuers = issuersOf(reading, asked);
     final subjects = mapOf(mapOf(reading.catalogue['meta'])['categories']);
     String? subjectOf(Json entry) {
       final subject = mapOf(subjects['${entry['category']}']);
@@ -191,6 +192,7 @@ class DutiesAsked extends StatelessWidget {
               under: [
                 together(strings, [subjectOf(entry), whereIs(entry)]),
                 ...termsOf(reading, entry),
+                ?issuers.of(entry),
               ],
             ),
         ],
@@ -198,6 +200,7 @@ class DutiesAsked extends StatelessWidget {
         notes: {
           for (final entry in asked)
             if (!isALimitHere(entry)) reading.words(entry, 'note'),
+          issuers.ofAll,
         }.toList(),
       ),
       more: closedList(context, strings.plural('legal.scenario.ruledOut', ruledOut.length), [
@@ -524,9 +527,18 @@ class Reliefs extends StatelessWidget {
       rows: options,
       lines: (one) => [
         if (one['reduced_rate_percent'] case final rate?)
-          strings('legal.scenario.reliefs.reduced', {'rate': percentOf(rate)})
+          switch ('${mapOf(one['treaty'])['article'] ?? ''}') {
+            '' => strings('legal.scenario.reliefs.reduced', {'rate': percentOf(rate)}),
+            final article => strings('legal.scenario.reliefs.underArticle', {
+              'rate': percentOf(rate),
+              'article': isolated(article),
+            }),
+          }
         else if (one['is_full'] == true)
           strings('legal.scenario.reliefs.full'),
+        if (Metric.from(one['would_withhold']) case final withheld
+            when withheld.isAvailable && withheld.decimal?.isZero != true)
+          strings('legal.scenario.reliefs.wouldWithhold', {'amount': amountIn(strings, withheld)}),
         if (rowsOf(one['conditions']) case final asked when asked.isNotEmpty)
           strings('legal.scenario.reliefs.asks', {
             'what': formats.list([for (final input in asked) ?reading.words(input, 'label')]),

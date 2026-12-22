@@ -39,7 +39,7 @@ function placeColumn(rows, { t }) {
 }
 
 /** "5%" for a rate written as "5.00": how many noughts it was kept with says nothing about it. */
-function share(rate, { locale }) {
+export function share(rate, { locale }) {
     if (rate === null || rate === undefined) return null;
     const plain = String(rate).includes('.') ? String(rate).replace(/\.?0+$/, '') : String(rate);
 
@@ -68,9 +68,26 @@ export function termsOf(entry, { open_questions: open, answered }, reader) {
         entry.months && tn('legal.scenario.keptMonths', entry.months),
         entry.rate_percent && share(entry.rate_percent, reader),
         by?.to && t('legal.scenario.registerBetween', { days: formatDateRange(by.from, by.to, locale) }),
-        entry.because_of && t('legal.scenario.becauseOf', { activity: nameIn(entry.because_of) }),
+        entry.because_of && t('legal.scenario.becauseOf', { activity: nameIn(inLanguage(locale, entry.because_of, entry.because_of_ar)) }),
         entry.applies === 'unknown' && waits.length > 0 && t('legal.expansion.turnsOn', { questions: formatList(waits, locale) }),
     ].filter(Boolean);
+}
+
+/**
+ * Whose texts a list of duties was read from: one sentence where it is the same for all of them, and
+ * a line under each where it is not. A text recorded without its authority says nothing about one.
+ *
+ * @param {Array<{issued_by?: Array}>} duties
+ */
+export function issuersOf(duties, { t, locale }) {
+    const named = ({ issued_by: issuers }) => formatList((issuers ?? []).map((one) => nameIn(inLanguage(locale, one.name, one.name_ar))), locale);
+    const all = unique(duties.map(named));
+    const isOne = duties.length > 1 && all.length === 1 && duties.every(named);
+
+    return {
+        ofAll: isOne ? t('legal.scenario.allIssuedBy', { who: all[0] }) : null,
+        of: (duty) => (isOne || !named(duty) ? null : t('legal.scenario.issuedBy', { who: named(duty) })),
+    };
 }
 
 /** `[{ what, why }]` as sentences: each reason once, after everything it is the reason for. */
@@ -346,12 +363,13 @@ export function differences(answer, reader) {
 
     return comparisons.map((one, at) => {
         const dutyOf = (row) => impact.find((entry) => entry.rule_version_id === row.rule_version_id && entry.jurisdiction_id === row.jurisdiction_id && (one.side === undefined || entry.side === one.side));
+        const issuers = issuersOf(one.rows.filter(({ effect }) => effect !== 'both'), reader);
         const rows = one.rows.map((row) => ({
             key: `${row.jurisdiction_id}-${row.rule_version_id}`,
             jurisdiction_id: row.jurisdiction_id,
             place: placeOf(row.jurisdiction_id),
             what: titled(row, reader),
-            under: dutyOf(row) ? termsOf(dutyOf(row), answer, reader) : [share(row.rate_percent, reader)].filter(Boolean),
+            under: [...(dutyOf(row) ? termsOf(dutyOf(row), answer, reader) : [share(row.rate_percent, reader)]), row.effect !== 'both' && issuers.of(row)].filter(Boolean),
             effect: row.effect,
             kind: row.kind,
             ...Object.fromEntries(one.sides.map(({ key }) => [key, { tone: row.answers[key] === 'yes' ? 'info' : TONES[row.answers[key]], label: t(`legal.scenario.owed.${row.answers[key]}`) }])),
@@ -367,6 +385,7 @@ export function differences(answer, reader) {
                 ...one.sides.map(({ key, en, ar }) => ({ key, label: inLanguage(locale, en, ar), kind: 'answer' })),
             ],
             rows: rows.filter((row) => row.effect !== 'both').sort((a, b) => order(a) - order(b)),
+            notes: [issuers.ofAll],
             // A rate that applies either way is in the table of rates.
             same: rows.filter((row) => row.effect === 'both' && row.kind !== 'rate').map(({ what, under }) => [nameIn(what), ...under].join(': ')),
         };

@@ -428,7 +428,7 @@ class _Question {
 
     return [
       for (final one in rowsOf(known[_codesOf[name] ?? name]))
-        ('${one['code']}', '${one['code']}', null),
+        ('${one['code']}', wordsOf(strings, one, 'label') ?? '${one['code']}', null),
     ];
   }
 

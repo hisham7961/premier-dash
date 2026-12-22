@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionProfile;
@@ -44,6 +45,7 @@ final class ExpansionStudyController extends Controller
         private readonly ComparisonMatrix $matrix,
         private readonly StudyRates $rates,
         private readonly StudyRecommendations $recommendations,
+        private readonly ActivityNames $activities,
     ) {}
 
     /**
@@ -74,7 +76,7 @@ final class ExpansionStudyController extends Controller
     public function choices(): JsonResponse
     {
         return response()->json(['data' => [
-            'activities' => StudyChoices::activities(),
+            'activities' => StudyChoices::activities($this->activities),
             'countries' => StudyChoices::countries(),
             'places' => array_values(NamedPlaces::of()),
             'currencies' => Currency::codes(),
@@ -95,10 +97,11 @@ final class ExpansionStudyController extends Controller
 
         $places = NamedPlaces::of($studies->flatMap(static fn (ExpansionStudy $study): array => $study->jurisdictionIds())->unique()->values()->all());
         $versions = $this->studies->versionNumbers();
+        $called = $this->activities->of($studies->flatMap(static fn (ExpansionStudy $study): array => self::profileOf($study)->activities)->unique()->values()->all());
 
         return response()->json([
             'data' => $studies->map(fn (ExpansionStudy $study): array => [
-                ...$this->present($study, $places),
+                ...$this->present($study, $places, $called),
                 'version' => $versions[$study->id] ?? 1,
             ])->all(),
             'meta' => [
@@ -233,9 +236,10 @@ final class ExpansionStudyController extends Controller
      * One study, as a reader sees it.
      *
      * @param  array<int, array<string, mixed>>|null  $places  already read, by id
+     * @param  array<string, array{en: string, ar: string}>|null  $activities  already read, by code
      * @return array<string, mixed>
      */
-    private function present(ExpansionStudy $study, ?array $places = null): array
+    private function present(ExpansionStudy $study, ?array $places = null, ?array $activities = null): array
     {
         $places ??= NamedPlaces::of($study->jurisdictionIds());
 
@@ -261,7 +265,7 @@ final class ExpansionStudyController extends Controller
             ))),
             'reporting_currency' => (string) $study->reporting_currency,
             'profile' => $study->profile,
-            'named' => $this->named($study),
+            'named' => $this->named($study, $activities),
             'definition_version' => (int) $study->definition_version,
             'author' => $study->author?->name,
             'recorded_at' => $study->recorded_at?->toJSON(),
@@ -271,17 +275,27 @@ final class ExpansionStudyController extends Controller
     /**
      * The codes of the question as a person reads them.
      *
-     * @return array{activities: list<string>, target_markets: list<array<string, string>>, owner_nationalities: list<array<string, string>>}
+     * @param  array<string, array{en: string, ar: string}>|null  $called
+     * @return array<'activities'|'target_markets'|'owner_nationalities', list<array{code: string, name: string, name_ar: string}>>
      */
-    private function named(ExpansionStudy $study): array
+    private function named(ExpansionStudy $study, ?array $called): array
     {
-        $profile = ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : []);
+        $profile = self::profileOf($study);
 
         return [
-            'activities' => array_map(static fn (string $activity): string => str_replace('_', ' ', $activity), $profile->activities),
+            'activities' => array_map(
+                static fn (string $code, array $name): array => ['code' => $code, 'name' => $name['en'], 'name_ar' => $name['ar']],
+                $profile->activities,
+                ActivityNames::among($called ?? $this->activities->of($profile->activities), $profile->activities),
+            ),
             'target_markets' => array_map(Places::named(...), $profile->targetMarkets),
             'owner_nationalities' => array_map(Places::named(...), $profile->ownerNationalities),
         ];
+    }
+
+    private static function profileOf(ExpansionStudy $study): ExpansionProfile
+    {
+        return ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : []);
     }
 
     /**

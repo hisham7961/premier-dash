@@ -16,11 +16,14 @@ use App\Models\Approval;
 use App\Models\CountryPack;
 use App\Models\Currency;
 use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSource;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
@@ -110,6 +113,31 @@ return static function (LegalDemoWorld $world): void {
                 'customs.duty.supplies' => ['Duty on medical supplies (example)', 'رسم جمركي على المستلزمات الطبية (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], $is('classification_code', '3005.90'), $told('classification_code', 'string')],
                 'customs.import_tax' => ['Tax charged on import (example)', 'ضريبة تُحصَّل عند الاستيراد (مثال)', RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'vat', 'basis' => 'customs_value_plus_duty'], null, null],
             ]);
+        }
+
+        // Whose text each of them was read from: the fixture records its sources without an authority.
+        foreach ([
+            'company_formation' => ['registrar', 'Example Commercial Register', 'السجل التجاري (مثال)'],
+            'corporate_tax' => ['tax', 'Example Tax Office', 'مكتب الضرائب (مثال)'],
+            'value_added_tax' => ['tax', 'Example Tax Office', 'مكتب الضرائب (مثال)'],
+            'withholding_tax' => ['tax', 'Example Tax Office', 'مكتب الضرائب (مثال)'],
+            'payroll_and_social' => ['labor', 'Example Social Insurance Office', 'مكتب التأمينات (مثال)'],
+            'customs_and_trade' => ['customs', 'Example Customs Office', 'مكتب الجمارك (مثال)'],
+            'licensing' => ['regulator', 'Example Licensing Office', 'مكتب الترخيص (مثال)'],
+        ] as $topic => [$kind, $name, $nameAr]) {
+            foreach ([$this->kuwait, $this->emirates, $this->dubai] as $place) {
+                $texts = LegalRuleVersion::query()
+                    ->whereHas('packVersion.pack', static fn (Builder $pack): Builder => $pack->where('topic', $topic)->where('jurisdiction_id', $place->id))
+                    ->with('sourceVersions')->get()
+                    ->flatMap(static fn (LegalRuleVersion $version): array => $version->sourceVersions->pluck('legal_source_id')->all())->unique();
+
+                if ($texts->isNotEmpty()) {
+                    $office = LegalAuthority::query()->firstOrCreate(
+                        ['jurisdiction_id' => $place->id, 'code' => 'EXAMPLE-'.strtoupper($kind)], ['kind' => $kind, 'name' => $name, 'name_ar' => $nameAr],
+                    );
+                    LegalSource::query()->whereNull('authority_id')->whereKey($texts)->update(['authority_id' => $office->id]);
+                }
+            }
         }
 
         // ── How a person writes, and how a second one agrees ────────────────────────────────
@@ -406,9 +434,9 @@ return static function (LegalDemoWorld $world): void {
             $hire, $market, $company,
             $plan('A branch in Dubai instead of a company', 'new_branch', ['jurisdiction_ids' => [$this->dubai->id]]),
             $plan('Passing the registration limit in the Emirates', 'threshold_crossing', ['jurisdiction_ids' => [$this->emirates->id], 'supposed_turnover' => '400000', 'supposed_monthly_turnover' => '33000', 'currency' => 'AED']),
-            $plan('Paying the shareholders 50,000', 'dividends', ['jurisdiction_ids' => [$this->kuwait->id], 'distribution_amount' => '50000', 'currency' => 'KWD', 'recipient_country' => 'LB', 'recipient_is_a_business' => false], $here),
+            $plan('Paying the shareholders 50,000', 'dividends', ['jurisdiction_ids' => [$this->kuwait->id], 'distribution_amount' => '50000', 'currency' => 'KWD', 'recipient_country' => 'AE', 'recipient_is_a_business' => true, 'recipient_share_percent' => '30'], $here),
             $plan('From a limited company to a holding', 'structure_change', ['jurisdiction_ids' => [$this->kuwait->id], 'from_form' => 'WLL', 'to_form' => 'HOLDING', 'joins_a_tax_group' => true, 'answers' => ['headcount' => 14]], $here),
-            $plan('Adding medical devices', 'new_activity', ['jurisdiction_ids' => [$this->emirates->id], 'activity_codes' => ['4649']]),
+            $plan('Adding food supplements', 'new_activity', ['jurisdiction_ids' => [$this->kuwait->id], 'activity_codes' => ['food_supplements']]),
             $plan('Selling the app abroad', 'cross_border_saas', [
                 'jurisdiction_ids' => [$this->emirates->id, $oman->id], 'currency' => 'AED', 'customers_are_businesses' => false,
                 'sales_by_jurisdiction' => [$this->emirates->id => '500000', $oman->id => '90000'],

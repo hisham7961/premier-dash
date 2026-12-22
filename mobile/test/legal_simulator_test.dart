@@ -995,6 +995,110 @@ void main() {
     );
   });
 
+  testWidgets('what a treaty would allow is offered with what must be shown, and lowers no tax', (
+    tester,
+  ) async {
+    Json offered(int id, String rate, Object withheld) => {
+      'jurisdiction_id': emirates,
+      'rule_version_id': null,
+      'title': 'Example treaty',
+      'title_ar': 'اتفاقية المثال',
+      'is_full': false,
+      'reduced_rate_percent': rate,
+      'treaty': {'treaty_version_id': 3, 'treaty_rate_id': id, 'article': '10'},
+      'would_withhold': withheld,
+      'conditions': [
+        {'label': 'residence for tax in Lebanon', 'label_ar': 'الإقامة الضريبية في لبنان'},
+      ],
+    };
+    Json paid(List<Json> options) => {
+      'employment': <Object>[],
+      'risks': <Object>[],
+      'sensitivity': <Object>[],
+      'outflows': <Object>[],
+      'optimization': {
+        'options': options,
+        'verification': 'Ask an expert before relying on any of these.',
+        'verification_ar': 'اسأل خبيراً قبل الاعتماد على أيٍّ منها.',
+      },
+    };
+    final both = paid([offered(1, '0', supposed('0.00')), offered(2, '7.5', supposed('3750.00'))]);
+    final page = await _one(tester, over: both);
+
+    expect(page.says('Brings the rate to 0%, under article 10.'), isTrue);
+    expect(page.says('Brings the rate to 7.5%, under article 10.'), isTrue);
+    expect(page.says('3,750.00 AED would then be withheld.'), isTrue);
+    expect(page.times('would then be withheld'), 1, reason: 'a nought is said by its rate');
+    expect(page.says('Would have to be shown: residence for tax in Lebanon.'), isTrue);
+
+    final arabic = await _one(tester, over: both, locale: 'ar');
+    expect(arabic.says('يجعل النسبة 7.5% بموجب المادة 10.'), isTrue);
+    expect(arabic.says('فيُستقطع عندها 3,750.00 AED.'), isTrue);
+    expect(arabic.driftingFigures(), isEmpty);
+
+    // Whoever may not see the amounts is told of the treaty all the same.
+    final reader = await _one(
+      tester,
+      over: paid([offered(1, '5', unavailable('not_permitted'))]),
+      permissions: const ['legal.view'],
+    );
+    expect(reader.says('Brings the rate to 5%, under article 10.'), isTrue);
+    expect(reader.says('would then be withheld'), isFalse);
+  });
+
+  testWidgets('a duty names the activity that brings it and whose text it is from', (tester) async {
+    const office = {'name': 'Example Licensing Office', 'name_ar': 'مكتب الترخيص (مثال)'};
+    const tax = {'name': 'Example Tax Office', 'name_ar': 'مكتب الضرائب (مثال)'};
+    Json asked(List<Object> first, List<Object> second) => {
+      'legal_impact': [
+        duty(1, 'Hold a cosmetics licence', 'رخصة مستحضرات', {
+          'because_of': 'Cosmetics',
+          'because_of_ar': 'مستحضرات التجميل',
+          'issued_by': first,
+        }),
+        duty(2, 'Renew the licence', 'جدّد الرخصة', {'issued_by': second}),
+      ],
+      'assumptions': [
+        {
+          'input': 'activity_codes',
+          'label': 'Activities',
+          'label_ar': 'الأنشطة',
+          'kind': 'codes',
+          'value': ['cosmetics', '01.11'],
+          'says': 'Cosmetics, 01.11',
+          'says_ar': 'مستحضرات التجميل، 01.11',
+        },
+      ],
+    };
+
+    final same = await _one(tester, over: asked([office], [office]));
+    expect(
+      same.reads(['Hold a cosmetics licence', 'Employer duties', 'Brought by: Cosmetics']),
+      isTrue,
+    );
+    expect(same.times('Example Licensing Office'), 1);
+    expect(same.says('All of them come from texts issued by Example Licensing Office.'), isTrue);
+    expect(same.says('Cosmetics, 01.11'), isTrue);
+
+    final apart = await _one(tester, over: asked([office], [tax]));
+    expect(
+      apart.reads([
+        'From a text issued by Example Licensing Office',
+        'Renew the licence',
+        'Employer duties',
+        'From a text issued by Example Tax Office',
+      ]),
+      isTrue,
+    );
+    expect(apart.says('All of them'), isFalse);
+
+    // A text whose authority nobody recorded is not put down to the one beside it.
+    final silent = await _one(tester, over: asked([office], []), locale: 'ar');
+    expect(silent.says('يترتب على مزاولة: مستحضرات التجميل'), isTrue);
+    expect(silent.says('من نص صادر عن مكتب الترخيص (مثال)'), isTrue);
+    expect(silent.says('تستند كلها'), isFalse);
+  });
+
   testWidgets('figures a table below holds already are not shown twice', (tester) async {
     Json charge(String title, String amount) => {
       'jurisdiction_id': emirates,

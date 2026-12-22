@@ -7814,7 +7814,9 @@ export default {
                 other: 'تُحفظ {n} شهر',
             },
             registerBetween: 'موعد التسجيل: {days}',
-            becauseOf: 'يجلبه النشاط {activity}',
+            becauseOf: 'يترتب على مزاولة: {activity}',
+            issuedBy: 'من نص صادر عن {who}',
+            allIssuedBy: 'تستند كلها إلى نصوص صادرة عن {who}.',
             noRule: 'ما لا تجيب عنه قاعدة معتمدة',
             ruledOut: {
                 one: 'قاعدة واحدة مسجَّلة لا تنطبق',
@@ -7873,6 +7875,8 @@ export default {
                 title: 'ما قد يخفّضه',
                 full: 'يُسقطه بالكامل.',
                 reduced: 'يجعل النسبة {rate}.',
+                underArticle: 'يجعل النسبة {rate} بموجب المادة {article}.',
+                wouldWithhold: 'فيُستقطع عندها {amount}.',
                 asks: 'يلزم إثبات: {what}.',
             },
             findings: {

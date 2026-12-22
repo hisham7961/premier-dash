@@ -8,7 +8,9 @@ import PageSection from '../../PageSection.vue';
 import { figure, isolateFigures } from '../../figureText.js';
 import { formatDate, formatList } from '../../../lib/format.js';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
-import { decimalsOf, formatPercent } from '../../../lib/money.js';
+import { isAvailable } from '../../../lib/metric.js';
+import { decimalSign } from '../../../lib/money.js';
+import { share } from '../../../lib/scenarioTables.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -28,16 +30,20 @@ const reliefs = computed(() => {
     return {
         note: inLanguage(locale.value, verification, verificationAr),
         rows: options.map((one) => {
-            const rate = one.reduced_rate_percent;
+            const { reduced_rate_percent: rate, treaty, would_withhold: withheld } = one;
 
             return {
-                key: `${one.jurisdiction_id}-${one.rule_version_id}`,
+                key: [one.jurisdiction_id, one.rule_version_id ?? treaty.treaty_version_id, treaty?.treaty_rate_id].join('-'),
                 title: words(one, 'title') ?? one.rule_key,
                 place: inPlace(options, one),
                 lines: [
                     rate !== null
-                        ? t('legal.scenario.reliefs.reduced', { rate: figure(formatPercent(rate, { locale: locale.value, decimals: decimalsOf(rate, 0) })) })
+                        ? t(treaty?.article ? 'legal.scenario.reliefs.underArticle' : 'legal.scenario.reliefs.reduced', {
+                            rate: share(rate, props.reader),
+                            article: figure(treaty?.article),
+                        })
                         : one.is_full === true && t('legal.scenario.reliefs.full'),
+                    withheld && isAvailable(withheld) && decimalSign(withheld.value) !== 0 && t('legal.scenario.reliefs.wouldWithhold', { amount: props.reader.money(withheld) }),
                     one.conditions.length > 0 && t('legal.scenario.reliefs.asks', { what: formatList(one.conditions.map((input) => words(input, 'label')), locale.value) }),
                 ].filter(Boolean),
             };
