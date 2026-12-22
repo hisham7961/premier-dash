@@ -50,7 +50,7 @@ final class LawWatcher implements Watcher
             ->saw(new Sighting(
                 self::TEXT_CHANGED,
                 Sighting::records('legal_source_change', $changes),
-                link: count($changes) === 1 ? '/legal/changes/'.$changes[0] : '/legal/sources',
+                link: count($changes) === 1 ? '/legal/sources/changes/'.$changes[0] : '/legal/sources',
             ));
     }
 

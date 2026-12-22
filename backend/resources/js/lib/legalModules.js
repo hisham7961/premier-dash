@@ -29,6 +29,7 @@ export const LEGAL_GROUPS = [
 
 export const LEGAL_MODULES = [
     { to: '/legal', key: 'overview', group: 'overview', permission: ['legal.view'] },
+    { to: '/legal/status', key: 'status', group: 'overview', permission: ['legal.view'] },
 
     { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
     { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },

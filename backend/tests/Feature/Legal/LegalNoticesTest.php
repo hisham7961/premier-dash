@@ -453,7 +453,7 @@ final class LegalNoticesTest extends TestCase
         $change = $this->toldOfAChange();
 
         $notice = Notification::query()->where('user_id', $reader->id)->sole();
-        self::assertSame('/legal/changes/'.$change->id, $notice->deep_link);
+        self::assertSame('/legal/sources/changes/'.$change->id, $notice->deep_link);
         self::assertStringNotContainsString('9', $notice->title.$notice->body);
 
         $this->travelTo(CarbonImmutable::parse('2026-12-22 08:00:00', 'Asia/Kuwait'));

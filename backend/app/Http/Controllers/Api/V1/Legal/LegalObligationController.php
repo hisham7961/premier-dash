@@ -293,6 +293,8 @@ class LegalObligationController extends Controller
                     ->all(),
             ],
             'meta' => [
+                // The day it is where the duty is owed: a date is late by that clock and no other.
+                'today' => $this->clock->dayFor($row),
                 'evidence_kinds' => LegalObligationEvidence::KINDS,
                 'evidence_provenances' => LegalObligationEvidence::PROVENANCES,
                 'evidence_shows' => LegalObligationEvidence::SHOWS,

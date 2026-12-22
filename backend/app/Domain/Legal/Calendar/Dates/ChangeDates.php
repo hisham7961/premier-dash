@@ -51,7 +51,7 @@ final class ChangeDates implements DatedRecords
                 title: ['en' => $change->source?->name, 'ar' => $change->source?->name_ar ?? $change->source?->name],
                 legalEntityId: $span->entityId,
                 jurisdictionId: $change->source?->jurisdiction_id === null ? null : (int) $change->source->jurisdiction_id,
-                link: '/legal/changes/'.$change->id,
+                link: '/legal/sources/changes/'.$change->id,
             );
         }
     }

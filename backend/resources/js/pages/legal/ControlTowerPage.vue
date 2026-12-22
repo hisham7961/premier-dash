@@ -31,6 +31,7 @@
  * reads as a figure that is zero.
  */
 import { computed } from 'vue';
+import ConfirmedFindings from '../../components/legal/duty/ConfirmedFindings.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MetricTile from '../../components/MetricTile.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -182,6 +183,9 @@ const asOf = computed(() => {
 <template>
   <LegalPage :title="t('legal.title')" :subtitle="t('legal.subtitle')">
     <ResourceState :resource="tower">
+      <!-- Above the score: a share of ninety-eight says nothing about the breach it left out. -->
+      <ConfirmedFindings :findings="payload.confirmed_critical" named class="tower-found" />
+
       <!--
         The lead figure and its denominator. One region, one question: what does this platform
         actually claim about compliance, and over what.
@@ -200,6 +204,7 @@ const asOf = computed(() => {
             {{ scoreText }}
           </p>
           <p v-if="scoreReason" class="tower-lead__reason">{{ scoreReason }}</p>
+          <router-link :to="{ name: 'legal.status' }" class="tower-lead__more">{{ t('legal.tower.everyDuty') }}</router-link>
         </div>
 
         <div class="tower-lead__denominator">
@@ -419,6 +424,18 @@ const asOf = computed(() => {
     font-size: 14px;
     line-height: 1.6;
     margin: 10px 0 0;
+}
+
+.tower-lead__more {
+    display: inline-block;
+    margin-block-start: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand-ink);
+}
+
+.tower-found {
+    margin-block-end: 16px;
 }
 
 .tower-lead__denominator {

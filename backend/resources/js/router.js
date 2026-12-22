@@ -284,6 +284,19 @@ export const routes = [
                 component: () => import('./pages/legal/ControlTowerPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* Every duty of an entity with what it rests on, and one duty with everything behind it. */
+            {
+                path: '/legal/status',
+                name: 'legal.status',
+                component: () => import('./pages/legal/StatusPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/status/:duty(\\d+)',
+                name: 'legal.duty',
+                component: () => import('./pages/legal/DutyPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
             {
                 path: '/legal/tax',
                 name: 'legal.tax',

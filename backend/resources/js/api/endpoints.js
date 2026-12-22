@@ -543,6 +543,29 @@ export const legal = {
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
+/** Duties: what is met, on what evidence, how fresh that is, and what nobody can say. */
+export const duties = {
+    /** Every entity in reach, a line each. */
+    entities: (signal) => api.get('/legal/status', { signal }),
+    report: (entity, params, signal) => api.get(`/legal/status/${entity}`, { params, signal }),
+    one: (duty, signal) => api.get(`/legal/obligations/${duty}`, { signal }),
+    history: (duty, params, signal) => api.get(`/legal/obligations/${duty}/evaluations`, { params, signal }),
+    /** One old answer, worked out again from what was kept with it. */
+    again: (duty, evaluation) => api.get(`/legal/obligations/${duty}/evaluations/${evaluation}/replay`),
+    people: (duty, signal) => api.get(`/legal/obligations/${duty}/people`, { signal }),
+    addEvidence: (duty, body) => api.post(`/legal/obligations/${duty}/evidence`, body),
+    /** `act` is accept, reject, withdraw, hold or release. */
+    decideEvidence: (duty, evidence, act, body = {}) => api.post(`/legal/obligations/${duty}/evidence/${evidence}/${act}`, body),
+    judge: (duty, body) => api.post(`/legal/obligations/${duty}/overrides`, body),
+    /** `act` is approve, reject or end. */
+    decideJudgement: (duty, override, act, body = {}) => api.post(`/legal/obligations/${duty}/overrides/${override}/${act}`, body),
+    assign: (duty, body) => api.post(`/legal/obligations/${duty}/assign`, body),
+    progress: (duty, body) => api.post(`/legal/obligations/${duty}/progress`, body),
+    escalate: (duty, body) => api.post(`/legal/obligations/${duty}/escalate`, body),
+    answer: (duty, escalation, body = {}) => api.post(`/legal/obligations/${duty}/escalations/${escalation}/answer`, body),
+    close: (duty, body) => api.post(`/legal/obligations/${duty}/close`, body),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *

@@ -1,0 +1,64 @@
+<script setup>
+/*
+ * What nobody has told this platform, and where to go and tell it.
+ *
+ * One piece can hold up nine filings, so it is one line and names them.
+ */
+import { isolateFigures } from '../../figureText.js';
+import { asWritten } from '../../../lib/bilingual.js';
+import { formatList } from '../../../lib/format.js';
+import { pieceName, said } from '../../../lib/legalDuty.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({
+    /** Pieces of a `missing` answer. */
+    pieces: { type: Array, required: true },
+});
+
+const { t, locale } = useI18n();
+
+const nameOf = (piece) => pieceName(piece, { t, locale: locale.value });
+const waiting = (piece) => formatList([...new Set((piece.obligations ?? []).map((duty) => asWritten(said(duty.title, locale.value))))], locale.value);
+
+/** The page a piece is supplied on. The server names one only where there is one. */
+function wayTo({ remediation: { path } }) {
+    return path ? { to: path, label: t(path.startsWith('/legal/entities') ? 'legal.duty.openEntity' : 'legal.duty.openSources') } : null;
+}
+</script>
+
+<template>
+  <ul class="pieces">
+    <li v-for="piece in pieces" :key="`${piece.stops}-${piece.input}-${piece.why.code}`" class="piece">
+      <div class="piece__what">
+        <p class="piece__name"><bdi>{{ nameOf(piece) }}</bdi></p>
+        <p class="piece__line">{{ said(piece.why, locale) }} {{ said(piece.remediation, locale) }}</p>
+        <p v-if="piece.obligations" class="piece__line">{{ isolateFigures(t('legal.duty.holdsUp', { duties: waiting(piece) })) }}</p>
+      </div>
+      <router-link v-if="wayTo(piece)" :to="wayTo(piece).to" class="piece__go">{{ wayTo(piece).label }}</router-link>
+    </li>
+  </ul>
+</template>
+
+<style scoped>
+.pieces {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.piece {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    padding: 12px 16px;
+}
+.piece + .piece { border-block-start: 1px solid var(--border); }
+.piece__what { flex: 1 1 22rem; min-width: 0; }
+.piece__name { margin: 0; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.piece__line { margin: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.piece__go { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+</style>
