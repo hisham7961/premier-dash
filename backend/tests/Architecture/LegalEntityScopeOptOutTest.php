@@ -163,14 +163,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'a parameter, nothing is written, and what comes out names which record and never '
                 .'what it says.',
         ],
-        'Jobs/EvaluateLegalObligations.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
-                .'at all under the scope. The id came from the command that queued it. One lift covers '
-                .'the lookup and another asks that entity\'s residence, nexus and treaty questions '
-                .'again, where every query names it; everything else the job decides is decided by the '
-                .'engine against that one entity.',
-        ],
         'Domain/Legal/CrossBorder/CrossBorderReview.php::again' => [
             'kinds' => ['given_its_subject'],
             'why' => 'Asks an entity\'s cross-border questions again in the nightly run, which has no '
@@ -250,12 +242,6 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The schedule has to choose which entities to look at and there is no caller to '
                 .'scope the choice to. It reads ids alone and queues one job for each.',
         ],
-        'Jobs/EvaluateLegalObligations.php::failed' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'A pass that was cut off has to say so on its own run record, and the queue that '
-                .'reports the failure runs as nobody. The entity id is the one the job was given, and '
-                .'the lift covers finding that entity\'s record for the day and closing it.',
-        ],
         'Domain/Legal/Work/Inbox.php::elsewhere' => [
             'kinds' => ['enumerates'],
             'why' => 'Choosing one company narrows every legal page to it, and a person\'s own list would '
@@ -268,28 +254,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'signed-in reader. It reads ids and queues a job each; the job asks again whether whoever '
                 .'set the work may still give it out for that entity.',
         ],
-        'Jobs/OpenStandingTask.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'One turn of one instruction, whose id the job was given, on a queue that runs as '
-                .'nobody. The entity is the instruction\'s own, and the grant of the person who set it and '
-                .'of the person who gets it are both read again before anything is opened.',
-        ],
-        'Jobs/OpenStandingTask.php::failed' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'A turn that was cut off has to say so on the instruction it belongs to and on its '
-                .'run record. Both are found by the id the job was given, and nothing else is read.',
-        ],
-        'Jobs/ReevaluateLegalEntity.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'A rule, a source or a fact moved and one entity is looked at again on the queue, '
-                .'which has no signed-in reader. The entity id came with the job, the lift covers the '
-                .'lookup of that one entity, and the engine scopes everything after it.',
-        ],
-        'Jobs/ReevaluateLegalEntity.php::failed' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'A pass that was cut off has to say so on its own run record, and the queue that '
-                .'reports the failure runs as nobody. The entity id is the one the job was given, and '
-                .'the lift covers finding that entity\'s record for the event and closing it.',
+        'Console/Commands/WatchLegalEntities.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule chooses which entities are looked at, and no reader is signed in to be '
+                .'scoped by. It reads ids and the companies linked to each, and queues a job for each; the '
+                .'job is held to its one entity and to the companies that are still authorised when it runs.',
         ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
             'kinds' => ['enumerates'],

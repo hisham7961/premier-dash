@@ -62,7 +62,7 @@ final class ChangeView
     public static function whole(LegalSourceChange $change): array
     {
         $change->loadMissing([
-            ...self::LOADS, 'afterText', 'beforeText',
+            ...self::LOADS, 'afterText', 'beforeText', 'suggestion',
             'recommendations.rule', 'recommendations.ruleVersion.rule', 'recommendations.proposer:id,name', 'recommendations.decider:id,name',
         ]);
 
@@ -70,6 +70,13 @@ final class ChangeView
             'comparison' => $change->comparison,
             'before' => $change->beforeText instanceof LegalSourceText ? self::text($change->beforeText) : null,
             'after' => $change->afterText instanceof LegalSourceText ? self::text($change->afterText) : null,
+            // Written by a model and read by nobody: beside the reading, and never in place of it.
+            'suggestion' => $change->suggestion === null ? null : [
+                'en' => $change->suggestion->words,
+                'ar' => $change->suggestion->words_ar,
+                'model' => $change->suggestion->model,
+                'written_at' => $change->suggestion->written_at->toIso8601String(),
+            ],
             'recorded_version_id' => $change->recorded_version_id === null ? null : (int) $change->recorded_version_id,
             'recommendations' => $change->recommendations->sortBy('id')->map(self::recommendation(...))->values()->all(),
         ];

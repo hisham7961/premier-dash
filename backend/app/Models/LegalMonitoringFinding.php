@@ -19,11 +19,11 @@ class LegalMonitoringFinding extends Model
 
     protected $guarded = ['id'];
 
-    protected $attributes = ['how_many' => 1, 'about' => '[]'];
+    protected $attributes = ['how_many' => 1, 'how_many_new' => 0, 'about' => '[]', 'needs' => '[]'];
 
     protected function casts(): array
     {
-        return ['how_many' => 'integer', 'about' => 'array'];
+        return ['how_many' => 'integer', 'how_many_new' => 'integer', 'about' => 'array', 'needs' => 'array'];
     }
 
     public function run(): BelongsTo

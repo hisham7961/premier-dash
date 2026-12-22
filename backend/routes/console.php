@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\Recurrence;
+use App\Domain\Legal\Monitoring\Watch\WatchTurn;
 use App\Domain\Support\Redactor;
 use App\Jobs\RunOdooSyncCycle;
 use Illuminate\Support\Facades\Log;
@@ -334,6 +337,33 @@ Schedule::command('premier:recheck-closes')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Return a signed close to review where its figures have moved since');
+
+/*
+ * The five rhythms at which each legal entity is looked at without anybody asking. Which subject is
+ * looked at in which of them is a setting, read when the pass runs.
+ *
+ * Every rhythm but the first is offered on several days running. A turn is taken once, in the
+ * database, so the second morning finds nothing to do unless the first one was missed. All of them
+ * are over before the notices go out at 07:05.
+ */
+foreach ([
+    Recurrence::DAILY => '40 5 * * *',
+    Recurrence::WEEKLY => '50 5 * * '.implode(',', array_map(
+        static fn (int $day): int => (BusinessTime::weekStartsOn() + $day) % 7,
+        range(0, WatchTurn::OFFERED_FOR[Recurrence::WEEKLY] - 1),
+    )),
+    Recurrence::MONTHLY => '5 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::MONTHLY].' * *',
+    Recurrence::QUARTERLY => '20 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::QUARTERLY].' 1,4,7,10 *',
+    Recurrence::ANNUAL => '35 6 1-'.WatchTurn::OFFERED_FOR[Recurrence::ANNUAL].' 1 *',
+] as $cadence => $when) {
+    Schedule::command('premier:watch-legal-entities --cadence='.$cadence)
+        ->cron($when)
+        ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+        ->name('legal-monitoring-'.$cadence)
+        ->withoutOverlapping(30)
+        ->onOneServer()
+        ->description("Look at each legal entity's {$cadence} subjects, and record what was seen and what could not be looked at");
+}
 
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();

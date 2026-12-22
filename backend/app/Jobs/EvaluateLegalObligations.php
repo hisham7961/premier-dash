@@ -74,42 +74,44 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         CrossBorderReview $crossBorder,
         TaxStanding $standing,
     ): void {
-        // The queue runs as nobody, so the entity this job was given could not be read at all under
-        // the scope. Lifted around the lookup only; the engine lifts again around its own walk, and
-        // `LegalEntityScopeOptOutTest` holds both sites to naming the one entity they were handed.
-        $entity = $context->runUnscoped(fn () => LegalEntity::query()->find($this->legalEntityId));
+        // The queue runs as nobody, so the job says whose records it may read: this entity's, and no
+        // other's, for as long as it runs.
+        $summary = $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $crossBorder, $standing): ?array {
+            $entity = LegalEntity::query()->find($this->legalEntityId);
 
-        if (! $entity instanceof LegalEntity) {
+            // A planned entity is not yet a legal person and owes nothing. An obligation recorded
+            // against one would be counted for a company nobody has formed.
+            if (! $entity instanceof LegalEntity || $entity->isPlanned()) {
+                return null;
+            }
+
+            $run = $runs->begin($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot(), LegalMonitoringRun::BY_SCHEDULE);
+            $summary = $engine->evaluateEntity($entity, $this->asOf === null ? null : CarbonImmutable::parse($this->asOf));
+            $runs->finish($run, $summary['recorded'] + $summary['refreshed'] + $summary['judged_again'], []);
+
+            // Where a supply is taxed, what a presence abroad amounts to, and residence, nexus and
+            // treaty claims: asked again as the rules and records stand on the day the engine worked
+            // to. An answer that has not moved is not written twice, one that has moved has no
+            // conclusion on it any more, and a run for a past period replaces nothing that stands today.
+            $today = CarbonImmutable::parse($summary['as_of']);
+
+            return [
+                ...$summary,
+                'cross_border_answers_changed' => $this->asOf === null ? $crossBorder->again($entity, $today) : 0,
+                'tax_standing_answers_changed' => $this->asOf === null ? $standing->again($entity, $today) : 0,
+            ];
+        });
+
+        if ($summary === null) {
             return;
         }
-
-        if ($entity->isPlanned()) {
-            // §9's obligations are things a legal person owes. A planned entity is not yet a legal
-            // person, and an obligation recorded against one would be counted in the Control Tower's
-            // denominator for a company nobody has formed.
-            return;
-        }
-
-        $run = $context->runUnscoped(fn (): LegalMonitoringRun => $runs->begin(
-            $entity, LegalMonitoringRun::RE_EVALUATION, $this->slot(), LegalMonitoringRun::BY_SCHEDULE,
-        ));
-
-        $summary = $engine->evaluateEntity(
-            $entity,
-            $this->asOf === null ? null : CarbonImmutable::parse($this->asOf),
-        );
-
-        $context->runUnscoped(fn () => $runs->finish($run, $summary['recorded'] + $summary['refreshed'] + $summary['judged_again'], []));
-
-        // The day the engine worked to, which is the entity's own and not the server's.
-        $today = CarbonImmutable::parse($summary['as_of']);
 
         if ($summary['declined'] !== []) {
             // Every refusal to derive is worth a line: a rule stating no period, a fiscal year for an
             // entity whose year nobody recorded. These are the gaps a curator can close, and an
             // engine that swallowed them would look like one with full coverage.
             Log::info('legal.obligations_declined', [
-                'legal_entity_id' => $entity->id,
+                'legal_entity_id' => $this->legalEntityId,
                 'as_of' => $summary['as_of'],
                 'declined' => $summary['declined'],
             ]);
@@ -126,14 +128,14 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             // problems and a future one could quote a value, and a log is the last place to find
             // that out.
             Log::warning('legal.obligations_incomplete', [
-                'legal_entity_id' => $entity->id,
+                'legal_entity_id' => $this->legalEntityId,
                 'as_of' => $summary['as_of'],
                 'incomplete' => $summary['incomplete'],
             ]);
         }
 
         Log::info('legal.obligations_evaluated', [
-            'legal_entity_id' => $entity->id,
+            'legal_entity_id' => $this->legalEntityId,
             'as_of' => $summary['as_of'],
             'considered' => $summary['considered'],
             'recorded' => $summary['recorded'],
@@ -145,22 +147,15 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             // whether this entity's position is fully known, and a flag that appears only when the
             // answer is no is a flag that has to be noticed to be read.
             'complete' => $summary['complete'],
-            // Where a supply is taxed and what a presence abroad amounts to, asked again under
-            // today's rules. An answer that has not moved is not written twice, and a run for a past
-            // period does not replace the answers that stand today.
-            'cross_border_answers_changed' => $this->asOf === null ? $crossBorder->again($entity, $today) : 0,
-            // The same for residence, nexus and treaty claims. One that has moved has no conclusion
-            // on it any more, and whoever concluded has to look again.
-            'tax_standing_answers_changed' => $this->asOf === null
-                ? $context->runUnscoped(static fn (): int => $standing->again($entity, $today))
-                : 0,
+            'cross_border_answers_changed' => $summary['cross_border_answers_changed'],
+            'tax_standing_answers_changed' => $summary['tax_standing_answers_changed'],
         ]);
     }
 
     /** An evaluation that was cut off is on record as one, for whoever asks why a status is old. */
     public function failed(?Throwable $e): void
     {
-        app(LegalEntityContext::class)->runUnscoped(function (): void {
+        app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
             $run = LegalMonitoringRun::query()
                 ->where('legal_entity_id', $this->legalEntityId)
                 ->where('subject', LegalMonitoringRun::RE_EVALUATION)

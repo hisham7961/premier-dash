@@ -400,6 +400,23 @@ return [
             // generous thirty-day window was only ever looked at on day thirty — so the first day it
             // could possibly be reported stale is the first day anybody looked.
             'recheck_hours' => (int) env('LEGAL_MONITORING_RECHECK_HOURS', 24),
+
+            /*
+             * When a scheduled look speaks up. Four distances somebody running the business chose,
+             * and none of them a figure any law states.
+             */
+
+            // Confirmed orders of this many days are set against the same number of days before.
+            'sales_window_days' => (int) env('LEGAL_WATCH_SALES_WINDOW_DAYS', 30),
+
+            // By how much they must have moved, up or down, to be worth telling.
+            'material_sales_change_percent' => (int) env('LEGAL_WATCH_SALES_CHANGE_PERCENT', 25),
+
+            // From how much of a limit the entity is said to be near it.
+            'near_a_limit_percent' => (int) env('LEGAL_WATCH_NEAR_LIMIT_PERCENT', 80),
+
+            // How long a confirmed order may wait for its invoice before it is called missing.
+            'days_to_invoice' => (int) env('LEGAL_WATCH_DAYS_TO_INVOICE', 7),
         ],
 
         'access' => [

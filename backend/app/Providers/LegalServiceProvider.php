@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
@@ -18,10 +19,13 @@ use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
+use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
+use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\RuleReportRows;
@@ -91,6 +95,11 @@ class LegalServiceProvider extends ServiceProvider
 
             return $rules;
         });
+
+        // What a scheduled look reads of the books, and what may put a changed text into plain words.
+        // Both live in modules `Domain\Legal` does not import.
+        $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
+        $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
     }
 
     public function boot(): void

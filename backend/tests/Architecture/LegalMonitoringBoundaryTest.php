@@ -84,4 +84,79 @@ final class LegalMonitoringBoundaryTest extends TestCase
             self::assertDoesNotMatchRegularExpression('/\b(Invoice|InvoiceItem|InvoiceTax|Tax|Payment|SalesOrder|FiscalPosition|Partner)::(query\(\)(?:(?!;).)*->)?(create|update|insert|upsert|delete|forceCreate)\(/s', $code, $path);
         }
     }
+
+    /**
+     * Work nobody is signed in for says whose records it reads. A job is held to its one entity, a
+     * command only chooses which entities to queue, and two read the public list of sources, which
+     * belongs to no company.
+     */
+    #[Test]
+    public function every_unattended_legal_pass_is_held_to_what_it_may_read(): void
+    {
+        $held = [];
+        $public = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php'];
+
+        foreach (self::code('Jobs', 'Console/Commands') as $path => $code) {
+            if (preg_match('/use App\\\\(Domain\\\\Legal|Models\\\\Legal)/', $code) !== 1 || in_array($path, $public, true)) {
+                continue;
+            }
+
+            if (str_starts_with($path, 'Jobs/')) {
+                self::assertStringContainsString('->runOnly($this->legalEntityId,', $code, $path.' reads records without saying whose');
+                self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one entity and could read them all');
+            } else {
+                self::assertStringContainsString('->runUnscoped(', $code, $path.' would find nothing, as nobody is signed in');
+                self::assertStringContainsString('::dispatch(', $code, $path.' should choose who is looked at and queue the look');
+            }
+
+            $held[] = $path;
+        }
+
+        self::assertContains('Jobs/WatchLegalEntity.php', $held);
+        self::assertContains('Console/Commands/WatchLegalEntities.php', $held);
+
+        foreach ($public as $path) {
+            self::assertDoesNotMatchRegularExpression('/LegalEntity\b|LegalObligation|LegalDocument|LegalCase|LegalRisk/', self::code('Jobs', 'Console/Commands')[$path], $path);
+        }
+
+        // Being held to an entity on nobody's behalf is for work with no reader. A page that did it
+        // would show an entity to somebody who was never given it.
+        foreach (self::code('') as $path => $code) {
+            if (str_contains($code, '->runOnly(')) {
+                self::assertStringStartsWith('Jobs/', $path);
+            }
+        }
+    }
+
+    /** Whoever reads why a figure is old is told that a pass was cut off, and not left with silence. */
+    #[Test]
+    public function every_legal_pass_closes_its_own_record_when_it_is_cut_off(): void
+    {
+        foreach (self::code('Jobs') as $path => $code) {
+            if (preg_match('/use App\\\\(Domain\\\\Legal|Models\\\\Legal)/', $code) !== 1) {
+                continue;
+            }
+
+            self::assertStringContainsString('function failed(', $code, $path);
+
+            // Trying again needs a wait between the tries, or three failures take one second.
+            if (preg_match('/\$tries = ([2-9])/', $code) === 1) {
+                self::assertStringContainsString('$backoff', $code, $path);
+            }
+        }
+    }
+
+    /**
+     * One way to tell somebody something. A legal service that wrote its own row would skip the
+     * reader's permissions, their quiet hours, the record of what was sent and the once-only key.
+     */
+    #[Test]
+    public function nothing_in_the_centre_writes_a_notice_itself(): void
+    {
+        foreach (self::code('Domain/Legal', 'Http/Controllers/Api/V1/Legal', 'Providers/Legal', 'Jobs') as $path => $code) {
+            self::assertDoesNotMatchRegularExpression(
+                "/\bNotification::(query\(\)(?:(?!;).)*->)?(create|firstOrCreate|updateOrCreate|insert|upsert|forceCreate)\(|new Notification\(|table\('notifications'\)/s", $code, $path,
+            );
+        }
+    }
 }

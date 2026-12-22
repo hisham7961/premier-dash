@@ -194,6 +194,10 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/BooksSnapshot.php',
             // Answers nobody: it compares a signed close with its figures and moves it to review.
             'Jobs/RecheckApprovedClose.php',
+            // Looks on a schedule. What it finds is kept as a kind and a count, names the permission
+            // it costs, and is told and shown only to whoever holds that.
+            'Jobs/WatchLegalEntity.php',
+            'Providers/Legal/BooksForMonitoring.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
