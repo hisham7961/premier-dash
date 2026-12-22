@@ -245,7 +245,7 @@ function written(saved) {
         </PageSection>
 
         <DutiesAsked :answer="answer" :catalogue="catalogue" :reader="reader" />
-        <CostsAndDates :answer="answer" :scenario="scenario" :reader="reader" />
+        <CostsAndDates :answer="answer" :scenario="scenario" :reader="reader" :is-past="Boolean(runId)" />
         <WhatCouldGoWrong :answer="answer" :reader="reader" />
         <IfDifferent :answer="answer" :reader="reader" />
         <ReliefsAndFindings :answer="answer" :reader="reader" />
