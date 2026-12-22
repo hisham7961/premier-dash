@@ -1119,6 +1119,14 @@ const Map<String, String> _en = {
   'metric.reason.no_legal_coverage':
       'No compliance pack covers this scope — compliance is unknown, not complete',
   'metric.reason.no_obligations_on_record': 'No obligations worked out for this scope yet',
+  'metric.reason.no_loss_relief_rule_in_force':
+      'No approved loss relief rule states how long a loss may be carried or how much of a profit it may absorb in this jurisdiction over this period, so the schedule stops rather than assume either. A missing expiry is not the same as no expiry.',
+  'metric.reason.loss_relief_not_settled':
+      'The approved loss relief rules for this tax disagree, or whether one applies to this entity cannot be settled from what is recorded, so the schedule stops there. No rule is chosen on the business’s behalf.',
+  'metric.reason.taxable_result_not_recorded':
+      'No approved taxable result covers part of this span, so what was carried through it is unknown. It is not taken as nought: a loss or a profit nobody recorded changes every balance after it.',
+  'metric.reason.no_credit_on_register':
+      'No approved credit against this tax is on the register for this period, so none is applied. That means nothing has been recorded, not that nothing could be claimed.',
   'metric.reason.no_rate_rule_in_force':
       'No approved rule states a rate for this tax over this period, so nothing is estimated.',
   'metric.reason.nothing_to_compare':
@@ -3964,6 +3972,14 @@ const Map<String, String> _ar = {
   'metric.reason.no_legal_coverage':
       'لا توجد حزمة امتثال تغطي هذا النطاق — الامتثال غير معروف وليس مكتملاً',
   'metric.reason.no_obligations_on_record': 'لم تُستخرج التزامات لهذا النطاق بعد',
+  'metric.reason.no_loss_relief_rule_in_force':
+      'لا توجد قاعدة معتمدة لترحيل الخسائر تنصّ على مدّة ترحيل الخسارة ولا على نسبة الربح التي تستوعبها في هذه الولاية خلال هذه الفترة، فيتوقّف الجدول بدل افتراض أيٍّ منهما. وغياب أمد الانقضاء ليس كعدم وجوده.',
+  'metric.reason.loss_relief_not_settled':
+      'القواعد المعتمدة لترحيل خسائر هذه الضريبة متعارضة، أو يتعذّر من السجلات حسم انطباق إحداها على هذا الكيان، فيتوقّف الجدول عندها. ولا تُختار قاعدة نيابةً عن المنشأة.',
+  'metric.reason.taxable_result_not_recorded':
+      'لا توجد نتيجة خاضعة للضريبة معتمدة عن جزء من هذه المدة، فما رُحِّل خلالها غير معروف. ولا يُعدّ صفراً، لأن خسارةً أو ربحاً لم يُسجَّل يغيّر كل رصيد بعده.',
+  'metric.reason.no_credit_on_register':
+      'لا يوجد في السجل ائتمان ضريبي معتمد على هذه الضريبة لهذه الفترة، فلا يُطبَّق شيء. وهذا يعني أنه لم يُسجَّل شيء، لا أنه لا يمكن المطالبة بشيء.',
   'metric.reason.no_rate_rule_in_force':
       'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء.',
   'metric.reason.nothing_to_compare': 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً.',

@@ -84,7 +84,10 @@ final class OtherTaxPosition
     /** @var list<string> */
     private const RATE_KINDS = [RuleOutcome::RATE];
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(
+        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly CreditsApplied $credits = new CreditsApplied,
+    ) {}
 
     /**
      * Every tax but the sales tax, over one period.
@@ -160,20 +163,21 @@ final class OtherTaxPosition
         ], $rates);
 
         if ($notEstimable !== null) {
+            $unmeasured = Metric::unavailable(
+                Unavailable::BASE_NOT_MIRRORED,
+                $notEstimable['reason'],
+                ['tax' => $tax],
+                $notEstimable['reason_ar'],
+            );
+
             return [
                 'tax' => $tax,
-                'base' => Metric::unavailable(
-                    Unavailable::BASE_NOT_MIRRORED,
-                    $notEstimable['reason'],
-                    ['tax' => $tax],
-                    $notEstimable['reason_ar'],
-                ),
-                'estimated' => Metric::unavailable(
-                    Unavailable::BASE_NOT_MIRRORED,
-                    $notEstimable['reason'],
-                    ['tax' => $tax],
-                    $notEstimable['reason_ar'],
-                ),
+                'base' => $unmeasured,
+                'estimated' => $unmeasured,
+
+                // Still asked. A credit recorded against a tax this platform cannot estimate has
+                // nothing to be taken from, and is listed rather than lost.
+                'credits' => $this->credits->against($entity, $tax, $from, $to, $unmeasured, $currency, $disclosure),
                 'rules_in_force' => $rulesSeen,
                 'excluded_for_unknown_residence' => null,
             ];
@@ -183,18 +187,22 @@ final class OtherTaxPosition
 
         $estimated = $this->estimate($base['base'], $rates, $currency);
 
+        // Before anything is withheld: what a reader may see of the credits is settled there.
+        $credits = $this->credits->against($entity, $tax, $from, $to, $estimated, $currency, $disclosure);
+
         if (! $disclosure->recorded) {
-            $base['base'] = $this->withheld('finance.view_tax');
+            $base['base'] = TaxDisclosure::withheld('finance.view_tax');
         }
 
         if (! $disclosure->modelled) {
-            $estimated = $this->withheld('legal.view_financial_exposure');
+            $estimated = TaxDisclosure::withheld('legal.view_financial_exposure');
         }
 
         return [
             'tax' => $tax,
             'base' => $base['base'],
             'estimated' => $estimated,
+            'credits' => $credits,
             'rules_in_force' => $rulesSeen,
             'excluded_for_unknown_residence' => $base['excluded'],
         ];
@@ -447,15 +455,5 @@ final class OtherTaxPosition
         }
 
         return $byTax;
-    }
-
-    private function withheld(string $permission): Metric
-    {
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
-            ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
-        );
     }
 }
