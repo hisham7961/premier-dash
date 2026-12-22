@@ -6342,6 +6342,7 @@ const Map<String, String> _en = {
   'legal.products.marketsLeftOut':
       '{shown} of {total} markets are shown. Choose one to see the others.',
   'legal.products.noneFound': 'No product matches.',
+  'legal.products.backToBooks': 'Sales and stock',
   'legal.products.state.not_recorded': 'Not recorded',
   'legal.products.state.not_researched': 'Not researched',
   'legal.products.state.no_record_held': 'No registration on file',
@@ -14404,6 +14405,7 @@ const Map<String, String> _ar = {
   'legal.products.marketsLeftOut':
       'يُعرض {shown} من أصل {total} من الأسواق. اختر سوقاً لرؤية البقية.',
   'legal.products.noneFound': 'لا يوجد منتج مطابق.',
+  'legal.products.backToBooks': 'المبيعات والمخزون',
   'legal.products.state.not_recorded': 'غير مسجَّل',
   'legal.products.state.not_researched': 'لم يُبحث',
   'legal.products.state.no_record_held': 'لا تسجيل في الملف',
