@@ -11,6 +11,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_industries.dart' show appliesSignal;
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -45,6 +46,7 @@ class TaxMattersScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    follows: const {ViewPart.day},
     regions: (context, subject) {
       final desk = TaxDesk(auth, filters, subject);
 
@@ -52,7 +54,7 @@ class TaxMattersScreen extends StatelessWidget {
         AsyncSection<Json>(
           rows: 8,
           panel: true,
-          load: desk.api.registrations,
+          load: () => desk.api.registrations(subject.view),
           builder: (context, answer) => _Matters(desk, answer),
         ),
       ];
@@ -128,7 +130,7 @@ class _Matters extends StatelessWidget {
         if (desk.subject.entity['country_code'] == 'US')
           Panel(
             title: said('us'),
-            rows: [_American(mapOrNull(data['us_classification']))],
+            rows: [_American(mapOrNull(data['us_classification']), viewed: desk.subject.viewed)],
             foot: CompanyFileLink(desk, 'tax'),
           ),
         for (final group in _groups)
@@ -141,7 +143,8 @@ class _Matters extends StatelessWidget {
         Panel(
           title: said('forms'),
           rows: [
-            if (forms.isEmpty) NothingYet(said('formsNone')),
+            if (forms.isEmpty)
+              NothingYet(desk.subject.viewed ? strings('legal.view.nothing') : said('formsNone')),
             for (final form in forms) _Form(form),
           ],
         ),
@@ -246,9 +249,10 @@ class _Form extends StatelessWidget {
 
 /// How the United States classifies the company, which its legal form does not say.
 class _American extends StatelessWidget {
-  const _American(this.classification);
+  const _American(this.classification, {required this.viewed});
 
   final Json? classification;
+  final bool viewed;
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +263,7 @@ class _American extends StatelessWidget {
     return held == null
         ? RecordRow(
             title: strings('legal.shared.notRecorded'),
-            lines: [said('usNone')],
+            lines: [viewed ? strings('legal.view.nothing') : said('usNone')],
             quiet: true,
           )
         : RecordRow(
