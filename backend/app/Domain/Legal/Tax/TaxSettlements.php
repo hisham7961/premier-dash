@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;
@@ -38,7 +38,7 @@ final readonly class TaxSettlements
 
     public const CLAIM_MOVED = 'legal.tax_refund_step_recorded';
 
-    public function __construct(private AuditLogger $audit) {}
+    public function __construct(private AuditLogger $audit, private ReadableBooks $books) {}
 
     /** @return Collection<int, LegalTaxPayment> */
     public function payments(LegalEntity $entity, int $companyId, string $from, string $to): Collection
@@ -318,7 +318,7 @@ final readonly class TaxSettlements
         $authority = $input['authority_id'] ?? null;
 
         return [
-            ...(in_array((int) $input['company_id'], EntityBooks::verifiedCompanies($entity), true) ? [] : ['not_these_books']),
+            ...(in_array((int) $input['company_id'], $this->books->of($entity), true) ? [] : ['not_these_books']),
             ...(in_array($input['tax'], TaxDomain::CHARGED, true) ? [] : ['not_a_tax']),
             ...($input['period_to'] < $input['period_from'] ? ['period_runs_backwards'] : []),
             ...($authority !== null && ! LegalAuthority::query()->whereKey($authority)->where('jurisdiction_id', $input['jurisdiction_id'])->exists()

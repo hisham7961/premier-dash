@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxAdjustments;
 use App\Http\Controllers\Controller;
@@ -44,7 +44,7 @@ class LegalTaxAdjustmentController extends Controller
         ],
     ];
 
-    public function __construct(private readonly TaxAdjustments $adjustments) {}
+    public function __construct(private readonly TaxAdjustments $adjustments, private readonly ReadableBooks $books) {}
 
     /** The adjustments of one period, and the approved rules one may be made under. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -55,7 +55,7 @@ class LegalTaxAdjustmentController extends Controller
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
 
-        abort_unless(in_array((int) $asked['company_id'], EntityBooks::verifiedCompanies($entity), true), 404);
+        abort_unless($this->books->one($entity, (int) $asked['company_id']) !== null, 404);
 
         $rules = [];
 
@@ -101,7 +101,9 @@ class LegalTaxAdjustmentController extends Controller
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
         ]);
 
-        [$row, $problems] = $this->adjustments->record($entity, $input, $request->user());
+        [$row, $problems] = $this->books->one($entity, (int) $input['company_id']) === null
+            ? [null, ['not_these_books']]
+            : $this->adjustments->record($entity, $input, $request->user());
 
         if (! $row instanceof LegalTaxAdjustment) {
             $said = ProblemSentences::explain(self::PROBLEMS, ['This could not be recorded as it was given.', 'تعذّر تسجيل هذا بالصورة المذكورة.'], $problems);

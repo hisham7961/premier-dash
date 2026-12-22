@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
 use App\Domain\Legal\Tax\TaxComputation;
@@ -32,6 +32,7 @@ class LegalTaxWorkingController extends Controller
         private readonly TaxWorkingRecords $records,
         private readonly RuleWorkings $workings,
         private readonly InReadersCurrency $readers,
+        private readonly ReadableBooks $books,
     ) {}
 
     /** The working as it comes out today. */
@@ -105,9 +106,10 @@ class LegalTaxWorkingController extends Controller
         ]);
 
         $this->mustRead($request->user(), $asked['kind']);
-        abort_unless(in_array((int) $asked['company_id'], EntityBooks::verifiedCompanies($entity), true), 404);
+        $book = $this->books->one($entity, (int) $asked['company_id']);
+        abort_unless($book instanceof Company, 404);
 
-        return [$asked['kind'], Company::query()->findOrFail((int) $asked['company_id']), $asked['from'], $asked['to']];
+        return [$asked['kind'], $book, $asked['from'], $asked['to']];
     }
 
     private function mustRead(User $reader, string $kind): void

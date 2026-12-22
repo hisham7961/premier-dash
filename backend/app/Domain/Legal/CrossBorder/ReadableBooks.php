@@ -30,6 +30,12 @@ final readonly class ReadableBooks
         return array_values(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds()));
     }
 
+    /** One of those companies, or nothing where the entity or the reader does not hold it. */
+    public function one(LegalEntity $entity, int $companyId): ?Company
+    {
+        return in_array($companyId, $this->of($entity), true) ? Company::query()->find($companyId) : null;
+    }
+
     /** Whether every company behind the entity is one this reader holds. */
     public function areWhole(LegalEntity $entity): bool
     {
