@@ -60,6 +60,19 @@ class ReportExport extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * The legal entities this file is about, as the request that asked for it recorded them.
+     *
+     * @return list<int>
+     */
+    public function legalEntityIds(): array
+    {
+        $filters = is_array($this->filters) ? $this->filters : [];
+        $named = [$filters['legal_entity_id'] ?? null, ...(array) ($filters['legal_entity_ids'] ?? [])];
+
+        return array_values(array_unique(array_map(intval(...), array_filter($named, is_numeric(...)))));
+    }
+
     public function isDownloadable(): bool
     {
         return $this->status === self::COMPLETED

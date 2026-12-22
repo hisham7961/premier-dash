@@ -1666,6 +1666,9 @@ const Map<String, String> _en = {
   'exports.share': 'Save or share',
   'exports.revoked_company_revoked': 'Covers a company you no longer have access to',
   'exports.revoked_not_permitted': 'Your role no longer includes these figures',
+  'exports.revoked_combined_not_permitted':
+      'Covers several companies, and your role no longer includes combined reporting',
+  'exports.revoked_entity_revoked': 'About a legal entity you no longer have access to',
   'exports.rows': '{n} rows',
   'exports.expired': 'The link has expired. Run the report again.',
   'exports.sensitiveWithheld': 'Some columns are left out for your role',
@@ -4730,6 +4733,9 @@ const Map<String, String> _ar = {
   'exports.share': 'حفظ أو مشاركة',
   'exports.revoked_company_revoked': 'يخصّ شركة لم تعد ضمن صلاحيتك',
   'exports.revoked_not_permitted': 'لم يعد دورك يشمل هذه الأرقام',
+  'exports.revoked_combined_not_permitted':
+      'يجمع أكثر من شركة، ولم يعد دورك يشمل التقارير المجمّعة',
+  'exports.revoked_entity_revoked': 'يخصّ كياناً قانونياً لم يعد ضمن صلاحيتك',
   'exports.rows': '{n} صف',
   'exports.expired': 'انتهت صلاحية الرابط. أعد تشغيل التقرير.',
   'exports.sensitiveWithheld': 'بعض الأعمدة محجوبة عن صلاحيتك',

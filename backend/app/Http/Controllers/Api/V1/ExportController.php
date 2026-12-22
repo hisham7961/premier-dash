@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
@@ -49,6 +50,7 @@ final class ExportController extends Controller
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly AuditLogger $audit,
+        private readonly LegalEntityContext $entities,
     ) {}
 
     /** What this caller may export. */
@@ -317,12 +319,12 @@ final class ExportController extends Controller
         if (($reason = $this->noLongerPermitted($export, $request->user())) !== null) {
             return response()->json([
                 'error' => $reason,
-                // Three reasons, three sentences. They used to be two, and the combined case
-                // was told the first one — that a company had been taken away from them, when
-                // every company was still theirs and only the permission to see them in one
-                // figure had gone.
+                // A sentence for each reason. The combined case used to be told the first one,
+                // that a company had been taken away from them, when every company was still
+                // theirs and only the permission to see them in one figure had gone.
                 'message' => match ($reason) {
                     'company_revoked' => 'This file covers a company you no longer have access to.',
+                    'entity_revoked' => 'This file is about a legal entity you no longer have access to.',
                     'combined_not_permitted' => 'This file covers several companies at once, and your role no longer includes combined reporting.',
                     default => 'Your role no longer includes the figures in this report.',
                 },
@@ -373,11 +375,11 @@ final class ExportController extends Controller
     /**
      * Why this reader may no longer have this file, or null if they still may.
      *
-     * Two questions, because access can be withdrawn in two ways. The companies: the file
+     * Three questions, because access can be withdrawn in three ways. The companies: the file
      * covers a fixed set, recorded when it was written, and every one of them must still be in
      * the reader's scope — the same all-or-nothing rule `AiMessage::stillReadableBy()` applies
      * to a stored turn, for the same reason, since a file cannot be partially handed over.
-     * And the report: a role that no longer includes the subject matter no longer includes a
+     * The legal entities it is about, by the same rule. And the report: a role that no longer includes the subject matter no longer includes a
      * file made of it. A report key the catalogue has since dropped is treated as withdrawn
      * rather than permitted, because nothing left can say who may read it.
      *
@@ -410,6 +412,14 @@ final class ExportController extends Controller
             return 'company_revoked';
         }
 
+        // A file about a legal entity is that entity's, whatever report it came from. Holding its
+        // company is not holding it, and access to it may have been personal and may have ended.
+        $about = $export->legalEntityIds();
+
+        if (array_diff($about, $this->entities->grantedIds()) !== []) {
+            return 'entity_revoked';
+        }
+
         /*
          * The grant alone is not the whole question for a file spanning several companies:
          * combining them is §8's own permission, and a reader who has lost it must not keep
@@ -418,7 +428,7 @@ final class ExportController extends Controller
          * says a company left their access, the second says the companies are still theirs and
          * putting them in one figure is not.
          */
-        if (count($covered) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+        if (max(count($covered), count($about)) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
             return 'combined_not_permitted';
         }
 

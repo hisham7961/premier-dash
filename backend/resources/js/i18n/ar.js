@@ -2216,6 +2216,8 @@ export default {
         download: 'تنزيل',
         revoked_company_revoked: 'يخصّ شركة لم تعد ضمن صلاحيتك',
         revoked_not_permitted: 'لم يعد دورك يشمل هذه الأرقام',
+        revoked_combined_not_permitted: 'يجمع أكثر من شركة، ولم يعد دورك يشمل التقارير المجمّعة',
+        revoked_entity_revoked: 'يخصّ كياناً قانونياً لم يعد ضمن صلاحيتك',
         generate: 'إنشاء',
         generating: 'جارٍ الإنشاء…',
         queued: 'في الانتظار',
