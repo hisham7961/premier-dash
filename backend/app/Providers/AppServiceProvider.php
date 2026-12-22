@@ -25,11 +25,17 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalContractReviewTool;
 use App\Domain\Ai\Tools\Definitions\LegalDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
+use App\Domain\Ai\Tools\Definitions\LegalLawTool;
+use App\Domain\Ai\Tools\Definitions\LegalMissingDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
+use App\Domain\Ai\Tools\Definitions\LegalRisksTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
+use App\Domain\Ai\Tools\Definitions\LegalTaxDueTool;
+use App\Domain\Ai\Tools\Definitions\LegalWorkpaperPackTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReorderTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
@@ -187,6 +193,12 @@ class AppServiceProvider extends ServiceProvider
             app(LegalDocumentsTool::class),
             app(LegalRemediationTool::class),
             app(LegalExpansionTool::class),
+            app(LegalTaxDueTool::class),
+            app(LegalMissingDocumentsTool::class),
+            app(LegalLawTool::class),
+            app(LegalContractReviewTool::class),
+            app(LegalRisksTool::class),
+            app(LegalWorkpaperPackTool::class),
         ], app(GuardrailToolGuard::class)));
     }
 

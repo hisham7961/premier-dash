@@ -34,7 +34,10 @@ final class Block
     /** A report the Reports Centre ran, and what the reader may do with it. */
     public const REPORT = 'report';
 
-    public const TYPES = [self::PARAGRAPH, self::LIST, self::FIGURES, self::TABLE, self::NOTE, self::REPORT];
+    /** A file the reader may have made, which nothing has made yet. */
+    public const OFFER = 'offer';
+
+    public const TYPES = [self::PARAGRAPH, self::LIST, self::FIGURES, self::TABLE, self::NOTE, self::REPORT, self::OFFER];
 
     /** @return array{type: string, text: string} */
     public static function paragraph(string $text): array
@@ -120,6 +123,32 @@ final class Block
             // What it ran under, so the button opens the same report the answer describes and
             // not the Reports Centre's defaults.
             'parameters' => is_array($report['parameters'] ?? null) ? $report['parameters'] : [],
+        ];
+    }
+
+    /**
+     * A file somebody may ask for, with the one route that makes it.
+     *
+     * As with a report, every part of it was put in by the tool from the application's own registry.
+     * The button calls the route as the reader, who is refused there if they may not have it.
+     *
+     * @param  array<string, mixed>  $offer
+     * @return array<string, mixed>
+     */
+    public static function offer(array $offer): array
+    {
+        $both = static fn (mixed $said): ?array => is_array($said) ? ['en' => (string) ($said['en'] ?? ''), 'ar' => (string) ($said['ar'] ?? '')] : null;
+
+        return [
+            'type' => self::OFFER,
+            'key' => (string) ($offer['key'] ?? ''),
+            'label' => $both($offer['label'] ?? null),
+            'about' => (string) ($offer['about'] ?? ''),
+            'holds' => array_values(array_filter(array_map($both, (array) ($offer['holds'] ?? [])))),
+            'path' => (string) ($offer['path'] ?? ''),
+            'parameters' => is_array($offer['parameters'] ?? null) ? $offer['parameters'] : [],
+            'can_make' => (bool) ($offer['can_make'] ?? false),
+            'why_not' => $both($offer['why_not'] ?? null),
         ];
     }
 

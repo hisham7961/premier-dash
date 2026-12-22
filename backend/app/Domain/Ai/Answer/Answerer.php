@@ -364,6 +364,7 @@ final class Answerer implements Answers
         $caveats = [];
         /** @var array<string, array<string, mixed>> Reports that were really run, by their own key. */
         $reports = [];
+        $offers = [];
         $legal = new LegalBasis;
         /** @var list<string> Tools whose result was too sensitive for the route it would have left by. */
         $withheld = [];
@@ -501,6 +502,13 @@ final class Answerer implements Answers
                             $reports[(string) ($payloadOf['report']['key'] ?? count($reports))] = $payloadOf['report'];
                         }
 
+                        // A file that could be made, once for each thing it would be about.
+                        foreach ((array) ($payloadOf['offers'] ?? []) as $offer) {
+                            if (is_array($offer)) {
+                                $offers[($offer['key'] ?? '').'|'.($offer['path'] ?? '')] = $offer;
+                            }
+                        }
+
                         // Kept so the answer can show what was measured rather than only what
                         // the model said about it. The last one wins among the results that
                         // actually carry figures: a model that reads twice has refined its
@@ -633,6 +641,7 @@ final class Answerer implements Answers
             // Every report that was actually run, before its figures: the reader sees what
             // they are looking at, and the offers to open or export it, above the table.
             ...array_map(static fn (array $report): array => Block::report($report), array_values($reports)),
+            ...array_map(static fn (array $offer): array => Block::offer($offer), array_values($offers)),
             ...($legal->tables() === [] ? $this->measured($measured, $locale === 'ar') : $this->legalTables($legal, $measured, $locale === 'ar')),
         ];
 
@@ -644,9 +653,13 @@ final class Answerer implements Answers
         $unverified = $figures->unmatched($text);
 
         if ($isLegal) {
-            // Whatever ran, and also when nothing did. The same sentence a legal tool brings with it,
-            // under the same key, so it is said once.
-            $caveats[LegalDisclosure::STATEMENT_EN] ??= LegalDisclosure::statement();
+            // Whatever ran, and also when nothing did. A legal tool may bring the same sentence, alone or
+            // after one of its own, and it is said once.
+            $said = array_filter(array_keys($caveats), static fn (string $caveat): bool => str_contains($caveat, LegalDisclosure::STATEMENT_EN));
+
+            if ($said === []) {
+                $caveats[LegalDisclosure::STATEMENT_EN] = LegalDisclosure::statement();
+            }
         }
 
         // The tools' own caveats first, before anything said about this particular reply.
