@@ -72,16 +72,26 @@ final class ExpansionAdvisorTest extends TestCase
 
         self::assertSame([(int) $old->id, '7'], $this->quotedRate());
 
-        // A company opened after that day is asked about that day, and what was looked up is as it was.
-        $study = $this->save()->assertCreated()->json('data.id');
-        $later = $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of=2027-01-10")->assertOk()->json('data');
-        $line = collect($this->cellIn($later, 'taxes', $this->here)['rules']['groups'])->firstWhere('tax', 'vat')['lines'][0];
-        self::assertSame(['2027-01-10', (int) $new->id], [$later['rules_as_of'], $line['rule_version_id']]);
-        $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of=next-year")->assertUnprocessable();
-
         $this->travelTo('2027-01-10 09:00:00');
 
         $this->assertBothQuote((int) $new->id, '9', $entity);
+    }
+
+    #[Test]
+    public function a_company_to_be_opened_later_is_compared_by_the_rules_of_that_day(): void
+    {
+        $old = $this->rate('7');
+        $new = $this->supersedeApprovedRule($old, $this->percent('9'));
+        $study = $this->save()->assertCreated()->json('data.id');
+
+        foreach ([['2026-07-15', $old, '7'], ['2027-01-10', $new, '9']] as [$day, $version, $rate]) {
+            $answer = $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of={$day}")->assertOk()->json('data');
+            $line = array_column($this->cellIn($answer, 'taxes', $this->here)['rules']['groups'], null, 'tax')[TaxType::VAT]['lines'][0];
+
+            self::assertSame([$day, (int) $version->id, $rate], [$answer['rules_as_of'], $line['rule_version_id'], $line['rate']]);
+        }
+
+        $this->getJson("/api/v1/legal/expansion-studies/{$study}/comparison?as_of=next-year")->assertUnprocessable();
     }
 
     #[Test]
