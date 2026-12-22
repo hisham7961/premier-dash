@@ -76,7 +76,7 @@ final class LegalTaskApiTest extends TestCase
     public function a_task_can_be_assigned_in_the_same_request_that_opens_it(): void
     {
         [$reader, $obligation] = $this->readerWithObligation(write: true);
-        $worker = $this->userWith([]);
+        $worker = $this->userWith([Permissions::LEGAL_VIEW], [$this->firstCompanyId()]);
 
         $body = $this->actingAs($reader)
             ->postJson('/api/v1/legal/obligations/'.$obligation->id.'/tasks', [
@@ -245,10 +245,30 @@ final class LegalTaskApiTest extends TestCase
     }
 
     #[Test]
+    public function work_is_not_given_to_somebody_who_cannot_open_it(): void
+    {
+        [$reader, $obligation] = $this->readerWithObligation(write: true);
+        $filing = $this->openTask($reader, $obligation);
+        $other = (int) Company::query()->orderByDesc('id')->value('id');
+
+        foreach ([
+            [$this->userWith([Permissions::DASHBOARD_VIEW], [$this->firstCompanyId()]), 'the_person_may_not_read_legal_work'],
+            [$this->userWith([Permissions::LEGAL_VIEW], [$other]), 'the_person_does_not_reach_this_entity'],
+        ] as [$person, $why]) {
+            $this->actingAs($reader)
+                ->postJson('/api/v1/legal/tasks/'.$filing.'/assignment', ['assigned_to' => $person->id])
+                ->assertStatus(422)
+                ->assertJsonPath('problems.0', $why);
+        }
+
+        self::assertNull(Task::query()->withoutGlobalScopes()->findOrFail($filing)->assigned_to);
+    }
+
+    #[Test]
     public function the_board_filters_by_state_and_by_assignee(): void
     {
         [$reader, $obligation] = $this->readerWithObligation(write: true);
-        $worker = $this->userWith([]);
+        $worker = $this->userWith([Permissions::LEGAL_VIEW], [$this->firstCompanyId()]);
 
         $filing = $this->openTask($reader, $obligation, 'File it', Task::OBLIGATION_FILING);
         $this->openTask($reader, $obligation, 'Attach the receipt', Task::OBLIGATION_EVIDENCE);

@@ -73,6 +73,7 @@ final class MissingFacts
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => self::STATE_CURRENCY,
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
+        'no_formation_date_is_recorded_for_this_entity' => self::RECORD,
     ];
 
     /** Why an obligation that applies has no date, and whose move that is. */

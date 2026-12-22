@@ -70,6 +70,20 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+
+        /*
+         * A duty changing its status, and every way a person can make it change. Whoever wanted a
+         * business to look compliant when it was not would do it through one of these.
+         */
+        'obligation.status_changed',
+        'legal.obligation_evidence_accepted',
+        'legal.obligation_evidence_withdrawn',
+        'legal.obligation_evidence_held',
+        'legal.obligation_evidence_released',
+        'legal.obligation_override_requested',
+        'legal.obligation_override_approved',
+        'legal.obligation_override_ended',
+        'legal.obligation_closed',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

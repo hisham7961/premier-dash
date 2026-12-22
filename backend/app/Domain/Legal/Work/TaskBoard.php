@@ -81,6 +81,16 @@ final class TaskBoard
             return [null, ['this_kind_names_somebody:'.$kind]];
         }
 
+        $problems = $assignTo === null ? [] : WorkHolder::problems(
+            $assignTo,
+            $scope['legal_entity_id'] ?? null,
+            $scope['company_id'] ?? null,
+        );
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
         return DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
             // `TaskScope` is lifted for this one lookup, and the reason it is safe to lift is the
             // reason `scopeOf()` exists: a task's scope is DERIVED from its subject, never passed in.
@@ -162,6 +172,18 @@ final class TaskBoard
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
+        }
+
+        // Asked of the person being named. A task on the list of somebody who cannot open what it is
+        // about is a task nobody is doing.
+        $problems = WorkHolder::problems(
+            $to,
+            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            $task->company_id === null ? null : (int) $task->company_id,
+        );
+
+        if ($problems !== []) {
+            return [$task, $problems];
         }
 
         $task->forceFill([

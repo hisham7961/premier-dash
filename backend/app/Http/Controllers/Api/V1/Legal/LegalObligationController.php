@@ -5,17 +5,30 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Domain\Legal\Refusal;
+use App\Domain\Legal\Status\EvidenceRegister;
+use App\Domain\Legal\Status\MissingFacts;
+use App\Domain\Legal\Status\ObligationJudge;
+use App\Domain\Legal\Status\StatusView;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationEscalation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalObligationOverride;
 use App\Models\LegalRuleVersion;
+use App\Models\Task;
+use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * §9's obligations, as far as a reader can see them.
@@ -49,6 +62,8 @@ class LegalObligationController extends Controller
 {
     public function __construct(
         private readonly ObligationRegistry $registry,
+        private readonly EvidenceRegister $register,
+        private readonly EntityClock $clock,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -63,10 +78,11 @@ class LegalObligationController extends Controller
     {
         $query = LegalObligation::query()
             ->with([
-                'jurisdiction:id,code,level,name,name_ar,country_code,timezone',
+                'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
                 'legalEntity:id,name,name_ar,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'owner:id,name',
+                ...StatusView::LOADS,
             ])
             ->withCount('evidence');
 
@@ -90,12 +106,11 @@ class LegalObligationController extends Controller
             $query->whereNotNull('due_on')->whereDate('due_on', '>=', (string) $request->input('due_after'));
         }
 
-        // Past its date and not yet filed. Deliberately not a stored column: an obligation becomes
-        // overdue by the calendar turning over, not by anything happening to the row, so a column
-        // would be wrong every day until something rewrote it.
+        // Past its date and not yet filed, each against the day it is where it is owed. Deliberately
+        // not a stored column: an obligation becomes overdue by the calendar turning over, not by
+        // anything happening to the row, so a column would be wrong every day until rewritten.
         if ($request->boolean('overdue')) {
-            $query->whereNotNull('due_on')
-                ->whereDate('due_on', '<', now()->toDateString())
+            $query->pastDueAt(CarbonImmutable::now())
                 ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES);
         }
 
@@ -119,6 +134,8 @@ class LegalObligationController extends Controller
                 'current_page' => $rows->currentPage(),
                 'last_page' => $rows->lastPage(),
                 'statuses' => LegalObligation::STATUSES,
+                'labels' => LegalObligation::LABELS,
+                'boundary' => LegalObligation::BOUNDARY,
                 'statuses_without_an_answer' => LegalObligation::STATUSES_WITHOUT_AN_ANSWER,
                 'lifecycle_states' => LegalObligation::LIFECYCLE_STATES,
                 'filed_states' => LegalObligation::FILED_STATES,
@@ -137,16 +154,16 @@ class LegalObligationController extends Controller
     {
         $row = LegalObligation::query()
             ->with([
-                'jurisdiction:id,code,level,name,name_ar,country_code,timezone',
+                'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
                 'legalEntity:id,name,name_ar,country_code',
                 'rule:id,key,kind,title,title_ar',
-                'determinedByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'owner:id,name',
                 'recorder:id,name',
-                'evidence' => fn ($q) => $q->with(['recorder:id,name', 'sourceVersion:id,legal_source_id,version_label,status'])
-                    ->orderByDesc('occurred_on')
-                    ->orderByDesc('id'),
+                ...StatusView::LOADS,
+                ...StatusView::EVIDENCE_LOADS,
+                'overrides' => fn ($q) => $q->with(['requester:id,name', 'decider:id,name'])->orderByDesc('id'),
+                'escalations' => fn ($q) => $q->with(['raiser:id,name', 'recipient:id,name', 'answerer:id,name'])->orderByDesc('id'),
                 // §15's R15.10: every rule that asked for this filing, with its own version and the
                 // source that version cites — provenance on the obligation rather than collapsed.
                 'contributions' => fn ($q) => $q->with([
@@ -178,27 +195,24 @@ class LegalObligationController extends Controller
                 'manual_provenance' => $row->manual_provenance,
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
-                'evidence' => $row->evidence
-                    ->map(fn (LegalObligationEvidence $e): array => [
-                        'id' => (int) $e->id,
-                        'kind' => $e->kind,
-                        'reference' => $e->reference,
-                        'description' => $e->description,
-                        'occurred_on' => $e->occurred_on?->toDateString(),
-                        'recorded_at' => $e->recorded_at?->toJSON(),
-                        'recorded_by' => $e->recorder?->name,
-                        'source_version' => $e->sourceVersion === null ? null : [
-                            'id' => (int) $e->sourceVersion->id,
-                            'version_label' => $e->sourceVersion->version_label,
-                            'status' => $e->sourceVersion->status,
-                        ],
-                        // Whether this evidence comes from outside this platform. A receipt from an
-                        // authority and a note somebody typed are both evidence; §9's "pending
-                        // approval is not proof of fulfillment" is about the difference.
-                        'is_independent' => $e->isIndependent(),
+                'missing' => MissingFacts::of($row),
+                'evidence' => StatusView::evidence($row, $this->clock->dayFor($row)),
+                'overrides' => $row->overrides->map(StatusView::override(...))->all(),
+                'escalations' => $row->escalations
+                    ->map(static fn (LegalObligationEscalation $asked): array => [
+                        'id' => (int) $asked->id,
+                        'raised_at' => $asked->raised_at?->toIso8601String(),
+                        // Null when nobody answered a notice and the platform raised it itself.
+                        'raised_by' => $asked->raiser?->name,
+                        'raised_to' => $asked->recipient?->name,
+                        'raised_to_id' => $asked->raised_to === null ? null : (int) $asked->raised_to,
+                        'reason' => $asked->reason,
+                        'answered_at' => $asked->answered_at?->toIso8601String(),
+                        'answered_by' => $asked->answerer?->name,
                     ])
-                    ->values()
                     ->all(),
+                'assignees' => $this->assignees($row),
+                'next_steps' => ObligationDesk::STEPS[$row->lifecycle_state] ?? [],
                 /*
                  * §15: a merged obligation keeps explicit provenance for every rule that
                  * contributed it. Each line says what that rule answered **on its own**, which is
@@ -270,6 +284,13 @@ class LegalObligationController extends Controller
             ],
             'meta' => [
                 'evidence_kinds' => LegalObligationEvidence::KINDS,
+                'evidence_provenances' => LegalObligationEvidence::PROVENANCES,
+                'evidence_shows' => LegalObligationEvidence::SHOWS,
+                'override_may_say' => LegalObligationOverride::REACHABLE,
+                'labels' => LegalObligation::LABELS,
+                // What separates a breach from something that may become one, in one sentence.
+                'boundary' => LegalObligation::BOUNDARY,
+                'running_out_days' => StatusView::RUNNING_OUT_DAYS,
                 // §15: every activity of this entity's that brought a contributing rule in.
                 'contributing_activities' => ObligationMerge::activities($row->contributions),
                 // The order the lines are combined in, so a client can explain the obligation's own
@@ -348,7 +369,12 @@ class LegalObligationController extends Controller
             'reference' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
             'legal_source_version_id' => ['nullable', 'integer'],
-            'occurred_on' => ['nullable', 'date'],
+            'occurred_on' => ['nullable', 'date_format:Y-m-d'],
+            'valid_until' => ['nullable', 'date_format:Y-m-d'],
+            'provenance' => ['sometimes', 'string', Rule::in(LegalObligationEvidence::PROVENANCES)],
+            'shows' => ['sometimes', 'string', Rule::in(LegalObligationEvidence::SHOWS)],
+            'legal_document_id' => ['nullable', 'integer'],
+            'replaces_id' => ['nullable', 'integer'],
             'mark_compliant' => ['sometimes', 'boolean'],
         ]);
 
@@ -358,31 +384,48 @@ class LegalObligationController extends Controller
             return response()->json([
                 'message' => __('legal.obligation_evidence_rejected'),
                 'problems' => $problems,
+                'reasons' => Refusal::explain($problems),
             ], 422);
         }
 
         $marked = false;
+        $statusProblems = [];
 
         if (($validated['mark_compliant'] ?? false) === true) {
-            [$marked, $statusProblems] = $this->registry->markCompliant($row, $request->user());
-
-            if ($statusProblems !== []) {
-                // The evidence stands — it is a record of something that happened, and refusing to
-                // keep it because the status could not move would lose it. The caller is told which
-                // half succeeded.
-                return response()->json([
-                    'message' => __('legal.obligation_recorded_but_status_unchanged'),
-                    'problems' => $statusProblems,
-                    'data' => $this->present($row->fresh() ?? $row),
-                ], 422);
-            }
+            [$marked, $statusProblems] = $this->registry->markCompliant($row, $request->user(), $evidence);
         }
 
-        $this->audit->log('legal.obligation_evidence_recorded', $row, [], [
-            'evidence_id' => (int) $evidence->id,
-            'kind' => $evidence->kind,
-            'marked_compliant' => $marked,
-        ]);
+        // Written down whichever way the status went: the evidence is on record either way.
+        $this->audit->log(
+            'legal.obligation_evidence_recorded',
+            $row,
+            [],
+            [
+                'evidence_id' => (int) $evidence->id,
+                'kind' => $evidence->kind,
+                'marked_compliant' => $marked,
+                'legal_entity_id' => (int) $row->legal_entity_id,
+            ],
+            $request->user(),
+            ObligationJudge::companyOf($row),
+        );
+
+        if ($statusProblems !== []) {
+            // The evidence stands — it is a record of something that happened, and refusing to keep it
+            // because the status could not move would lose it. The caller is told which half succeeded.
+            return response()->json([
+                'message' => __('legal.obligation_recorded_but_status_unchanged'),
+                'problems' => $statusProblems,
+                'reasons' => Refusal::explain($statusProblems),
+                'data' => $this->present($row->fresh() ?? $row),
+            ], 422);
+        }
+
+        if (! $marked && $request->user() instanceof User) {
+            // Not decided here, so it goes to whoever decides: evidence nobody was told about would
+            // hold the duty under review for ever.
+            $this->register->ask($evidence->fresh(['obligation']), $request->user());
+        }
 
         return response()->json([
             'data' => $this->present($row->fresh() ?? $row),
@@ -415,12 +458,9 @@ class LegalObligationController extends Controller
             return response()->json([
                 'message' => __('legal.obligation_closure_rejected'),
                 'problems' => $problems,
+                'reasons' => Refusal::explain($problems),
             ], 422);
         }
-
-        $this->audit->log('legal.obligation_closed', $closed, [], [
-            'compliance_status' => $closed->compliance_status,
-        ]);
 
         return response()->json([
             'data' => $this->present($closed),
@@ -468,6 +508,10 @@ class LegalObligationController extends Controller
             'compliance_status' => $obligation->compliance_status,
             'lifecycle_state' => $obligation->lifecycle_state,
 
+            // The word is never sent on its own: why, since when, under which rule version and
+            // whether anybody stands behind that version travel with it.
+            'status' => StatusView::summary($obligation),
+
             'applies' => $obligation->appliesTo(),
             'is_unknown' => $obligation->isUnknown(),
             'was_filed' => $obligation->wasFiled(),
@@ -509,7 +553,33 @@ class LegalObligationController extends Controller
             return false;
         }
 
-        return $obligation->due_on->toDateString() < now()->toDateString();
+        return $obligation->due_on->toDateString() < $this->clock->dayFor($obligation);
+    }
+
+    /**
+     * Whoever holds a piece of the work, from the task board.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function assignees(LegalObligation $obligation): array
+    {
+        return Task::query()
+            ->forSubject($obligation)
+            ->live()
+            ->whereNotNull('assigned_to')
+            ->with('assignee:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Task $task): array => [
+                'task_id' => (int) $task->id,
+                'kind' => (string) $task->kind,
+                'title' => (string) $task->title,
+                'state' => (string) $task->state,
+                'target_on' => $task->target_on?->toDateString(),
+                'assigned_to' => (int) $task->assigned_to,
+                'name' => $task->assignee?->name,
+            ])
+            ->all();
     }
 
     /**

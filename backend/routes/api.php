@@ -68,6 +68,10 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
+use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
+use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
+use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
+use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -1761,6 +1765,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                 * Whether each duty is met, on what evidence, since when, and what nobody knows.
+                 *
+                 * Read only, and derived on every read. Bound through the model's own scope, so an
+                 * entity out of this reader's reach answers 404. The two registers have addresses of
+                 * their own because each is a list of work and is read without the rest.
+                 */
+                Route::prefix('status')->name('status.')->group(function (): void {
+                    Route::get('/', [ObligationStatusController::class, 'index'])->name('index');
+                    Route::get('{legalEntity}', [ObligationStatusController::class, 'show'])
+                        ->whereNumber('legalEntity')->name('show');
+                    Route::get('{legalEntity}/missing', [ObligationStatusController::class, 'missing'])
+                        ->whereNumber('legalEntity')->name('missing');
+                    Route::get('{legalEntity}/uncovered', [ObligationStatusController::class, 'uncovered'])
+                        ->whereNumber('legalEntity')->name('uncovered');
+                });
+
+                /*
                  * §9's obligations: what each entity owes, why, and what has been done about it.
                  *
                  * Scoped by `LegalEntityScope` on the model rather than by a clause here, so an
@@ -1787,11 +1808,51 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{obligation}', [LegalObligationController::class, 'show'])
                         ->whereNumber('obligation')->name('show');
 
+                    // Every answer it was ever given, and any one of them worked out again.
+                    Route::get('{obligation}/evaluations', [ObligationStatusController::class, 'history'])
+                        ->whereNumber('obligation')->name('evaluations.index');
+                    Route::get('{obligation}/evaluations/{evaluation}/replay', [ObligationStatusController::class, 'replay'])
+                        ->whereNumber('obligation')->whereNumber('evaluation')->name('evaluations.replay');
+
+                    // Open to a reader, because the person asked to step in need not be somebody who
+                    // manages obligations. The desk refuses anybody but them.
+                    Route::post('{obligation}/escalations/{escalation}/answer', [ObligationWorkController::class, 'answer'])
+                        ->whereNumber('obligation')->whereNumber('escalation')->name('escalations.answer');
+
+                    // Deciding on a judgement that replaces the worked-out status is an approval, and
+                    // costs what every approval of an action costs.
+                    Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                        Route::post('{obligation}/overrides/{override}/approve', [ObligationOverrideController::class, 'approve'])
+                            ->middleware('reauth')
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.approve');
+                        Route::post('{obligation}/overrides/{override}/reject', [ObligationOverrideController::class, 'reject'])
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.reject');
+                    });
+
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
                             ->whereNumber('obligation')->name('evidence.store');
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
+
+                        foreach (['accept', 'reject', 'withdraw', 'hold', 'release'] as $decision) {
+                            Route::post('{obligation}/evidence/{evidence}/'.$decision, [ObligationEvidenceController::class, $decision])
+                                ->whereNumber('obligation')->whereNumber('evidence')->name('evidence.'.$decision);
+                        }
+
+                        Route::post('{obligation}/overrides', [ObligationOverrideController::class, 'store'])
+                            ->whereNumber('obligation')->name('overrides.store');
+                        Route::post('{obligation}/overrides/{override}/end', [ObligationOverrideController::class, 'end'])
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.end');
+
+                        Route::get('{obligation}/people', [ObligationWorkController::class, 'people'])
+                            ->whereNumber('obligation')->name('people');
+                        Route::post('{obligation}/assign', [ObligationWorkController::class, 'assign'])
+                            ->whereNumber('obligation')->name('assign');
+                        Route::post('{obligation}/progress', [ObligationWorkController::class, 'progress'])
+                            ->whereNumber('obligation')->name('progress');
+                        Route::post('{obligation}/escalate', [ObligationWorkController::class, 'escalate'])
+                            ->whereNumber('obligation')->name('escalate');
 
                         // Opening work is done from the obligation it is about, never from a generic
                         // route taking a subject type and id: `TaskBoard::scopeOf()` derives a task's
