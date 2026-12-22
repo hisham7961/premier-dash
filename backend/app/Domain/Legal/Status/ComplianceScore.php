@@ -72,7 +72,12 @@ final class ComplianceScore
                 $uncovered === 0
                     ? 'No jurisdiction is in scope.'
                     : sprintf('%d jurisdiction(s) in scope and none has a published pack.', $uncovered),
-                ['jurisdictions_in_scope' => $uncovered, 'jurisdictions_covered' => 0, 'compliance_unknown' => $counts[LegalObligation::UNKNOWN]],
+                [
+                    'jurisdictions_in_scope' => $uncovered,
+                    'jurisdictions_covered' => 0,
+                    'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
+                    'method' => self::method($counts, 0, $uncovered),
+                ],
                 $uncovered === 0
                     ? 'لا يوجد نطاق قضائي ضمن النطاق المختار.'
                     : sprintf('يوجد %d نطاق قضائي ضمن النطاق المختار ولا تحمل أي منها حزمة منشورة.', $uncovered),
@@ -93,6 +98,7 @@ final class ComplianceScore
                     'obligations_on_record' => $counts['total'],
                     'applicability_unknown' => $undecided,
                     'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
+                    'method' => self::method($counts, $covered, $uncovered),
                 ],
                 $undecided > 0
                     ? sprintf('لا يُعرف أي التزام ينطبق. تعذّر البتّ في %d منها.', $undecided)
@@ -120,6 +126,7 @@ final class ComplianceScore
             'obligations_in_breach' => $counts[LegalObligation::NON_COMPLIANT],
             'obligations_at_risk' => $counts[LegalObligation::AT_RISK],
             'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
+            'method' => self::method($counts, $covered, $uncovered),
         ];
 
         [$gaps, $gapsAr] = self::leavesOut($counts, $covered, $uncovered);
@@ -137,6 +144,35 @@ final class ComplianceScore
             $meta,
             'يغطي جزءاً من النطاق: '.implode('؛ ', $gapsAr).'.',
         );
+    }
+
+    /**
+     * How the share was reached, said wherever a share is, and where there is none.
+     *
+     * There are no weights, and that is stated rather than left to be wondered about: it is one
+     * count over another, so a serious breach cannot be averaged away by small things done well.
+     *
+     * @param  array<string, int>  $counts
+     * @return array<string, mixed>
+     */
+    private static function method(array $counts, int $covered, int $uncovered): array
+    {
+        return [
+            'weights' => null,
+            'denominator' => $counts['applicable'],
+            'coverage' => ['jurisdictions_covered' => $covered, 'jurisdictions_without_rules' => $uncovered],
+            'exclusions' => [
+                'not_applicable' => $counts['not_applicable'],
+                'could_not_be_decided' => $counts['applicability_unknown'],
+            ],
+            'unknown_count' => $counts[LegalObligation::UNKNOWN],
+            'how_this_was_measured' => [
+                'en' => 'Duties with accepted evidence that they were met, divided by all the duties that apply. '
+                    .'Every duty counts the same. What could not be decided is left out and counted beside it.',
+                'ar' => 'عدد الالتزامات التي عليها دليل مقبول بالوفاء بها، مقسومًا على كل الالتزامات المنطبقة. '
+                    .'لكل التزام الوزن نفسه، وما تعذّر البتّ فيه يبقى خارج النسبة ويُذكر عدده بجانبها.',
+            ],
+        ];
     }
 
     /**

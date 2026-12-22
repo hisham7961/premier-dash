@@ -17,6 +17,7 @@ use App\Domain\Legal\Status\RuleStanding;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Status\StatusOverrides;
 use App\Domain\Legal\Work\WorkHolder;
+use App\Domain\Reporting\Definition\StatusLabels;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,6 +58,9 @@ final class LegalStatusVocabularyTest extends TestCase
             self::assertNotSame('', trim($label['en']), $status);
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $label['ar'], $status);
         }
+
+        // The words a report file prints are the words the screens print.
+        self::assertSame(LegalObligation::LABELS, StatusLabels::sets()[StatusLabels::COMPLIANCE_STATUS]);
 
         self::assertCount(7, array_unique(array_column(LegalObligation::LABELS, 'en')));
         self::assertCount(7, array_unique(array_column(LegalObligation::LABELS, 'ar')));

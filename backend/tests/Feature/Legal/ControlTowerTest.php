@@ -288,6 +288,16 @@ final class ControlTowerTest extends TestCase
 
         self::assertSame(1, $meta['compliance_unknown']);
 
+        // Everything a reader needs to judge the share, in one block and in both languages. No weights,
+        // and that is said rather than left out.
+        self::assertSame(
+            ['weights', 'denominator', 'coverage', 'exclusions', 'unknown_count', 'how_this_was_measured'],
+            array_keys($meta['method']),
+        );
+        self::assertNull($meta['method']['weights']);
+        self::assertSame(1, $meta['method']['exclusions']['could_not_be_decided']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $meta['method']['how_this_was_measured']['ar']);
+
         // And where there is no score at all, what is unknown is still counted.
         LegalObligation::query()->withoutLegalEntityScope()->where('applicability', 'yes')->each(
             fn (LegalObligation $row) => $row->forceFill([
@@ -298,6 +308,7 @@ final class ControlTowerTest extends TestCase
 
         self::assertSame(Metric::UNAVAILABLE, $none->state);
         self::assertSame(2, $none->meta['compliance_unknown']);
+        self::assertSame(2, $none->meta['method']['unknown_count']);
     }
 
     #[Test]

@@ -21,8 +21,12 @@ use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\AbstractLogger;
+use Psr\Log\LoggerInterface;
+use Stringable;
 use Tests\Support\LegalRuleHarness;
 use Tests\TestCase;
 
@@ -377,6 +381,59 @@ final class ObligationStatusApiTest extends TestCase
             ->assertJsonPath('data.status.worked_out_status', LegalObligation::PENDING)
             ->assertJsonPath('data.status.because.code', 'an_approved_override')
             ->assertJsonPath('data.status.override.overridden_from', LegalObligation::PENDING);
+    }
+
+    #[Test]
+    public function a_judgement_in_place_of_the_status_reaches_the_security_log(): void
+    {
+        $row = $this->owed();
+        $written = [];
+        Log::shouldReceive('channel')->with('security')->andReturnUsing(function () use (&$written): LoggerInterface {
+            return new class($written) extends AbstractLogger
+            {
+                /** @param  list<array{string, array<string, mixed>}>  $written */
+                public function __construct(private array &$written) {}
+
+                public function log($level, string|Stringable $message, array $context = []): void
+                {
+                    $this->written[] = [(string) $message, $context];
+                }
+            };
+        });
+        Log::shouldReceive('info', 'debug', 'warning')->andReturnNull();
+
+        $this->actingAs($this->person(self::MANAGER))->postJson(self::on($row, '/overrides'), [
+            'judged_as' => LegalObligation::AT_RISK, 'override_reason' => 'The return is late at the accountant.',
+        ])->assertCreated();
+
+        $line = collect($written)->firstWhere(0, 'legal.obligation_override_requested');
+        self::assertNotNull($line, 'It was not written to the security log.');
+        self::assertArrayHasKey('audit_id', $line[1]);
+    }
+
+    /**
+     * At eleven at night where the duty is owed, its last day is not over yet, whatever day it is
+     * on the server or in the business's own zone; an hour later it is.
+     */
+    #[Test]
+    public function a_duty_is_late_by_the_day_it_is_where_it_is_owed(): void
+    {
+        $row = $this->owed();
+        $this->jurisdiction()->forceFill(['timezone' => 'Asia/Dubai'])->save();
+        LegalObligation::query()->toBase()->where('id', $row->id)
+            ->update(['due_on' => '2027-01-28', 'due_timezone' => 'Asia/Dubai', 'due_rule_version_id' => $row->determined_rule_version_id]);
+        $reader = $this->person();
+
+        foreach ([['2027-01-28 19:00:00', false, '2027-01-28'], ['2027-01-28 20:30:00', true, '2027-01-29']] as [$utc, $late, $day]) {
+            $this->travelTo($utc.' UTC');
+
+            $listed = $this->actingAs($reader)->getJson('/api/v1/legal/obligations')->assertOk()->json('data.0');
+            self::assertSame($late, $listed['is_overdue'], $utc);
+            self::assertSame(
+                $day,
+                $this->actingAs($reader)->getJson('/api/v1/legal/status/'.$this->entity()->id)->assertOk()->json('data.today'),
+            );
+        }
     }
 
     private function tokenOf(User $user, bool $confirmed): string
