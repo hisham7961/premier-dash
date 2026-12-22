@@ -61,6 +61,8 @@ final class DemoDatasetGenerator
         $this->warehousesAndLocations();
         $this->transactions();
         $this->inventory();
+        $this->bankStatements();
+        $this->attachedFiles();
 
         foreach ($this->out as $model => $records) {
             $this->store->put($model, $records);
@@ -1946,6 +1948,173 @@ final class DemoDatasetGenerator
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────
+
+    /**
+     * What the bank recorded on each operating account: a line for every posting to it, on the day it
+     * was posted, and a statement for every month that has ended.
+     *
+     * It agrees with the ledger but for four things, put there to be found: a fee the bank took and
+     * nobody booked, two movements nobody matched, one matched in part, and one month for which nobody
+     * entered a statement. The cash boxes have no statements, as is usual.
+     *
+     * Nothing here takes a number from the generator, or every figure drawn after it would change.
+     */
+    private function bankStatements(): void
+    {
+        $this->out['account.bank.statement'] = [];
+        $this->out['account.bank.statement.line'] = [];
+        $today = CarbonImmutable::now();
+        $monthsAgo = static fn (int $back): string => $today->startOfMonth()->subMonths($back)->format('Y-m');
+
+        foreach ([1, 2] as $companyId) {
+            $postings = array_values(array_filter(
+                $this->out['account.move.line'],
+                fn (array $line): bool => $line['parent_state'] === 'posted' && $line['account_id'][0] === $this->ids["account.{$companyId}.1010"],
+            ));
+            usort($postings, static fn (array $a, array $b): int => [$a['date'], $a['id']] <=> [$b['date'], $b['id']]);
+
+            $balance = BigDecimal::zero();
+
+            foreach (self::byMonth($postings) as $month => $ofTheMonth) {
+                $moved = array_reduce($ofTheMonth, static fn (BigDecimal $sum, array $line): BigDecimal => $sum->plus($line['balance']), BigDecimal::zero());
+
+                if ($companyId === 2 && $month === $monthsAgo(5)) {
+                    // Nobody entered this month, and the bank went on counting.
+                    $balance = $balance->plus($moved);
+
+                    continue;
+                }
+
+                $statement = null;
+
+                if ($month < $monthsAgo(0)) {
+                    $computed = $balance->plus($moved);
+                    $stated = $companyId === 1 && $month === $monthsAgo(4) ? $computed->minus('12.500') : $computed;
+                    $statement = $this->bankStatement($companyId, $ofTheMonth, $balance, $stated, $computed);
+                    $balance = $stated;
+                }
+
+                $lately = $companyId === 1 && $month === $monthsAgo(1);
+
+                foreach ($ofTheMonth as $place => $line) {
+                    $this->bankStatementLine($companyId, $line, $statement, match (true) {
+                        $lately && $place < 2 => '1',
+                        $lately && $place === 2 => '0.4',
+                        default => '0',
+                    });
+                }
+            }
+        }
+    }
+
+    /** @param  non-empty-list<array<string, mixed>>  $lines  the ledger's, of one month and in order */
+    private function bankStatement(int $companyId, array $lines, BigDecimal $opening, BigDecimal $stated, BigDecimal $computed): int
+    {
+        $id = 45000 + count($this->out['account.bank.statement']);
+        $base = $this->companyCurrency($companyId);
+
+        $this->out['account.bank.statement'][] = [
+            'id' => $id,
+            'journal_id' => [$this->ids["journal.{$companyId}.bank"], 'Bank'],
+            'company_id' => [$companyId, "Company {$companyId}"],
+            'date' => end($lines)['date'],
+            'first_line_index' => self::bankOrder($lines[0]['date'], 46000 + count($this->out['account.bank.statement.line'])),
+            'currency_id' => [$this->currencyId($base), $base],
+            'balance_start' => (string) $opening,
+            'balance_end_real' => (string) $stated,
+            'balance_end' => (string) $computed,
+            'write_date' => end($lines)['write_date'],
+        ];
+
+        return $id;
+    }
+
+    /**
+     * @param  array<string, mixed>  $posting  the ledger line on the bank account
+     * @param  string  $open  how much of it nobody has matched, from nought to one
+     */
+    private function bankStatementLine(int $companyId, array $posting, ?int $statement, string $open): void
+    {
+        $id = 46000 + count($this->out['account.bank.statement.line']);
+        $base = $this->companyCurrency($companyId);
+
+        $this->out['account.bank.statement.line'][] = [
+            'id' => $id,
+            'journal_id' => [$this->ids["journal.{$companyId}.bank"], 'Bank'],
+            'company_id' => [$companyId, "Company {$companyId}"],
+            'statement_id' => $statement === null ? false : [$statement, 'Statement'],
+            'move_id' => $posting['move_id'],
+            'date' => $posting['date'],
+            'internal_index' => self::bankOrder($posting['date'], $id),
+            'amount' => $posting['balance'],
+            'currency_id' => [$this->currencyId($base), $base],
+            'foreign_currency_id' => false,
+            'amount_currency' => '0',
+            'is_reconciled' => $open === '0',
+            // What is open has the other sign, as it does in Odoo.
+            'amount_residual' => (string) BigDecimal::of($posting['balance'])->multipliedBy($open)->negated()->toScale(6, RoundingMode::HalfUp),
+            'write_date' => $posting['write_date'],
+        ];
+    }
+
+    /** The key Odoo orders statement lines by: the day, the place within it, and the id. */
+    private static function bankOrder(string $date, int $id): string
+    {
+        return str_replace('-', '', $date).'2147483646'.str_pad((string) $id, 10, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $lines  in order
+     * @return array<string, non-empty-list<array<string, mixed>>>
+     */
+    private static function byMonth(array $lines): array
+    {
+        $months = [];
+
+        foreach ($lines as $line) {
+            $months[substr($line['date'], 0, 7)][] = $line;
+        }
+
+        return $months;
+    }
+
+    /**
+     * That a document has a file, for some of them: four supplier bills in five, every second credit
+     * note and entry, and one customer invoice in three. Decided by the document's own number.
+     */
+    private function attachedFiles(): void
+    {
+        $files = [];
+        $file = static function (string $model, int $record, string|false $field, string $when) use (&$files): void {
+            $files[] = [
+                'id' => 48000 + count($files),
+                'res_model' => $model,
+                'res_id' => $record,
+                'res_field' => $field,
+                'create_date' => $when,
+                'write_date' => $when,
+            ];
+        };
+
+        foreach ($this->out['account.move'] as $move) {
+            $has = match ($move['move_type']) {
+                'in_invoice' => $move['id'] % 5 !== 0,
+                'out_invoice' => $move['id'] % 3 === 0,
+                default => $move['id'] % 2 === 0,
+            };
+
+            if ($has) {
+                $file('account.move', $move['id'], false, $move['write_date']);
+            }
+
+            // The print Odoo makes of an invoice it sent. It is no evidence for it, and is not copied.
+            if ($move['move_type'] === 'out_invoice' && $move['id'] % 7 === 0) {
+                $file('account.move', $move['id'], 'invoice_pdf_report_file', $move['write_date']);
+            }
+        }
+
+        $this->out['ir.attachment'] = $files;
+    }
 
     /** The display name Odoo would return in a many2one tuple for a partner. */
     private function partnerLabel(int $partnerId): string
