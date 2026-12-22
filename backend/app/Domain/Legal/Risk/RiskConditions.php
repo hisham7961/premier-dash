@@ -288,6 +288,7 @@ final class RiskConditions
             'asks' => $version === null ? [] : array_map(static fn (array $one): array => [
                 ...$one,
                 'value' => $disclosure->parties ? ($answers[$one['input']] ?? null) : null,
+                'is_answered' => array_key_exists($one['input'], $answers),
             ], self::questions($version, (int) $risk->jurisdiction_id)),
             'may_change' => $mayChange,
         ];
