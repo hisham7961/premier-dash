@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
+use App\Http\Controllers\Api\V1\Legal\CompanyMailboxController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
@@ -55,6 +56,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
@@ -63,6 +65,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
+use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
@@ -1122,6 +1125,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // under that entity, and this is where somebody looks who does not know which.
                 Route::get('documents', [LegalDocumentController::class, 'search'])->name('documents.search');
 
+                // The same for letters: the inbox across every entity the reader reaches.
+                Route::get('correspondence', [LegalCorrespondenceController::class, 'search'])->name('correspondence.search');
+
+                /*
+                | Which company's mailbox may be read for official letters. No mail service is
+                | connected, so the authorisation is a record and asking for messages is refused:
+                | an empty list would read as a mailbox with nothing in it.
+                */
+                Route::prefix('mailboxes')->name('mailboxes.')->group(function (): void {
+                    Route::get('/', [CompanyMailboxController::class, 'index'])->name('index');
+                    Route::get('{mailbox}/messages', [CompanyMailboxController::class, 'messages'])
+                        ->whereNumber('mailbox')->middleware('permission:legal.manage_documents')->name('messages');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::post('/', [CompanyMailboxController::class, 'store'])->name('store');
+                        Route::post('{mailbox}/withdrawal', [CompanyMailboxController::class, 'withdraw'])
+                            ->whereNumber('mailbox')->name('withdraw');
+                    });
+                });
+
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
@@ -1308,6 +1331,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('correspondence.index');
                     Route::get('{entity}/correspondence/{correspondence}', [LegalCorrespondenceController::class, 'show'])
                         ->whereNumber('entity')->whereNumber('correspondence')->name('correspondence.show');
+                    Route::get('{entity}/correspondence/{correspondence}/drafts/{version}', [LegalReplyController::class, 'version'])
+                        ->whereNumber('entity')->whereNumber('correspondence')->whereNumber('version')
+                        ->name('correspondence.drafts.show');
 
                     /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
@@ -1462,12 +1488,47 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalCorrespondenceController::class, 'store'])->name('store');
+                            Route::patch('{correspondence}', [LegalCorrespondenceController::class, 'update'])
+                                ->whereNumber('correspondence')->name('update');
+
+                            // The answer: opened, written version by version, and started again as a
+                            // new one once it has been approved.
+                            Route::post('{correspondence}/reply', [LegalReplyController::class, 'store'])
+                                ->whereNumber('correspondence')->name('reply');
+                            Route::post('{correspondence}/drafts', [LegalReplyController::class, 'save'])
+                                ->whereNumber('correspondence')->name('drafts.store');
+                            Route::post('{correspondence}/revision', [LegalReplyController::class, 'revise'])
+                                ->whereNumber('correspondence')->name('revision');
+
+                            // What the authority asked to be sent with it.
+                            Route::post('{correspondence}/requirements', [LegalCorrespondenceWorkController::class, 'addItem'])
+                                ->whereNumber('correspondence')->name('requirements.store');
+                            Route::patch('{correspondence}/requirements/{requirement}', [LegalCorrespondenceWorkController::class, 'decideItem'])
+                                ->whereNumber('correspondence')->whereNumber('requirement')->name('requirements.update');
+                            Route::delete('{correspondence}/requirements/{requirement}', [LegalCorrespondenceWorkController::class, 'removeItem'])
+                                ->whereNumber('correspondence')->whereNumber('requirement')->name('requirements.destroy');
+
+                            // One paper of this letter's file. The same grant as the register's own
+                            // download, and the same checks when it is served.
+                            Route::get('{correspondence}/evidence/{document}/download', [LegalCorrespondenceController::class, 'evidence'])
+                                ->whereNumber('correspondence')->whereNumber('document')->name('evidence.download');
+
                             Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
                                 ->whereNumber('correspondence')->name('approval-request');
                             Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
                                 ->whereNumber('correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
+                        });
+
+                    // Work given out about a letter goes on the shared board, so it costs what every
+                    // task on that board costs.
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/correspondence/{correspondence}')->name('correspondence.')
+                        ->whereNumber('entity')->whereNumber('correspondence')
+                        ->group(function (): void {
+                            Route::get('people', [LegalCorrespondenceWorkController::class, 'people'])->name('people');
+                            Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {

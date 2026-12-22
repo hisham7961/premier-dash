@@ -72,6 +72,11 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+        // A letter approved, recorded as sent, or answered, and whose mailbox may be read.
+        'legal.correspondence.state_changed',
+        'legal.correspondence.approval_refused',
+        'legal.correspondence.mailbox_authorised',
+        'legal.correspondence.mailbox_withdrawn',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

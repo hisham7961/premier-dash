@@ -93,6 +93,46 @@ final class Passages
     }
 
     /**
+     * Where these words stand in the text, or null where they do not.
+     *
+     * Matched as the readers match: whatever way a letter or a figure was written, and across line
+     * breaks. What comes back is the place, with the words as they were asked for.
+     */
+    public static function find(string $text, bool $paged, string $words): ?Passage
+    {
+        $wanted = self::flat($words);
+
+        if ($wanted === '') {
+            return null;
+        }
+
+        $lines = self::lines($text, $paged);
+
+        foreach ($lines as $index => $line) {
+            $here = self::flat($line->words);
+            $joined = $here;
+
+            // Only as many of the lines below as the passage could run over.
+            for ($next = $index + 1; mb_strlen($joined) < mb_strlen($here) + mb_strlen($wanted) && isset($lines[$next]); $next++) {
+                $joined .= ' '.self::flat($lines[$next]->words);
+            }
+
+            $at = mb_strpos($joined, $wanted);
+
+            if ($at !== false && $at < max(1, mb_strlen($here))) {
+                return new Passage(trim($words), $line->line, $line->page, $line->section);
+            }
+        }
+
+        return null;
+    }
+
+    private static function flat(string $words): string
+    {
+        return mb_strtolower(trim(preg_replace('/\s+/u', ' ', Folded::text($words)) ?? $words));
+    }
+
+    /**
      * Every line with its line number, its page if pages are known, and the clause it falls under.
      *
      * @return list<array{0: int, 1: ?int, 2: ?string, 3: string}>

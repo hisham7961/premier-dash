@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
@@ -18,6 +17,7 @@ use App\Domain\Legal\Documents\DocumentSearch;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
+use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
 use App\Jobs\ReadLegalDocument;
 use App\Models\LegalDocument;
@@ -60,8 +60,8 @@ final class LegalDocumentController extends Controller
         private readonly Attachments $attachments,
         private readonly CompanyContext $companies,
         private readonly LegalDocumentView $view,
+        private readonly LegalDocumentDelivery $delivery,
         private readonly DocumentSearch $search = new DocumentSearch,
-        private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
     /** The vocabulary a client needs before it can draw a filing cabinet. A catalogue, not data. */
@@ -293,74 +293,12 @@ final class LegalDocumentController extends Controller
         return $this->answered($updated, $problems, $request);
     }
 
-    /**
-     * The only way to the bytes — R22.10, R22.19, R22.16.
-     *
-     * Checks the scope, opens the sealed original, compares it with the hash recorded when it
-     * arrived, writes one audit row and streams that same copy. The check is before the stream and
-     * not after: a file whose bytes no longer match what arrived is not evidence, and handing it
-     * over while recording a mismatch would be the wrong order of operations.
-     */
+    /** The only way to the bytes. Everything it checks and records is in {@see LegalDocumentDelivery}. */
     public function download(Request $request, LegalEntity $entity, LegalDocument $document): StreamedResponse|JsonResponse
     {
         $this->view->admit($entity, $document);
 
-        $attachment = $document->attachment;
-
-        abort_if($attachment === null, 404);
-
-        [$bytes, $problems] = $this->register->openOriginal($document);
-
-        if ($bytes === null) {
-            $why = match ($problems) {
-                ['quarantined:file'] => AttachmentRefused::quarantined()->said,
-                ['integrity:bytes_discarded'] => [
-                    'en' => 'The file was removed when the period it had to be kept for ended. What was recorded about it stays.',
-                    'ar' => 'أُزيل الملف بانتهاء المدة المقرَّرة لحفظه، وبقي ما سُجِّل عنه.',
-                ],
-                default => [
-                    'en' => 'The stored copy is not the file that arrived, so it is not handed over.',
-                    'ar' => 'النسخة المحفوظة ليست الملف الذي وصل، ولذلك لا تُسلَّم.',
-                ],
-            };
-
-            // A file set aside or removed on schedule is not a finding. One that changed, or went
-            // missing, is.
-            if (! in_array($problems, [['quarantined:file'], ['integrity:bytes_discarded']], true)) {
-                $this->audit->log(
-                    'legal.document.integrity_failed',
-                    $document,
-                    [],
-                    ['legal_entity_id' => (int) $document->legal_entity_id, 'problems' => $problems],
-                    $request->user(),
-                );
-            }
-
-            // 409, not 404 and not 500: the document exists and the reader may have it, but there is
-            // no copy this platform can stand behind. A named conflict is what a screen can explain.
-            return response()->json(['message' => $why['en'], 'message_ar' => $why['ar'], 'problems' => $problems], 409);
-        }
-
-        $this->audit->log(
-            'legal.document.downloaded',
-            $document,
-            [],
-            [
-                'legal_entity_id' => (int) $document->legal_entity_id,
-                'classification' => (string) $document->classification,
-                'sha256' => (string) $attachment->sha256,
-            ],
-            $request->user(),
-        );
-
-        return response()->streamDownload(static function () use ($bytes): void {
-            echo $bytes;
-        }, (string) $attachment->original_name, [
-            'Content-Type' => (string) $attachment->mime,
-            'Content-Length' => (string) strlen($bytes),
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return $this->delivery->hand($document, $request->user());
     }
 
     private function listing(Request $request, ?LegalEntity $entity): JsonResponse
@@ -396,7 +334,7 @@ final class LegalDocumentController extends Controller
 
         $reader = $request->user();
         $disclosure = DocumentDisclosure::visibleTo($reader);
-        $companies = $this->companies->ids();
+        $companies = $this->companies->grantedIds();
         $found = $this->search->page($filters, $disclosure, $companies, $entity === null ? null : (int) $entity->id, $page, $perPage);
         $window = isset($filters['expiring_within_days']) ? (int) $filters['expiring_within_days'] : null;
 

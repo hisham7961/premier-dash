@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Reauthentication;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\User;
@@ -50,7 +53,10 @@ use Illuminate\Validation\Rule;
  */
 class LegalApprovalController extends Controller
 {
-    public function __construct(private readonly ApprovalGate $gate) {}
+    public function __construct(
+        private readonly ApprovalGate $gate,
+        private readonly CorrespondenceThread $letters,
+    ) {}
 
     /**
      * What is waiting, and what has been decided.
@@ -173,6 +179,11 @@ class LegalApprovalController extends Controller
             'qualification' => ['sometimes', 'nullable', 'string', 'max:200'],
         ]);
 
+        if (ApprovalOperation::needsARecentPassword((string) $approval->operation)
+            && ! Reauthentication::isFresh(Reauthentication::tokenOf($request->user()))) {
+            return EnsureRecentAuthentication::refusal();
+        }
+
         [$row, $problems] = $this->gate->approve(
             (int) $approval->id,
             $request->user(),
@@ -180,6 +191,10 @@ class LegalApprovalController extends Controller
             $data['note'] ?? null,
             $data['qualification'] ?? null,
         );
+
+        if ($row !== null) {
+            $this->letters->decided($row, $request->user());
+        }
 
         return $this->answer($row, $problems, $request);
     }
@@ -198,6 +213,10 @@ class LegalApprovalController extends Controller
             $data['seen_digest'],
             $data['note'] ?? null,
         );
+
+        if ($row !== null) {
+            $this->letters->decided($row, $request->user());
+        }
 
         return $this->answer($row, $problems, $request);
     }
@@ -282,6 +301,7 @@ class LegalApprovalController extends Controller
             'consumed_at' => $row->consumed_at?->toIso8601String(),
             'needs_a_second_person' => $second,
             'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
+            'needs_a_recent_password' => ApprovalOperation::needsARecentPassword($row->operation),
             'may_decide' => $row->status === Approval::PENDING
                 && $user !== null
                 && $this->gate->mayDecide($user, $row->operation)

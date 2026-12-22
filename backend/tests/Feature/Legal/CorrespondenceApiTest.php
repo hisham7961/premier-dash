@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentDisclosure;
@@ -187,6 +188,20 @@ final class CorrespondenceApiTest extends TestCase
         // reaches it and not only in the service a test can call directly.
         $draft = $this->draft();
 
+        // Nobody calls a reply approved either: only an approval of its text does that.
+        $this->actingAs($this->clerk())
+            ->postJson($this->url().'/'.$draft->id.'/state', ['to' => CorrespondenceVocabulary::APPROVED])
+            ->assertStatus(422)
+            ->assertJsonPath('problems', ['approval:not_approved']);
+
+        $asked = $this->actingAs($this->clerk())->postJson($this->url().'/'.$draft->id.'/approval-request')->assertCreated();
+        [, $problems] = app(ApprovalGate::class)->approve(
+            (int) $asked->json('data.approval_id'),
+            $this->userFor('approver', [Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS]),
+            (string) $asked->json('data.payload_digest'),
+        );
+        self::assertSame([], $problems);
+
         $this->actingAs($this->clerk())
             ->postJson($this->url().'/'.$draft->id.'/state', ['to' => CorrespondenceVocabulary::APPROVED])
             ->assertOk();
@@ -297,6 +312,11 @@ final class CorrespondenceApiTest extends TestCase
 
         /** @var LegalCorrespondence $draft */
         $draft = LegalCorrespondence::query()->withoutLegalEntityScope()->findOrFail($response->json('data.id'));
+
+        $this->actingAs($this->clerk())->postJson($this->url().'/'.$draft->id.'/drafts', [
+            'based_on_version' => 0,
+            'paragraphs' => [['kind' => 'wording', 'text' => 'The 2026 statements are enclosed.', 'text_ar' => 'مرفق القوائم المالية لعام 2026.']],
+        ])->assertCreated();
 
         return $draft;
     }

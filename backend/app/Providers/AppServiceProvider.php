@@ -57,6 +57,8 @@ use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
 use App\Domain\Intelligence\Insights\InsightCache;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Legal\Documents\Correspondence\Mailbox\MailboxConnector;
+use App\Domain\Legal\Documents\Correspondence\Mailbox\NoMailboxConnector;
 use App\Domain\Support\DataVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -132,11 +134,12 @@ class AppServiceProvider extends ServiceProvider
             new ImageReader($app->make(TextRecognition::class)),
         ], $app->make(FileScanner::class)));
 
-        // Two services this product does not have, each behind the interface it would arrive
-        // through. What is bound here says "nobody looked" and "nothing was read", which is what
-        // every screen then shows.
+        // Three services this product does not have, each behind the interface it would arrive
+        // through. What is bound here says "nobody looked", "nothing was read" and "no mailbox is
+        // connected", which is what every screen then shows.
         $this->app->bind(FileScanner::class, NoFileScanner::class);
         $this->app->bind(TextRecognition::class, NoTextRecognition::class);
+        $this->app->bind(MailboxConnector::class, NoMailboxConnector::class);
 
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,

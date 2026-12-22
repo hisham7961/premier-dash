@@ -5,88 +5,83 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Documents\Correspondence\NoticeReading;
+use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
+use App\Domain\Legal\Documents\Correspondence\SeverityGrade;
+use App\Domain\Legal\EntityBooks;
 use App\Models\Approval;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceEvent;
+use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Moving a government exchange through its life — V4 §23, R23.14 to R23.16.
+ * One letter to or from an authority, and the only writer of it and of its state.
  *
- * The only writer of `legal_correspondence.state`, and the only place
- * `legal_correspondence_events` rows are made. Returns `[$row, $problems]` like every other writer
- * in this module.
+ * Every method returns `[$row, $problems]`, like the other writers of this module.
  *
- * ## Four gates, in this order, and each exists for a different failure
+ * A letter moves only along the moves {@see CorrespondenceVocabulary::TRANSITIONS} lists. Sent,
+ * received, rejected and accepted say what happened between us and an authority, so each needs its
+ * proof: a stored receipt, or a reference with who gave it and when. The table refuses them
+ * without one too.
  *
- *  1. **Scope.** The reader holds the legal entity, checked against the resolved context rather
- *     than against the request body.
- *  2. **The transition is declared** (R23.14). `CorrespondenceVocabulary::TRANSITIONS` is the whole
- *     set; anything else is refused by name rather than quietly applied. There is no edge back to
- *     `internal_draft`, which is what makes gate 4 enforceable at all.
- *  3. **Proof, for the four external states** (R23.15). `sent`, `received`, `rejected` and
- *     `accepted` are claims about what an authority did, and the owner's own bullet is that they
- *     must not be asserted without a receipt. The database CHECK refuses the event row as well, so
- *     a direct insert meets the same floor.
- *  4. **An approval bound to the exact payload, for a send** (R23.16). Nothing leaves without it.
+ * "Sent" records that a person sent something. Nothing here sends it, and there is no transport
+ * anywhere under this namespace for it to be sent by.
  *
- * ## What "nothing leaves" means here, literally
- *
- * `sent` records that a human sent something. It does not send it. There is no HTTP client, no
- * mailable and no messaging transport anywhere under this namespace, and
- * `NoOutboundCorrespondenceTest` fails the build if one appears — R23.17, and the honest baseline
- * is that this application has never sent an email. A screen must therefore present transmission as
- * a step a person performs outside the platform and then records here, not as a button that
- * silently does nothing.
- *
- * ## The payload an approval is bound to
- *
- * {@see payloadFor()} is the canonical description of what is being authorised: the thread, its
- * reply text, its attachments and the authority it is going to. `ApprovalDigest` hashes it, the
- * decider sees that hash, and `consume()` re-checks it at the moment of the act. R23.16 asks that
- * editing the draft after approval invalidate the approval, and that is what the second check
- * delivers — not a flag somebody has to remember to clear, but a digest that no longer matches.
+ * What an approval covers is {@see payloadFor()}: the words in both languages, the enclosures by
+ * their hashes, and who it is for. Approving records that somebody agreed to exactly that. The same
+ * description is made again when the letter is marked as approved and when it is recorded as sent,
+ * and where it has changed in between, the approval does not cover it.
  */
 final class CorrespondenceThread
 {
+    /** What may be corrected about a letter after it was opened. */
+    private const CHANGEABLE = [
+        'classification', 'subject', 'subject_ar', 'company_id', 'jurisdiction_id', 'authority_id',
+        'authority_reference', 'issued_on', 'received_on', 'legal_document_id',
+        'stated_amount', 'stated_currency', 'requested_action_ar',
+    ];
+
     public function __construct(
         private readonly LegalEntityContext $entities,
+        private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
+        private readonly NoticeReading $reading = new NoticeReading,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
     /**
-     * Open a thread.
+     * Record a letter that came, or open one of ours.
      *
-     * An incoming notice opens at `received` — it arrived, and the stamped envelope is the proof of
-     * that — so the opening event carries proof like any other external claim. An outgoing reply
-     * opens at `internal_draft`, which asserts nothing about anybody.
+     * A letter that came opens as received and needs the proof that it did. One of ours opens as a
+     * draft, which claims nothing about anybody. What the paper itself says fills in what was left
+     * empty, as a reading somebody still has to confirm.
      *
      * @param  array<string, mixed>  $attributes
      * @return array{0: LegalCorrespondence|null, 1: list<string>}
      */
     public function open(array $attributes, ?User $by): array
     {
-        $entityId = isset($attributes['legal_entity_id']) ? (int) $attributes['legal_entity_id'] : 0;
+        $entityId = (int) ($attributes['legal_entity_id'] ?? 0);
+        $incoming = ($attributes['direction'] ?? null) === CorrespondenceVocabulary::INCOMING;
         $problems = $this->problemsWith($attributes, $entityId);
-
-        $direction = (string) ($attributes['direction'] ?? '');
-        $opensAt = $direction === CorrespondenceVocabulary::INCOMING
-            ? CorrespondenceVocabulary::RECEIVED
-            : CorrespondenceVocabulary::INTERNAL_DRAFT;
-
         $proof = $this->proofFrom($attributes, $entityId);
 
-        if ($opensAt === CorrespondenceVocabulary::RECEIVED && $proof === null) {
-            // R23.15 applies to the arrival too. "We received a penalty notice" is a claim about an
-            // authority, and the envelope, the courier slip or the portal reference is what backs
-            // it. Without one there is a letter and no account of where it came from.
+        if ($proof === false) {
+            $problems[] = 'unknown:proof_document';
+        } elseif ($incoming && $proof === null) {
             $problems[] = 'required:proof';
         }
 
@@ -94,44 +89,111 @@ final class CorrespondenceThread
             return [null, $problems];
         }
 
-        $thread = DB::transaction(function () use ($attributes, $by, $opensAt, $proof): LegalCorrespondence {
-            /** @var LegalCorrespondence $thread */
-            $thread = LegalCorrespondence::query()->create([
-                ...$this->writable($attributes),
+        $columns = $this->writable($attributes);
+        // An authority is somewhere, so naming it names the place whose clock and law these are.
+        $columns['jurisdiction_id'] ??= LegalAuthority::query()->whereKey($columns['authority_id'] ?? null)->value('jurisdiction_id');
+
+        if ($incoming && ($columns['legal_document_id'] ?? null) !== null) {
+            $columns = [...$columns, ...$this->reading->proposals(LegalDocument::query()->findOrFail($columns['legal_document_id']), $columns)];
+        }
+
+        $opensAt = $incoming ? CorrespondenceVocabulary::RECEIVED : CorrespondenceVocabulary::INTERNAL_DRAFT;
+
+        $letter = DB::transaction(function () use ($columns, $attributes, $by, $opensAt, $proof): LegalCorrespondence {
+            $letter = LegalCorrespondence::query()->create([...$columns, 'state' => $opensAt, 'recorded_by' => $by?->id]);
+            $this->event($letter, null, $opensAt, $by, $proof, null, $attributes['note'] ?? null);
+
+            $this->audit->log('legal.correspondence.opened', $letter, [], [
+                'legal_entity_id' => (int) $letter->legal_entity_id,
+                'direction' => (string) $letter->direction,
+                'classification' => (string) $letter->classification,
                 'state' => $opensAt,
-                'recorded_by' => $by?->id,
-            ]);
+            ], $by);
 
-            $this->event($thread, null, $opensAt, $by, $proof, null, $attributes['note'] ?? null);
-
-            return $thread;
+            return $letter;
         });
 
-        $this->audit->log(
-            'legal.correspondence.opened',
-            $thread,
-            [],
-            [
-                'legal_entity_id' => (int) $thread->legal_entity_id,
-                'direction' => (string) $thread->direction,
-                'classification' => (string) $thread->classification,
-                'state' => $opensAt,
-            ],
-            $by,
-            $thread->company_id === null ? null : (int) $thread->company_id,
-        );
-
-        return [$thread, []];
+        return [$letter, []];
     }
 
     /**
-     * Move a thread to another state.
+     * Correct what is recorded about a letter, or attach the paper to it.
      *
-     * `$proof` is required for the four external states and ignored for the rest. `$approvalId` is
-     * required for a send and refused everywhere else: an approval spent on a state transition
-     * that is not the one it authorised would make the trail say something untrue.
+     * What it asks for and when it is due are not here: those are read off the letter, and
+     * {@see reviewExtraction()} is where a person settles them.
      *
-     * @param  array<string, mixed>  $proof  document_id, or reference + party + received_on
+     * @param  array<string, mixed>  $changes
+     * @return array{0: LegalCorrespondence|null, 1: list<string>}
+     */
+    public function amend(LegalCorrespondence $letter, array $changes, User $by): array
+    {
+        if (! $this->entities->isGranted((int) $letter->legal_entity_id)) {
+            return [null, ['unknown:legal_entity']];
+        }
+
+        $changes = $this->normalised(array_intersect_key($changes, array_flip(self::CHANGEABLE)));
+
+        return DB::transaction(function () use ($letter, $changes, $by): array {
+            $held = LegalCorrespondence::query()->whereKey($letter->id)->lockForUpdate()->firstOrFail();
+
+            if ($held->isOutgoing() ? ! $held->isDraft() : $held->isTerminal()) {
+                return [null, ['not_editable:'.(string) $held->state]];
+            }
+
+            $problems = $this->problemsWith([...$held->attributesToArray(), ...$changes], (int) $held->legal_entity_id, $changes);
+
+            if ($problems !== []) {
+                return [null, $problems];
+            }
+
+            $held->fill($changes);
+
+            if (! $held->isOutgoing()) {
+                if ($held->isDirty('legal_document_id') && $held->legal_document_id !== null) {
+                    $this->fillFrom($held, LegalDocument::query()->findOrFail($held->legal_document_id));
+                }
+
+                if ($held->isDirty(['received_on', 'issued_on'])) {
+                    $this->countAgain($held);
+                }
+
+                if ($held->isDirty('jurisdiction_id') && $held->response_due_at !== null && ! $held->deadlineIsSettled()) {
+                    // The same day, by the clock of the place the letter is now said to be from.
+                    $zone = NoticeReading::zoneOf($held->jurisdiction_id);
+                    $held->forceFill([
+                        'response_due_at' => CarbonImmutable::parse((string) $held->responseDueOn(), $zone)->startOfDay(),
+                        'response_due_zone' => $zone,
+                    ]);
+                }
+            }
+
+            $changed = array_values(array_diff(array_keys($held->getDirty()), ['updated_at']));
+
+            if ($changed === []) {
+                return [$held, []];
+            }
+
+            $held->save();
+
+            // Which columns, and not what was in them: a subject and a reference name people.
+            $this->audit->log('legal.correspondence.amended', $held, [], [
+                'legal_entity_id' => (int) $held->legal_entity_id,
+                'fields' => $changed,
+            ], $by);
+
+            $this->contentsChanged($held, $by);
+
+            return $held->isOutgoing() ? [$held->fresh(), []] : $this->grade($held, $by);
+        });
+    }
+
+    /**
+     * Move a letter to another state.
+     *
+     * The proof is looked at before the approval is spent, and everything happens under one lock,
+     * so a move that is refused leaves the approval unspent and two people cannot both make it.
+     *
+     * @param  array<string, mixed>  $proof  `proof_document_id`, or `proof_reference`, `proof_party` and `proof_received_on`
      * @return array{0: LegalCorrespondence|null, 1: list<string>}
      */
     public function move(
@@ -146,120 +208,151 @@ final class CorrespondenceThread
             return [null, ['unknown:legal_entity']];
         }
 
-        $from = (string) $thread->state;
-
         if (! CorrespondenceVocabulary::stateExists($to)) {
             return [null, ['unknown:state']];
         }
 
-        if (! CorrespondenceVocabulary::mayMove($from, $to)) {
-            // Named with both ends, because "illegal transition" on its own tells a client nothing
-            // it can show a user. `PlanningAssumptionLog` refuses the same way.
-            return [null, ['illegal_transition:'.$from.'->'.$to]];
-        }
+        return DB::transaction(function () use ($thread, $to, $by, $proof, $approvalId, $note): array {
+            $held = LegalCorrespondence::query()->whereKey($thread->id)->lockForUpdate()->firstOrFail();
+            $from = (string) $held->state;
 
-        $problems = [];
-        $resolvedProof = null;
-
-        if (CorrespondenceVocabulary::isExternal($to)) {
-            $resolvedProof = $this->proofFrom($proof, (int) $thread->legal_entity_id);
-
-            if ($resolvedProof === null) {
-                $problems[] = 'required:proof';
-            } elseif ($resolvedProof === false) {
-                $problems[] = 'unknown:proof_document';
+            if (! CorrespondenceVocabulary::mayMove($from, $to)) {
+                return [null, ['illegal_transition:'.$from.'->'.$to]];
             }
-        }
 
-        $approval = null;
+            $given = CorrespondenceVocabulary::isExternal($to) ? $this->proofFrom($proof, (int) $held->legal_entity_id) : [];
+            $sending = $to === CorrespondenceVocabulary::SENT;
 
-        if ($to === CorrespondenceVocabulary::SENT) {
-            if ($approvalId === null) {
-                $problems[] = 'required:approval';
-            } else {
-                // The digest is computed from the thread as it stands *now*, which is the whole
-                // mechanism: an edit after approval changes the payload, the digests disagree, and
-                // the send is refused. R23.16 asks for exactly that invalidation.
-                [$approval, $approvalProblems] = $this->approvals->consume(
-                    $approvalId,
+            $problems = array_values(array_filter([
+                $given === null ? 'required:proof' : null,
+                $given === false ? 'unknown:proof_document' : null,
+                $sending && $approvalId === null ? 'required:approval' : null,
+                ! $sending && $approvalId !== null ? 'not_applicable:approval' : null,
+            ]));
+
+            if ($problems !== []) {
+                return [null, $problems];
+            }
+
+            [$approval, $problems] = match ($to) {
+                CorrespondenceVocabulary::APPROVED => $this->standingApproval($held),
+                CorrespondenceVocabulary::SENT => $this->approvals->consume(
+                    (int) $approvalId,
                     $by,
-                    $this->payloadFor($thread),
-                    'legal_correspondence:'.$thread->id,
-                );
+                    $this->payloadFor($held),
+                    'legal_correspondence:'.$held->id,
+                ),
+                default => [null, []],
+            };
 
-                foreach ($approvalProblems as $problem) {
-                    $problems[] = 'approval:'.$problem;
-                }
+            if ($problems !== []) {
+                // Returned and not thrown, so that the gate's own record of the refusal is kept.
+                return [null, array_map(static fn (string $problem): string => 'approval:'.$problem, $problems)];
             }
-        } elseif ($approvalId !== null) {
-            $problems[] = 'not_applicable:approval';
-        }
 
-        if ($problems !== []) {
-            return [null, $problems];
-        }
+            $held->forceFill(['state' => $to])->save();
+            $this->event($held, $from, $to, $by, is_array($given) ? $given : [], $approval === null ? null : (int) $approval->id, $note);
 
-        DB::transaction(function () use ($thread, $from, $to, $by, $resolvedProof, $approval, $note): void {
-            $thread->forceFill(['state' => $to])->save();
-
-            $this->event(
-                $thread,
-                $from,
-                $to,
+            $this->audit->log(
+                'legal.correspondence.state_changed',
+                $held,
+                ['state' => ['from' => $from, 'to' => $to]],
+                [
+                    'legal_entity_id' => (int) $held->legal_entity_id,
+                    'approval_id' => $approval?->id,
+                    'payload_digest' => $approval?->payload_digest,
+                    'proof' => is_array($given) ? array_keys($given) : [],
+                ],
                 $by,
-                is_array($resolvedProof) ? $resolvedProof : null,
-                $approval?->id === null ? null : (int) $approval->id,
-                $note,
             );
+
+            if ($to === CorrespondenceVocabulary::WITHDRAWN) {
+                $this->endPending($held, $by, 'withdrawn');
+            }
+
+            $answered = $sending ? $held->repliesTo()->first() : null;
+
+            if ($answered instanceof LegalCorrespondence) {
+                // Its clock has stopped, so it is graded without one.
+                $this->grade($answered, $by);
+            }
+
+            return [$held->fresh(), []];
         });
-
-        $this->audit->log(
-            'legal.correspondence.state_changed',
-            $thread,
-            ['state' => ['from' => $from, 'to' => $to]],
-            [
-                'legal_entity_id' => (int) $thread->legal_entity_id,
-                'approval_id' => $approval?->id,
-                'proof' => is_array($resolvedProof) ? array_keys($resolvedProof) : null,
-            ],
-            $by,
-            $thread->company_id === null ? null : (int) $thread->company_id,
-        );
-
-        return [$thread->fresh(), []];
     }
 
     /**
-     * The exact thing an approver approves, and the act re-checks — R23.16.
+     * Everything an approval of this letter covers, which is everything a person sending it sends.
      *
-     * Keys are sorted by `ApprovalDigest` before hashing, so the order here does not matter; what
-     * matters is that everything a sender could change is in it. The reply text, the attachments
-     * and the authority are the three a late edit would touch, so all three are included. The
-     * thread's `updated_at` is deliberately *not*: a digest that changed every time anything was
-     * touched would invalidate approvals on a severity re-grade, which is not an edit to what is
-     * being sent.
+     * The severity and the time of the last change are left out: neither goes to anybody, and
+     * grading a letter again must not undo an approval.
      *
      * @return array<string, mixed>
      */
     public function payloadFor(LegalCorrespondence $thread): array
     {
+        $draft = $thread->latestDraft()->first();
+
         return [
             'correspondence_id' => (int) $thread->id,
             'legal_entity_id' => (int) $thread->legal_entity_id,
             'authority_id' => $thread->authority_id === null ? null : (int) $thread->authority_id,
             'authority_reference' => $thread->authority_reference,
+            'replies_to_id' => $thread->replies_to_id === null ? null : (int) $thread->replies_to_id,
             'direction' => (string) $thread->direction,
             'classification' => (string) $thread->classification,
             'subject' => (string) $thread->subject,
             'subject_ar' => (string) $thread->subject_ar,
             'requested_action' => $thread->requested_action,
-            // The paper going with it, in a stable order, so two readers hash the same thing.
-            'document_ids' => $this->attachedDocumentIds($thread),
+            'text' => $draft === null ? null : [
+                'version' => (int) $draft->version,
+                'sha256' => (string) $draft->text_sha256,
+                'paragraphs' => array_map(static fn (array $paragraph): array => [
+                    'en' => $paragraph['text'] ?? null,
+                    'ar' => $paragraph['text_ar'] ?? null,
+                    // Shown to whoever approves, because it is what they are taking on trust.
+                    'supported' => $paragraph['supported'] ?? null,
+                ], (array) $draft->paragraphs),
+                'unsupported' => (int) $draft->unsupported,
+            ],
+            'attachments' => array_map(static fn (LegalDocument $document): array => [
+                'document_id' => (int) $document->id,
+                'version' => (int) $document->version,
+                'sha256' => $document->attachment?->sha256,
+            ], $this->enclosures($thread)),
         ];
     }
 
     /**
-     * Raise the approval a send needs, so the decider sees the digest of what they are approving.
+     * The papers that go with a letter: the letter itself where it is a file, and what was found for it.
+     *
+     * What is found is ticked off on the list of the letter being answered, so a reply takes that
+     * list as well as its own. In one order, because the approval hashes it.
+     *
+     * @return list<LegalDocument>
+     */
+    public function enclosures(LegalCorrespondence $thread): array
+    {
+        $found = LegalCorrespondenceRequirement::query()
+            ->whereIn('legal_correspondence_id', array_filter([(int) $thread->id, $thread->isOutgoing() ? $thread->replies_to_id : null]))
+            ->with('document.attachment')
+            ->get()
+            ->filter(static fn (LegalCorrespondenceRequirement $item): bool => $item->isAnswered())
+            ->map(static fn (LegalCorrespondenceRequirement $item): LegalDocument => $item->document);
+
+        return collect([$thread->document()->with('attachment')->first(), ...$found])
+            ->filter()
+            ->unique('id')
+            ->sortBy('id')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Ask somebody to approve the letter as it now stands.
+     *
+     * Again for one already approved whose approval has lapsed: the words have not changed, and the
+     * authority to send them has run out.
      *
      * @return array{0: Approval|null, 1: list<string>}
      */
@@ -269,38 +362,103 @@ final class CorrespondenceThread
             return [null, ['unknown:legal_entity']];
         }
 
-        if ((string) $thread->state !== CorrespondenceVocabulary::INTERNAL_DRAFT) {
-            // Only a draft is approvable. Approving something already approved, sent or withdrawn
-            // would mint an authority for an act that has happened or cannot happen.
-            return [null, ['not_a_draft']];
-        }
+        return DB::transaction(function () use ($thread, $by, $note): array {
+            $held = LegalCorrespondence::query()->whereKey($thread->id)->lockForUpdate()->firstOrFail();
+            [$standing] = $this->standingApproval($held);
 
-        return $this->approvals->request(
-            ApprovalOperation::CORRESPONDENCE_SEND,
-            $by,
-            $this->payloadFor($thread),
-            legalEntityId: (int) $thread->legal_entity_id,
-            jurisdictionId: $thread->jurisdiction_id === null ? null : (int) $thread->jurisdiction_id,
-            subjectType: LegalCorrespondence::class,
-            subjectId: (int) $thread->id,
-            subjectVersion: (string) $thread->state,
-            recipient: $thread->authority_reference,
-            note: $note,
-            idempotencyKey: 'correspondence-send:'.$thread->id,
-        );
+            if (! $held->isOutgoing()
+                || ! ($held->isDraft() || ((string) $held->state === CorrespondenceVocabulary::APPROVED && $standing === null))) {
+                return [null, ['not_a_draft']];
+            }
+
+            $draft = $held->latestDraft()->first();
+
+            if ($draft === null && $held->legal_document_id === null) {
+                return [null, ['required:text']];
+            }
+
+            if (($draft?->gaps ?? 0) > 0) {
+                return [null, ['unfinished:text']];
+            }
+
+            $payload = $this->payloadFor($held);
+            $this->endPending($held, $by, 'the_letter_changed', ApprovalDigest::of($payload));
+
+            [$approval, $problems] = $this->approvals->request(
+                ApprovalOperation::CORRESPONDENCE_SEND,
+                $by,
+                $payload,
+                legalEntityId: (int) $held->legal_entity_id,
+                jurisdictionId: $held->jurisdiction_id === null ? null : (int) $held->jurisdiction_id,
+                subjectType: LegalCorrespondence::class,
+                subjectId: (int) $held->id,
+                subjectVersion: $draft === null ? (string) $held->state : 'text '.$draft->version,
+                recipient: $held->authority_reference,
+                note: $note,
+                idempotencyKey: 'correspondence-send:'.$held->id,
+            );
+
+            if ($approval !== null && $approval->wasRecentlyCreated) {
+                $this->audit->log('legal.correspondence.approval_requested', $held, [], [
+                    'legal_entity_id' => (int) $held->legal_entity_id,
+                    'approval_id' => (int) $approval->id,
+                    'payload_digest' => (string) $approval->payload_digest,
+                ], $by);
+            }
+
+            return [$approval, $problems];
+        });
     }
 
     /**
-     * Grade a notice's seriousness, showing the inputs — R23.10.
+     * Take up a decision: a letter somebody approved is an approved letter.
      *
-     * Three inputs, named in the stored reason: what kind of letter it is, how long is left, and
-     * whether the letter states an exposure. Deterministic, so two notices with the same inputs
-     * grade the same — which is the acceptance criterion and the reason this is arithmetic over
-     * declared weights rather than a model's opinion.
+     * Called wherever an approval is decided, for any operation, and does nothing for the others.
+     * Where the letter changed after it was put up, the approval is of something else, and the
+     * letter stays a draft. One that was refused stays a draft too, and can be put up again.
+     */
+    public function decided(Approval $approval, User $by): void
+    {
+        $letter = $approval->operation === ApprovalOperation::CORRESPONDENCE_SEND
+            ? LegalCorrespondence::query()->find((int) $approval->subject_id)
+            : null;
+
+        if ($letter === null) {
+            return;
+        }
+
+        if ($approval->isApproved() && $letter->isDraft()) {
+            $this->move($letter, CorrespondenceVocabulary::APPROVED, $by);
+        } elseif ($approval->status === Approval::REJECTED) {
+            $this->audit->log('legal.correspondence.approval_refused', $letter, [], [
+                'legal_entity_id' => (int) $letter->legal_entity_id,
+                'approval_id' => (int) $approval->id,
+                'payload_digest' => (string) $approval->payload_digest,
+            ], $by);
+        }
+    }
+
+    /**
+     * What a letter says or encloses has changed, so nobody is left deciding on the old version.
      *
-     * **The deadline only counts when a person has confirmed it.** An unreviewed extracted date
-     * driving a `critical` grade would be R23.8's prohibition reaching the owner's inbox as a red
-     * banner, so an unreviewed thread is graded on the other two inputs and the reason says so.
+     * A change to the list of the letter being answered is a change to what the reply encloses.
+     */
+    public function contentsChanged(LegalCorrespondence $letter, User $by): void
+    {
+        $replies = $letter->isOutgoing()
+            ? [$letter]
+            : $letter->replies()->whereIn('state', [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED])->get();
+
+        foreach ($replies as $reply) {
+            $this->endPending($reply, $by, 'the_letter_changed', ApprovalDigest::of($this->payloadFor($reply)));
+        }
+    }
+
+    /**
+     * Grade a letter to us, and keep what the grade came from.
+     *
+     * Written only where something it rests on has moved, and recorded in the trail only where the
+     * grade itself has.
      *
      * @return array{0: LegalCorrespondence|null, 1: list<string>}
      */
@@ -310,149 +468,257 @@ final class CorrespondenceThread
             return [null, ['unknown:legal_entity']];
         }
 
-        $asOf ??= CarbonImmutable::now();
+        $before = $thread->severity;
+        $graded = SeverityGrade::of($thread, $thread->isAnswered(), $asOf);
+        $undated = static fn (?array $inputs): array => array_diff_key($inputs ?? [], ['as_of' => true]);
 
-        $weight = CorrespondenceVocabulary::CLASSIFICATION_WEIGHT[(string) $thread->classification] ?? 1;
-        $daysLeft = null;
-
-        if ($thread->deadlineIsActionable() && $thread->response_due_at !== null) {
-            $daysLeft = (int) $asOf->startOfDay()->diffInDays(
-                CarbonImmutable::parse($thread->response_due_at)->startOfDay(),
-                false,
-            );
+        if ($before === $graded['severity'] && $undated($thread->severity_inputs) == $undated($graded['severity_inputs'])) {
+            return [$thread, []];
         }
 
-        /*
-         * An unconfirmed deadline weighs the same as a distant one, not less than one.
-         *
-         * The first draft of this scored an unknown deadline at zero, and `CorrespondenceThreadTest`
-         * caught what that means: a penalty notice whose deadline nobody had read graded *lower*
-         * than the same notice with a deadline six months away. "We have not checked the clock"
-         * would have made a letter look safer than "the clock says we have time", which is the
-         * exact inversion Â§35's "unknown is not compliant" forbids. So the floor is the same 1 a
-         * distant deadline scores, and the stored reason says the clock was not counted.
-         */
-        $urgency = match (true) {
-            $daysLeft === null => 1,
-            $daysLeft < 0 => 3,
-            $daysLeft <= 3 => 3,
-            $daysLeft <= 14 => 2,
-            default => 1,
-        };
+        $thread->forceFill($graded)->save();
 
-        $severity = match (true) {
-            $weight === 0 => CorrespondenceVocabulary::NONE,
-            $weight + $urgency >= 6 => CorrespondenceVocabulary::CRITICAL,
-            $weight + $urgency >= 4 => CorrespondenceVocabulary::HIGH,
-            $weight + $urgency >= 2 => CorrespondenceVocabulary::MEDIUM,
-            default => CorrespondenceVocabulary::LOW,
-        };
-
-        $inputs = [
-            'classification' => (string) $thread->classification,
-            'classification_weight' => $weight,
-            'days_to_deadline' => $daysLeft,
-            'deadline_reviewed' => $thread->deadlineIsActionable(),
-            'deadline_state' => (string) $thread->response_due_state,
-            'urgency_weight' => $urgency,
-            'as_of' => $asOf->toDateString(),
-        ];
-
-        $deadlineClause = $daysLeft === null
-            ? 'no reviewed response deadline'
-            : sprintf('%d day(s) to the reviewed deadline', $daysLeft);
-
-        $deadlineClauseAr = $daysLeft === null
-            ? 'لا يوجد موعد رد مراجَع'
-            : sprintf('%d يوم/أيام حتى الموعد المراجَع', $daysLeft);
-
-        $thread->forceFill([
-            'severity' => $severity,
-            'severity_reason' => sprintf(
-                'Graded from the classification (%s, weight %d) and %s.',
-                (string) $thread->classification,
-                $weight,
-                $deadlineClause,
-            ),
-            'severity_reason_ar' => sprintf(
-                'قُدِّرت من التصنيف (%s، الوزن %d) ومن %s.',
-                (string) $thread->classification,
-                $weight,
-                $deadlineClauseAr,
-            ),
-            'severity_inputs' => $inputs,
-        ])->save();
+        if ($before !== null && $before !== $graded['severity']) {
+            $this->audit->log(
+                'legal.correspondence.severity_changed',
+                $thread,
+                ['severity' => ['from' => $before, 'to' => $graded['severity']]],
+                ['legal_entity_id' => (int) $thread->legal_entity_id, 'inputs' => $graded['severity_inputs']],
+                $by,
+            );
+        }
 
         return [$thread->fresh(), []];
     }
 
     /**
-     * A person confirms what the letter demands, or when it must be answered — R23.7, R23.8.
+     * A person settles what a letter asks for, or by when.
      *
-     * Until this is done neither value may drive a task, a reminder or a status.
+     * By confirming what was read, by writing what the letter actually says, or by saying that it
+     * states no deadline. Until then neither may drive a task, a reminder or a grade.
      *
+     * `$sawValue` is what was on the screen. Somebody confirming a value that has since changed
+     * would be made to vouch for one they never saw.
+     *
+     * @param  array{value?: ?string, zone?: ?string, none?: bool}  $answer  empty to confirm what was read
      * @return array{0: LegalCorrespondence|null, 1: list<string>}
      */
-    public function reviewExtraction(LegalCorrespondence $thread, string $field, User $by, ?string $sawValue = null): array
+    public function reviewExtraction(LegalCorrespondence $thread, string $field, User $by, ?string $sawValue = null, array $answer = []): array
     {
         if (! $this->entities->isGranted((int) $thread->legal_entity_id)) {
             return [null, ['unknown:legal_entity']];
         }
 
-        $current = match ($field) {
-            'requested_action' => $thread->requested_action === null ? null : (string) $thread->requested_action,
-            'response_due_at' => in_array((string) $thread->response_due_state, CorrespondenceVocabulary::DEADLINE_DATED, true)
-                ? CarbonImmutable::parse((string) $thread->response_due_at)->toIso8601String()
-                : null,
-            default => false,
-        };
-
-        if ($current === false) {
+        if (! in_array($field, ['requested_action', 'response_due_at'], true)) {
             return [null, ['unknown:field']];
         }
 
-        if ($current === null) {
-            return [null, ['nothing_to_review']];
-        }
+        return DB::transaction(function () use ($thread, $field, $by, $sawValue, $answer): array {
+            $held = LegalCorrespondence::query()->whereKey($thread->id)->lockForUpdate()->firstOrFail();
 
-        if ($sawValue !== null && $sawValue !== $current) {
-            // The reviewer confirms what they were shown. A stale screen is how an unreviewed value
-            // becomes a reviewed one without anybody having read it.
-            return [null, ['stale:'.$field]];
-        }
+            if ($held->isTerminal()) {
+                return [null, ['not_editable:'.(string) $held->state]];
+            }
 
-        $thread->forceFill($field === 'requested_action' ? [
-            'requested_action_reviewed_by' => $by->id,
-            'requested_action_reviewed_at' => CarbonImmutable::now(),
-        ] : [
-            'response_due_reviewed_by' => $by->id,
-            'response_due_reviewed_at' => CarbonImmutable::now(),
-        ])->save();
+            $current = $field === 'requested_action'
+                ? $held->requested_action
+                : $held->response_due_at?->toIso8601String();
+            $value = trim((string) ($answer['value'] ?? ''));
+            $none = ($answer['none'] ?? false) === true;
 
-        $this->audit->log(
-            'legal.correspondence.extraction_reviewed',
-            $thread,
-            [],
-            ['legal_entity_id' => (int) $thread->legal_entity_id, 'field' => $field],
-            $by,
-            $thread->company_id === null ? null : (int) $thread->company_id,
-        );
+            if ($sawValue !== null && $sawValue !== $current) {
+                return [null, ['stale:'.$field]];
+            }
 
-        return [$thread->fresh(), []];
+            if ($none && $field !== 'response_due_at') {
+                return [null, ['not_applicable:none']];
+            }
+
+            if ($current === null && $value === '' && ! $none) {
+                return [null, ['nothing_to_review']];
+            }
+
+            if ($field === 'response_due_at' && $value !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+                return [null, ['not_a_date:value']];
+            }
+
+            $held->forceFill(match (true) {
+                $field === 'requested_action' => $value === '' || $value === $current ? [] : [
+                    'requested_action' => $value,
+                    // A translation of the words that were replaced is a translation of something else.
+                    'requested_action_ar' => null,
+                    'requested_action_confidence' => null,
+                ],
+                $none => [
+                    'response_due_state' => CorrespondenceVocabulary::DEADLINE_UNKNOWN,
+                    'response_due_at' => null, 'response_due_zone' => null,
+                    'response_due_citation' => null, 'response_due_confidence' => null,
+                    'response_period_days' => null, 'response_period_day_type' => null, 'response_period_runs_from' => null,
+                ],
+                $value !== '' && $value !== $held->responseDueOn() => $this->deadlineGiven($held, $value, $answer['zone'] ?? null),
+                default => [],
+            });
+
+            $held->forceFill($field === 'requested_action'
+                ? ['requested_action_reviewed_by' => $by->id, 'requested_action_reviewed_at' => CarbonImmutable::now()]
+                : ['response_due_reviewed_by' => $by->id, 'response_due_reviewed_at' => CarbonImmutable::now()]);
+
+            $corrected = $held->isDirty($field === 'requested_action' ? 'requested_action' : ['response_due_at', 'response_due_state']);
+            $held->save();
+
+            $this->audit->log('legal.correspondence.extraction_reviewed', $held, [], [
+                'legal_entity_id' => (int) $held->legal_entity_id,
+                'field' => $field,
+                'corrected' => $corrected,
+            ], $by);
+
+            $this->contentsChanged($held, $by);
+
+            return [$held->fresh(), []];
+        });
     }
 
     /**
-     * Everything wrong with a proposed thread, as machine keys.
+     * The paper behind some letters has been read again.
+     *
+     * Fills in what is still open on each. Whatever a person wrote or confirmed stays.
+     */
+    public function readingArrived(LegalDocument $paper): void
+    {
+        LegalCorrespondence::query()
+            ->where('legal_entity_id', $paper->legal_entity_id)
+            ->where('legal_document_id', $paper->id)
+            ->where('direction', CorrespondenceVocabulary::INCOMING)
+            ->live()
+            ->get()
+            ->each(function (LegalCorrespondence $letter) use ($paper): void {
+                $this->fillFrom($letter, $paper);
+                $letter->save();
+            });
+    }
+
+    /**
+     * What a person says the deadline is, in place of what was read.
+     *
+     * A period the letter gives stays beside the day somebody counted from it, so that the counting
+     * can be checked. Otherwise the day is one the letter states.
+     *
+     * @return array<string, mixed>
+     */
+    private function deadlineGiven(LegalCorrespondence $letter, string $day, ?string $zone): array
+    {
+        $zone ??= $letter->response_due_zone ?? NoticeReading::zoneOf($letter->jurisdiction_id);
+
+        return [
+            'response_due_state' => $letter->response_period_days === null
+                ? CorrespondenceVocabulary::DEADLINE_STATED
+                : CorrespondenceVocabulary::DEADLINE_COMPUTED,
+            'response_due_at' => CarbonImmutable::parse($day, $zone)->startOfDay(),
+            'response_due_zone' => $zone,
+            'response_due_confidence' => null,
+        ];
+    }
+
+    /** Put what the paper says into the columns no person has filled or settled. */
+    private function fillFrom(LegalCorrespondence $letter, LegalDocument $paper): void
+    {
+        $known = $letter->attributesToArray();
+
+        // Read off an earlier reading and never confirmed, so a newer reading may replace it.
+        if ($letter->requested_action_reviewed_at === null && $letter->requested_action_confidence !== null) {
+            $known['requested_action'] = null;
+        }
+
+        if (! $letter->deadlineIsSettled() && ($letter->response_due_at === null || $letter->response_due_confidence !== null)) {
+            $known['response_due_state'] = CorrespondenceVocabulary::DEADLINE_NOT_READ;
+        }
+
+        $read = $this->reading->proposals($paper, $known);
+
+        if (isset($read['response_due_state'])) {
+            $read += array_fill_keys([
+                'response_due_at', 'response_due_zone', 'response_due_citation', 'response_due_confidence',
+                'response_period_days', 'response_period_day_type', 'response_period_runs_from',
+            ], null);
+        }
+
+        $letter->forceFill($read);
+    }
+
+    /**
+     * Count a period again after the day it runs from was corrected.
+     *
+     * Somebody who confirmed the old day confirmed a different one, so it goes back to be looked at.
+     */
+    private function countAgain(LegalCorrespondence $letter): void
+    {
+        $from = match ((string) $letter->response_period_runs_from) {
+            'receipt' => 'received_on',
+            'issue' => 'issued_on',
+            default => null,
+        };
+
+        if ($from === null || ! $letter->isDirty($from)) {
+            return;
+        }
+
+        $letter->forceFill([
+            'response_due_at' => null,
+            'response_due_zone' => null,
+            'response_due_reviewed_by' => null,
+            'response_due_reviewed_at' => null,
+            ...ResponseDeadline::fromPeriod(
+                (int) $letter->response_period_days,
+                (string) $letter->response_period_day_type,
+                (string) $letter->response_period_runs_from,
+                $letter->received_on?->toDateString(),
+                $letter->issued_on?->toDateString(),
+                $letter->response_due_zone ?? NoticeReading::zoneOf($letter->jurisdiction_id),
+            ),
+        ]);
+    }
+
+    /** @return array{0: Approval|null, 1: list<string>} the unspent approval that covers this letter as it stands */
+    private function standingApproval(LegalCorrespondence $letter): array
+    {
+        $approval = $this->approvals->standingFor(ApprovalOperation::CORRESPONDENCE_SEND, LegalCorrespondence::class, (int) $letter->id);
+
+        return match (true) {
+            $approval === null => [null, ['not_approved']],
+            ! hash_equals((string) $approval->payload_digest, ApprovalDigest::of($this->payloadFor($letter))) => [null, ['digest_mismatch']],
+            default => [$approval, []],
+        };
+    }
+
+    /** Close a request that is waiting on this letter, unless it is of the letter as it now stands. */
+    private function endPending(LegalCorrespondence $letter, User $by, string $why, ?string $unlessDigest = null): void
+    {
+        Approval::query()
+            ->pending()
+            ->forOperation(ApprovalOperation::CORRESPONDENCE_SEND)
+            ->forSubject(LegalCorrespondence::class, (int) $letter->id)
+            ->when($unlessDigest !== null, static fn ($query) => $query->where('payload_digest', '<>', $unlessDigest))
+            ->pluck('id')
+            ->each(fn (mixed $id) => $this->approvals->supersede((int) $id, $by, $why));
+    }
+
+    /**
+     * Everything wrong with a letter as described.
+     *
+     * An id is looked for among the records of the same legal person, and one that is not there is
+     * unknown, whoever it belongs to. `$naming` narrows that to the ids somebody is giving now, so
+     * that a company unlinked last year does not stop a letter's subject being corrected today.
      *
      * @param  array<string, mixed>  $attributes
+     * @param  array<string, mixed>|null  $naming
      * @return list<string>
      */
-    public function problemsWith(array $attributes, int $entityId): array
+    private function problemsWith(array $attributes, int $entityId, ?array $naming = null): array
     {
         $problems = [];
 
         if ($entityId <= 0 || ! $this->entities->isGranted($entityId)) {
-            $problems[] = 'unknown:legal_entity';
+            return ['unknown:legal_entity'];
         }
 
         if (! in_array((string) ($attributes['direction'] ?? ''), CorrespondenceVocabulary::DIRECTIONS, true)) {
@@ -469,71 +735,123 @@ final class CorrespondenceThread
             }
         }
 
-        $deadlineState = (string) ($attributes['response_due_state'] ?? CorrespondenceVocabulary::DEADLINE_NOT_READ);
+        return [
+            ...$problems,
+            ...$this->unknownRecords($naming ?? $attributes, $entityId),
+            ...self::deadlineProblems($attributes),
+            ...self::amountProblems($attributes),
+        ];
+    }
 
-        if (! in_array($deadlineState, CorrespondenceVocabulary::DEADLINE_STATES, true)) {
-            $problems[] = 'unknown:response_due_state';
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private function unknownRecords(array $attributes, int $entityId): array
+    {
+        $id = static fn (string $key): ?int => ($attributes[$key] ?? null) === null ? null : (int) $attributes[$key];
+        $problems = [];
+
+        if ($id('company_id') !== null && ! ($this->companies->isGranted($id('company_id'))
+            && in_array($id('company_id'), EntityBooks::verifiedCompanies(LegalEntity::query()->findOrFail($entityId)), true))) {
+            $problems[] = 'unknown:company';
         }
 
-        $dated = in_array($deadlineState, CorrespondenceVocabulary::DEADLINE_DATED, true);
-        $hasDate = ($attributes['response_due_at'] ?? null) !== null;
-
-        if ($dated !== $hasDate) {
-            // R23.8 in both directions. A date beside `unknown` would make "the letter states no
-            // deadline" carry one, and a dated state with no date would be a deadline of nothing.
-            $problems[] = 'mismatch:response_due_at';
+        if ($id('jurisdiction_id') !== null && ! Jurisdiction::query()->whereKey($id('jurisdiction_id'))->exists()) {
+            $problems[] = 'unknown:jurisdiction';
         }
 
-        if ($hasDate && ($attributes['response_due_zone'] ?? null) === null) {
-            // A deadline is a date in a place. Kuwait and the UAE are both +04:00 today, which is
-            // exactly why omitting the zone costs nothing until the day it costs a filing.
-            $problems[] = 'required:response_due_zone';
+        if ($id('authority_id') !== null && ! LegalAuthority::query()->whereKey($id('authority_id'))->exists()) {
+            $problems[] = 'unknown:authority';
+        }
+
+        if ($id('legal_document_id') !== null && ! $this->reachesDocument($id('legal_document_id'), $entityId)) {
+            $problems[] = 'unknown:document';
+        }
+
+        if ($id('replies_to_id') !== null
+            && ! LegalCorrespondence::query()->whereKey($id('replies_to_id'))->where('legal_entity_id', $entityId)->exists()) {
+            $problems[] = 'unknown:replies_to';
         }
 
         return $problems;
     }
 
     /**
-     * Normalise a proof bundle: a stored receipt, or a reference with a party and a date.
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private static function deadlineProblems(array $attributes): array
+    {
+        $state = (string) ($attributes['response_due_state'] ?? CorrespondenceVocabulary::DEADLINE_NOT_READ);
+        $dated = ($attributes['response_due_at'] ?? null) !== null;
+
+        return array_values(array_filter([
+            in_array($state, CorrespondenceVocabulary::DEADLINE_STATES, true) ? null : 'unknown:response_due_state',
+            // A date beside "the letter states none", or a stated deadline with no date.
+            in_array($state, CorrespondenceVocabulary::DEADLINE_DATED, true) === $dated ? null : 'mismatch:response_due_at',
+            $state === CorrespondenceVocabulary::DEADLINE_NOT_COUNTED && ($attributes['response_period_days'] ?? null) === null
+                ? 'required:response_period_days'
+                : null,
+            // A deadline is a day in a place, and two places an hour apart end the day at different moments.
+            $dated && ($attributes['response_due_zone'] ?? null) === null ? 'required:response_due_zone' : null,
+        ]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private static function amountProblems(array $attributes): array
+    {
+        $amount = $attributes['stated_amount'] ?? null;
+        $currency = $attributes['stated_currency'] ?? null;
+
+        return array_values(array_filter([
+            ($amount === null) === ($currency === null) ? null : 'mismatch:stated_amount',
+            $amount !== null && ! BigDecimal::of((string) $amount)->isPositive() ? 'out_of_range:stated_amount' : null,
+        ]));
+    }
+
+    /**
+     * What proves that something was sent, received, refused or accepted.
      *
-     * Returns null when there is nothing, `false` when a named document is out of reach, and the
-     * columns to write otherwise.
+     * Null when nothing was given, and false when a document was named that is not there to name.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>|false|null
      */
     private function proofFrom(array $input, int $entityId): array|false|null
     {
-        $documentId = isset($input['proof_document_id']) ? (int) $input['proof_document_id'] : null;
+        $documentId = (int) ($input['proof_document_id'] ?? 0);
 
-        if ($documentId !== null && $documentId > 0) {
-            $document = LegalDocument::query()->whereKey($documentId)->first();
-
-            if ($document === null || (int) $document->legal_entity_id !== $entityId) {
-                return false;
-            }
-
-            return ['proof_document_id' => $documentId];
+        if ($documentId > 0) {
+            return $this->reachesDocument($documentId, $entityId) ? ['proof_document_id' => $documentId] : false;
         }
 
-        $reference = isset($input['proof_reference']) ? trim((string) $input['proof_reference']) : '';
-        $party = isset($input['proof_party']) ? trim((string) $input['proof_party']) : '';
+        $reference = trim((string) ($input['proof_reference'] ?? ''));
+        $party = trim((string) ($input['proof_party'] ?? ''));
         $receivedOn = $input['proof_received_on'] ?? null;
 
-        if ($reference === '' || $party === '' || $receivedOn === null) {
-            return null;
-        }
-
-        return [
+        return $reference === '' || $party === '' || $receivedOn === null ? null : [
             'proof_reference' => $reference,
             'proof_party' => $party,
             'proof_received_on' => $receivedOn,
         ];
     }
 
-    /** @param array<string, mixed>|null $proof */
+    /** A document of this legal person, whose file the person asking still reaches. */
+    private function reachesDocument(int $documentId, int $entityId): bool
+    {
+        $document = LegalDocument::query()->whereKey($documentId)->where('legal_entity_id', $entityId)->with('attachment')->first();
+
+        return $document !== null
+            && ($document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds()));
+    }
+
+    /** @param  array<string, mixed>|null  $proof */
     private function event(
-        LegalCorrespondence $thread,
+        LegalCorrespondence $letter,
         ?string $from,
         string $to,
         ?User $by,
@@ -542,45 +860,16 @@ final class CorrespondenceThread
         ?string $note,
     ): void {
         LegalCorrespondenceEvent::query()->create([
-            'legal_correspondence_id' => $thread->id,
-            'legal_entity_id' => $thread->legal_entity_id,
+            'legal_correspondence_id' => $letter->id,
+            'legal_entity_id' => $letter->legal_entity_id,
             'from_state' => $from,
             'to_state' => $to,
             'acted_by' => $by?->id,
             'acted_at' => CarbonImmutable::now(),
-            'note' => $note === null ? null : mb_substr(trim($note), 0, 2000),
+            'note' => trim((string) $note) === '' ? null : mb_substr(trim((string) $note), 0, 2000),
             'approval_id' => $approvalId,
             ...($proof ?? []),
         ]);
-    }
-
-    /**
-     * The documents this exchange carries, in a stable order.
-     *
-     * The letter itself plus every receipt already on the trail. Sorted, because the digest is
-     * computed over this list and an unordered set would hash differently on two reads for no
-     * reason anybody could see.
-     *
-     * @return list<int>
-     */
-    private function attachedDocumentIds(LegalCorrespondence $thread): array
-    {
-        $ids = [];
-
-        if ($thread->legal_document_id !== null) {
-            $ids[] = (int) $thread->legal_document_id;
-        }
-
-        foreach ($thread->events()->get() as $event) {
-            if ($event->proof_document_id !== null) {
-                $ids[] = (int) $event->proof_document_id;
-            }
-        }
-
-        $ids = array_values(array_unique($ids));
-        sort($ids);
-
-        return $ids;
     }
 
     /**
@@ -589,26 +878,34 @@ final class CorrespondenceThread
      */
     private function writable(array $attributes): array
     {
-        $writable = [
-            'legal_entity_id' => (int) $attributes['legal_entity_id'],
-            'direction' => (string) $attributes['direction'],
-            'classification' => (string) $attributes['classification'],
-            'subject' => trim((string) $attributes['subject']),
-            'subject_ar' => trim((string) $attributes['subject_ar']),
-            'response_due_state' => (string) ($attributes['response_due_state'] ?? CorrespondenceVocabulary::DEADLINE_NOT_READ),
-        ];
+        return $this->normalised([
+            'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
+            ...array_intersect_key($attributes, array_flip([
+                ...self::CHANGEABLE,
+                'legal_entity_id', 'direction', 'replies_to_id',
+                'requested_action', 'requested_action_citation', 'requested_action_confidence',
+                'response_due_state', 'response_due_at', 'response_due_zone', 'response_due_citation', 'response_due_confidence',
+                'response_period_days', 'response_period_day_type', 'response_period_runs_from',
+            ])),
+        ]);
+    }
 
-        foreach ([
-            'company_id', 'jurisdiction_id', 'authority_id', 'authority_reference', 'received_on',
-            'issued_on', 'requested_action', 'requested_action_ar', 'requested_action_citation',
-            'requested_action_confidence', 'response_due_at', 'response_due_zone', 'response_due_citation',
-            'response_due_confidence', 'legal_document_id', 'replies_to_id',
-        ] as $optional) {
-            if (array_key_exists($optional, $attributes)) {
-                $writable[$optional] = $attributes[$optional];
+    /**
+     * @param  array<string, mixed>  $columns
+     * @return array<string, mixed>
+     */
+    private function normalised(array $columns): array
+    {
+        foreach ($columns as $column => $value) {
+            if (is_string($value)) {
+                $columns[$column] = trim($value) === '' ? null : trim($value);
             }
         }
 
-        return $writable;
+        if (isset($columns['stated_currency'])) {
+            $columns['stated_currency'] = strtoupper((string) $columns['stated_currency']);
+        }
+
+        return $columns;
     }
 }

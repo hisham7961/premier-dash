@@ -8,6 +8,8 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Documents\Correspondence\ReplyDrafts;
+use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
@@ -335,6 +337,7 @@ final class CorrespondenceThreadTest extends TestCase
         // §4's separation. Preparing a reply is `legal.manage_documents`; letting it go out is
         // `legal.approve_actions`, and holding the first does not imply the second.
         [$draft] = $this->threads()->open($this->reply(), $this->clerk());
+        $this->write($draft);
         [$approval] = $this->threads()->requestSendApproval($draft, $this->clerk());
 
         self::assertInstanceOf(Approval::class, $approval);
@@ -403,8 +406,8 @@ final class CorrespondenceThreadTest extends TestCase
     #[Test]
     public function a_dated_deadline_must_name_the_place_the_date_is_in(): void
     {
-        // Kuwait and the UAE are both +04:00 today, which is exactly why omitting the zone costs
-        // nothing until the day it costs a filing.
+        // Kuwait is an hour behind the UAE, so the same date ends at two different moments and a
+        // deadline that does not say where it is can be missed by an hour.
         [$row, $problems] = $this->threads()->open(
             $this->notice($this->proof(), [
                 'response_due_state' => CorrespondenceVocabulary::DEADLINE_STATED,
@@ -590,6 +593,20 @@ final class CorrespondenceThreadTest extends TestCase
         return app(CorrespondenceThread::class);
     }
 
+    /** Something to approve: a reply with no words in it is not one. */
+    private function write(LegalCorrespondence $draft, string $text = 'The 2026 statements are enclosed.'): void
+    {
+        [$saved, $problems] = app(ReplyDrafts::class)->save(
+            $draft,
+            [['kind' => StatementSupport::WORDING, 'text' => $text, 'text_ar' => 'مرفق القوائم المالية لعام 2026.']],
+            (int) ($draft->latestDraft()->first()?->version ?? 0),
+            $this->clerk(),
+        );
+
+        self::assertSame([], $problems);
+        self::assertNotNull($saved);
+    }
+
     /** @return array{0: LegalCorrespondence, 1: int} an approved draft and its approval id */
     private function approvedDraft(): array
     {
@@ -597,6 +614,7 @@ final class CorrespondenceThreadTest extends TestCase
             $this->reply(['requested_action' => 'Produce the 2026 audited statements.']),
             $this->clerk(),
         );
+        $this->write($draft);
 
         [$approval] = $this->threads()->requestSendApproval($draft, $this->clerk());
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
@@ -218,11 +220,13 @@ final class TaskBoard
      * Move a task's state, with whatever that state insists on.
      *
      * `blocked` needs a reason and `done` needs a moment and a person — both are CHECK constraints,
-     * and both are stated here with a named problem rather than left to the database.
+     * and both are stated here with a named problem rather than left to the database. Some kinds
+     * also need `$evidence`: a `note` of what was done, or the `document_id` of what shows it.
      *
+     * @param  array{note?: ?string, document_id?: ?int}  $evidence
      * @return array{0: ?Task, 1: list<string>}
      */
-    public function move(Task $task, string $state, ?User $by = null, ?string $reason = null): array
+    public function move(Task $task, string $state, ?User $by = null, ?string $reason = null, array $evidence = []): array
     {
         if (! in_array($state, Task::STATES, true)) {
             return [null, ['unknown_state:'.$state]];
@@ -242,8 +246,29 @@ final class TaskBoard
             return [$task, ['done_names_nobody']];
         }
 
+        $note = trim((string) ($evidence['note'] ?? ''));
+        $documentId = $evidence['document_id'] ?? null;
+
+        if ($state !== Task::DONE && ($note !== '' || $documentId !== null)) {
+            return [$task, ['evidence_is_for_finished_work']];
+        }
+
+        if ($documentId !== null && ! LegalDocument::query()
+            ->whereKey($documentId)
+            ->where('legal_entity_id', $task->legal_entity_id)
+            ->exists()) {
+            return [$task, ['unknown:completion_document']];
+        }
+
+        if ($state === Task::DONE && $note === '' && $documentId === null
+            && in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true)) {
+            return [$task, ['this_kind_closes_on_evidence:'.(string) $task->kind]];
+        }
+
         $task->forceFill([
             'state' => $state,
+            'completion_note' => $note === '' ? null : mb_substr($note, 0, 2000),
+            'completion_document_id' => $documentId,
             'blocked_reason' => $state === Task::BLOCKED ? trim((string) $reason) : null,
             'completed_at' => $state === Task::DONE ? now() : null,
             'completed_by' => $state === Task::DONE ? $by?->id : null,
@@ -339,6 +364,17 @@ final class TaskBoard
                     // Nullable on a risk, unlike on an obligation: a risk under nobody's named law
                     // is a real row, and casting a null to 0 here would point every such task at
                     // whichever jurisdiction holds id 1.
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalCorrespondence) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
                     'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
                 ],
                 [],

@@ -192,6 +192,9 @@ class LegalTaskController extends Controller
             'progress_note' => ['nullable', 'string', 'max:1000'],
             'target_on' => ['nullable', 'date_format:Y-m-d'],
             'clear_target' => ['nullable', 'boolean'],
+            // What was done, and the paper that shows it, for work that closes on evidence.
+            'completion_note' => ['nullable', 'string', 'max:2000'],
+            'completion_document_id' => ['nullable', 'integer'],
         ]);
 
         $problems = [];
@@ -203,6 +206,10 @@ class LegalTaskController extends Controller
                 (string) $validated['state'],
                 $request->user(),
                 $validated['reason'] ?? null,
+                array_filter([
+                    'note' => $validated['completion_note'] ?? null,
+                    'document_id' => isset($validated['completion_document_id']) ? (int) $validated['completion_document_id'] : null,
+                ], static fn (mixed $given): bool => $given !== null),
             );
             $problems = [...$problems, ...$stateProblems];
             $current = $moved instanceof Task ? $moved : $current;
@@ -328,9 +335,10 @@ class LegalTaskController extends Controller
          * same words at a second address for less, which is a gate removed rather than narrowed.
          *
          * Masked by kind rather than for every task, because masking an obligation's title would
-         * blank the board for a reader the words were never about.
+         * blank the board for a reader the words were never about. A task from a letter is the other
+         * kind that says who wrote and about what.
          */
-        $masked = (string) $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $maySeeParties;
+        $masked = in_array((string) $task->kind, Task::NAMES_PARTIES, true) && ! $maySeeParties;
 
         return [
             'id' => (int) $task->id,
@@ -363,6 +371,10 @@ class LegalTaskController extends Controller
             'target_misses_the_deadline' => $task->targetMissesTheDeadline(),
             'completed_at' => $task->completed_at?->toIso8601String(),
             'completed_by' => $task->completed_by === null ? null : (int) $task->completed_by,
+            'completion_note' => $masked ? null : $task->completion_note,
+            'completion_document_id' => $task->completion_document_id === null ? null : (int) $task->completion_document_id,
+            // What it will ask for before it can be marked done, so that a client asks first.
+            'closes_on_evidence' => in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true),
         ];
     }
 }

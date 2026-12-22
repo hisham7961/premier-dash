@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Extraction;
+use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Models\AiAttachment;
@@ -54,11 +55,15 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
         return 300;
     }
 
-    public function handle(Attachments $files, DocumentReadings $readings, LegalEntityContext $context): void
-    {
+    public function handle(
+        Attachments $files,
+        DocumentReadings $readings,
+        CorrespondenceThread $letters,
+        LegalEntityContext $context,
+    ): void {
         // The queue runs as nobody. The person who asked was allowed to, and everything below is
         // about the one document of the one legal person they named.
-        $context->runUnscoped(function () use ($files, $readings): void {
+        $context->runUnscoped(function () use ($files, $readings, $letters): void {
             $document = LegalDocument::query()
                 ->where('legal_entity_id', $this->legalEntityId)
                 ->with('attachment')
@@ -78,9 +83,11 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
                 return;
             }
 
-            DB::transaction(function () use ($document, $attachment, $again, $readings): void {
+            DB::transaction(function () use ($document, $attachment, $again, $readings, $letters): void {
                 $attachment->forceFill(self::asStored($again['extraction'], $again['flags']))->save();
                 $readings->record($document, self::readingOf($attachment, $again['text']), User::query()->find($this->askedBy));
+                // What a letter asks for and by when may be legible now that it was not.
+                $letters->readingArrived($document);
             });
         });
     }

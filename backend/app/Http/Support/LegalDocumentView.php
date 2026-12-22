@@ -64,12 +64,18 @@ final class LegalDocumentView
         }
     }
 
-    /** Whether the reader still reaches every company this file arrived under. */
+    /**
+     * Whether the reader still reaches every company this file arrived under.
+     *
+     * What they are granted, and not what the page is narrowed to: an entity with two companies
+     * would otherwise have its papers withheld from somebody looking at one of them, with a message
+     * saying that access was lost when none was.
+     */
     public function reaches(LegalDocument $document): bool
     {
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
-        return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->ids());
+        return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
     }
 
     /** @return array<string, mixed> */

@@ -489,6 +489,17 @@ final class ApprovalOperation
         return $entry === null ? 0 : $entry['ttl_minutes'];
     }
 
+    /**
+     * Whether whoever approves this confirms their password first, where they have not lately.
+     *
+     * For a letter to an authority in the business's name: one tap on a phone left on a desk
+     * should not be enough to let it go out.
+     */
+    public static function needsARecentPassword(string $operation): bool
+    {
+        return $operation === self::CORRESPONDENCE_SEND;
+    }
+
     /** Does §4's "qualified human review" apply to this operation? */
     public static function needsAQualifiedReviewer(string $operation): bool
     {
