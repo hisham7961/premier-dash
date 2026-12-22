@@ -465,6 +465,40 @@ final class LegalRuleRegistryTest extends TestCase
     }
 
     #[Test]
+    public function a_draft_a_rule_with_no_case_and_a_rule_whose_case_fails_are_each_refused_by_name(): void
+    {
+        // Three things are missing, from three different people, so the refusal says which.
+        [$pack, $packVersion] = $this->packVersion();
+        [$version] = $this->rules()->recordVersion($this->rule($pack), $packVersion, $this->versionAttributes(), $this->curator());
+        self::assertInstanceOf(LegalRuleVersion::class, $version);
+        $this->rules()->cite($version, (int) $this->text(LegalSourceVersion::ACCEPTED)->id);
+
+        self::assertSame(['not_reviewed'], $this->rules()->activationProblemsWith($version->fresh() ?? $version));
+
+        $this->rules()->markVersion($version->fresh() ?? $version, LegalRuleVersion::REVIEWED, $this->curator());
+        [$approval] = $this->rules()->requestActivation($version->fresh() ?? $version, $this->curator());
+        self::assertInstanceOf(Approval::class, $approval);
+        $decided = $this->decide($approval);
+
+        $activatedWith = function (array $cases) use ($version, $decided): array {
+            self::assertSame([], $this->rules()->setCases($version->fresh() ?? $version, $cases)[1]);
+
+            return $this->rules()->activate($version->fresh() ?? $version, $this->approver(), (int) $decided->id)[1];
+        };
+
+        self::assertSame(['has_no_case_to_pass'], $activatedWith([]), 'approved, and then its only case was taken away');
+        self::assertSame(['a_case_fails'], $activatedWith([[
+            // The limit is 375000 and reaching it is what counts, so the text answers no.
+            'name' => 'One below the limit',
+            'evidence' => ['turnover_12m' => ['value' => '374999', 'unit' => 'currency:AED']],
+            'expects' => RuleEvaluator::YES,
+        ]]));
+
+        self::assertSame(LegalRuleVersion::REVIEWED, $version->fresh()?->status);
+        self::assertNull($decided->fresh()?->consumed_at, 'a refusal does not spend the approval');
+    }
+
+    #[Test]
     public function activation_consumes_an_approval_bound_to_the_expression(): void
     {
         [, , $version] = $this->reviewedRule();
@@ -766,6 +800,7 @@ final class LegalRuleRegistryTest extends TestCase
                 'unit' => 'currency:AED',
                 'measured_over' => 'rolling_12_months',
             ],
+            'cases' => [['name' => 'Nothing on record', 'evidence' => [], 'expects' => RuleEvaluator::UNKNOWN]],
             'effective_from' => '2026-01-01',
         ];
     }

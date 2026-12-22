@@ -33,6 +33,7 @@ use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\RuleCase;
 use Tests\TestCase;
 
 /**
@@ -646,6 +647,7 @@ final class HistoricalAuditApiTest extends TestCase
             'expression' => ['always' => true],
             'inputs' => [],
             'outcome' => ['rate' => $rate, 'unit' => 'percent'],
+            'cases' => RuleCase::withNothingOnRecord(),
             'effective_from' => $from,
             'effective_to' => $to,
             'supersedes_id' => $supersedes,
