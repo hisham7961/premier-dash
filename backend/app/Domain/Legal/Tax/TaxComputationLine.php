@@ -76,6 +76,30 @@ final readonly class TaxComputationLine
         );
     }
 
+    /**
+     * How the amount was reached, for a reader who already has the base, the rate and the rule in
+     * front of them: without the sentence that would only read those out again, and with the
+     * currencies that went into the base, which none of them shows.
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    public function beyondItsFigures(): array
+    {
+        if ($this->working === null) {
+            return [$this->how, $this->howAr];
+        }
+
+        $words = $this->working->isPlain() ? $this->working->inWords() : ['', ''];
+        $brought = $this->working->broughtIn() ?? ['', ''];
+        $said = static function (?string $how, string $plain, string $brought): ?string {
+            $rest = str_starts_with((string) $how, $plain) ? substr((string) $how, strlen($plain)) : (string) $how;
+
+            return implode(' ', array_filter([trim($rest), $brought])) ?: null;
+        };
+
+        return [$said($this->how, $words[0], $brought[0]), $said($this->howAr, $words[1], $brought[1])];
+    }
+
     /** The same line as one of a place's own, where a working holds several places. */
     public function ofPlace(string $prefix, string $place, string $placeAr): self
     {

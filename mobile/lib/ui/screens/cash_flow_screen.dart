@@ -16,6 +16,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
@@ -26,12 +27,16 @@ import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'legal/scenario_payments.dart';
 
 class CashFlowScreen extends StatefulWidget {
-  const CashFlowScreen({super.key, required this.auth, required this.filters});
+  const CashFlowScreen({super.key, required this.auth, required this.filters, this.legalScenario});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// A scenario of the compliance simulator, whose payments are laid beside the bills.
+  final int? legalScenario;
 
   @override
   State<CashFlowScreen> createState() => _CashFlowScreenState();
@@ -41,8 +46,9 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
   int _horizon = 90;
   String _basis = '';
   String _scenario = '';
+  late int? _legalScenario = widget.legalScenario;
 
-  final _view = GlobalKey<AsyncViewState<CashStatement>>();
+  final _view = GlobalKey<AsyncViewState<_Answer>>();
 
   @override
   void initState() {
@@ -63,6 +69,29 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
     _view.currentState?.refresh();
   }
 
+  void _leaveScenario() => _change(() => _legalScenario = null);
+
+  Future<_Answer> _load() async {
+    final supposing = _legalScenario;
+
+    try {
+      final plan = await widget.auth.planning.cashFlow(
+        widget.filters.analyticsQuery,
+        horizon: _horizon,
+        basis: _basis.isEmpty ? null : _basis,
+        scenario: _scenario.isEmpty ? null : _scenario,
+        legalScenario: supposing,
+      );
+
+      return (plan: plan, refused: null);
+    } on ApiException catch (cause) {
+      // Out of this reader's reach, or no longer worked out.
+      if (supposing == null || !const {404, 422}.contains(cause.status)) rethrow;
+
+      return (plan: null, refused: cause);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -72,27 +101,29 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
         title: Text(strings('cashFlow.title')),
         actions: [FilterButton(filters: widget.filters)],
       ),
-      body: AsyncView<CashStatement>(
+      body: AsyncView<_Answer>(
         key: _view,
-        load: () => widget.auth.planning.cashFlow(
-          widget.filters.analyticsQuery,
-          horizon: _horizon,
-          basis: _basis.isEmpty ? null : _basis,
-          scenario: _scenario.isEmpty ? null : _scenario,
-        ),
-        builder: (context, plan, state) => _Body(
-          plan: plan,
-          horizon: _horizon,
-          basis: _basis.isEmpty ? (plan.basis ?? '') : _basis,
-          scenario: _scenario.isEmpty ? (plan.scenario ?? '') : _scenario,
-          onHorizon: (value) => _change(() => _horizon = value),
-          onBasis: (value) => _change(() => _basis = value),
-          onScenario: (value) => _change(() => _scenario = value),
-        ),
+        load: _load,
+        builder: (context, answer, state) => switch (answer) {
+          (plan: final plan?, refused: _) => _Body(
+            plan: plan,
+            horizon: _horizon,
+            basis: _basis.isEmpty ? (plan.basis ?? '') : _basis,
+            scenario: _scenario.isEmpty ? (plan.scenario ?? '') : _scenario,
+            onHorizon: (value) => _change(() => _horizon = value),
+            onBasis: (value) => _change(() => _basis = value),
+            onScenario: (value) => _change(() => _scenario = value),
+            onLeaveScenario: _leaveScenario,
+          ),
+          (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
+        },
       ),
     );
   }
 }
+
+/// A statement, or why the scenario asked for could not be laid beside it.
+typedef _Answer = ({CashStatement? plan, ApiException? refused});
 
 class _Body extends StatelessWidget {
   const _Body({
@@ -103,6 +134,7 @@ class _Body extends StatelessWidget {
     required this.onHorizon,
     required this.onBasis,
     required this.onScenario,
+    required this.onLeaveScenario,
   });
 
   final CashStatement plan;
@@ -112,6 +144,10 @@ class _Body extends StatelessWidget {
   final void Function(int) onHorizon;
   final void Function(String) onBasis;
   final void Function(String) onScenario;
+  final VoidCallback onLeaveScenario;
+
+  /// What the server says of a scenario of the simulator, which stands beside the scenario.
+  static const _ofTheScenario = {'a_scenario_is_supposed', 'a_scenario_payment_has_no_date'};
 
   /// Whether a scenario can move anything on the basis in force.
   ///
@@ -132,6 +168,13 @@ class _Body extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
 
     final presets = plan.horizonPresets.isEmpty ? const [30, 60, 90, 180] : plan.horizonPresets;
+    final supposed = plan.legalScenario;
+    List<String> sentences({required bool ofTheScenario}) => [
+      for (final warning in plan.warnings)
+        if (_ofTheScenario.contains(warning.code) == ofTheScenario)
+          warning.text(arabic) ?? warning.code,
+    ];
+    final cautions = sentences(ofTheScenario: false);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -192,6 +235,17 @@ class _Body extends StatelessWidget {
         ],
 
         const SizedBox(height: 18),
+
+        // A condition of every balance under it, so it is said before the first of them.
+        if (supposed != null) ...[
+          ScenarioPayments(
+            supposed,
+            said: sentences(ofTheScenario: true),
+            currency: plan.currency,
+            onLeave: onLeaveScenario,
+          ),
+          const SizedBox(height: 18),
+        ],
 
         // The figure the screen is about: the lowest the balance gets, and when.
         Text(strings('cashFlow.minimumLabel'), style: theme.textTheme.labelSmall),
@@ -265,12 +319,12 @@ class _Body extends StatelessWidget {
         // Said before the chart, not after it: a statement with no forecast of sales in it
         // has quiet later buckets for a reason, and a reader who learns that afterwards has
         // already drawn the wrong conclusion.
-        if (plan.warnings.isNotEmpty) ...[
+        if (cautions.isNotEmpty) ...[
           const SizedBox(height: 14),
-          for (final warning in plan.warnings)
+          for (final caution in cautions)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _Caution(text: warning.text(arabic) ?? warning.code),
+              child: _Caution(text: caution),
             ),
         ],
 
@@ -313,7 +367,7 @@ class _Body extends StatelessWidget {
               children: [
                 for (var index = 0; index < plan.buckets.length; index++) ...[
                   if (index > 0) const Divider(height: 18),
-                  _BucketRow(bucket: plan.buckets[index]),
+                  _BucketRow(bucket: plan.buckets[index], isSupposing: supposed != null),
                 ],
               ],
             ),
@@ -337,18 +391,21 @@ class _Body extends StatelessWidget {
 /// A list of rows rather than a table, because the two figures an owner looks for on a phone
 /// are the date and the closing balance, and those must be readable without opening anything.
 class _BucketRow extends StatelessWidget {
-  const _BucketRow({required this.bucket});
+  const _BucketRow({required this.bucket, required this.isSupposing});
 
   final CashBucket bucket;
+
+  /// A scenario is laid in, so what the period closes on with it is part of the answer.
+  final bool isSupposing;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
     final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     final short = bucket.closing.isAvailable && '${bucket.closing.raw}'.trim().startsWith('-');
+    final supposed = bucket.closingWithAssumptions;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,13 +456,13 @@ class _BucketRow extends StatelessWidget {
         ),
         // An inferred cost is kept out of the outflow and named where it belongs: beside it,
         // as an estimate, never inside the figure.
-        if (bucket.assumedOutflow?.isAvailable ?? false) ...[
-          const SizedBox(height: 2),
-          Text(
-            '${strings('cashFlow.assumedOutflow')}: ${bucket.assumedOutflow!.raw}',
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
+        if (bucket.assumedOutflow case final assumed? when assumed.isAvailable)
+          _Pair(label: strings('cashFlow.assumedOutflow'), metric: assumed),
+        // Until the first supposed payment the two chains agree, and a second figure says nothing.
+        if (supposed != null && isSupposing && supposed.raw != bucket.closing.raw)
+          SupposedFigures(
+            child: _Pair(label: strings('cashFlow.closingWithAssumptions'), metric: supposed),
           ),
-        ],
       ],
     );
   }

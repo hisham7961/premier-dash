@@ -12,9 +12,11 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\CurrencyRate;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use App\Models\Partner;
 use App\Models\SyncCheckpoint;
@@ -94,7 +96,7 @@ final class WithholdingScheduleTest extends TestCase
             $answer['figures']['base']['value'], $answer['figures']['to_withhold']['value'], $answer['figures']['to_withhold']['state'],
         ]);
         self::assertSame(2, collect($answer['states'])->firstWhere('key', 'withheld')['documents']);
-        self::assertSame('1000.000 KWD at 15% by rule '.$one['rule']['key'].', version '.$rule.'.', $one['working']['in_words']);
+        self::assertSame('1,000.000 KWD at 15% by "'.$one['rule']['title'].'", version '.$rule.'.', $one['working']['in_words']);
         self::assertStringContainsString('15%', $one['working']['in_words_ar']);
     }
 
@@ -237,6 +239,26 @@ final class WithholdingScheduleTest extends TestCase
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $answer['figures']['to_withhold']['reason']);
     }
 
+    #[Test]
+    public function an_entity_in_a_part_of_a_country_goes_by_the_countrys_rate_and_its_relief(): void
+    {
+        $this->entity->forceFill(['jurisdiction_id' => Jurisdiction::query()->create([
+            'code' => 'KW-P1', 'level' => 'province', 'country_code' => 'KW', 'parent_id' => $this->here->id,
+            'name' => 'Fixture part', 'name_ar' => 'جزء اختباري',
+        ])->id])->save();
+        $this->withholdingRule('15', ['packCode' => 'FIX.withholding', 'publish' => false]);
+        $relief = $this->approvedRule($this->here, RuleOutcome::EXEMPTION, [
+            'scope' => 'Invented relief', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => 'withholding',
+        ], ...['key' => 'fixture.relief', 'packCode' => 'FIX.withholding', ...$this->onlyWhere('recipient_country', 'AE')]);
+        $this->bill($this->abroad, '1000', '2026-03-10');
+        $this->bill($this->party('SA', 'Synthetic Supplier Elsewhere'), '1000', '2026-03-11');
+
+        [$relieved, $withheld] = $this->schedule()['lines'];
+
+        self::assertSame([(int) $relief->id, '0.000'], [$relieved['rule']['version_id'], $relieved['tax']['value']]);
+        self::assertSame(['15', '150.000'], [$withheld['rate'], $withheld['tax']['value']]);
+    }
+
     // ── The currency of the tax ─────────────────────────────────────────────────────────
 
     #[Test]
@@ -337,7 +359,7 @@ final class WithholdingScheduleTest extends TestCase
 
         self::assertSame(['applied', '5', '15', '50.000'], [$after['treaty']['state'], $after['rate'], $after['domestic_rate'], $after['tax']['value']]);
         self::assertStringContainsString('Synthetic treaty, Article 0', $after['working']['in_words']);
-        self::assertStringContainsString('in place of 15%', $after['working']['in_words']);
+        self::assertStringContainsString('in place of 15% by "'.$after['rule']['title'].'"', $after['working']['in_words']);
         self::assertStringContainsString('بدلاً من 15%', $after['working']['in_words_ar']);
         self::assertSame('50.000', $this->schedule()['figures']['to_withhold']['value']);
     }

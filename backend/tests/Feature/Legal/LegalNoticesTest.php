@@ -211,6 +211,27 @@ final class LegalNoticesTest extends TestCase
         self::assertStringContainsString('Fixture licence', (string) Notification::query()->where('data->kind', 'document')->value('body'));
     }
 
+    /** Its holder may not be allowed to read who it is about, and a notice is read wherever it arrives. */
+    #[Test]
+    public function work_that_can_name_somebody_is_told_of_without_its_words(): void
+    {
+        $holder = $this->reader();
+
+        foreach ([Task::GENERAL, ...Task::NAMES_PARTIES] as $kind) {
+            Task::query()->withoutGlobalScopes()->create([
+                'scope_kind' => Task::SCOPE_LEGAL_ENTITY, 'legal_entity_id' => $this->entity->id, 'kind' => $kind,
+                'title' => 'Write to Saffron', 'state' => Task::OPEN, 'target_on' => '2026-12-27',
+                'created_by' => $this->owner->id, 'assigned_to' => $holder->id, 'assigned_by' => $this->owner->id, 'assigned_at' => now(),
+            ]);
+        }
+
+        $this->tell('2026-12-20');
+
+        $said = Notification::query()->where('user_id', $holder->id)->orderBy('id')->get()
+            ->map(static fn (Notification $notice): bool => str_contains((string) json_encode($notice->toArray()), 'Saffron'))->all();
+        self::assertSame([true, false, false, false], $said);
+    }
+
     #[Test]
     public function every_day_that_is_told_of_has_its_words_in_both_languages(): void
     {

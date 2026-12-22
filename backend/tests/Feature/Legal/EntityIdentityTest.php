@@ -47,14 +47,18 @@ final class EntityIdentityTest extends TestCase
     {
         $again = ['name' => 'The Same Company Again', 'country_code' => 'ae', 'functional_currency' => 'AED', 'registration_number' => 'CR-1001'];
 
-        $this->actingAs($this->clerk)->postJson($this->entitiesUrl(), $again)
+        // Named in the sentence itself, also while the page shows only another company of theirs.
+        $holdsBoth = $this->clerkOf($this->company, $this->other);
+        $named = $this->actingAs($holdsBoth)->postJson('/api/v1/legal/entities?companies='.$this->other->id, $again)
             ->assertStatus(422)
             ->assertJsonPath('problems', ['already_registered_in_that_country:registration_number'])
-            ->assertJsonPath('existing', ['id' => $this->entity->id, 'name' => 'Example Trading']);
+            ->assertJsonPath('existing', ['id' => $this->entity->id, 'name' => 'Example Trading', 'name_ar' => null]);
+        $this->assertStringContainsString('Example Trading already has this number.', $named->getContent());
 
         $stranger = $this->clerkOf($this->other);
         $refused = $this->actingAs($stranger)->postJson($this->entitiesUrl(), $again)->assertStatus(422)->assertJsonPath('existing', null);
         $this->assertStringNotContainsString('Example Trading', $refused->getContent());
+        $this->assertStringContainsString('Another company here already has this number.', $refused->getContent());
 
         // The same string on another register names another company.
         $this->actingAs($this->clerk)->postJson($this->entitiesUrl(), ['country_code' => 'KW'] + $again)->assertCreated();
@@ -99,6 +103,11 @@ final class EntityIdentityTest extends TestCase
         $this->assertSame(['same_name'], $ask(['name_ar' => 'مثال آخر'])['candidates'][0]['because']);
         $this->assertSame([], $ask(['name' => 'Nobody Yet'])['candidates']);
 
+        // The legal form is written in one place and left out in another. One word in common is nothing.
+        $this->assertSame([$this->entity->id, ['similar_name']], [$ask(['name' => 'Example Trading W.L.L.'])['candidates'][0]['id'], $ask(['name' => 'Example Trading W.L.L.'])['candidates'][0]['because']]);
+        $this->assertSame([], $ask(['name' => 'Example'])['candidates']);
+        $this->assertSame([], $ask(['name' => 'Example Tradings'])['candidates']);
+
         // Taken by somebody this reader may not open: the number is taken, and nothing more.
         $outOfReach = $ask(['country_code' => 'AE', 'registration_number' => 'CR-9', 'name' => 'Out Of Reach']);
         $this->assertSame([], $outOfReach['candidates']);
@@ -118,6 +127,13 @@ final class EntityIdentityTest extends TestCase
         // Claimed already, and not this reader's to hear about.
         $this->assertSame([], $ask($holder, $this->company));
         $this->assertSame([], $ask($this->clerk, $this->other));
+
+        // Whichever companies the page shows, and whoever's entity it is that claims one.
+        $narrow = fn (array $given): array => array_column($this->actingAs($holder)
+            ->getJson('/api/v1/legal/entities/duplicates?companies='.$this->other->id.'&'.http_build_query($given))->json('data.candidates'), 'id', 'kind');
+        $this->assertSame(['entity' => $this->entity->id], $narrow(['name' => $this->entity->name]));
+        $this->entityOf($this->other, ['name' => 'Somebody Else Altogether']);
+        $this->assertSame([], $narrow(['name' => $this->other->name]));
     }
 
     #[Test]
@@ -198,6 +214,32 @@ final class EntityIdentityTest extends TestCase
 
         // A name nobody has registered yet is still being chosen.
         $this->actingAs($this->clerk)->patchJson($this->entityUrl($planned), ['name' => 'Another Working Name'])->assertOk();
+    }
+
+    #[Test]
+    public function the_standing_a_company_had_on_a_past_day_is_read_from_its_changes(): void
+    {
+        $moves = [['active', 'dormant', '2024-03-01'], ['dormant', 'active', '2024-09-01']];
+        $acts = [];
+
+        foreach ($moves as [$from, $to, $on]) {
+            $act = $this->recordedAct($this->entity, GovernanceActKind::LIFECYCLE_TRANSITION, ['from_status' => $from, 'to_status' => $to], ['decided_on' => $on]);
+            $this->change(['status' => $to, 'effective_on' => $on, 'caused_by_act_id' => $act->id])->assertOk();
+            $acts[] = (int) $act->id;
+        }
+
+        // Both were entered today, and each day is answered as it stood.
+        $stood = fn (string $day): string => $this->actingAs($this->clerk)
+            ->getJson($this->entityUrl($this->entity, 'twin', 'as_of='.$day))->assertOk()->json('data.entity.status');
+        $this->assertSame(['active', 'dormant', 'dormant', 'active'], array_map($stood, ['2024-02-29', '2024-03-01', '2024-08-31', '2024-09-01']));
+
+        // Each is a row of its own: from what to what, since when, who wrote it down, and by which decision.
+        $rows = LegalEntityChange::query()->withoutLegalEntityScope()->orderBy('id')->get()
+            ->map(static fn (LegalEntityChange $row): array => [$row->before, $row->after, $row->effective_on->toDateString(), $row->recorded_by, $row->caused_by_act_id])->all();
+        $this->assertSame(
+            array_map(fn (array $move, int $act): array => [['status' => $move[0]], ['status' => $move[1]], $move[2], $this->clerk->id, $act], $moves, $acts),
+            $rows,
+        );
     }
 
     #[Test]

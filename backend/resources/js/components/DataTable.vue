@@ -303,6 +303,11 @@ function ariaSort(column) {
 
 html[dir='rtl'] .table th.th--num,
 html[dir='rtl'] .table td.num { text-align: left; }
+
+/* What drops beneath a figure for want of room keeps to that edge. In Arabic it already does: the
+   cell runs left to right, and its start is the end of the row. */
+html:not([dir='rtl']) .table td.num :deep(.money),
+html:not([dir='rtl']) .table td.num :deep(.money__figure) { justify-content: flex-end; }
 .th__button {
     border: 0;
     background: transparent;

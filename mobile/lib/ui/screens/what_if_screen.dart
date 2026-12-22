@@ -29,6 +29,9 @@ import '../widgets/motion.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'legal/act_sheet.dart' show openPage;
+import 'legal/legal_modules.dart';
+import 'legal/paper_pieces.dart' show LinkText;
 
 /// The steps a reader is offered, in percentage points. Typing an exact figure is possible on
 /// the web; on a handset a row of steps is faster and cannot be mistyped.
@@ -189,6 +192,14 @@ class _WhatIfScreenState extends State<WhatIfScreen> {
           onToggle: _toggle,
           onChange: _setChange,
           onRun: _run,
+          // Taxes, licences and company rules are not among the levers.
+          onLaw:
+              LegalModule.simulator.permissions.every((key) => widget.auth.user?.can(key) ?? false)
+              ? () => openPage<void>(
+                  context,
+                  LegalModule.simulator.screen(widget.auth, widget.filters),
+                )
+              : null,
         ),
       },
     );
@@ -206,6 +217,7 @@ class _Body extends StatelessWidget {
     required this.onToggle,
     required this.onChange,
     required this.onRun,
+    required this.onLaw,
   });
 
   final LeverCatalogue catalogue;
@@ -217,6 +229,9 @@ class _Body extends StatelessWidget {
   final void Function(Lever) onToggle;
   final void Function(String, int) onChange;
   final Future<void> Function() onRun;
+
+  /// Opens the simulator that reads the law. Null for whoever may not.
+  final VoidCallback? onLaw;
 
   @override
   Widget build(BuildContext context) {
@@ -316,6 +331,12 @@ class _Body extends StatelessWidget {
               ],
             ),
           ),
+        ],
+
+        if (onLaw case final open?) ...[
+          const SizedBox(height: 18),
+          Text(strings('whatIf.withTheLaw'), style: small),
+          LinkText(strings('legal.modules.simulator'), onTap: open),
         ],
       ],
     );

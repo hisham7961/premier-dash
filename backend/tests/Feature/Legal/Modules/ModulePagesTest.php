@@ -578,7 +578,7 @@ final class ModulePagesTest extends TestCase
         self::assertSame(['en' => 'Shares of a person', 'ar' => 'مستند تجريبي'], $this->actingAs($this->manager())->getJson($this->url('compliance-reports/evidence').$columns)->json('data.rows.0.0'));
 
         $row = $this->actingAs($this->reader())->getJson($this->url('compliance-reports/evidence').$columns)->assertOk()->json('data.rows.0');
-        self::assertSame([LegalFactKey::MASK, 1, 'Fixture duty', false], [$row[0]['en'], $row[1], $row[2]['en'], $row[3]]);
+        self::assertSame([LegalFactKey::MASK, 1, 'Fixture duty', true], [$row[0]['en'], $row[1], $row[2]['en'], $row[3]]);
     }
 
     private function read(User $user, string $link): string

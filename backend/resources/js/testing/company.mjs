@@ -208,6 +208,6 @@ export function twin({ sections = [], position = {}, obligations = {}, records =
 
 /** The refusal of one field, as the server words it. */
 export const refusal = (...reasons) => new Response(JSON.stringify({
-    message: 'It was not saved.', message_ar: 'لم يُحفظ.', problems: reasons.map(([key]) => key),
-    reasons: reasons.map(([key, text]) => ({ key, text, text_ar: `${text} (بالعربية)` })),
+    message: 'It was not saved.', message_ar: 'لم يُحفظ.', problems: reasons.map(([code]) => code),
+    details: reasons.map(([code, text]) => ({ code, en: text, ar: `${text} (بالعربية)` })),
 }), { status: 422 });

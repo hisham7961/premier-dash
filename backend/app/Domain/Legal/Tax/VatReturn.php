@@ -7,12 +7,14 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
@@ -188,8 +190,8 @@ final class VatReturn
      */
     private function onPurchases(Company $book, LegalEntity $entity, string $tax, string $from, string $to, TaxCurrency $in, bool $naming): array
     {
-        $jurisdiction = (int) $entity->jurisdiction_id;
-        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about($tax, RateBasis::INPUT_TAX));
+        $places = LawOfAPlace::reaching((int) $entity->jurisdiction_id);
+        $stretches = $this->rules->stretchesOf($places, $from, $to, [RuleOutcome::RATE], RatesForEntity::about($tax, RateBasis::INPUT_TAX));
         $lines = [];
         $owed = [];
 
@@ -225,7 +227,7 @@ final class VatReturn
             }
 
             foreach ($asked as $part => $rows) {
-                $lines[] = $this->recovered($entity, $jurisdiction, $tax, $part, $first, $last, $during, $duringAr, $rows, $come($rows), $in);
+                $lines[] = $this->recovered($entity, $places, $tax, $part, $first, $last, $during, $duringAr, $rows, $come($rows), $in);
             }
 
             $due = $of(PostedTax::REVERSE_CHARGE_DUE);
@@ -256,14 +258,15 @@ final class VatReturn
     /**
      * One kind of tax on purchases at the share an approved rule lets the business recover.
      *
+     * @param  list<int>  $places
      * @param  Collection<int, \stdClass>  $rows
      */
-    private function recovered(LegalEntity $entity, int $jurisdiction, string $tax, string $part, string $first, string $last, string $during, string $duringAr, Collection $rows, Metric $charged, TaxCurrency $in): TaxComputationLine
+    private function recovered(LegalEntity $entity, array $places, string $tax, string $part, string $first, string $last, string $during, string $duringAr, Collection $rows, Metric $charged, TaxCurrency $in): TaxComputationLine
     {
         $money = $charged->money()?->rounded();
 
         // Nothing was charged, so there is nothing for a rule to give back.
-        $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $jurisdiction, $last, $tax, RateBasis::INPUT_TAX, [
+        $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $places, $last, $tax, RateBasis::INPUT_TAX, [
             'No approved rule states how much of the tax on purchases may be recovered.',
             'لا توجد قاعدة معتمدة تبيّن كم يمكن استرداده من الضريبة على المشتريات.',
         ]);
@@ -370,9 +373,9 @@ final class VatReturn
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                'The output tax or the input tax above is not settled, so what is due is not known.',
+                'The output tax or the input tax is not settled, so what is due is not known.',
                 [],
-                'ضريبة المخرجات أو المدخلات أعلاه غير محسومة، فلا يُعرف المستحق.',
+                'ضريبة المخرجات أو المدخلات غير محسومة، فلا يُعرف المستحق.',
             )
             : Metric::estimated(
                 $output->money()->minus($input->money()),
@@ -410,6 +413,8 @@ final class VatReturn
     /** @return array{0: string, 1: string} */
     private static function during(string $from, string $to, bool $cut): array
     {
-        return $cut ? [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to] : ['', ''];
+        return $cut
+            ? [', '.PeriodName::between($from, $to, 'en', within: true), '، '.PeriodName::between($from, $to, 'ar')]
+            : ['', ''];
     }
 }

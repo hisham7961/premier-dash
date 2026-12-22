@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\CountryPack;
 use App\Models\Invoice;
@@ -163,8 +164,8 @@ final class SalesTaxByPlace
                 'لا توجد قاعدة معتمدة تبيّن هل تُفرض هنا ضريبة مبيعات في هذه الفترة.',
             )
             : new TaxComputation(self::KIND, $from, $to, $currency, notApplicable: [
-                'en' => 'Not applicable. The approved rules here tax sales through value added tax (rule '.$vat['rule_key'].', version '.$vat['rule_version_id'].'), and state no sales tax.',
-                'ar' => 'لا ينطبق. تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة (القاعدة '.$vat['rule_key'].'، الإصدار '.$vat['rule_version_id'].')، ولا تنصّ على ضريبة مبيعات.',
+                'en' => 'The approved rules here tax sales through value added tax ("'.$vat['title'].'", version '.$vat['rule_version_id'].'), and state no sales tax.',
+                'ar' => 'تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة («'.$vat['title_ar'].'»، الإصدار '.$vat['rule_version_id'].')، ولا تنصّ على ضريبة مبيعات.',
             ]);
     }
 
@@ -181,7 +182,7 @@ final class SalesTaxByPlace
 
         foreach ($stretches as $stretch) {
             [$during, $duringAr] = count($stretches) > 1
-                ? [', '.$stretch['from'].' to '.$stretch['to'], '، من '.$stretch['from'].' إلى '.$stretch['to']] : ['', ''];
+                ? [', '.PeriodName::between($stretch['from'], $stretch['to'], 'en', within: true), '، '.PeriodName::between($stretch['from'], $stretch['to'], 'ar')] : ['', ''];
 
             $decision = $this->decision->over(
                 [(int) $book->id], $stretch['from'], $stretch['to'], $stretch['governing'], $in,

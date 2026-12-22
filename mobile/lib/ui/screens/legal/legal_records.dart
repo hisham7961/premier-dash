@@ -8,6 +8,7 @@ import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import 'agreement_screen.dart';
 import 'approvals_screen.dart';
+import 'audit_comparison_screen.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 import 'case_screen.dart';
@@ -104,6 +105,12 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),
         id: id,
+      ),
+    ),
+    '/legal/audit/periods' => withItsNumber(
+      (entity) => AuditComparisonScreen(
+        books: AuditBooks(auth: auth, filters: filters, entityId: entity),
+        run: id,
       ),
     ),
     '/legal/products' => ProductMarketsScreen(auth: auth, filters: filters, id: id),

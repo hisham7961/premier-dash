@@ -245,6 +245,9 @@ final class TransferPricingWorkpaperTest extends TestCase
         self::assertStringContainsString('The margin is inside the range.', $csv);
         self::assertStringContainsString('1000.000', $csv);
         self::assertStringContainsString('Nobody has approved it', $csv);
+        // As a person writes them, and not with the noughts their columns add.
+        self::assertStringContainsString('4% to 8.5%', $csv);
+        self::assertStringNotContainsString('.000000', $csv);
 
         $masked = $this->exported($exporter([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]), $paper);
         self::assertStringNotContainsString('Synthetic Sister', $masked);

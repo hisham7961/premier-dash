@@ -5,8 +5,9 @@
  *
  * A company that is not on Odoo gets no Odoo company, here or later.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import AlikeCompanies from '../../components/legal/entity/AlikeCompanies.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import OnboardingList from '../../components/legal/entity/OnboardingList.vue';
 import PageSection from '../../components/PageSection.vue';
@@ -42,11 +43,36 @@ const fields = computed(() => [
 const held = computed(() => (way.value === 'in_odoo' && claimed.value ? { name: claimed.value.legal_name ?? claimed.value.name, country_code: claimed.value.country_code } : {}));
 const isReady = computed(() => way.value !== 'in_odoo' || claimed.value !== null);
 
-const send = (sent) => api.begin({ ...sent, way_in: way.value, ...(way.value === 'in_odoo' ? { company_id: Number(company.value) } : {}) });
+/** Who the company might already be, for the name it was asked about. */
+const alike = ref({ about: null, found: [] });
+watch([chosen, company], () => { alike.value = { about: null, found: [] }; });
 
-function begun({ data }) {
+/** Before a company gets a record, whoever it might already be is shown once. */
+async function send(sent) {
+    const named = { name: sent.name, name_ar: sent.name_ar, country_code: sent.country_code };
+    const about = JSON.stringify(named);
+
+    if (alike.value.about !== about) {
+        const { data } = await api.alike(named);
+        const isTheOneChosen = ({ kind, id }) => kind === 'company' && way.value === 'in_odoo' && String(id) === company.value;
+        alike.value = { about, found: data.candidates.filter((one) => !isTheOneChosen(one)) };
+
+        if (alike.value.found.length > 0) return null;
+    }
+
+    return api.begin({ ...sent, way_in: way.value, ...(way.value === 'in_odoo' ? { company_id: Number(company.value) } : {}) });
+}
+
+function begun(answer) {
+    if (answer === null) return;
+
     directory.load();
-    router.push({ name: 'legal.onboarding.steps', params: { entity: data.entity.id } });
+    router.push({ name: 'legal.onboarding.steps', params: { entity: answer.data.entity.id } });
+}
+
+function use(id) {
+    chosen.value = 'in_odoo';
+    company.value = String(id);
 }
 </script>
 
@@ -77,7 +103,16 @@ function begun({ data }) {
       </PageSection>
 
       <PageSection v-if="isReady" :title="t('legal.onboarding.who')">
-        <PlainForm :action="t('legal.onboarding.begin')" :fields="fields" :held="held" :send="send" :about="way === 'in_odoo' ? company : 'new'" @done="begun" />
+        <PlainForm
+          :action="t(alike.found.length > 0 ? 'legal.onboarding.alike.another' : 'legal.onboarding.begin')"
+          :fields="fields"
+          :held="held"
+          :send="send"
+          :about="way === 'in_odoo' ? company : 'new'"
+          @done="begun"
+        >
+          <template v-if="alike.found.length > 0" #before-sending><AlikeCompanies :found="alike.found" @use="use" /></template>
+        </PlainForm>
       </PageSection>
     </ResourceState>
   </LegalPage>

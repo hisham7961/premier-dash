@@ -27,40 +27,36 @@ final class ObligationEvidenceController extends Controller
 
     public function accept(Request $request, int $obligation, int $evidence): JsonResponse
     {
-        $note = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']])['note'] ?? null;
-
-        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->accept($row, $by, $note));
+        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->accept(
+            $row, $by, $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']])['note'] ?? null,
+        ));
     }
 
     public function reject(Request $request, int $obligation, int $evidence): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->reject($row, $by, $reason));
+        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->reject($row, $by, $this->reason($request)));
     }
 
     public function withdraw(Request $request, int $obligation, int $evidence): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->withdraw($row, $by, $reason));
+        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->withdraw($row, $by, $this->reason($request)));
     }
 
     public function hold(Request $request, int $obligation, int $evidence): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->hold($row, $by, true, $reason));
+        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->hold($row, $by, true, $this->reason($request)));
     }
 
     public function release(Request $request, int $obligation, int $evidence): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->hold($row, $by, false, $reason));
+        return $this->decide($request, $obligation, $evidence, fn (LegalObligationEvidence $row, User $by): array => $this->register->hold($row, $by, false, $this->reason($request)));
     }
 
-    /** @param  Closure(LegalObligationEvidence, User): array{0: ?LegalObligationEvidence, 1: list<string>}  $act */
+    /**
+     * What was sent is read by the act, once it is known that the evidence is there.
+     *
+     * @param  Closure(LegalObligationEvidence, User): array{0: ?LegalObligationEvidence, 1: list<string>}  $act
+     */
     private function decide(Request $request, int $obligation, int $evidence, Closure $act): JsonResponse
     {
         $row = $this->obligation($obligation)?->evidence()->whereKey($evidence)->first();

@@ -34,6 +34,7 @@ async function done() {
     <slot :values="values" />
     <FormFields v-model="values" :fields="fields" :errors="errors" />
     <RefusalNote :reasons="refusals" />
+    <slot name="before-sending" />
     <div class="plain__foot">
       <UiButton type="submit" variant="primary" :loading="busy">{{ action }}</UiButton>
       <slot name="aside" />

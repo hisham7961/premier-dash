@@ -1125,6 +1125,7 @@ class PlanningRepository {
     String? basis,
     String? scenario,
     String? grain,
+    int? legalScenario,
   }) async => CashStatement.from(
     await _api.get(
       '/analytics/cash-flow',
@@ -1134,6 +1135,8 @@ class PlanningRepository {
         'basis': ?basis,
         'scenario': ?scenario,
         'grain': ?grain,
+        // A plan of the compliance simulator, whose payments are laid beside the bills.
+        'legal_scenario': ?legalScenario,
       },
     ),
   );

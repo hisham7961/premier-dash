@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\OpenApprovals;
 use App\Models\Approval;
 use App\Models\Concerns\TaxLedgerEntry;
 use App\Models\Currency;
@@ -15,6 +16,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -410,6 +412,24 @@ abstract class TaxLedger
             ->orderBy('tax_type')
             ->orderByDesc('id')
             ->get();
+    }
+
+    /**
+     * The entries as a reader sees them, each with the approval that its next step waits for: one
+     * that nobody has decided, or one that nobody has used. A settled entry waits for nothing.
+     *
+     * @param  Collection<int, TEntry>  $entries
+     * @param  Closure(TEntry): array<string, mixed>  $publish
+     * @return list<array<string, mixed>>
+     */
+    protected function published(Collection $entries, Closure $publish): array
+    {
+        $open = OpenApprovals::of($this->subject(), $entries->filter->isOpen()->modelKeys(), $this->operation())
+            + OpenApprovals::of($this->subject(), $entries->filter->isCarried()->modelKeys(), ApprovalOperation::TAX_LEDGER_RELEASE);
+
+        return array_values($entries
+            ->map(static fn (Model $entry): array => [...$publish($entry), 'approval' => $open[(int) $entry->getKey()] ?? null])
+            ->all());
     }
 
     /**

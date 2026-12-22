@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailGate;
+use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Http\Guardrails\GuardedRequest;
 use App\Models\Approval;
 use Illuminate\Routing\Route as RoutingRoute;
@@ -359,9 +360,33 @@ final class GuardrailBoundaryTest extends TestCase
                     $queue[] = [$to, $called];
                 }
             }
+
+            preg_match_all('/(?<![\\\\\w$>])([A-Z]\w+)::(\w+)\(/', $body, $asked, PREG_SET_ORDER);
+
+            foreach ($asked as [, $name, $called]) {
+                if (($to = self::classCalled($name, $made)) !== null) {
+                    $queue[] = [$to, $called];
+                }
+            }
         }
 
         return false;
+    }
+
+    /** The class of this application that a file means by a short name. */
+    private static function classCalled(string $name, ReflectionMethod $in): ?string
+    {
+        $file = (string) file_get_contents((string) $in->getFileName());
+
+        foreach (['/^use (App\\\\(?:\w+\\\\)*'.$name.');$/m', '/^use (App\\\\[\w\\\\]+) as '.$name.';$/m'] as $said) {
+            if (preg_match($said, $file, $used) === 1) {
+                return class_exists($used[1]) ? $used[1] : null;
+            }
+        }
+
+        $beside = $in->getDeclaringClass()->getNamespaceName().'\\'.$name;
+
+        return class_exists($beside) ? $beside : null;
     }
 
     private static function typeOfGiven(ReflectionMethod $method, string $name): ?string
@@ -387,7 +412,17 @@ final class GuardrailBoundaryTest extends TestCase
             return null;
         }
 
-        return interface_exists($type->getName()) && app()->bound($type->getName()) ? app($type->getName())::class : $type->getName();
+        if (! interface_exists($type->getName()) || ! app()->bound($type->getName())) {
+            return $type->getName();
+        }
+
+        try {
+            return app($type->getName())::class;
+        } catch (OdooNotConfiguredException) {
+            // Which class reads an Odoo account is the account's to say, and none is set up here. None
+            // of them hands a file to anybody.
+            return null;
+        }
     }
 
     private static function source(ReflectionMethod $method): string

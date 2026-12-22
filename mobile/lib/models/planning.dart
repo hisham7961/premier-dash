@@ -131,6 +131,7 @@ class CashStatement {
     this.minimumWithAssumptionsOn,
     this.firstShortfallWithAssumptions,
     this.shortfallOnlyWithAssumptions = false,
+    this.legalScenario,
     this.buckets = const [],
     this.warnings = const [],
     this.currency,
@@ -180,6 +181,10 @@ class CashStatement {
   /// True where the ledger alone never goes short and only the owner's own assumptions take
   /// it under. The distinction decides whether this is a fact or a worry.
   final bool shortfallOnlyWithAssumptions;
+
+  /// The scenario of the compliance simulator laid beside the bills: `{id, name, items, …}`. What it
+  /// would have the business pay is among the assumptions. Null where none was asked for.
+  final Map<String, dynamic>? legalScenario;
 
   final List<CashBucket> buckets;
   final List<PlanWarning> warnings;
@@ -253,6 +258,7 @@ class CashStatement {
       minimumWithAssumptionsOn: data['minimum_with_assumptions_on']?.toString(),
       firstShortfallWithAssumptions: data['first_shortfall_with_assumptions']?.toString(),
       shortfallOnlyWithAssumptions: data['shortfall_only_with_assumptions'] == true,
+      legalScenario: mapOrNull(mapOf(data['inputs'])['legal_scenario']),
       buckets: listOf(data['buckets']).map((raw) => CashBucket.from(mapOf(raw))).toList(),
       warnings: listOf(data['warnings']).map((raw) => PlanWarning.from(mapOf(raw))).toList(),
       currency: meta['currency']?.toString(),

@@ -141,10 +141,11 @@ final readonly class SourceChanges
                 ->whereNull('reviewed_at')
                 ->update(['reviewed_at' => CarbonImmutable::now()]);
 
+            // A note is read where the change is, by whoever may open it. The trail says that there is one.
             $this->audit->log('legal.source_change.read', $row, [], [
                 'change_kind' => $kind,
                 'takes_effect_on' => $takesEffectOn,
-                'note' => $note,
+                'fields' => trim((string) $note) === '' ? [] : ['reading_note'],
             ], $by);
 
             return [$row->fresh(), []];
@@ -306,7 +307,7 @@ final readonly class SourceChanges
             'approval_id' => (int) $approval->id,
             'change_kind' => $row->change_kind,
             'takes_effect_on' => $row->takes_effect_on?->toDateString(),
-            'note' => $note,
+            'fields' => trim((string) $note) === '' ? [] : ['decision_note'],
         ], $by);
 
         return $row->fresh() ?? $row;

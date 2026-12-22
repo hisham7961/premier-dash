@@ -154,7 +154,7 @@ class _Asked extends StatelessWidget {
 
     return LeadFigure(
       label: strings('legal.expansion.coverage'),
-      statement: switch (covered) {
+      verdict: switch (covered) {
         0 => strings('legal.expansion.noneCovered'),
         _ when covered == places.length => strings('legal.expansion.allCovered'),
         _ => strings('legal.expansion.someCovered', {

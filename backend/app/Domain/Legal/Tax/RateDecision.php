@@ -509,7 +509,7 @@ final class RateDecision
                 // expression that fails here was changed outside the registry. One broken rule
                 // leaves this group unsettled rather than aborting the period.
                 $gaps[$rule['key']] = self::gap(refused: ['the_stored_rule_is_not_valid']);
-                $unanswered[$rule['key']] = [$rule['rate']];
+                $unanswered[$rule['key']][] = $rule['rate'];
 
                 continue;
             }
@@ -530,7 +530,7 @@ final class RateDecision
             }
 
             if ($answer === RuleEvaluator::UNKNOWN) {
-                $unanswered[$rule['key']] = [$rule['rate']];
+                $unanswered[$rule['key']][] = $rule['rate'];
             }
         }
 
