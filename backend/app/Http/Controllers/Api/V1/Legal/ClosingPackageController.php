@@ -123,7 +123,7 @@ class ClosingPackageController extends Controller
             'kind' => (string) $package->kind,
             ...self::named((string) $package->kind),
             'language' => (string) $package->language,
-            'made_by' => $package->maker?->signInLabel(),
+            'made_by' => $package->maker?->name,
             'made_at' => $package->created_at?->toIso8601String(),
             'made_from_approved_figures' => $package->wasSigned(),
             'stands' => $overtaken === null,

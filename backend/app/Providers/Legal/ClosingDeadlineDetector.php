@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Closing\ClosingDeadlines;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\PeriodName;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\Detectors\BidiText;
@@ -80,7 +81,7 @@ final class ClosingDeadlineDetector implements Detector
             ->all();
     }
 
-    /** @return array<string, list<array{id: int, label: string, steps: int, missing: int}>> */
+    /** @return array<string, list<array{id: int, name: string, name_ar: string, steps: int, missing: int}>> */
     private function openWorkByDueDate(int $companyId, CarbonImmutable $today): array
     {
         $periods = ClosingPeriod::query()
@@ -88,7 +89,8 @@ final class ClosingDeadlineDetector implements Detector
             ->where('status', '<>', ClosingLifecycle::APPROVED)
             ->orderBy('period_start')
             ->orderBy('id')
-            ->get();
+            ->get()
+            ->keyBy('id');
         $soon = array_filter(
             ClosingDeadlines::nextFor($periods),
             static fn (array $deadline): bool => $deadline['due_on'] >= $today->toDateString()
@@ -98,21 +100,20 @@ final class ClosingDeadlineDetector implements Detector
 
         foreach ($this->readiness->openWork($periods->whereIn('id', array_keys($soon))) as $periodId => $open) {
             if ($open['steps'] + $open['missing'] > 0) {
-                $byDate[$soon[$periodId]['due_on']][] = ['id' => $periodId, 'label' => (string) $periods->firstWhere('id', $periodId)?->label, ...$open];
+                $byDate[$soon[$periodId]['due_on']][] = ['id' => $periodId, 'name' => PeriodName::of($periods[$periodId], 'en'), 'name_ar' => PeriodName::of($periods[$periodId], 'ar'), ...$open];
             }
         }
 
         return $byDate;
     }
 
-    /** @param  list<array{id: int, label: string, steps: int, missing: int}>  $open */
+    /** @param  list<array{id: int, name: string, name_ar: string, steps: int, missing: int}>  $open */
     private function said(int $companyId, string $date, array $open, CarbonImmutable $today): Candidate
     {
         $days = (int) $today->diffInDays(CarbonImmutable::parse($date, $today->getTimezone())->startOfDay(), absolute: false);
         $mark = min(array_filter(self::MARKS, static fn (int $mark): bool => $mark >= $days));
         $steps = array_sum(array_column($open, 'steps'));
         $missing = array_sum(array_column($open, 'missing'));
-        $labels = array_column($open, 'label');
 
         return new Candidate(
             type: $this->type(),
@@ -122,8 +123,8 @@ final class ClosingDeadlineDetector implements Detector
             title: "A filing is due on {$date} and the closing is not finished",
             titleAr: 'موعد تقديم إقرار في '.self::isolated($date).' والإقفال لم يكتمل',
             // A count after its noun, so that neither language needs another form of the noun.
-            body: 'Closing periods: '.implode(', ', $labels).". Steps still open: {$steps}. Missing information: {$missing}.",
-            bodyAr: 'فترات الإقفال: '.implode('، ', array_map(self::isolated(...), $labels))
+            body: 'Closing periods: '.implode(', ', array_column($open, 'name')).". Steps still open: {$steps}. Missing information: {$missing}.",
+            bodyAr: 'فترات الإقفال: '.implode('، ', array_map(self::isolated(...), array_column($open, 'name_ar')))
                 .'. خطوات لم تكتمل: '.self::isolated((string) $steps).'. بيانات ناقصة: '.self::isolated((string) $missing).'.',
             data: [
                 'closing_period_ids' => array_column($open, 'id'),

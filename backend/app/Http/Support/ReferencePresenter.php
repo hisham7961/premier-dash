@@ -39,7 +39,7 @@ final class ReferencePresenter
             'status' => (string) $row->status,
             'status_label' => $labels['en'],
             'status_label_ar' => $labels['ar'],
-            'approved_by' => $row->approval?->decider?->signInLabel(),
+            'approved_by' => $row->approval?->decider?->name,
             'approved_at' => $row->approval?->decided_at?->toIso8601String(),
             'request_id' => $waiting === null ? null : (int) $waiting->id,
             'may_change' => $standing === $row::DRAFT,

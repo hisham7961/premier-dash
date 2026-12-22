@@ -11,6 +11,7 @@ use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\Closing\GovernanceFacts;
+use App\Domain\Legal\Closing\PeriodName;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\BundledTable;
@@ -197,12 +198,13 @@ final class ClosingPackages
                 'currency' => $answer['statements']['balance_sheet']['currency'] ?? null,
                 'rules' => PackVersions::named($answer['rules']),
             ]),
-            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic): array {
+            function () use ($kind, $snapshot, $answer, $chain, $signature, $entity, $company, $arabic, $locale): array {
                 $tables = new ClosingPackageTables($this->executor, $snapshot, $arabic);
                 $label = ReportPackages::label($kind)[$arabic ? 'ar' : 'en'];
 
                 return [
-                    'title' => $label.': '.$company->displayName().', '.$answer['period']['label'],
+                    'title' => $label.': '.$company->displayName().($arabic ? '، ' : ', ')
+                        .PeriodName::between($answer['period']['from'], $answer['period']['to'], $locale),
                     'class' => $kind === ReportPackages::ANNUAL ? ArtifactClass::ACCOUNTING_STATEMENT : ArtifactClass::WORKPAPER,
                     'notes' => $this->statedOnEveryFile($signature, $arabic),
                     'rows' => self::each($kind === ReportPackages::ANNUAL

@@ -185,7 +185,7 @@ final class ClosingDocuments
             // Whether its text could be read, and why not. A scan is kept either way.
             'text_state' => (string) $file?->state,
             'sha256' => (string) $file?->sha256,
-            'attached_by' => $document->attacher?->signInLabel(),
+            'attached_by' => $document->attacher?->name,
             'attached_at' => $document->attached_at?->toIso8601String(),
         ];
     }

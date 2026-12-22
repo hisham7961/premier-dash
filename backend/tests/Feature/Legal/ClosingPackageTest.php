@@ -91,7 +91,7 @@ final class ClosingPackageTest extends TestCase
 
         self::assertSame($package['content_digest'], $manifest['content_digest']);
         self::assertSame($package['figures_digest'], $manifest['made_from']['figures']);
-        self::assertSame($this->owner->signInLabel(), $manifest['approval']['decided_by']);
+        self::assertSame($this->owner->name, $manifest['approval']['decided_by']);
         self::assertSame(
             ['contents', 'checklist', 'ledger-checks', 'data-asked-for', 'trial-balance', 'balance-sheet', 'profit-and-loss',
                 'cash-flow-statement', 'bank-and-cash', 'tax', 'tax-working-paper', 'rules-in-force', 'how-the-tax-was-worked-out',

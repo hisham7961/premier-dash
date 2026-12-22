@@ -64,7 +64,7 @@ final class ClosingDocumentTest extends TestCase
         self::assertSame('confirmation.txt', $row['name']);
         self::assertSame('bank_and_cash_reconciled', $row['item_key']);
         self::assertSame(hash('sha256', $bytes), $row['sha256']);
-        self::assertSame($this->closer->signInLabel(), $row['attached_by']);
+        self::assertSame($this->closer->name, $row['attached_by']);
 
         $listed = $this->actingAs($this->closer)->getJson(self::URL.'periods/'.$period.'/documents')->assertOk()->json('data');
         self::assertSame([$row['id']], array_column($listed, 'id'));
