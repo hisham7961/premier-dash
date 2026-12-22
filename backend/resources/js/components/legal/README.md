@@ -35,6 +35,14 @@ back to it, in words that end "Back to …":
 `within` may also be `{ name, query }`. A page that only a module's own tabs lead to needs the `label`
 and no `within`. A form that writes a record is `passing: true`, and nobody is sent back to it.
 
+### What a search finds
+
+The box in the top bar and the one above the center's navigation ask the same search, which knows the
+kinds of legal record from `app/Domain/Legal/Workspace/LegalSearch.php`. A new register joins it there,
+with the permission its words cost and the part of the center it belongs to, a trigram index for every
+column searched, and a name under `search.groups` on both clients. A kind its reader may not open is not
+searched, and the box says so.
+
 ### The way back
 
 `LegalPage` draws it above the title of every record, and no page draws its own: the list, then the

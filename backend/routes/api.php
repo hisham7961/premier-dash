@@ -1187,6 +1187,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
                 Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
 
+                // The centre's own search box: the kinds of legal record the one search reads, and no others.
+                Route::get('search', [SearchController::class, 'legal'])->middleware('throttle:search')->name('search');
+
                 // The same precedent for §18's twenty-five kinds: what each one requires, which of
                 // them are masked, and the five vocabularies a form needs. A client cannot render
                 // the form without it, and a screen needs it to name a masked act by its kind.

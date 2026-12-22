@@ -16,7 +16,9 @@ export default {
             product: 'Products',
             legal: 'Legal records',
             legal_entity: 'Legal entities',
+            legal_place: 'Places',
             legal_obligation: 'Obligations',
+            legal_filing: 'Government filings',
             legal_document: 'Legal documents',
             legal_governance_act: 'Governance decisions',
             legal_correspondence: 'Letters',
@@ -258,6 +260,7 @@ export default {
             dueAgo: { one: 'Yesterday', other: '{n} days ago' },
         },
         // The way back from a record: where it belongs, and what a page is called when it is the one before.
+        search: { label: 'Find in the center' },
         trail: {
             label: 'Where this belongs',
             backTo: 'Back to {place}',

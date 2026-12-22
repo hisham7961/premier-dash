@@ -40,12 +40,18 @@ VoidCallback? legalLink(
         '',
   );
   final books = int.tryParse(address.queryParameters['company'] ?? '');
+  final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
 
   return () {
     // Before the page is built, so that it never opens on another entity or other books first.
     if (entity != null) filters.legal.chooseEntity(entity);
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
+    }
+    // The place a link names becomes the center's own, as it does on the web.
+    if (place != null) {
+      final view = filters.legal;
+      view.setView(place: place, activity: view.activity, asOf: view.asOf);
     }
     final page = record ?? module.screen(auth, filters);
 

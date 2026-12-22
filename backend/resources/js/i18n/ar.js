@@ -16,7 +16,9 @@ export default {
             product: 'المنتجات',
             legal: 'السجلات القانونية',
             legal_entity: 'الكيانات القانونية',
+            legal_place: 'الأماكن',
             legal_obligation: 'الالتزامات',
+            legal_filing: 'الإقرارات الحكومية',
             legal_document: 'المستندات القانونية',
             legal_governance_act: 'قرارات الحوكمة',
             legal_correspondence: 'المراسلات',
@@ -275,6 +277,7 @@ export default {
             dueAgo: { zero: 'اليوم', one: 'أمس', two: 'قبل يومين', few: 'قبل {n} أيام', many: 'قبل {n} يوماً', other: 'قبل {n} يوم' },
         },
         // طريق العودة من أي سجل: القسم الذي يتبعه، واسم الصفحة حين تكون هي السابقة.
+        search: { label: 'ابحث في المركز' },
         trail: {
             label: 'موضع هذه الصفحة',
             backTo: 'العودة إلى {place}',
