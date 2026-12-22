@@ -270,13 +270,7 @@ class WhatIfController extends Controller
         $format = $request->fileFormat();
 
         if ($format === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt — a fixed sentence about this server's own missing
-                // capability, carrying no external input.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $asked = $request->scenarioIds();
