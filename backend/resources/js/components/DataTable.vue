@@ -306,6 +306,9 @@ function ariaSort(column) {
 html[dir='rtl'] .table th.th--num,
 html[dir='rtl'] .table td.num { text-align: left; }
 
+/* A sentence with a figure in it runs the way the page does, so its end is that same edge. */
+.table td.figures { text-align: end; }
+
 /* What drops beneath a figure for want of room keeps to that edge. In Arabic it already does: the
    cell runs left to right, and its start is the end of the row. */
 html:not([dir='rtl']) .table td.num :deep(.money),
