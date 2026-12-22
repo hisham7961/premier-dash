@@ -124,7 +124,7 @@ class _Registrations extends StatelessWidget {
       rows: [
         for (final row in rowsOf(mapOf(area['on_file'])['registrations']))
           RowTile(
-            title: strings('legal.entity.regKind.${row['kind']}'),
+            title: said(strings, row),
             chips: [
               if (row['lapsed'] == true)
                 StateChip(strings('legal.compliance.registration.lapsed'), Signal.danger),

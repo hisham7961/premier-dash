@@ -12,6 +12,7 @@ use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
+use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Models\LegalCase;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -61,10 +62,13 @@ final readonly class EntityFile
             ->get()
             ->map(static function (LegalEntityRegistration $row) use ($today): array {
                 $ends = $row->effective_to?->toDateString();
+                $called = InputWords::registrations([$row->kind]);
 
                 return [
                     'id' => (int) $row->id,
                     'kind' => $row->kind,
+                    'label' => ucfirst($called['en']),
+                    'label_ar' => $called['ar'],
                     'number' => $row->number,
                     'status' => $row->status,
                     // The date wins over a status nobody has touched since it passed.

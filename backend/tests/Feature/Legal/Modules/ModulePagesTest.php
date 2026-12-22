@@ -513,16 +513,19 @@ final class ModulePagesTest extends TestCase
     // ------------------------------------------------------------------ the entity's own file
 
     #[Test]
-    public function a_registration_past_its_date_reads_as_lapsed_whatever_its_status_says(): void
+    public function a_registration_is_called_by_its_name_and_past_its_date_reads_as_lapsed(): void
     {
-        foreach ([['customs', '2026-06-14'], ['customs', null], ['vat', null]] as $i => [$kind, $ends]) {
+        foreach ([['customs', '2026-06-14'], ['excise', null], ['vat', null]] as $i => [$kind, $ends]) {
             LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
                 'legal_entity_id' => $this->entity()->id, 'kind' => $kind, 'number' => 'R-'.$i, 'status' => 'active', 'effective_to' => $ends,
             ]);
         }
 
         $page = $this->actingAs($this->reader())->getJson($this->url('compliance-modules/customs'))->assertOk();
-        self::assertSame([['R-0', true], ['R-1', false]], array_map(static fn (array $row): array => [$row['number'], $row['lapsed']], $page->json('data.on_file.registrations')));
+        self::assertSame([
+            ['R-0', true, 'Customs', 'الجمارك'],
+            ['R-1', false, 'Excise', 'الضريبة الانتقائية'],
+        ], array_map(static fn (array $row): array => [$row['number'], $row['lapsed'], $row['label'], $row['label_ar']], $page->json('data.on_file.registrations')));
         self::assertNull($page->json('data.on_file.parties'));
     }
 

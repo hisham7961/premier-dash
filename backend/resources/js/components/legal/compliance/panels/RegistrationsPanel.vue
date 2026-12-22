@@ -28,7 +28,7 @@ const rows = computed(() => props.module.on_file.registrations);
     <p v-if="rows.length === 0" class="none">{{ t('legal.compliance.registration.none') }}</p>
     <DataTable v-else :columns="columns" :rows="rows">
       <template #cell-kind="{ row }">
-        {{ t(`legal.entities.regKind.${row.kind}`, {}, row.kind) }}
+        {{ said(row, locale) }}
         <span class="where">{{ said(row.jurisdiction, locale, 'name') }}</span>
       </template>
       <template #cell-authority="{ row }"><bdi>{{ said(row, locale, 'authority') || t('legal.compliance.notRecorded') }}</bdi></template>
