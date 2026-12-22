@@ -81,6 +81,21 @@ trait AnswersForCompliance
         ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
     }
 
+    /**
+     * A closed list as a client offers it: the value to send back and its name in both languages.
+     *
+     * @param  array<string, array{en: string, ar: string}>  $labels
+     * @return list<array{value: string, label: string, label_ar: string}>
+     */
+    private static function choices(array $labels): array
+    {
+        return array_map(
+            static fn (string $value, array $words): array => ['value' => $value, 'label' => $words['en'], 'label_ar' => $words['ar']],
+            array_keys($labels),
+            array_values($labels),
+        );
+    }
+
     /** @param  list<string>  $problems */
     private function refused(array $problems, ?RecordKind $kind = null): JsonResponse
     {

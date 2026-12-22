@@ -106,8 +106,11 @@ class SanctionsController extends Controller
                 'source' => $this->screening->sourceState()->toArray(),
                 'on_file' => count($this->onFile($entity)),
                 'likeness_from' => NameComparison::LIKENESS_FROM,
-                'subject_kinds' => Words::SUBJECT_KINDS,
-                'decisions' => Words::DECIDED,
+                'words' => [
+                    'outcomes' => self::choices(Words::outcomeLabels()),
+                    'subject_kinds' => self::choices(Words::subjectLabels()),
+                    'adjudications' => self::choices(Words::adjudicationLabels()),
+                ],
             ],
         ]);
     }

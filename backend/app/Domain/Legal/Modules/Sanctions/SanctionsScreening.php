@@ -269,22 +269,14 @@ final readonly class SanctionsScreening
 
         if ($searched === 0) {
             return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 $notSearched === 0
-                    ? 'No sanctions screening has been attempted for this entity.'
-                    : sprintf(
-                        '%d screening(s) were attempted and none reached a usable list, so there is '
-                        .'no screening position to report — not a clear one.',
-                        $notSearched,
-                    ),
+                    ? 'No name has been compared with a sanctions list for this entity.'
+                    : sprintf('Names tried: %d. None reached a usable list, so there is no result, and not a clear one.', $notSearched),
                 $meta,
                 $notSearched === 0
-                    ? 'لم تُجرَ أي محاولة فحص عقوبات لهذا الكيان.'
-                    : sprintf(
-                        'جرت %d محاولة فحص ولم تصل أي منها إلى قائمة صالحة، فلا توجد نتيجة فحص '
-                        .'تُعرض — وليست نتيجة خالية من المطابقات.',
-                        $notSearched,
-                    ),
+                    ? 'لم يُقارَن أي اسم بقائمة عقوبات لهذا الكيان.'
+                    : sprintf('الأسماء التي جرت محاولة فحصها: %d. ولم يُقارَن أي منها بقائمة صالحة، فلا توجد نتيجة، وليست نتيجة خالية من المطابقات.', $notSearched),
             );
         }
 

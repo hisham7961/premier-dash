@@ -167,6 +167,17 @@ final class RequirementVocabulary
     }
 
     /** @return array<string, array{en: string, ar: string}> */
+    public static function platformLabels(): array
+    {
+        return [
+            'apple' => ['en' => 'Apple App Store', 'ar' => 'متجر تطبيقات Apple'],
+            'google' => ['en' => 'Google Play', 'ar' => 'متجر Google Play'],
+            'meta' => ['en' => 'Meta', 'ar' => 'Meta'],
+            'other' => ['en' => 'Another platform', 'ar' => 'منصة أخرى'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
     public static function statusLabels(): array
     {
         return [

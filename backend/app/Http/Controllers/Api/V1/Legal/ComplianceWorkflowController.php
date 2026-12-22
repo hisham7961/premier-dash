@@ -263,16 +263,10 @@ class ComplianceWorkflowController extends Controller
     /** @return array<string, list<array<string, string>>> */
     private static function words(): array
     {
-        $list = static fn (array $labels): array => array_map(
-            static fn (string $value, array $words): array => ['value' => $value, 'label' => $words['en'], 'label_ar' => $words['ar']],
-            array_keys($labels),
-            array_values($labels),
-        );
-
         return [
-            'recurrences' => $list(Words::recurrenceLabels()),
-            'run_states' => $list(Words::runLabels()),
-            'step_states' => $list(Words::stepLabels()),
+            'recurrences' => self::choices(Words::recurrenceLabels()),
+            'run_states' => self::choices(Words::runLabels()),
+            'step_states' => self::choices(Words::stepLabels()),
         ];
     }
 

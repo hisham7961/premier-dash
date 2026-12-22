@@ -149,7 +149,7 @@ final readonly class InvoiceReadiness
     private function ready(array $companies, int $checked, array $required, ?array $counts): Metric
     {
         if ($companies === []) {
-            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, 'No company in Odoo is verified as belonging to this legal entity, so it has no invoices to check.', [],
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No company in Odoo is verified as belonging to this legal entity, so it has no invoices to check.', [],
                 'لا توجد شركة في أودو تأكد ارتباطها بهذا الكيان، فلا توجد فواتير لفحصها.');
         }
 
@@ -159,7 +159,7 @@ final readonly class InvoiceReadiness
         }
 
         if ($checked === 0) {
-            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, 'No posted customer invoice falls in this period.', [], 'لا توجد فاتورة عميل مرحّلة في هذه الفترة.');
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No posted customer invoice falls in this period.', [], 'لا توجد فاتورة عميل مرحّلة في هذه الفترة.');
         }
 
         return Metric::ok((int) ($counts['ready'] ?? 0), ['of' => $checked, 'details_checked' => $required]);

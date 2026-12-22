@@ -47,10 +47,13 @@ class InternalControlController extends Controller
                 'legal_entity_id' => (int) $entity->id,
                 'coverage' => $this->controls->coverage(entityId: (int) $entity->id),
                 'window_days' => InternalControls::DEFAULT_WINDOW_DAYS,
-                'frequencies' => Words::FREQUENCIES,
-                'results' => Words::RESULTS,
-                'severities' => Words::severities(),
-                'required_parts' => Words::REQUIRED_PARTS,
+                'words' => [
+                    'frequencies' => self::choices(Words::frequencyLabels()),
+                    'results' => self::choices(Words::resultLabels()),
+                    'severities' => self::choices(Words::severityLabels()),
+                    'exception_states' => self::choices(Words::exceptionLabels()),
+                    'parts' => self::choices(Words::partLabels()),
+                ],
             ],
         ]);
     }

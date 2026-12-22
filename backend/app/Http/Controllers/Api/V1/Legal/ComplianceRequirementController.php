@@ -232,17 +232,11 @@ class ComplianceRequirementController extends Controller
     /** The words both clients print for what a requirement can say. */
     public static function words(): array
     {
-        $list = static fn (array $labels): array => array_map(
-            static fn (string $value, array $words): array => ['value' => $value, 'label' => $words['en'], 'label_ar' => $words['ar']],
-            array_keys($labels),
-            array_values($labels),
-        );
-
         return [
-            'source_classes' => $list(Words::sourceLabels()),
-            'statuses' => $list(Words::statusLabels()),
-            'applicability' => $list(Words::applicabilityLabels()),
-            'platforms' => Words::PLATFORMS,
+            'source_classes' => self::choices(Words::sourceLabels()),
+            'statuses' => self::choices(Words::statusLabels()),
+            'applicability' => self::choices(Words::applicabilityLabels()),
+            'platforms' => self::choices(Words::platformLabels()),
         ];
     }
 

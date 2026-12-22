@@ -203,7 +203,7 @@ final readonly class LegalCostLedger
 
         if ($rows->isEmpty()) {
             return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 sprintf(
                     'No %s legal cost is recorded between %s and %s. Nothing recorded is not the '
                     .'same as nothing spent.',

@@ -74,12 +74,10 @@ final readonly class InternalControls
 
         if ($controls === []) {
             return Metric::unavailable(
-                Unavailable::NO_OBLIGATIONS_ON_RECORD,
-                'No internal control is defined for this scope, so there is no control coverage to '
-                .'report — which is not the same as a framework that is working.',
+                Unavailable::NO_ACTIVITY,
+                'No internal control is defined yet, which is not the same as a framework that is working.',
                 ['controls_defined' => 0],
-                'لا يوجد أي ضابط داخلي معرَّف لهذا النطاق، فلا توجد تغطية ضوابط تُعرض — وهذا ليس '
-                .'كإطار ضوابط يعمل.',
+                'لم يُعرَّف أي ضابط داخلي بعد. وهذا لا يعني أن الضوابط تعمل.',
             );
         }
 
@@ -98,18 +96,10 @@ final readonly class InternalControls
 
         if ($complete === []) {
             return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                sprintf(
-                    'All %d defined control(s) are missing at least one of the five parts a control '
-                    .'definition requires, so none of them can be counted either way.',
-                    count($incomplete),
-                ),
+                Unavailable::NO_ACTIVITY,
+                sprintf('Controls whose definition is not complete: %d. None can be counted until it is.', count($incomplete)),
                 $this->incompleteMeta($incomplete) + ['controls_complete' => 0],
-                sprintf(
-                    'تفتقد كل الضوابط المعرَّفة (%d) جزءاً واحداً على الأقل من الأجزاء الخمسة التي '
-                    .'يتطلبها تعريف الضابط، فلا يمكن احتساب أي منها في أي اتجاه.',
-                    count($incomplete),
-                ),
+                sprintf('الضوابط التي لم يكتمل تعريفها: %d. ولا يُحتسب أي منها قبل اكتماله.', count($incomplete)),
             );
         }
 
@@ -286,7 +276,7 @@ final readonly class InternalControls
 
         if ($closedBy === (int) $exception->tested_by) {
             throw new \InvalidArgumentException(
-                'The person whose test raised this exception may not be the person who closes it.',
+                'An exception is closed by somebody distinct from the tester whose test raised it.',
             );
         }
 
