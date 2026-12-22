@@ -1978,21 +1978,24 @@ in the tree.
 
 ### `contact-fixture-at-a-registrable-domain`
 
-**The one contact address in the tree that does not use a reserved domain was `nawaf@al-noor-trading.com.kw` — a given name at a live Kuwaiti commercial domain — committed to prove the contact scrubber removes it**
+**The one contact address in the tree that did not use a reserved domain — a given name at a live, registrable Kuwaiti commercial domain — committed to prove the contact scrubber removes it**
 
 low · CONFIRMED · MISSING · fixable here: yes
 
 *Requirement.* V3 §2 — never publish customer information.
 
 *Evidence.* `backend/tests/Feature/Ai/AiChatTest.php:540` and the telephone-number test beside it
-used `nawaf@al-noor-trading.com.kw` as the address a provider quotes back in an error. Extracting
+used it as the address a provider quotes back in an error. **The old value is deliberately not
+written here**, for the reason the tracker's own exposure table gives: this file is public and in
+scope, and naming a live domain in order to record that it was removed would undo the removal.
+Extracting
 every email-shaped string from all 1,759 tracked files and setting aside
 `backend/composer.lock`'s upstream package-author metadata leaves exactly three: this one,
 `no-reply@premier-dashboard.local`, and a URL's `user:secret@` component. It was the only one at
 a domain anybody can register, and `DemoDatasetGenerator.php:84,97` shows the project already
 knew the convention, using `ops@cedarline.invalid` for the same purpose.
 
-*Resolution.* Changed to `nawaf@al-noor-trading.invalid` in both tests. The literal value was
+*Resolution.* Changed to the same given name at a reserved `.invalid` domain in both tests. The literal value was
 never load-bearing: the assertion is that the address does **not** reach the reader and that
 `[contact removed]` does, so any address proves the same thing and a reserved one names nobody.
 

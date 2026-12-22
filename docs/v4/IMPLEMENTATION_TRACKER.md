@@ -3804,6 +3804,35 @@ is exposed is one invoice reference: a prefix, a year and a sequence number, wit
 amount, no product and no company attached to it in any of the fourteen places it appeared. That
 is the honest assessment of the harm, not a dismissal of it.
 
+**Then a four-lens sweep found three more, and each had escaped for a different reason.**
+
+Having found one thing the earlier sweep missed, assuming it was the only one would have been the
+same mistake twice. Four searches ran in parallel, each looking a different way — document
+references, hostnames and URLs, names and parties, figures and credentials — and each candidate
+was then given to a second reader told to **refute** it. That second pass earned its keep: it
+killed two document-reference candidates with real evidence (both are Odoo's own out-of-the-box
+sequence formats, and the repository's own demo generator emits the same shapes), and it cleared
+the 1,200 and 240 quantities, which belong to P1's arithmetic and are the figures that
+investigation is *about*.
+
+Three survived.
+
+| What it was | Why the guard missed it | What it is now |
+|---|---|---|
+| The second company's real name **in Arabic**, in `tools/screens/fixtures/me-longnames.json`, in both `name` and `odoo_name` | The sweep matched Latin strings. A company name written in Arabic is not one — and the company beside it in the same fixture had already been anonymised | The synthetic brand, in Arabic, same length and shape |
+| The production API host's **brand stem**, as `erp.<brand>.example` in `ServerIdentityTest` | The reserved `.example` suffix made it a synthetic *host* while leaving the real brand in place. The convention is `your-company`: the stem comes out, not just the suffix | `erp.your-company.example` |
+| A live, registrable Kuwaiti commercial domain, named twice in `docs/v2.1/VERIFICATION_GAP_REGISTER.md` | The **tests** were corrected during the V2.1 review. That review's own register went on naming the original in order to record that it had been removed — in a file that is itself public and in scope | Described by shape, not named |
+
+The third is the same error as the exposure note above, made two documents apart and nine months
+of work earlier. A register of removed identifiers is the single most likely place for a removed
+identifier to survive, because naming it feels like diligence.
+
+All four — the document reference, the Arabic brand, the host stem and the live domain — are now
+in `NoLiveOdooHostTest`'s blocklist, which walks the whole tree. Negative checks 233–236: putting
+any one back fails that test. **The Android application id is deliberately not in the list**: it
+carries the brand, but it is the identity the app ships under in the Play Store, public by its
+nature, and changing it would orphan every installed copy.
+
 **Two identifiers were kept deliberately**, and the reasons are written into `docs/RELEASE.md` where
 somebody preparing a build will read them:
 

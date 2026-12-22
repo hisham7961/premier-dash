@@ -203,6 +203,45 @@ final class NoLiveOdooHostTest extends TestCase
              */
             'INV/2026/00517',
             'INV/2026/00518',
+
+            /*
+             * The Arabic transliteration of the second company's name, which the Latin entries
+             * above cannot see.
+             *
+             * `tools/screens/fixtures/me-longnames.json` carried the owner's real company in
+             * Arabic in both `name` and `odoo_name` while the company BESIDE it in the same
+             * fixture had already been anonymised to the synthetic brand. The earlier sweep
+             * matched on Latin strings, and a company name written in Arabic is not one.
+             *
+             * Only the brand stem is listed, not the whole trading name: the rest of that string
+             * — medical supplies, laboratory equipment, limited liability, Kuwait branch — is
+             * ordinary commercial vocabulary that a synthetic fixture is entitled to use, and
+             * forbidding it would fail on the replacement.
+             */
+            'برمير',
+
+            /*
+             * The brand stem of the production API host, which survived in a test as
+             * `erp.premiercare.example`. The reserved `.example` suffix made it a synthetic HOST
+             * while leaving the real brand in place, and the convention this sweep established is
+             * `your-company` — the stem comes out, not just the suffix.
+             *
+             * The Android application id (`com.premiercare.premier_dashboard`) is NOT covered by
+             * this and must not be: it is the identity the app ships under in the Play Store,
+             * public by its nature, and changing it would orphan every installed copy. It is
+             * named only inside `mobile/test/handset_privacy_test.dart`, which asserts what the
+             * app does not leak.
+             */
+            'premiercare.example',
+
+            /*
+             * A live, registrable commercial domain used as a contact fixture. The tests were
+             * corrected to a reserved `.invalid` domain during the V2.1 review — but that
+             * review's own register went on naming the original in order to record that it had
+             * been removed, in a file that is itself public and in scope. Same mistake, two
+             * documents apart.
+             */
+            'al-noor-trading.com.kw',
         ];
 
         $offenders = [];
