@@ -22,6 +22,8 @@
  * is how a plan stops being evidence.
  */
 import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import AlertBanner from '../components/AlertBanner.vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import MoneyText from '../components/MoneyText.vue';
@@ -30,23 +32,38 @@ import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import TrendChart from '../components/TrendChart.vue';
 import DataTable from '../components/DataTable.vue';
+import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
+import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
 import { cashFlow as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import { isolateFigures } from '../components/figureText.js';
 import { formatDate, formatDateTime } from '../lib/format.js';
+import { refusalsOf } from '../lib/refusals.js';
 
 const { t, tn, locale } = useI18n();
 const filters = useFilterStore();
+const route = useRoute();
+const router = useRouter();
 
-const horizon = ref(30);
+/*
+ * A scenario of the compliance simulator laid beside the bills, named in the address. Its payments
+ * are rarely due within a month, so the statement then opens on the longest of the presets.
+ */
+const supposedId = computed(() => (/^\d+$/.test(route.query.scenario ?? '') ? Number(route.query.scenario) : null));
+
+const horizon = ref(supposedId.value === null ? 30 : 90);
 const basis = ref('expected');
 const scenario = ref('base');
 
 const statement = useResource((signal) =>
     api.statement(
-        { horizon: horizon.value, basis: basis.value, scenario: scenario.value, currency: filters.currency ?? undefined },
+        {
+            horizon: horizon.value, basis: basis.value, scenario: scenario.value,
+            currency: filters.currency ?? undefined, legal_scenario: supposedId.value ?? undefined,
+        },
         signal,
     ),
 );
@@ -71,9 +88,24 @@ const scenarios = computed(() => (meta.value?.scenarios ?? []).map((key) => ({
     label: t(`cashFlow.scenario.${key}`, {}, key),
 })));
 
-const warnings = computed(() =>
-    (plan.value?.warnings ?? []).map((warning) => bilingual(warning) ?? warning.said ?? warning).filter(Boolean),
-);
+/** What the server says of a scenario stands beside the scenario; the rest is about the balance. */
+const OF_THE_SCENARIO = ['a_scenario_is_supposed', 'a_scenario_payment_has_no_date'];
+const sentences = (ofTheScenario) => (plan.value?.warnings ?? [])
+    .filter((warning) => OF_THE_SCENARIO.includes(warning.code) === ofTheScenario)
+    .map((warning) => bilingual(warning) ?? warning.said ?? warning)
+    .filter(Boolean);
+
+const warnings = computed(() => sentences(false));
+const supposed = computed(() => plan.value?.inputs?.legal_scenario ?? null);
+
+/** Why the scenario asked for could not be laid in. A statement without it would read as its answer. */
+const notLaidIn = computed(() => {
+    const { status } = statement.error.value ?? {};
+    if (supposedId.value === null || ![404, 422].includes(status)) return [];
+
+    return status === 404 ? [t('cashFlow.supposed.gone')] : refusalsOf(statement.error.value, t, locale.value);
+});
+const withoutIt = () => router.replace({ query: { ...route.query, scenario: undefined } });
 
 function bilingual(block) {
     if (!block) return null;
@@ -124,6 +156,7 @@ const bucketColumns = computed(() => [
     { key: 'inflow', label: t('cashFlow.column.inflow'), numeric: true },
     { key: 'outflow', label: t('cashFlow.column.outflow'), numeric: true },
     { key: 'closing', label: t('cashFlow.column.closing'), numeric: true },
+    ...(supposed.value ? [{ key: 'closing_with_assumptions', label: t('cashFlow.closingWithAssumptions'), numeric: true }] : []),
 ]);
 
 const assumptionRows = computed(() => assumptions.data.value?.data ?? []);
@@ -142,7 +175,7 @@ function reload() {
 }
 
 onMounted(reload);
-watch([horizon, basis, scenario], () => statement.load());
+watch([horizon, basis, scenario, supposedId], () => statement.load());
 watch(() => filters.currency, reload);
 </script>
 
@@ -162,9 +195,24 @@ watch(() => filters.currency, reload);
             <p v-if="meta?.scenario_definition" class="definition">{{ bilingual(meta.scenario_definition) }}</p>
         </UiCard>
 
-        <StateBlock v-if="statement.state.value !== 'ready'" :state="statement.state.value" :rows="4" @retry="statement.load()" />
+        <AlertBanner v-if="notLaidIn.length > 0" :title="t('cashFlow.supposed.cannot')">
+            <p v-for="reason in notLaidIn" :key="reason" class="definition">{{ isolateFigures(reason) }}</p>
+            <template #actions>
+                <UiButton variant="secondary" size="sm" @click="withoutIt">{{ t('cashFlow.supposed.without') }}</UiButton>
+            </template>
+        </AlertBanner>
+        <StateBlock v-else-if="statement.state.value !== 'ready'" :state="statement.state.value" :rows="4" @retry="statement.load()" />
 
         <template v-else-if="plan">
+            <ScenarioPayments
+                v-if="supposed"
+                class="supposed"
+                :supposed="supposed"
+                :said="sentences(true)"
+                :currency="meta?.currency"
+                @leave="withoutIt"
+            />
+
             <!-- The answer to the screen's question, set alone: how low does cash go, and when. -->
             <UiCard class="headline" padded>
                 <p class="headline__label">{{ t('cashFlow.minimumLabel') }}</p>
@@ -273,6 +321,7 @@ watch(() => filters.currency, reload);
                     <template #cell-inflow="{ row }"><MoneyText :metric="row.inflow" /></template>
                     <template #cell-outflow="{ row }"><MoneyText :metric="row.outflow" /></template>
                     <template #cell-closing="{ row }"><MoneyText :metric="row.closing" signed /></template>
+                    <template #cell-closing_with_assumptions="{ row }"><MoneyText :metric="row.closing_with_assumptions" signed /></template>
                 </DataTable>
             </UiCard>
 
@@ -339,7 +388,8 @@ watch(() => filters.currency, reload);
     color: var(--text-muted);
 }
 
-.headline {
+.headline,
+.supposed {
     margin-block-end: 1rem;
 }
 

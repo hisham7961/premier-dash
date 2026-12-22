@@ -69,6 +69,12 @@ function send({ contests, ...body }) {
     const [kind, id] = String(contests ?? '').split(':');
     const payload = kind ? { ...body, [`contests_${kind}_id`]: Number(id) } : body;
 
+    if (props.draft) {
+        // A question the draft no longer raises takes its old answer with it.
+        if (body.forum === 'between_the_parties') payload.forum_name = null;
+        if (CONTESTING.includes(props.draft.type) && !CONTESTING.includes(body.type)) payload.contests_case_id = null;
+    }
+
     return props.draft ? api.revise(entityId.value, props.draft.id, payload) : api.open(entityId.value, payload);
 }
 </script>

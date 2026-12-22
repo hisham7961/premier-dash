@@ -142,7 +142,7 @@ class ForecastChart extends StatelessWidget {
                       return Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          formats.dateShort(buckets[index].replaceAll(' ', 'T')),
+                          formats.bucketShort(buckets[index].replaceAll(' ', 'T'), forecast.grain),
                           style: TextStyle(fontSize: 10, color: colors.subtle),
                         ),
                       );

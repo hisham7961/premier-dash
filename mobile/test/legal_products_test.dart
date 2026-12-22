@@ -1243,11 +1243,20 @@ void main() {
       return _theFile(auth, filters);
     }, {'/legal/product-files/7': _file()});
 
-    expect(legalRecord('/legal/products/files/7', known, chosen), isA<ProductFileScreen>());
-    expect(legalRecord('/legal/products/39', known, chosen), isA<ProductMarketsScreen>());
-    expect(legalRecord('/legal/products/recalls/1', known, chosen), isA<ProductRecallScreen>());
-    expect(legalRecord('/legal/products', known, chosen), isNull);
-    expect(legalRecord('/legal/elsewhere/3', known, chosen), isNull);
+    expect(
+      legalRecord(Uri.parse('/legal/products/files/7'), known, chosen),
+      isA<ProductFileScreen>(),
+    );
+    expect(
+      legalRecord(Uri.parse('/legal/products/39'), known, chosen),
+      isA<ProductMarketsScreen>(),
+    );
+    expect(
+      legalRecord(Uri.parse('/legal/products/recalls/1'), known, chosen),
+      isA<ProductRecallScreen>(),
+    );
+    expect(legalRecord(Uri.parse('/legal/products'), known, chosen), isNull);
+    expect(legalRecord(Uri.parse('/legal/elsewhere/3'), known, chosen), isNull);
   });
 
   // ─── In Arabic, at large text ───

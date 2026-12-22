@@ -132,8 +132,8 @@ function tick(field, value, on) {
 .several__required { color: var(--danger-text); }
 .several__all {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-    gap: 0 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 4px 16px;
     margin-block-start: 4px;
 }
 .several__one { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; line-height: 1.5; color: var(--text); }

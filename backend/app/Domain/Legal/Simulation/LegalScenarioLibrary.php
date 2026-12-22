@@ -415,8 +415,10 @@ final class LegalScenarioLibrary
             'legal_entity' => $scenario->legalEntity?->name,
             'legal_entity_ar' => $scenario->legalEntity?->name_ar,
 
-            // A move is between two companies that both exist, and is about neither alone.
-            'is_about_a_prospect' => $scenario->legal_entity_id === null && $scenario->legal_scenario_type !== LegalScenarioType::RELOCATION,
+            // A move is between two companies that both exist and is about neither alone. More sales
+            // are those of the companies in view, where no one of them is named.
+            'is_about_a_prospect' => $scenario->legal_entity_id === null
+                && ! in_array($scenario->legal_scenario_type, [LegalScenarioType::RELOCATION, LegalScenarioType::SALES_GROWTH], true),
 
             // In the order they were asked about, each with whether anything reviewed is on file.
             'places' => array_values(array_filter(array_map(static fn (int $id): ?array => $places[$id] ?? null, $asked))),

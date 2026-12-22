@@ -7,6 +7,10 @@ test('a figure typed on an Arabic keyboard or pasted with commas is one plain de
     assert.equal(plainNumber(' 12,345.678 '), '12345.678');
     assert.equal(plainNumber('۴۰'), '40');
     assert.equal(plainNumber(null), '');
+    // A comma that parts no thousands may be a decimal point. Dropped, 100,5 would be sent as 1005.
+    assert.equal(plainNumber('100,5'), '100,5');
+    assert.equal(plainNumber('1,234,567'), '1234567');
+    assert.deepEqual(sendable([{ key: 'sure', type: 'share' }], { sure: '12,5' }), { sure: '12,5' });
 });
 
 const fields = [

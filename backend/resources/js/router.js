@@ -51,6 +51,14 @@ export function requirementsOf(meta) {
     return Array.isArray(declared) ? [...declared] : [declared];
 }
 
+/*
+ * A search hit addresses a legal record by its list, `/legal/cases?entity=7&record=12`. A list
+ * whose records have a page of their own opens that page.
+ */
+const openingRecord = (name, param) => ({ query: { record, ...query } }) => (
+    /^\d+$/.test(record ?? '') ? { name, params: { [param]: record }, query, replace: true } : true
+);
+
 export const routes = [
     { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { guest: true, layout: 'bare' } },
     {
@@ -399,9 +407,9 @@ export const routes = [
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), beforeEnter: openingRecord('legal.case', 'case'), meta: { permission: 'legal.view' } },
             { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/expansion', name: 'legal.expansion', component: () => import('./pages/legal/ExpansionPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { permission: 'legal.view' } },

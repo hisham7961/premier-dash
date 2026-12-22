@@ -11,6 +11,7 @@ import DataTable from '../../DataTable.vue';
 import ListNotes from '../ListNotes.vue';
 import TableCell from './TableCell.vue';
 import { figureNotes } from '../../../lib/figureNotes.js';
+import { reasonSaidAbove } from '../../../composables/useEstimates.js';
 import { formatList } from '../../../lib/format.js';
 import { nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -21,6 +22,7 @@ const props = defineProps({
 });
 
 const { t, locale } = useI18n();
+const saidAbove = reasonSaidAbove();
 
 const FIGURES = ['money', 'count', 'percent'];
 const columns = computed(() => props.table.columns.map((column) => ({ ...column, numeric: column.numeric ?? FIGURES.includes(column.kind) })));
@@ -37,7 +39,7 @@ const notes = computed(() => {
     });
 
     return [
-        ...figureNotes(missing, { t, locale: locale.value }).map(({ text, labels }) => (
+        ...figureNotes(missing, { t, locale: locale.value }).filter(({ text }) => text !== saidAbove.value).map(({ text, labels }) => (
             labels.length === lines.length ? text : `${formatList(labels.map(nameIn), locale.value)}: ${text}`
         )),
         ...(props.table.notes ?? []).filter(Boolean),

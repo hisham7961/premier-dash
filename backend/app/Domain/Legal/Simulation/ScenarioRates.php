@@ -129,8 +129,28 @@ final class ScenarioRates
             'applies' => $reading->answer(),
             'rate_percent' => ($outcome['unit'] ?? null) === 'percent' && isset($outcome['rate']) ? (string) $outcome['rate'] : null,
             'charged_on' => $outcome['basis'] ?? null,
+            ...self::fixed($outcome),
+            'relief' => $reading->kind() === RuleOutcome::EXEMPTION ? (($outcome['full'] ?? null) === true ? 'full' : 'part') : null,
             'tax_type' => TaxType::of($outcome, $reading->key()),
             ...ScenarioEntries::why($reading),
+        ];
+    }
+
+    /**
+     * A charge stated as an amount of money, and what it is owed for: a rate that is not a share.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{amount: string|null, amount_currency: string|null, per: string|null}
+     */
+    private static function fixed(array $outcome): array
+    {
+        $unit = (string) ($outcome['unit'] ?? '');
+        $isMoney = str_starts_with($unit, 'currency:') && isset($outcome['rate']);
+
+        return [
+            'amount' => $isMoney ? (string) $outcome['rate'] : null,
+            'amount_currency' => $isMoney ? substr($unit, strlen('currency:')) : null,
+            'per' => $outcome['applies_per'] ?? null,
         ];
     }
 

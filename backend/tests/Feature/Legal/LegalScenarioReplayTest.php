@@ -256,14 +256,18 @@ final class LegalScenarioReplayTest extends TestCase
 
         $problem = $replay['problems'][array_search('a_pinned_rule_version_is_no_longer_in_force', $codes, true)];
 
-        // The rule, the version, what became of it, and the successor by name — in both languages,
-        // because Arabic is this product's default and not a translation layer.
-        self::assertStringContainsString('vat.registration', $problem['en']);
-        self::assertStringContainsString((string) $original->version_label, $problem['en']);
-        self::assertStringContainsString('superseded', $problem['en']);
-        self::assertStringContainsString((string) $successor->version_label, $problem['en']);
-        self::assertStringContainsString('vat.registration', $problem['ar']);
-        self::assertStringContainsString('مُحلَّة', $problem['ar']);
+        // The rule by the title a person knows it by, and what became of it, in both languages. The
+        // key, the version and its successor are beside the sentence, for a machine.
+        self::assertStringContainsString('replaced', $problem['en']);
+        self::assertStringContainsString((string) $original->rule?->title, $problem['en']);
+        self::assertStringContainsString('استُبدلت قاعدة', $problem['ar']);
+        self::assertStringNotContainsString('vat.registration', $problem['en'].$problem['ar']);
+
+        [$rule] = $problem['rules'];
+        self::assertSame(
+            ['vat.registration', (string) $original->version_label, LegalRuleVersion::SUPERSEDED, (string) $successor->version_label],
+            [$rule['rule_key'], $rule['version'], $rule['status'], $rule['replaced_by']],
+        );
 
         // And the pins are untouched by the refusal: the scenario still records what it was answered
         // under, which is what an author needs in order to decide whether to re-ask it.
@@ -305,7 +309,8 @@ final class LegalScenarioReplayTest extends TestCase
 
         self::assertFalse($replay['runnable']);
         self::assertSame('a_pinned_rule_version_is_gone', $replay['problems'][0]['code']);
-        self::assertStringContainsString('987654', $replay['problems'][0]['en']);
+        self::assertSame(987654, $replay['problems'][0]['rules'][0]['rule_version_id']);
+        self::assertStringContainsString('no longer on file', $replay['problems'][0]['en']);
     }
 
     #[Test]
