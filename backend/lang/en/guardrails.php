@@ -62,6 +62,7 @@ return [
     'policy_rejected' => 'This policy could not be saved. The reasons are listed.',
     'activation_rejected' => 'This version could not be put in force. The reasons are listed.',
     'release_rejected' => 'This operation could not be released. The reasons are listed.',
+    'release_turned_down' => 'Somebody looked at this and did not release it.',
     'policy_waits' => 'Nothing has changed yet. The change waits for the approval of these exact words, and what governed before goes on governing.',
     'enforcement_waits' => 'Nothing has changed yet. Turning a refusal on or off waits for a qualified second person, and the owner has to be one of the people who agree to it.',
     'everything_starts_watching' => 'An operation no policy covers is watched and never stopped.',

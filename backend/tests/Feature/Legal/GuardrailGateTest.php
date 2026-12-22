@@ -179,9 +179,10 @@ final class GuardrailGateTest extends TestCase
         $actor = $this->staff();
         $this->approveAs($this->officer(), (int) $this->attempt($actor)->approval()?->id);
 
-        // Another report, another shape of the same one, and another person.
+        // Another report, the same one in another shape, the same one over other rows, another person.
         self::assertSame('held', $this->attempt($actor, 'customer_balances')->effect);
         self::assertSame('held', $this->attempt($actor, request: ['format' => 'xlsx'])->effect);
+        self::assertSame('held', $this->attempt($actor, request: ['format' => 'csv', 'warehouse_id' => 7])->effect);
         self::assertSame('held', $this->attempt($this->staff())->effect);
         self::assertSame(0, $this->ran);
 

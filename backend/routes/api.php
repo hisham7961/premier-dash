@@ -300,7 +300,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             // it out of the building are two permissions, and the export history, the
             // single-use token and the expiry are the same ones the declared reports use.
             Route::post('query/export', [AnalyticsController::class, 'export'])
-                ->middleware(['permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,ad_hoc'])
                 ->name('query.export');
             // Deterministic statistics over the same engine's answer: no second query, and
             // nothing a language model produced. Throttled with the rest, because a long
@@ -426,7 +426,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | same ones the declared reports use.
             */
             Route::post('reorder/export', [ReorderController::class, 'export'])
-                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports', 'guardrail:export.produce,reorder'])
                 ->name('reorder.export');
 
             /*
@@ -528,7 +528,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('what-if.scenarios.compare');
 
             Route::post('what-if/scenarios/export', [WhatIfController::class, 'export'])
-                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports', 'guardrail:export.produce,what_if_scenarios'])
                 ->name('what-if.scenarios.export');
 
             Route::match(['get', 'post'], 'what-if/scenarios/{scenario}/run', [WhatIfController::class, 'run'])
@@ -969,7 +969,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', [ExportController::class, 'index'])
                 ->middleware('permission:reports.export')->name('index');
             Route::post('/', [ExportController::class, 'store'])
-                ->middleware(['permission:reports.export', 'throttle:exports'])->name('store');
+                ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,report'])->name('store');
             Route::get('download/{token}', [ExportController::class, 'download'])
                 ->middleware('permission:reports.export')->name('download');
             // Watching and stopping a queued report. Both are a reader's own business, so
@@ -1036,7 +1036,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // Two gates, as every export has: the figures' own permission to read them, and
                 // `reports.export` to take them out of the building.
                 Route::post('export', [BudgetController::class, 'export'])
-                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,budget_variance'])->name('export');
             });
 
             Route::middleware('permission:targets.manage')->group(function (): void {
@@ -1413,7 +1413,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
                                 ->whereNumber('correspondence')->name('approval-request');
                             Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
-                                ->whereNumber('correspondence')->name('state');
+                                ->whereNumber('correspondence')->middleware('guardrail:draft.finalise,correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
                         });
@@ -1826,7 +1826,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('approval')->name('show');
 
                     Route::post('{approval}/approval', [LegalApprovalController::class, 'approve'])
-                        ->whereNumber('approval')->name('approve');
+                        ->whereNumber('approval')->middleware('guardrail:approval.grant')->name('approve');
                     Route::post('{approval}/refusal', [LegalApprovalController::class, 'reject'])
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
@@ -2122,7 +2122,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
                         Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
-                            ->whereNumber('period')->name('periods.state');
+                            ->whereNumber('period')->middleware('guardrail:closing.advance')->name('periods.state');
                         Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
                             ->whereNumber('period')->name('missing-data.store');
                         Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
@@ -2137,7 +2137,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('periods/{period}/approval', [ClosingController::class, 'requestApproval'])
                             ->whereNumber('period')->name('approval.request');
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
-                            ->whereNumber('period')->name('reopen');
+                            ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
                     });
                 });
 
@@ -2383,7 +2383,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('/', [ReconciliationController::class, 'show'])
                         ->middleware('permission:admin.view_sync_health')->name('show');
                     Route::get('export', [ReconciliationController::class, 'export'])
-                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports'])->name('export');
+                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports', 'guardrail:export.produce,reconciliation'])->name('export');
                 });
 
                 Route::middleware('permission:products.manage_brands')
