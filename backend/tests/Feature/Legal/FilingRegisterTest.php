@@ -7,11 +7,13 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Legal\Filings\FilingRegister;
+use App\Domain\Support\ArtifactClass;
 use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\ReportExport;
@@ -20,7 +22,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Feature\Reporting\RequiresPdfToolchain;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
 
@@ -34,6 +38,7 @@ final class FilingRegisterTest extends TestCase
 {
     use PreparesFilings;
     use RefreshDatabase;
+    use RequiresPdfToolchain;
 
     protected function setUp(): void
     {
@@ -394,6 +399,21 @@ final class FilingRegisterTest extends TestCase
         DB::table('legal_filings')->where('id', $id)->update(['company_id' => null]);
     }
 
+    /** The books went to somebody else. Whoever reads them now has no claim on what was filed before. */
+    #[Test]
+    public function a_filing_stays_with_its_entity_when_the_books_leave_it(): void
+    {
+        $id = $this->filledFiling();
+        $reader = $this->userWithEverything([(int) $this->company->id]);
+        $this->callAs($reader, 'GET', self::FILINGS.'/'.$id)->assertOk();
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->where('company_id', '=', $this->company->id)->delete();
+        $this->link($this->entityCalled('Whoever took them over'), $this->company);
+
+        $this->callAs($reader, 'GET', self::FILINGS.'/'.$id)->assertNotFound();
+        self::assertSame([], $this->callAs($reader, 'GET', self::FILINGS)->assertOk()->json('data'));
+    }
+
     // ── Another version of one that was handed in ─────────────────────────────────────
 
     #[Test]
@@ -479,6 +499,44 @@ final class FilingRegisterTest extends TestCase
         self::assertNotEmpty($document['class_label_ar']);
     }
 
+    /** A page is printed and handed over on its own, so each one says it and not only the first. */
+    #[Test]
+    public function every_printed_page_and_the_sheet_say_it_is_a_draft(): void
+    {
+        config(['premier.exports.chromium_binary' => null]);
+        $this->requireHeadlessBrowser();
+        $this->requirePdfText();
+        // Long enough to run over a page.
+        $id = $this->filledFiling($this->adoptedForm($this->fields(array_map(static fn (int $n): array => [
+            'key' => 'D'.$n, 'label' => 'A question nobody has answered, number '.$n, 'label_ar' => 'سؤال لم يُجب عنه أحد رقم '.$n,
+            'type' => 'text', 'source' => 'answer', 'from' => null, 'required' => false,
+        ], range(1, 60)))));
+
+        foreach (['en', 'ar'] as $language) {
+            $this->travel(1)->minutes();
+            $this->made($id, 'pdf', locale: $language)->assertCreated();
+            $pages = $this->pagesOf($this->bytesOf($this->lastDocumentOf($id)));
+            self::assertGreaterThanOrEqual(2, count($pages));
+            $said = self::letters(ArtifactClass::label(ArtifactClass::DRAFT)[$language]);
+
+            foreach ($pages as $number => $page) {
+                self::assertStringContainsString($said, self::letters($page), $language.', page '.($number + 1));
+            }
+        }
+
+        $this->travel(1)->minutes();
+        $this->made($id, 'xlsx')->assertCreated();
+        $sheets = $this->sheetsOf($this->bytesOf($this->lastDocumentOf($id)));
+        self::assertCount(1, $sheets);
+
+        foreach ($sheets as $rows) {
+            self::assertSame(ArtifactClass::describe(ArtifactClass::DRAFT)['en'], $rows[0][0]);
+            // A line without its figure is a cell that says so. It is not an empty one, and it is not nought.
+            $blank = array_values(array_filter($rows, static fn (array $row): bool => ($row[0] ?? '') === 'D1'))[0];
+            self::assertStringContainsString('Not filled in', implode(' ', $blank));
+        }
+    }
+
     /** What nobody touched stays where it is, and the hour after changes nothing either. */
     #[Test]
     public function a_filing_that_still_stands_is_left_alone(): void
@@ -498,6 +556,48 @@ final class FilingRegisterTest extends TestCase
     // ── Helpers ───────────────────────────────────────────────────────────────────────
 
     /** The way the schedule does it: nobody is signed in, and no company or entity is chosen. */
+    /** Letters alone. The extractor puts spaces of its own into Arabic, and moves the marks above it. */
+    private static function letters(string $text): string
+    {
+        return (string) preg_replace('/[^\p{L}]/u', '', $text);
+    }
+
+    /** @return list<string> the text of each page */
+    private function pagesOf(string $pdf): array
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'filing');
+        file_put_contents($path, $pdf);
+        $text = (string) shell_exec('pdftotext -layout '.escapeshellarg($path).' - 2>/dev/null');
+        unlink($path);
+
+        return array_values(array_filter(explode("\f", $text), static fn (string $page): bool => trim($page) !== ''));
+    }
+
+    /** @return list<list<list<string>>> the rows of each sheet */
+    private function sheetsOf(string $xlsx): array
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'filing');
+        file_put_contents($path, $xlsx);
+        $reader = new XlsxReader;
+        $reader->open($path);
+        $sheets = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            $rows = [];
+
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = array_map(strval(...), $row->toArray());
+            }
+
+            $sheets[] = $rows;
+        }
+
+        $reader->close();
+        unlink($path);
+
+        return $sheets;
+    }
+
     private function lookedAtOnTheHour(): void
     {
         $this->app->forgetScopedInstances();

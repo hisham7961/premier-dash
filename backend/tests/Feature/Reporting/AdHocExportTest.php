@@ -184,7 +184,7 @@ final class AdHocExportTest extends TestCase
     public function the_window_the_figures_were_measured_against_is_named_with_its_dates(): void
     {
         self::assertStringContainsString(
-            'Compared against: Previous period (2026-05-02 → 2026-05-31).',
+            'Compared against: Previous period (2026-05-02 to 2026-05-31).',
             $this->contents($this->take(limit: 4)),
         );
     }

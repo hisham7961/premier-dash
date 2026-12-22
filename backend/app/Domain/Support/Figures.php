@@ -105,4 +105,25 @@ final class Figures
      * same way in either language, which is why those two are written in. The label carries the
      * rest: a figure named "Change in points" needs no suffix to be read correctly.
      */
+
+    /**
+     * Every bare figure of an Arabic sentence, fenced off from the words around it.
+     *
+     * After an Arabic letter the hyphens of a date stop holding it together, and 2026-11-01 is
+     * drawn back to front. The web client does the same to what it is sent (`figureText.js`); this
+     * is for text that is drawn here, on a printed page. What is already fenced is left alone.
+     */
+    public static function inSentence(string $text): string
+    {
+        $parts = preg_split('/('.self::LRI.'[^'.self::PDI.']*'.self::PDI.'|'.self::FSI.'[^'.self::PDI.']*'.self::PDI.')/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text];
+
+        foreach ($parts as $index => $part) {
+            // The odd ones are what the split kept: already fenced.
+            if ($index % 2 === 0) {
+                $parts[$index] = (string) preg_replace('/[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3}\b)?/u', self::LRI.'$0'.self::PDI, $part);
+            }
+        }
+
+        return implode('', $parts);
+    }
 }

@@ -20,6 +20,7 @@ use App\Models\LegalFilingSubmission;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
@@ -173,6 +174,18 @@ final class FilingSubmissionTest extends TestCase
             ->assertOk()->assertJsonPath('data.submissions.0.receipt.id', (int) $receipt->id);
 
         $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems.0', 'already_filed');
+    }
+
+    /** What is kept here has to be what was handed in, or the record says something untrue. */
+    #[Test]
+    public function a_stored_file_that_changed_is_not_recorded_as_handed_in(): void
+    {
+        $id = $this->approvedFiling();
+        $export = $this->exportOf($this->lastDocumentOf($id));
+        Storage::disk((string) config('premier.exports.disk'))->put((string) $export->file_path, 'Something else');
+
+        $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems', ['file_not_as_approved']);
+        self::assertSame('approved', $this->statusOf($id));
     }
 
     /** The authority was given Monday's document, whatever the books have done by Wednesday. */
@@ -331,6 +344,29 @@ final class FilingSubmissionTest extends TestCase
         StandInConnector::$decision = ['outcome' => 'accepted', 'on' => '2026-12-10', 'reason' => null, 'answer' => ['code' => 'A-1']];
         $check()->assertOk()->assertJsonPath('data.status', 'accepted')->assertJsonPath('data.submissions.0.outcome_source', 'authority_evidence');
         Http::assertNothingSent();
+    }
+
+    /** Permission to send Monday's document is not permission to send the one made on Tuesday. */
+    #[Test]
+    public function an_approval_of_sending_goes_with_the_document_it_was_given_for(): void
+    {
+        $id = $this->approvedFiling();
+        $this->connected();
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/external-approval')->assertCreated();
+        $this->decideWaiting(LegalFiling::class, $id);
+
+        $this->travel(1)->minutes();
+        $this->callAs($this->owner, 'PUT', self::FILINGS.'/'.$id.'/answers', ['answers' => ['C1' => 'Said another way']])->assertOk();
+        $this->made($id)->assertCreated();
+
+        foreach (['review', 'approval'] as $stage) {
+            $this->asked($id, $stage)->assertCreated();
+            $this->decided($id, $stage)->assertOk();
+        }
+
+        self::assertSame('approved', $this->statusOf($id));
+        $this->callAs($this->owner, 'POST', self::FILINGS.'/'.$id.'/submit')->assertUnprocessable()->assertJsonPath('problems', ['sending_not_approved']);
+        self::assertSame([], StandInConnector::$received);
     }
 
     /** Nobody knows whether it arrived, so nobody says that it was submitted. */
