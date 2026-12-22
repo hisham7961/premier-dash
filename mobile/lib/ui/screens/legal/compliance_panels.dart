@@ -379,10 +379,11 @@ class _Invoices extends StatelessWidget {
             kind: MetricKind.count,
             scope: [
               Text(formats.range('${data['from']}', '${data['to']}') ?? '', style: small),
-              ProseText(
-                strings.plural('legal.compliance.invoice.checked', countOf(data['checked'])),
-                style: small,
-              ),
+              if (data['checked'] != null)
+                ProseText(
+                  strings.plural('legal.compliance.invoice.checked', countOf(data['checked'])),
+                  style: small,
+                ),
               for (final (key, fact) in const [
                 ('leftOut', 'companies_not_verified'),
                 ('withheld', 'withheld_companies'),
@@ -445,7 +446,9 @@ class _Invoices extends StatelessWidget {
                               }}',
                             ),
                           ),
-                          ('blank', formats.count(countOf(field['blank']))),
+                          // Nothing was read where nobody may read it, and that is not nought.
+                          if (field['blank'] != null)
+                            ('blank', formats.count(countOf(field['blank']))),
                           if (countOf(field['not_known']) case final n when n > 0)
                             ('notKnown', formats.count(n)),
                         ])
