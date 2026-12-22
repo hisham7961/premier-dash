@@ -158,6 +158,27 @@ final class ModulePagesTest extends TestCase
     }
 
     #[Test]
+    public function a_hearing_and_the_last_day_to_act_are_dates_to_meet_and_do_not_say_what_the_matter_is_about(): void
+    {
+        $case = LegalCase::query()->withoutLegalEntityScope()->findOrFail($this->caseOf($this->entity()));
+        $listed = fn (): array => array_map(
+            static fn (array $item): array => [$item['event'], $item['due_on'], $item['days_left'], $item['title']],
+            $this->actingAs($this->reader())->getJson($this->url('compliance-due-items').'?module=legal_cases')->assertOk()->json('data'),
+        );
+
+        $case->update(['hearing_on' => '2026-07-01', 'action_deadline' => '2026-06-10']);
+        self::assertSame([['Last day to act', '2026-06-10', -5, 'Legal case'], ['Hearing', '2026-07-01', 16, 'Legal case']], $listed());
+        self::assertStringNotContainsString('Dismissal', $this->getJson($this->url('compliance-due-items'))->getContent());
+
+        // A hearing that took place is not work left undone, and a day to act that passed still is.
+        $case->update(['hearing_on' => '2026-06-14']);
+        self::assertSame(['Last day to act'], array_column($listed(), 0));
+
+        $case->update(['stage' => CaseVocabulary::SETTLED]);
+        self::assertSame([], $listed());
+    }
+
+    #[Test]
     public function amounts_are_only_for_those_who_may_see_the_exposure(): void
     {
         $this->actingAs($this->manager())->getJson($this->url('legal-cost-entries'))->assertForbidden();
