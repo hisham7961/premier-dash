@@ -950,14 +950,15 @@ export const legalParts = {
 
 /** Where the law is published, what was read there, and the texts recorded from it. */
 export const legalSources = {
-    all: (signal) => api.get('/legal/sources', { signal }),
+    all: (params, signal) => api.get('/legal/sources', { params, signal }),
     one: (source, signal) => api.get(`/legal/sources/${source}`, { signal }),
     looks: (source, signal) => api.get(`/legal/sources/${source}/checks`, { signal }),
     copies: (source, signal) => api.get(`/legal/sources/${source}/texts`, { signal }),
     /** One copy with its words. */
     copy: (source, text, signal) => api.get(`/legal/sources/${source}/texts/${text}`, { signal }),
-    askedFor: (signal) => api.get('/legal/sources/requests', { signal }),
-    places: (signal) => api.get('/legal/sources/coverage', { signal }),
+    askedFor: (params, signal) => api.get('/legal/sources/requests', { params, signal }),
+    /** How far each place is supported, and who signed for it. */
+    places: (params, signal) => api.get('/legal/sources/coverage', { params, signal }),
     add: (body) => api.post('/legal/sources', body),
     correct: (source, body) => api.patch(`/legal/sources/${source}`, body),
     review: (source, body) => api.post(`/legal/sources/${source}/review`, body),
@@ -981,7 +982,7 @@ export const legalSources = {
 /** Texts that no longer say what they said, and what is done about each. */
 export const legalChanges = {
     list: (params, signal) => api.get('/legal/changes', { params, signal }),
-    toCome: (signal) => api.get('/legal/changes/forthcoming', { signal }),
+    toCome: (params, signal) => api.get('/legal/changes/forthcoming', { params, signal }),
     one: (change, signal) => api.get(`/legal/changes/${change}`, { signal }),
     impact: (change, params, signal) => api.get(`/legal/changes/${change}/impact`, { params, signal }),
     read: (change, body) => api.patch(`/legal/changes/${change}`, body),
@@ -993,10 +994,76 @@ export const legalChanges = {
     /** `act` is accept or reject. */
     decideStep: (change, step, act, body) => api.post(`/legal/changes/${change}/recommendations/${step}/${act}`, body),
     /** Approved rules that answer one question differently. */
-    disagreeing: (signal) => api.get('/legal/rules/conflicts', { signal }),
+    disagreeing: (params, signal) => api.get('/legal/rules/conflicts', { params, signal }),
     /** What was settled under a rule that has changed since. */
-    settledEarlier: (signal) => api.get('/legal/restatements', { params: { state: 'open' }, signal }),
+    settledEarlier: (params, signal) => api.get('/legal/restatements', { params: { state: 'open', ...params }, signal }),
     answerSettled: (id, body) => api.post(`/legal/restatements/${id}/answer`, body),
+};
+
+/** Countries and the places in them, and how much of their law is held here. */
+export const legalPlaces = {
+    tree: (signal) => api.get('/legal/jurisdictions/coverage', { signal }),
+    one: (place, signal) => api.get(`/legal/jurisdictions/${place}`, { signal }),
+    /** Its law subject by subject, on the day in `params`. */
+    law: (place, params, signal) => api.get(`/legal/jurisdictions/${place}/coverage`, { params, signal }),
+    inForce: (place, params, signal) => api.get('/legal/rules/in-force', { params: { jurisdiction_id: place, ...params }, signal }),
+    add: (body) => api.post('/legal/jurisdictions', body),
+    addFirst: () => api.post('/legal/jurisdictions/first-places'),
+    correct: (place, body) => api.patch(`/legal/jurisdictions/${place}`, body),
+    remove: (place) => api.delete(`/legal/jurisdictions/${place}`),
+    addAuthority: (place, body) => api.post(`/legal/jurisdictions/${place}/authorities`, body),
+    correctAuthority: (place, authority, body) => api.patch(`/legal/jurisdictions/${place}/authorities/${authority}`, body),
+    removeAuthority: (place, authority) => api.delete(`/legal/jurisdictions/${place}/authorities/${authority}`),
+};
+
+/** One subject of one place's law, version by version. */
+export const legalPacks = {
+    list: (params, signal) => api.get('/legal/packs', { params, signal }),
+    /** Versions somebody is preparing, and what each waits for. */
+    inHand: (params, signal) => api.get('/legal/packs/in-hand', { params, signal }),
+    one: (pack, signal) => api.get(`/legal/packs/${pack}`, { signal }),
+    open: (body) => api.post('/legal/packs', body),
+    correct: (pack, body) => api.patch(`/legal/packs/${pack}`, body),
+    version: (pack, version, params, signal) => api.get(`/legal/packs/${pack}/versions/${version}`, { params, signal }),
+    begin: (pack, body) => api.post(`/legal/packs/${pack}/versions`, body),
+    /** A new version that starts with the rules of this one. */
+    next: (pack, version, body) => api.post(`/legal/packs/${pack}/versions/${version}/next`, body),
+    correctVersion: (pack, version, body) => api.patch(`/legal/packs/${pack}/versions/${version}`, body),
+    tryOut: (pack, version) => api.post(`/legal/packs/${pack}/versions/${version}/dry-run`),
+    impact: (pack, version, params, signal) => api.get(`/legal/packs/${pack}/versions/${version}/impact`, { params, signal }),
+    mark: (pack, version, status) => api.post(`/legal/packs/${pack}/versions/${version}/status`, { status }),
+    askToPublish: (pack, version) => api.post(`/legal/packs/${pack}/versions/${version}/publication`),
+    publish: (pack, version, approval) => api.post(`/legal/packs/${pack}/versions/${version}/publish`, { approval_id: approval }),
+    withdraw: (pack, version, body) => api.post(`/legal/packs/${pack}/versions/${version}/withdraw`, body),
+    file: (pack, version) => api.get(`/legal/packs/${pack}/versions/${version}/file`),
+    /** What a file would add, with nothing written. */
+    readFile: (body) => api.post('/legal/packs/import/preview', body),
+    bringIn: (body) => api.post('/legal/packs/import', body),
+    /** Pairs of rules somebody thinks are one. `act` is decision, approve, reject or withdraw. */
+    pairs: (pack, signal) => api.get(`/legal/packs/${pack}/merge-reviews`, { signal }),
+    raisePair: (pack, body) => api.post(`/legal/packs/${pack}/merge-reviews`, body),
+    decidePair: (pack, pair, act, body) => api.post(`/legal/packs/${pack}/merge-reviews/${pair}/${act}`, body),
+};
+
+/** One rule, and each version of it. */
+export const legalRules = {
+    /** What a rule may be made of, with every choice in words. */
+    grammar: (signal) => api.get('/legal/rule-grammar', { signal }),
+    sheet: (version, signal) => api.get(`/legal/rule-versions/${version}`, { signal }),
+    add: (pack, body) => api.post(`/legal/packs/${pack}/rules`, body),
+    correct: (pack, rule, body) => api.patch(`/legal/packs/${pack}/rules/${rule}`, body),
+    write: (pack, rule, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions`, body),
+    rewrite: (pack, rule, version, body) => api.put(`/legal/packs/${pack}/rules/${rule}/versions/${version}`, body),
+    setCases: (pack, rule, version, cases) => api.put(`/legal/packs/${pack}/rules/${rule}/versions/${version}/cases`, { cases }),
+    cite: (pack, rule, version, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/citations`, body),
+    uncite: (pack, rule, version, text) => api.delete(`/legal/packs/${pack}/rules/${rule}/versions/${version}/citations/${text}`),
+    mark: (pack, rule, version, status) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/status`, { status }),
+    answerFor: (pack, rule, version, body) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/responsibility`, body),
+    askToActivate: (pack, rule, version) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activation`),
+    activate: (pack, rule, version, approval) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activate`, { approval_id: approval }),
+    tryIt: (pack, rule, version, evidence) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/simulate`, { evidence }),
+    /** Accepted texts a rule may quote, found by their words. */
+    texts: (words, signal) => api.get('/legal/choices/accepted-texts', { params: { search: words }, signal }),
 };
 
 /** A file and what it is attached to, sent as a browser sends one. */

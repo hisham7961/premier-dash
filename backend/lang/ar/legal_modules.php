@@ -26,6 +26,8 @@ return [
         'entities' => 'الكيانات',
         'governance' => 'الحوكمة',
         'onboarding' => 'إضافة شركة',
+        'jurisdictions' => 'الدول والأماكن',
+        'rules' => 'القواعد',
         'sources' => 'المصادر الرسمية',
         'taxPosition' => 'الموقف الضريبي',
         'otherTaxes' => 'ضرائب أخرى',

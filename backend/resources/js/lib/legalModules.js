@@ -35,6 +35,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
     { to: '/legal/onboarding', key: 'onboarding', group: 'companies', permission: ['legal.view', 'legal.manage_entities'] },
 
+    { to: '/legal/jurisdictions', key: 'jurisdictions', group: 'rules', permission: ['legal.view'] },
+    { to: '/legal/rules', key: 'rules', group: 'rules', permission: ['legal.view'] },
     { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
 
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },

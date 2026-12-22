@@ -26,6 +26,8 @@ return [
         'entities' => 'Entities',
         'governance' => 'Governance',
         'onboarding' => 'Add a company',
+        'jurisdictions' => 'Countries & places',
+        'rules' => 'Rules',
         'sources' => 'Official sources',
         'taxPosition' => 'Tax position',
         'otherTaxes' => 'Other taxes',
