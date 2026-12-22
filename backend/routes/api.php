@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
@@ -1429,6 +1430,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     |
                     | There is no `send`. See the controller: nothing in this application transmits.
                     */
+                    // Privileged papers, on the key that lets a person see one at all.
+                    Route::middleware('permission:legal.view_privileged')->whereNumber('entity')->group(function (): void {
+                        Route::get('{entity}/cases/{case}/privileged-documents', [LegalDocumentPrivilegeController::class, 'ofCase'])
+                            ->whereNumber('case')->name('cases.privileged-documents');
+
+                        Route::middleware('permission:legal.manage_documents')->group(function (): void {
+                            Route::post('{entity}/documents/{document}/privilege', [LegalDocumentPrivilegeController::class, 'mark'])
+                                ->whereNumber('document')->name('documents.privilege');
+                            Route::post('{entity}/documents/{document}/privilege-lift', [LegalDocumentPrivilegeController::class, 'lift'])
+                                ->whereNumber('document')->name('documents.privilege-lift');
+                        });
+                    });
+
                     Route::middleware('permission:legal.manage_documents')
                         ->prefix('{entity}/correspondence')->name('correspondence.')
                         ->whereNumber('entity')

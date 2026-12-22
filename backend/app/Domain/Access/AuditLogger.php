@@ -70,6 +70,7 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+        'legal.document.privileged_read',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}
