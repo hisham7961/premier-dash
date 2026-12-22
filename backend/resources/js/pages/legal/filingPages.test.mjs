@@ -192,7 +192,7 @@ test('a filing says what it still needs, with a way to each thing, and then what
         assert.deepEqual(page.all('a').map((link) => link.props.href).filter((href) => href?.startsWith('/legal/closing/')), ['/legal/closing/21'], 'a close that stands holds nothing');
     });
 
-    inOrder(text, 'Example return', 'October to December 2098', 'All filings', 'First Trading W.L.L.', 'Not ready for review', '4 things are still missing.', 'Jan 30, 2099',
+    inOrder(text, 'Government filings', 'First Trading W.L.L.', 'Example return', 'October to December 2098', 'Not ready for review', '4 things are still missing.', 'Jan 30, 2099',
         'What it needs', 'Every field is settled', '1 field is still open. It is marked below.', 'No document has been made from it yet.',
         'The books behind it are closed', 'No close has been opened for December 2098.', 'October 2098', 'In review',
         'Tax for the period', 'B1', 'Tax on sales', 'Each kind of sale at its approved rate.', '73,115.884 KWD', 'Not available', 'No approved rule says how much.',
@@ -446,5 +446,6 @@ test('somebody whose role does not open the figures is told so, and still sees w
 test('a filing of a company the reader is not looking at is not here', async () => {
     const gone = () => new Response(JSON.stringify({ message: 'Not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } });
     const text = await visit('/legal/filings/9', { '/legal/filings/9': gone });
-    inOrder(text, 'All filings', 'This filing is not here', 'It belongs to a company you are not looking at');
+    assert.match(text, /\nGovernment filings\n[^\n]+\nThis filing is not here/);
+    inOrder(text, 'This filing is not here', 'It belongs to a company you are not looking at');
 });

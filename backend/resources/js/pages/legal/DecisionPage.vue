@@ -13,7 +13,6 @@ import ProofSection from '../../components/legal/governance/ProofSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { chipOf, detailRows, titleOfAct, whenDecided } from '../../lib/decisionWords.js';
 import { formatDate } from '../../lib/format.js';
 import { inLanguage } from '../../lib/legalRisk.js';
@@ -77,8 +76,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="act ? t(`legal.governance.kind.${act.kind}`) : null">
-    <WhoseRecord list="legal.governance" :label="t('legal.governance.title')" />
+  <LegalPage :title="title" :subtitle="act ? t(`legal.governance.kind.${act.kind}`) : null" whose>
     <RecordState :resource="decision" :title="t('legal.decision.notHere')" :body="t('legal.decision.notHereBody')">
       <section class="stands">
         <StatusChip :tone="chip.tone" :label="chip.label" />

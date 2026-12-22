@@ -25,6 +25,7 @@
  */
 
 import { createRouter, createWebHistory } from 'vue-router';
+import { holdWayBack } from './lib/legalTrail.js';
 import { useAuthStore } from './stores/auth.js';
 
 /** The section permission the API requires before any `/admin/*` route's own. */
@@ -273,6 +274,10 @@ export const routes = [
      * §3 also requires that "a direct route must revalidate permissions; saved URLs do not grant
      * access". `permissionGuard` runs on every navigation including a direct one, and the server
      * checks again on each request, which is where the decision actually lives.
+     *
+     * The page of one record says in its `meta` which list it is `within`, and what it is called on
+     * the way back to it (`label`), as a page that only a module's own tabs lead to does. A form that
+     * is `passing` is never what somebody goes back to. `lib/legalTrail.js` reads all three.
      */
     {
         path: '/legal',
@@ -295,7 +300,7 @@ export const routes = [
                 path: '/legal/status/:duty(\\d+)',
                 name: 'legal.duty',
                 component: () => import('./pages/legal/DutyPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.status', label: 'legal.trail.duty' },
             },
             /* Every date on record, and the days nobody works. */
             {
@@ -335,13 +340,13 @@ export const routes = [
                 path: '/legal/sources/:source(\\d+)',
                 name: 'legal.source',
                 component: () => import('./pages/legal/SourcePage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.sources', label: 'legal.trail.source' },
             },
             {
                 path: '/legal/sources/changes/:change(\\d+)',
                 name: 'legal.change',
                 component: () => import('./pages/legal/ChangePage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.sources', label: 'legal.trail.change' },
             },
             {
                 path: '/legal/tax',
@@ -387,15 +392,15 @@ export const routes = [
              * is on record.
              */
             { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
-            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
-            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
-            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.reconciliation' } },
+            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.trail.workings' } },
+            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], within: 'legal.taxWorkings', label: 'legal.trail.working' } },
+            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.taxWork.tabs.alternatives' } },
+            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: 'legal.view', label: 'legal.taxWork.tabs.withholding' } },
             { path: '/legal/tax-registrations', name: 'legal.taxRegistrations', component: () => import('./pages/legal/TaxRegistrationsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.taxStanding' } },
+            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: 'legal.view', label: 'legal.taxRegister.tabs.matters' } },
+            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.taxLedger.tabs.:register' } },
             /*
              * The companies, and each one's own page. `legal.view` opens both, like every other read in
              * the module: the server withholds a protected value inside them by the reader's own
@@ -413,7 +418,7 @@ export const routes = [
                 path: '/legal/entities/:entity(\\d+)/:part?',
                 name: 'legal.entity',
                 component: () => import('./pages/legal/EntityPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.entities', label: 'legal.trail.company' },
             },
             {
                 path: '/legal/onboarding',
@@ -425,19 +430,19 @@ export const routes = [
                 path: '/legal/onboarding/:entity(\\d+)/:step?',
                 name: 'legal.onboarding.steps',
                 component: () => import('./pages/legal/OnboardingStepsPage.vue'),
-                meta: { permission: ['legal.view', 'legal.manage_entities'] },
+                meta: { permission: ['legal.view', 'legal.manage_entities'], within: 'legal.onboarding', label: 'legal.trail.newCompany' },
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
-            { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view', within: 'legal.risks', label: 'legal.trail.risk' } },
             { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view', within: 'legal.cases', label: 'legal.trail.case' } },
             { path: '/legal/expansion', name: 'legal.expansion', component: () => import('./pages/legal/ExpansionPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { permission: 'legal.view', within: 'legal.expansion', label: 'legal.trail.study' } },
             { path: '/legal/simulator', name: 'legal.simulator', component: () => import('./pages/legal/SimulatorPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/simulator/compare/:scenarios([\\d,]+)', name: 'legal.scenarioCompare', component: () => import('./pages/legal/ScenarioComparePage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/simulator/:scenario(\\d+)', name: 'legal.scenario', component: () => import('./pages/legal/ScenarioPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator/compare/:scenarios([\\d,]+)', name: 'legal.scenarioCompare', component: () => import('./pages/legal/ScenarioComparePage.vue'), meta: { permission: 'legal.view', within: 'legal.simulator', label: 'legal.trail.scenarios' } },
+            { path: '/legal/simulator/:scenario(\\d+)', name: 'legal.scenario', component: () => import('./pages/legal/ScenarioPage.vue'), meta: { permission: 'legal.view', within: 'legal.simulator', label: 'legal.trail.scenario' } },
             /*
              * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
              * it, and a reader who may open the centre may see that something needs a decision. The
@@ -479,7 +484,7 @@ export const routes = [
                 path: '/legal/governance/:act(\\d+)',
                 name: 'legal.decision',
                 component: () => import('./pages/legal/DecisionPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.governance', label: 'legal.trail.decision' },
             },
             /*
              * What this platform holds back, and why. Reading it is reading the centre; releasing an
@@ -487,9 +492,9 @@ export const routes = [
              * asks for more here, because a reader who cannot propose anything has no use for it.
              */
             { path: '/legal/guardrails', name: 'legal.guardrails', component: () => import('./pages/legal/GuardrailsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/guardrails/decisions/:decision(\\d+)', name: 'legal.guardrail-decision', component: () => import('./pages/legal/GuardrailDecisionPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/guardrails/policies/:policy(\\d+)', name: 'legal.guardrail-policy', component: () => import('./pages/legal/GuardrailPolicyPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/guardrails/policies/:policy(\\d+|new)/write', name: 'legal.guardrail-policy-write', component: () => import('./pages/legal/GuardrailPolicyForm.vue'), meta: { permission: ['legal.view', 'legal.manage_settings'] } },
+            { path: '/legal/guardrails/decisions/:decision(\\d+)', name: 'legal.guardrail-decision', component: () => import('./pages/legal/GuardrailDecisionPage.vue'), meta: { permission: 'legal.view', within: 'legal.guardrails', label: 'legal.trail.operation' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+)', name: 'legal.guardrail-policy', component: () => import('./pages/legal/GuardrailPolicyPage.vue'), meta: { permission: 'legal.view', within: 'legal.guardrails', label: 'legal.trail.policy' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+|new)/write', name: 'legal.guardrail-policy-write', component: () => import('./pages/legal/GuardrailPolicyForm.vue'), meta: { permission: ['legal.view', 'legal.manage_settings'], within: 'legal.guardrails', label: 'legal.trail.policyForm', passing: true } },
             /*
              * The papers the center keeps and the letters it answers, each as a list and a record.
              * Reading costs `legal.view`. The server withholds what names a party this reader may not
@@ -505,7 +510,7 @@ export const routes = [
                 path: '/legal/documents/:document(\\d+)',
                 name: 'legal.document',
                 component: () => import('./pages/legal/DocumentPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.documents', label: 'legal.trail.document' },
             },
             {
                 path: '/legal/correspondence',
@@ -517,7 +522,7 @@ export const routes = [
                 path: '/legal/correspondence/:letter(\\d+)',
                 name: 'legal.letter',
                 component: () => import('./pages/legal/LetterPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.correspondence', label: 'legal.trail.letter' },
             },
             /*
              * The audit of the books, and the records it is made of: one check, one finding, one past
@@ -535,25 +540,25 @@ export const routes = [
                 path: '/legal/audit/checks/:check',
                 name: 'legal.audit.check',
                 component: () => import('./pages/legal/AuditCheckPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.audit', label: 'legal.trail.check' },
             },
             {
                 path: '/legal/audit/findings/:finding(\\d+)',
                 name: 'legal.audit.finding',
                 component: () => import('./pages/legal/AuditFindingPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: 'legal.audit', label: 'legal.trail.finding' },
             },
             {
                 path: '/legal/audit/years/:year(\\d{4})',
                 name: 'legal.audit.year',
                 component: () => import('./pages/legal/AuditYearPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: { name: 'legal.audit', query: { view: 'years' } }, label: 'legal.trail.year' },
             },
             {
                 path: '/legal/audit/periods/:run(\\d+)',
                 name: 'legal.audit.comparison',
                 component: () => import('./pages/legal/AuditComparisonPage.vue'),
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within: { name: 'legal.audit', query: { view: 'periods' } }, label: 'legal.trail.periods' },
             },
             /*
              * The registers and what is asked of the business, in two workspaces over one set of
@@ -575,62 +580,62 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             ...['controls', 'technology'].flatMap((workspace) => [
-                [':module', 'module', () => import('./pages/legal/ComplianceModulePage.vue')],
-                [':module/records/:record(\\d+)', 'record', () => import('./pages/legal/ComplianceRecordPage.vue')],
-                [':module/requirements/:requirement(\\d+)', 'requirement', () => import('./pages/legal/ComplianceRequirementPage.vue')],
-            ].map(([within, name, component]) => ({
-                path: `/legal/${workspace}/${within}`,
+                [':module', 'module', `legal.${workspace}`, 'register', () => import('./pages/legal/ComplianceModulePage.vue')],
+                [':module/records/:record(\\d+)', 'record', `legal.${workspace}.module`, 'entry', () => import('./pages/legal/ComplianceRecordPage.vue')],
+                [':module/requirements/:requirement(\\d+)', 'requirement', `legal.${workspace}.module`, 'requirement', () => import('./pages/legal/ComplianceRequirementPage.vue')],
+            ].map(([place, name, within, called, component]) => ({
+                path: `/legal/${workspace}/${place}`,
                 name: `legal.${workspace}.${name}`,
                 component,
                 props: { workspace },
-                meta: { permission: 'legal.view' },
+                meta: { permission: 'legal.view', within, label: `legal.trail.${called}` },
             }))),
             // Products in their markets: the list, one product, one market file, and the cases beside them.
             { path: '/legal/products', name: 'legal.products', component: () => import('./pages/legal/ProductsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/:id(\\d+)', name: 'legal.product', component: () => import('./pages/legal/ProductMarketsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/recalls', name: 'legal.product-recalls', component: () => import('./pages/legal/ProductRecallsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/:id(\\d+)', name: 'legal.product', component: () => import('./pages/legal/ProductMarketsPage.vue'), meta: { permission: 'legal.view', within: 'legal.products', label: 'legal.trail.product' } },
+            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view', within: 'legal.products', label: 'legal.trail.marketFile' } },
+            { path: '/legal/products/recalls', name: 'legal.product-recalls', component: () => import('./pages/legal/ProductRecallsPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.recalls' } },
+            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-recalls', label: 'legal.trail.recall' } },
+            { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.reports' } },
+            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view', within: 'legal.product-reports', label: 'legal.trail.harm' } },
+            { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.products.tabs.parties' } },
             // What a business does and what that asks of it, and which countries have been researched for it.
             { path: '/legal/industries', name: 'legal.industries', component: () => import('./pages/legal/IndustriesPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/industries/coverage', name: 'legal.industry-coverage', component: () => import('./pages/legal/IndustryCoveragePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/industries/coverage', name: 'legal.industry-coverage', component: () => import('./pages/legal/IndustryCoveragePage.vue'), meta: { permission: 'legal.view', label: 'legal.industries.tabs.coverage' } },
             // Business across borders: what crosses them, who is there, who is related, and what was agreed.
             { path: '/legal/cross-border', name: 'legal.cross-border', component: () => import('./pages/legal/CrossingsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'documents' } },
-            { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'classes' } },
-            { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/agreements', name: 'legal.agreements', component: () => import('./pages/legal/AgreementsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/agreements/:id(\\d+)', name: 'legal.agreement', component: () => import('./pages/legal/AgreementPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/transfer-pricing', name: 'legal.transfer-pricing', component: () => import('./pages/legal/PricingFilesPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/entities', name: 'legal.entities-compared', component: () => import('./pages/legal/GroupComparisonPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.supply', about: 'documents' } },
+            { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', within: 'legal.cross-border', label: 'legal.trail.goods', about: 'classes' } },
+            { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view', label: 'legal.trail.supplyKinds' } },
+            { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.presence' } },
+            { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.parties' } },
+            { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view', within: 'legal.related-parties', label: 'legal.trail.party' } },
+            { path: '/legal/cross-border/agreements', name: 'legal.agreements', component: () => import('./pages/legal/AgreementsPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.agreements' } },
+            { path: '/legal/cross-border/agreements/:id(\\d+)', name: 'legal.agreement', component: () => import('./pages/legal/AgreementPage.vue'), meta: { permission: 'legal.view', within: 'legal.agreements', label: 'legal.trail.agreement' } },
+            { path: '/legal/cross-border/transfer-pricing', name: 'legal.transfer-pricing', component: () => import('./pages/legal/PricingFilesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.pricing' } },
+            { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view', within: 'legal.transfer-pricing', label: 'legal.trail.pricingFile' } },
+            { path: '/legal/cross-border/entities', name: 'legal.entities-compared', component: () => import('./pages/legal/GroupComparisonPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.entities' } },
+            { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.crossBorder.tabs.treaties' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is
              * for everybody who may see the center, and the server withholds each figure by its own key.
              */
             { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view', within: 'legal.closing', label: 'legal.trail.closingPeriod' } },
             /*
              * What is filed with each authority. Where a filing stands is for everybody who may see the
              * center; what it says is for those who may read the reports its figures come from.
              */
             { path: '/legal/filings', name: 'legal.filings', component: () => import('./pages/legal/FilingsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/reports', name: 'legal.filing.reports', component: () => import('./pages/legal/FilingReportsPage.vue'), meta: { permission: ['legal.view', 'reports.view'] } },
-            { path: '/legal/filings/reports/:report(\\d+)', name: 'legal.filing.report', component: () => import('./pages/legal/CustomReportPage.vue'), meta: { permission: ['legal.view', 'reports.view'] } },
-            { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
-            { path: '/legal/filings/forms', name: 'legal.filing.forms', component: () => import('./pages/legal/FilingFormsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/forms/:form(\\d+)', name: 'legal.filing.form', component: () => import('./pages/legal/FilingFormPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/taxonomies/:taxonomy(\\d+)', name: 'legal.filing.taxonomy', component: () => import('./pages/legal/FilingTaxonomyPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/connections', name: 'legal.filing.connections', component: () => import('./pages/legal/FilingConnectionsPage.vue'), meta: { permission: 'legal.view' } },
-            { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/filings/reports', name: 'legal.filing.reports', component: () => import('./pages/legal/FilingReportsPage.vue'), meta: { permission: ['legal.view', 'reports.view'], label: 'legal.filing.tabs.reports' } },
+            { path: '/legal/filings/reports/:report(\\d+)', name: 'legal.filing.report', component: () => import('./pages/legal/CustomReportPage.vue'), meta: { permission: ['legal.view', 'reports.view'], within: 'legal.filing.reports', label: 'legal.trail.report' } },
+            { path: '/legal/filings/adjustments', name: 'legal.filing.adjustments', component: () => import('./pages/legal/FilingAdjustmentsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'], label: 'legal.filing.tabs.adjustments' } },
+            { path: '/legal/filings/forms', name: 'legal.filing.forms', component: () => import('./pages/legal/FilingFormsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.forms' } },
+            { path: '/legal/filings/forms/:form(\\d+)', name: 'legal.filing.form', component: () => import('./pages/legal/FilingFormPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.forms', label: 'legal.trail.form' } },
+            { path: '/legal/filings/taxonomies', name: 'legal.filing.taxonomies', component: () => import('./pages/legal/FilingTaxonomiesPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.taxonomies' } },
+            { path: '/legal/filings/taxonomies/:taxonomy(\\d+)', name: 'legal.filing.taxonomy', component: () => import('./pages/legal/FilingTaxonomyPage.vue'), meta: { permission: 'legal.view', within: 'legal.filing.taxonomies', label: 'legal.trail.taxonomy' } },
+            { path: '/legal/filings/connections', name: 'legal.filing.connections', component: () => import('./pages/legal/FilingConnectionsPage.vue'), meta: { permission: 'legal.view', label: 'legal.filing.tabs.connections' } },
+            { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { permission: 'legal.view', within: 'legal.filings', label: 'legal.trail.filing' } },
         ],
     },
 
@@ -734,3 +739,6 @@ export async function permissionGuard(to) {
 }
 
 router.beforeEach(permissionGuard);
+
+// After it, so that only a page that opens is given the way back.
+router.beforeResolve(holdWayBack(router));

@@ -4,10 +4,12 @@
  *
  * `entity`, `period` and `follows` offer the choices the center remembers from page to page. A page
  * that asks for an entity draws its content only once there is one, so it never has to decide what
- * to show for nobody. See `README.md` beside this file.
+ * to show for nobody. The way back from a record stands above its title without being asked for. See
+ * `README.md` beside this file.
  */
 import { computed } from 'vue';
 import EntityPicker from './EntityPicker.vue';
+import LegalTrail from './LegalTrail.vue';
 import PeriodPicker from './PeriodPicker.vue';
 import ViewPicker from './ViewPicker.vue';
 import PageBody from '../PageBody.vue';
@@ -26,12 +28,22 @@ const props = defineProps({
     period: { type: Boolean, default: false },
     /** What else narrows the page's answer: `place`, `activity`, `day`. The page sends `useLegalView` of the same. */
     follows: { type: Array, default: () => [] },
+    /** Whose record is open, beside the way back from it: the chosen entity, or a name. */
+    whose: { type: [Boolean, String], default: false },
+    /** What only the record knows of the list it belongs to: what it is called (`label`), and what narrows it (`query`). */
+    within: { type: Object, default: null },
 });
 
 const { t } = useI18n();
 const directory = useLegalEntityStore();
 
 if (props.entity) useLegalEntity();
+
+const owner = computed(() => {
+    if (props.whose !== true) return props.whose || null;
+
+    return directory.entity && (directory.entity.display_name || directory.entity.name);
+});
 
 const waiting = computed(() => {
     if (!props.entity || directory.entity !== null) return null;
@@ -43,6 +55,7 @@ const waiting = computed(() => {
 
 <template>
   <PageBody>
+    <LegalTrail :whose="owner" :within="within" />
     <PageHeader :title="title" :subtitle="subtitle">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
