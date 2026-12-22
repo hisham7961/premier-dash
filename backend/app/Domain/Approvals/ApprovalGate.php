@@ -56,6 +56,7 @@ final class ApprovalGate
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly LegalEntityContext $entities,
+        private readonly DecisionRules $rules,
     ) {}
 
     /**
@@ -402,6 +403,16 @@ final class ApprovalGate
     }
 
     /**
+     * Whether this person may decide this one request: the operation's permission, or being the
+     * person the request names. Subject to everything {@see self::approve()} checks as well.
+     */
+    public function mayDecideThis(User $actor, Approval $request): bool
+    {
+        return $this->mayDecide($actor, $request->operation)
+            || $this->rules->for($request->operation)?->entrusts($request, $actor) === true;
+    }
+
+    /**
      * @return array{0: Approval|null, 1: list<string>}
      */
     private function decide(
@@ -424,7 +435,9 @@ final class ApprovalGate
             $problems[] = 'not_pending';
         }
 
-        if (! $this->mayDecide($by, $row->operation)) {
+        $rule = $this->rules->for($row->operation);
+
+        if (! $this->mayDecideThis($by, $row)) {
             $problems[] = 'not_permitted';
         }
 
@@ -446,6 +459,12 @@ final class ApprovalGate
             && ApprovalOperation::needsAQualifiedReviewer($row->operation)
             && ($qualification === null || trim($qualification) === '')) {
             $problems[] = 'needs_a_stated_qualification';
+        }
+
+        // Asked last and only of a request that could otherwise be decided: reading the record
+        // again can mean reading a month of books.
+        if ($problems === []) {
+            $problems = $rule?->objections($row, $by, $status) ?? [];
         }
 
         if ($problems !== []) {
@@ -485,6 +504,10 @@ final class ApprovalGate
             ])->save();
 
             $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
+
+            if (in_array($status, [Approval::APPROVED, Approval::REJECTED], true)) {
+                $this->rules->for($row->operation)?->decided($row, $by);
+            }
 
             return $row;
         });

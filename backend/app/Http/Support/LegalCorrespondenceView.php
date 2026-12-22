@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
-use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
@@ -47,7 +46,6 @@ final class LegalCorrespondenceView
     public const RELATIONS = ['document.attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
 
     public function __construct(
-        private readonly CompanyContext $companies,
         private readonly LegalDocumentView $documents,
         private readonly CorrespondenceThread $letters,
         private readonly ApprovalGate $approvals,
@@ -65,18 +63,9 @@ final class LegalCorrespondenceView
     {
         abort_unless((int) $letter->legal_entity_id === (int) $entity->id, 404);
 
-        if (! $this->reaches($letter)) {
+        if (! $this->letters->reaches($letter)) {
             throw new HttpResponseException(response()->json(['data' => $this->withheld($letter)], 403));
         }
-    }
-
-    /** The letter's own company, and every company its paper arrived under. */
-    public function reaches(LegalCorrespondence $letter): bool
-    {
-        $letter->loadMissing('document.attachment');
-
-        return ($letter->company_id === null || $this->companies->isGranted((int) $letter->company_id))
-            && ($letter->document === null || $this->documents->reaches($letter->document));
     }
 
     /** @return array<string, mixed> */
@@ -94,7 +83,7 @@ final class LegalCorrespondenceView
     /** @return array<string, mixed> */
     public function row(LegalCorrespondence $letter, User $reader): array
     {
-        if (! $this->reaches($letter)) {
+        if (! $this->letters->reaches($letter)) {
             return $this->withheld($letter);
         }
 
@@ -164,7 +153,7 @@ final class LegalCorrespondenceView
         $letter->load([...self::RELATIONS, 'requirements.document.attachment', 'requirements.decider:id,name']);
         $disclosure = DocumentDisclosure::visibleTo($reader);
         $letters = $this->exchange->lettersWith($letter);
-        $reached = $letters->filter($this->reaches(...))->values();
+        $reached = $letters->filter($this->letters->reaches(...))->values();
         $next = $this->exchange->next($reached);
         $history = array_map(static fn (array $entry): array => self::entry($entry, $disclosure), $this->exchange->timeline($reached));
 
@@ -257,7 +246,7 @@ final class LegalCorrespondenceView
      */
     private function mention(LegalCorrespondence $letter, DocumentDisclosure $disclosure): array
     {
-        return $this->reaches($letter) ? [
+        return $this->letters->reaches($letter) ? [
             'id' => (int) $letter->id,
             'direction' => (string) $letter->direction,
             'state' => (string) $letter->state,
@@ -442,7 +431,8 @@ final class LegalCorrespondenceView
             'expires_at' => $latest->expires_at?->toIso8601String(),
             'has_lapsed' => $latest->isApproved() && ! $latest->wasConsumed() && $latest->hasExpired(),
             'consumed_at' => $latest->consumed_at?->toIso8601String(),
-            'may_decide' => $latest->isPending() && $this->approvals->mayDecide($reader, (string) $latest->operation),
+            'may_decide' => $latest->isPending() && $this->approvals->mayDecideThis($reader, $latest),
+            'needs_a_recent_password' => ApprovalOperation::needsAFreshPassword((string) $latest->operation),
         ];
     }
 

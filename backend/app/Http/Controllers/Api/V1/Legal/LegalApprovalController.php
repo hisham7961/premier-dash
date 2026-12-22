@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Reauthentication;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\CorrespondenceThread;
@@ -16,6 +15,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Deciding an approval — V4 §4's "an authorized human approval", and the half of §29's approval
@@ -53,6 +53,9 @@ use Illuminate\Validation\Rule;
  */
 class LegalApprovalController extends Controller
 {
+    /** Requests in hand about a letter of a company this reader has lost. @var list<int> */
+    private array $withheld = [];
+
     public function __construct(
         private readonly ApprovalGate $gate,
         private readonly CorrespondenceThread $letters,
@@ -87,6 +90,7 @@ class LegalApprovalController extends Controller
             ->get();
 
         $user = $request->user();
+        $this->withheld = $this->letters->withheldAmong($rows);
 
         return response()->json([
             'data' => $rows->map(fn (Approval $row): array => $this->present($row, $user))->all(),
@@ -139,8 +143,12 @@ class LegalApprovalController extends Controller
         // The operation's own authority, not the route's — the same source `may_decide` reads, and
         // deliberately *without* the second-person rule, which governs deciding and not reading.
         $mayRead = $user !== null
-            && ($this->gate->mayDecide($user, $approval->operation)
+            && ($this->gate->mayDecideThis($user, $approval)
                 || (int) $approval->requested_by === (int) $user->id);
+        $this->withheld = $this->letters->withheldAmong([$approval]);
+        $lost = $this->withheld !== [];
+        $mayRead = $mayRead && ! $lost;
+        $words = $this->mayReadWordsOf($approval, $user);
 
         return response()->json([
             'data' => $this->present($approval, $user) + [
@@ -148,7 +156,11 @@ class LegalApprovalController extends Controller
                 // Named rather than absent, for the reason a withheld figure is named everywhere
                 // else in this product: a payload that simply vanished would read as a request
                 // about nothing.
-                'payload_withheld_because' => $mayRead ? null : 'the_operation_is_decided_by_somebody_else',
+                'payload_withheld_because' => match (true) {
+                    $lost => 'it_is_about_a_company_you_do_not_reach',
+                    $mayRead => null,
+                    default => 'the_operation_is_decided_by_somebody_else',
+                },
                 'events' => ApprovalEvent::query()
                     ->where('approval_id', $approval->id)
                     ->with('actor:id,name')
@@ -159,7 +171,7 @@ class LegalApprovalController extends Controller
                         'from_status' => $event->from_status,
                         'to_status' => $event->to_status,
                         'actor' => $event->actor?->name,
-                        'note' => $event->note,
+                        'note' => $words ? $event->note : null,
                         // `occurred_at`: the event table keeps no Eloquent timestamps, because
                         // when a transition happened is a fact about the approval and not a
                         // row's housekeeping.
@@ -171,7 +183,7 @@ class LegalApprovalController extends Controller
     }
 
     /** Approve a pending request, against the digest the decider was shown. */
-    public function approve(Request $request, Approval $approval): JsonResponse
+    public function approve(Request $request, Approval $approval): Response
     {
         $data = $request->validate([
             'seen_digest' => ['required', 'string', 'size:64'],
@@ -179,24 +191,19 @@ class LegalApprovalController extends Controller
             'qualification' => ['sometimes', 'nullable', 'string', 'max:200'],
         ]);
 
-        if (ApprovalOperation::needsARecentPassword((string) $approval->operation)
-            && ! Reauthentication::isFresh(Reauthentication::tokenOf($request->user()))) {
-            return EnsureRecentAuthentication::refusal();
-        }
-
-        [$row, $problems] = $this->gate->approve(
+        $decide = fn (): JsonResponse => $this->answer(...[...$this->gate->approve(
             (int) $approval->id,
             $request->user(),
             $data['seen_digest'],
             $data['note'] ?? null,
             $data['qualification'] ?? null,
-        );
+        ), $request]);
 
-        if ($row !== null) {
-            $this->letters->decided($row, $request->user());
-        }
-
-        return $this->answer($row, $problems, $request);
+        // Some signatures ask for the password again. A route cannot know which, because every
+        // operation is approved through this one.
+        return ApprovalOperation::needsAFreshPassword((string) $approval->operation)
+            ? app(EnsureRecentAuthentication::class)->handle($request, $decide)
+            : $decide();
     }
 
     /** Refuse a pending request, against the digest the decider was shown. */
@@ -213,10 +220,6 @@ class LegalApprovalController extends Controller
             $data['seen_digest'],
             $data['note'] ?? null,
         );
-
-        if ($row !== null) {
-            $this->letters->decided($row, $request->user());
-        }
 
         return $this->answer($row, $problems, $request);
     }
@@ -277,6 +280,7 @@ class LegalApprovalController extends Controller
     {
         $second = ApprovalOperation::needsASecondPerson($row->operation);
         $mine = $user !== null && (int) $row->requested_by === (int) $user->id;
+        $words = $this->mayReadWordsOf($row, $user);
 
         return [
             'id' => (int) $row->id,
@@ -292,22 +296,37 @@ class LegalApprovalController extends Controller
             'payload_digest' => $row->payload_digest,
             'requested_by' => $row->requester?->name,
             'requested_at' => $row->requested_at?->toIso8601String(),
-            'request_note' => $row->request_note,
+            'request_note' => $words ? $row->request_note : null,
             'decided_by' => $row->decider?->name,
             'decided_at' => $row->decided_at?->toIso8601String(),
-            'decision_note' => $row->decision_note,
+            'decision_note' => $words ? $row->decision_note : null,
             'decider_qualification' => $row->decider_qualification,
             'expires_at' => $row->expires_at?->toIso8601String(),
             'consumed_at' => $row->consumed_at?->toIso8601String(),
             'needs_a_second_person' => $second,
             'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
-            'needs_a_recent_password' => ApprovalOperation::needsARecentPassword($row->operation),
             'may_decide' => $row->status === Approval::PENDING
                 && $user !== null
-                && $this->gate->mayDecide($user, $row->operation)
+                && $this->gate->mayDecideThis($user, $row)
+                && ! in_array((int) $row->id, $this->withheld, true)
                 && ! ($second && $mine),
             'is_mine' => $mine,
+            'needs_a_recent_password' => ApprovalOperation::needsAFreshPassword($row->operation),
         ];
+    }
+
+    /**
+     * Whether what somebody wrote beside a request may be shown to this reader.
+     *
+     * A note about a letter to an authority names what the letter names, so it goes to whoever may
+     * read the letter in the request and to nobody else. Notes on other requests are as they were.
+     */
+    private function mayReadWordsOf(Approval $row, ?User $user): bool
+    {
+        return $row->operation !== ApprovalOperation::CORRESPONDENCE_SEND
+            || ($user !== null
+                && ! in_array((int) $row->id, $this->withheld, true)
+                && ((int) $row->requested_by === (int) $user->id || $this->gate->mayDecideThis($user, $row)));
     }
 
     /**

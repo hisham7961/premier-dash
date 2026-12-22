@@ -7,7 +7,6 @@ namespace App\Http\Middleware;
 use App\Domain\Access\Reauthentication;
 use App\Models\User;
 use Closure;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,12 +37,6 @@ class EnsureRecentAuthentication
             return $next($request);
         }
 
-        return self::refusal();
-    }
-
-    /** The answer a client raises its password prompt from, for a check made further in than a route. */
-    public static function refusal(): JsonResponse
-    {
         return response()->json([
             'error' => 'reauth_required',
             'message' => 'Please confirm your password to continue.',

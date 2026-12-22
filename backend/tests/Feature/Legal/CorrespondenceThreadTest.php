@@ -629,9 +629,9 @@ final class CorrespondenceThreadTest extends TestCase
         self::assertSame([], $problems);
         self::assertInstanceOf(Approval::class, $decided);
 
-        [$moved] = $this->threads()->move($draft->fresh(), CorrespondenceVocabulary::APPROVED, $this->clerk());
-
-        self::assertInstanceOf(LegalCorrespondence::class, $moved);
+        // Approving the letter is what makes it an approved letter. Nobody says so a second time.
+        $moved = $draft->fresh();
+        self::assertSame(CorrespondenceVocabulary::APPROVED, (string) $moved->state);
 
         return [$moved, (int) $approval->id];
     }

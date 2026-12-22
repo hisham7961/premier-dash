@@ -37,6 +37,8 @@ use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\DecisionRules;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
 use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
 use App\Domain\Intelligence\Insights\Detectors\CashShortage;
@@ -59,6 +61,7 @@ use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
 use App\Domain\Legal\Documents\Correspondence\Mailbox\MailboxConnector;
 use App\Domain\Legal\Documents\Correspondence\Mailbox\NoMailboxConnector;
+use App\Domain\Legal\Documents\Correspondence\SendDecision;
 use App\Domain\Support\DataVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -140,6 +143,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(FileScanner::class, NoFileScanner::class);
         $this->app->bind(TextRecognition::class, NoTextRecognition::class);
         $this->app->bind(MailboxConnector::class, NoMailboxConnector::class);
+
+        // What deciding on a letter to an authority means for the letter, on the one list the shared
+        // approval gate asks. Added to that list as it is made, wherever it is made.
+        $this->app->singletonIf(DecisionRules::class);
+        $this->app->afterResolving(DecisionRules::class, static function (DecisionRules $rules): void {
+            $rules->register(ApprovalOperation::CORRESPONDENCE_SEND, SendDecision::class);
+        });
 
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,

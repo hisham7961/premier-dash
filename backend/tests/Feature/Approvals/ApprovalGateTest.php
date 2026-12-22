@@ -322,8 +322,9 @@ final class ApprovalGateTest extends TestCase
         $approver = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS], [$first->id]);
         $this->resolveFor($approver);
 
+        // An operation no module has a rule about: a letter can only be approved where there is one.
         [$row] = $this->gate()->request(
-            ApprovalOperation::CORRESPONDENCE_SEND,
+            ApprovalOperation::DOCUMENT_SHARE_EXTERNAL,
             $approver,
             self::PAYLOAD,
             companyId: $first->id,

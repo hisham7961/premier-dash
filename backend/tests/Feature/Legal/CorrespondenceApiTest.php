@@ -202,10 +202,6 @@ final class CorrespondenceApiTest extends TestCase
         );
         self::assertSame([], $problems);
 
-        $this->actingAs($this->clerk())
-            ->postJson($this->url().'/'.$draft->id.'/state', ['to' => CorrespondenceVocabulary::APPROVED])
-            ->assertOk();
-
         $response = $this->actingAs($this->clerk())->postJson($this->url().'/'.$draft->id.'/state', [
             'to' => CorrespondenceVocabulary::SENT,
             'proof_reference' => 'MOF/OUT/2027/11',

@@ -393,7 +393,7 @@ final class CorrespondenceThread
                 subjectType: LegalCorrespondence::class,
                 subjectId: (int) $held->id,
                 subjectVersion: $draft === null ? (string) $held->state : 'text '.$draft->version,
-                recipient: $held->authority_reference,
+                recipient: $held->authority?->name,
                 note: $note,
                 idempotencyKey: 'correspondence-send:'.$held->id,
             );
@@ -410,32 +410,40 @@ final class CorrespondenceThread
         });
     }
 
-    /**
-     * Take up a decision: a letter somebody approved is an approved letter.
-     *
-     * Called wherever an approval is decided, for any operation, and does nothing for the others.
-     * Where the letter changed after it was put up, the approval is of something else, and the
-     * letter stays a draft. One that was refused stays a draft too, and can be put up again.
-     */
-    public function decided(Approval $approval, User $by): void
+    /** Whether the person asking reaches the letter's own company, and every company its paper arrived under. */
+    public function reaches(LegalCorrespondence $letter): bool
     {
-        $letter = $approval->operation === ApprovalOperation::CORRESPONDENCE_SEND
-            ? LegalCorrespondence::query()->find((int) $approval->subject_id)
-            : null;
+        $letter->loadMissing('document.attachment');
 
-        if ($letter === null) {
-            return;
+        return ($letter->company_id === null || $this->companies->isGranted((int) $letter->company_id))
+            && ($letter->document?->attachment === null || $letter->document->attachment->stillReadableBy($this->companies->grantedIds()));
+    }
+
+    /**
+     * Which of some approvals are about a letter this reader has lost.
+     *
+     * An approval is kept under the legal person, and a legal person can have several companies. So
+     * one that carries a letter's words has to be asked about the letter's company as well.
+     *
+     * @param  iterable<Approval>  $approvals
+     * @return list<int> the ids of the approvals
+     */
+    public function withheldAmong(iterable $approvals): array
+    {
+        $about = collect($approvals)
+            ->where('operation', ApprovalOperation::CORRESPONDENCE_SEND)
+            ->mapWithKeys(static fn (Approval $approval): array => [(int) $approval->id => (int) $approval->subject_id]);
+
+        if ($about->isEmpty()) {
+            return [];
         }
 
-        if ($approval->isApproved() && $letter->isDraft()) {
-            $this->move($letter, CorrespondenceVocabulary::APPROVED, $by);
-        } elseif ($approval->status === Approval::REJECTED) {
-            $this->audit->log('legal.correspondence.approval_refused', $letter, [], [
-                'legal_entity_id' => (int) $letter->legal_entity_id,
-                'approval_id' => (int) $approval->id,
-                'payload_digest' => (string) $approval->payload_digest,
-            ], $by);
-        }
+        $letters = LegalCorrespondence::query()->whereKey($about->unique()->values()->all())->with('document.attachment')->get()->keyBy('id');
+
+        return $about
+            ->filter(fn (int $letter): bool => $letters->get($letter) === null || ! $this->reaches($letters->get($letter)))
+            ->keys()
+            ->all();
     }
 
     /**
