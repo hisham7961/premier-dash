@@ -160,6 +160,8 @@ trait BuildsASale
         string $currency = 'KWD',
         array $on = [],
         ?string $companyBase = null,
+        // The currency the company keeps its books in, which is not always the document's.
+        string $bookCurrency = 'KWD',
     ): int {
         $odooId = $this->anOdooId();
         $companyBase ??= $base;
@@ -183,7 +185,7 @@ trait BuildsASale
             'amount_total' => bcadd($base, $tax ?? '0', 3),
             'amount_residual' => '0',
             'amount_untaxed_signed' => $addsToTheBooks ? $companyBase : bcmul($companyBase, '-1', 3),
-            'company_currency_code' => 'KWD',
+            'company_currency_code' => $bookCurrency,
             'removed_at' => $removed ? now() : null,
             'synced_at' => now(),
             'created_at' => now(),
@@ -229,7 +231,7 @@ trait BuildsASale
                 'tax_amount_company' => $tax,
                 'tax_amount' => $tax,
                 'currency_code' => $currency,
-                'company_currency_code' => 'KWD',
+                'company_currency_code' => $bookCurrency,
                 'move_type' => $moveType,
                 'move_state' => $state,
                 'invoice_date' => $date,
