@@ -50,6 +50,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class LegalSimulation
 {
+    /** The six figures a simulation starts from, in the order the finance screen shows them. */
+    private const FIGURES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+
     /** Figures that move with sales. What a business buys does not have to. */
     private const SOLD = ['turnover', 'taxable_turnover'];
 
@@ -227,7 +230,7 @@ final class LegalSimulation
             static fn (): Metric => $record->figure($entity, $figure, $window, $asOf),
         );
 
-        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $read): array {
+        return function (LegalEntity $entity, string $figure, string $window) use ($legal, $financial, $disclosure, $read): array {
             $before = $read($entity, $figure, $window);
 
             if (! in_array($figure, self::SOLD, true)) {
@@ -238,22 +241,24 @@ final class LegalSimulation
                 )];
             }
 
+            $simulated = static fn (Closure $figure): array => ['before' => $before, 'after' => $disclosure->simulated($figure)];
+
             if ($legal->type === LegalScenarioType::SALES_GROWTH) {
-                return ['before' => $before, 'after' => $this->engine->revenueUnder($before, $financial->assumptions)];
+                return $simulated(fn (): Metric => $this->engine->revenueUnder($before, $financial->assumptions));
             }
 
             $share = (string) $legal->decimal('moved_share_percent');
             $from = $this->party($legal, 'from');
 
             if ($from instanceof LegalEntity && $from->is($entity)) {
-                return ['before' => $before, 'after' => $this->engine->revenueUnder($before, [
+                return $simulated(fn (): Metric => $this->engine->revenueUnder($before, [
                     Assumption::of(Lever::SALES_VOLUME, (string) BigDecimal::of($share)->negated()),
-                ])];
+                ]));
             }
 
-            return ['before' => $before, 'after' => $from === null
+            return $simulated(fn (): Metric => $from === null
                 ? self::outOfReach()
-                : $this->engine->joined($before, $this->engine->partOf($read($from, $figure, $window), $share), $this->areAddable($legal))];
+                : $this->engine->joined($before, $this->engine->partOf($read($from, $figure, $window), $share), $this->areAddable($legal)));
         };
     }
 
@@ -324,7 +329,11 @@ final class LegalSimulation
             fn (): array => array_map(ScenarioRecord::fromMetric(...), $this->engine->baseline($context)),
         );
 
-        return array_map(ScenarioRecord::toMetric(...), $kept);
+        // In the finance screen's own order, which a stored run does not keep.
+        return array_combine(self::FIGURES, array_map(
+            static fn (string $figure): Metric => ScenarioRecord::toMetric($kept[$figure]),
+            self::FIGURES,
+        ));
     }
 
     /** Why no figure is simulated at all, or null. */
@@ -339,6 +348,10 @@ final class LegalSimulation
                 'الأرقام التي ينطلق منها هذا السيناريو تتطلب صلاحية finance.view. أما القواعد أدناه '
                     .'فمعرفة قانونية عامة وتُعرض.',
             );
+        }
+
+        if (! $run->disclosure->simulations) {
+            return $run->disclosure->simulated(static fn (): Metric => self::outOfReach());
         }
 
         if (! $financial->isRunnable()) {
@@ -377,8 +390,8 @@ final class LegalSimulation
     {
         return SimulatedBasis::unavailable(
             Unavailable::NO_COMPANY_IN_SCOPE,
-            'One of the two companies is not among the ones you may see, so its figures are not shown.',
-            'إحدى الشركتين ليست ضمن ما يحقّ لك الاطلاع عليه، فلا تُعرض أرقامها.',
+            'One of the two companies is not among the ones you are viewing, so its figures are not shown.',
+            'إحدى الشركتين ليست ضمن ما تعرضه الآن، فلا تُعرض أرقامها.',
         );
     }
 }

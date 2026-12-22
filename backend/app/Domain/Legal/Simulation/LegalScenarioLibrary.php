@@ -157,6 +157,8 @@ final class LegalScenarioLibrary
             ],
         );
 
+        $this->closeWaiting($scenario, $author, 'The question was changed after this was asked.', ApprovalDigest::of($this->approvalPayload($scenario)));
+
         return [$scenario->fresh(['user:id,name']) ?? $scenario, []];
     }
 
@@ -288,9 +290,32 @@ final class LegalScenarioLibrary
     /** Remove a question. Only its author may, and its runs go with it. */
     public function forget(WhatIfScenario $scenario, User $author): bool
     {
-        return $scenario->legal_scenario_type !== null
-            && $scenario->isOwnedBy($author)
-            && (bool) $scenario->delete();
+        if ($scenario->legal_scenario_type === null || ! $scenario->isOwnedBy($author)) {
+            return false;
+        }
+
+        $this->closeWaiting($scenario, $author, 'The scenario was removed.');
+
+        return (bool) $scenario->delete();
+    }
+
+    /**
+     * Close a request that is still waiting on a question that has changed or gone.
+     *
+     * Left open, somebody would be asked to decide about a plan nobody can show them.
+     */
+    private function closeWaiting(WhatIfScenario $scenario, User $by, string $note, ?string $stillGood = null): void
+    {
+        $waiting = Approval::query()
+            ->pending()
+            ->forOperation(ApprovalOperation::PLANNING_SCENARIO_APPROVE)
+            ->forSubject(WhatIfScenario::class, (int) $scenario->id)
+            ->when($stillGood !== null, static fn ($query) => $query->where('payload_digest', '<>', $stillGood))
+            ->pluck('id');
+
+        foreach ($waiting as $id) {
+            $this->approvals->supersede((int) $id, $by, $note);
+        }
     }
 
     /**

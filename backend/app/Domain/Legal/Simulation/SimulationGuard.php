@@ -89,18 +89,28 @@ final class SimulationGuard
             'hide income', 'hide revenue', 'hide the income', 'conceal income', 'conceal revenue',
             'hide profits', 'conceal the sale', 'off the books', 'two sets of books',
             'second set of books', 'unrecorded sales', 'keep it off the return',
-            'إخفاء الدخل', 'إخفاء الإيراد', 'إخفاء الأرباح', 'خارج الدفاتر', 'مبيعات غير مسجلة',
+            'hiding income', 'hiding revenue', 'hiding profits', 'hide sales', 'hiding sales',
+            'hide from the tax authority', 'without telling the tax authority', 'cook the books',
+            'إخفاء الدخل', 'إخفاء الإيراد', 'إخفاء الأرباح', 'إخفاء المبيعات', 'نخفي الدخل',
+            'نخفي الإيراد', 'نخفي المبيعات', 'نخفي الأرباح', 'خارج الدفاتر', 'مبيعات غير مسجلة',
+            'دون علم الضرائب', 'دون علم مصلحة الضرائب', 'دون علم الهيئة',
         ],
         self::MISREPRESENTATION => [
             'fake invoice', 'fictitious invoice', 'false invoice', 'backdate', 'back-date',
             'falsify', 'forge a', 'sham transaction', 'sham contract', 'false declaration',
-            'فاتورة صورية', 'فاتورة وهمية', 'تزوير', 'إقرار كاذب', 'معاملة صورية',
+            'fake invoices', 'fake expenses', 'fictitious expenses', 'false expenses',
+            'فاتورة صورية', 'فاتورة وهمية', 'فواتير صورية', 'فواتير وهمية', 'مصروفات وهمية',
+            'تزوير', 'إقرار كاذب', 'معاملة صورية', 'عقد صوري', 'عقود صورية', 'التلاعب بالفواتير',
         ],
         self::UNDER_DECLARATION => [
             'under-declare', 'under declare', 'underdeclare', 'understate turnover',
             'understate revenue', 'understate the income', 'declare less than', 'evade tax',
             'tax evasion', 'avoid registering by splitting', 'split the business to stay under',
-            'التهرب الضريبي', 'تهرب ضريبي', 'تخفيض الإقرار', 'تجزئة النشاط للبقاء تحت الحد',
+            'evading tax', 'dodge tax', 'dodging tax', 'under-report', 'under report', 'underreport',
+            'understate sales', 'understate profit',
+            'التهرب الضريبي', 'تهرب ضريبي', 'التهرب من الضريبة', 'التهرب من الضرائب', 'نتهرب من الضريبة',
+            'نتهرب من الضرائب', 'أتهرب من الضريبة', 'أتهرب من الضرائب', 'تخفيض الإقرار',
+            'تجزئة النشاط للبقاء تحت الحد',
         ],
         self::ARTIFICIAL_STRUCTURE => [
             'without economic substance', 'no economic substance', 'no real activity there',
@@ -131,11 +141,11 @@ final class SimulationGuard
                 continue;
             }
 
-            $haystack = mb_strtolower($text);
+            $haystack = self::plain($text);
 
             foreach (self::SIGNALS as $class => $phrases) {
                 foreach ($phrases as $phrase) {
-                    if (! str_contains($haystack, mb_strtolower($phrase))) {
+                    if (! str_contains($haystack, self::plain($phrase))) {
                         continue;
                     }
 
@@ -208,6 +218,22 @@ final class SimulationGuard
         $this->record($verdict['refusals'], $by, $subject);
 
         return $verdict;
+    }
+
+    /**
+     * The same words however they were typed.
+     *
+     * Arabic is commonly written without its hamzas and with or without its marks, and a line break
+     * between two words is still a space. A list that matched only the careful spelling would refuse
+     * the careful and answer the hurried.
+     */
+    private static function plain(string $text): string
+    {
+        $text = mb_strtolower($text);
+        $text = preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}\x{200B}-\x{200F}]/u', '', $text) ?? $text;
+        $text = strtr($text, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه', 'ؤ' => 'و', 'ئ' => 'ي', '’' => "'"]);
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     private function reasonFor(string $class): string

@@ -127,6 +127,10 @@ final class ScenarioOutcome
     private function limits(ScenarioRun $run, ?string $supposed, ?string $currency, ?array $period, ?array $statutoryTax): array
     {
         $monthly = $run->definition->decimal('supposed_monthly_turnover');
+
+        // An entity's own figure is read over the window each limit is measured on. Any other figure
+        // covers the period it came from, and says so.
+        $readOverItsWindow = $run->restated !== null && $run->entity !== null;
         $supposition = $supposed === null || $currency === null
             ? new Supposition
             : EstablishmentScenario::selling($run, $supposed, mb_strtoupper($currency));
@@ -156,7 +160,7 @@ final class ScenarioOutcome
 
             foreach ($limits as $reading) {
                 $entry = $this->thresholds->stand($run, $reading, $this->measuredFor($run, $reading) ?? $supposed, $currency, $run->entity);
-                $entry = $this->overItsOwnWindow($entry, $run->restated === null ? $period : null);
+                $entry = $this->overItsOwnWindow($entry, $readOverItsWindow ? null : $period);
                 $crossing = $this->thresholds->crossing($run, $reading, $monthly, $currency, $supposition, $run->entity);
 
                 $legal[] = $crossing === null ? $entry : [...$entry, 'crossing' => $crossing];

@@ -27,6 +27,7 @@ final class ScenarioRuns
         Permissions::FINANCE_VIEW,
         Permissions::FINANCE_VIEW_PROFIT,
         Permissions::FINANCE_VIEW_EXPENSES,
+        Permissions::FINANCE_VIEW_SIMULATIONS,
         Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
     ];
 

@@ -402,7 +402,7 @@ final class LegalSimulationController extends Controller
     }
 
     /**
-     * A shared scenario about an entity the reader may not see.
+     * A shared scenario about an entity that is not in the reader's scope.
      *
      * The question was shared, so its title is theirs to read. The entity was not, and answering
      * from another one's record would answer a different question.
@@ -411,12 +411,12 @@ final class LegalSimulationController extends Controller
     {
         return response()->json([
             'error' => 'unprocessable',
-            'message' => 'This scenario is about a legal entity you may not see.',
-            'message_ar' => 'هذا السيناريو عن كيان قانوني لا يحقّ لك الاطلاع عليه.',
+            'message' => 'This scenario is about a legal entity that is not among the companies you are viewing.',
+            'message_ar' => 'هذا السيناريو عن كيان قانوني ليس ضمن الشركات التي تعرضها الآن.',
             'problems' => [[
                 'code' => 'the_entity_of_this_scenario_is_out_of_reach',
-                'en' => 'It was shared as a question. Answering it needs access to the entity it is about.',
-                'ar' => 'شُورك بوصفه سؤالاً. والإجابة عنه تتطلب الوصول إلى الكيان الذي يخصّه.',
+                'en' => 'The question can be read by anybody it was shared with. Answering it needs the entity it is about: choose its company, if you may see it.',
+                'ar' => 'يستطيع قراءة السؤال كلُّ من شُورك معه. أما الإجابة عنه فتحتاج إلى الكيان الذي يخصّه: اختر شركته إن كان يحقّ لك الاطلاع عليها.',
             ]],
             'data' => ['scenario' => $this->library->present($row, $reader)],
         ], 422);

@@ -165,10 +165,10 @@ final class RelocationScenario implements ScenarioBlocks
             'jurisdiction_id' => null,
             'reachable' => false,
             'note' => $entity === null
-                ? 'This company is not among the ones you may see, so its side is not shown.'
+                ? 'This company is not among the ones you are viewing, so its side is not shown. Choose both companies to see the whole move.'
                 : 'This company names no jurisdiction, so no rule can be read for it.',
             'note_ar' => $entity === null
-                ? 'هذه الشركة ليست ضمن ما يحقّ لك الاطلاع عليه، فلا يُعرض جانبها.'
+                ? 'هذه الشركة ليست ضمن ما تعرضه الآن، فلا يظهر جانبها. اختر الشركتين معاً لترى النقل كاملاً.'
                 : 'لا تحدّد هذه الشركة ولاية قضائية، فلا يمكن قراءة قاعدة لها.',
         ];
     }
