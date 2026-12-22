@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\LegalFactKey;
+
 /**
  * The names under which a rule may read what a scenario supposes.
  *
@@ -112,6 +115,35 @@ final class SuppositionName
     }
 
     /**
+     * Each recorded fact with what it is called, in the words the entity's own page uses.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private static function facts(): array
+    {
+        return [
+            LegalFactKey::SHAREHOLDER => ['en' => 'Shareholders', 'ar' => 'المساهمون'],
+            LegalFactKey::ULTIMATE_BENEFICIAL_OWNER => ['en' => 'Beneficial owners', 'ar' => 'المستفيدون الحقيقيون'],
+            LegalFactKey::DIRECTOR => ['en' => 'Directors', 'ar' => 'أعضاء الإدارة'],
+            LegalFactKey::BANK_ACCOUNT => ['en' => 'Bank accounts', 'ar' => 'الحسابات البنكية'],
+            LegalFactKey::ACCOUNTING_SOURCE => ['en' => 'Accounting source', 'ar' => 'المصدر المحاسبي'],
+            LegalFactKey::ASSIGNED_ADVISOR => ['en' => 'Advisor', 'ar' => 'المستشار'],
+            LegalFactKey::LICENSED_ACTIVITY => ['en' => 'Licensed activities', 'ar' => 'الأنشطة المرخَّصة'],
+            LegalFactKey::ACTUAL_ACTIVITY => ['en' => 'Activities carried on', 'ar' => 'الأنشطة المُمارَسة'],
+            LegalFactKey::MARKET => ['en' => 'Markets', 'ar' => 'الأسواق'],
+            LegalFactKey::CUSTOMER_COUNTRY => ['en' => 'Customer countries', 'ar' => 'دول العملاء'],
+            LegalFactKey::SUPPLIER_COUNTRY => ['en' => 'Supplier countries', 'ar' => 'دول المورّدين'],
+            LegalFactKey::EMPLOYEE_COUNT => ['en' => 'Employees', 'ar' => 'عدد الموظفين'],
+            LegalFactKey::TAX_CLASSIFICATION => ['en' => 'Tax classification', 'ar' => 'التصنيف الضريبي'],
+            LegalFactKey::FISCAL_PERIOD => ['en' => 'Fiscal year', 'ar' => 'السنة المالية'],
+            LegalFactKey::LICENCE => ['en' => 'Licences', 'ar' => 'الرخص'],
+            LegalFactKey::CERTIFICATE => ['en' => 'Certificates', 'ar' => 'الشهادات'],
+            LegalFactKey::RELATED_PARTY => ['en' => 'Related parties', 'ar' => 'الأطراف ذات العلاقة'],
+            LegalFactKey::SHARE_CAPITAL => ['en' => 'Share capital', 'ar' => 'رأس المال'],
+        ];
+    }
+
+    /**
      * What an input of a rule is called: the curator's own words first, then this platform's.
      *
      * @param  array<string, mixed>  $spec
@@ -126,8 +158,9 @@ final class SuppositionName
             return [$own, $ownAr];
         }
 
-        $known = self::labels()[$name]
-            ?? self::labels()[(string) ($spec['fact_key'] ?? $spec['sale_key'] ?? '')]
+        $known = self::facts()[(string) ($spec['fact_key'] ?? '')]
+            ?? self::labels()[$name]
+            ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
             ?? null;
 
         if ($known !== null) {

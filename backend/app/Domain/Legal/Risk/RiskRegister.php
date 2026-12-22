@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Models\Approval;
+use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /**
  * The only thing that writes a legal risk — V4 §21.
@@ -26,9 +29,11 @@ use Illuminate\Support\Facades\DB;
  *    determined`, never two at once, and never without evidence attached and a named reviewer. A
  *    CHECK can see that `attested_by` is filled; it cannot see that evidence exists, and it cannot
  *    see which state the row was in a moment ago.
- * 2. **A closure needs every document it said it needed.** R21.13: the required-closure-document
- *    list is on the row, and closing is refused until each kind on it is attached. The digest of
- *    the evidence set the closer saw is recorded, so the closure can be checked against the
+ * 2. **A closure needs every document it said it needed, and a second person.** R21.13: the
+ *    required-closure-document list is on the row, and closing is refused until each kind on it is
+ *    attached and somebody other than the asker has approved it. {@see RiskClosure} asks and
+ *    checks; this writes it, and only against an approval that has just been spent. The digest of
+ *    the evidence the approver was shown is recorded, so the closure can be checked against the
  *    documents still attached a year later.
  * 3. **A remediation state moves only along a declared edge.** R21.12. The transitions are in
  *    {@see RiskVocabulary::TRANSITIONS} and the refusal names both ends, so an owner is told what
@@ -57,7 +62,11 @@ final class RiskRegister
 
     public const PROMOTED = 'legal.risk_promoted';
 
+    public const PENALTY_ESTIMATED = 'legal.risk_penalty_estimated';
+
     public const REMEDIATION_MOVED = 'legal.risk_remediation_moved';
+
+    public const CLOSURE_REQUESTED = 'legal.risk_closure_requested';
 
     public const CLOSED = 'legal.risk_closed';
 
@@ -66,7 +75,9 @@ final class RiskRegister
         self::RECORDED,
         self::EVIDENCE_ATTACHED,
         self::PROMOTED,
+        self::PENALTY_ESTIMATED,
         self::REMEDIATION_MOVED,
+        self::CLOSURE_REQUESTED,
         self::CLOSED,
     ];
 
@@ -308,7 +319,28 @@ final class RiskRegister
             $problems[] = 'a_penalty_basis_has_an_amount';
         }
 
+        if ($basis === RiskVocabulary::ESTIMATED_FROM_A_RULE && $this->citesAnUnapprovedRule($attributes, $existing)) {
+            // "Estimated from a rule" is a claim about the law. A draft is what somebody has written
+            // down so far, and a figure resting on it would be read as resting on the law.
+            $problems[] = 'a_draft_rule_prices_nothing';
+        }
+
         return $problems;
+    }
+
+    /** @param  array<string, mixed>  $attributes */
+    private function citesAnUnapprovedRule(array $attributes, ?LegalRisk $existing): bool
+    {
+        $versionId = $attributes['legal_rule_version_id'] ?? $existing?->legal_rule_version_id;
+
+        if (! is_numeric($versionId)) {
+            return false;
+        }
+
+        return LegalRuleVersion::query()
+            ->whereKey((int) $versionId)
+            ->whereNotIn('status', [LegalRuleVersion::ACTIVE, LegalRuleVersion::SUPERSEDED])
+            ->exists();
     }
 
     /**
@@ -430,6 +462,40 @@ final class RiskRegister
     }
 
     /**
+     * Put on the risk what an approved penalty rule came to.
+     *
+     * An estimate, whatever it replaces: the basis is written here and cannot be asked for. The
+     * rule's own exclusivity comes with it where the risk names none, so that two rules a curator
+     * declared to be alternatives are alternatives on every risk either of them prices.
+     */
+    public function priceFrom(LegalRisk $risk, LegalPenaltyEstimate $estimate, LegalRuleVersion $version, User $by): LegalRisk
+    {
+        $isRange = bccomp((string) $estimate->low, (string) $estimate->high, 6) !== 0;
+
+        $risk->forceFill([
+            'penalty_amount' => $isRange ? null : $estimate->low,
+            'penalty_low' => $isRange ? $estimate->low : null,
+            'penalty_high' => $isRange ? $estimate->high : null,
+            'penalty_currency' => $estimate->currency,
+            'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+            'penalty_rule_version_id' => $version->id,
+            'penalty_exclusivity_group' => $risk->penalty_exclusivity_group ?? $version->rule?->exclusivity_group,
+            'amount_unavailable_reason' => null,
+        ])->save();
+
+        // Which rule and never how much: the figure is gated and this trail is not.
+        $this->audit->log(self::PENALTY_ESTIMATED, $risk, [
+            'penalty_basis' => ['from' => null, 'to' => RiskVocabulary::ESTIMATED_FROM_A_RULE],
+        ], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'legal_penalty_estimate_id' => (int) $estimate->id,
+            'legal_rule_version_id' => (int) $version->id,
+        ], $by);
+
+        return $risk;
+    }
+
+    /**
      * Promote a risk one class — R21.8.
      *
      * One step, with evidence attached and a named reviewer. The reviewer is recorded on the row
@@ -499,9 +565,11 @@ final class RiskRegister
     /**
      * Move the remediation along a declared edge — R21.12.
      *
+     * Never into a closed state. That takes a second person, and {@see RiskClosure} is the way.
+     *
      * @return array{0: LegalRisk|null, 1: list<string>}
      */
-    public function moveRemediation(LegalRisk $risk, string $to, User $by, ?string $note = null): array
+    public function moveRemediation(LegalRisk $risk, string $to, User $by): array
     {
         $from = (string) $risk->remediation_state;
 
@@ -510,7 +578,7 @@ final class RiskRegister
         }
 
         if (in_array($to, RiskVocabulary::CLOSED_STATES, true)) {
-            return $this->close($risk, $to, $by, $note);
+            return [null, ['closing_needs_an_approval']];
         }
 
         $risk->forceFill(['remediation_state' => $to])->save();
@@ -523,18 +591,26 @@ final class RiskRegister
     }
 
     /**
-     * Close a risk — R21.13.
+     * What still stands between this risk and being closed this way, whoever is asking.
      *
-     * Every document kind on the required list has to be attached first, and the digest of the
-     * evidence set the closer saw is recorded with the closure. That digest is what makes a
-     * closure checkable later: a document quietly replaced stops matching it.
+     * Asked when the approval is requested and again when it is used, because a document can be
+     * added to the required list, or a state changed, in the days between the two.
      *
-     * @return array{0: LegalRisk|null, 1: list<string>}
+     * @return list<string>
      */
-    private function close(LegalRisk $risk, string $to, User $by, ?string $note): array
+    public function problemsWithClosing(LegalRisk $risk, string $to, ?string $note): array
     {
-        $required = is_array($risk->required_closure_documents) ? $risk->required_closure_documents : [];
+        if (! in_array($to, RiskVocabulary::CLOSED_STATES, true)) {
+            return ['not_a_closing_state'];
+        }
 
+        $from = (string) $risk->remediation_state;
+
+        if (! RiskVocabulary::mayMoveTo($from, $to)) {
+            return ['cannot_move:'.$from.':'.$to];
+        }
+
+        $required = is_array($risk->required_closure_documents) ? $risk->required_closure_documents : [];
         $attached = $risk->evidence()->pluck('kind')->all();
         $missing = array_values(array_filter(
             array_map(static fn (mixed $kind): string => (string) $kind, $required),
@@ -542,52 +618,71 @@ final class RiskRegister
         ));
 
         if ($missing !== []) {
-            return [null, array_map(static fn (string $kind): string => 'missing_document:'.$kind, $missing)];
+            return array_map(static fn (string $kind): string => 'missing_document:'.$kind, $missing);
         }
 
-        if ($to !== RiskVocabulary::WITHDRAWN && blank($note)) {
-            /*
-             * Why it is resolved, or why it is being accepted, is the most useful thing in the
-             * row a year later. A withdrawal is exempt because its reason is the withdrawal — it
-             * was never a risk — and demanding a sentence for that would get a full stop typed.
-             */
-            return [null, ['missing:closure_note']];
+        /*
+         * Why it is resolved, or why it is being accepted, is the most useful thing in the row a
+         * year later. A withdrawal is exempt because its reason is the withdrawal — it was never a
+         * risk — and demanding a sentence for that would get a full stop typed.
+         */
+        return $to !== RiskVocabulary::WITHDRAWN && blank($note) ? ['missing:closure_note'] : [];
+    }
+
+    /**
+     * Write the closure a second person approved — R21.13.
+     *
+     * Takes the approval itself and refuses one that is not this risk's or was not spent for it, so
+     * that no caller can reach the closed states by holding a different piece of paper.
+     */
+    public function closeOn(LegalRisk $risk, Approval $approval, string $to, ?string $note, User $by): LegalRisk
+    {
+        if ((string) $approval->operation !== ApprovalOperation::RISK_CLOSE
+            || (string) $approval->subject_type !== LegalRisk::class
+            || (int) $approval->subject_id !== (int) $risk->id
+            || ! $approval->wasConsumed()) {
+            throw new LogicException('A risk is closed on the approval given for closing it.');
         }
 
         $from = (string) $risk->remediation_state;
+        $digest = $this->evidenceDigest($risk);
 
-        return [
-            DB::transaction(function () use ($risk, $to, $by, $note, $from): LegalRisk {
-                $digest = $this->evidenceDigest($risk);
+        $risk->forceFill([
+            'remediation_state' => $to,
+            'closed_by' => $by->id,
+            'closed_at' => CarbonImmutable::now(),
+            'closure_note' => $note,
+            'closure_evidence_digest' => $digest,
+            'closure_approval_id' => $approval->id,
+        ])->save();
 
-                $risk->forceFill([
-                    'remediation_state' => $to,
-                    'closed_by' => $by->id,
-                    'closed_at' => CarbonImmutable::now(),
-                    'closure_note' => $note,
-                    'closure_evidence_digest' => $digest,
-                ])->save();
+        // The note is not recorded: it is the one piece of free text a closer writes, and free text
+        // about a dispute names people. The digest is, because it is what a later reader checks the
+        // closure against.
+        $this->audit->log(self::CLOSED, $risk, [
+            'remediation_state' => ['from' => $from, 'to' => $to],
+        ], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'closed_by' => (int) $by->id,
+            'approval_id' => (int) $approval->id,
+            'approved_by' => $approval->decided_by === null ? null : (int) $approval->decided_by,
+            'closure_evidence_digest' => $digest,
+            'evidence_count' => $risk->evidence()->count(),
+            'has_closure_note' => filled($note),
+        ], $by);
 
-                /*
-                 * Inside the transaction, so a closure and its history entry stand or fall
-                 * together. The note is NOT recorded — it is the one piece of free text a closer
-                 * writes, and free text about a dispute names people. The digest is, because it is
-                 * what a later reader checks the closure against.
-                 */
-                $this->audit->log(self::CLOSED, $risk, [
-                    'remediation_state' => ['from' => $from, 'to' => $to],
-                ], [
-                    'legal_entity_id' => (int) $risk->legal_entity_id,
-                    'closed_by' => (int) $by->id,
-                    'closure_evidence_digest' => $digest,
-                    'evidence_count' => $risk->evidence()->count(),
-                    'has_closure_note' => filled($note),
-                ], $by);
+        return $risk->fresh() ?? $risk;
+    }
 
-                return $risk->fresh() ?? $risk;
-            }),
-            [],
-        ];
+    /** That closing it was asked for, on the risk's own trail and not only on the approval's. */
+    public function recordClosureRequest(LegalRisk $risk, Approval $approval, string $to, User $by): void
+    {
+        $this->audit->log(self::CLOSURE_REQUESTED, $risk, [], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'approval_id' => (int) $approval->id,
+            'close_as' => $to,
+            'evidence_digest' => $this->evidenceDigest($risk),
+        ], $by);
     }
 
     /**

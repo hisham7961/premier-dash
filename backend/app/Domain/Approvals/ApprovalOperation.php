@@ -218,6 +218,14 @@ final class ApprovalOperation
     public const CLOSING_APPROVE = 'legal.closing_period.approve';
 
     /**
+     * A risk leaves the open register, on the evidence the approver was shown.
+     *
+     * Resolved, accepted and withdrawn are one operation. Withdrawing is the quietest way to make a
+     * finding disappear, so it asks for no less than the other two.
+     */
+    public const RISK_CLOSE = 'legal.risk.close';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -225,6 +233,19 @@ final class ApprovalOperation
     public static function catalogue(): array
     {
         return [
+            /*
+             * A second person, always: the one who did the work is the one least placed to say it
+             * is finished. A business run by a single person therefore closes nothing here until
+             * somebody else is given `legal.approve_actions`, and the risk stays open and visible
+             * meanwhile, which is the safe direction for it to be wrong in.
+             */
+            self::RISK_CLOSE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
             self::TAX_PROVISION_APPROVE => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,

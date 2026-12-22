@@ -3778,7 +3778,9 @@ export default {
                     risk_recorded: 'سُجِّلت مخاطرة',
                     risk_evidence_attached: 'أُرفق دليل بمخاطرة',
                     risk_promoted: 'رُقِّيت مخاطرة',
+                    risk_penalty_estimated: 'حُسبت غرامة من قاعدة',
                     risk_remediation_moved: 'نُقلت معالجة مخاطرة',
+                    risk_closure_requested: 'طُلب إغلاق مخاطرة',
                     risk_closed: 'أُغلقت مخاطرة',
                 },
                 notifications: {

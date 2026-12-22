@@ -9,8 +9,10 @@ use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Risk\PenaltyExposure;
+use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
+use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
@@ -22,6 +24,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -57,7 +60,8 @@ use Illuminate\Http\Request;
  *
  * It cannot write a determination: `store` records a suspicion whatever the body says, and the
  * only way past `possible` is `promotion`, which costs linked evidence and a named reviewer. It
- * cannot close a risk whose required documents are missing. And nothing here writes to Odoo or to
+ * cannot close a risk at all, which is {@see LegalRiskClosureController}'s and takes a second
+ * person. And nothing here writes to Odoo or to
  * any authority: §21's register is this platform's record of what it believes, and R21.19 keeps
  * every act with an effect outside the platform behind `legal.approve_actions`.
  */
@@ -75,6 +79,9 @@ final class LegalRiskController extends Controller
     private const RELATIONS = [
         'jurisdiction:id,name,name_ar',
         'ruleVersion:id,legal_rule_id,version_label',
+        'ruleVersion.rule:id,key,title,title_ar',
+        'penaltyRuleVersion:id,legal_rule_id,version_label',
+        'penaltyRuleVersion.rule:id,key,title,title_ar',
         'responsible:id,name',
         'attester:id,name',
     ];
@@ -84,6 +91,7 @@ final class LegalRiskController extends Controller
         private readonly PenaltyExposure $exposure,
         private readonly RiskHeatmap $heatmap,
         private readonly TaskBoard $tasks,
+        private readonly RiskClosure $closure,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -117,6 +125,9 @@ final class LegalRiskController extends Controller
                 'remediation_states' => RiskVocabulary::REMEDIATION_STATES,
                 'closed_states' => RiskVocabulary::CLOSED_STATES,
                 'remediation_transitions' => RiskVocabulary::TRANSITIONS,
+
+                // The moves that are asked for and approved by somebody else, not made.
+                'states_that_need_an_approval' => RiskVocabulary::CLOSED_STATES,
                 'evidence_kinds' => LegalRiskEvidence::KINDS,
 
                 // R21.11's corrective actions are tasks on the shared board, so a client needs the
@@ -196,12 +207,26 @@ final class LegalRiskController extends Controller
             ->orderByDesc('id');
 
         $risks = $query->get();
+        $pinned = $this->alwaysShown()->where('legal_entity_id', $entity->id)
+            ->with(self::RELATIONS)->withCount('evidence')->orderByDesc('detected_on')->orderByDesc('id')->get();
+        $listed = $risks->modelKeys();
 
         return response()->json([
             'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+
+                /*
+                 * What no filter removes. A critical breach somebody has confirmed and nobody has
+                 * closed is on this page whatever was asked for, with whether the filters would
+                 * have hidden it, and the same count for the other companies this reader can open.
+                 */
+                'always_shown' => $pinned->map(fn (LegalRisk $risk): array => [
+                    ...$this->present($risk, $disclosure),
+                    'left_out_by_the_filters' => ! in_array($risk->getKey(), $listed, true),
+                ])->all(),
+                'critical_elsewhere' => $this->criticalElsewhere($entity),
                 'proposals' => $risks->filter(static fn (LegalRisk $risk): bool => $risk->isProposal())->count(),
                 'may_read_financial_exposure' => $disclosure->exposure,
                 'may_read_parties' => $disclosure->parties,
@@ -214,6 +239,47 @@ final class LegalRiskController extends Controller
                     .'يذكر أيَّ الثلاثة هو.',
             ],
         ]);
+    }
+
+    /**
+     * Critical, confirmed by a person or an authority, and still open.
+     *
+     * @return Builder<LegalRisk>
+     */
+    private function alwaysShown(): Builder
+    {
+        return LegalRisk::query()
+            ->where('severity', RiskVocabulary::CRITICAL)
+            ->whereIn('determination', RiskVocabulary::SETTLED)
+            ->authoritative()
+            ->stillOpen();
+    }
+
+    /**
+     * The same, for the other companies in this reader's scope: which, and how many each.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function criticalElsewhere(LegalEntity $entity): array
+    {
+        $counts = $this->alwaysShown()
+            ->where('legal_entity_id', '<>', $entity->id)
+            ->toBase()
+            ->selectRaw('legal_entity_id, count(*) as open')
+            ->groupBy('legal_entity_id')
+            ->pluck('open', 'legal_entity_id');
+
+        return LegalEntity::query()
+            ->whereKey($counts->keys()->all())
+            ->orderBy('id')
+            ->get(['id', 'name', 'name_ar'])
+            ->map(static fn (LegalEntity $other): array => [
+                'legal_entity_id' => (int) $other->id,
+                'legal_entity' => $other->name,
+                'legal_entity_ar' => $other->name_ar,
+                'count' => (int) $counts[$other->id],
+            ])
+            ->all();
     }
 
     /** One risk, with its evidence and the trace of the conditions behind it. */
@@ -248,6 +314,9 @@ final class LegalRiskController extends Controller
 
                 // R21.11's second clause: the open actions and who is doing each of them.
                 'corrective_actions' => $this->actionsOn($risk, $disclosure),
+
+                // Whether closing it has been asked for, by whom, and what has moved since.
+                'closure' => $this->closure->standing($risk, $this->user($request), $disclosure),
 
                 // Which moves are open from here, so a screen greys out the rest rather than
                 // offering one and showing a refusal afterwards.
@@ -713,11 +782,10 @@ final class LegalRiskController extends Controller
     }
 
     /**
-     * Move the remediation, including to a closed state.
+     * Move the remediation, short of closing.
      *
-     * Closing runs R21.13's gate inside the registry: every required document must be attached and
-     * a reason must be written, and the closure records the digest of the evidence as it stood — so
-     * a closure that no longer matches its evidence is one worth looking at again.
+     * A closed state is refused here with the reason: it is asked for and approved by a second
+     * person through {@see LegalRiskClosureController}.
      */
     public function moveRemediation(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
     {
@@ -725,14 +793,12 @@ final class LegalRiskController extends Controller
 
         $data = $request->validate([
             'remediation_state' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::REMEDIATION_STATES)],
-            'note' => ['sometimes', 'nullable', 'string'],
         ]);
 
         [$moved, $problems] = $this->register->moveRemediation(
             $risk,
             (string) $data['remediation_state'],
             $this->user($request),
-            isset($data['note']) ? (string) $data['note'] : null,
         );
 
         if ($moved === null) {
@@ -795,9 +861,19 @@ final class LegalRiskController extends Controller
             // What makes the conduct a violation, pinned at detection.
             'legal_rule_version_id' => $risk->legal_rule_version_id === null ? null : (int) $risk->legal_rule_version_id,
             'rule_version_label' => $risk->ruleVersion?->version_label,
+            'rule_title' => $risk->ruleVersion?->rule?->title,
+            'rule_title_ar' => $risk->ruleVersion?->rule?->title_ar,
             'legal_source_version_id' => $risk->legal_source_version_id === null ? null : (int) $risk->legal_source_version_id,
             'source_locator' => $risk->source_locator,
             'legal_obligation_id' => $risk->legal_obligation_id === null ? null : (int) $risk->legal_obligation_id,
+
+            // Which approved rule the penalty was worked out from. Public law, so nobody is refused it.
+            'penalty_rule' => $risk->penaltyRuleVersion === null ? null : [
+                'rule_version_id' => (int) $risk->penaltyRuleVersion->id,
+                'rule_version_label' => $risk->penaltyRuleVersion->version_label,
+                'title' => $risk->penaltyRuleVersion->rule?->title,
+                'title_ar' => $risk->penaltyRuleVersion->rule?->title_ar,
+            ],
 
             // ── The money, behind its own grant ──
             'penalty' => $disclosure->exposure
@@ -831,6 +907,7 @@ final class LegalRiskController extends Controller
             'remediation_state' => (string) $risk->remediation_state,
             'is_closed' => $risk->isClosed(),
             'responsible' => $risk->responsible?->name,
+            'responsible_user_id' => $risk->responsible_user_id === null ? null : (int) $risk->responsible_user_id,
             'closed_at' => $risk->closed_at?->toJSON(),
 
             // From `withCount`, never a query of its own: see self::RELATIONS.
@@ -1040,9 +1117,12 @@ final class LegalRiskController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        // 422 and a list of keys, as every other registry surface in this module answers: the
-        // client renders each against its own dictionary, in the reader's language.
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        // The keys for a program and the sentences for a person, both languages of each.
+        return response()->json([
+            'error' => 'unprocessable',
+            'problems' => $problems,
+            'details' => RiskProblems::explain($problems),
+        ], 422);
     }
 
     private function user(Request $request): User

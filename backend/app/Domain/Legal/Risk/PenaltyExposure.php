@@ -318,6 +318,8 @@ final class PenaltyExposure
     /**
      * The rule versions a set of risks cites, in order — R21.21's "rule versions used".
      *
+     * Both of a risk's rules: the one it breaches, and the one its penalty was worked out from.
+     *
      * @param  Collection<int, LegalRisk>  $risks
      * @return list<int>
      */
@@ -326,8 +328,10 @@ final class PenaltyExposure
         $versions = [];
 
         foreach ($risks as $risk) {
-            if ($risk->legal_rule_version_id !== null) {
-                $versions[(int) $risk->legal_rule_version_id] = true;
+            foreach ([$risk->legal_rule_version_id, $risk->penalty_rule_version_id] as $versionId) {
+                if ($versionId !== null) {
+                    $versions[(int) $versionId] = true;
+                }
             }
         }
 
@@ -922,9 +926,9 @@ final class PenaltyExposure
     {
         return Metric::unavailable(
             Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
+            'This is an amount of money, and your access does not include the amounts in this register.',
             ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+            'هذا مبلغ مالي، وصلاحيتك لا تشمل مبالغ هذا السجل.',
         );
     }
 }

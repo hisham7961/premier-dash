@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Http\Controllers\Controller;
@@ -488,7 +489,11 @@ final class LegalCaseController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json([
+            'error' => 'unprocessable',
+            'problems' => $problems,
+            'details' => CaseProblems::explain($problems),
+        ], 422);
     }
 
     private function user(Request $request): User

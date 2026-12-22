@@ -61,6 +61,8 @@ use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
+use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
@@ -1279,6 +1281,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.history');
 
                     /*
+                    | What approved penalty rules say a breach could cost. The rules are public law
+                    | and open with the register; the figures are withheld in the presenter.
+                    */
+                    Route::get('{entity}/risks/{risk}/penalty-rules', [LegalPenaltyEstimateController::class, 'rules'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.penalty-rules');
+                    Route::get('{entity}/risks/{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'index'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.penalty-estimates');
+
+                    /*
                     | §22's documents and §23's correspondence, read side.
                     |
                     | `legal.view` reaches the row; the words inside need
@@ -1353,6 +1364,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('promotion');
                             Route::post('{risk}/remediation', [LegalRiskController::class, 'moveRemediation'])
                                 ->whereNumber('risk')->name('remediation');
+
+                            // Closing is asked for here and agreed to by somebody else, on the
+                            // approvals routes. Neither of these two decides anything.
+                            Route::post('{risk}/closure-approval', [LegalRiskClosureController::class, 'ask'])
+                                ->whereNumber('risk')->name('closure-approval');
+                            Route::post('{risk}/closure', [LegalRiskClosureController::class, 'close'])
+                                ->whereNumber('risk')->name('closure');
+
+                            // It answers with an amount, so it takes the grant for amounts as well.
+                            Route::post('{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'store'])
+                                ->middleware('permission:legal.view_financial_exposure')
+                                ->whereNumber('risk')->name('penalty-estimates.store');
 
                             /*
                             | R21.11's corrective actions, which are tasks on the shared board

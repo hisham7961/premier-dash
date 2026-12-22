@@ -6,8 +6,10 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
@@ -16,8 +18,9 @@ use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -37,9 +40,13 @@ use Tests\TestCase;
  */
 final class RiskRegisterTest extends TestCase
 {
+    use BuildsAnApprovedRule;
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?User $reviewer = null;
+
+    private ?User $approver = null;
 
     private ?LegalEntity $entity = null;
 
@@ -392,12 +399,7 @@ final class RiskRegisterTest extends TestCase
         // refusal names both ends so an owner is told what they tried.
         $risk = $this->risk();
 
-        [$refused, $problems] = $this->register()->moveRemediation(
-            $risk,
-            RiskVocabulary::RESOLVED,
-            $this->reviewer(),
-            'Filed the amended return.',
-        );
+        [$refused, $problems] = $this->register()->moveRemediation($risk, RiskVocabulary::RESOLVED, $this->reviewer());
 
         self::assertNull($refused);
         self::assertSame(['cannot_move:open:resolved'], $problems);
@@ -405,15 +407,19 @@ final class RiskRegisterTest extends TestCase
         $this->register()->moveRemediation($risk, RiskVocabulary::IN_HAND, $this->reviewer());
         $this->register()->moveRemediation($risk->fresh() ?? $risk, RiskVocabulary::AWAITING_REVIEW, $this->reviewer());
 
-        [$resolved, $none] = $this->register()->moveRemediation(
+        // The edge exists, and closing is still not this act's to make: it takes a second person.
+        [$alone, $why] = $this->register()->moveRemediation(
             $risk->fresh() ?? $risk,
             RiskVocabulary::RESOLVED,
             $this->reviewer(),
-            'Filed the amended return.',
         );
 
-        self::assertSame([], $none);
-        self::assertSame(RiskVocabulary::RESOLVED, $resolved?->remediation_state);
+        self::assertNull($alone);
+        self::assertSame(['closing_needs_an_approval'], $why);
+
+        $resolved = $this->closeRisk($risk->fresh() ?? $risk, $this->reviewer(), $this->approver(), RiskVocabulary::RESOLVED);
+
+        self::assertSame(RiskVocabulary::RESOLVED, $resolved->remediation_state);
     }
 
     #[Test]
@@ -428,11 +434,11 @@ final class RiskRegisterTest extends TestCase
         $this->register()->moveRemediation($risk, RiskVocabulary::IN_HAND, $this->reviewer());
         $this->register()->moveRemediation($risk->fresh() ?? $risk, RiskVocabulary::AWAITING_REVIEW, $this->reviewer());
 
-        [$refused, $problems] = $this->register()->moveRemediation(
+        [$refused, $problems] = app(RiskClosure::class)->request(
             $risk->fresh() ?? $risk,
             RiskVocabulary::RESOLVED,
-            $this->reviewer(),
             'Done.',
+            $this->reviewer(),
         );
 
         self::assertNull($refused);
@@ -462,16 +468,12 @@ final class RiskRegisterTest extends TestCase
         $this->register()->moveRemediation($risk, RiskVocabulary::IN_HAND, $this->reviewer());
         $this->register()->moveRemediation($risk->fresh() ?? $risk, RiskVocabulary::AWAITING_REVIEW, $this->reviewer());
 
-        [$closed] = $this->register()->moveRemediation(
-            $risk->fresh() ?? $risk,
-            RiskVocabulary::RESOLVED,
-            $this->reviewer(),
-            'Filed the amended return.',
-        );
+        $closed = $this->closeRisk($risk->fresh() ?? $risk, $this->reviewer(), $this->approver(), RiskVocabulary::RESOLVED);
 
-        self::assertNotNull($closed?->closure_evidence_digest);
-        self::assertSame($this->reviewer()->id, $closed?->closed_by);
-        self::assertNotNull($closed?->closed_at);
+        self::assertNotNull($closed->closure_evidence_digest);
+        self::assertSame($this->reviewer()->id, $closed->closed_by);
+        self::assertNotNull($closed->closed_at);
+        self::assertSame($this->approver()->id, $closed->closureApproval?->decided_by);
 
         // The same set hashes the same way; a changed one does not.
         self::assertSame(
@@ -499,14 +501,14 @@ final class RiskRegisterTest extends TestCase
         // for that gets a full stop typed.
         $risk = $this->risk();
 
-        [$withdrawn, $none] = $this->register()->moveRemediation(
-            $risk,
-            RiskVocabulary::WITHDRAWN,
-            $this->reviewer(),
+        self::assertSame(
+            ['missing:closure_note'],
+            app(RiskClosure::class)->request($risk, RiskVocabulary::ACCEPTED, ' ', $this->reviewer())[1],
         );
 
-        self::assertSame([], $none);
-        self::assertSame(RiskVocabulary::WITHDRAWN, $withdrawn?->remediation_state);
+        $withdrawn = $this->closeRisk($risk, $this->reviewer(), $this->approver(), RiskVocabulary::WITHDRAWN, null);
+
+        self::assertSame(RiskVocabulary::WITHDRAWN, $withdrawn->remediation_state);
     }
 
     #[Test]
@@ -534,7 +536,7 @@ final class RiskRegisterTest extends TestCase
         self::assertTrue($risk->isOverdue(CarbonImmutable::parse('2026-12-21')));
         self::assertFalse($risk->isOverdue(CarbonImmutable::parse('2026-02-01')));
 
-        $this->register()->moveRemediation($risk, RiskVocabulary::WITHDRAWN, $this->reviewer());
+        $this->closeRisk($risk, $this->reviewer(), $this->approver(), RiskVocabulary::WITHDRAWN, null);
 
         self::assertFalse(
             ($risk->fresh() ?? $risk)->isOverdue(CarbonImmutable::parse('2026-12-21')),
@@ -600,13 +602,7 @@ final class RiskRegisterTest extends TestCase
         return $risk->fresh() ?? $risk;
     }
 
-    /**
-     * A rule version a proposal can cite.
-     *
-     * Built with the query builder and left a draft: what the cases need is a row to point at, and
-     * a fixture that published a pack to get one would fail for a dozen reasons that have nothing
-     * to do with what a model may write.
-     */
+    /** An approved rule a proposal can cite: a figure resting on a draft is refused. */
     private function citedRuleVersion(): int
     {
         // An instance property, not a `static`: a static survives `RefreshDatabase`, so the second
@@ -615,57 +611,29 @@ final class RiskRegisterTest extends TestCase
             return $this->citedVersion;
         }
 
-        $jurisdiction = DB::table('jurisdictions')->insertGetId([
+        /** @var Jurisdiction $jurisdiction */
+        $jurisdiction = Jurisdiction::query()->create([
             'code' => 'AE',
             'level' => 'country',
             'country_code' => 'AE',
             'name' => 'United Arab Emirates',
             'name_ar' => 'الإمارات العربية المتحدة',
-            'coverage_status' => 'unknown',
-            'created_at' => now(),
-            'updated_at' => now(),
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
 
-        $packId = (int) DB::table('country_packs')->insertGetId([
-            'jurisdiction_id' => $jurisdiction,
-            'topic' => 'penalties',
-            'code' => 'AE.vat.penalties',
-            'title' => 'Penalties',
-            'title_ar' => 'الغرامات',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $this->citedVersion = (int) $this->approvedRule(
+            $jurisdiction,
+            'penalty',
+            ['amount' => '1000', 'unit' => 'currency:KWD'],
+            key: 'penalty.late_filing',
+            packCode: 'AE.penalties',
+            topic: 'penalties',
+        )->id;
 
-        $packVersionId = (int) DB::table('country_pack_versions')->insertGetId([
-            'country_pack_id' => $packId,
-            'version_label' => '1.0.0',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Approving a rule was somebody else's session; what follows is the reviewer's again.
+        app(LegalEntityContext::class)->resolve($this->reviewer()->fresh());
 
-        $ruleId = (int) DB::table('legal_rules')->insertGetId([
-            'country_pack_id' => $packId,
-            'key' => 'late_filing_penalty',
-            'kind' => 'penalty',
-            'title' => 'Penalty for filing late',
-            'title_ar' => 'غرامة التأخير',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return $this->citedVersion = (int) DB::table('legal_rule_versions')->insertGetId([
-            'legal_rule_id' => $ruleId,
-            'country_pack_version_id' => $packVersionId,
-            'version_label' => '1.0.0',
-            'status' => 'draft',
-            'expression' => json_encode(['all' => []]),
-            'expression_digest' => hash('sha256', 'late_filing_penalty'),
-            'inputs' => json_encode([]),
-            'outcome' => json_encode(['penalty' => 'fixed']),
-            'provenance' => 'human',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return $this->citedVersion;
     }
 
     private function entity(): LegalEntity
@@ -687,9 +655,20 @@ final class RiskRegisterTest extends TestCase
             'legal_entity_id' => $entity->id,
         ]);
 
+        UserLegalEntityAccess::query()->create([
+            'user_id' => $this->approver()->id,
+            'legal_entity_id' => $entity->id,
+        ]);
+
         app(LegalEntityContext::class)->resolve($this->reviewer()->fresh());
 
         return $this->entity = $entity;
+    }
+
+    /** The second person, who may agree to a closure and is not the one who asks for it. */
+    private function approver(): User
+    {
+        return $this->approver ??= $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_ACTIONS]);
     }
 
     private function reviewer(): User

@@ -21,6 +21,8 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\ClosesARisk;
 use Tests\TestCase;
 
 /**
@@ -37,6 +39,8 @@ use Tests\TestCase;
  */
 final class PenaltyExposureTest extends TestCase
 {
+    use BuildsAnApprovedRule;
+    use ClosesARisk;
     use RefreshDatabase;
 
     private ?User $reviewer = null;
@@ -660,6 +664,7 @@ final class PenaltyExposureTest extends TestCase
             'remediation_state' => RiskVocabulary::ACCEPTED,
             'closed_by' => $this->reviewer()->id,
             'closed_at' => now(),
+            'closure_approval_id' => $this->spentClosure((int) $risk->legal_entity_id, $this->reviewer()),
         ])->save();
     }
 
@@ -717,58 +722,24 @@ final class PenaltyExposureTest extends TestCase
         }
     }
 
-    /**
-     * A rule version whose rule declares an exclusivity group.
-     *
-     * Built with the query builder rather than through the pack workflow: what is under test is
-     * the inheritance of one column, and a fixture that raised an approval and published a pack to
-     * get there would fail for a dozen reasons that have nothing to do with it.
-     */
+    /** An approved penalty rule whose curator declared which others it is an alternative to. */
     private function ruleVersionDeclaring(string $group): int
     {
-        $packId = (int) DB::table('country_packs')->insertGetId([
-            'jurisdiction_id' => $this->jurisdiction()->id,
-            'topic' => 'penalties',
-            'code' => 'KW.vat.penalties',
-            'title' => 'Kuwait VAT penalties',
-            'title_ar' => 'غرامات ضريبة القيمة المضافة في الكويت',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $version = $this->approvedRule(
+            $this->jurisdiction(),
+            'penalty',
+            ['amount' => '1000', 'unit' => 'currency:KWD'],
+            key: 'penalty.late_filing',
+            packCode: 'KW.penalties',
+            topic: 'penalties',
+        );
 
-        $packVersionId = (int) DB::table('country_pack_versions')->insertGetId([
-            'country_pack_id' => $packId,
-            'version_label' => '1.0.0',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        DB::table('legal_rules')->where('id', $version->legal_rule_id)->update(['exclusivity_group' => $group]);
 
-        $ruleId = (int) DB::table('legal_rules')->insertGetId([
-            'country_pack_id' => $packId,
-            'key' => 'late_filing_penalty',
-            'kind' => 'penalty',
-            'title' => 'Penalty for filing the return late',
-            'title_ar' => 'غرامة تأخير تقديم الإقرار',
-            'exclusivity_group' => $group,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Approving a rule was somebody else's session; what follows is the reviewer's again.
+        app(LegalEntityContext::class)->resolve($this->reviewer()->fresh());
 
-        return (int) DB::table('legal_rule_versions')->insertGetId([
-            'legal_rule_id' => $ruleId,
-            'country_pack_version_id' => $packVersionId,
-            'version_label' => '1.0.0',
-            // Left as a draft: activation needs a cited source, and what is under test is the
-            // inheritance of one column from the rule, not the publication workflow.
-            'status' => 'draft',
-            'expression' => json_encode(['all' => []]),
-            'expression_digest' => hash('sha256', 'late_filing_penalty'),
-            'inputs' => json_encode([]),
-            'outcome' => json_encode(['penalty' => 'band']),
-            'provenance' => 'human',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        return (int) $version->id;
     }
 
     private function entity(): LegalEntity

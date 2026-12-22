@@ -50,6 +50,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
@@ -109,6 +110,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
+        yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
@@ -188,7 +190,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
-        $this->riskEvidenceFor($this->riskFor($entity));
+        $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
@@ -229,7 +231,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
-            $this->riskEvidenceFor($this->riskFor($entity));
+            $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
@@ -1257,6 +1259,23 @@ final class LegalEntityIsolationTest extends TestCase
             'kind' => LegalRiskEvidence::DOCUMENT,
             'reference' => 'ISO-RISK-'.$risk->id,
             'provenance' => 'the isolation fixture',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One penalty worked out for the risk that evidence belongs to. */
+    private function penaltyEstimateFor(LegalRiskEvidence $evidence): LegalPenaltyEstimate
+    {
+        return LegalPenaltyEstimate::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $evidence->legal_risk_id,
+            'legal_entity_id' => $evidence->legal_entity_id,
+            'legal_rule_version_id' => $this->ruleVersionForIsolation()->id,
+            'governed_on' => '2026-01-01',
+            'low' => '1.000000',
+            'high' => '1.000000',
+            'currency' => 'AED',
+            'working' => [],
+            'method_version' => 'iso',
             'recorded_at' => now(),
         ]);
     }

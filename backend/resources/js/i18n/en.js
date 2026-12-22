@@ -3662,7 +3662,9 @@ export default {
                     risk_recorded: 'Risk recorded',
                     risk_evidence_attached: 'Evidence attached to a risk',
                     risk_promoted: 'Risk promoted',
+                    risk_penalty_estimated: 'Penalty worked out from a rule',
                     risk_remediation_moved: 'Risk remediation moved',
+                    risk_closure_requested: 'Asked to close a risk',
                     risk_closed: 'Risk closed',
                 },
                 notifications: {

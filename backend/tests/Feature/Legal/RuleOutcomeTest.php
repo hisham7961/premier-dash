@@ -303,6 +303,32 @@ final class RuleOutcomeTest extends TestCase
     }
 
     #[Test]
+    public function a_part_of_a_period_is_charged_the_way_the_rule_says_or_not_at_all_stated(): void
+    {
+        $monthly = ['rate' => '2', 'unit' => 'percent', 'per' => 'month'];
+
+        foreach ([[], ['part_period' => RuleOutcome::PART_IN_FULL], ['part_period' => RuleOutcome::PART_BY_THE_DAY, 'period_days' => 30]] as $stated) {
+            self::assertSame([], RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$stated]));
+        }
+
+        // Half a day count, either half.
+        foreach ([['part_period' => RuleOutcome::PART_BY_THE_DAY], ['part_period' => RuleOutcome::PART_IN_FULL, 'period_days' => 30], ['period_days' => 365]] as $half) {
+            self::assertContains(
+                'by_the_day_needs_the_days_in_a_period:penalty',
+                RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$half]),
+            );
+        }
+
+        // A day has no part, and neither does a charge made once.
+        foreach ([['per' => 'day'], ['per' => null]] as $per) {
+            self::assertContains(
+                'a_part_needs_a_period_of_months:penalty',
+                RuleOutcome::problemsWith(RuleOutcome::PENALTY, [...$monthly, ...$per, 'part_period' => RuleOutcome::PART_IN_FULL]),
+            );
+        }
+    }
+
+    #[Test]
     public function a_full_exemption_has_no_rate_beside_it(): void
     {
         self::assertContains(

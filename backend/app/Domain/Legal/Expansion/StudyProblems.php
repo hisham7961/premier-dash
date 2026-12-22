@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\ProblemSentences;
+
 /**
  * What each problem with a study says to the person who wrote it.
  *
@@ -44,13 +46,10 @@ final class StudyProblems
      */
     public static function explain(array $codes): array
     {
-        return array_map(static function (string $code): array {
-            // A code may carry the id it is about after a colon; the sentence does not.
-            $said = self::SENTENCES[$code]
-                ?? self::SENTENCES[preg_replace('/:\d+$/', '', $code)]
-                ?? ['Something in this study could not be read.', 'تعذّرت قراءة شيء في هذه الدراسة.'];
-
-            return ['code' => $code, 'en' => $said[0], 'ar' => $said[1]];
-        }, $codes);
+        return ProblemSentences::explain(
+            self::SENTENCES,
+            ['Something in this study could not be read.', 'تعذّرت قراءة شيء في هذه الدراسة.'],
+            $codes,
+        );
     }
 }
