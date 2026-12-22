@@ -991,6 +991,8 @@ const Map<String, String> _en = {
   'legal.frame.byItself': 'The platform',
   'legal.frame.noBooks':
       'No Odoo company is linked to this entity, so it has no figures from any books.',
+  'legal.frame.closedBooks':
+      'This entity’s books are not open to you, so nothing that comes from them is shown here.',
   'legal.frame.planned': 'A planned company. It does not exist yet and has no books.',
   'legal.frame.companiesCounted': '{n} companies counted',
   'legal.frame.companiesCountedOne': '1 company counted',
@@ -8377,6 +8379,7 @@ const Map<String, String> _en = {
       'No filing has been opened for this entity yet. Open one to see what it still needs.',
   'legal.filing.noneLike': 'No filing stands there now.',
   'legal.filing.notShown': 'Filings from the books of {names} are not listed, because you are not looking at those companies.',
+  'legal.filing.notOpen': 'Filings from books that are not open to you are not listed.',
   'legal.filing.form': 'Form',
   'legal.filing.formVersion': '{form}, version {version}',
   'legal.filing.noForm': 'None described here',
@@ -9534,6 +9537,7 @@ const Map<String, String> _ar = {
   'legal.frame.books': 'أرقامه من دفاتر {companies}.',
   'legal.frame.byItself': 'المنصة',
   'legal.frame.noBooks': 'لا ترتبط بهذا الكيان أي شركة في أودو، فلا أرقام له من أي دفاتر.',
+  'legal.frame.closedBooks': 'دفاتر هذا الكيان غير متاحة لك، فلا يظهر هنا شيء مما يأتي منها.',
   'legal.frame.planned': 'شركة مخطَّط لها. لم تُؤسَّس بعد ولا دفاتر لها.',
   'legal.frame.companiesCounted': 'احتُسبت {n} شركة',
   'legal.frame.companiesCountedZero': 'لم تُحتسب أي شركة',
@@ -17165,6 +17169,7 @@ const Map<String, String> _ar = {
   'legal.filing.none': 'لم يُفتح أي إقرار لهذا الكيان بعد. افتح إقراراً لترى ما الذي ينقصه.',
   'legal.filing.noneLike': 'لا إقرار في هذه المرحلة الآن.',
   'legal.filing.notShown': 'لا تشمل القائمة إقرارات دفاتر {names}، لأنك لا تعرض هذه الشركات الآن.',
+  'legal.filing.notOpen': 'لا تشمل القائمة إقرارات دفاتر غير متاحة لك.',
   'legal.filing.form': 'النموذج',
   'legal.filing.formVersion': '{form}، الإصدار {version}',
   'legal.filing.noForm': 'لا نموذج موصوف هنا',

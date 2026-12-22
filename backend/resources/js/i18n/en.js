@@ -207,6 +207,7 @@ export default {
             period: 'Filing period',
             books: 'Its figures come from the books of {companies}.',
             noBooks: 'No Odoo company is linked to this entity, so it has no figures from any books.',
+            closedBooks: 'This entity’s books are not open to you, so nothing that comes from them is shown here.',
             planned: 'A planned company. It does not exist yet and has no books.',
             companiesCounted: { one: '1 company counted', other: '{n} companies counted' },
             companiesExcluded: { one: '1 left out: linked and not yet verified', other: '{n} left out: linked and not yet verified' },
@@ -1845,6 +1846,7 @@ export default {
             none: 'No filing has been opened for this entity yet. Open one to see what it still needs.',
             noneLike: 'No filing stands there now.',
             notShown: 'Filings from the books of {names} are not listed, because you are not looking at those companies.',
+            notOpen: 'Filings from books that are not open to you are not listed.',
             form: 'Form',
             formVersion: '{form}, version {version}',
             noForm: 'None described here',
@@ -11178,6 +11180,8 @@ export default {
         errorBody: 'The server could not answer that request.',
         forbiddenTitle: 'Not available to your role',
         forbiddenBody: 'You do not have the permission this page needs. Ask the owner if you need it.',
+        // The way back for somebody whose role has no dashboard.
+        start: 'Your start page',
         emptyTitle: 'Nothing here yet',
         // Nobody can answer yet. Not empty, which says there is nothing.
         unknownTitle: 'Not known yet',

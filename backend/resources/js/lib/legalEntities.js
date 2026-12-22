@@ -82,6 +82,16 @@ export function booksOf(entity) {
 }
 
 /**
+ * Whether anybody keeps books for the entity at all.
+ *
+ * `booksOf()` names only the companies this reader may open. Somebody let into the entity and into
+ * none of its companies gets no names, and telling them no company is linked would be untrue.
+ */
+export function booksAreKept(entity) {
+    return (entity?.company_links ?? []).some((link) => link.link_state === 'verified');
+}
+
+/**
  * The entity a page opens on: the one the reader chose, or else one with books behind it.
  *
  * The first name in the alphabet is often a holding company with no Odoo company at all, and a tax

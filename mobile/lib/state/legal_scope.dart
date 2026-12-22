@@ -110,3 +110,11 @@ List<String> booksOf(Map<String, dynamic> entity) => [
     if (link['link_state'] == 'verified' && '${link['company_name'] ?? ''}'.isNotEmpty)
       '${link['company_name']}',
 ];
+
+/// Whether anybody keeps books for the entity at all. [booksOf] names only the companies this
+/// reader may open: somebody let into the entity and into none of its companies gets no names, and
+/// telling them no company is linked would be untrue.
+bool booksAreKept(Map<String, dynamic> entity) =>
+    listOf(entity['company_links'])
+        .whereType<Map<dynamic, dynamic>>()
+        .any((link) => link['link_state'] == 'verified');

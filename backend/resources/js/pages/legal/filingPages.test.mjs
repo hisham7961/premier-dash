@@ -41,7 +41,7 @@ const row = (id, status, over = {}) => ({
 const register = (rows, meta = {}) => ({
     data: rows,
     meta: {
-        total: rows.length, per_page: 50, current_page: 1, last_page: 1, books_not_shown: [], sending_is_open: false, disclaimer: DISCLAIMER,
+        total: rows.length, per_page: 50, current_page: 1, last_page: 1, books_not_shown: [], books_closed: 0, sending_is_open: false, disclaimer: DISCLAIMER,
         statuses: Object.entries(STATUSES).map(([key, [label, label_ar]]) => ({ key, label, label_ar })),
         next: rows.find(({ status }) => !['submitted', 'accepted', 'rejected'].includes(status)) ?? null, ...meta,
     },
@@ -113,6 +113,25 @@ test('books the reader has not chosen are named, and nothing is said to be missi
     assert.ok(!text.includes('Open a filing'), 'a reader opens none');
 });
 
+test('an empty register is not read as no filing where some books are closed to the reader', async () => {
+    const closed = 'Filings from books that are not open to you are not listed.';
+    const answers = (rows, books_closed) => ({
+        '/legal/filings': register(rows, { books_closed }),
+        '/legal/entities/1/filing-options': { data: { planned: false, books: [], books_not_shown: [], books_closed, obligations: [] } },
+    });
+    const begin = async (page) => {
+        await page.click('Open a filing');
+        assert.match(openForm(page).text(), /books are not open to you/);
+        assert.ok(!openForm(page).text().includes('No company’s books are confirmed'));
+    };
+
+    const none = await visit('/legal/filings', answers([], 1), {}, begin);
+    assert.equal(times(none, closed), 1, none);
+    assert.ok(!none.includes('No filing has been opened'), 'one may be there that they are not shown');
+    inOrder(await visit('/legal/filings', answers([row(3, 'accepted')], 1)), 'Example return', closed);
+    assert.ok(!(await visit('/legal/filings', answers([row(3, 'accepted')], 0))).includes(closed));
+});
+
 test('a filing is opened from what is owed, and each choice narrows the next', async () => {
     const forms = [{ id: 3, code: 'EX-1', version: '1', title: 'Example form', title_ar: 'نموذج مثال', effective_from: '2026-01-01', effective_to: null }];
     const duty = (id, title, over = {}) => ({
@@ -122,7 +141,7 @@ test('a filing is opened from what is owed, and each choice narrows the next', a
     });
     const answers = {
         '/legal/filings': register([]),
-        '/legal/entities/1/filing-options': { data: { planned: false, books: [{ id: 1, name: 'First Trading' }], books_not_shown: [], obligations: [duty(7, 'Example return'), duty(8, 'Already open', { filings: [{ id: 2, company_id: 1 }] })] } },
+        '/legal/entities/1/filing-options': { data: { planned: false, books: [{ id: 1, name: 'First Trading' }], books_not_shown: [], books_closed: 0, obligations: [duty(7, 'Example return'), duty(8, 'Already open', { filings: [{ id: 2, company_id: 1 }] })] } },
         'POST /legal/filings': { data: { id: 11 } },
         ...at(11, whole(11, 'draft')),
     };

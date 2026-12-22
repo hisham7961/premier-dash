@@ -71,7 +71,7 @@ class FilingReportsScreen extends StatelessWidget {
         return [
           BookChoice(desk),
           if (book == null)
-            ProseText(strings('legal.filing.reports.noBooks'))
+            ProseText(withoutBooks(strings, desk, 'legal.filing.reports.noBooks'))
           else
             AsyncSection<List<ReportInfo>>(
               key: ValueKey(book.id),
