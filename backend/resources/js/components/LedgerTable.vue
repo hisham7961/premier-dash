@@ -104,6 +104,8 @@ const about = (entry) => [entry.counterparty, inLocale(entry, 'journal', locale.
 .code { margin-inline-end: 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .under { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
 .under--facts { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.under a { color: var(--brand-ink); text-decoration: none; }
+.under a:hover { text-decoration: underline; }
 
 /* On a phone an entry is its date, what it was for, then the side it stands on and the balance. */
 @media (max-width: 640px) {

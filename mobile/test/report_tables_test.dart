@@ -11,6 +11,7 @@ import 'package:premier_dashboard/models/records.dart' show Company;
 import 'package:premier_dashboard/models/reports.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/pricing_file_screen.dart';
 import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
 import 'package:premier_dashboard/ui/screens/reports_screen.dart';
 
@@ -90,6 +91,32 @@ final _documents = _report('tax_documents', 'Tax documents', [
   _column('document', 'text', 'Document', leads: true),
   _column('tax', 'money', 'Tax'),
   _currency,
+]);
+
+final _pricing = _report('transfer_pricing', 'Transfer pricing', [
+  _company,
+  _line,
+  _column('kind', 'text', 'Transaction', localised: true),
+  _column('date', 'date', 'Date'),
+  _column('amount', 'money', 'Amount'),
+  _currency,
+  _column('method', 'text', 'Method', localised: true),
+  _column('evidence', 'text', 'Evidence', localised: true),
+  _column('conclusion', 'text', 'Conclusion', localised: true),
+  _column('review', 'text', 'Reviewer’s note'),
+  _note,
+]);
+const _twoSentences = '\u2068التكلفة مضافاً إليها هامش.\u2069 \u2068Nothing is added there.\u2069';
+final _dealings = _report('related_party', 'Dealings with related parties', [
+  _company,
+  _column('party', 'text', 'Related party', localised: true),
+  _column('basis', 'text', 'Why they are related', localised: true),
+  _column('kind', 'text', 'Transaction', localised: true),
+  _column('date', 'date', 'Date'),
+  _column('document', 'text', 'Document', localised: true, leads: true),
+  _column('amount', 'money', 'Amount'),
+  _currency,
+  _note,
 ]);
 
 _Json _said(String company, String level, String name, [_Json over = const {}]) => {
@@ -184,7 +211,7 @@ Map<String, Object> _centre(_Json report, List<_Json> rows, [_Json meta = const 
         'id': 'finance',
         'label': 'Finance',
         'label_ar': 'المالية',
-        'reports': [_profit, _return, _ledger, _documents],
+        'reports': [_profit, _return, _ledger, _documents, _pricing, _dealings],
       },
     ],
     'meta': <String, dynamic>{},
@@ -436,6 +463,196 @@ void main() {
     expect(several.times('First Trading'), 2);
   });
 
+  final priced = [
+    _said('First Trading', 'heading', 'Goods with Example Sister', {
+      'method': '\u2068Cost plus.\u2069 \u2068Nothing is added there.\u2069',
+      'method_ar': _twoSentences,
+      'evidence': 'An invented study of 2026.',
+      'evidence_ar': 'An invented study of 2026.',
+      'note': 'Version 1, a draft.',
+      'note_ar': 'الإصدار 1، مسودة.',
+      'source': {'type': 'page', 'page': '/legal/cross-border/transfer-pricing/4?entity=1'},
+    }),
+    _said('First Trading', 'account', 'INV/15', {
+      'kind': 'Sold',
+      'date': '2026-11-26',
+      'amount': '4200.000',
+      'currency': 'KWD',
+      'source': {'type': 'invoice', 'id': 1073},
+    }),
+    _said('First Trading', 'total', 'Total sold', {
+      'kind': 'Sold',
+      'amount': '4200.000',
+      'currency': 'KWD',
+    }),
+    _said('First Trading', 'account', 'Loan with Example Sister', {'note': 'Agreement: a loan'}),
+  ];
+
+  testWidgets('what was argued about a price stands once over what it covers, and opens its file', (
+    tester,
+  ) async {
+    const reader = ['reports.view', 'finance.view', 'legal.view'];
+    final page = await _open(
+      tester,
+      _pricing,
+      {..._centre(_pricing, priced), '/legal/entities/1/transfer-pricing/4': 404},
+      companies: _one,
+      permissions: reader,
+    );
+
+    _inOrder(page, [
+      'Goods with Example Sister',
+      'Version 1, a draft.',
+      'Method',
+      'Cost plus. Nothing is added there.',
+      'Evidence',
+      'An invented study of 2026.',
+      'INV/15',
+      '4,200.000',
+      'Date',
+      '26 Nov 2026',
+      'Total sold',
+      '4,200.000',
+      'Loan with Example Sister',
+      'Agreement: a loan',
+    ]);
+    // A point nobody made has no line, a total has no date, and what it adds up is in its name.
+    for (final words in ['Conclusion', 'Reviewer’s note', 'Transaction', 'Not available']) {
+      expect(page.times(words), 0, reason: words);
+    }
+    expect(page.times('Date'), 1);
+    expect(page.driftingFigures(), isEmpty);
+
+    await page.tap('Goods with Example Sister');
+    expect(find.byType(PricingFileScreen), findsOneWidget);
+    expect(page.asked.last.path, '/legal/entities/1/transfer-pricing/4');
+
+    final arabic = await _open(
+      tester,
+      _pricing,
+      _centre(_pricing, priced),
+      companies: _one,
+      permissions: reader,
+      locale: 'ar',
+    );
+    _inOrder(arabic, ['الإصدار 1، مسودة.', 'Method ع', 'التكلفة مضافاً إليها هامش.']);
+    // One fence around both would lay them out left to right, the second sentence first.
+    expect(find.text(_twoSentences), findsOneWidget);
+    expect(arabic.driftingFigures(), isEmpty);
+  });
+
+  _Json dealing(String company, _Json over) => {
+    'company': company,
+    'party': 'Example Sister',
+    'party_ar': 'الشقيقة',
+    'basis': 'Common ownership',
+    'basis_ar': 'ملكية مشتركة',
+    'kind': 'Sold',
+    'currency': 'KWD',
+    'level': 'account',
+    ...over,
+  };
+  final dealt = [
+    dealing('First Trading', {
+      'date': '2026-11-26',
+      'document': 'INV/15',
+      'document_ar': 'INV/15',
+      'amount': '4200.000',
+      'source': {'type': 'invoice', 'id': 1073},
+    }),
+    dealing('First Trading', {
+      'date': '2026-11-28',
+      'document': 'RINV/2',
+      'document_ar': 'RINV/2',
+      'amount': '-200.000',
+      'note': 'Credit note given',
+      'note_ar': 'إشعار دائن صادر',
+    }),
+    dealing('First Trading', {
+      'document': 'Total sold',
+      'document_ar': 'إجمالي البيع',
+      'amount': '4000.000',
+      'level': 'total',
+    }),
+    {
+      'company': 'First Trading',
+      'party': 'Example Holding',
+      'party_ar': 'القابضة',
+      'basis': 'Control',
+      'basis_ar': 'سيطرة',
+      'note': 'No contact is chosen for this party.',
+      'note_ar': 'لم تُختر جهة اتصال لهذا الطرف.',
+      'level': 'memo',
+    },
+    // The same party, of another company's.
+    dealing('Second Trading', {
+      'date': '2026-11-30',
+      'document': 'BILL/7',
+      'document_ar': 'BILL/7',
+      'amount': '10.000',
+    }),
+    {
+      'company': 'Third Trading',
+      'note': 'Nobody has confirmed whose books these are.',
+      'note_ar': 'لم يؤكد أحد لمن هذه الدفاتر.',
+      'level': 'memo',
+    },
+  ];
+
+  testWidgets(
+    'what was done with a party stands under its name, and what is not covered beside it',
+    (tester) async {
+      final page = await _open(tester, _dealings, _centre(_dealings, dealt));
+
+      _inOrder(page, [
+        'First Trading',
+        'Example Sister',
+        'Common ownership',
+        'INV/15',
+        '4,200.000',
+        'Date',
+        '26 Nov 2026',
+        'RINV/2',
+        '−200.000',
+        'Credit note given',
+        'Total sold',
+        '4,000.000',
+        'Example Holding',
+        'Control',
+        'No contact is chosen for this party.',
+        'Second Trading',
+        'Example Sister',
+        'Common ownership',
+        'BILL/7',
+        '10.000',
+        'Third Trading',
+        'Nobody has confirmed whose books these are.',
+      ]);
+      // Once for each company it is a party to, and never on the lines.
+      expect(page.times('Example Sister'), 2);
+      for (final words in [
+        'Related party',
+        'Why they are related',
+        'Transaction',
+        'Not available',
+      ]) {
+        expect(page.times(words), 0, reason: words);
+      }
+      expect(page.driftingFigures(), isEmpty);
+
+      final arabic = await _open(tester, _dealings, _centre(_dealings, dealt), locale: 'ar');
+      _inOrder(arabic, [
+        'الشقيقة',
+        'ملكية مشتركة',
+        'INV/15',
+        'إشعار دائن صادر',
+        'إجمالي البيع',
+        'القابضة',
+        'لم تُختر جهة اتصال لهذا الطرف.',
+      ]);
+    },
+  );
+
   testWidgets('a statement is read whole, and a list grows under what is being read', (
     tester,
   ) async {
@@ -525,7 +742,12 @@ void main() {
     testWidgets('statements and ledgers fit at one and a half times the text size ($locale)', (
       tester,
     ) async {
-      for (final (report, rows) in [(_profit, _profitRows), (_ledger, _postings)]) {
+      for (final (report, rows) in [
+        (_profit, _profitRows),
+        (_ledger, _postings),
+        (_pricing, priced),
+        (_dealings, dealt),
+      ]) {
         await _open(tester, report, _centre(report, rows), locale: locale, textScale: 1.5);
         expect(tester.takeException(), isNull);
         expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);

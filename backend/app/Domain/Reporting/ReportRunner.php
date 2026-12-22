@@ -182,6 +182,8 @@ final class ReportRunner
             // spreadsheet opened months later still says what it measured and on what basis.
             // What only the figures know: whose they are and which rules they came from.
             $meta = [...$meta, ...($built['about'] ?? [])];
+            // And what is asked again of whoever opens the file later, kept where that is asked.
+            $filters = [...$filters, ...array_filter(array_intersect_key($built['about'] ?? [], array_flip(['legal_entity_ids', 'relies_on'])))];
             $meta['notes'] = $built['notes'] ?? [];
 
             // So the writer can align figures to the column's edge and keep a date on one
@@ -223,6 +225,7 @@ final class ReportRunner
 
             $export->forceFill([
                 'status' => ReportExport::COMPLETED,
+                'filters' => $filters,
                 'file_path' => $relative,
                 'progress_rows' => $result['rows'],
                 'file_size' => $result['bytes'],

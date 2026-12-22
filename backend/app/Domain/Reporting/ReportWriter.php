@@ -377,7 +377,7 @@ final class ReportWriter
             $cells = [];
 
             foreach (array_values($row) as $index => $value) {
-                $cells[$columns[$index]] = $value === null || $value === '' ? null : (string) $value;
+                $cells[$columns[$index]] = $value === null || $value === '' ? null : Figures::plain((string) $value);
             }
 
             fwrite($handle, ($count === 0 ? '' : ",\n").self::encoded($cells));
@@ -603,7 +603,7 @@ final class ReportWriter
     /** XML has no way to write most control characters, escaped or not. */
     private static function xmlText(string $value): string
     {
-        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($value, 'UTF-8'));
+        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub(Figures::plain($value), 'UTF-8'));
     }
 
     /**
@@ -1230,7 +1230,7 @@ final class ReportWriter
      */
     private function stringify(array $row): array
     {
-        return array_map(static fn ($value): string => self::safeCell($value === null ? '' : (string) $value), $row);
+        return array_map(static fn ($value): string => self::safeCell(Figures::plain((string) $value)), $row);
     }
 
     /**

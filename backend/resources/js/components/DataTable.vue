@@ -152,12 +152,14 @@ function ariaSort(column) {
                         :class="[
                             `align-${column.align ?? 'start'}`,
                             {
-                                mono: column.mono,
+                                // A total is called by a word, where the rows over it have a reference.
+                                mono: column.mono && !addsUp?.(row),
                                 num: column.numeric && !column.sentence,
                                 figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
+                                'td--nothing': addsUp?.(row) && row[column.key] == null,
                             },
                         ]"
                     >

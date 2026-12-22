@@ -25,6 +25,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\ProductRecall;
+use App\Models\TransferPricingWorkpaper;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -52,6 +53,7 @@ final class RecordPage
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
         ProductRecall::class => '/legal/products/recalls/',
+        TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
     ];
 
     public static function of(?string $path, ?int $legalEntityId): ?string
