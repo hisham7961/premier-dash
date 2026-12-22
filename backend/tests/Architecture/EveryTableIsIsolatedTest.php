@@ -45,6 +45,9 @@ final class EveryTableIsIsolatedTest extends TestCase
             'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
+        'What an authority published to file with: its forms, its taxonomies and its address' => [
+            'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
+        ],
         'That a published text has changed, and what was made of it. Whom it touches is on rows of their own' => [
             'legal_source_changes', 'legal_change_recommendations', 'legal_change_suggestions', 'legal_evidence_requests',
         ],

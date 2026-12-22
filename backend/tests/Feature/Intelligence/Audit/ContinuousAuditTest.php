@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Legal\Work\TaskBoard;
@@ -174,6 +175,7 @@ final class ContinuousAuditTest extends AuditTestCase
     #[Test]
     public function a_run_whose_worker_was_killed_goes_on_after_a_pause_and_not_for_ever(): void
     {
+        $this->travelTo(BusinessTime::today()->setTime(9, 0));
         Queue::fake();
         $this->books->invoice('INV/1', '2026-03-10');
         $sweep = app(BooksSweep::class)->openRecent((int) $this->home->id);
@@ -189,7 +191,8 @@ final class ContinuousAuditTest extends AuditTestCase
         $job->failed(null);
         Queue::assertPushed(RunBooksAudit::class, 1);
 
-        $this->travel(1)->days();
+        // The job that was queued above and never started stands in the way of another for a while.
+        $this->travel($job->uniqueFor() + 1)->seconds();
         $this->link($this->home);
         $this->artisan('premier:audit-books')->assertSuccessful();
         Queue::assertPushed(RunBooksAudit::class, 2);

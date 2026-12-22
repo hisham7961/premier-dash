@@ -8,12 +8,14 @@ use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\GuardrailGate;
 use App\Domain\Legal\Status\EvidenceRegister;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
+use App\Models\LegalFiling;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\User;
@@ -25,7 +27,8 @@ use LogicException;
  *
  * Most are granted on the approvals page. A few are granted on the page of the record they are
  * about, because that is what the person deciding is looking at: the evidence for a duty, a status
- * put by hand, the two signatures on a close. It is the same grant, so it meets the same policy.
+ * put by hand, the two signatures on a close and on a filing. It is the same grant, so it meets the
+ * same policy.
  *
  * Null where nothing would be granted, or not by this person. The controller then answers.
  */
@@ -44,6 +47,7 @@ final class GuardedGrant
             null => $request->route('approval'),
             ApprovalOperation::STATUS_OVERRIDE => self::behindAnOverride($request),
             ApprovalOperation::CLOSING_REVIEW, ApprovalOperation::CLOSING_APPROVE => self::behindAClose($request, $operation),
+            FilingApproval::REVIEW, FilingApproval::APPROVE => self::behindAFiling($request, $operation),
             // A guard that reads nothing would let everything past.
             default => throw new LogicException('No request is read for a grant of '.$operation),
         };
@@ -116,6 +120,15 @@ final class GuardedGrant
 
         return $period instanceof ClosingPeriod && $request->input('decision') === 'approve'
             ? ClosingApproval::waitingOn($period, $stage)
+            : null;
+    }
+
+    private static function behindAFiling(Request $request, string $stage): ?Approval
+    {
+        $filing = $request->route('filing');
+
+        return $filing instanceof LegalFiling && $request->input('decision') === 'approve'
+            ? FilingApproval::waiting($filing, $stage)
             : null;
     }
 

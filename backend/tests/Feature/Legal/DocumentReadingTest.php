@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
@@ -19,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Support\KeepsLegalDocuments;
 use Tests\TestCase;
 
@@ -192,6 +194,26 @@ final class DocumentReadingTest extends TestCase
 
         Queue::assertPushed(ReadLegalDocument::class, fn (ReadLegalDocument $job): bool => $job->documentId === $filed['id']
             && $job->legalEntityId === (int) $this->cedar->id);
+    }
+
+    #[Test]
+    public function a_reading_that_was_cut_off_is_said_on_the_documents_own_history(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $asked = $this->clerk();
+        $before = LegalDocumentExtraction::query()->withoutGlobalScopes()->count();
+        app(LegalEntityContext::class)->resolve(null);
+
+        (new ReadLegalDocument((int) $this->cedar->id, (int) $filed['id'], (int) $asked->id))->failed(new RuntimeException('killed'));
+
+        $said = AuditLog::query()->where('action', 'legal.document.reading_cut_off')->sole();
+        self::assertSame([(int) $filed['id'], (int) $asked->id], [(int) $said->subject_id, (int) $said->user_id]);
+        self::assertStringNotContainsString('killed', (string) json_encode($said->getAttributes()), 'what a library says about a file can quote it');
+        self::assertSame($before, LegalDocumentExtraction::query()->withoutGlobalScopes()->count(), 'no reading replaces the one that is there');
+
+        // A job queued for one legal person finds nothing of another's.
+        (new ReadLegalDocument((int) $this->cedar->id + 1000, (int) $filed['id'], (int) $asked->id))->failed(null);
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.document.reading_cut_off')->count());
     }
 
     #[Test]

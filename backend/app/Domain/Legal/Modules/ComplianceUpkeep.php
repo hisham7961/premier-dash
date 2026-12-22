@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules;
 
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Records\RecordClock;
 use App\Domain\Legal\Modules\Records\RecordKind;
@@ -26,7 +25,6 @@ use Carbon\CarbonImmutable;
 final readonly class ComplianceUpkeep
 {
     public function __construct(
-        private LegalEntityContext $context,
         private RecordRetention $retention,
         private ComplianceWorkflows $workflows,
         private RecordClock $clock,
@@ -39,22 +37,18 @@ final readonly class ComplianceUpkeep
         $now ??= CarbonImmutable::now();
         $today = $now->setTimezone(BusinessTime::zone())->startOfDay();
 
-        // Nobody is signed in when this runs, so the scope would answer that there is nothing to do.
-        // Every query below names the one entity it was handed.
-        return $this->context->runUnscoped(function () use ($entity, $now, $today): array {
-            $erased = $this->retention->eraseWhatIsPast($entity, $today);
+        $erased = $this->retention->eraseWhatIsPast($entity, $today);
 
-            if (! $entity->isRegisteredAndLive()) {
-                return ['erased' => $erased, 'runs_opened' => 0, 'clocks_moved' => 0, 'requirements' => null];
-            }
+        if (! $entity->isRegisteredAndLive()) {
+            return ['erased' => $erased, 'runs_opened' => 0, 'clocks_moved' => 0, 'requirements' => null];
+        }
 
-            return [
-                'erased' => $erased,
-                'runs_opened' => $this->workflows->openWhatIsDue($entity, $today),
-                'clocks_moved' => $this->clocks($entity),
-                'requirements' => $this->derivation->refresh($entity, null, $now),
-            ];
-        });
+        return [
+            'erased' => $erased,
+            'runs_opened' => $this->workflows->openWhatIsDue($entity, $today),
+            'clocks_moved' => $this->clocks($entity),
+            'requirements' => $this->derivation->refresh($entity, null, $now),
+        ];
     }
 
     /** A rule approved this week can date an incident of last week. */

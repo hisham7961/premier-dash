@@ -44,6 +44,6 @@ final class GradeCorrespondence extends Command
 
     private function grade(CorrespondenceThread $letters, LegalEntityContext $context, int $legalEntityId): int
     {
-        return $context->runUnscoped(static fn (): int => $letters->gradeWaiting($legalEntityId));
+        return $context->runOnly($legalEntityId, static fn (): int => $letters->gradeWaiting($legalEntityId));
     }
 }

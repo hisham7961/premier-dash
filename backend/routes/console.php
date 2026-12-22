@@ -128,7 +128,8 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
 Schedule::command('notifications:evaluate --type=legal_deadline_approaching '
     .'--type=legal_obligation_overdue --type=legal_renewal_due '
     .'--type=legal_regulation_changed '
-    .'--type=legal_monitoring --type=legal_source_unreachable')
+    .'--type=legal_monitoring --type=legal_source_unreachable '
+    .'--type=product_paper_expiring')
     ->dailyAt('07:05')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-deadlines')
@@ -140,6 +141,7 @@ Schedule::command('notifications:evaluate --type=legal_deadline_approaching '
 // not work, and the person who can release it has to hear while they are still there.
 Schedule::command('notifications:evaluate --type=legal_guardrail')
     ->everyTenMinutes()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-guardrails')
     ->withoutOverlapping(10)
     ->onOneServer()
@@ -148,6 +150,7 @@ Schedule::command('notifications:evaluate --type=legal_guardrail')
 // Hourly, because the time a policy gives somebody to answer in is counted in hours.
 Schedule::command('premier:escalate-guardrail-holds')
     ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('guardrail-escalation')
     ->withoutOverlapping(30)
     ->onOneServer()
@@ -336,6 +339,7 @@ Schedule::command('notifications:evaluate --type=audit_findings')
 // period opens and a rule is approved on a day, not at a minute.
 Schedule::command('premier:keep-compliance-registers')
     ->dailyAt('03:40')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('compliance-register-upkeep')
     ->withoutOverlapping(30)
     ->onOneServer()
@@ -358,6 +362,7 @@ Schedule::command('premier:open-standing-tasks')
 // figures instead of racing them.
 Schedule::command('premier:recheck-closes')
     ->hourlyAt(16)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-closing-recheck')
     ->withoutOverlapping(30)
     ->onOneServer()
@@ -394,6 +399,7 @@ foreach ([
 // stands takes the filing on top of it with it.
 Schedule::command('premier:recheck-filings')
     ->hourlyAt(31)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('legal-filing-recheck')
     ->withoutOverlapping(30)
     ->onOneServer()

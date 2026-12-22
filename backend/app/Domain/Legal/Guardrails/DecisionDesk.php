@@ -210,7 +210,7 @@ final class DecisionDesk
      *
      * The hours are the ones the policy said when it held the operation, not the ones it says now.
      *
-     * @return list<array{id: int, legal_entity_id: int|null}>
+     * @return list<array{id: int, company_id: int|null, legal_entity_id: int|null}> one of the two is set
      */
     public function waitingTooLong(int $limit = 500): array
     {
@@ -232,9 +232,10 @@ final class DecisionDesk
             ->orderBy('legal_guardrail_decisions.decided_at')
             ->limit($limit)
             ->toBase()
-            ->get(['legal_guardrail_decisions.id', 'legal_guardrail_decisions.legal_entity_id'])
+            ->get(['legal_guardrail_decisions.id', 'legal_guardrail_decisions.company_id', 'legal_guardrail_decisions.legal_entity_id'])
             ->map(static fn (object $row): array => [
                 'id' => (int) $row->id,
+                'company_id' => $row->company_id === null ? null : (int) $row->company_id,
                 'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
             ])
             ->all();

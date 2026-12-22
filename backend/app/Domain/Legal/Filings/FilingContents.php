@@ -34,6 +34,25 @@ final class FilingContents
         return $filing->form === null ? $this->statement($filing) : $this->form($filing, $filing->form);
     }
 
+    /**
+     * The figures it would name, without working any of them out.
+     *
+     * @return list<string>
+     */
+    public static function figuresNamed(LegalFiling $filing): array
+    {
+        if ($filing->form === null) {
+            return array_map(static fn (string $line): string => self::POSITION.$line, array_keys(FilingDraft::lines()));
+        }
+
+        $fields = array_map(FormField::read(...), $filing->form->fields);
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn (FormField $field): ?string => $field->source === FormField::FIGURE ? $field->from : null,
+            $fields,
+        ))));
+    }
+
     private function form(LegalFiling $filing, LegalFormDefinition $form): FilingContent
     {
         $fields = array_map(FormField::read(...), $form->fields);

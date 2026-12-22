@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Sanctions\NameComparison;
 use App\Domain\Legal\Modules\Sanctions\SanctionsLists;
@@ -66,7 +67,7 @@ class SanctionsController extends Controller
     public function upload(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'file' => ['required', 'file', 'max:51200', 'mimes:csv,txt'],
+            'file' => ['required', 'file', 'max:51200'],
             'list_key' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9]+([._-][a-z0-9]+)*$/'],
             'publisher' => ['required', 'string', 'max:255'],
             'publisher_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
@@ -74,7 +75,13 @@ class SanctionsController extends Controller
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        [$list, $problems, $taken] = $this->lists->takeIn((string) $request->file('file')?->getRealPath(), [
+        $file = $request->file('file');
+
+        if (! AcceptedTypes::holdsRows((string) $file?->getClientOriginalName(), $file?->getMimeType())) {
+            return $this->refused(['holds_no_rows:file']);
+        }
+
+        [$list, $problems, $taken] = $this->lists->takeIn((string) $file?->getRealPath(), [
             'list_key' => $data['list_key'],
             'publisher' => $data['publisher'],
             'publisher_ar' => $data['publisher_ar'] ?? $data['publisher'],

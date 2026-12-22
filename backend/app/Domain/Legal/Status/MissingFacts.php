@@ -67,6 +67,7 @@ final class MissingFacts
         'this_platform_does_not_compute_that_figure' => self::CORRECT_RULE,
         'this_platform_cannot_place_that_window_on_a_date' => self::CORRECT_RULE,
         'this_question_is_not_asked_of_a_sale' => self::CORRECT_RULE,
+        'this_question_is_asked_of_a_record' => self::CORRECT_RULE,
         'nobody_supplied_it' => self::CORRECT_RULE,
         'what_was_read_does_not_fit_the_rule' => self::CORRECT_RULE,
         RuleVerdict::COULD_NOT_BE_EVALUATED => self::CORRECT_RULE,

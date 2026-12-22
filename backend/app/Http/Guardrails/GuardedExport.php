@@ -12,12 +12,16 @@ use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Reporting\CustomReport;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportPackages;
 use App\Models\ClosingPeriod;
 use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalTaxonomy;
 use App\Models\SavedAnalysis;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Providers\Legal\ClosingPackages;
+use App\Providers\Legal\FilingDocuments;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 
@@ -40,6 +44,8 @@ final class GuardedExport
 
     public const CLOSING_PACKAGE = 'closing_package';
 
+    public const FILING_DOCUMENT = ReportPackages::FILING;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
@@ -49,6 +55,7 @@ final class GuardedExport
             self::COMPLIANCE_REPORT, self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
+            self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -139,6 +146,24 @@ final class GuardedExport
 
         return self::file($user, $kind, ReportDefinition::PACKAGE_FORMAT, self::between($period->period_start, $period->period_end), [(int) $period->company_id], [], [
             'period' => (int) $period->id, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** The document that is reviewed, approved and handed to an authority. */
+    private function ofAFiling(Request $request, User $user): ?GuardrailAttempt
+    {
+        $filing = $request->route('filing');
+        $format = (string) $request->string('format');
+        $taxonomy = $request->filled('taxonomy_id') ? LegalTaxonomy::query()->find($request->integer('taxonomy_id')) : null;
+
+        if (! $filing instanceof LegalFiling
+            || ($request->filled('taxonomy_id') && $taxonomy === null)
+            || app(FilingDocuments::class)->problemsMaking($filing, $format, $taxonomy, $user) !== []) {
+            return null;
+        }
+
+        return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), [(int) $filing->company_id], [(int) $filing->legal_entity_id], [
+            'filing' => (int) $filing->id, 'taxonomy' => $taxonomy === null ? null : (int) $taxonomy->id, 'language' => app()->getLocale(),
         ]);
     }
 

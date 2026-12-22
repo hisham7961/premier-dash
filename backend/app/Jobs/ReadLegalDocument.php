@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Extraction;
@@ -17,6 +18,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Read a stored document again.
@@ -63,12 +65,8 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
     ): void {
         // The queue runs as nobody. The person who asked was allowed to, and everything below is
         // about the one document of the one legal person they named.
-        $context->runUnscoped(function () use ($files, $readings, $letters): void {
-            $document = LegalDocument::query()
-                ->where('legal_entity_id', $this->legalEntityId)
-                ->with('attachment')
-                ->find($this->documentId);
-
+        $context->runOnly($this->legalEntityId, function () use ($files, $readings, $letters): void {
+            $document = LegalDocument::query()->with('attachment')->find($this->documentId);
             $attachment = $document?->attachment;
 
             if ($attachment === null) {
@@ -89,6 +87,20 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
                 // What a letter asks for and by when may be legible now that it was not.
                 $letters->readingArrived($document);
             });
+        });
+    }
+
+    /** Somebody was told that the file is being read again. Its history says that it was not. */
+    public function failed(?Throwable $e): void
+    {
+        app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
+            $document = LegalDocument::query()->find($this->documentId);
+
+            if ($document instanceof LegalDocument) {
+                app(AuditLogger::class)->log('legal.document.reading_cut_off', $document, [], [
+                    'legal_entity_id' => $this->legalEntityId,
+                ], User::query()->find($this->askedBy));
+            }
         });
     }
 

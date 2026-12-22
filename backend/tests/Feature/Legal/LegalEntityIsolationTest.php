@@ -29,6 +29,7 @@ use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Models\Approval;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
@@ -98,7 +99,9 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
+use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGovernanceOutcome;
@@ -133,6 +136,9 @@ use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxonomy;
+use App\Models\LegalTaxonomyFile;
+use App\Models\LegalTaxonomyMapping;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\Product;
@@ -169,6 +175,7 @@ use App\Models\TaxTreatyVersion;
 use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Models\WhatIfScenarioRun;
+use App\Providers\Legal\TaxWorkingRecords;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -876,6 +883,8 @@ final class LegalEntityIsolationTest extends TestCase
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
         LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        // What an authority asks for and where it takes it. No filing of anybody's is in them.
+        LegalFormDefinition::class, LegalTaxonomy::class, LegalTaxonomyFile::class, LegalTaxonomyMapping::class, LegalFilingEndpoint::class,
     ];
 
     /** What an action that takes the bare number looks up with it. */
@@ -889,6 +898,9 @@ final class LegalEntityIsolationTest extends TestCase
         'escalation' => LegalObligationEscalation::class, 'standing' => LegalStandingTask::class, 'restatement' => LegalRestatement::class,
         'relationship' => IntercompanyRelationship::class, 'control' => ComplianceControl::class, 'document' => ClosingDocument::class,
         'finding' => BooksAuditFinding::class, 'sweep' => BooksAuditSweep::class, 'run' => WhatIfScenarioRun::class, 'invoice' => Invoice::class,
+        'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
+        'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
+        'part' => LegalTaxonomyFile::class, 'mapping' => LegalTaxonomyMapping::class,
     ];
 
     /**
@@ -1363,6 +1375,12 @@ final class LegalEntityIsolationTest extends TestCase
                 'title' => 'Fixture', 'title_ar' => 'تجربة', 'definition_version' => 1, 'reporting_currency' => 'KWD', 'jurisdiction_ids' => '[1,2]', 'recorded_at' => now(),
             ]),
             'scenario' => $scenario,
+            'working' => DB::table('calculation_artifacts')->insertGetId([
+                'company_id' => $company->id, 'kind' => TaxWorkingRecords::KIND, 'subject' => 'legal_entity:'.$entity->id.':'.CorporateTaxComputation::KIND.':2026-01-01:2026-01-31',
+                'artifact_key' => hash('sha256', 'working:'.$entity->id), 'metric_ids' => '[]', 'scope_fingerprint' => $digest, 'engine_version' => 'fixture', 'rule_pack_versions' => '[]',
+                'payload' => '{}', 'payload_digest' => $digest, 'record_references' => '[]', 'created_at' => now(),
+                'inputs' => json_encode(['kind' => CorporateTaxComputation::KIND, 'legal_entity_id' => $entity->id, 'company_id' => $company->id, 'from' => '2026-01-01', 'to' => '2026-01-31']),
+            ]),
             WhatIfScenarioRun::class => DB::table('what_if_scenario_runs')->insertGetId([
                 'what_if_scenario_id' => $scenario, 'user_id' => $this->linkVerifier()->id, 'question' => '{}', 'rules' => '[]', 'readings' => '[]', 'grants' => '[]',
                 'fingerprint' => $digest, 'answer_digest' => $digest, 'first_ran_at' => now(), 'last_ran_at' => now(),

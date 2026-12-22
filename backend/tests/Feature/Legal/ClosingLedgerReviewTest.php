@@ -150,6 +150,7 @@ final class ClosingLedgerReviewTest extends TestCase
     public function a_readers_currency_does_not_hold_a_companys_close(): void
     {
         $this->owner()->forceFill(['reporting_currency' => 'KWD'])->save();
+        CompanyTaxSetting::query()->withoutGlobalScopes()->updateOrCreate(['company_id' => $this->other->id], ['registration_state' => CompanyTaxSetting::REGISTERED]);
 
         self::assertSame([], $this->ledgerHolds($this->readiness($this->openNovember($this->other))));
 

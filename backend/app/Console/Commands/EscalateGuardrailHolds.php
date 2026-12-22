@@ -28,7 +28,7 @@ final class EscalateGuardrailHolds extends Command
 
         if (! $this->option('dry-run')) {
             foreach ($waiting as $hold) {
-                EscalateGuardrailHold::dispatch($hold['id'], $hold['legal_entity_id']);
+                EscalateGuardrailHold::dispatch($hold['id'], $hold['company_id'], $hold['legal_entity_id']);
             }
         }
 

@@ -101,7 +101,6 @@ final readonly class Restatements
             'legal_entity_id' => (int) $row->legal_entity_id,
             'subject_type' => $row->subject_type,
             'subject_id' => (int) $row->subject_id,
-            'note' => trim($note),
         ], $by);
 
         return [$row, []];

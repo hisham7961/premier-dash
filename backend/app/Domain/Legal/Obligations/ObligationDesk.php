@@ -125,7 +125,8 @@ final readonly class ObligationDesk
                 'reason' => $reason,
             ]);
 
-            $this->record('legal.obligation_escalated', $obligation, [], $by, $reason, [
+            // Why somebody was asked is kept with the asking.
+            $this->record('legal.obligation_escalated', $obligation, [], $by, null, [
                 'escalation_id' => (int) $escalation->id,
                 'raised_to' => (int) $to->id,
             ]);

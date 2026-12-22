@@ -66,9 +66,8 @@ final class PruneLegalDocuments extends Command
      */
     private function prune(DocumentRegister $register, LegalEntityContext $context, int $legalEntityId): array
     {
-        return $context->runUnscoped(function () use ($register, $legalEntityId): array {
+        return $context->runOnly($legalEntityId, function () use ($register): array {
             $due = LegalDocument::query()
-                ->where('legal_entity_id', $legalEntityId)
                 ->whereNotNull('retain_until')
                 ->whereNull('bytes_discarded_at')
                 ->where('retain_until', '<', BusinessTime::today()->toDateString())

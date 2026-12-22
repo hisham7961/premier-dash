@@ -87,7 +87,10 @@ final class RouteGroupPermissionTest extends TestCase
         'Asks somebody for a yes. The yes is given with a password, and nothing happens without it' => [
             'api.v1.legal.entities.governance-acts.registrations.withdrawal', 'api.v1.legal.sources.versions.acceptance', 'api.v1.legal.packs.versions.publication',
             'api.v1.legal.packs.merge-reviews.decision', 'api.v1.legal.packs.rules.versions.activation', 'api.v1.legal.sources.coverage.certification',
+            'api.v1.legal.filings.external-approval.request',
         ],
+        'Asks for it itself, once nothing else is missing. Nobody types a password to be told that sending is off' => ['api.v1.legal.filings.submit'],
+        'Reads what became of something that was already handed over' => ['api.v1.legal.filings.submissions.check'],
         'Says no, or that something was read. Nothing comes into force' => [
             'api.v1.legal.sources.review', 'api.v1.legal.sources.versions.reject', 'api.v1.legal.packs.merge-reviews.reject',
             'api.v1.legal.tax-provisions.reject', 'api.v1.legal.tax-credits.reject', 'api.v1.legal.tax-period-results.reject',

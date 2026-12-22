@@ -117,6 +117,7 @@ final class ProblemWords
         'decided_by_the_rule' => ['%s comes from the approved rule and cannot be changed here.', '%s يأتي من القاعدة المعتمدة ولا يُغيَّر من هنا.'],
         'already_uploaded' => ['This file has already been uploaded.', 'سبق رفع هذا الملف.'],
         'unreadable' => ['The file could not be read.', 'تعذّرت قراءة الملف.'],
+        'holds_no_rows' => ['This is not a CSV file. Save the list as CSV and upload it again.', 'هذا ليس ملف CSV. احفظ القائمة بصيغة CSV ثم ارفعها من جديد.'],
         'empty' => ['The file holds no names.', 'لا يتضمن الملف أي أسماء.'],
         'already_used' => ['%s is already used here.', 'سبق استخدام %s هنا.'],
     ];

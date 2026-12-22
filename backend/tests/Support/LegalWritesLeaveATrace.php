@@ -63,6 +63,17 @@ trait LegalWritesLeaveATrace
         'legal.guardrail.emergency_release' => 'as above',
         'legal.guardrail.release_revoked' => 'as above',
         'legal.risk_evidence_attached' => 'where the evidence came from, in a word or two that every reader of the risk is shown',
+        'legal.document.privilege_lifted' => 'the paper no longer says why it was privileged, and who lifted that and why has to outlive it',
+        'legal.obligation_evidence_released' => 'as above, of a hold on evidence',
+        'obligation.status_changed' => 'a change of status carries its reason, and every reader of the obligation may see it',
+        'legal.obligation_closed' => 'as above',
+        'legal.obligation_override_requested' => 'as above',
+        'legal.obligation_override_approved' => 'as above',
+        'legal.obligation_override_rejected' => 'as above',
+        'legal.obligation_override_ended' => 'as above',
+        'legal.obligation_assigned' => 'a word said on handing the work over, which is kept nowhere else',
+        'legal.obligation_progressed' => 'as above',
+        'legal.obligation_escalation_answered' => 'as above',
     ];
 
     /** @var list<QueryExecuted>|null what the request in hand has changed; null between requests */

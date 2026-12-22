@@ -288,6 +288,10 @@ final class JurisdictionRetentionTest extends TestCase
             // column on a board rather than a fact about the law. The subject still knows, and the
             // guard still counts the task, so an owner is told before it comes to this.
 
+            // The codes an authority takes a filing in are that authority's.
+            'legal_taxonomies.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             // Where somebody was harmed. The market may be unknown, and once known it stays.
             'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
@@ -297,8 +301,6 @@ final class JurisdictionRetentionTest extends TestCase
              * a marketable status for nowhere, which is the one shape §16 exists to prevent — the
              * same product reading as registered in a country the installation no longer knows.
              */
-            'legal_taxonomies.authority_id -> legal_authorities' => 'RESTRICT',
-            'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'product_compliance_profiles.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // And its documents detach from a removed regulator rather than going with it: an

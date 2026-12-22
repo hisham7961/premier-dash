@@ -98,7 +98,7 @@ final readonly class EvidenceRegister
                 ])->save();
             }
 
-            $this->record('legal.obligation_evidence_accepted', $row, LegalObligationEvidence::AWAITING, $by, $note);
+            $this->record('legal.obligation_evidence_accepted', $row, LegalObligationEvidence::AWAITING, $by);
 
             return [];
         });
@@ -136,7 +136,7 @@ final readonly class EvidenceRegister
                 'approval_id' => $rejected->id,
             ])->save();
 
-            $this->record('legal.obligation_evidence_rejected', $row, LegalObligationEvidence::AWAITING, $by, $reason);
+            $this->record('legal.obligation_evidence_rejected', $row, LegalObligationEvidence::AWAITING, $by);
 
             return [];
         });
@@ -161,7 +161,7 @@ final readonly class EvidenceRegister
                 'review_note' => trim($reason),
             ])->save();
 
-            $this->record('legal.obligation_evidence_withdrawn', $row, LegalObligationEvidence::ACCEPTED, $by, $reason);
+            $this->record('legal.obligation_evidence_withdrawn', $row, LegalObligationEvidence::ACCEPTED, $by);
 
             return [];
         }, LegalObligationEvidence::ACCEPTED);
@@ -185,6 +185,7 @@ final readonly class EvidenceRegister
         }
 
         return DB::transaction(function () use ($evidence, $by, $held, $reason): array {
+            $why = $evidence->legal_hold_reason;
             $evidence->forceFill([
                 'legal_hold' => $held,
                 'legal_hold_reason' => $reason,
@@ -196,7 +197,8 @@ final readonly class EvidenceRegister
                 $held ? 'legal.obligation_evidence_held' : 'legal.obligation_evidence_released',
                 $evidence,
                 ['legal_hold' => ['from' => ! $held, 'to' => $held]],
-                ['reason' => $reason, 'legal_entity_id' => (int) $evidence->legal_entity_id],
+                // Why it is held is kept with the evidence, which shows it for as long as it is.
+                ['legal_entity_id' => (int) $evidence->legal_entity_id, ...($held ? [] : ['reason' => $reason, 'was_held_because' => $why])],
                 $by,
                 ObligationJudge::companyOf($evidence->obligation),
             );
@@ -318,19 +320,19 @@ final readonly class EvidenceRegister
             : [null, ['the_evidence_changed_since_it_was_put_forward']];
     }
 
-    private function record(string $action, LegalObligationEvidence $row, string $from, User $by, ?string $reason): void
+    /** What a person said of the evidence stays with the evidence. The trail names the act and the row. */
+    private function record(string $action, LegalObligationEvidence $row, string $from, User $by): void
     {
         $this->audit->log(
             $action,
             $row->obligation,
             ['review_state' => ['from' => $from, 'to' => $row->review_state]],
-            array_filter([
+            [
                 'evidence_id' => (int) $row->id,
                 'version' => (int) $row->version,
-                'reason' => $reason,
                 'recorder_decided' => (int) $row->recorded_by === (int) $by->id,
                 'legal_entity_id' => (int) $row->legal_entity_id,
-            ], static fn (mixed $value): bool => $value !== null),
+            ],
             $by,
             ObligationJudge::companyOf($row->obligation),
         );

@@ -744,6 +744,8 @@ final class GenerateOpenApi extends Command
      */
     private const CONFLICTS = [
         'api.v1.admin.odoo.destroy',
+        // Its companies carry records of the legal centre that say who signed what.
+        'api.v1.admin.odoo.data.purge',
         'api.v1.admin.reconciliation.run',
         'api.v1.analytics.reorder.decisions.store',
         'api.v1.auth.two-factor.begin',
@@ -775,6 +777,7 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.closing.findings.explain',
         'api.v1.legal.filings.review.decide',
         'api.v1.legal.filings.approval.decide',
+        'api.v1.legal.entities.risks.closure',
         'api.v1.legal.tax-adjustments.destroy',
         'api.v1.legal.sources.review',
         'api.v1.legal.sources.versions.reject',

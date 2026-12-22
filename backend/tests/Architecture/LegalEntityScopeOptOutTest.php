@@ -163,49 +163,17 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'a parameter, nothing is written, and what comes out names which record and never '
                 .'what it says.',
         ],
-        'Domain/Legal/CrossBorder/CrossBorderReview.php::again' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'Asks an entity\'s cross-border questions again in the nightly run, which has no '
-                .'signed-in caller. The entity is a parameter handed over by the job, every query '
-                .'names it, and each answer written carries its `legal_entity_id`.',
-        ],
-        'Jobs/ReadLegalDocument.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'A stored file being read again, on a queue that runs as nobody. The job was '
-                .'handed the entity and the document by the route a person was admitted through, the '
-                .'lookup names both, and the reading, the proposals and the audit row it writes all '
-                .'carry that entity.',
-        ],
         'Console/Commands/PruneLegalDocuments.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which entities hold a document whose '
                 .'retention has ended, and no caller exists to scope that to. It reads entity ids '
                 .'and hands each one to the method below, which is where anything is removed.',
         ],
-        'Console/Commands/PruneLegalDocuments.php::prune' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'One entity\'s expired documents, by the id the schedule chose. The register '
-                .'removes each file itself, with the row locked and the hold asked again, so what '
-                .'this lifts the scope for is reading that entity\'s rows and nothing wider.',
-        ],
         'Console/Commands/GradeCorrespondence.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
                 .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
                 .'one to the method below.',
-        ],
-        'Console/Commands/GradeCorrespondence.php::grade' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'One entity\'s waiting letters, by the id the schedule chose. The grade is worked '
-                .'out from three columns of each letter and written back to that letter, so nothing '
-                .'of one entity is read for another.',
-        ],
-        'Jobs/EscalateGuardrailHold.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'One held operation, by its id and the entity it was queued for. The queue runs as '
-                .'nobody, and under the scope the approval that answered a hold would be invisible: the '
-                .'job would then escalate what somebody had already decided. It reads that decision and '
-                .'its answers, and writes the task about it, which takes its scope from the decision.',
         ],
         'Console/Commands/EscalateGuardrailHolds.php::handle' => [
             'kinds' => ['enumerates'],
@@ -220,22 +188,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
         ],
-        'Domain/Legal/Modules/ComplianceUpkeep.php::of' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'The nightly upkeep of one entity\'s registers, run by nobody. Under the scope it '
-                .'would find no entry past its retention and keep a person\'s data for ever. The entity '
-                .'is a parameter and every query inside names it.',
-        ],
         'Domain/Legal/Modules/Due/DueNotices.php::worthSaying' => [
             'kinds' => ['enumerates'],
             'why' => 'The alert pass has no signed-in caller, so under the scope no permit would ever be '
                 .'announced as running out. It walks every live entity, names each in every query, and '
                 .'hands back a register\'s name and a date. Who hears it is the dispatcher\'s decision.',
-        ],
-        'Jobs/KeepComplianceRegisters.php::handle' => [
-            'kinds' => ['given_its_subject'],
-            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
-                .'under the scope. The lift covers the lookup of that one row by its id.',
         ],
         'Console/Commands/KeepComplianceRegisters.php::handle' => [
             'kinds' => ['enumerates'],

@@ -155,6 +155,17 @@ final class SanctionsListsTest extends TestCase
     {
         $this->uploadFile($this->csv([['reference', 'name'], ['L-1', 'Example Person'], ['L-2', '']]))->assertUnprocessable()->assertJsonPath('problems.0', 'unreadable_line:3');
         $this->uploadFile($this->csv([['id', 'title'], ['L-1', 'Example Person']]))->assertUnprocessable()->assertJsonPath('problems.0', 'missing_column:reference');
+        // A workbook, and one that only calls itself a CSV file. Real files, because a made-up one is
+        // taken for whatever its name says.
+        $workbook = (string) tempnam(sys_get_temp_dir(), 'list');
+        file_put_contents($workbook, "PK\x03\x04".str_repeat("\0", 60));
+
+        foreach (['list.xlsx', 'list.csv'] as $name) {
+            $this->uploadFile(new UploadedFile($workbook, $name, null, null, true))
+                ->assertUnprocessable()->assertJsonPath('problems.0', 'holds_no_rows:file');
+        }
+
+        unlink($workbook);
         self::assertSame(0, SanctionsListEntry::query()->count());
 
         $this->upload([['L-1', 'Example Person', '', 'person']])->assertCreated();

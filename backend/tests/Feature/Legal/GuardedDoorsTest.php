@@ -16,7 +16,10 @@ use App\Http\Guardrails\GuardedExport;
 use App\Http\Guardrails\GuardrailAnswer;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
+use App\Models\Company;
+use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
+use App\Models\LegalFiling;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
@@ -65,6 +68,7 @@ final class GuardedDoorsTest extends TestCase
             'a transfer pricing paper' => [GuardedExport::WORKPAPER, ['report' => 'transfer_pricing_workpaper', 'format' => 'csv', 'from' => '2026-01-01', 'to' => '2026-12-31']],
             'a report somebody put together' => [GuardedExport::CUSTOM_REPORT, ['report' => 'custom_report', 'format' => 'csv', 'from' => '2026-11-01', 'to' => '2026-11-30']],
             'the package of a close' => [GuardedExport::CLOSING_PACKAGE, ['report' => 'audit_package', 'format' => 'zip', 'from' => '2026-11-01', 'to' => '2026-11-30']],
+            'the document of a filing' => [GuardedExport::FILING_DOCUMENT, ['report' => 'filing_document', 'format' => 'pdf', 'from' => '2026-11-01', 'to' => '2026-11-30']],
         ];
     }
 
@@ -132,6 +136,22 @@ final class GuardedDoorsTest extends TestCase
         $this->postJson($entity.'/compliance-reports/exports', ['dataset' => 'requirements', 'format' => 'zip'])->assertUnprocessable();
         // A month is not a year, whatever a policy would say about a year.
         $this->postJson('/api/v1/legal/closing/periods/'.$this->openMonth()->id.'/packages', ['kind' => ReportPackages::ANNUAL])->assertUnprocessable();
+
+        self::assertSame(0, LegalGuardrailDecision::query()->withoutGlobalScopes()->count());
+    }
+
+    #[Test]
+    public function a_filing_that_cannot_be_written_as_asked_says_that_and_names_no_policy(): void
+    {
+        $clerk = $this->clerk();
+        $this->policyInForce($this->about(), self::says('approval', ['trigger' => 'every_time']));
+        $filing = '/api/v1/legal/filings/'.$this->filing($this->entity, $this->company)->id.'/documents';
+
+        $this->actingAs($clerk)->postJson('/api/v1/legal/filings/'.$this->filing($this->otherEntity, $this->otherCompany)->id.'/documents', ['format' => 'pdf'])->assertNotFound();
+        $this->postJson($filing, ['format' => 'zip'])->assertUnprocessable();
+        // An instance is written against a taxonomy, and none is named here or on record.
+        $this->postJson($filing, ['format' => 'xbrl'])->assertUnprocessable();
+        $this->postJson($filing, ['format' => 'xbrl', 'taxonomy_id' => 999999])->assertUnprocessable();
 
         self::assertSame(0, LegalGuardrailDecision::query()->withoutGlobalScopes()->count());
     }
@@ -205,13 +225,36 @@ final class GuardedDoorsTest extends TestCase
         ])->assertOk();
     }
 
+    #[Test]
+    public function a_filing_is_neither_reviewed_nor_approved_on_its_own_page_while_a_policy_refuses(): void
+    {
+        $filing = $this->filing($this->entity, $this->company);
+        $waiting = [
+            'review' => $this->signatureOn($filing, ApprovalOperation::FILING_REVIEW),
+            'approval' => $this->signatureOn($filing, ApprovalOperation::FILING_APPROVE),
+        ];
+        $this->refuses();
+
+        foreach (['review' => $this->worker(), 'approval' => $this->owner] as $stage => $signer) {
+            $address = '/api/v1/legal/filings/'.$filing->id.'/'.$stage.'/decision';
+            $seen = ['seen_digest' => $waiting[$stage]->payload_digest];
+
+            $this->actingAs($signer)->postJson($address, ['decision' => 'approve', 'qualification' => 'Fixture accountant', ...$seen])
+                ->assertStatus(423)->assertJsonPath('guardrail.operation', 'approval.grant');
+            self::assertSame(Approval::PENDING, $waiting[$stage]->fresh()?->status, $stage);
+
+            // Sending it back is not a signature.
+            self::assertNotSame(423, $this->postJson($address, ['decision' => 'refuse', 'note' => 'The bank is not reconciled.', ...$seen])->getStatusCode(), $stage);
+        }
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private function clerk(): User
     {
-        // Enough for the package of a close, which takes the most.
+        // Enough for the package of a close and for the document of a filing, which take the most.
         return $this->userWith([
-            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_OBLIGATIONS,
             Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW,
             Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_PROFIT, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
             Permissions::FINANCE_VIEW_RECEIVABLES, Permissions::FINANCE_VIEW_PAYABLES, Permissions::FINANCE_VIEW_BANK_BALANCES, Permissions::FINANCE_VIEW_TAX,
@@ -234,6 +277,7 @@ final class GuardedDoorsTest extends TestCase
             GuardedExport::WORKPAPER => [$entity.'/transfer-pricing/'.$this->workpaper($this->entity)->id.'/export', ['format' => 'csv']],
             GuardedExport::CUSTOM_REPORT => ['/api/v1/legal/custom-reports/'.$this->customReport($clerk)->id.'/export'],
             GuardedExport::CLOSING_PACKAGE => ['/api/v1/legal/closing/periods/'.$this->openMonth()->id.'/packages', ['kind' => ReportPackages::AUDIT]],
+            GuardedExport::FILING_DOCUMENT => ['/api/v1/legal/filings/'.$this->filing($this->entity, $this->company)->id.'/documents', ['format' => 'pdf']],
         };
     }
 
@@ -270,12 +314,12 @@ final class GuardedDoorsTest extends TestCase
         return $period;
     }
 
-    private function signatureOn(ClosingPeriod $period, string $stage): Approval
+    private function signatureOn(ClosingPeriod|LegalFiling $record, string $stage): Approval
     {
         $asker = $this->actAs($this->owner);
         [$approval, $problems] = app(ApprovalGate::class)->request(
-            operation: $stage, by: $asker, payload: ['fixture' => $stage], companyId: (int) $period->company_id,
-            subjectType: $period->approvalSubjectType(), subjectId: (int) $period->id, subjectVersion: 'fixture',
+            operation: $stage, by: $asker, payload: ['fixture' => $stage], companyId: (int) $record->company_id,
+            subjectType: $record instanceof ClosingPeriod ? $record->approvalSubjectType() : $record::class, subjectId: (int) $record->id, subjectVersion: 'fixture',
         );
         self::assertSame([], $problems);
 
@@ -283,15 +327,33 @@ final class GuardedDoorsTest extends TestCase
         return $approval;
     }
 
-    private function evidenceWaiting(): LegalObligationEvidence
+    private function duty(LegalEntity $of, string $key): LegalObligation
     {
-        /** @var LegalObligation $duty */
-        $duty = LegalObligation::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $this->entity->id, 'jurisdiction_id' => $this->country->id,
-            'obligation_key' => 'fixture:records', 'period_key' => '2026', 'trigger_key' => '', 'topic' => 'record_keeping', 'recurrence' => 'annual',
+        return LegalObligation::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $of->id, 'jurisdiction_id' => $this->country->id,
+            'obligation_key' => $key, 'period_key' => '2026', 'trigger_key' => '', 'topic' => 'record_keeping', 'recurrence' => 'annual',
             'origin' => LegalObligation::MANUAL, 'manual_provenance' => 'Written by a test.', 'applicability' => 'yes',
             'compliance_status' => LegalObligation::PENDING, 'computed_status' => LegalObligation::PENDING, 'lifecycle_state' => LegalObligation::DRAFT, 'determined_at' => now(),
         ]);
+    }
+
+    /** November's return, on no form: every figure of the tax position is on it. */
+    private function filing(LegalEntity $of, Company $books): LegalFiling
+    {
+        $authority = LegalAuthority::query()->firstOrCreate(
+            ['jurisdiction_id' => $this->country->id, 'code' => 'FTA'],
+            ['kind' => 'tax', 'name' => 'Fixture Tax Authority', 'name_ar' => 'هيئة الضرائب التجريبية'],
+        );
+
+        return LegalFiling::query()->withoutGlobalScopes()->create([
+            'legal_entity_id' => $of->id, 'company_id' => $books->id, 'jurisdiction_id' => $this->country->id, 'authority_id' => $authority->id,
+            'legal_obligation_id' => $this->duty($of, 'fixture:return')->id, 'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'status' => LegalFiling::DRAFT,
+        ]);
+    }
+
+    private function evidenceWaiting(): LegalObligationEvidence
+    {
+        $duty = $this->duty($this->entity, 'fixture:records');
 
         /** @var LegalObligationEvidence $evidence */
         $evidence = LegalObligationEvidence::query()->withoutLegalEntityScope()->create([

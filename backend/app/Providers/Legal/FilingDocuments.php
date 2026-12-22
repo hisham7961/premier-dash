@@ -77,28 +77,39 @@ final class FilingDocuments
     }
 
     /**
-     * @return array{0: ?LegalFilingArtifact, 1: list<array{code: string, message: string, message_ar: string}>}
+     * Whatever stops a document from being made and is known before any figure is worked out.
+     *
+     * @return list<string>
      */
-    public function make(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, string $locale, User $by): array
+    public function problemsMaking(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, User $by): array
     {
-        $tagged = in_array($format, ReportDefinition::TAXONOMY_FORMATS, true);
-        $content = $this->contents->of($filing);
+        $behind = $this->figures->reportsBehind(FilingContents::figuresNamed($filing));
 
-        $problems = array_values(array_filter([
+        return array_values(array_filter([
             $filing->isFiled() ? 'already_filed' : null,
             in_array($format, self::formats(), true) ? null : 'format_unknown',
-            $this->mayRead($content, $by) ? null : 'not_permitted',
+            ReportPackages::permits(ReportPackages::FILING, $by, $behind) ? null : 'not_permitted',
             ...match (true) {
-                ! $tagged => [],
+                ! in_array($format, ReportDefinition::TAXONOMY_FORMATS, true) => [],
                 $taxonomy === null => ['taxonomy_not_named'],
                 default => FilingWords::whyNotUsable($taxonomy, (int) $filing->authority_id, $filing->period_to->toDateString()),
             },
         ]));
+    }
+
+    /**
+     * @return array{0: ?LegalFilingArtifact, 1: list<array{code: string, message: string, message_ar: string}>}
+     */
+    public function make(LegalFiling $filing, string $format, ?LegalTaxonomy $taxonomy, string $locale, User $by): array
+    {
+        $problems = $this->problemsMaking($filing, $format, $taxonomy, $by);
 
         if ($problems !== []) {
             return [null, FilingWords::say($problems)];
         }
 
+        $tagged = in_array($format, ReportDefinition::TAXONOMY_FORMATS, true);
+        $content = $this->contents->of($filing);
         $refused = FilingSheet::refusals($content);
         $facts = [];
 

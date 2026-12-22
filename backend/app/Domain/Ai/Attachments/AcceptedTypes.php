@@ -158,6 +158,19 @@ final class AcceptedTypes
         return self::REFUSED[$extension] ?? null;
     }
 
+    /**
+     * Whether a file is text that can be read line by line into rows, by its name and by its bytes.
+     *
+     * For a page that takes in one list rather than any document. It asks here and keeps no list of
+     * its own.
+     */
+    public static function holdsRows(string $name, ?string $mime): bool
+    {
+        $kind = self::kindFor(pathinfo($name, PATHINFO_EXTENSION));
+
+        return in_array($kind, [Kinds::DELIMITED, Kinds::TEXT], true) && self::sniffMatches($kind, (string) $mime);
+    }
+
     /** Does what the bytes say match what the extension promised? */
     public static function sniffMatches(string $kind, string $mime): bool
     {

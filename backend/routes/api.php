@@ -3115,7 +3115,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::patch('{filing}', [FilingController::class, 'update'])->whereNumber('filing')->name('update');
                         Route::put('{filing}/answers', [FilingController::class, 'answers'])->whereNumber('filing')->name('answers');
                         Route::post('{filing}/documents', [FilingDocumentController::class, 'store'])
-                            ->middleware('throttle:exports')
+                            ->middleware(['throttle:exports', 'guardrail:export.produce,filing_document'])
                             ->whereNumber('filing')->name('documents.store');
                         Route::post('{filing}/review', [FilingDecisionController::class, 'requestReview'])
                             ->whereNumber('filing')->name('review.request');
@@ -3131,12 +3131,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('filing')->name('amendments.store');
 
                         Route::post('{filing}/review/decision', [FilingDecisionController::class, 'decideReview'])
-                            ->whereNumber('filing')->middleware('reauth')->name('review.decide');
+                            ->whereNumber('filing')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::FILING_REVIEW])->name('review.decide');
                     });
 
                     Route::middleware('permission:legal.approve_actions')->group(function (): void {
                         Route::post('{filing}/approval/decision', [FilingDecisionController::class, 'decideApproval'])
-                            ->whereNumber('filing')->middleware('reauth')->name('approval.decide');
+                            ->whereNumber('filing')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::FILING_APPROVE])->name('approval.decide');
                         Route::post('{filing}/external-approval', [FilingSubmissionController::class, 'requestSending'])
                             ->whereNumber('filing')->name('external-approval.request');
                         // The password is asked for in the action, once nothing else is missing.
@@ -3161,7 +3161,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                     Route::post('{form}/retirement', [FilingFormController::class, 'retire'])
-                        ->middleware('permission:legal.approve_rules')
+                        ->middleware(['permission:legal.approve_rules', 'reauth'])
                         ->whereNumber('form')->name('retire');
                 });
 
@@ -3188,7 +3188,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                     Route::post('{taxonomy}/retirement', [FilingTaxonomyController::class, 'retire'])
-                        ->middleware('permission:legal.approve_rules')
+                        ->middleware(['permission:legal.approve_rules', 'reauth'])
                         ->whereNumber('taxonomy')->name('retire');
                 });
 

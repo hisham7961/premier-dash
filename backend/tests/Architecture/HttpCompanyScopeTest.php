@@ -197,6 +197,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/BooksSnapshot.php',
             // Answers nobody: it compares a signed close with its figures and moves it to review.
             'Jobs/RecheckApprovedClose.php',
+            // Puts an operation nobody answered in front of more people, in the one company it was
+            // held in. It reads the decision and no figure.
+            'Jobs/EscalateGuardrailHold.php',
             // Audits the one company its run is about, and keeps what each check read. A finding is
             // shown only to whoever holds every permission that check costs.
             'Jobs/RunBooksAudit.php',

@@ -180,8 +180,8 @@ final class LegalStatusVocabularyTest extends TestCase
             'evidence_is_', 'evidence_is_already_', 'evidence_is_already_awaiting', 'the_text_is_',
             // Answers of the evaluation run itself, which no person is refused with.
             'already_filed', 'left_as_filed', 'no_obligation_answers_to',
-            // Columns that are named beside a refusal, not something anybody is told.
-            'legal_source_text_id', 'days',
+            // Columns that are named beside a refusal, and what the trail says of one. Nobody is told them.
+            'legal_source_text_id', 'days', 'attempted',
         ])));
 
         self::assertGreaterThan(50, count($codes));

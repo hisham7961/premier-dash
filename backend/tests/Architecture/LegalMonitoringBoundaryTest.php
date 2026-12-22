@@ -85,37 +85,68 @@ final class LegalMonitoringBoundaryTest extends TestCase
         }
     }
 
+    /** Reads the public list of sources, which belongs to no company. */
+    private const PUBLIC_KNOWLEDGE = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php'];
+
     /**
-     * Work nobody is signed in for says whose records it reads. A job is held to its one entity, a
-     * command only chooses which entities to queue, and two read the public list of sources, which
-     * belongs to no company.
+     * A pass that keeps no record of its own runs, because the schedule asks for the same one again.
+     *
+     * @var array<string, string> the job, and the command that queues it anew
+     */
+    private const COMES_ROUND_AGAIN = [
+        'EscalateGuardrailHold' => 'EscalateGuardrailHolds',
+        'KeepComplianceRegisters' => 'KeepComplianceRegisters',
+        'RecheckApprovedClose' => 'RecheckApprovedCloses',
+        'RecheckFiling' => 'RecheckFilings',
+    ];
+
+    /** @return array<string, string> what runs without a request and touches anything legal */
+    private static function unattended(): array
+    {
+        return array_filter(
+            self::code('Jobs', 'Console/Commands'),
+            static fn (string $code): bool => preg_match('/use App\\\\(Domain\\\\Legal|Models\\\\Legal)/', $code) === 1,
+        );
+    }
+
+    /**
+     * Work nobody is signed in for says whose records it reads.
+     *
+     * A job was handed its subject and is held to it: one legal entity, or the one company whose
+     * books it is about. A command chooses, with the scope lifted, and what it chose is either queued
+     * or gone through one legal entity at a time. Work done for a person is done as that person.
      */
     #[Test]
     public function every_unattended_legal_pass_is_held_to_what_it_may_read(): void
     {
         $held = [];
-        $public = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php'];
 
-        foreach (self::code('Jobs', 'Console/Commands') as $path => $code) {
-            if (preg_match('/use App\\\\(Domain\\\\Legal|Models\\\\Legal)/', $code) !== 1 || in_array($path, $public, true)) {
+        foreach (self::unattended() as $path => $code) {
+            if (in_array($path, self::PUBLIC_KNOWLEDGE, true)) {
                 continue;
             }
 
-            if (str_starts_with($path, 'Jobs/')) {
-                self::assertStringContainsString('->runOnly($this->legalEntityId,', $code, $path.' reads records without saying whose');
-                self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one entity and could read them all');
-            } else {
-                self::assertStringContainsString('->runUnscoped(', $code, $path.' would find nothing, as nobody is signed in');
-                self::assertStringContainsString('::dispatch(', $code, $path.' should choose who is looked at and queue the look');
-            }
-
             $held[] = $path;
+            $narrowed = str_contains($code, '->runOnly($');
+
+            if (str_starts_with($path, 'Jobs/')) {
+                self::assertTrue(
+                    str_contains($code, '->runOnly($this->legalEntityId,') || preg_match('/->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
+                    $path.' reads records without saying whose',
+                );
+                self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one subject and could read them all');
+            } elseif (! str_contains($code, 'runUnscoped')) {
+                self::assertMatchesRegularExpression('/\$\w*(companies|context|company)\w*->resolve\(.*\$\w*(entit)\w*->resolve\(/is', $code, $path.' works as nobody and would find nothing');
+            } else {
+                self::assertTrue($narrowed || str_contains($code, '::dispatch('), $path.' should choose who is looked at, and look at them one by one');
+            }
         }
 
-        self::assertContains('Jobs/WatchLegalEntity.php', $held);
-        self::assertContains('Console/Commands/WatchLegalEntities.php', $held);
+        foreach (['Jobs/WatchLegalEntity.php', 'Jobs/RunBooksAudit.php', 'Console/Commands/WatchLegalEntities.php', 'Console/Commands/PruneLegalDocuments.php'] as $known) {
+            self::assertContains($known, $held);
+        }
 
-        foreach ($public as $path) {
+        foreach (self::PUBLIC_KNOWLEDGE as $path) {
             self::assertDoesNotMatchRegularExpression('/LegalEntity\b|LegalObligation|LegalDocument|LegalCase|LegalRisk/', self::code('Jobs', 'Console/Commands')[$path], $path);
         }
 
@@ -124,7 +155,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         // scheduler, and who may read each is asked one person at a time after that.
         foreach (self::code('') as $path => $code) {
             if (str_contains($code, '->runOnly(') && $path !== 'Providers/Legal/CentreNotices.php') {
-                self::assertStringStartsWith('Jobs/', $path);
+                self::assertMatchesRegularExpression('#^(Jobs|Console/Commands)/#', $path, 'an entity would be read for somebody nobody asked about');
             }
 
             if (str_starts_with($path, 'Http/')) {
@@ -133,21 +164,41 @@ final class LegalMonitoringBoundaryTest extends TestCase
         }
     }
 
-    /** Whoever reads why a figure is old is told that a pass was cut off, and not left with silence. */
+    /**
+     * Whoever reads why a figure is old is told that a pass was cut off, and not left with silence.
+     *
+     * One the schedule asks for again within the day says nothing, because the next one does the work.
+     */
     #[Test]
     public function every_legal_pass_closes_its_own_record_when_it_is_cut_off(): void
     {
-        foreach (self::code('Jobs') as $path => $code) {
-            if (preg_match('/use App\\\\(Domain\\\\Legal|Models\\\\Legal)/', $code) !== 1) {
+        $again = [];
+        $schedule = (string) file_get_contents(dirname(__DIR__, 2).'/routes/console.php');
+
+        foreach (self::unattended() as $path => $code) {
+            if (! str_starts_with($path, 'Jobs/')) {
                 continue;
             }
-
-            self::assertStringContainsString('function failed(', $code, $path);
 
             // Trying again needs a wait between the tries, or three failures take one second.
             if (preg_match('/\$tries = ([2-9])/', $code) === 1) {
                 self::assertStringContainsString('$backoff', $code, $path);
             }
+
+            if (! str_contains($code, 'function failed(')) {
+                $again[] = basename($path, '.php');
+            }
+        }
+
+        sort($again);
+        self::assertSame(array_keys(self::COMES_ROUND_AGAIN), $again, 'These end without a word when their worker is killed.');
+
+        foreach (self::COMES_ROUND_AGAIN as $job => $command) {
+            $code = self::code('Console/Commands')['Console/Commands/'.$command.'.php'];
+            self::assertMatchesRegularExpression('/^use App\\\\Jobs\\\\'.$job.'( as \w+)?;/m', $code, $command.' does not queue it');
+            self::assertStringContainsString('::dispatch(', $code, $command.' queues nothing');
+            self::assertSame(1, preg_match("/signature = '([\w:-]+)/", $code, $name));
+            self::assertStringContainsString("Schedule::command('".$name[1]."')", $schedule, $name[1].' is in no schedule');
         }
     }
 

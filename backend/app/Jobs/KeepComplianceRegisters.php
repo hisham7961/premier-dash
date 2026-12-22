@@ -44,14 +44,14 @@ class KeepComplianceRegisters implements ShouldBeUnique, ShouldQueue
 
     public function handle(LegalEntityContext $context, ComplianceUpkeep $upkeep): void
     {
-        // The queue runs as nobody, so the scope would find no entity at all. Lifted for the lookup.
-        $entity = $context->runUnscoped(fn () => LegalEntity::query()->find($this->legalEntityId));
+        // The queue runs as nobody. All of this is about the one entity it was queued for.
+        $context->runOnly($this->legalEntityId, function () use ($upkeep): void {
+            $entity = LegalEntity::query()->find($this->legalEntityId);
 
-        if (! $entity instanceof LegalEntity) {
-            return;
-        }
-
-        // Counts and ids. What was erased is not named in a log that outlives it.
-        Log::info('legal.compliance_registers_kept', ['legal_entity_id' => (int) $entity->id, ...$upkeep->of($entity)]);
+            if ($entity instanceof LegalEntity) {
+                // Counts and ids. What was erased is not named in a log that outlives it.
+                Log::info('legal.compliance_registers_kept', ['legal_entity_id' => (int) $entity->id, ...$upkeep->of($entity)]);
+            }
+        });
     }
 }

@@ -7,7 +7,16 @@ namespace Tests\Architecture;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Closing\ClosingWorkspace;
+use App\Domain\Legal\CrossBorder\ArrangementEvidence;
+use App\Domain\Legal\CrossBorder\Arrangements;
+use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
+use App\Domain\Legal\CrossBorder\IntercompanyRelationships;
+use App\Domain\Legal\CrossBorder\Treaties;
+use App\Domain\Legal\CrossBorder\Workpapers;
+use App\Domain\Legal\Documents\Correspondence\Checklist;
+use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,6 +53,23 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         ],
         ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
+        Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
+        DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
+        SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
+        EstablishmentConclusions::class => ['legal.permanent_establishment.concluded', 'legal.tax_standing.concluded'],
+        Workpapers::class => ['legal.transfer_pricing_workpaper.drafted', 'legal.transfer_pricing_workpaper.revised', 'legal.transfer_pricing_workpaper.approved'],
+        Arrangements::class => [
+            'legal.intercompany_arrangement.recorded', 'legal.intercompany_arrangement.amended',
+            'legal.intercompany_arrangement.entered', 'legal.intercompany_arrangement.entry_struck_out',
+        ],
+        ArrangementEvidence::class => ['legal.intercompany_arrangement.evidence_attached', 'legal.intercompany_arrangement.evidence_detached'],
+        IntercompanyRelationships::class => [
+            'legal.intercompany_relationship_requested', 'legal.intercompany_relationship_approved', 'legal.intercompany_relationship_revoked',
+        ],
+        Treaties::class => [
+            'legal.treaty_version.drafted', 'legal.treaty_version.redrafted', 'legal.treaty_version.verified',
+            'legal.treaty_version.activated', 'legal.treaty_version.withdrawn',
+        ],
         ApprovalGate::class => [
             'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
             'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused',
@@ -51,7 +77,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
     ];
 
     /** An act: a family and what was done, as `legal.document.recorded`, or the older `budget_created`. */
-    private const ACT = '/^[a-z][a-z_]*[._][a-z0-9_]+(?:\.[a-z0-9_]+)*$/';
+    private const ACT = '/^[a-z][a-z_]*[._](?:[a-z0-9_]+\.)*[a-z0-9_]*[a-z0-9]$/';
 
     #[Test]
     public function every_act_has_a_name_in_both_languages(): void
@@ -101,9 +127,22 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         return $acts;
     }
 
-    /** @return list<string> the acts named in the first argument of one call, by a word or by a constant */
+    /**
+     * The acts one call can write, read off its first argument: a word, a constant, or a variable.
+     *
+     * A variable is an act handed to a helper of the same class, which is where the words are.
+     *
+     * @return list<string>
+     */
     private function actsIn(string $class, string $expression): array
     {
+        if (preg_match('/^\$\w+$/', $expression) === 1) {
+            $expression = (string) preg_replace('/\b(?:__|trans_choice|config)\(\s*\'[^\']*\'/', '', (string) file_get_contents((new ReflectionClass($class))->getFileName() ?: ''));
+            preg_match_all("/'((?:legal|obligation)\.[^']+)'/", $expression, $handed);
+
+            return array_values(array_unique(array_filter($handed[1], static fn (string $act): bool => preg_match(self::ACT, $act) === 1)));
+        }
+
         preg_match_all("/'([^']+)'/", $expression, $words);
         preg_match_all('/\bself::([A-Z][A-Z_]*)\b(?!\s*\[)/', $expression, $constants);
 
@@ -137,7 +176,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             }
 
             $class = $namespace[1].'\\'.basename((string) $file, '.php');
-            preg_match_all('/(?:audit(?:s|Logger|or)?|trail|AuditLogger::class\))(?:\(\))?->log\(\s*/i', $source, $found, PREG_OFFSET_CAPTURE);
+            preg_match_all('/(?:audit(?:s|Logger|or)?|trail|AuditLogger::class\))(?:\(\))?->log(?:Change)?\(\s*/i', $source, $found, PREG_OFFSET_CAPTURE);
 
             foreach ($found[0] as [$call, $at]) {
                 $calls[] = [$class, self::firstArgument($source, $at + strlen($call))];
