@@ -41,6 +41,7 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
     // controller owns the end of a session; what the end of a session means for the filters
     // is wired here, where both exist.
     _auth.onSessionEnded = _filters.reset;
+    _auth.companiesInScope = () => _filters.companyIds;
     _start();
   }
 

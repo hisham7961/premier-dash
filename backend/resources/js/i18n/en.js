@@ -3950,7 +3950,6 @@ export default {
         name: 'Name',
         nameAr: 'Arabic name',
         company: 'Company',
-        allCompanies: 'Every company you can see',
         companyHint: 'A dashboard about one company narrows every widget on it. It never opens a company you do not already hold.',
         share: 'Share with colleagues',
         shareHint: 'Sharing shares the arrangement, never the figures: each person sees their own companies and only the figures they are permitted.',

@@ -7,6 +7,7 @@
  */
 
 import { defineStore } from 'pinia';
+import { setRequestScope } from '../api/client.js';
 import { analytics as analyticsApi } from '../api/endpoints.js';
 
 const STORAGE_KEY = 'premier.filters';
@@ -101,13 +102,10 @@ export function companyGroups(companies) {
 /**
  * The account whose figures are on the screen, or null when naming one would say nothing.
  *
- * Null in three cases, all of them honest silence rather than a gap: the reader holds
- * companies in only one account, so a heading that is always the same word is noise; the
- * selection spans two accounts, so no single account is "the" account; or the server named no
- * account at all.
- *
- * An empty selection means "every company I may see" — the store's own convention — so it is
- * read as all of them, which spans every account the reader holds and therefore names none.
+ * Null in four cases, all of them honest silence rather than a gap: the reader holds companies
+ * in only one account, so a heading that is always the same word is noise; the selection is not
+ * known yet; it spans two accounts, so no single account is "the" account; or the server named
+ * no account at all.
  *
  * Built out of `companyGroups` rather than beside it, which is the whole point. This counted
  * distinct account *names* while the grouping counted ids, so two accounts that happen to
@@ -117,15 +115,14 @@ export function companyGroups(companies) {
  * grouping keys on is what stops the two from ever disagreeing again.
  *
  * @param {Array<object>} companies every company the reader may see
- * @param {Array<number>} selectedIds the switcher's current selection; empty means all
+ * @param {Array<number>} selectedIds the switcher's current selection
  * @returns {?string}
  */
 export function activeConnectionName(companies, selectedIds) {
     const all = companies ?? [];
     if (companyGroups(all).length < 2) return null;
 
-    const selected = selectedIds?.length ? selectedIds : all.map((company) => company.id);
-    const inScope = companyGroups(all.filter((company) => selected.includes(company.id)));
+    const inScope = companyGroups(all.filter((company) => (selectedIds ?? []).includes(company.id)));
 
     if (inScope.length !== 1) return null;
 
@@ -191,7 +188,12 @@ export const useFilterStore = defineStore('filters', {
         range: 'last_30_days',
         start: null,
         end: null,
-        companies: [], // empty = every company the user may see
+        /*
+         * The companies the figures cover, always named. Empty means only that the session has
+         * not arrived yet; it was once this store's spelling of "every company", while the
+         * server answers a request that names none for a single one.
+         */
+        companies: [],
         currency: null, // null = the user's own reporting currency
         taxBasis: 'excluding_tax',
         /*
@@ -311,27 +313,33 @@ export const useFilterStore = defineStore('filters', {
         },
 
         /*
-         * Drop a company id the reader may not see.
+         * Settle whose figures this tab shows, now that the session has arrived.
          *
-         * `restore()` validated the two fields that would make a request fail — the range and
-         * the tax presentation — and not the one that carries authority. A selection saved by
-         * the previous reader on this tab therefore came back for the next one, who could not
-         * clear it through the interface because the only control writes it back; and the hero
-         * named a company they had never been granted. The server refuses the scope rather
-         * than serving it, so this is a wrong question rather than a wrong answer — but
-         * `CompanyContext` already defines the intersection, and this mirrors it.
+         * A selection saved on this tab is kept as far as the reader may still hold it: ids
+         * outside the grant go, and so does a combination once `reports.view_combined` has,
+         * since the server refuses both on every read. Where nothing is left, the tab takes the
+         * company the server says it answers a silent request for, so that the control names it.
          *
-         * An empty result is an empty selection, which means "every company I may see" here,
-         * exactly as it does on the server.
+         * @param {Array<object>} companies every company the reader may choose between
+         * @param {Array<number>} landing `selected_company_ids` from the session
+         * @param {boolean} mayCombine whether the reader holds `reports.view_combined`
          */
-        confineToGranted(companies) {
+        confineToGranted(companies, landing = [], mayCombine = true) {
             const granted = (companies ?? []).map((company) => company.id);
             if (granted.length === 0) return;
 
-            const kept = this.companies.filter((id) => granted.includes(id));
-            if (kept.length === this.companies.length) return;
+            const allowed = (ids) => {
+                const held = (ids ?? []).filter((id) => granted.includes(id));
+                return held.length > 1 && !mayCombine ? [] : held;
+            };
+            const kept = allowed(this.companies);
+            const settled = kept.length > 0 ? kept : allowed(landing);
 
-            this.companies = kept;
+            if (settled.length === this.companies.length && settled.every((id) => this.companies.includes(id))) {
+                return;
+            }
+
+            this.companies = settled;
             this.persist();
         },
 
@@ -360,4 +368,19 @@ export const useFilterStore = defineStore('filters', {
             );
         },
     },
+});
+
+/*
+ * Every request names the companies this tab is showing, including the ones no page thought to
+ * scope. The server answers a request that names none for the selection stored last, which a
+ * second tab or the phone may have moved: the list said one company, and a record opened from it
+ * was looked for in another and not found.
+ */
+setRequestScope(() => {
+    try {
+        return useFilterStore().companies;
+    } catch {
+        // Before Pinia exists there is no reader and nothing to name.
+        return [];
+    }
 });

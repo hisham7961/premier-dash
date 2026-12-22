@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Models\AuditLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -189,8 +190,17 @@ final class HardeningTest extends TestCase
     #[Test]
     public function there_is_no_endpoint_that_writes_to_the_audit_log(): void
     {
+        // A legal audit is a review somebody runs over an entity's past periods. It keeps its own
+        // records and shares only the word with this trail, so its paths are named here one prefix
+        // at a time: any other writable path with "audit" in it still has to answer for itself.
+        $reviews = ['audit-runs', 'audit-findings'];
+
         $writable = collect(app('router')->getRoutes())
             ->filter(fn ($route) => str_contains($route->uri(), 'audit'))
+            ->reject(fn ($route) => Str::startsWith($route->uri(), array_map(
+                static fn (string $review): string => 'api/v1/legal/entities/{entity}/'.$review,
+                $reviews,
+            )))
             ->reject(fn ($route) => $route->methods() === ['GET', 'HEAD'])
             ->map(fn ($route) => implode('|', $route->methods()).' '.$route->uri())
             ->values()

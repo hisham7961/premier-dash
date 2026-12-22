@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 4517,
-    "web_count": 3471,
+    "count": 4516,
+    "web_count": 3470,
     "handset_count": 2669,
     "keys": [
         "abc.bandCount",
@@ -1120,7 +1120,6 @@
         "budgets.yearTitle",
         "builder.addTitle",
         "builder.addWidget",
-        "builder.allCompanies",
         "builder.bucket",
         "builder.cancel",
         "builder.closed",

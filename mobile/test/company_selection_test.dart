@@ -62,17 +62,6 @@ void main() {
       expect(sent, isEmpty, reason: 'a period change asked the server to store the company again');
     });
 
-    test('clearing the selection is a choice and is sent as the empty set', () {
-      final (filters, sent) = wired(chosen: {2});
-
-      filters.apply(preset: 'last_30_days', companies: const {}, tax: 'excluding', currency: null);
-
-      expect(sent, [<int>{}]);
-      // "Every company I may see" here; on the server the stored choice is cleared rather than
-      // left pinning the reader to a company they have just stopped choosing.
-      expect(filters.query.containsKey('companies'), isFalse);
-    });
-
     test('the set handed over is a copy, not the controller own', () {
       final (filters, sent) = wired();
 
@@ -107,6 +96,28 @@ void main() {
       expect(sent, isEmpty);
     });
 
+    test('the session names the company the server answers for', () {
+      final (filters, sent) = wired();
+      filters.setCanCombine(true);
+
+      filters.setAvailable(filters.available, landing: [2]);
+
+      expect(filters.companyIds, {2});
+      expect(filters.query['companies'], [2]);
+      expect(sent, isEmpty, reason: 'being told is not choosing');
+    });
+
+    test('a selection already made is kept as far as the reader may hold it', () {
+      final (kept, _) = wired(chosen: {1});
+      kept.setAvailable(kept.available, landing: [2]);
+      expect(kept.companyIds, {1});
+
+      // Without `reports.view_combined` the server refuses the pair on every read.
+      final (pair, _) = wired(chosen: {1, 2});
+      pair.setAvailable(pair.available, landing: [2]);
+      expect(pair.companyIds, {2});
+    });
+
     test('a controller with no hook installed is a controller, not a crash', () {
       final filters = FiltersController();
 
@@ -116,6 +127,54 @@ void main() {
         returnsNormally,
       );
     });
+  });
+
+  test('a request no screen scoped still names the companies being looked at', () async {
+    // The list was asked for with the filters and the record behind it with nothing, so once a
+    // web tab had chosen another company the record was looked for there and not found.
+    final seen = <Uri>[];
+    final api = ApiClient(
+      baseUrl: 'https://example.test/api/v1',
+      readToken: () async => 'token',
+      inner: MockClient((request) async {
+        seen.add(request.url);
+        return http.Response(
+          '{}',
+          200,
+          headers: {'content-type': 'application/json', 'x-premier-contract': '${Env.contract}'},
+        );
+      }),
+    )..readCompanies = () => {7, 3};
+
+    await api.get('/orders/41');
+    await api.get('/reports/run?format=csv');
+    await api.post('/legal/obligations/7/tasks', body: {'title': 'Collect the certificate'});
+    await api.get('/auth/me');
+    await api.get(
+      '/dashboard',
+      query: {
+        'companies': [9],
+      },
+    );
+    await api.put(
+      '/companies/selection',
+      body: {
+        'companies': [9],
+      },
+    );
+
+    expect(
+      [for (final uri in seen) uri.queryParametersAll['companies[]']],
+      [
+        ['3', '7'],
+        ['3', '7'],
+        ['3', '7'],
+        null,
+        ['9'],
+        null,
+      ],
+    );
+    expect(seen[1].queryParameters['format'], 'csv', reason: 'the path keeps its own query');
   });
 
   test('the switch is one PUT to the selection endpoint, with the ids sorted', () async {

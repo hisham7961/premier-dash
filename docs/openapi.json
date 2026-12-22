@@ -25661,7 +25661,7 @@
                 "properties": {
                     "user": {
                         "type": "object",
-                        "description": "The account, its permissions and its companies."
+                        "description": "The account and its permissions, the companies it may choose between (`companies`), and the ones a request that names none is answered for (`selected_company_ids`)."
                     },
                     "server_time": {
                         "type": "string",
