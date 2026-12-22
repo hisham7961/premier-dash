@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\StatedAmount;
+use App\Domain\Legal\StatedDays;
 use App\Models\Currency;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
@@ -32,7 +33,10 @@ final class PlaceResearch
     /** Who says so: a person read it in the source itself, or was told it. */
     public const STANDINGS = ['observed', 'asserted'];
 
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly PlaceTaxRules $rules = new PlaceTaxRules,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $given
@@ -48,7 +52,7 @@ final class PlaceResearch
             return [null, ['taxes_come_from_the_approved_rules']];
         }
 
-        [$row, $problems] = $this->read($dimension, $given);
+        [$row, $problems] = $this->read($jurisdictionId, $dimension, $given);
 
         if ($problems !== []) {
             return [null, array_values(array_unique($problems))];
@@ -82,7 +86,7 @@ final class PlaceResearch
      * @param  array<string, mixed>  $given
      * @return array{0: array<string, mixed>, 1: list<string>}
      */
-    private function read(string $dimension, array $given): array
+    private function read(int $jurisdictionId, string $dimension, array $given): array
     {
         $problems = [];
         $shape = ExpansionDimension::shapeOf($dimension);
@@ -120,6 +124,7 @@ final class PlaceResearch
             'statement' => $said,
             'statement_ar' => $saidAr,
             'amount' => null, 'amount_low' => null, 'amount_high' => null, 'currency' => null, 'items' => [],
+            'days_low' => null, 'days_high' => null, 'risks' => [],
             'outcome' => null, 'cap_percent' => null, 'applicability' => [],
             'assumptions' => $this->assumptions($given['assumptions'] ?? [], $problems),
             // A person's reading is checked by nobody until somebody says it was.
@@ -131,7 +136,15 @@ final class PlaceResearch
         ];
 
         if ($shape === ExpansionDimension::MONEY) {
-            $row = [...$row, ...$this->cost($given, (string) $asOf, $problems)];
+            $row = [...$row, ...$this->cost($dimension, $given, (string) $asOf, $problems)];
+        }
+
+        if ($dimension === ExpansionDimension::DISSOLUTION) {
+            $row = [...$row, ...self::length($given, $problems)];
+        }
+
+        if ($shape === ExpansionDimension::RISK_LIST) {
+            $row['risks'] = PlaceRisks::read($given['risks'] ?? [], array_column($this->rules->penaltyRulesOf($jurisdictionId), 'rule_id'), $problems);
         }
 
         if ($shape === ExpansionDimension::PERMISSION) {
@@ -146,26 +159,31 @@ final class PlaceResearch
     /**
      * One amount, a range, or the parts it is made of, whose sum is then the amount.
      *
+     * The steps of the way out may be listed without what they cost, and one figure may then be
+     * known for all of them together.
+     *
      * @param  array<string, mixed>  $given
      * @param  list<string>  $problems
      * @return array<string, mixed>
      */
-    private function cost(array $given, string $asOf, array &$problems): array
+    private function cost(string $dimension, array $given, string $asOf, array &$problems): array
     {
-        $parts = $this->parts($given['items'] ?? [], $asOf, $problems);
+        $parts = $this->parts($given['items'] ?? [], $dimension === ExpansionDimension::DISSOLUTION, $asOf, $problems);
+        $priced = array_filter($parts, static fn (array $part): bool => $part['amount'] !== null);
         [$one, $low, $high] = array_map(static fn (string $key): mixed => $given[$key] ?? null, ['amount', 'amount_low', 'amount_high']);
 
-        if (count(array_filter([$parts !== [], $one !== null, $low !== null || $high !== null])) > 1) {
+        if (count(array_filter([$priced !== [], $one !== null, $low !== null || $high !== null])) > 1) {
             $problems[] = 'give_an_amount_or_a_range_or_the_parts';
 
             return [];
         }
 
-        if ($parts !== []) {
-            $currencies = array_values(array_unique(array_column($parts, 'currency')));
+        if ($priced !== []) {
+            $currencies = array_values(array_unique(array_column($priced, 'currency')));
 
-            // Parts in several currencies have no one total to store: the comparison converts them.
-            return count($currencies) > 1 ? ['items' => $parts] : [
+            // No one total to store where the parts are in several currencies, which the comparison
+            // converts, or where one of them has no cost on file.
+            return count($currencies) > 1 || count($priced) < count($parts) ? ['items' => $parts] : [
                 'items' => $parts,
                 'currency' => $currencies[0],
                 'amount' => (string) array_reduce(
@@ -177,7 +195,7 @@ final class PlaceResearch
         }
 
         if ($one === null && $low === null && $high === null) {
-            return [];
+            return ['items' => $parts];
         }
 
         [$amount, $from, $to] = array_map(StatedAmount::of(...), [$one, $low, $high]);
@@ -191,6 +209,7 @@ final class PlaceResearch
         }
 
         return [
+            'items' => $parts,
             'amount' => $amount === null ? null : (string) $amount,
             'amount_low' => $from === null ? null : (string) $from,
             'amount_high' => $to === null ? null : (string) $to,
@@ -199,29 +218,64 @@ final class PlaceResearch
     }
 
     /**
+     * @param  bool  $areSteps  the steps of the way out, which may be known before what they cost is
      * @param  list<string>  $problems
-     * @return list<array{label: string, label_ar: string, amount: string, currency: string, as_of: string}>
+     * @return list<array<string, mixed>>
      */
-    private function parts(mixed $given, string $asOf, array &$problems): array
+    private function parts(mixed $given, bool $areSteps, string $asOf, array &$problems): array
     {
         $parts = [];
 
         foreach (is_array($given) ? $given : [] as $part) {
             $part = is_array($part) ? $part : [];
+            $unpriced = $areSteps && ($part['amount'] ?? null) === null;
             $amount = StatedAmount::of($part['amount'] ?? null);
             [$label, $labelAr] = [self::words($part['label'] ?? null), self::words($part['label_ar'] ?? null)];
             $on = ($part['as_of'] ?? null) === null ? $asOf : self::day($part['as_of']);
+            $costed = $amount !== null && in_array($part['currency'] ?? null, Currency::codes(), true);
 
-            if ($label === '' || $labelAr === '' || $amount === null || $on === null || ! in_array($part['currency'] ?? null, Currency::codes(), true)) {
-                $problems[] = 'each_part_has_a_name_and_an_amount';
+            if ($label === '' || $labelAr === '' || $on === null || (! $unpriced && ! $costed)) {
+                $problems[] = $areSteps ? 'each_step_has_a_name' : 'each_part_has_a_name_and_an_amount';
 
                 continue;
             }
 
-            $parts[] = ['label' => $label, 'label_ar' => $labelAr, 'amount' => (string) $amount, 'currency' => $part['currency'], 'as_of' => $on];
+            $days = $areSteps && ($part['days'] ?? null) !== null ? StatedDays::of($part['days']) : null;
+
+            if ($areSteps && ($part['days'] ?? null) !== null && $days === null) {
+                $problems[] = 'a_length_is_in_whole_days';
+            }
+
+            $parts[] = [
+                'label' => $label, 'label_ar' => $labelAr,
+                'amount' => $unpriced ? null : (string) $amount, 'currency' => $unpriced ? null : $part['currency'],
+                'as_of' => $on,
+                ...$areSteps ? ['days' => $days] : [],
+            ];
         }
 
         return $parts;
+    }
+
+    /**
+     * How long the way out takes, from the shortest to the longest, as the source gives it.
+     *
+     * @param  array<string, mixed>  $given
+     * @param  list<string>  $problems
+     * @return array{days_low: int|null, days_high: int|null}
+     */
+    private static function length(array $given, array &$problems): array
+    {
+        [$from, $to] = [$given['days_low'] ?? null, $given['days_high'] ?? null];
+        [$low, $high] = [StatedDays::of($from), StatedDays::of($to)];
+
+        if (($from === null) !== ($to === null) || ($low !== null && $high !== null && $low > $high)) {
+            $problems[] = 'a_length_has_two_ends';
+        } elseif ($from !== null && ($low === null || $high === null)) {
+            $problems[] = 'a_length_is_in_whole_days';
+        }
+
+        return ['days_low' => $low, 'days_high' => $high];
     }
 
     /**

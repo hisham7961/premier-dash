@@ -18,6 +18,7 @@ class LegalScope extends ChangeNotifier {
   int? _placeId;
   String? _activity;
   String? _asOf;
+  String? _rulesOn;
 
   Map<String, dynamic>? _directory;
   Set<int> _directoryOf = const {};
@@ -143,11 +144,21 @@ class LegalScope extends ChangeNotifier {
     );
   }
 
+  /// The day whose rules the places are compared by. Null is today, whichever day that is.
+  String? get rulesOn => _rulesOn;
+
+  void readRulesOn(String? day) {
+    if (_rulesOn == day) return;
+    _rulesOn = day;
+    notifyListeners();
+  }
+
   void reset() {
     _entityId = null;
     _placeId = null;
     _activity = null;
     _asOf = null;
+    _rulesOn = null;
     _periodKey = null;
     _booksOf = null;
     _directory = null;
