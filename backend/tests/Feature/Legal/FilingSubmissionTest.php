@@ -177,6 +177,10 @@ final class FilingSubmissionTest extends TestCase
         $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission.'/receipt', ['receipt_document_id' => $receipt->id])
             ->assertOk()->assertJsonPath('data.submissions.0.receipt.id', (int) $receipt->id);
 
+        // Another paper does not take the place of the one on record.
+        $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$submission.'/receipt', ['receipt_document_id' => $this->paper($this->entity)->id])
+            ->assertUnprocessable()->assertJsonPath('problems', ['receipt_already_recorded']);
+
         $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems.0', 'already_filed');
     }
 
