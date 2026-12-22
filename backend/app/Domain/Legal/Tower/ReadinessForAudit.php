@@ -234,7 +234,7 @@ final readonly class ReadinessForAudit
      */
     private static function duties(TowerScope $scope): Builder
     {
-        return LegalObligation::query()
+        return $scope->narrow(LegalObligation::query())
             ->whereIn('legal_entity_id', $scope->ids())
             ->whereNotIn('applicability', ['no', 'exempt'])
             ->pastDueAt($scope->now)

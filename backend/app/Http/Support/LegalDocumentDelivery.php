@@ -31,9 +31,7 @@ final class LegalDocumentDelivery
     /** @param  array<string, mixed>  $via  the record it was asked for through, for the trail */
     public function hand(LegalDocument $document, User $reader, array $via = []): StreamedResponse|JsonResponse
     {
-        $attachment = $document->attachment;
-
-        abort_if($attachment === null, 404);
+        abort_if($document->attachment === null, 404);
 
         if (! DocumentDisclosure::visibleTo($reader)->files) {
             return response()->json([
@@ -42,6 +40,22 @@ final class LegalDocumentDelivery
                 'problems' => ['withheld:file'],
             ], 403);
         }
+
+        return $this->give($document, $reader, $via);
+    }
+
+    /**
+     * The same for one paper this reader brought in, or was given by somebody who could have taken
+     * it themselves. That decision stands in the place of the rule about names, and the caller has
+     * made sure there was one.
+     *
+     * @param  array<string, mixed>  $via
+     */
+    public function give(LegalDocument $document, User $reader, array $via): StreamedResponse|JsonResponse
+    {
+        $attachment = $document->attachment;
+
+        abort_if($attachment === null, 404);
 
         [$bytes, $problems] = $this->register->openOriginal($document);
 

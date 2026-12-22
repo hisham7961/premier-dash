@@ -25,11 +25,17 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalContractReviewTool;
 use App\Domain\Ai\Tools\Definitions\LegalDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
+use App\Domain\Ai\Tools\Definitions\LegalLawTool;
+use App\Domain\Ai\Tools\Definitions\LegalMissingDocumentsTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
+use App\Domain\Ai\Tools\Definitions\LegalRisksTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
+use App\Domain\Ai\Tools\Definitions\LegalTaxDueTool;
+use App\Domain\Ai\Tools\Definitions\LegalWorkpaperPackTool;
 use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
 use App\Domain\Ai\Tools\Definitions\ReorderTool;
 use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
@@ -190,6 +196,12 @@ class AppServiceProvider extends ServiceProvider
             app(LegalDocumentsTool::class),
             app(LegalRemediationTool::class),
             app(LegalExpansionTool::class),
+            app(LegalTaxDueTool::class),
+            app(LegalMissingDocumentsTool::class),
+            app(LegalLawTool::class),
+            app(LegalContractReviewTool::class),
+            app(LegalRisksTool::class),
+            app(LegalWorkpaperPackTool::class),
         ], app(GuardrailToolGuard::class)));
     }
 
@@ -280,6 +292,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(10)->by('challenge:'.substr((string) $request->input('challenge_token'), 0, 16)),
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
+
+        // Somebody with a link and no account: an invitation, or a room of documents. The link is
+        // too long to guess, and this keeps a program from trying. By address and by nothing the
+        // caller sends, because what they send is what is being guessed.
+        RateLimiter::for('outside', fn (Request $request) => Limit::perMinute(30)->by('ip:'.$request->ip()));
 
         RateLimiter::for('api', fn (Request $request) => $request->user()
             ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())

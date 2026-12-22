@@ -140,7 +140,6 @@ const changedIn = (version) => (version.changed.length === 0
         <UiInput id="study-rules-on" type="date" :model-value="rulesOn || (comparison?.rules_as_of ?? '')" @update:model-value="readOn" />
       </UiField>
     </template>
-    <nav class="back" :aria-label="t('legal.expansion.title')"><router-link :to="{ name: 'legal.expansion' }">{{ t('legal.expansion.back') }}</router-link></nav>
 
     <RecordState :resource="record" :title="t('legal.expansion.notHere')" :body="t('legal.expansion.notHereBody')">
       <AlertBanner v-if="!isLatest" tone="info" icon="i" :title="isolateFigures(t('legal.expansion.olderVersion', { n: one.versions.find(({ is_this: here }) => here)?.version }))">
@@ -214,8 +213,6 @@ const changedIn = (version) => (version.changed.length === 0
 </template>
 
 <style scoped>
-.back { font-size: 13.5px; }
-.back a { font-weight: 600; color: var(--brand-ink); }
 .quiet { margin: 8px 0 0; padding: 0; max-width: 46rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); list-style: none; }
 .notice {
     margin: 12px 0 0;

@@ -274,6 +274,7 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
     const { createMemoryHistory, createRouter } = await import('vue-router');
     const { i18nPlugin, setLocale } = await import('../i18n/index.js');
     const { permissionGuard, routes } = await import('../router.js');
+    const { holdWayBack } = await import('../lib/legalTrail.js');
     const { useFilterStore } = await import('../stores/filters.js');
     const { useUiStore } = await import('../stores/ui.js');
 
@@ -292,6 +293,7 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
     app.use(i18nPlugin);
     setLocale(locale, true);
     router.beforeEach(permissionGuard);
+    router.beforeResolve(holdWayBack(router));
 
     /** Until every request is answered and what it changed has been drawn. */
     async function settle() {

@@ -23,8 +23,8 @@ final class CasesInScope
     /** @return array{figure: Metric, companies: array<int, array{open: int, late: int, undated: int}>} */
     public function of(TowerScope $scope): array
     {
-        $companies = array_fill_keys($scope->ids(), ['open' => 0, 'late' => 0, 'undated' => 0]);
-        $recorded = LegalCase::query()->authoritative()->whereIn('legal_entity_id', $scope->ids());
+        $companies = array_fill_keys($scope->everybodysIds(), ['open' => 0, 'late' => 0, 'undated' => 0]);
+        $recorded = $scope->narrow(LegalCase::query()->authoritative()->whereIn('legal_entity_id', $scope->everybodysIds()));
 
         if (! $recorded->clone()->exists()) {
             [$en, $ar] = TowerWords::pair('cases.none_on_record');
@@ -38,7 +38,7 @@ final class CasesInScope
             ->orderBy('id')
             ->get()
             ->map(static function (LegalCase $case) use ($scope): array {
-                $entity = $scope->entities[(int) $case->legal_entity_id];
+                $entity = $scope->everyone[(int) $case->legal_entity_id];
                 $today = $scope->dayOf($entity);
                 [$next, $is] = self::next($case, $today);
 

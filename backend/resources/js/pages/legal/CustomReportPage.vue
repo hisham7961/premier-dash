@@ -5,7 +5,6 @@
  */
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import BackLink from '../../components/legal/BackLink.vue';
 import CustomReportForm from '../../components/legal/filings/CustomReportForm.vue';
 import DataTable from '../../components/DataTable.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -101,8 +100,6 @@ const take = () => download(async () => exportsApi.download(tokenOf((await api.e
       <UiButton size="sm" :loading="opening !== null" @click="ask(one)">{{ t('legal.filing.reports.change') }}</UiButton>
       <UiButton size="sm" variant="ghost" @click="remove">{{ t('legal.filing.reports.remove') }}</UiButton>
     </template>
-
-    <BackLink :to="{ name: 'legal.filing.reports' }" :label="t('legal.filing.reports.back')" />
 
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.reports.notHere')" :body="t('legal.filing.reports.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="ran" :rows="6">

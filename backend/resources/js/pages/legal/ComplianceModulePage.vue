@@ -126,10 +126,6 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
     entity
     :period="module?.panels.includes('invoice_readiness') ?? false"
   >
-    <template #actions>
-      <router-link :to="{ name: `legal.${workspace}`, query: entityId ? { entity: entityId } : {} }" class="back">{{ t(`legal.modules.${workspace}`) }}</router-link>
-    </template>
-
     <ResourceState :resource="answer" :rows="6">
       <ModuleApplies v-if="!tool" :module="module" :planned="planned" />
 
@@ -177,7 +173,6 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
 </template>
 
 <style scoped>
-.back { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .unused { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
 .unused li { display: grid; gap: 4px 20px; padding: 12px 2px; }
 .unused li + li { border-block-start: 1px solid var(--border); }

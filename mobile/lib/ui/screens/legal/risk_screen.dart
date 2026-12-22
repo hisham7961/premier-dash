@@ -16,10 +16,12 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'case_acts.dart';
 import 'case_screen.dart';
+import 'duty_pieces.dart' show MissingPieces, linkerOf;
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'record_trail.dart';
 import 'risk_acts.dart';
+import 'risk_rule.dart';
 import 'risk_words.dart';
 
 class RiskScreen extends StatelessWidget {
@@ -60,6 +62,14 @@ class RiskScreen extends StatelessWidget {
         if (rowsOf(risk['cases']) case final cases when cases.isNotEmpty)
           _cases(context, strings, cases),
         _evidence(context, strings, risk),
+        BrokenRule(desk: desk, risk: risk),
+        if (rowsOf(mapOf(risk['applicability'])['missing']) case final missing
+            when missing.isNotEmpty)
+          MissingPieces(
+            missing,
+            title: strings('legal.risk.rule.missing'),
+            link: linkerOf(context, desk),
+          ),
         _work(context, strings, risk, people),
         _closing(context, strings, risk),
         FoldedParts([
@@ -429,12 +439,6 @@ class RiskScreen extends StatelessWidget {
       ),
       if (risk['determining_document'] case final document?)
         Fact(strings('legal.risk.confirm.document'), isolated('$document')),
-      if (inLanguage(strings, risk['rule_title'], risk['rule_title_ar']) case final rule?)
-        Fact(
-          strings('legal.risk.ruleBroken'),
-          rule,
-          note: risk['source_locator'] == null ? null : written('${risk['source_locator']}'),
-        ),
       if (risk['remediation_plan'] case final plan?)
         Fact(strings('legal.risk.form.plan'), written('$plan')),
       if (needed.isNotEmpty) Fact(strings('legal.risk.form.neededToClose'), formats.list(needed)),
@@ -446,6 +450,7 @@ class RiskScreen extends StatelessWidget {
     'determination' => strings('legal.risk.determination.$value'),
     'remediation_state' || 'closed_as' || 'close_as' => strings('legal.risk.remediation.$value'),
     'evidence' => strings('legal.risk.evidenceKind.$value'),
+    'conditions' => strings('legal.risk.rule.answered.$value'),
     _ => null,
   };
 }

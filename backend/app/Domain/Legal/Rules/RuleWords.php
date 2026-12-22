@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Worded;
@@ -214,13 +216,20 @@ final class RuleWords
             }
         }
 
+        // A question put to a person, under one of the names this platform asks it by.
+        $supposed = SuppositionName::labels()[$name] ?? null;
+
+        if ($supposed !== null) {
+            return $supposed;
+        }
+
         $plain = ucfirst(str_replace('_', ' ', $name));
 
         return ['en' => $plain, 'ar' => $plain];
     }
 
     /** @return array{en: string, ar: string} */
-    private static function fact(string $key, string $type): array
+    public static function fact(string $key, string $type): array
     {
         $what = ['en' => (string) __('legal_entities.asked.'.$key, [], 'en'), 'ar' => (string) __('legal_entities.asked.'.$key, [], 'ar')];
         $field = FactEvidence::fieldRead($key, $type)
@@ -404,6 +413,10 @@ final class RuleWords
             return self::figure($value, $outcome['unit']);
         }
 
+        if ($field === 'answer' && is_string($value) && in_array($value, array_merge(...array_values(CrossBorderVocabulary::ANSWERS)), true)) {
+            return self::say('cross_border_answer.'.$value);
+        }
+
         if ($field === 'most_held_from_abroad') {
             return self::figure($value, 'percent');
         }
@@ -481,7 +494,7 @@ final class RuleWords
             RuleInputs::INTEGER => self::same(self::grouped((string) $value)),
             RuleInputs::DATE => self::day((string) $value),
             RuleInputs::COUNTRY_CODE => self::country((string) $value),
-            default => self::same($value),
+            default => CodedValue::named((string) $value, $spec) ?? self::same($value),
         };
     }
 

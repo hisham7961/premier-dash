@@ -94,7 +94,46 @@ return [
         'no_place' => 'No place is recorded for these companies, so there is no coverage to report.',
     ],
 
+    // What a change in an official text has come to for these companies.
+    'impact' => [
+        'not_assessed' => 'Nobody has looked at what it means for these companies',
+        'assessed' => 'Its effect is written down and waits for a decision',
+        'approved' => 'Decided and taken up',
+        'set_aside' => 'Looked at and set aside',
+    ],
+
+    // What wants somebody, a sentence each.
+    'attention' => [
+        'duties_late' => '{1} One duty is past its day, and nothing shows it was met.|[2,*] :count duties are past their day, and nothing shows they were met.',
+        'licences_expired' => '{1} One licence has run out.|[2,*] :count licences have run out.',
+        'cases_late' => '{1} One open case is past its next date.|[2,*] :count open cases are past their next date.',
+        'risks_suspected' => '{1} One critical risk is suspected, and nobody has confirmed it or ruled it out.|[2,*] :count critical risks are suspected, and nobody has confirmed them or ruled them out.',
+        'licences_due' => '{1} One licence runs out within :days days.|[2,*] :count licences run out within :days days.',
+        'changes' => '{1} One change in an official text waits for a decision.|[2,*] :count changes in official texts wait for a decision.',
+        'pages_unread' => '{1} One official page no longer reads as it did, and nobody has looked at it.|[2,*] :count official pages no longer read as they did, and nobody has looked at them.',
+        'cross_border' => '{1} One question about business across borders has to be settled.|[2,*] :count questions about business across borders have to be settled.',
+        'approvals' => '{1} One request waits for approval.|[2,*] :count requests wait for approval.',
+        'approvals_yours' => '{0} None of them is yours to decide.|{1} One of them is yours to decide.|[2,*] :count of them are yours to decide.',
+        'work_stopped' => '{1} One piece of work is stopped.|[2,*] :count pieces of work are stopped.',
+
+        'none_of' => 'None at the moment: :names.',
+        'none' => [
+            'breaches' => 'confirmed breaches',
+            'duties_late' => 'duties past their day',
+            'licences_expired' => 'licences that have run out',
+            'cases_late' => 'cases past their next date',
+            'risks_suspected' => 'suspected critical risks',
+            'licences_due' => 'licences about to run out',
+            'changes' => 'changes in official texts to decide',
+            'pages_unread' => 'official pages to look at again',
+            'cross_border' => 'questions about business across borders',
+            'approvals' => 'requests for approval',
+            'work_stopped' => 'work that is stopped',
+        ],
+    ],
+
     'definitions' => [
+        'of_the_whole_company' => 'Tax, legal costs, how complete a record is and how ready the books are belong to a company as a whole. They are shown for the companies present in the place you chose.',
         'overdue' => 'Duties that apply, whose day has passed where they are owed, and that nothing shows to have been met.',
         'due_soon' => 'Duties that apply, fall due within :days days, and are not yet shown to have been met.',
         'source_checks' => 'Official pages whose text differed from the version on record and that nobody has looked at.',

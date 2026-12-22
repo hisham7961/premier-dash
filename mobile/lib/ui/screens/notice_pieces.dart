@@ -1,0 +1,149 @@
+/// One notice, wherever notices are listed: what it says, where that can be read, and who has taken
+/// it on.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/strings.dart';
+import '../../models/json.dart';
+import '../../models/papers.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
+import 'legal/act_sheet.dart';
+import 'legal/legal_links.dart';
+import 'legal/paper_pieces.dart';
+import 'record_detail_screens.dart';
+
+/// The words of a notice in the language on screen, whichever one the server answered in.
+String noticeSays(Strings strings, Json row, String field) =>
+    inLanguage(strings, row['${field}_en'], row['${field}_ar']) ?? '${row[field] ?? ''}';
+
+/// Where a notice leads, or null where this app has no page for it.
+///
+/// Beside the legal center's pages, only the links that name a record are honoured. A link to a
+/// section opens nothing, because pushing a whole tab over the list is not what tapping a notice
+/// means, and one that cannot go anywhere draws no tap target at all.
+Future<void> Function()? followNotice(
+  BuildContext context,
+  Json row, {
+  required AuthController auth,
+  FiltersController? filters,
+}) {
+  final address = '${row['deep_link'] ?? ''}';
+
+  if (filters != null) {
+    final legal = legalLink(context, address, auth: auth, filters: filters);
+    if (legal != null) return legal;
+  }
+
+  final record = RegExp(r'^/(orders|invoices|products)/(\d+)$').firstMatch(address);
+  if (record == null) return null;
+
+  final id = int.parse(record[2]!);
+  final title = noticeSays(Strings.of(context), row, 'title');
+
+  return () => openPage<void>(context, switch (record[1]) {
+    'orders' => RecordDetailScreen.order(auth: auth, id: id, title: title, filters: filters),
+    'invoices' => RecordDetailScreen.invoice(auth: auth, id: id, title: title, filters: filters),
+    _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
+  });
+}
+
+/// Opening one is reading it. Whether that was kept must not hold the reader back.
+Future<void> openNotice(
+  BuildContext context,
+  Json row,
+  Future<void> Function() follow, {
+  required AuthController auth,
+  FiltersController? filters,
+}) {
+  if (row['read_at'] == null) auth.notifications.markRead(ids: [idOf(row['id'])]).ignore();
+
+  final company = filters?.bringIntoView([for (final one in listOf(row['companies'])) idOf(one)]);
+  if (company != null) {
+    sayDone(
+      context,
+      Strings.of(context)('notifications.nowShowing', {'company': named(company.displayName)}),
+    );
+  }
+
+  return follow();
+}
+
+/// What a notice says, how serious it is, when it was written, and who has taken it on.
+class NoticeWords extends StatelessWidget {
+  const NoticeWords(this.row, {super.key, required this.takeOn, required this.onTaken});
+
+  final Json row;
+
+  /// Reading a notice is not answering it. A matter that waits for somebody says so until one of
+  /// those who were told takes it on, and then says who.
+  final Future<Json> Function() takeOn;
+  final Future<void> Function(Object answer) onTaken;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    final formats = formatsOf(context);
+    final unread = row['read_at'] == null;
+    final severity = '${row['severity'] ?? 'info'}';
+    final data = mapOf(row['data']);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Expanded(
+              child: Text(
+                noticeSays(strings, row, 'title'),
+                style: text.titleMedium?.copyWith(
+                  fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+                ),
+              ),
+            ),
+            StatusChip(
+              strings('notifications.severity.$severity'),
+              tone: switch (severity) {
+                'danger' => colors.negative,
+                'warning' => colors.warning,
+                'success' => colors.positive,
+                _ => colors.info,
+              },
+            ),
+          ],
+        ),
+        ProseText(noticeSays(strings, row, 'body'), style: text.bodyMedium),
+        // An alert whose limit could not be applied says so on its own face: held back in
+        // silence, it would read as nothing having happened.
+        if (data['threshold_applied'] == false && '${data['threshold_note'] ?? ''}'.isNotEmpty)
+          NoteBox(tone: Urgency.warning, lines: ['${data['threshold_note']}']),
+        if (((row['level'] as num?) ?? 1) > 1)
+          ProseText(strings('notifications.raised'), style: text.bodySmall),
+        if (row['acknowledged_by'] case final who?)
+          ProseText(
+            strings('notifications.takenOn', {
+              'name': named(who),
+              'date': isolated(formats.dateTime(row['acknowledged_at'] as String?)),
+            }),
+            style: text.bodySmall,
+          ),
+        if (row['needs_answer'] == true)
+          ActRow([RecordAct(strings('notifications.takeOn'), takeOn)], done: onTaken),
+        Text(
+          together(strings, [
+            if (unread) strings('notifications.isUnread'),
+            isolated(formats.dateTime('${row['created_at']}')),
+          ]),
+          style: text.bodySmall?.copyWith(color: colors.subtle),
+        ),
+      ],
+    );
+  }
+}

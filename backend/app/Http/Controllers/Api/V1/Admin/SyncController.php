@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
@@ -74,6 +75,7 @@ final class SyncController extends Controller
             ->where('odoo_connection_id', $connection->id)
             ->get(['model', 'available', 'readable'])
             ->keyBy('model');
+        $notOffered = $this->notOffered($connection);
 
         $steps = $checkpoints->map(function (SyncCheckpoint $checkpoint) use ($now, $latest, $unique, $capabilities, $connection): array {
             $interval = $checkpoint->intervalSeconds();
@@ -179,13 +181,14 @@ final class SyncController extends Controller
                     'api_key_days_remaining' => $connection->keyDaysRemaining(),
                 ],
                 'steps' => $steps,
+                'not_offered' => $notOffered,
                 'recent_jobs' => $recent,
                 'active_run' => $this->presentRun(SyncRun::active($connection->id), $connection),
                 'last_run' => $this->presentRun(
                     SyncRun::query()->where('odoo_connection_id', $connection->id)->whereNotIn('status', SyncRun::ACTIVE)->latest('id')->first(),
                     $connection,
                 ),
-                'historical_import' => $this->historicalImport($steps, $connection, $capabilities),
+                'historical_import' => $this->historicalImport($steps, $connection, $capabilities, array_column($notOffered, 'step_key')),
                 'last_error' => $newestError === null ? null : [
                     'model' => $newestError->model,
                     'error_code' => $newestError->error_code,
@@ -332,6 +335,7 @@ final class SyncController extends Controller
                 'error' => 'not_a_reconciliation',
                 'message' => 'Only a reconciliation retires mirrored records, so only a '
                     .'reconciliation can be authorised to retire a large share of a table.',
+                'message_ar' => 'المطابقة وحدها هي التي تزيل السجلات المنسوخة، فلا يُؤذن لغيرها بإزالة جزء كبير من جدول.',
             ], 422);
         }
 
@@ -339,6 +343,7 @@ final class SyncController extends Controller
             return response()->json([
                 'error' => 'confirmation_required',
                 'message' => 'A full read of every model is heavy. Confirm it explicitly (confirm: true).',
+                'message_ar' => 'القراءة الكاملة لكل الجداول ثقيلة. أكّد أنك تريدها.',
             ], 422);
         }
 
@@ -350,6 +355,7 @@ final class SyncController extends Controller
             return response()->json([
                 'error' => 'setup_incomplete',
                 'message' => 'This account is not ready to synchronise yet.',
+                'message_ar' => 'هذا الحساب غير جاهز للمزامنة بعد.',
                 'blocked_by_step' => $blocking['key'],
                 'reason' => $blocking['reason'],
                 'action' => $blocking['action'],
@@ -583,6 +589,7 @@ final class SyncController extends Controller
         return response()->json([
             'error' => 'sync_in_progress',
             'message' => 'A synchronisation is already running for this connection. Wait for it to finish.',
+            'message_ar' => 'توجد مزامنة قيد التنفيذ لهذا الاتصال. انتظر حتى تنتهي.',
             'meta' => [
                 'run_id' => $active?->id,
                 'mode' => $active?->mode,
@@ -649,6 +656,7 @@ final class SyncController extends Controller
             'error' => 'sync_lock_held',
             'message' => 'A previous run of this job still holds its lock on this connection, so '
                 .'nothing was queued. The lock expires on its own; try again shortly.',
+            'message_ar' => 'ما زال تشغيل سابق لهذه المهمة يحجز هذا الاتصال، فلم يُضف شيء إلى قائمة الانتظار. ينتهي الحجز وحده. حاول مرة أخرى بعد قليل.',
             'meta' => [
                 'mode' => $mode,
                 'unique_id' => $uniqueId,
@@ -817,10 +825,42 @@ final class SyncController extends Controller
     }
 
     /**
+     * The datasets this account does without, and why. None of them is a fault.
+     *
+     * @return list<array{step_key: string, model: string, reason: string, checked_at: ?string}>
+     */
+    private function notOffered(OdooConnection $connection): array
+    {
+        $asked = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereIn('model', ModelRegistry::modelsThatMayBeLeftOut())
+            ->get()
+            ->keyBy('model');
+
+        $out = [];
+
+        foreach (MapperRegistry::steps() as $step) {
+            $reason = $asked->get($step['model'])?->obstacle();
+
+            if ($reason !== null) {
+                $out[] = [
+                    'step_key' => $step['key'],
+                    'model' => $step['model'],
+                    'reason' => $reason,
+                    'checked_at' => $asked[$step['model']]->probed_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * @param  list<array<string, mixed>>  $steps
+     * @param  list<string>  $notOffered  steps this account does without
      * @return array<string, mixed>
      */
-    private function historicalImport(array $steps, OdooConnection $connection, $capabilities): array
+    private function historicalImport(array $steps, OdooConnection $connection, $capabilities, array $notOffered): array
     {
         $byKey = collect($steps)->keyBy('step_key');
         $applicable = 0;
@@ -834,7 +874,7 @@ final class SyncController extends Controller
             // before one is made), and nothing to import.
             $coverage = $byKey[$key]['coverage'] ?? ($capability !== null && ! $capability->available ? 'unavailable' : 'never_synced');
 
-            if ($coverage === 'unavailable') {
+            if ($coverage === 'unavailable' || in_array($key, $notOffered, true)) {
                 continue;
             }
 

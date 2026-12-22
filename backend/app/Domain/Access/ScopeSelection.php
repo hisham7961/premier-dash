@@ -197,7 +197,7 @@ final class ScopeSelection
         return Company::query()
             ->when(
                 ! $user->is_owner,
-                fn (Builder $companies) => $companies->whereIn('id', $user->companyAccess()->pluck('company_id')),
+                fn (Builder $companies) => $companies->whereIn('id', CompanyContext::givenTo($user)),
             )
             ->where('is_active', true)
             ->where('is_selected', true)

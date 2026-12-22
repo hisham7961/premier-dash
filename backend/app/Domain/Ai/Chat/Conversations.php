@@ -57,8 +57,8 @@ final class Conversations
      * One sentence whatever was lost, because which of them it was is itself something to learn.
      */
     public const WITHHELD = [
-        'en' => 'This part of the conversation covers a company you no longer have access to, so it cannot be shown.',
-        'ar' => 'هذا الجزء من المحادثة يخصّ شركة لم تعد ضمن صلاحيتك، فلا يمكن عرضه.',
+        'en' => 'This covers a company you no longer have access to, so it cannot be shown.',
+        'ar' => 'هذا يخصّ شركة لم تعد ضمن صلاحيتك، فلا يمكن عرضه.',
     ];
 
     public function __construct(
@@ -403,6 +403,12 @@ final class Conversations
                 'id' => (string) $about['id'],
                 'name' => isset($about['label']) ? (string) $about['label'] : null,
             ];
+        }
+
+        // Whom a contract names is not kept on the question, so it is read off the contract again.
+        // One the reader can no longer open has no turn here to replay.
+        if (in_array($about['kind'] ?? null, AskedAbout::LEGAL, true) && ($about['id'] ?? null) !== null) {
+            $out = [...$out, ...app(Subjects::class)->namedIn((string) $about['kind'], (string) $about['id'])];
         }
 
         return $out;

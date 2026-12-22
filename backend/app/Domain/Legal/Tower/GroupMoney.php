@@ -57,7 +57,7 @@ final readonly class GroupMoney
             'currency' => null,
             'conversion' => self::conversion('nothing_to_convert'),
             'left_out' => array_values(array_map(
-                static fn (int $id, Metric $why): array => [...TowerScope::named($scope->entities[$id]), 'why' => $why],
+                static fn (int $id, Metric $why): array => [...TowerScope::named($scope->everyone[$id]), 'why' => $why],
                 array_keys($without),
                 $without,
             )),
@@ -75,7 +75,7 @@ final readonly class GroupMoney
             }
 
             if ($mayLeaveOut !== null && ! in_array($why->reason, $mayLeaveOut, true)) {
-                $named = TowerScope::named($scope->entities[$id]);
+                $named = TowerScope::named($scope->everyone[$id]);
                 [$en, $ar] = TowerWords::pair('money.not_everybody_has_one', ['name' => $named['name']], ['name' => $named['name_ar']]);
 
                 return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $meta, $ar);
@@ -91,7 +91,7 @@ final readonly class GroupMoney
         $companies = [];
 
         foreach (array_keys($amounts) as $id) {
-            $companies[$id] = EntityBooks::verifiedCompanies($scope->entities[$id]);
+            $companies[$id] = EntityBooks::verifiedCompanies($scope->everyone[$id]);
         }
 
         if (count(EntityBooks::connectionsOf(array_merge(...array_values($companies)))) > 1) {
@@ -201,7 +201,7 @@ final readonly class GroupMoney
         $said = array_unique(array_map(static fn (Metric $one): string => $one->reason.'|'.$one->detail, $figures));
 
         if (count($said) === 1) {
-            return Metric::unavailable((string) $first->reason, $first->detail, $meta, $first->detailAr);
+            return Metric::missingAs($first, $meta);
         }
 
         [$en, $ar] = TowerWords::pair('money.nobody_has_one');

@@ -82,6 +82,7 @@ final class PaymentController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'Viewing payments requires permission to view receivables or payables.',
+                'message_ar' => 'يحتاج الاطلاع على المدفوعات إلى صلاحية عرض الذمم المدينة أو الذمم الدائنة.',
             ], 403);
         }
 
@@ -93,6 +94,9 @@ final class PaymentController extends Controller
                 'message' => $asked === 'inbound'
                     ? 'Customer receipts require permission to view receivables.'
                     : 'Supplier payments require permission to view payables.',
+                'message_ar' => $asked === 'inbound'
+                    ? 'تحتاج مقبوضات العملاء إلى صلاحية عرض الذمم المدينة.'
+                    : 'تحتاج مدفوعات الموردين إلى صلاحية عرض الذمم الدائنة.',
             ], 403);
         }
 

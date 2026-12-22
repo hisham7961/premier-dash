@@ -43,12 +43,11 @@ final class EntityOnboardingController extends EntityRecordController
     {
         $begun = LegalOnboarding::query()->unfinished()->with(['legalEntity', 'startedBy'])->orderByDesc('updated_at')->get()
             ->filter(static fn (LegalOnboarding $row): bool => $row->legalEntity !== null);
-        $free = $this->directory->unclaimed(Company::query()->where('is_active', true)->pluck('id')->map(intval(...))->all());
 
         return response()->json([
             'data' => [
                 'unfinished' => $begun->map(fn (LegalOnboarding $row): array => $this->begun($row))->values()->all(),
-                'companies' => Company::query()->whereKey($free)->orderBy('name')->get()
+                'companies' => $this->directory->unclaimedCompanies()
                     ->map(static fn (Company $company): array => [
                         'id' => (int) $company->id, 'name' => $company->name,
                         'legal_name' => $company->legal_name, 'country_code' => $company->country_code, 'currency' => $company->currency_code,

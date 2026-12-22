@@ -370,7 +370,8 @@ final class GuardrailGateTest extends TestCase
             ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 10]],
             ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
         );
-        $this->establishedBreach($rule);
+        // Nobody recorded the staff, so only an authority's own decision can confirm the breach.
+        $this->establishedBreach($rule, decidedIn: 'FIX-DECISION-1');
         $this->refusingPolicy($rule);
 
         $outcome = $this->attempt($this->staff());

@@ -47,18 +47,21 @@ final class StateOfAffairs
     /**
      * @param  array<int, array{expired: int, due: int, not_recorded: int, on_record: int}>  $licences  as {@see LicencesInScope} counted them
      * @param  array<int, array{open: int, late: int, undated: int}>  $cases  as {@see CasesInScope} counted them
+     * @param  array<string, list<int>>  $off  the companies a part is turned off for, by what it is read from here
      * @return array{figure: Metric, companies: array<int, Metric>}
      */
-    public function of(TowerScope $scope, DutiesInScope $duties, array $licences, array $cases): array
+    public function of(TowerScope $scope, DutiesInScope $duties, array $licences, array $cases, array $off = []): array
     {
-        $ids = $scope->ids();
+        $ids = $scope->everybodysIds();
         $dated = static fn (object $duty): bool => $duty->applicability === 'yes' && $duty->due_on !== null;
         $undecided = static fn (object $duty): bool => $duty->applicability === 'unknown';
-        [$serious, $settled] = self::risks($ids);
-        $decisions = self::decisions($ids);
+        [$serious, $settled] = self::risks($scope->without($off[self::RISKS] ?? []));
+        // A decision is the company's own, wherever it was registered.
+        $decisions = self::decisions($scope->without($off[self::DECISIONS] ?? [])->ids());
         $companies = [];
 
         foreach ($ids as $id) {
+            $case = $cases[$id] ?? ['open' => 0, 'late' => 0, 'undated' => 0];
             $companies[$id] = [
                 self::input(
                     self::DUTIES,
@@ -76,9 +79,9 @@ final class StateOfAffairs
                 self::input(self::DECISIONS, $decisions[$id]['registered'] ?? 0, $decisions[$id]['required'] ?? 0, $decisions[$id]['unknown'] ?? 0),
                 self::input(
                     self::CASES,
-                    $cases[$id]['open'] - $cases[$id]['undated'] - $cases[$id]['late'],
-                    $cases[$id]['open'] - $cases[$id]['undated'],
-                    $cases[$id]['undated'],
+                    $case['open'] - $case['undated'] - $case['late'],
+                    $case['open'] - $case['undated'],
+                    $case['undated'],
                 ),
             ];
         }
@@ -108,12 +111,11 @@ final class StateOfAffairs
      * High and critical risks somebody stands behind, and those of them that were put right or
      * accepted. One taken back was never a risk.
      *
-     * @param  list<int>  $ids
      * @return array{0: array<int, int>, 1: array<int, int>}
      */
-    private static function risks(array $ids): array
+    private static function risks(TowerScope $scope): array
     {
-        $serious = LegalRisk::query()->authoritative()->whereIn('legal_entity_id', $ids)
+        $serious = $scope->narrow(LegalRisk::query()->authoritative()->whereIn('legal_entity_id', $scope->everybodysIds()))
             ->whereIn('severity', [RiskVocabulary::CRITICAL, RiskVocabulary::HIGH])
             ->where('remediation_state', '<>', RiskVocabulary::WITHDRAWN);
         $count = static fn ($risks): array => $risks->groupBy('legal_entity_id')

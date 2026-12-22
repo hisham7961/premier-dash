@@ -17,7 +17,6 @@ use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\RelatedParty;
@@ -173,7 +172,7 @@ final class LegalRelatedPartyController extends Controller
         );
 
         $rows = collect($page->items());
-        $companies = Company::query()->whereKey($rows->pluck('company_id')->unique())->get()->keyBy('id');
+        $companies = $this->books->companies($entity)->keyBy('id');
         $names = RelatedParty::query()->where('legal_entity_id', $entity->id)->whereKey($rows->pluck('party_id')->unique())->get()
             ->mapWithKeys(fn (RelatedParty $party): array => [(int) $party->id => $this->parties->mayName($party, $reader) ? $party->name : null]);
 

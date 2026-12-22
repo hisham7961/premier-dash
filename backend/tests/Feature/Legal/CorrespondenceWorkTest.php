@@ -369,6 +369,22 @@ final class CorrespondenceWorkTest extends TestCase
     }
 
     #[Test]
+    public function a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere(): void
+    {
+        $reply = (int) $this->onLetter($this->letterArrives()['id'], 'reply')->json('data.id');
+        $this->writes($reply)->assertCreated();
+        $this->onLetter($reply, 'approval-request')->assertCreated();
+        $shown = fn (): array => [
+            $this->actingAs($this->approver())->getJson('/api/v1/legal/inbox')->assertOk()->json('meta.waiting'),
+            parse_url((string) $this->getJson('/api/v1/legal/approvals')->assertOk()->json('data.0.record'), PHP_URL_PATH),
+        ];
+
+        self::assertSame([1, '/legal/correspondence/'.$reply], $shown());
+        DB::table('legal_correspondence')->where('id', $reply)->update(['company_id' => $this->harbourBooks->id]);
+        self::assertSame([0, ''], $shown());
+    }
+
+    #[Test]
     public function a_note_beside_a_request_is_for_whoever_may_read_the_letter(): void
     {
         $reply = (int) $this->onLetter($this->letterArrives()['id'], 'reply')->json('data.id');

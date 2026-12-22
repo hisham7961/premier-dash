@@ -51,7 +51,8 @@ final class ConfirmedCritical
                     'period_key' => (string) $row->period_key,
                     'due_on' => $row->due_on?->toDateString(),
                     'since' => $row->status_since?->toIso8601String(),
-                    'because' => StatusJudgement::explain($row->saysWhy()),
+                    // One that was written down by hand may give no reason.
+                    'because' => $row->saysWhy() === '' ? null : StatusJudgement::explain($row->saysWhy()),
                     'rule_version_id' => $row->determined_rule_version_id === null ? null : (int) $row->determined_rule_version_id,
                 ])
                 ->all(),

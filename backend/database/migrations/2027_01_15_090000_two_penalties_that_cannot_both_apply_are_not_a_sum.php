@@ -162,12 +162,6 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE legal_risks DROP CONSTRAINT IF EXISTS legal_risks_a_penalty_basis_has_an_amount');
-        DB::statement(<<<'SQL'
-            ALTER TABLE legal_risks
-            ADD CONSTRAINT legal_risks_a_penalty_basis_has_an_amount
-            CHECK (penalty_basis IS NULL OR penalty_amount IS NOT NULL)
-        SQL);
-
         foreach ([
             'legal_risks_a_band_has_two_ends_in_order',
             'legal_risks_a_penalty_is_a_point_or_a_band',
@@ -177,6 +171,14 @@ return new class extends Migration
         ] as $constraint) {
             DB::statement('ALTER TABLE legal_risks DROP CONSTRAINT IF EXISTS '.$constraint);
         }
+
+        // The two ends of a band go with their columns, and what they rested on says nothing alone.
+        DB::statement('UPDATE legal_risks SET penalty_basis = NULL WHERE penalty_amount IS NULL');
+        DB::statement(<<<'SQL'
+            ALTER TABLE legal_risks
+            ADD CONSTRAINT legal_risks_a_penalty_basis_has_an_amount
+            CHECK (penalty_basis IS NULL OR penalty_amount IS NOT NULL)
+        SQL);
 
         DB::statement('DROP INDEX IF EXISTS legal_risks_exclusivity_index');
 

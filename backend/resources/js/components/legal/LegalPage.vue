@@ -4,15 +4,20 @@
  *
  * `entity`, `period` and `follows` offer the choices the center remembers from page to page. A page
  * that asks for an entity draws its content only once there is one, so it never has to decide what
- * to show for nobody. See `README.md` beside this file.
+ * to show for nobody. The way back from a record stands above its title without being asked for. See
+ * `README.md` beside this file.
  */
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import EntityPicker from './EntityPicker.vue';
+import LegalTrail from './LegalTrail.vue';
 import PeriodPicker from './PeriodPicker.vue';
 import ViewPicker from './ViewPicker.vue';
 import PageBody from '../PageBody.vue';
 import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
+import WhatItNeeds from './WhatItNeeds.vue';
+import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -26,12 +31,23 @@ const props = defineProps({
     period: { type: Boolean, default: false },
     /** What else narrows the page's answer: `place`, `activity`, `day`. The page sends `useLegalView` of the same. */
     follows: { type: Array, default: () => [] },
+    /** Whose record is open, beside the way back from it: the chosen entity, or a name. */
+    whose: { type: [Boolean, String], default: false },
+    /** What only the record knows of the list it belongs to: what it is called (`label`), and what narrows it (`query`). */
+    within: { type: Object, default: null },
 });
 
 const { t } = useI18n();
 const directory = useLegalEntityStore();
+const route = useRoute();
 
 if (props.entity) useLegalEntity();
+
+const owner = computed(() => {
+    if (props.whose !== true) return props.whose || null;
+
+    return directory.entity && (directory.entity.display_name || directory.entity.name);
+});
 
 const waiting = computed(() => {
     if (!props.entity || directory.entity !== null) return null;
@@ -39,10 +55,16 @@ const waiting = computed(() => {
 
     return directory.state === 'idle' ? 'loading' : directory.state;
 });
+
+/** The part of the center this page is, which can be turned off for one entity and on for the next. */
+const part = legalModuleAt(route.path);
+const isOff = computed(() => props.entity && (directory.entity?.parts_off ?? []).includes(part?.key));
+const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key);
 </script>
 
 <template>
   <PageBody>
+    <LegalTrail :whose="owner" :within="within" />
     <PageHeader :title="title" :subtitle="subtitle">
       <template #actions><slot name="actions" /></template>
     </PageHeader>
@@ -64,7 +86,11 @@ const waiting = computed(() => {
         <slot name="choices" />
       </div>
 
-      <slot />
+      <StateBlock v-if="isOff" state="off" :body="t('states.offBody')" />
+      <template v-else>
+        <slot />
+        <WhatItNeeds v-if="saysWhatItNeeds" :part="part.key" />
+      </template>
     </template>
   </PageBody>
 </template>

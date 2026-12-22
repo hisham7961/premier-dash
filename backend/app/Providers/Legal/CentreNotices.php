@@ -30,6 +30,7 @@ final class CentreNotices implements LegalNotices
         private readonly DatedNotices $dated,
         private readonly FoundNotices $found,
         private readonly WaitingNotices $waiting,
+        private readonly OfficerNotices $officer,
         private readonly CentrePartsAtRest $resting,
     ) {}
 
@@ -58,7 +59,9 @@ final class CentreNotices implements LegalNotices
     public function stillStands(string $type, ?int $legalEntityId, array $data): bool
     {
         // Written before notices said what they were about, or by somebody else's detector.
-        if ($legalEntityId === null || (! isset($data['kind']) && ! isset($data['run_id']))) {
+        $ofTheOfficer = isset($data['officer_run_id']) || isset($data['outward_attempt_id']);
+
+        if ($legalEntityId === null || (! $ofTheOfficer && ! isset($data['kind']) && ! isset($data['run_id']))) {
             return false;
         }
 
@@ -66,7 +69,11 @@ final class CentreNotices implements LegalNotices
             return false;
         }
 
-        return $this->entities->runOnly($legalEntityId, function () use ($legalEntityId, $data): bool {
+        return $this->entities->runOnly($legalEntityId, function () use ($legalEntityId, $data, $ofTheOfficer): bool {
+            if ($ofTheOfficer) {
+                return $this->officer->stands($data);
+            }
+
             $entity = LegalEntity::query()->find($legalEntityId);
 
             return $entity instanceof LegalEntity
@@ -80,6 +87,7 @@ final class CentreNotices implements LegalNotices
         return match ($type) {
             NotificationTypes::LEGAL_APPROVAL_PENDING => $this->waiting->decisions($entity),
             NotificationTypes::LEGAL_MONITORING => $this->found->of($entity, $type, $window),
+            NotificationTypes::LEGAL_OFFICER => $this->officer->of($entity, $window),
             // What a text says today, and the day an announced one takes effect.
             NotificationTypes::LEGAL_REGULATION_CHANGED => [...$this->found->of($entity, $type, $window), ...$this->dated->of($entity, $type)],
             default => $this->dated->of($entity, $type),

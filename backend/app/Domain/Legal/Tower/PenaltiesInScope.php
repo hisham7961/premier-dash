@@ -31,8 +31,8 @@ final readonly class PenaltiesInScope
         $disclosure = new RiskDisclosure(exposure: $scope->seesExposure, parties: false);
         $companies = [];
 
-        foreach ($scope->entities as $id => $entity) {
-            $read = $this->exposure->for($entity, self::SINCE, $scope->dayOf($entity), $disclosure);
+        foreach ($scope->everyone as $id => $entity) {
+            $read = $this->exposure->for($entity, self::SINCE, $scope->dayOf($entity), $disclosure, $scope->placeId);
 
             $companies[(int) $id] = ['possible' => $read['potential'], 'imposed' => $read['imposed']];
         }
@@ -70,7 +70,7 @@ final readonly class PenaltiesInScope
             ]);
         }
 
-        $risks = LegalRisk::query()->whereIn('legal_entity_id', $scope->ids())->stillOpen()->authoritative()
+        $risks = $scope->narrow(LegalRisk::query()->whereIn('legal_entity_id', $scope->everybodysIds()))->stillOpen()->authoritative()
             ->where(static fn ($priced) => $priced->whereNotNull('penalty_amount')->orWhereNotNull('penalty_low'))
             ->orderByDesc('id')->get(['id', 'jurisdiction_id', 'legal_obligation_id', 'legal_rule_version_id', 'penalty_rule_version_id']);
         $ids = static fn (string ...$columns): array => array_values(array_filter(array_merge(

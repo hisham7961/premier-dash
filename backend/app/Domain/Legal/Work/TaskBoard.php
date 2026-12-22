@@ -7,12 +7,17 @@ namespace App\Domain\Legal\Work;
 use App\Models\Company;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalOutwardAttempt;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
@@ -97,6 +102,7 @@ final class TaskBoard
             $assignTo,
             $scope['legal_entity_id'] ?? null,
             $scope['company_id'] ?? null,
+            askedForAdvice: $kind === Task::ADVISER_REVIEW && $subject instanceof LegalAdviceReview,
         );
 
         if ($problems !== []) {
@@ -153,6 +159,9 @@ final class TaskBoard
                 'state' => Task::OPEN,
                 'target_on' => $attributes['target_on'] ?? null,
                 'created_by' => $by?->id,
+                // Said by the caller where it is not a person at a screen. Nobody named means a schedule.
+                'origin' => $attributes['origin'] ?? ($by === null ? Task::BY_A_SCHEDULE : Task::BY_A_PERSON),
+                'legal_officer_run_id' => $attributes['legal_officer_run_id'] ?? null,
 
                 // All three or none: an assignment with no assigner is work that appeared on
                 // somebody's list with nobody accountable for putting it there.
@@ -184,6 +193,11 @@ final class TaskBoard
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
+        }
+
+        // One adviser was asked, under one engagement. Another is asked afresh.
+        if ((string) $task->kind === Task::ADVISER_REVIEW) {
+            return [$task, ['this_stays_with_the_adviser']];
         }
 
         // Asked of the person being named. A task on the list of somebody who cannot open what it is
@@ -300,6 +314,13 @@ final class TaskBoard
         // Ticked off by hand, it would leave a changed text undecided and on nobody's list.
         if ($state === Task::DONE && $task->subject instanceof LegalSourceChange && $task->subject->isOpen()) {
             return [$task, ['the_text_is_not_decided_yet']];
+        }
+
+        // The same for what passes between a business and its adviser: the answer is what ends it.
+        if (in_array($state, Task::SETTLED, true)
+            && ($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest)
+            && $task->subject->isOpen()) {
+            return [$task, ['this_ends_with_its_answer']];
         }
 
         $task->forceFill([
@@ -467,8 +488,9 @@ final class TaskBoard
             ];
         }
 
-        // Work that comes round belongs to whoever it was set up for, company included.
-        if ($subject instanceof LegalStandingTask) {
+        // Work that comes round belongs to whoever it was set up for, company included, and so does an
+        // attempt to act outside that nobody has heard back about.
+        if ($subject instanceof LegalStandingTask || $subject instanceof LegalOutwardAttempt) {
             return [
                 Task::SCOPE_LEGAL_ENTITY,
                 [
@@ -498,6 +520,21 @@ final class TaskBoard
                 ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalOfficerProposal || $subject instanceof LegalEntityRegistration) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalAdviceReview || $subject instanceof LegalAdviceRequest) {
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         if ($subject instanceof LegalLifecycleStage) {

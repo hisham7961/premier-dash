@@ -12,6 +12,7 @@ use App\Models\LegalEntityFact;
 use App\Models\Product;
 use App\Models\ProductComplianceProfile;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -29,6 +30,29 @@ final readonly class ProductMarketMatrix
         private MarketStatusResolver $resolver,
         private EntityClock $clock = new EntityClock,
     ) {}
+
+    /**
+     * The products still sold: all of them, or those whose name or code holds a word, or those with a
+     * file open in one of the places asked about.
+     *
+     * @param  list<int>|null  $places  null for a file open anywhere
+     * @return Builder<Product>
+     */
+    public function products(string $word = '', bool $onFile = false, ?array $places = null): Builder
+    {
+        return Product::query()
+            ->where('active', true)
+            ->when($word !== '', static function (Builder $query) use ($word): void {
+                $term = '%'.addcslashes($word, '%_\\').'%';
+                $query->where(static fn (Builder $inner) => $inner
+                    ->where('name', 'ilike', $term)
+                    ->orWhere('default_code', 'ilike', $term)
+                    ->orWhere('barcode', 'ilike', $term));
+            })
+            ->when($onFile, static fn (Builder $query) => $query->whereIn('id', ProductComplianceProfile::query()
+                ->when($places !== null, static fn (Builder $files) => $files->whereIn('jurisdiction_id', $places))
+                ->select('product_id')));
+    }
 
     /**
      * The markets worth a column: where a file is open, where an entity says it sells, and where

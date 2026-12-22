@@ -48,6 +48,7 @@ final class ConnectionRetention
      * @var list<string>
      */
     public const SCOPED_TABLES = [
+        'document_papers', 'bank_statement_lines', 'bank_statements',
         'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
         'invoice_taxes', 'invoice_items', 'invoices', 'payments',
         // Before `sales_orders`, whose cascade would otherwise take the observations with it
@@ -303,16 +304,18 @@ final class ConnectionRetention
     }
 
     /** Why the data of this account cannot be purged, or null when it can. */
-    public static function whyItIsKept(OdooConnection $connection): ?string
+    public static function whyItIsKept(OdooConnection $connection, string $locale = 'en'): ?string
     {
         $held = self::legalRecords($connection);
+        // In Arabic the number follows the name, because the noun after one changes with the number.
+        $counted = static fn (string $what, int $count): string => $locale === 'ar'
+            ? __('odoo.removal.records.'.$what, locale: 'ar').' '.number_format($count)
+            : number_format($count).' '.$what;
 
-        return $held === [] ? null : sprintf(
-            "Legal records rest on the rows of '%s' and would lose what they are about: %s. They are kept, so its data "
-            .'cannot be purged. Disable the connection instead: nothing is read from Odoo for it again, and every row stays where it is.',
-            $connection->name,
-            implode(', ', array_map(static fn (string $what, int $count): string => number_format($count).' '.$what, array_keys($held), $held)),
-        );
+        return $held === [] ? null : (string) __('odoo.removal.legal_records', [
+            'name' => $connection->name,
+            'what' => implode($locale === 'ar' ? '، ' : ', ', array_map($counted, array_keys($held), $held)),
+        ], $locale);
     }
 
     /**

@@ -96,8 +96,6 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 
 <template>
   <LegalPage :title="title" :subtitle="t('legal.onboarding.stepsBody')">
-    <nav class="entering__back" :aria-label="t('legal.onboarding.title')"><router-link :to="{ name: 'legal.onboarding' }">{{ t('legal.onboarding.back') }}</router-link></nav>
-
     <StateBlock v-if="missing" state="empty" :title="t('legal.onboarding.notHere')" :body="t('legal.onboarding.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="onboarding" :rows="8">
       <div v-if="step" class="entering">
@@ -154,8 +152,6 @@ const missing = computed(() => onboarding.error.value?.status === 404);
 </template>
 
 <style scoped>
-.entering__back { font-size: 13.5px; font-weight: 600; }
-.entering__back a { color: var(--brand-ink); }
 .entering { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .entering__part { display: grid; gap: 20px; min-width: 0; }
 .entering__count { margin: 0; font-size: 13px; color: var(--text-muted); }

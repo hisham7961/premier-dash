@@ -146,6 +146,8 @@ final class CountryPackRegistry
                 // Both languages, always. §3 asks for Arabic and English throughout, and a pack titled
                 // in one of them is a pack half of this platform's readers meet untitled.
                 $problems[] = 'missing:'.$field;
+            } elseif (mb_strlen(trim($value)) > 255) {
+                $problems[] = 'too_long:'.$field;
             }
         }
 
@@ -260,8 +262,8 @@ final class CountryPackRegistry
             }
         }
 
-        $from = $attributes['effective_from'] ?? $existing?->effective_from?->toDateString();
-        $to = $attributes['effective_to'] ?? $existing?->effective_to?->toDateString();
+        $from = array_key_exists('effective_from', $attributes) ? $attributes['effective_from'] : $existing?->effective_from?->toDateString();
+        $to = array_key_exists('effective_to', $attributes) ? $attributes['effective_to'] : $existing?->effective_to?->toDateString();
 
         if (is_string($from) && is_string($to) && $from !== '' && $to !== '' && $to < $from) {
             $problems[] = 'ends_before_it_starts:effective_to';
@@ -328,6 +330,44 @@ final class CountryPackRegistry
     }
 
     /**
+     * Correct a version nobody has published: its name, its dates and what it says about itself.
+     *
+     * It goes back to being a draft. What was checked was the version as it stood.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?CountryPackVersion, 1: list<string>}
+     */
+    public function reviseVersion(CountryPackVersion $version, array $attributes): array
+    {
+        if ($version->isReadable()) {
+            return [null, [$version->isActive() ? 'already_published' : 'what_was_in_force_stays_as_it_was']];
+        }
+
+        $problems = $this->versionProblemsWith($version->pack()->firstOrFail(), $attributes, $version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $written = ['status' => CountryPackVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
+
+        foreach (['version_label', 'published_on', 'effective_from', 'effective_to', 'summary', 'summary_ar'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $written[$field] = $this->textOrNull($attributes[$field]);
+            }
+        }
+
+        if (array_key_exists('supersedes_id', $attributes)) {
+            $written['supersedes_id'] = $attributes['supersedes_id'];
+        }
+
+        $version->forceFill($written)->save();
+        $this->refreshCoverage($version);
+
+        return [$version->fresh(), []];
+    }
+
+    /**
      * Move a version along the states that need no authority: researched, draft, verified, reviewed.
      *
      * `active` is deliberately not reachable here. Reaching it is publication, which consumes an
@@ -356,6 +396,11 @@ final class CountryPackRegistry
             // draft would leave the figures already computed from it with nothing behind them and
             // nothing saying why.
             return [null, ['already_published']];
+        }
+
+        if ($version->isReadable()) {
+            // Replaced or withdrawn, it still says what the law was while it was in force.
+            return [null, ['what_was_in_force_stays_as_it_was']];
         }
 
         $version->forceFill([

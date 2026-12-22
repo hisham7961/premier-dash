@@ -70,18 +70,18 @@ Put the certificate where nginx expects it — `infrastructure/nginx/tls/fullcha
 docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod up -d --build
 ```
 
-The entrypoint builds the config, route and view caches, and the `php` container runs the
-migrations. Watch the first boot:
+The entrypoint builds the config, route and view caches, and the `migrate` container brings in the
+schema, the permissions and the roles before anything else starts. Watch the first boot:
 
 ```bash
-docker compose -f infrastructure/docker-compose.prod.yml logs -f php worker
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod logs -f migrate php worker
 ```
 
 Create the owner's account. The password is typed at a hidden prompt and never appears in
 the shell history or in a file:
 
 ```bash
-docker compose -f infrastructure/docker-compose.prod.yml exec php \
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod exec php \
   php artisan premier:create-owner
 ```
 
@@ -103,7 +103,7 @@ chromium --version
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && chmod 600 .env && $EDITOR .env
 php artisan key:generate
-php artisan migrate --force
+php artisan premier:upgrade        # the schema, the permissions and the roles; docs/UPGRADE.md
 
 npm ci && npm run build
 
@@ -184,6 +184,10 @@ API key expiry reminders:
 
 ## 5. Updating
 
+[docs/UPGRADE.md](docs/UPGRADE.md) has the whole order for both kinds of installation: the backup
+before it, what `premier:upgrade` asks before it changes anything, and the ways back. On the host,
+once the backup is taken and verified:
+
 ```bash
 cd /var/www/premier
 git fetch origin
@@ -192,15 +196,18 @@ git checkout <tag-or-branch>
 cd backend
 php artisan down --render="errors::503"
 composer install --no-dev --optimize-autoloader
-php artisan migrate --force
+php artisan config:clear
+php artisan premier:upgrade --dry-run   # what would be done; it stops here where something is missing
+php artisan premier:upgrade
 npm ci && npm run build
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 systemctl restart php8.3-fpm premier-horizon
 php artisan up
 ```
 
-With Docker, `up -d --build` does the same and the entrypoint handles the caches and the
-migration.
+With Docker, `up -d --build` does the same: the `migrate` container runs `premier:upgrade`, and
+nothing else starts until it has finished. From a release before the legal centre, stop the old
+`nginx`, `worker` and `scheduler` first; docs/UPGRADE.md §2 says why.
 
 **Restart php-fpm on every deployment.** `opcache.validate_timestamps` is off, so PHP does
 not notice new files until it is restarted — that is the trade for not stat-ing every file on
@@ -334,13 +341,22 @@ age-keygen -o premier-backup.key          # keep this file offline
 grep 'public key' premier-backup.key      # that value goes in BACKUP_PUBLIC_KEY
 ```
 
-Each run writes three files beside each other:
+Each run writes five files beside each other:
 
 | File | What it holds |
 |---|---|
 | `premier-<stamp>.sql.gz.age` | the encrypted dump |
 | `premier-<stamp>.sha256` | its checksum, so tampering is detectable |
-| `premier-<stamp>.manifest` | database, source, time, Postgres version, cipher, size, and an exact row count for every table |
+| `premier-<stamp>.files.tar.gz.age` | the stored files, encrypted the same way: legal papers, receipts and finished exports, which are on the `app-storage` volume and not in the database |
+| `premier-<stamp>.files.sha256` | their checksum |
+| `premier-<stamp>.manifest` | database, source, time, Postgres version, cipher, size, an exact row count for every table, and how many files there are. It never names a file |
+
+The dump and the row counts are of one moment, so the platform can stay up while it runs. The files
+are read after the dump, so everything the dump names was already on the disk.
+
+The script answers 0 when both were taken and 3 when something was not, and says what. Where the
+files could not be read, the database is kept, its manifest says that it has no files, and no older
+backup is removed to make room for it.
 
 `PREMIER_BACKUP_KEEP` (default 14) says how many archives to keep; older sets are deleted.
 Nightly, at 03:00:
@@ -356,11 +372,15 @@ BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/pre
 ```
 
 With no second argument it restores into `<database>_restore_check` — a scratch copy, not the
-live database — then compares every table against the manifest and says so in one line:
+live database — then compares every table against the manifest, reads the archive of files through,
+and says so in one line:
 
 ```
-Restore verified: 57 tables, every table in the manifest present and populated as expected.
+Restore verified: 272 tables and 97 stored files, everything in the manifest present as expected.
 ```
+
+The files are counted and compared with what the restored database names. None of them is written to
+a disk by the drill.
 
 **The scratch copy is dropped when the drill finishes**, on an interrupt as well as on a clean
 exit. It is a complete readable copy of two companies' financials and there is no reason for it
@@ -373,19 +393,18 @@ on, not the output:
 
 | Exit | Meaning |
 |---|---|
-| 0 | restored, and every table in the manifest matched |
+| 0 | restored, and every table and every stored file in the manifest matched |
 | 2 | usage, or a refusal to restore over the live database without `PREMIER_RESTORE_OVER_LIVE`; nothing was touched |
-| 4 | checksum mismatch — the file is not the backup that was taken; nothing was touched |
-| 5 | restored, but row counts differ from the manifest; the differing tables are named |
+| 4 | checksum mismatch, of the dump or of the files — it is not the backup that was taken; nothing was touched |
+| 5 | restored, but row counts differ from the manifest and the differing tables are named, or stored files are missing and the line says how many |
 | 6 | the identity does not decrypt this archive; nothing was touched |
-| 7 | restored, and **nothing was compared** — no manifest beside the archive, or a manifest listing no tables |
+| 7 | restored, and **not everything was compared** — no manifest beside the archive, a manifest listing no tables, or stored files that were not taken or not copied with the rest |
 
 **7 is not a pass.** The load succeeded and `ON_ERROR_STOP=1` would have caught a failure, so the
-archive is restorable; what is unproven is that it holds what was taken. The usual cause is an
+archive is restorable; what is unproven is that everything taken is there. The usual cause is an
 archive copied to another machine on its own — sync the whole `infrastructure/backups` directory,
-`.manifest` and `.sha256` included, not just the `.age` file. Until this release both of those
-outcomes exited 0, under a table that defined 0 as "restored and verified against the manifest",
-so a drill with no manifest reported success.
+all five files, not just the dump. A backup from before the files were part of it answers 7 as well:
+its database is sound, and the files of that day are nowhere in it.
 
 The key is checked *before* the target database is dropped, so a wrong identity cannot
 destroy the database you were trying to protect and then fail to refill it. Restoring over
@@ -393,16 +412,25 @@ the live database needs `PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it`.
 
 Both scripts reach Postgres directly when `psql` and `pg_dump` are on the machine, and
 through `docker compose exec postgres` when they are not, so the same commands work on the
-compose deployment and on a Postgres host.
+compose deployment and on a Postgres host. The files are reached the same way: in
+`backend/storage/app` on a host, and through the application's image, which has the volume, on a
+compose deployment. Where the two are not in the same place — the Postgres client is on the machine
+and the application is in containers — `PREMIER_STORAGE_DIR` names the directory that holds
+`private`. A backup that finds none of the files the database names refuses to call itself one.
 
 The one thing the script cannot do is **copy the file off the machine**. A backup on the
 server it backs up is not a backup. Sync `infrastructure/backups` to object storage or pull
 it from elsewhere over SSH.
 
-What is in a backup: everything. Encrypted Odoo API keys, password hashes, 2FA secrets and a
-full copy of two companies' financials. Treat the archive exactly as you would treat the
-server — and keep the private key somewhere the server cannot reach, because that key is all
-that stands between the archive and a reader.
+What is in a backup: everything but the keys. Encrypted Odoo API keys, password hashes, 2FA secrets,
+a full copy of two companies' financials, and every stored paper. Treat the archive exactly as you
+would treat the server — and keep the private key somewhere the server cannot reach, because that
+key is all that stands between the archive and a reader.
+
+What is not in it, and has to be kept by the owner away from it: `APP_KEY`, without which the legal
+papers and the names in the compliance records do not open again, and `AUDIT_SEAL_KEY`, without
+which nobody can tell whether the audit trail was changed. Both are lines of `.env.prod`.
+[docs/RUNBOOK.md](docs/RUNBOOK.md) §8 says how the first is kept and replaced.
 
 ---
 
@@ -441,3 +469,9 @@ fill a disk in a week.
 No load balancer, no read replica, no Kubernetes, no autoscaling, no CDN, no APM agent, no
 feature flag service. This is a private dashboard for one business. Every one of those would
 be infrastructure to maintain in exchange for a problem this system does not have.
+
+The parts of the Legal & Compliance Center can still be turned off, for everybody, for a place or
+for one company. That is a setting inside the application (Center settings, Parts of the center),
+kept in its own database with a trail of who changed it, and it needs nothing deployed. All of them
+are on when the application is installed. Turning one off hides its page, answers its addresses with
+403 `not_turned_on` and stops what it does by itself. Nothing recorded in it is removed.

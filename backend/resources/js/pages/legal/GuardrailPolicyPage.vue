@@ -158,10 +158,6 @@ const mayGoBackTo = (version) => may.value.may_write && proposed.value === null 
 
 <template>
   <LegalPage :title="title">
-    <template #actions>
-      <router-link :to="{ name: 'legal.guardrails' }" class="link">{{ t('legal.guardrail.title') }}</router-link>
-    </template>
-
     <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.guardrail.notHere')" :body="t('legal.guardrail.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="resource" :rows="6">
       <AlertBanner v-if="policy.cannot_run_because" tone="warning" :title="t('legal.guardrail.cannotRun')" :body="pick(policy.cannot_run_because)" />

@@ -20,7 +20,6 @@ import RequirementGroups from '../../components/legal/compliance/RequirementGrou
 import RecordState from '../../components/legal/RecordState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
@@ -124,11 +123,12 @@ const addUnder = (child) => actions.ask({
 </script>
 
 <template>
-  <LegalPage :title="record ? name : t(`legal.modules.${workspace}`)" :subtitle="record ? said(record, locale, 'kind_label') : null">
-    <template #choices>
-      <WhoseRecord :list="`legal.${workspace}.module`" :params="{ module: moduleKey }" :label="record ? said(record, locale, 'module_label') : t(`legal.modules.${workspace}`)" />
-    </template>
-
+  <LegalPage
+    :title="record ? name : t(`legal.modules.${workspace}`)"
+    :subtitle="record ? said(record, locale, 'kind_label') : null"
+    whose
+    :within="{ label: record ? said(record, locale, 'module_label') : t(`legal.modules.${workspace}`) }"
+  >
     <RecordState :resource="answer" :title="t('legal.compliance.entry.notHere')" :body="t('legal.compliance.notHereBody')">
       <section class="stands">
         <p class="stands__line">

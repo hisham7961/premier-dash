@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Roles;
 use App\Domain\Access\StandingGrant;
 use App\Domain\Access\TwoFactor;
 use Carbon\CarbonImmutable;
@@ -99,6 +101,23 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
+    /**
+     * Whether this account belongs to somebody from outside the business.
+     *
+     * It opens nothing by itself. What it may do is asked of the engagement that stands at the
+     * moment of asking, and is never kept on this object.
+     */
+    public function isFromOutside(): bool
+    {
+        // Asked of people out of a list, and of one read with two of their columns. Neither may
+        // make somebody from outside look like a colleague, so what is missing is fetched.
+        if ($this->exists && ! array_key_exists('role_id', $this->attributes)) {
+            return self::query()->withTrashed()->findOrFail($this->getKey())->isFromOutside();
+        }
+
+        return ! $this->is_owner && $this->role_id !== null && Roles::isOutside($this->loadMissing('role')->role?->key);
+    }
+
     // ── Authorisation ────────────────────────────────────────────────────────────
 
     /**
@@ -109,6 +128,10 @@ class User extends Authenticatable
      */
     public function permissionKeys(): array
     {
+        if ($this->isFromOutside()) {
+            return app(EngagementInForce::class)->keysOf($this);
+        }
+
         return once(function (): array {
             if ($this->is_owner) {
                 return Permission::query()->pluck('key')->all();
@@ -157,6 +180,10 @@ class User extends Authenticatable
      */
     public function grantedPermissionKeys(): array
     {
+        if ($this->isFromOutside()) {
+            return $this->permissionKeys();
+        }
+
         return once(function (): array {
             $keys = $this->permissionKeys();
 
@@ -193,6 +220,10 @@ class User extends Authenticatable
     {
         if ($this->is_owner) {
             return Company::query()->whereKey($companyId)->where('is_active', true)->exists();
+        }
+
+        if ($this->isFromOutside()) {
+            return in_array($companyId, app(EngagementInForce::class)->companyIds($this), true);
         }
 
         return $this->companyAccess()->where('company_id', $companyId)->exists();

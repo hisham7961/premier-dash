@@ -104,6 +104,21 @@ final class ServerIdentityTest extends TestCase
     }
 
     #[Test]
+    public function what_was_tried_over_one_protocol_says_nothing_about_another(): void
+    {
+        [$connection] = $this->seedCompanies();
+
+        foreach (['jsonrpc', 'xmlrpc'] as $protocol) {
+            $connection->forceFill(['provider' => 'json2', 'protocol' => $protocol, 'server_series' => '19.0', 'server_major' => 19])->save();
+            $identity = ServerIdentity::of($connection);
+
+            self::assertSame('unverified', $identity->support());
+            // It is not told that the endpoint is missing: it is another endpoint, and it is there.
+            self::assertStringNotContainsString('does not exist', $identity->describe()['en']);
+        }
+    }
+
+    #[Test]
     public function an_earlier_series_is_unverified_and_the_sentence_says_why(): void
     {
         [$connection] = $this->seedCompanies();

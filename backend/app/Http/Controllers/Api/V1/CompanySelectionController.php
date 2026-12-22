@@ -63,7 +63,8 @@ class CompanySelectionController extends Controller
             return response()->json([
                 'error' => 'unknown_company',
                 'message' => 'None of those companies is one you may see.',
-                'errors' => ['companies' => ['None of those companies is one you may see.']],
+                'message_ar' => 'ليس بين هذه الشركات شركة يمكنك الاطلاع عليها.',
+                'errors' => ['companies' => [app()->getLocale() === 'ar' ? 'ليس بين هذه الشركات شركة يمكنك الاطلاع عليها.' : 'None of those companies is one you may see.']],
             ], 422);
         } else {
             $this->selection->remember($user, $this->context->ids());

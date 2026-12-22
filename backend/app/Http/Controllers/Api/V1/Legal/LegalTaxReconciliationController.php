@@ -41,11 +41,9 @@ final class LegalTaxReconciliationController extends Controller
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.date('Y-m-d', (int) strtotime($request->string('from').' +'.self::LONGEST.' days'))],
         ], ['to.before_or_equal' => __('legal.tax_position_period_is_too_long')]);
 
-        $held = Company::query()->whereKey($books->of($entity))->orderBy('id')->get();
-
         return response()->json(['data' => [
             'period' => ['from' => $asked['from'], 'to' => $asked['to']],
-            'books' => $held->map(static fn (Company $book): array => $measures->of($entity, $book, $asked['from'], $asked['to'], $reader))->all(),
+            'books' => $books->companies($entity)->map(static fn (Company $book): array => $measures->of($entity, $book, $asked['from'], $asked['to'], $reader))->all(),
             'every_book_is_here' => $books->areWhole($entity),
             'what_this_is' => [
                 'en' => 'What the books recorded and what the approved rules work out to answer two different questions. They are shown side by side and never added together.',

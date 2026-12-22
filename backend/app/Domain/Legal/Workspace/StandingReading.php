@@ -223,6 +223,16 @@ final class StandingReading
          * gain at all, and `LegalEntityScopeOptOutTest` keeps the set of places permitted to do
          * that deliberately short.
          */
+        if ($jurisdictionIds === []) {
+            // Nobody has said where it is, so there is no law to hold it against. A record with no
+            // place on it looks as clean as one can, and it is the one about which least is known.
+            $uncovered[] = [
+                'legal_entity_id' => (int) $entity->id,
+                'jurisdiction_id' => null,
+                'why' => 'no_jurisdiction_is_on_record_for_this_entity',
+            ];
+        }
+
         foreach ($jurisdictionIds as $jurisdictionId) {
             if (! $this->rules->covers($jurisdictionId, $date)) {
                 $uncovered[] = [

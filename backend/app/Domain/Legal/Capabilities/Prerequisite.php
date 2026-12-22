@@ -62,6 +62,10 @@ final class Prerequisite
 
     public const MAIL_SERVICE = 'mail_service';
 
+    public const OUTGOING_MAIL = 'outgoing_mail';
+
+    public const PROFESSIONAL_REGISTER = 'professional_register';
+
     /** This installation has it. */
     public const THERE = 'there';
 
@@ -90,6 +94,8 @@ final class Prerequisite
         self::LANGUAGE_MODEL => self::SUBSCRIPTION,
         self::ODOO_ACCOUNT => self::CONNECTION,
         self::MAIL_SERVICE => self::CONNECTION,
+        self::OUTGOING_MAIL => self::CONNECTION,
+        self::PROFESSIONAL_REGISTER => self::AUTHORITY,
     ];
 
     /** Somebody has to give these for each thing anew, so no installation ever simply has them. */

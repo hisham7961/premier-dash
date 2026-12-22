@@ -59,6 +59,7 @@ final class RemediationReading
         'obligation_overdue' => Permissions::LEGAL_APPROVE_ACTIONS,
         'obligation_undecided' => Permissions::LEGAL_MANAGE_ENTITIES,
         'no_legal_coverage' => Permissions::LEGAL_APPROVE_RULES,
+        'no_jurisdiction_on_record' => Permissions::LEGAL_MANAGE_ENTITIES,
     ];
 
     /**
@@ -79,6 +80,24 @@ final class RemediationReading
         $proposals = [];
 
         foreach ((array) ($standing['coverage_unknown'] ?? []) as $uncovered) {
+            if (($uncovered['jurisdiction_id'] ?? null) === null) {
+                $proposals[] = $this->proposal(
+                    gap: 'no_jurisdiction_on_record',
+                    answersTo: null,
+                    legalEntityId: is_numeric($uncovered['legal_entity_id'] ?? null) ? (int) $uncovered['legal_entity_id'] : null,
+                    closes: [
+                        'en' => 'The country or zone the entity is registered in, on its own record.',
+                        'ar' => 'الدولة أو المنطقة المسجَّل فيها الكيان، مدوَّنةً في سجله.',
+                    ],
+                    act: [
+                        'en' => 'Record where the entity is registered. Until then no law can be held against it, and nothing here says what is required of it.',
+                        'ar' => 'سجّل مكان تسجيل الكيان. وحتى ذلك الحين لا يمكن قياسه على أي قانون، ولا شيء هنا يقرّر ما هو مطلوب منه.',
+                    ],
+                );
+
+                continue;
+            }
+
             $proposals[] = $this->proposal(
                 gap: 'no_legal_coverage',
                 answersTo: null,

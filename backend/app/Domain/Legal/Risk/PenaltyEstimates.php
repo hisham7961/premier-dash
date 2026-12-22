@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -55,7 +54,7 @@ final class PenaltyEstimates
      */
     public function rulesFor(LegalRisk $risk, ?string $lateFrom = null): array
     {
-        [$on, $why] = $this->dayOf($risk, $lateFrom);
+        [$on, $why] = RiskConditions::dayOf($risk, $lateFrom);
 
         if ($risk->jurisdiction_id === null) {
             return ['governed_on' => null, 'governed_by' => null, 'rules' => [], 'contested' => []];
@@ -117,7 +116,7 @@ final class PenaltyEstimates
             return [null, ['unknown:legal_rule_version_id']];
         }
 
-        [$on] = $this->dayOf($risk, $measures['late_from'] ?? null);
+        [$on] = RiskConditions::dayOf($risk, $measures['late_from'] ?? null);
         $refused = $this->whyItCannotPrice($risk, $version, $on);
 
         if ($refused !== []) {
@@ -229,28 +228,6 @@ final class PenaltyEstimates
             && $again['high']->compareTo(Money::of((string) $estimate->high, (string) $estimate->currency)) === 0;
     }
 
-    /**
-     * The day whose law prices this breach, and what makes it that day.
-     *
-     * @return array{0: CarbonImmutable, 1: string}
-     */
-    public function dayOf(LegalRisk $risk, ?string $lateFrom): array
-    {
-        if ($lateFrom !== null && $lateFrom !== '') {
-            return [CarbonImmutable::parse($lateFrom), 'the_date_it_was_due'];
-        }
-
-        $due = $risk->obligation?->due_on;
-
-        if ($due !== null) {
-            return [CarbonImmutable::parse($due->toDateString()), 'the_duty_it_breaches'];
-        }
-
-        return $risk->detected_on === null
-            ? [(new EntityClock)->date($risk->loadMissing('legalEntity')->legalEntity), 'today']
-            : [CarbonImmutable::parse($risk->detected_on->toDateString()), 'the_day_it_was_found'];
-    }
-
     /** @return list<string> */
     private function standingProblems(LegalRisk $risk): array
     {
@@ -266,35 +243,14 @@ final class PenaltyEstimates
     /** @return list<string> */
     private function whyItCannotPrice(LegalRisk $risk, LegalRuleVersion $version, CarbonImmutable $on): array
     {
-        $rule = $version->rule;
-
-        if ((string) $rule?->kind !== RuleOutcome::PENALTY) {
+        if ((string) $version->rule?->kind !== RuleOutcome::PENALTY) {
             return ['not_a_penalty_rule'];
         }
 
-        if (! in_array((string) $version->status, [LegalRuleVersion::ACTIVE, LegalRuleVersion::SUPERSEDED], true)) {
-            // Named, because "cannot be used" would leave the reader wondering whether the law was
-            // wrong or merely unread. It was never approved, and approving it is somebody's job.
-            return ['not_an_approved_rule:'.$version->status];
-        }
+        $refused = $this->rules->whyItDoesNotGovern((int) $risk->jurisdiction_id, $version, $on->toDateString());
 
-        $found = $this->rules->governingOn((int) $risk->jurisdiction_id, $on->toDateString(), [RuleOutcome::PENALTY]);
-
-        foreach ($found['ambiguous'] as $contested) {
-            if (in_array((int) $version->id, array_map(intval(...), $contested['version_ids']), true)) {
-                return ['two_versions_claim_the_day'];
-            }
-        }
-
-        $governs = array_filter(
-            $found['governing'],
-            static fn (array $pair): bool => (int) $pair[1]->id === (int) $version->id,
-        );
-
-        if ($governs === []) {
-            return [in_array((int) $version->packVersion?->pack?->jurisdiction_id, LawOfAPlace::reaching((int) $risk->jurisdiction_id), true)
-                ? 'not_in_force_on:'.$on->toDateString()
-                : 'another_jurisdictions_rule'];
+        if ($refused !== []) {
+            return $refused;
         }
 
         return $this->ask($risk, $version, $on)->isNo() ? ['this_rule_does_not_apply'] : [];

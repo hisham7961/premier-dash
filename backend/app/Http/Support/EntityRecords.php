@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
@@ -613,6 +614,13 @@ final readonly class EntityRecords
                 : $name + ['withheld' => false];
         }
 
-        return $found;
+        // What a company does is stored by the platform's key, or by an authority's own number.
+        $activity = in_array($fact->fact_key, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)
+            ? ActivityRegistry::get((string) ($fact->value['code'] ?? ''))
+            : null;
+
+        return $activity === null ? $found : $found + [
+            'code' => ['name' => $activity->label, 'name_ar' => $activity->labelAr, 'withheld' => false],
+        ];
     }
 }

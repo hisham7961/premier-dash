@@ -247,7 +247,7 @@ final class AnalyticsQuery implements JsonSerializable
              * accepted on a time axis because only SEMI_ADDITIVE was refused.
              */
             foreach ($definitions as $metric) {
-                if (($refusal = self::whyNotOverTime($metric->id, $grain)) !== null) {
+                if (($refusal = self::refusesTimeGrain($metric->id, $grain)) !== null) {
                     throw new InvalidAnalyticsQuery('grain', $refusal['en'], arabic: $refusal['ar']);
                 }
             }
@@ -371,14 +371,10 @@ final class AnalyticsQuery implements JsonSerializable
      * nothing more, so a line chart of a balance is accepted, stored, and then refused by the
      * engine every time it is drawn. One rule, asked in both places, or the two drift — which is
      * the shape of the defect this guard was written for.
+     *
+     * @return array{en: string, ar: string}|null
      */
-    public static function refusesTimeGrain(string $metricId, string $grain): ?string
-    {
-        return self::whyNotOverTime($metricId, $grain)['en'] ?? null;
-    }
-
-    /** @return array{en: string, ar: string}|null */
-    private static function whyNotOverTime(string $metricId, string $grain): ?array
+    public static function refusesTimeGrain(string $metricId, string $grain): ?array
     {
         if (! MetricRegistry::has($metricId)) {
             return null;

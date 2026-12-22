@@ -226,6 +226,26 @@ final class ReportWriter
         return $count;
     }
 
+    /**
+     * A page somebody else composed, printed by the same browser. The bytes are returned and nothing
+     * is left on the disk.
+     *
+     * @throws MissingPdfBrowser
+     */
+    public static function printed(string $html): string
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'premier-print-');
+        file_put_contents($path.'.html', $html);
+
+        try {
+            self::printToPdf($path.'.html', $path.'.pdf');
+
+            return (string) file_get_contents($path.'.pdf');
+        } finally {
+            array_map(static fn (string $left): bool => @unlink($left), [$path, $path.'.html', $path.'.pdf']);
+        }
+    }
+
     /** Turn the HTML into the PDF, and leave neither behind when that did not work. */
     private static function printToPdf(string $htmlPath, string $path): void
     {

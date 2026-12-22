@@ -33,6 +33,14 @@ final class Intents
 
     public const COMPARE_YEAR = 'compare_year';
 
+    public const STANDING = 'standing';
+
+    public const DUE = 'due';
+
+    public const MISSING = 'missing';
+
+    public const REVIEW = 'review';
+
     /**
      * Which questions each subject offers, in the order they should be shown.
      *
@@ -53,6 +61,8 @@ final class Intents
             AskedAbout::DASHBOARD => [self::ANALYSE, self::EXPLAIN_CHANGE, self::COMPARE_YEAR, self::RISKS],
             AskedAbout::METRIC => [self::EXPLAIN_CHANGE, self::COMPARE_YEAR, self::ANALYSE],
             AskedAbout::REPORT => [self::ANALYSE, self::EXPLAIN_CHANGE],
+            AskedAbout::LEGAL_ENTITY => [self::STANDING, self::DUE, self::MISSING, self::RISKS],
+            AskedAbout::AGREEMENT => [self::REVIEW],
         ];
     }
 
@@ -73,6 +83,10 @@ final class Intents
             self::EXPLAIN_CHANGE => ['en' => 'Explain the change', 'ar' => 'فسّر التغيّر'],
             self::RISKS => ['en' => 'What should worry me?', 'ar' => 'ما الذي يستدعي الانتباه؟'],
             self::COMPARE_YEAR => ['en' => 'Against last year', 'ar' => 'مقارنة بالعام الماضي'],
+            self::STANDING => ['en' => 'Where does it stand?', 'ar' => 'ما موقفها النظامي؟'],
+            self::DUE => ['en' => 'What tax is due?', 'ar' => 'ما الضرائب المستحقة؟'],
+            self::MISSING => ['en' => 'What is missing?', 'ar' => 'ما الناقص؟'],
+            self::REVIEW => ['en' => 'What needs a second look?', 'ar' => 'ما الذي يحتاج إلى مراجعة؟'],
         ];
     }
 
@@ -86,6 +100,10 @@ final class Intents
     public static function question(string $intent, AskedAbout $about, bool $arabic = false): string
     {
         $noun = AskedAbout::nouns()[$about->kind][$arabic ? 'ar' : 'en'];
+
+        if (in_array($about->kind, AskedAbout::LEGAL, true)) {
+            return self::legal($intent, $about, $arabic);
+        }
 
         if ($arabic) {
             return match ($intent) {
@@ -114,6 +132,43 @@ final class Intents
                 .'and in percent. If the period is partial or the history is incomplete, say so rather than '
                 .'presenting a misleading comparison.',
             default => 'Analyse the '.$noun.' on my screen.',
+        };
+    }
+
+    /**
+     * What is asked of a legal record. Each question names the thing that must not be left out, since
+     * a short answer about the law is the one that reads as if nothing were open.
+     */
+    private static function legal(string $intent, AskedAbout $about, bool $arabic): string
+    {
+        $from = $about->range->start->toDateString();
+        $to = $about->range->end->toDateString();
+
+        if ($arabic) {
+            return match ($intent) {
+                self::DUE => 'ما الضرائب المستحقة على هذه الشركة وما المتوقع منها من '.$from.' إلى '.$to.'؟ '
+                    .'افصل بين المُرحَّل في الدفاتر والمحتسب هنا وما في الإقرار وما بقي، واذكر ما لا يمكن معرفته.',
+                self::MISSING => 'ما الناقص لدى هذه الشركة من مستندات وتسجيلات وإقرارات وبيانات؟ '
+                    .'اذكر ما يتوقف على كل نقص، وما تعذّر التحقق منه.',
+                self::RISKS => 'ما المخاطر النظامية المسجَّلة على هذه الشركة؟ اذكر ما تسنده القواعد والسجلات فقط، '
+                    .'ولا تجمع ما قد يُفرض مع ما فُرض.',
+                self::REVIEW => 'ما البنود التي تستحق مراجعة في هذا العقد، وما الذي بُحث عنه ولم يوجد، وما الذي لم يؤكده أحد بعد؟',
+                default => 'ما موقف هذه الشركة النظامي اليوم: ما المتأخر، وما الذي يحين خلال الأشهر الثلاثة القادمة، '
+                    .'وما الذي تعذّر تقييمه؟',
+            };
+        }
+
+        return match ($intent) {
+            self::DUE => 'What tax is due and expected for this company from '.$from.' to '.$to.'? Keep apart what the '
+                .'accounting posted, what is worked out here, what the return says and what is left, and say what cannot be known.',
+            self::MISSING => 'Which documents, registrations, filings and facts are missing for this company? Say what each '
+                .'one holds up, and what could not be checked.',
+            self::RISKS => 'What legal risks are on record for this company? Only what the rules and the records support, '
+                .'and never add what could be imposed to what was imposed.',
+            self::REVIEW => 'Which clauses of this contract deserve a second look, which were looked for and not found, and '
+                .'which has nobody confirmed yet?',
+            default => 'Where does this company stand with the law today: what is overdue, what falls due in the next three '
+                .'months, and what could not be evaluated?',
         };
     }
 }

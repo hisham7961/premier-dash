@@ -17,6 +17,8 @@ namespace App\Domain\Legal\Capabilities;
  */
 final class CapabilityRegister
 {
+    public const ADVISORS = 'advisors';
+
     public const AUDIT = 'audit';
 
     public const CLOSING = 'closing';
@@ -25,11 +27,17 @@ final class CapabilityRegister
 
     public const CORRESPONDENCE = 'correspondence';
 
+    public const DATA_ROOM = 'dataRoom';
+
     public const FILINGS = 'filings';
 
     public const MONITORING = 'monitoring';
 
+    public const OFFICER = 'officer';
+
     public const PRODUCTS = 'products';
+
+    public const RISKS = 'risks';
 
     public const TECHNOLOGY = 'technology';
 
@@ -99,11 +107,22 @@ final class CapabilityRegister
         return null;
     }
 
+    /**
+     * The notices that are about the centre, without those of the parts named.
+     *
+     * @param  list<string>  $without  parts, as `CapabilityStates::offForReader()` gives them
+     * @return list<string>
+     */
+    public static function notices(array $without = []): array
+    {
+        return array_merge(...array_column(array_diff_key(self::all(), array_flip($without)), 'notices'));
+    }
+
     /** @return list<Capability> */
     private static function declared(): array
     {
         return [
-            new Capability('overview', false, addresses: ['choices', 'control-tower']),
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
@@ -116,8 +135,8 @@ final class CapabilityRegister
                 addresses: ['entities', 'fact-keys'],
                 ofAnEntity: [
                     'access', 'activities', 'authorities', 'bank-openings', 'capital', 'changes', 'companies', 'completeness',
-                    'establishments', 'facts', 'footprint', 'lifecycle', 'ownership', 'promotion', 'registrations',
-                    'responsible-people', 'timeline', 'twin',
+                    'establishments', 'facts', 'footprint', 'lifecycle', 'memory', 'ownership', 'promotion',
+                    'registrations', 'responsible-people', 'timeline', 'twin',
                 ],
                 work: ['legal-licence-renewals'],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::CORPORATE_REGISTER],
@@ -130,7 +149,7 @@ final class CapabilityRegister
             new Capability('onboarding', true, addresses: ['onboarding'], ofAnEntity: ['books', 'onboarding'], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
             new Capability('sources', false,
-                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rules', 'sources'],
+                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rule-versions', 'rules', 'sources'],
                 work: ['legal-source-monitoring'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
@@ -212,7 +231,7 @@ final class CapabilityRegister
             ),
             new Capability('simulator', true, addresses: ['simulation-types', 'simulation-vocabulary', 'simulations'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
-            new Capability('risks', true,
+            new Capability(self::RISKS, true,
                 addresses: ['risk-vocabulary'],
                 ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
                 betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
@@ -231,7 +250,7 @@ final class CapabilityRegister
 
             new Capability('documents', false,
                 addresses: ['document-vocabulary', 'documents'],
-                ofAnEntity: ['documents'],
+                ofAnEntity: ['advisor-packs', 'documents'],
                 work: ['prune-legal-documents'],
                 betterWith: [Prerequisite::LANGUAGE_MODEL],
             ),
@@ -244,7 +263,13 @@ final class CapabilityRegister
 
             new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
             new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
-            new Capability('approvals', false, addresses: ['approvals'], work: ['notifications-legal-approvals'], notices: ['legal_approval_pending']),
+            // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
+            new Capability('approvals', false,
+                addresses: ['approvals'],
+                ofAnEntity: ['outward'],
+                work: ['notifications-legal-approvals'],
+                notices: ['legal_approval_pending'],
+            ),
             new Capability(self::MONITORING, true,
                 addresses: ['monitoring'],
                 work: ['legal-monitoring-daily', 'legal-monitoring-weekly', 'legal-monitoring-monthly', 'legal-monitoring-quarterly', 'legal-monitoring-annual'],
@@ -252,7 +277,30 @@ final class CapabilityRegister
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
             ),
 
-            new Capability('settings', false, addresses: ['modules', 'settings']),
+            new Capability(self::OFFICER, true,
+                addresses: ['officer'],
+                ofAnEntity: ['officer'],
+                work: ['legal-officer'],
+                notices: ['legal_officer'],
+                betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],
+            ),
+
+            // Turned off, an adviser gets into no page of the centre, whatever their engagement opens. The
+            // engagements are not ended by it: they stand as they were when it is turned on again, and
+            // one whose last day passed in the meantime has ended like any other.
+            new Capability(self::ADVISORS, true,
+                addresses: ['advisors', 'portal'],
+                ofAnEntity: ['engagements'],
+                waitsFor: [Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],
+            ),
+
+            new Capability('settings', false,
+                addresses: ['modules', 'settings'],
+                // For whoever keeps the platform running, whatever is on.
+                work: ['legal-work-watch'],
+                notices: ['legal_work_health'],
+            ),
             new Capability('guardrails', false,
                 addresses: ['guardrail-vocabulary', 'guardrails'],
                 ofAnEntity: ['guardrails'],

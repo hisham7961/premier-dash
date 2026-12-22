@@ -8,6 +8,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Tax\SaleAttribute;
 
@@ -148,8 +149,8 @@ final class SuppositionName
         $words = self::values()[$name] ?? [];
 
         return array_map(
-            static fn (string $value): array => ['value' => $value, ...($words[$value] ?? ['en' => $value, 'ar' => $value])],
-            is_array($spec['values'] ?? null) ? array_values($spec['values']) : array_keys($words),
+            static fn (string $value): array => ['value' => $value, ...($words[$value] ?? CodedValue::named($value, $spec, $name) ?? ['en' => $value, 'ar' => $value])],
+            CodedValue::closedList($spec) ?: array_keys($words),
         );
     }
 

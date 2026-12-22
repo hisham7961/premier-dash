@@ -327,7 +327,12 @@ return [
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
         'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
+        'legal.advisor.engage' => 'تكليف مستشار خارجي لكيان قانوني واحد',
+        'legal.advisor.rule_sign_off' => 'توقيع مستشار على نسخة قاعدة',
+        'legal.advisor.report_approval' => 'اعتماد مستشار لتقرير',
         'legal.payment.authorise' => 'اعتماد دفعة',
+        'legal.contract.sign' => 'توقيع عقد',
+        'legal.procedure.perform' => 'القيام بإجراء خارجي باسم الشركة',
         'legal.policy.enforcement_activate' => 'تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه',
         'legal.policy.change' => 'تغيير سياسة ضوابط لا ترفض أي عملية',
         'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',
@@ -569,5 +574,7 @@ return [
 
     'tax_working_not_permitted' => 'تظهر ورقة احتساب الضريبة هذه لمن يملك فتح التقرير الذي يحمل اسمها.',
 
+    'advisor_pack_period' => 'يغطي الملف الواحد ثلاث سنوات على الأكثر.',
+    'advisor_pack_not_permitted' => 'يتضمن الملف أسماء أشخاص وأرقاماً ضريبية، ولذلك لا يُسلَّم إلا لمن يحق له الاطلاع عليهما والتصدير.',
     'evidence_package_not_permitted' => 'تشمل حزمة الأدلة كل المجالات، ولذلك لا تُسلَّم إلا لمن يحق له الاطلاع على الأسماء والمبالغ أيضاً.',
 ];

@@ -376,7 +376,12 @@ return [
         'legal.filing.submit_external' => 'Submit a filing to an authority',
         'legal.correspondence.send' => 'Send correspondence to an authority',
         'legal.document.share_external' => 'Share a document outside this installation',
+        'legal.advisor.engage' => 'Engage an outside adviser for one legal entity',
+        'legal.advisor.rule_sign_off' => 'An adviser\'s sign-off on a rule version',
+        'legal.advisor.report_approval' => 'An adviser\'s approval of a report',
         'legal.payment.authorise' => 'Authorise a payment',
+        'legal.contract.sign' => 'Sign a contract',
+        'legal.procedure.perform' => 'Do something outside for the company',
         'legal.policy.enforcement_activate' => 'Turn a guardrail refusal on or off, or change it',
         'legal.policy.change' => 'Change a guardrail policy that refuses nothing',
         'legal.guardrail.release' => 'Release a held operation, once',
@@ -643,5 +648,7 @@ return [
 
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
 
+    'advisor_pack_period' => 'One pack covers at most three years.',
+    'advisor_pack_not_permitted' => 'The pack names people and holds tax figures, so it goes only to somebody who may see both and may export.',
     'evidence_package_not_permitted' => 'The evidence package holds every area, so it goes only to somebody who may see names and amounts as well.',
 ];

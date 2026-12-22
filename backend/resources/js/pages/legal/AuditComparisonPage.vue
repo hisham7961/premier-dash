@@ -21,7 +21,6 @@ import ReasonList from '../../components/legal/audit/ReasonList.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
@@ -132,9 +131,7 @@ function asked() {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.audit.view.periods')" :subtitle="t('legal.audit.law.leadNote')">
-    <WhoseRecord list="legal.audit" :label="t('legal.audit.law.runs')" :query="{ view: 'periods' }" />
-
+  <LegalPage :title="t('legal.audit.view.periods')" :subtitle="t('legal.audit.law.leadNote')" whose :within="{ label: t('legal.audit.law.runs') }">
     <RecordState :resource="resource" :title="t('legal.audit.law.notHere')" :body="t('legal.audit.law.notHereBody')">
       <div v-if="unfinished" class="going" role="status">
         <p>{{ isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(counts.total) })) }}</p>

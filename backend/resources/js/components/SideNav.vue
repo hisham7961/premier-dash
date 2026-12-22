@@ -12,7 +12,7 @@ import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
-const { t } = useI18n();
+const { t, tn } = useI18n();
 
 /*
  * What this business calls an order and a product — V3 §15. The navigation is the first place
@@ -54,7 +54,7 @@ const groups = computed(() => [
          */
         key: 'groupCompliance',
         items: [
-            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' },
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view', waiting: auth.legalWaiting },
         ],
     },
     {
@@ -154,6 +154,11 @@ const visibleGroups = computed(() =>
                 >
                     <UiIcon :name="item.icon" class="nav__icon" />
                     <span>{{ item.label }}</span>
+                    <!-- How much waits, where anything does. A nought would only be one more thing to read. -->
+                    <span v-if="item.waiting > 0" class="nav__waiting figures">
+                        <bdi aria-hidden="true" dir="ltr">{{ item.waiting > 99 ? '99+' : item.waiting }}</bdi>
+                        <span class="sr-only">{{ tn('nav.waiting', item.waiting) }}</span>
+                    </span>
                 </router-link>
             </div>
         </div>
@@ -241,6 +246,16 @@ const visibleGroups = computed(() =>
 }
 .nav__icon {
     color: var(--text-subtle);
+}
+.nav__waiting {
+    margin-inline-start: auto;
+    padding: 0 7px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--text);
 }
 .nav__item:hover .nav__icon,
 .nav__item--active .nav__icon {

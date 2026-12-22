@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/json.dart' show mapOf;
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
@@ -101,6 +102,13 @@ String? termsInWords(Strings strings, Json? terms) {
               ? percentOf(terms['cap'])
               : amountIn(strings, terms['cap_figure']),
         });
+}
+
+/// Something the rule turns on is open, so only an authority's own decision confirms it as it stands.
+bool ruleIsOpen(Json risk) {
+  final about = mapOf(risk['applicability']);
+
+  return about['rule'] != null && about['answer'] != 'matched';
 }
 
 /// How loudly a severity is said. The word stands with the colour everywhere.

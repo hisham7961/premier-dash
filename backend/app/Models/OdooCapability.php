@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Odoo\ModelRegistry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OdooCapability extends Model
 {
     use HasFactory;
+
+    /** Odoo has no such model on this database. */
+    public const NOT_INSTALLED = 'not_installed';
+
+    /** It has one, and the integration user may not read it. */
+    public const NOT_PERMITTED = 'not_permitted';
+
+    /** It can be read, and a field it cannot be copied without is not offered. */
+    public const FIELDS_MISSING = 'fields_missing';
 
     protected $guarded = ['id'];
 
@@ -41,6 +51,26 @@ class OdooCapability extends Model
     public function hasField(string $field): bool
     {
         return $this->available && isset(($this->fields ?? [])[$field]);
+    }
+
+    /** Why this model cannot be copied from this account, or null where it can. */
+    public function obstacle(): ?string
+    {
+        return match (true) {
+            ! $this->available => self::NOT_INSTALLED,
+            ! $this->readable => self::NOT_PERMITTED,
+            $this->requiredButMissing() !== [] => self::FIELDS_MISSING,
+            default => null,
+        };
+    }
+
+    /** @return list<string> */
+    public function requiredButMissing(): array
+    {
+        return array_values(array_diff(
+            ModelRegistry::get((string) $this->model)['required'] ?? [],
+            array_keys($this->fields ?? []),
+        ));
     }
 
     /**

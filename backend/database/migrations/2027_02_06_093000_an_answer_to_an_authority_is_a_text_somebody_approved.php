@@ -77,7 +77,12 @@ return new class extends Migration
         Schema::dropIfExists('legal_correspondence_drafts');
         DB::unprepared('DROP FUNCTION IF EXISTS legal_correspondence_drafts_stay_as_written();');
 
-        DB::statement("UPDATE legal_correspondence SET response_due_state = 'not_read' WHERE response_due_state = 'period_not_counted'");
+        // Where the period was read is kept beside a deadline somebody read, and this is no longer one.
+        DB::statement("
+            UPDATE legal_correspondence
+            SET response_due_state = 'not_read', response_due_citation = NULL, response_due_confidence = NULL
+            WHERE response_due_state = 'period_not_counted'
+        ");
 
         foreach (['period_is_whole', 'uncounted_period_is_stated', 'stated_amount_has_a_currency'] as $constraint) {
             DB::statement('ALTER TABLE legal_correspondence DROP CONSTRAINT IF EXISTS legal_correspondence_'.$constraint);
