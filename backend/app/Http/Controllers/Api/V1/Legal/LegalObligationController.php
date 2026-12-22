@@ -483,6 +483,8 @@ class LegalObligationController extends Controller
             'due_rule_version_id' => $obligation->due_rule_version_id === null
                 ? null
                 : (int) $obligation->due_rule_version_id,
+            // Where a document and not a rule states the date.
+            'due_document_id' => $obligation->due_document_id === null ? null : (int) $obligation->due_document_id,
             // Why there is no date, where there is none. Presented beside the empty date rather than
             // buried in the trace, because the absence is the thing a reader has to act on.
             'no_due_date_because' => $obligation->due_on === null

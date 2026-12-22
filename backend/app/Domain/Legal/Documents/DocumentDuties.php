@@ -147,6 +147,7 @@ final class DocumentDuties
             'jurisdiction_id' => (int) $jurisdiction,
             'due_on' => $dueOn,
             'due_timezone' => BusinessTime::zone(),
+            'due_document_id' => (int) $document->id,
         ], $by);
 
         if ($obligation === null) {

@@ -10,6 +10,7 @@ use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
@@ -68,6 +69,22 @@ trait KeepsLegalDocuments
         ]);
 
         return $entity;
+    }
+
+    /** A country that exists nowhere, for a legal person whose duties have to be owed somewhere. */
+    private function cedarFollowsALaw(): int
+    {
+        $jurisdiction = (int) Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], [
+            'level' => 'country',
+            'country_code' => 'ZZ',
+            'name' => 'Synthetic Country',
+            'name_ar' => 'دولة تجريبية',
+            'timezone' => 'Asia/Kuwait',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ])->id;
+        DB::table('legal_entities')->where('id', $this->cedar->id)->update(['jurisdiction_id' => $jurisdiction]);
+
+        return $jurisdiction;
     }
 
     /** Somebody who reaches the first legal person and holds everything about its documents. */

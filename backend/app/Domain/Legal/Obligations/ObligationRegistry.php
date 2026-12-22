@@ -227,8 +227,8 @@ final class ObligationRegistry
     /**
      * Record a duty a person took on, which no rule produced.
      *
-     * Stands on its provenance as a derived one stands on its rule version, so the account of where
-     * it came from is required here as well as by the table. It applies, because somebody says so
+     * Stands on its provenance and on the document that states its date, as a derived one stands on
+     * its rule versions, so both are required here as well as by the table. It applies, because somebody says so
      * who can be asked; it is pending, because recording a duty is not doing it; and the engine
      * never touches it, because the engine finds its rows by a rule and this has none.
      *
@@ -242,7 +242,7 @@ final class ObligationRegistry
     {
         $problems = [];
 
-        foreach (['obligation_key', 'topic', 'manual_provenance', 'due_on', 'due_timezone'] as $required) {
+        foreach (['obligation_key', 'topic', 'manual_provenance', 'due_on', 'due_timezone', 'due_document_id'] as $required) {
             if (trim((string) ($duty[$required] ?? '')) === '') {
                 $problems[] = 'required:'.$required;
             }
@@ -280,6 +280,7 @@ final class ObligationRegistry
                 'due_on' => (string) $duty['due_on'],
                 'due_timezone' => (string) $duty['due_timezone'],
                 'due_basis' => $duty['due_basis'] ?? null,
+                'due_document_id' => (int) $duty['due_document_id'],
                 'owner_id' => $by->id,
                 'recorded_by' => $by->id,
             ]);
