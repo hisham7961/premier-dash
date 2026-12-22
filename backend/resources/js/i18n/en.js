@@ -3756,6 +3756,9 @@ export default {
             noneBody: 'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
             look: 'Open',
             payload: 'What is being decided',
+            withNoEnd: 'From {from}, with no last day',
+            andMore: 'and {n} more',
+            asSigned: 'The request as it was signed',
             // Withheld by name. The payload goes to whoever may act on it — the operation's own
             // decider, and the requester who wrote it — and not to everybody who may open the
             // centre, because reading what a decision is about is not the same as seeing that one

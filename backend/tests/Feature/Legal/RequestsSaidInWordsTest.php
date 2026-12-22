@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Http\Support\Requests\RequestInWords;
+use App\Models\Approval;
+use App\Models\LegalDocument;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsLegalDocuments;
+use Tests\TestCase;
+
+/**
+ * What an approval is about, in words: said for every operation, from what was signed, and to nobody
+ * who may not read the request itself.
+ */
+final class RequestsSaidInWordsTest extends TestCase
+{
+    use KeepsLegalDocuments, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->keepLegalDocuments();
+    }
+
+    #[Test]
+    public function every_operation_somebody_can_be_asked_about_is_said_in_words(): void
+    {
+        self::assertSame([], array_values(array_diff(ApprovalOperation::keys(), RequestInWords::operations())), 'An operation with no words would show whoever decides a list of codes.');
+        self::assertSame([], array_values(array_diff(RequestInWords::operations(), ApprovalOperation::keys())));
+    }
+
+    #[Test]
+    public function every_line_and_every_word_is_there_in_both_languages(): void
+    {
+        $english = (array) __('legal_requests', [], 'en');
+        $arabic = (array) __('legal_requests', [], 'ar');
+
+        self::assertSame(self::keysOf($english), self::keysOf($arabic));
+
+        // A label a line asks for and nobody wrote would be shown as its own key.
+        $used = [];
+        foreach (glob(app_path('Http/Support/Requests/*.php')) as $file) {
+            preg_match_all("/->(?:words|typed|code|from|among|day|days|money|count|items|record|person|because)\\('([a-z_]+)'/", (string) file_get_contents($file), $found);
+            $used = [...$used, ...$found[1]];
+        }
+
+        self::assertNotSame([], $used);
+        self::assertSame([], array_values(array_diff(array_unique($used), array_keys($english['label']))));
+    }
+
+    #[Test]
+    public function the_words_say_what_was_signed_and_go_only_to_whoever_may_read_the_request(): void
+    {
+        $asker = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $request = $this->ask($asker, ApprovalOperation::PAYMENT_AUTHORISE, [
+            'operation' => 'pay', 'legal_entity_id' => $this->cedar->id, 'subject_kind' => 'entity', 'subject_id' => $this->cedar->id,
+            'amount' => '1250.500', 'currency' => 'KWD', 'pay_to' => 'An invented authority', 'reference' => 'Q3', 'due_on' => '2026-09-30',
+        ]);
+
+        $summary = $this->actingAs($asker)->getJson('/api/v1/legal/approvals/'.$request->id)->assertOk()->json('data.summary');
+        $said = array_column($summary, null, 'kind');
+
+        self::assertSame('1250.500', $said['money']['amount']);
+        self::assertSame('KWD', $said['money']['currency']);
+        self::assertSame('2026-09-30', $said['day']['on']);
+        self::assertContains('An invented authority', array_column(array_column($summary, 'text'), 'en'));
+        self::assertContains($this->cedar->displayName('en'), array_column(array_column($summary, 'text'), 'en'));
+
+        // Somebody who may look at the queue and may not decide this gets neither the request nor its words.
+        $onlooker = $this->person([Permissions::LEGAL_VIEW]);
+        $answer = $this->actingAs($onlooker)->getJson('/api/v1/legal/approvals/'.$request->id)->assertOk();
+
+        $answer->assertJsonPath('data.payload', null)->assertJsonPath('data.summary', null);
+        self::assertStringNotContainsString('An invented authority', (string) $answer->getContent());
+    }
+
+    #[Test]
+    public function a_paper_the_reader_is_not_told_of_is_not_named_in_the_words(): void
+    {
+        $asker = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+        $paper = LegalDocument::query()->findOrFail($this->file($this->contractPaper(), 'opinion.pdf', ['title' => 'A privileged opinion', 'title_ar' => 'رأي محمي'])['id']);
+        $paper->forceFill(['privileged_at' => now()])->saveQuietly();
+        $request = $this->ask($asker, ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, [
+            'operation' => 'share_a_document', 'legal_entity_id' => $this->cedar->id, 'subject_kind' => 'document', 'subject_id' => $paper->id,
+            'document_id' => $paper->id, 'document_version' => 1, 'document_sha256' => str_repeat('a', 64),
+            'recipient' => 'An invented bank', 'purpose' => 'Opening an account', 'until' => '2026-09-30', 'as_privileged' => true,
+        ]);
+
+        $answer = $this->actingAs($asker)->getJson('/api/v1/legal/approvals/'.$request->id)->assertOk();
+
+        self::assertNotNull($answer->json('data.summary'));
+        self::assertStringNotContainsString('A privileged opinion', (string) $answer->getContent());
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function ask(User $by, string $operation, array $payload): Approval
+    {
+        [$request, $problems] = app(ApprovalGate::class)->request($operation, $by, $payload, legalEntityId: (int) $this->cedar->id);
+        self::assertSame([], $problems);
+
+        return $request;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $words
+     * @return list<string>
+     */
+    private static function keysOf(array $words, string $under = ''): array
+    {
+        $keys = [];
+
+        foreach ($words as $key => $value) {
+            $keys = is_array($value) ? [...$keys, ...self::keysOf($value, $under.$key.'.')] : [...$keys, $under.$key];
+        }
+
+        sort($keys);
+
+        return $keys;
+    }
+}
