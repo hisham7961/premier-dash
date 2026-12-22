@@ -271,9 +271,7 @@ final class TaxPosition
             $sum->add((string) $row->{$column}, (string) $row->code, CarbonImmutable::parse((string) $row->date));
         }
 
-        return $sum->isComplete()
-            ? Metric::ok($sum->total(), ['contributions' => $sum->contributions()])
-            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
+        return Metric::summed($sum);
     }
 
     /**
@@ -287,9 +285,9 @@ final class TaxPosition
         if (! self::isRecorded($collected) || ! self::isRecorded($paid) || $currency === null) {
             return Metric::unavailable(
                 Unavailable::NOTHING_TO_COMPARE,
-                'The net is collected tax less tax paid, and one of the two is not available.',
+                'The net is the tax collected less the tax paid.',
                 [],
-                'الصافي هو الضريبة المحصَّلة ناقص الضريبة المدفوعة، وأحدهما غير متاح.',
+                'الصافي هو الضريبة المحصَّلة ناقص الضريبة المدفوعة.',
             );
         }
 
@@ -314,10 +312,14 @@ final class TaxPosition
      * `uncounted` holds the sales of any stretch that had more shapes than one request will
      * classify. They were sold and nothing else is known about them.
      *
+     * `unpriced` is the refusal every figure of the period gives that lacks an exchange rate: one
+     * sentence naming the period's missing rates, because that is what has to be recorded, and a
+     * sentence of its own for each figure would say the same absence four ways.
+     *
      * @param  list<int>  $companies
      * @return array{
      *     groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int,
-     *     attributes_read: list<string>, too_many: ?array{0: string, 1: string},
+     *     attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric,
      * }
      */
     private function judged(RatesInForce $rates, array $companies, ?string $currency): array
@@ -327,6 +329,7 @@ final class TaxPosition
         $shapes = 0;
         $read = [];
         $tooMany = null;
+        $period = $currency === null ? null : new MoneySum($currency, CurrencyConverter::make());
 
         foreach ($rates->stretches as $stretch) {
             $answer = $this->decision->over(
@@ -341,6 +344,10 @@ final class TaxPosition
             $shapes += $answer['signatures'];
             $read = [...$read, ...$answer['attributes_read']];
 
+            if ($answer['summed'] !== null) {
+                $period?->addSum($answer['summed']);
+            }
+
             foreach ($answer['groups'] as $group) {
                 $groups[] = [...$group, 'from' => $stretch['from'], 'to' => $stretch['to']];
             }
@@ -354,7 +361,14 @@ final class TaxPosition
         $read = array_values(array_unique($read));
         sort($read);
 
-        return ['groups' => $groups, 'uncounted' => $uncounted, 'shapes' => $shapes, 'attributes_read' => $read, 'too_many' => $tooMany];
+        return [
+            'groups' => $groups,
+            'uncounted' => $uncounted,
+            'shapes' => $shapes,
+            'attributes_read' => $read,
+            'too_many' => $tooMany,
+            'unpriced' => $period === null || $period->isComplete() ? null : Metric::summed($period),
+        ];
     }
 
     /**
@@ -367,7 +381,7 @@ final class TaxPosition
      * unavailable: the part that could be summed would understate exactly the quantity a reader is
      * checking, and with one shape it would be nought.
      *
-     * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}}  $sales
+     * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric}  $sales
      * @return array{
      *     total: Metric, covered: Metric, uncovered: Metric,
      *     decided: int, unvalued: int, undecided: int, by_reason: array<string, int>,
@@ -460,13 +474,6 @@ final class TaxPosition
             return ['total' => $refused, 'covered' => $refused, 'uncovered' => $refused, ...$answered];
         }
 
-        $refusal = static fn (string $what, string $whatAr): Metric => Metric::unavailable(
-            Unavailable::MISSING_EXCHANGE_RATE,
-            $what,
-            [],
-            $whatAr,
-        );
-
         // Where one stretch could not be classified, how much of the period a rate covers is not
         // known either way, and the part that was classified is not the answer.
         $unclassified = $sales['too_many'] === null
@@ -474,24 +481,13 @@ final class TaxPosition
             : Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $sales['too_many'][0], [], $sales['too_many'][1]);
 
         return [
-            'total' => $totalWhole
-                ? Metric::ok(Money::of($total, (string) $currency))
-                : $refusal(
-                    'Part of this period\'s sales could not be stated in one currency, so the sales base cannot be totalled.',
-                    'تعذّر بيان جزء من مبيعات هذه الفترة بعملة واحدة، فلا يمكن جمع وعاء المبيعات.',
-                ),
+            'total' => $totalWhole ? Metric::ok(Money::of($total, (string) $currency)) : $sales['unpriced'],
             'covered' => $unclassified ?? ($unvalued === 0
                 ? Metric::ok(Money::of($covered, (string) $currency), ['shapes' => $decided])
-                : $refusal(
-                    'Part of the sales a rate was settled on could not be stated in one currency, so how much is covered cannot be totalled.',
-                    'تعذّر بيان جزء من المبيعات التي حُدِّدت لها نسبة بعملة واحدة، فلا يمكن جمع ما هو مغطّى.',
-                )),
+                : $sales['unpriced']),
             'uncovered' => $unclassified ?? ($uncoveredWhole
                 ? Metric::ok(Money::of($uncovered, (string) $currency), ['shapes' => $undecided])
-                : $refusal(
-                    'Part of the sales no rate was settled on could not be stated in one currency, so how much is not covered cannot be totalled either.',
-                    'تعذّر بيان جزء من المبيعات التي لم تُحدَّد لها نسبة بعملة واحدة، فلا يمكن كذلك جمع ما هو غير مغطّى.',
-                )),
+                : $sales['unpriced']),
             ...$answered,
         ];
     }
@@ -510,7 +506,7 @@ final class TaxPosition
      * much, over this much of the business", which is §4's discipline about publishing a
      * denominator applied to a figure rather than to a score.
      *
-     * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}}  $sales
+     * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric}  $sales
      * @param  array{total: Metric, covered: Metric, uncovered: Metric, decided: int, unvalued: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
      */
     private function estimate(
@@ -547,13 +543,9 @@ final class TaxPosition
             return Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $sales['too_many'][0], [], $sales['too_many'][1]);
         }
 
+        // A rate was settled for these sales and there is no value to apply it to.
         if ($classified['covered_rates'] === [] && $classified['unvalued'] > 0) {
-            return Metric::unavailable(
-                Unavailable::MISSING_EXCHANGE_RATE,
-                'A rate was settled for these sales and their value could not be stated in one currency, so there is nothing to apply it to.',
-                ['shapes' => $sales['shapes'], 'by_reason' => $classified['by_reason']],
-                'حُدِّدت نسبة لهذه المبيعات وتعذّر بيان قيمتها بعملة واحدة، فلا يوجد ما تُطبَّق عليه.',
-            );
+            return $sales['unpriced']->withMeta(['shapes' => $sales['shapes'], 'by_reason' => $classified['by_reason']]);
         }
 
         if ($classified['covered_rates'] === []) {
@@ -643,9 +635,9 @@ final class TaxPosition
         if (! $estimated->isAvailable() || ! self::isRecorded($collected) || $currency === null) {
             return Metric::unavailable(
                 Unavailable::NOTHING_TO_COMPARE,
-                'The difference is the estimate less the tax recorded, and one of the two is not available.',
+                'The difference is the estimate less the tax recorded.',
                 [],
-                'الفرق هو التقدير ناقص الضريبة المسجَّلة، وأحدهما غير متاح.',
+                'الفرق هو التقدير ناقص الضريبة المسجَّلة.',
             );
         }
 

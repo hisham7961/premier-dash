@@ -421,8 +421,8 @@ final class Unavailable
                 'ar' => 'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء. وتُعرض الضريبة المسجَّلة فعلاً وحدها.',
             ],
             self::NOTHING_TO_COMPARE => [
-                'en' => 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
-                'ar' => 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً. ويُترك فارغاً بدل عرضه بقيمة الطرف الآخر أو صفراً.',
+                'en' => 'One side of this comparison is not available, so there is no difference to state.',
+                'ar' => 'أحد طرفي هذه المقارنة غير متاح، فلا يمكن بيان الفرق.',
             ],
             self::RATE_NOT_SETTLED => [
                 'en' => 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',
