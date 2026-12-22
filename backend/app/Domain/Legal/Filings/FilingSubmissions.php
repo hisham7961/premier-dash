@@ -94,13 +94,22 @@ final class FilingSubmissions
         ]);
     }
 
-    /** @return list<string> */
+    /**
+     * Put the authority's receipt beside a submission that has none. One on record is evidence, and
+     * another paper does not take its place.
+     *
+     * @return list<string>
+     */
     public function addReceipt(LegalFilingSubmission $submission, int $documentId, User $by): array
     {
         $filing = $submission->filing;
 
         if (! $filing instanceof LegalFiling || ! self::isOnFile($filing, $documentId)) {
             return ['unknown:document'];
+        }
+
+        if ($submission->receipt_document_id !== null) {
+            return ['receipt_already_recorded'];
         }
 
         $submission->forceFill(['receipt_document_id' => $documentId])->save();
@@ -155,6 +164,7 @@ final class FilingSubmissions
             if ($input['outcome'] === LegalFilingSubmission::ACCEPTED) {
                 // The bytes are the ones that were approved. What is known about them has changed.
                 $submission->artifact?->export?->forceFill(['artifact_class' => ArtifactClass::ACCEPTED_SUBMISSION])->save();
+                PublishedProof::from($submission);
             }
 
             $this->audit->log(self::OUTCOME_RECORDED, $submission, [

@@ -221,12 +221,7 @@ class ComplianceReportController extends Controller
         ]);
 
         if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt: a fixed sentence about this server, carrying no outside input.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $reader = $this->reader($request);

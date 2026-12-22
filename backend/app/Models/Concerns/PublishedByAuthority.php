@@ -35,7 +35,7 @@ trait PublishedByAuthority
     /** @return array<string, string> */
     protected function publishedCasts(): array
     {
-        return ['effective_from' => 'date', 'effective_to' => 'date'];
+        return ['effective_from' => 'date', 'effective_to' => 'date', 'proven_on' => 'date'];
     }
 
     /** @return BelongsTo<LegalAuthority, $this> */

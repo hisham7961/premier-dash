@@ -203,6 +203,7 @@ class FilingTaxonomyController extends Controller
 
         return [
             ...ReferencePresenter::row($taxonomy),
+            'proven_by' => ReferencePresenter::provenBy($taxonomy),
             'still_needs' => $this->library->stillNeeds($taxonomy),
             'entry_point' => (string) $taxonomy->entry_point,
             'files' => $taxonomy->files->map(static fn (LegalTaxonomyFile $file): array => [

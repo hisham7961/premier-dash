@@ -133,12 +133,7 @@ final class LegalTransferPricingController extends Controller
         }
 
         if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt: a fixed sentence about what this server cannot do.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $reader = $request->user();

@@ -25,7 +25,9 @@ class SavedAnalysisRequest extends AnalyticsRequest
             ...parent::rules(),
             'name' => ['required', 'string', 'min:1', 'max:120'],
             'description' => ['sometimes', 'nullable', 'string', 'max:500'],
-            'kind' => ['sometimes', Rule::in(SavedAnalysis::KINDS)],
+            // Each kind has a page of its own that writes it. One written here as a report would hold
+            // no report, and only the reports page would list it.
+            'kind' => ['sometimes', Rule::in([SavedAnalysis::KIND_ANALYSIS])],
             'shared' => ['sometimes', 'boolean'],
             'definition' => ['required', 'array'],
         ];
