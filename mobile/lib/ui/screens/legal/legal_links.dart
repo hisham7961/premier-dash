@@ -8,10 +8,12 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
+import 'change_screen.dart';
 import 'duty_screen.dart';
 import 'inbox_screen.dart';
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
+import 'source_screen.dart';
 
 /// Opens the page a link names, on the entity it names. Null where this phone has no such page or
 /// the reader may not open it, so the caller can draw no tap target at all.
@@ -63,6 +65,8 @@ Widget? _namedAt(Uri address, AuthController auth, FiltersController filters) {
 
   return switch (named[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
+    '/legal/sources' => SourceScreen(desk: desk, id: id),
+    '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
     _ => null,
   };
 }

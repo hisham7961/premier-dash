@@ -252,6 +252,7 @@ class AsyncSection<T> extends StatefulWidget {
     super.key,
     required this.load,
     required this.builder,
+    this.title,
     this.initial,
     this.rows = 3,
     this.panel = false,
@@ -259,6 +260,10 @@ class AsyncSection<T> extends StatefulWidget {
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T value) builder;
+
+  /// For a part that is left out while there is nothing in it: what it is about. Nothing is drawn
+  /// while it loads, and a failure says which part is missing.
+  final String? title;
 
   /// An answer already in hand, drawn at once instead of asked for.
   final T? initial;
@@ -317,12 +322,22 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
     }
 
     if (result.isLoading || result.state == LoadState.idle) {
-      return PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+      return widget.title != null
+          ? const SizedBox.shrink()
+          : PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
     }
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 28),
-      child: StateBlock(state: result.state, onRetry: refresh),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          if (widget.title case final name?)
+            Text(name, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+          StateBlock(state: result.state, onRetry: refresh),
+        ],
+      ),
     );
   }
 }
