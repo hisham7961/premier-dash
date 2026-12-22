@@ -95,7 +95,7 @@ final class LifecycleCaseTest extends TestCase
     public function a_step_has_an_owner_and_a_day_on_the_shared_list_and_ticking_it_there_proves_nothing(): void
     {
         $stage = $this->open($this->planned, ['kind' => 'incorporation'])->json('data.stages.0');
-        $people = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->planned, 'lifecycle/people'))->assertOk()->json('data');
+        $people = $this->actingAs($this->clerk)->getJson('/api/v1/legal/tasks/people?kind=lifecycle_stage&entity='.$this->planned->id)->assertOk()->json('data');
         $this->assertContains((int) $this->clerk->id, array_column($people, 'id'));
 
         $given = $this->assign($stage['id'], ['owner_id' => $this->clerk->id, 'target_on' => '2026-01-10'])->assertOk()->json('data.stages.0');
@@ -377,7 +377,7 @@ final class LifecycleCaseTest extends TestCase
         $as = fn (string $method, string $path, array $body = []): TestResponse => $this->actingAs($stranger)->json($method, $this->entityUrl($this->planned, $path), $body);
 
         $as('GET', 'lifecycle')->assertNotFound();
-        $as('GET', 'lifecycle/people')->assertNotFound();
+        $this->actingAs($stranger)->getJson('/api/v1/legal/tasks/people?kind=lifecycle_stage&entity='.$this->planned->id)->assertNotFound();
         $as('POST', 'lifecycle/cases', ['kind' => 'incorporation'])->assertNotFound();
         $as('POST', 'lifecycle/cases/'.$case['id'].'/give-up', ['reason' => 'Because'])->assertNotFound();
         $as('PATCH', 'lifecycle/stages/'.$case['stages'][0]['id'], ['state' => 'in_progress'])->assertNotFound();

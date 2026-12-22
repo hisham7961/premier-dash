@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\Work\TaskBoard;
 use App\Models\AuditLog;
+use App\Models\Company;
 use App\Models\InventoryLot;
 use App\Models\ProductRecallText;
 use App\Models\Task;
@@ -132,13 +133,14 @@ final class ProductRecallTest extends TestCase
         }
 
         // The form offers the ones who can, and only for a company the asker holds.
-        $offered = $this->ask($this->clerk, 'GET', 'choices/people?company_id='.$this->company->id)->assertOk()->json('data.*.id');
+        $people = fn (Company $company): string => "tasks/people?kind=recall_action&entity={$this->entity->id}&company={$company->id}";
+        $offered = $this->ask($this->clerk, 'GET', $people($this->company))->assertOk()->json('data.*.id');
         self::assertContains((int) $this->reader->id, $offered);
         self::assertNotContains((int) $stranger->id, $offered);
         self::assertNotContains((int) $without->id, $offered);
 
-        $this->ask($this->clerk, 'GET', 'choices/people?company_id='.$this->otherCompany->id)->assertNotFound();
-        $this->ask($this->reader, 'GET', 'choices/people?company_id='.$this->company->id)->assertForbidden();
+        $this->ask($this->clerk, 'GET', $people($this->otherCompany))->assertNotFound();
+        $this->ask($this->reader, 'GET', $people($this->company))->assertForbidden();
     }
 
     #[Test]

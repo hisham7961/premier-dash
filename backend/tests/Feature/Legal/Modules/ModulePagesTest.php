@@ -756,7 +756,7 @@ final class ModulePagesTest extends TestCase
         $blind = $this->userWith([Permissions::DASHBOARD_VIEW]);
         $this->grant($blind, $this->entity());
 
-        $people = $this->actingAs($this->manager())->getJson($this->url('responsible-people'))->assertOk();
+        $people = $this->actingAs($this->manager())->getJson('/api/v1/legal/tasks/people?kind=compliance_review&entity='.$this->entity()->id)->assertOk();
         self::assertSame([$this->manager()->id], array_column($people->json('data'), 'id'));
         self::assertSame(['id', 'name'], array_keys($people->json('data.0')));
 

@@ -913,7 +913,8 @@ final class LegalRiskApiTest extends TestCase
         $outsider = $this->userWith([Permissions::LEGAL_VIEW]);
         $elsewhere = $this->userWith([Permissions::FINANCE_VIEW]);
 
-        $people = $this->actingAs($officer)->getJson($this->url().'/people')->assertOk()->json('data');
+        $asked = '/api/v1/legal/tasks/people?kind=risk_corrective_action&entity='.$risk->legal_entity_id;
+        $people = $this->actingAs($officer)->getJson($asked)->assertOk()->json('data');
 
         self::assertContains((int) $officer->id, array_column($people, 'id'));
         self::assertNotContains((int) $outsider->id, array_column($people, 'id'), 'somebody with no access to this entity was offered');
@@ -926,7 +927,7 @@ final class LegalRiskApiTest extends TestCase
         self::assertStringContainsString('would never see this', (string) $refused->json('details.0.en'));
 
         // Colleagues' names are for whoever may give work out.
-        $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))->getJson($this->url().'/people')->assertForbidden();
+        $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))->getJson($asked)->assertForbidden();
     }
 
     #[Test]
