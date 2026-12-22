@@ -8869,6 +8869,11 @@ export default {
                     tax_payment_withdrawn: 'سُحبت دفعة ضريبية',
                     tax_refund_opened: 'فُتحت مطالبة استرداد ضريبي',
                     tax_refund_step_recorded: 'سُجّلت خطوة في مطالبة استرداد ضريبي',
+                    custom_report: {
+                        saved: 'حُفظ تقرير مخصّص',
+                        changed: 'عُدّل تقرير مخصّص',
+                        deleted: 'حُذف تقرير مخصّص',
+                    },
                 },
                 notifications: {
                     rule_created: 'إنشاء قاعدة تنبيه',

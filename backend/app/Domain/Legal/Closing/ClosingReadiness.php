@@ -557,7 +557,12 @@ final class ClosingReadiness
             $holds[] = $hold;
         }
 
-        if ((int) $ledger['checks_run'] === 0) {
+        /** @var list<array<string, mixed>> $notChecked */
+        $notChecked = $ledger['not_checked'];
+        $empty = array_filter($notChecked, static fn (array $row): bool => ($row['nothing_to_check'] ?? false) === true);
+
+        // A company that did nothing all month was looked at, and there was nothing to find.
+        if ((int) $ledger['checks_run'] === 0 && $empty === []) {
             $holds[] = [
                 'reason' => 'reconciliation_not_checked',
                 'subject' => 'ledger',
@@ -589,9 +594,6 @@ final class ClosingReadiness
                     : $labelAr.': وجد الفحص ما يحتاج إلى مراجعة.',
             ];
         }
-
-        /** @var list<array<string, mixed>> $notChecked */
-        $notChecked = $ledger['not_checked'];
 
         foreach ($notChecked as $row) {
             // It looked, and the period holds nothing of the kind it examines. Nothing is missing.

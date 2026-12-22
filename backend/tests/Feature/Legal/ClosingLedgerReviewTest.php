@@ -140,6 +140,17 @@ final class ClosingLedgerReviewTest extends TestCase
         self::assertFalse($readiness['reconciliation']['clean']);
     }
 
+    /** A holding company may do nothing for a month, and the month is still closed. */
+    #[Test]
+    public function a_month_in_which_a_company_did_nothing_can_be_closed(): void
+    {
+        $readiness = $this->readiness($this->openNovember($this->other));
+
+        self::assertSame(0, $readiness['reconciliation']['checks_run']);
+        self::assertSame([], $this->ledgerHolds($readiness));
+        self::assertContains(true, array_column($readiness['reconciliation']['not_checked'], 'nothing_to_check'));
+    }
+
     /**
      * A company's books are closed in their own currency.
      *
@@ -150,7 +161,6 @@ final class ClosingLedgerReviewTest extends TestCase
     public function a_readers_currency_does_not_hold_a_companys_close(): void
     {
         $this->owner()->forceFill(['reporting_currency' => 'KWD'])->save();
-        CompanyTaxSetting::query()->withoutGlobalScopes()->updateOrCreate(['company_id' => $this->other->id], ['registration_state' => CompanyTaxSetting::REGISTERED]);
 
         self::assertSame([], $this->ledgerHolds($this->readiness($this->openNovember($this->other))));
 

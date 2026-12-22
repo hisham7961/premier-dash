@@ -8446,6 +8446,11 @@ export default {
                     tax_payment_withdrawn: 'Tax payment withdrawn',
                     tax_refund_opened: 'Tax refund claim opened',
                     tax_refund_step_recorded: 'Step in a tax refund claim recorded',
+                    custom_report: {
+                        saved: 'Custom report saved',
+                        changed: 'Custom report changed',
+                        deleted: 'Custom report deleted',
+                    },
                 },
                 notifications: {
                     rule_created: 'Alert rule created',
