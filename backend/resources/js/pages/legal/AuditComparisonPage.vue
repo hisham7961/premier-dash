@@ -25,7 +25,8 @@ import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useNamedBooks } from '../../composables/useBooks.js';
+import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
 import { byReason, counted, inLanguage, notComparedLine, periodLabel, saidByAll } from '../../lib/legalAudit.js';
@@ -35,7 +36,7 @@ const SAID_BY_THE_PERIODS = ['period_precedes_mirrored_history', 'period_precede
 
 const { t, tn, locale } = useI18n();
 const route = useRoute();
-const { entityId } = useLegalEntity();
+const { entityId } = useNamedBooks();
 const id = useRecordId('run');
 
 const resource = useEntityResource((entity, signal) => api.comparison(entity, id.value, signal), () => id.value);

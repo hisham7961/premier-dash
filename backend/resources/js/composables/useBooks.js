@@ -14,34 +14,47 @@ import { useEntityResource, useLegalEntity } from './useLegalScope.js';
 /** How often a run under way is asked how far it has got. */
 const EVERY = 4000;
 
-/** `?company=12` in the address chooses it, so an alert opens on the books it is about. */
+/**
+ * The legal entity and the books an address of the audit names, `?entity=2&company=12`, chosen before
+ * anything is asked. An alert, a task or a link somebody was sent opens on what it is about, whatever
+ * the reader had open.
+ */
+export function useNamedBooks() {
+    const auth = useAuthStore();
+    const filters = useFilterStore();
+    const named = Number(useRoute().query.company);
+
+    if (Number.isInteger(named) && named > 0) {
+        filters.setBooksCompany(named);
+        // An entity is offered while one of its companies is chosen at the top, so that comes first.
+        // It names a view and never a grant: a company the reader does not hold changes nothing.
+        if (!filters.companies.includes(named) && auth.companies.some(({ id }) => id === named)) filters.setCompanies([named]);
+    }
+
+    return useLegalEntity();
+}
+
+/** Which of the entity's books are being read. */
 export function useBooksOf() {
     const auth = useAuthStore();
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
+    const { entity, entityId } = useNamedBooks();
 
-    const named = Number(route.query.company);
-    if (Number.isInteger(named) && named > 0) {
-        filters.setBooksCompany(named);
-        // The entities on offer are those of the companies chosen at the top. An alert about another
-        // one would open on the wrong entity's books, so that company is chosen first. It names a
-        // view and never a grant: a company the reader does not hold changes nothing.
-        if (!filters.companies.includes(named) && auth.companies.some(({ id }) => id === named)) filters.setCompanies([named]);
-    }
+    const open = computed(() => (entity.value?.company_links ?? [])
+        .filter((link) => link.link_state === 'verified' && auth.companies.some(({ id }) => id === link.company_id))
+        .map((link) => link.company_id));
 
-    const { entity } = useLegalEntity();
+    // A choice made under another entity is not one this entity answers for.
+    const chosen = computed(() => (open.value.includes(filters.booksCompany) ? filters.booksCompany : null));
 
     return {
+        entityId,
         /** Null leaves it to the server, which answers for the entity's first. */
-        companyId: computed(() => {
-            const links = entity.value?.company_links ?? [];
-
-            // A choice made under another entity is not one this entity answers for.
-            return links.some((link) => link.link_state === 'verified' && link.company_id === filters.booksCompany)
-                ? filters.booksCompany
-                : null;
-        }),
+        companyId: chosen,
+        /** What a link to another page of the audit carries, to open there on these books for anybody. */
+        address: computed(() => ({ entity: entityId.value ?? undefined, company: chosen.value ?? open.value[0] })),
         choose(id) {
             filters.setBooksCompany(id);
             router.replace({ query: { ...route.query, company: id } });

@@ -23,13 +23,13 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
-import { booksQuery, inLanguage, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { inLanguage, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
 
 const { t, locale } = useI18n();
 const check = useRecordId('check');
-const { companyId } = useBooksOf();
+const { companyId, address } = useBooksOf();
 
 const { resource, meta, filters, rows, set } = useLegalList((entity, { state, year, page, per_page: perPage }, signal) => api.findings(entity, {
     company_id: companyId.value,
@@ -68,12 +68,12 @@ const columns = computed(() => [
     { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true },
 ]);
 
-const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: row.id } });
+const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: row.id }, query: { ...address.value, company: company.value.id } });
 </script>
 
 <template>
   <LegalPage :title="words(about, 'title') ?? t('legal.audit.title')">
-    <WhoseRecord list="legal.audit" :label="t('legal.audit.title')" :query="booksQuery(companyId)" />
+    <WhoseRecord list="legal.audit" :label="t('legal.audit.title')" :query="address" />
 
     <RecordState :resource="resource" :title="t('legal.audit.check.notHere')" :body="t('legal.audit.check.notHereBody')">
       <section v-if="about" class="about">

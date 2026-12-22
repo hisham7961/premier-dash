@@ -16,6 +16,7 @@ import StartComparison from './StartComparison.vue';
 import UiButton from '../../UiButton.vue';
 import { audit as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
+import { useBooksOf } from '../../../composables/useBooks.js';
 import { useEntityResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
@@ -23,6 +24,7 @@ import { counted, inLanguage, notComparedLine } from '../../../lib/legalAudit.js
 
 const { t, tn, locale } = useI18n();
 const router = useRouter();
+const { address } = useBooksOf();
 const comparisons = useEntityResource((entity, signal) => api.comparisons(entity, signal));
 
 const meta = computed(() => comparisons.data.value?.meta ?? {});
@@ -58,7 +60,7 @@ const scope = computed(() => (latest.value === null ? [] : [
 
 const short = computed(() => (latest.value === null ? null : notComparedLine(latest.value.period_counts, { tn, locale: locale.value })));
 
-const page = (run, query = {}) => ({ name: 'legal.audit.comparison', params: { run: run.id }, query });
+const page = (run, more = {}) => ({ name: 'legal.audit.comparison', params: { run: run.id }, query: { ...address.value, ...more } });
 
 const asking = ref(false);
 </script>

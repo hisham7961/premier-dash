@@ -26,14 +26,15 @@ import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
-import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
+import { useNamedBooks } from '../../composables/useBooks.js';
+import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatList } from '../../lib/format.js';
-import { booksQuery, inLanguage, monthLabel, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { inLanguage, monthLabel, SEVERITY_TONES } from '../../lib/legalAudit.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const { entityId } = useNamedBooks();
 const ui = useUiStore();
 const id = useRecordId('finding');
 
@@ -84,7 +85,7 @@ function asked() {
       :list="finding ? 'legal.audit.check' : 'legal.audit'"
       :params="finding ? { check: finding.check } : {}"
       :label="finding ? t('legal.audit.finding.others') : t('legal.audit.title')"
-      :query="booksQuery(finding?.company.id ?? null)"
+      :query="{ company: finding?.company.id }"
     />
 
     <RecordState :resource="resource" :title="t('legal.audit.finding.notHere')" :body="t('legal.audit.finding.notHereBody')">

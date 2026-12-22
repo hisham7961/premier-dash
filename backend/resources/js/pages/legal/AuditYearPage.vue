@@ -12,11 +12,11 @@ import { useBooksOf, useHistoryRun } from '../../composables/useBooks.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatNumber } from '../../lib/format.js';
-import { booksQuery, madeCount, stretchLabel } from '../../lib/legalAudit.js';
+import { madeCount, stretchLabel } from '../../lib/legalAudit.js';
 
 const { t, locale } = useI18n();
 const year = useRecordId('year');
-const { companyId } = useBooksOf();
+const { companyId, address } = useBooksOf();
 const history = useHistoryRun(() => companyId.value);
 
 const run = computed(() => history.data.value?.run ?? null);
@@ -34,12 +34,12 @@ const title = computed(() => {
     return label === year.value ? t('legal.audit.years.one', { year: label }) : label;
 });
 
-const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: booksQuery(run.value.company.id, { year: year.value }) });
+const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: { ...address.value, company: run.value.company.id, year: year.value } });
 </script>
 
 <template>
   <LegalPage :title="title" :subtitle="subtitle">
-    <WhoseRecord list="legal.audit" :label="t('legal.audit.years.back')" :query="booksQuery(companyId, { view: 'years' })" />
+    <WhoseRecord list="legal.audit" :label="t('legal.audit.years.back')" :query="{ ...address, view: 'years' }" />
 
     <RecordState :resource="history" :title="t('legal.audit.years.notHere')" :body="t('legal.audit.years.notHereBody')">
       <StateBlock

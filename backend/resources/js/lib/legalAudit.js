@@ -8,11 +8,6 @@ export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic
 
 export const counted = (number) => ({ state: 'ok', value: number });
 
-/** The query that keeps an audit page on these books. */
-export const booksQuery = (companyId, more = {}) => Object.fromEntries(
-    Object.entries({ company: companyId, ...more }).filter(([, value]) => value !== null && value !== undefined && value !== ''),
-);
-
 /**
  * What became of each check over one stretch of the books, kept apart: finding nothing, having
  * nothing to look at, and not being able to look are three different answers.
