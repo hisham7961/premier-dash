@@ -461,6 +461,10 @@ class LegalObligationController extends Controller
             'rule_title_ar' => $obligation->rule?->title_ar ?? $obligation->rule?->title,
             'rule_kind' => $obligation->rule?->kind,
             'origin' => $obligation->origin,
+            // For a duty a person recorded: what it is, and where it came from. No rule names it.
+            'manual_title' => $obligation->manualTitle()['en'] ?? null,
+            'manual_title_ar' => $obligation->manualTitle()['ar'] ?? null,
+            'manual_provenance' => $obligation->manual_provenance,
 
             'recurrence' => $obligation->recurrence,
             'period_key' => $obligation->period_key,
@@ -483,6 +487,8 @@ class LegalObligationController extends Controller
             'due_rule_version_id' => $obligation->due_rule_version_id === null
                 ? null
                 : (int) $obligation->due_rule_version_id,
+            // Where a document and not a rule states the date.
+            'due_document_id' => $obligation->due_document_id === null ? null : (int) $obligation->due_document_id,
             // Why there is no date, where there is none. Presented beside the empty date rather than
             // buried in the trace, because the absence is the thing a reader has to act on.
             'no_due_date_because' => $obligation->due_on === null

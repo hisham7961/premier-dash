@@ -166,6 +166,37 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'signed-in caller. The entity is a parameter handed over by the job, every query '
                 .'names it, and each answer written carries its `legal_entity_id`.',
         ],
+        'Jobs/ReadLegalDocument.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A stored file being read again, on a queue that runs as nobody. The job was '
+                .'handed the entity and the document by the route a person was admitted through, the '
+                .'lookup names both, and the reading, the proposals and the audit row it writes all '
+                .'carry that entity.',
+        ],
+        'Console/Commands/PruneLegalDocuments.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which entities hold a document whose '
+                .'retention has ended, and no caller exists to scope that to. It reads entity ids '
+                .'and hands each one to the method below, which is where anything is removed.',
+        ],
+        'Console/Commands/PruneLegalDocuments.php::prune' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One entity\'s expired documents, by the id the schedule chose. The register '
+                .'removes each file itself, with the row locked and the hold asked again, so what '
+                .'this lifts the scope for is reading that entity\'s rows and nothing wider.',
+        ],
+        'Console/Commands/GradeCorrespondence.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
+                .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
+                .'one to the method below.',
+        ],
+        'Console/Commands/GradeCorrespondence.php::grade' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One entity\'s waiting letters, by the id the schedule chose. The grade is worked '
+                .'out from three columns of each letter and written back to that letter, so nothing '
+                .'of one entity is read for another.',
+        ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '

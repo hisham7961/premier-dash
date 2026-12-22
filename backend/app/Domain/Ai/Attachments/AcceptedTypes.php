@@ -19,9 +19,11 @@ namespace App\Domain\Ai\Attachments;
  *    execute a macro is not to accept the container built to hold one.
  *  - `legacy_binary` — `.xls` and `.doc`. There is no safe reader for them here, and a
  *    half-working one that guesses at OLE streams is worse than a clear no.
- *  - `no_text_recognition` — an image. Premier has no OCR and no vision model wired into this
- *    path, so an image's content cannot be read at all. Saying that at the door beats storing
- *    it and saying it afterwards.
+ *  - `no_text_recognition` — an image, on a question to the assistant. No text recognition is
+ *    connected, so its content cannot be read at all, and a file nobody can read answers no
+ *    question. Saying that at the door beats storing it and saying it afterwards. A legal
+ *    document is the other case: the photograph of a notice is the notice, and it is kept as the
+ *    original whether or not anything can read it. See `KEPT_AS_ORIGINALS`.
  *  - `archive` — a zip or tar. Opening one means deciding what to do with what is inside,
  *    which is a second type gate and a decompression-bomb question; neither is worth it for a
  *    format nobody needs to attach.
@@ -40,6 +42,24 @@ final class AcceptedTypes
         'ods' => Kinds::WORKBOOK,
         'docx' => Kinds::DOCUMENT,
         'pdf' => Kinds::PDF,
+    ];
+
+    /**
+     * Pictures of pages, accepted only where the original is being kept as a record.
+     *
+     * On the same list and through the same byte-sniff as everything else, so a second allow list
+     * never appears beside this one.
+     */
+    public const KEPT_AS_ORIGINALS = [
+        'png' => Kinds::IMAGE,
+        'jpg' => Kinds::IMAGE,
+        'jpeg' => Kinds::IMAGE,
+        'gif' => Kinds::IMAGE,
+        'webp' => Kinds::IMAGE,
+        'heic' => Kinds::IMAGE,
+        'tif' => Kinds::IMAGE,
+        'tiff' => Kinds::IMAGE,
+        'bmp' => Kinds::IMAGE,
     ];
 
     /**
@@ -98,24 +118,42 @@ final class AcceptedTypes
         Kinds::WORKBOOK => ['application/zip', 'application/vnd.openxmlformats', 'application/vnd.oasis'],
         Kinds::DOCUMENT => ['application/zip', 'application/vnd.openxmlformats'],
         Kinds::PDF => ['application/pdf'],
+        // Each by name. `image/` would let an SVG through, which is a document that can carry a
+        // script and only looks like a picture.
+        Kinds::IMAGE => [
+            'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/heic', 'image/heif',
+            'image/tiff', 'image/bmp', 'image/x-ms-bmp',
+        ],
     ];
 
-    /** The extensions a reader may pick, for the client's own file dialogue. */
-    public static function extensions(): array
+    /**
+     * The extensions a reader may pick, for the client's own file dialogue.
+     *
+     * @return list<string>
+     */
+    public static function extensions(bool $asRecord = false): array
     {
-        return array_keys(self::ACCEPTED);
+        return array_keys($asRecord ? [...self::ACCEPTED, ...self::KEPT_AS_ORIGINALS] : self::ACCEPTED);
     }
 
     /** Which reader handles this extension, or null if none does. */
-    public static function kindFor(string $extension): ?string
+    public static function kindFor(string $extension, bool $asRecord = false): ?string
     {
-        return self::ACCEPTED[mb_strtolower($extension)] ?? null;
+        $extension = mb_strtolower($extension);
+
+        return self::ACCEPTED[$extension] ?? ($asRecord ? self::KEPT_AS_ORIGINALS[$extension] ?? null : null);
     }
 
     /** Why this extension is refused, or null if it is not refused by name. */
-    public static function refusalFor(string $extension): ?string
+    public static function refusalFor(string $extension, bool $asRecord = false): ?string
     {
-        return self::REFUSED[mb_strtolower($extension)] ?? null;
+        $extension = mb_strtolower($extension);
+
+        if ($asRecord && isset(self::KEPT_AS_ORIGINALS[$extension])) {
+            return null;
+        }
+
+        return self::REFUSED[$extension] ?? null;
     }
 
     /** Does what the bytes say match what the extension promised? */

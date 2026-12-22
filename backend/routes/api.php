@@ -46,6 +46,7 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\BooksAuditController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
+use App\Http\Controllers\Api\V1\Legal\CompanyMailboxController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceEntityController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceNoticeController;
@@ -65,10 +66,13 @@ use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalCrossingController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
@@ -83,6 +87,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalProductPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductRecallController;
 use App\Http\Controllers\Api\V1\Legal\LegalProductSafetyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
+use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
@@ -1142,6 +1147,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
                     ->name('correspondence-vocabulary');
 
+                // Every document the reader reaches, across entities. The register of one entity is
+                // under that entity, and this is where somebody looks who does not know which.
+                Route::get('documents', [LegalDocumentController::class, 'search'])->name('documents.search');
+
+                // The same for letters: the inbox across every entity the reader reaches.
+                Route::get('correspondence', [LegalCorrespondenceController::class, 'search'])->name('correspondence.search');
+
+                /*
+                | Which company's mailbox may be read for official letters. No mail service is
+                | connected, so the authorisation is a record and asking for messages is refused:
+                | an empty list would read as a mailbox with nothing in it.
+                */
+                Route::prefix('mailboxes')->name('mailboxes.')->group(function (): void {
+                    Route::get('/', [CompanyMailboxController::class, 'index'])->name('index');
+                    Route::get('{mailbox}/messages', [CompanyMailboxController::class, 'messages'])
+                        ->whereNumber('mailbox')->middleware('permission:legal.manage_documents')->name('messages');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::post('/', [CompanyMailboxController::class, 'store'])->name('store');
+                        Route::post('{mailbox}/withdrawal', [CompanyMailboxController::class, 'withdraw'])
+                            ->whereNumber('mailbox')->name('withdraw');
+                    });
+                });
+
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
@@ -1337,6 +1366,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('correspondence.index');
                     Route::get('{entity}/correspondence/{correspondence}', [LegalCorrespondenceController::class, 'show'])
                         ->whereNumber('entity')->whereNumber('correspondence')->name('correspondence.show');
+                    Route::get('{entity}/correspondence/{correspondence}/drafts/{version}', [LegalReplyController::class, 'version'])
+                        ->whereNumber('entity')->whereNumber('correspondence')->whereNumber('version')
+                        ->name('correspondence.drafts.show');
 
                     /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
@@ -1437,12 +1469,55 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalDocumentController::class, 'store'])->name('store');
+                            Route::patch('{document}', [LegalDocumentController::class, 'update'])
+                                ->whereNumber('document')->name('update');
                             Route::get('{document}/download', [LegalDocumentController::class, 'download'])
                                 ->whereNumber('document')->name('download');
                             Route::post('{document}/expiry-verification', [LegalDocumentController::class, 'verifyExpiry'])
                                 ->whereNumber('document')->name('expiry-verification');
+                            Route::post('{document}/retirement', [LegalDocumentController::class, 'retire'])
+                                ->whereNumber('document')->name('retirement');
+
+                            // What was read out of it, and what a person says about that.
+                            Route::post('{document}/readings', [LegalDocumentReadingController::class, 'again'])
+                                ->whereNumber('document')->name('readings.store');
+                            Route::post('{document}/values/{fact}/confirmation', [LegalDocumentReadingController::class, 'confirmValue'])
+                                ->whereNumber('document')->whereNumber('fact')->name('values.confirm');
+                            Route::post('{document}/values/{fact}/rejection', [LegalDocumentReadingController::class, 'rejectValue'])
+                                ->whereNumber('document')->whereNumber('fact')->name('values.reject');
+                            Route::post('{document}/clauses/{finding}/review', [LegalDocumentReadingController::class, 'reviewClause'])
+                                ->whereNumber('document')->whereNumber('finding')->name('clauses.review');
+
+                            Route::get('link-targets', [LegalDocumentLinkController::class, 'targets'])->name('link-targets');
+                            Route::post('{document}/links', [LegalDocumentLinkController::class, 'store'])
+                                ->whereNumber('document')->name('links.store');
+                            Route::delete('{document}/links/{link}', [LegalDocumentLinkController::class, 'destroy'])
+                                ->whereNumber('document')->whereNumber('link')->name('links.destroy');
+                        });
+
+                    // The grants screen files "retention and legal holds" under settings, so that is
+                    // what they cost. Whoever may upload a contract is not, by that, the person who
+                    // decides when the file may be destroyed.
+                    Route::middleware('permission:legal.manage_settings')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
                             Route::post('{document}/hold', [LegalDocumentController::class, 'hold'])
                                 ->whereNumber('document')->name('hold');
+                            Route::post('{document}/retention', [LegalDocumentController::class, 'retention'])
+                                ->whereNumber('document')->name('retention');
+                        });
+
+                    // Turning a clause or an end date into a duty writes to the register of what the
+                    // entity owes, and costs what every other write to it costs.
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('{document}/clauses/{finding}/obligation', [LegalDocumentReadingController::class, 'clauseObligation'])
+                                ->whereNumber('document')->whereNumber('finding')->name('clauses.obligation');
+                            Route::post('{document}/renewal-obligation', [LegalDocumentReadingController::class, 'renewalObligation'])
+                                ->whereNumber('document')->name('renewal-obligation');
                         });
 
                     /*
@@ -1476,12 +1551,49 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalCorrespondenceController::class, 'store'])->name('store');
+                            Route::patch('{correspondence}', [LegalCorrespondenceController::class, 'update'])
+                                ->whereNumber('correspondence')->name('update');
+
+                            // The answer: opened, written version by version, and started again as a
+                            // new one once it has been approved.
+                            Route::post('{correspondence}/reply', [LegalReplyController::class, 'store'])
+                                ->whereNumber('correspondence')->name('reply');
+                            Route::post('{correspondence}/drafts', [LegalReplyController::class, 'save'])
+                                ->whereNumber('correspondence')->name('drafts.store');
+                            Route::get('{correspondence}/sources', [LegalReplyController::class, 'sources'])
+                                ->whereNumber('correspondence')->name('sources');
+                            Route::post('{correspondence}/revision', [LegalReplyController::class, 'revise'])
+                                ->whereNumber('correspondence')->name('revision');
+
+                            // What the authority asked to be sent with it.
+                            Route::post('{correspondence}/requirements', [LegalCorrespondenceWorkController::class, 'addItem'])
+                                ->whereNumber('correspondence')->name('requirements.store');
+                            Route::patch('{correspondence}/requirements/{requirement}', [LegalCorrespondenceWorkController::class, 'decideItem'])
+                                ->whereNumber('correspondence')->whereNumber('requirement')->name('requirements.update');
+                            Route::delete('{correspondence}/requirements/{requirement}', [LegalCorrespondenceWorkController::class, 'removeItem'])
+                                ->whereNumber('correspondence')->whereNumber('requirement')->name('requirements.destroy');
+
+                            // One paper of this letter's file. The same grant as the register's own
+                            // download, and the same checks when it is served.
+                            Route::get('{correspondence}/evidence/{document}/download', [LegalCorrespondenceController::class, 'evidence'])
+                                ->whereNumber('correspondence')->whereNumber('document')->name('evidence.download');
+
                             Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
                                 ->whereNumber('correspondence')->name('approval-request');
                             Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
                                 ->whereNumber('correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
+                        });
+
+                    // Work given out about a letter goes on the shared board, so it costs what every
+                    // task on that board costs.
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/correspondence/{correspondence}')->name('correspondence.')
+                        ->whereNumber('entity')->whereNumber('correspondence')
+                        ->group(function (): void {
+                            Route::get('people', [LegalCorrespondenceWorkController::class, 'people'])->name('people');
+                            Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
@@ -1597,6 +1709,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * that *are* guarded are the ones that put a text or a rule in force, and they live
                  * under `sources` and, from M2, under the packs.
                  */
+                // Every authority with the place it belongs to: what a form that files a letter or a
+                // document chooses from.
+                Route::get('authorities', [JurisdictionController::class, 'authorities'])->name('authorities.index');
+
                 Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
                     Route::get('/', [JurisdictionController::class, 'index'])->name('index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])

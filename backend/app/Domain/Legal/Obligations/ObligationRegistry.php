@@ -306,6 +306,72 @@ final class ObligationRegistry
     }
 
     /**
+     * Record a duty a person took on, which no rule produced.
+     *
+     * Stands on its provenance and on the document that states its date, as a derived one stands on
+     * its rule versions, so both are required here as well as by the table. It applies, because somebody says so
+     * who can be asked; it is pending, because recording a duty is not doing it; and the engine
+     * never touches it, because the engine finds its rows by a rule and this has none.
+     *
+     * The caller has established that the person holds the entity. Everything that calls this starts
+     * from a record of that entity, read through the scope.
+     *
+     * @param  array<string, mixed>  $duty  the identity columns, the date and the provenance
+     * @return array{0: LegalObligation|null, 1: list<string>}
+     */
+    public function recordManual(array $duty, User $by): array
+    {
+        $problems = [];
+
+        foreach (['obligation_key', 'topic', 'manual_provenance', 'due_on', 'due_timezone', 'due_document_id'] as $required) {
+            if (trim((string) ($duty[$required] ?? '')) === '') {
+                $problems[] = 'required:'.$required;
+            }
+        }
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $identity = [
+            'legal_entity_id' => (int) $duty['legal_entity_id'],
+            'jurisdiction_id' => (int) $duty['jurisdiction_id'],
+            'obligation_key' => (string) $duty['obligation_key'],
+            'period_key' => 'once',
+            'trigger_key' => (string) ($duty['trigger_key'] ?? ''),
+        ];
+
+        return DB::transaction(function () use ($identity, $duty, $by): array {
+            if (LegalObligation::query()->where($identity)->lockForUpdate()->exists()) {
+                return [null, ['already_recorded:obligation']];
+            }
+
+            $obligation = new LegalObligation;
+            $obligation->forceFill([
+                ...$identity,
+                'topic' => (string) $duty['topic'],
+                'recurrence' => 'one_off',
+                'origin' => LegalObligation::MANUAL,
+                'manual_provenance' => trim((string) $duty['manual_provenance']),
+                'applicability' => 'yes',
+                'applicability_reason' => ['recorded_by_a_person' => true],
+                'compliance_status' => LegalObligation::PENDING,
+                'lifecycle_state' => LegalObligation::DRAFT,
+                'determined_at' => CarbonImmutable::now(),
+                'due_on' => (string) $duty['due_on'],
+                'due_timezone' => (string) $duty['due_timezone'],
+                'due_basis' => $duty['due_basis'] ?? null,
+                'due_document_id' => (int) $duty['due_document_id'],
+                'owner_id' => $by->id,
+                'recorded_by' => $by->id,
+            ]);
+            $obligation->save();
+
+            return [$obligation, []];
+        });
+    }
+
+    /**
      * Close an obligation, with the reason it is being closed.
      *
      * §9 asks for "reasons for closure", and the database holds that to its word:

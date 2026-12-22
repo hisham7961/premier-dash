@@ -1,0 +1,75 @@
+<script setup>
+/*
+ * The file itself: what became of it, whether it was scanned, and how a reader can tell that the
+ * copy they were handed is the one that was filed.
+ */
+import { computed } from 'vue';
+import FactList from '../FactList.vue';
+import PageSection from '../../PageSection.vue';
+import RefusalNote from '../RefusalNote.vue';
+import UiButton from '../../UiButton.vue';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { isolate } from '../../figureText.js';
+import { sizeOf } from '../../../lib/documentUpload.js';
+import { titleOf } from '../../../lib/legalWords.js';
+import { useDocumentActs } from './useDocumentActs.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ document: { type: Object, required: true } });
+const emit = defineEmits(['changed']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, act, mayFile } = useDocumentActs(props, emit);
+
+const reading = computed(() => props.document.readings[0] ?? null);
+const facts = computed(() => {
+    const paper = props.document;
+    const { unit, n } = sizeOf(paper.bytes ?? 0);
+
+    return [
+        { key: 'name', label: t('legal.document.about.name'), value: paper.masked ? t('legal.document.file.withheld') : paper.original_name },
+        { key: 'size', label: t('legal.document.about.size'), value: paper.bytes ? t(unit, { n: formatNumber(n, { locale: locale.value, decimals: Number.isInteger(n) ? 0 : 1 }) }) : null },
+        { key: 'pages', label: t('legal.document.about.pages'), value: reading.value?.pages ? formatNumber(reading.value.pages, { locale: locale.value }) : null },
+        {
+            key: 'reader', label: t('legal.document.about.readBy'), sentence: true,
+            value: reading.value?.reader && t('legal.document.about.reader', {
+                name: isolate(reading.value.recogniser ?? reading.value.reader),
+                version: reading.value.recogniser_version ?? reading.value.reader_version ?? '',
+            }),
+        },
+        { key: 'read', label: t('legal.document.about.readAt'), value: reading.value ? formatDate(reading.value.read_at, locale.value) : null },
+        { key: 'storage', label: t('legal.document.about.storage'), value: t(paper.encrypted_at_rest ? 'legal.document.about.sealed' : 'legal.document.about.unsealed') },
+        { key: 'sha256', label: t('legal.document.about.fingerprint', { name: isolate('SHA-256') }), value: paper.sha256, mono: true },
+    ];
+});
+</script>
+
+<template>
+  <PageSection :title="t('legal.document.about.title')">
+    <p v-if="!document.file" class="line">{{ t('legal.document.about.none') }}</p>
+    <template v-else>
+      <p v-if="document.file.readable" class="line">{{ document.file.sentence }}</p>
+      <p v-if="document.file.readable && document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
+      <p v-if="document.scan_state !== 'quarantined'" class="line">{{ document.file.scan.sentence }}</p>
+      <p v-if="reading?.truncated" class="line">{{ t('legal.document.about.cut') }}</p>
+      <FactList :facts="facts" />
+      <div v-if="document.same_file_as.length > 0" class="same">
+        <p class="line">{{ t('legal.document.about.same') }}</p>
+        <router-link
+          v-for="other in document.same_file_as"
+          :key="other.id"
+          :to="{ name: 'legal.document', params: { document: other.id }, query: { entity: document.legal_entity_id } }"
+        ><bdi>{{ titleOf(other, locale) ?? t('legal.document.nameWithheld') }}</bdi></router-link>
+      </div>
+      <UiButton v-if="mayFile && document.bytes_available && document.scan_state !== 'quarantined'" class="again" size="sm" variant="ghost" :loading="busy" @click="act('readings')">{{ t('legal.document.about.again') }}</UiButton>
+      <RefusalNote :reasons="refusals" />
+    </template>
+  </PageSection>
+</template>
+
+<style scoped>
+.line { margin: 0 0 6px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.same { display: grid; justify-items: start; gap: 2px; margin-block-start: 10px; font-size: 14px; }
+.same a { font-weight: 600; color: var(--brand-ink); }
+.again { margin-block-start: 6px; margin-inline-start: -11px; }
+</style>

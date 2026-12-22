@@ -41,6 +41,8 @@ final class Redactor
     private const DIGEST_KEYS = [
         'content_digest', 'normalised_digest', 'payload_digest', 'prompt_digest',
         'tool_schema_digest', 'answer_digest', 'subject_version', 'version_digest',
+        // Which file, which reading of it, and which value somebody confirmed.
+        'sha256', 'source_sha256', 'text_sha256', 'value_sha256', 'body_sha256',
     ];
 
     /** md5 through sha512, lowercase, and nothing either side of it. */

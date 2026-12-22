@@ -65,7 +65,7 @@ class LegalEntityController extends Controller
     {
         $query = LegalEntity::query()
             ->with(['jurisdiction:id,code,level,name,name_ar,country_code'])
-            ->withCount(['facts', 'establishments', 'registrations']);
+            ->withCount(['facts' => fn ($facts) => $facts->aboutTheEntity(), 'establishments', 'registrations']);
 
         if ($request->string('kind')->isNotEmpty()) {
             $query->where('kind', $request->string('kind')->value());
@@ -130,6 +130,7 @@ class LegalEntityController extends Controller
 
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $row->id)
+            ->aboutTheEntity()
             ->current()
             ->orderBy('fact_key')
             ->orderByDesc('effective_from')

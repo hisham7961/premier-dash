@@ -79,8 +79,11 @@ class Task extends Model
     /** One thing somebody has to do about a recalled product. As plural, and as named, as the above. */
     public const RECALL_ACTION = 'recall_action';
 
+    /** Something to do about an authority's letter: find a paper, write the answer, attend. */
+    public const CORRESPONDENCE_ACTION = 'correspondence_action';
+
     /** The kinds a subject may hold more than one live task of. */
-    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
+    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
 
     /**
      * The kinds whose words may name the people a record is about.
@@ -88,7 +91,7 @@ class Task extends Model
      * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
      * the record they belong to masks them.
      */
-    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION];
+    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
@@ -102,13 +105,16 @@ class Task extends Model
     /** Looking again at a compliance requirement or record and saying where it stands. */
     public const COMPLIANCE_REVIEW = 'compliance_review';
 
+    /** The kinds that are done only once somebody says what was done, or files what proves it. */
+    public const CLOSES_ON_EVIDENCE = [self::CORRESPONDENCE_ACTION];
+
     public const GENERAL = 'general';
 
     /** @var list<string> */
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
-        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION,
+        self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
     ];
 
@@ -163,6 +169,12 @@ class Task extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** What was filed to show the work was done, where a document was. */
+    public function completionDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'completion_document_id');
+    }
+
     /** Work has stopped on this, one way or the other. */
     public function isSettled(): bool
     {
@@ -183,6 +195,9 @@ class Task extends Model
 
     /** The subject falls due, but no reviewed rule has dated this one. */
     public const DEADLINE_UNDATED = 'the_subject_states_no_date';
+
+    /** A date was read off the subject and nobody has confirmed the reading. */
+    public const DEADLINE_UNCONFIRMED = 'the_date_was_read_and_nobody_confirmed_it';
 
     /** There is a subject and it is dated, but this caller cannot read it. */
     public const DEADLINE_OUT_OF_REACH = 'the_subject_is_out_of_this_callers_reach';
@@ -223,6 +238,11 @@ class Task extends Model
             return $subject->deadlines()->dated()->orderBy('due_on')->first()?->due_on?->toDateString();
         }
 
+        if ($subject instanceof LegalCorrespondence) {
+            // The day the letter has to be answered by, once a person has confirmed it.
+            return $subject->deadlineIsActionable() ? $subject->responseDueOn() : null;
+        }
+
         return null;
     }
 
@@ -248,6 +268,14 @@ class Task extends Model
 
         if ($subject instanceof LegalRisk || $subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord) {
             return $this->statutoryDueOn() === null ? self::DEADLINE_UNDATED : null;
+        }
+
+        if ($subject instanceof LegalCorrespondence) {
+            return match (true) {
+                $subject->deadlineIsActionable() => null,
+                $subject->response_due_at !== null => self::DEADLINE_UNCONFIRMED,
+                default => self::DEADLINE_UNDATED,
+            };
         }
 
         if (! $subject instanceof LegalObligation) {

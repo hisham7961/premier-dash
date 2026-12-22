@@ -6,9 +6,11 @@ namespace App\Domain\Access;
 
 use App\Domain\Support\Redactor;
 use App\Models\AuditLog;
+use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -76,6 +78,12 @@ class AuditLogger
         // change in who can see what, and nobody's own permissions were touched to make it.
         'legal.intercompany_relationship_approved',
         'legal.intercompany_relationship_revoked',
+
+        // A letter approved, recorded as sent, or answered, and whose mailbox may be read.
+        'legal.correspondence.state_changed',
+        'legal.correspondence.approval_refused',
+        'legal.correspondence.mailbox_authorised',
+        'legal.correspondence.mailbox_withdrawn',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}
@@ -94,6 +102,14 @@ class AuditLogger
     ): AuditLog {
         $actor ??= $this->currentUser();
         $request = $this->request ?? request();
+        $entityId = self::legalEntityOf($subject, $context);
+
+        if ($entityId !== null) {
+            // An act on a legal person's record names that person, and the company whose trail it
+            // belongs to, whether or not the caller remembered either.
+            $context += ['legal_entity_id' => $entityId];
+            $companyId ??= self::companyFor($entityId, $subject);
+        }
 
         $entry = AuditLog::create([
             'user_id' => $actor?->id,
@@ -144,6 +160,52 @@ class AuditLogger
         }
 
         return $this->log($action, $subject, $changes, actor: $actor);
+    }
+
+    /**
+     * The legal person this act was on, or null where it was on nothing of theirs.
+     *
+     * Rules, sources, country packs and jurisdictions are public legal knowledge and belong to
+     * nobody, so an act on one of those carries no company and is right not to.
+     *
+     * @param  array<string, mixed>  $context
+     */
+    private static function legalEntityOf(?Model $subject, array $context): ?int
+    {
+        if ($subject instanceof LegalEntity) {
+            return (int) $subject->getKey();
+        }
+
+        $id = $subject?->getAttributes()['legal_entity_id'] ?? $context['legal_entity_id'] ?? null;
+
+        return is_numeric($id) ? (int) $id : null;
+    }
+
+    /**
+     * The company an act on a legal person's record is filed under.
+     *
+     * The record's own company where it names one, otherwise the lowest of the companies verifiably
+     * linked to the entity: the same choice the deadline notices make, so one entity's trail and its
+     * notices land under one company. A proposed link counts for nothing here, as it does everywhere
+     * else. Null only where the entity has no company, which is a standalone or planned one.
+     *
+     * Resolved here rather than by each caller because every caller left it out: the fifth argument
+     * is the actor and the sixth is the company, and thirty call sites stopped at the fifth.
+     */
+    private static function companyFor(int $entityId, ?Model $subject): ?int
+    {
+        $own = $subject?->getAttributes()['company_id'] ?? null;
+
+        if (is_numeric($own)) {
+            return (int) $own;
+        }
+
+        $company = DB::table('legal_entity_companies')
+            ->where('legal_entity_id', $entityId)
+            ->where('link_state', 'verified')
+            ->min('company_id');
+
+        return $company === null ? null : (int) $company;
     }
 
     private function currentUser(): ?User

@@ -456,6 +456,23 @@ final class JurisdictionApiTest extends TestCase
     }
 
     #[Test]
+    public function every_authority_is_listed_once_with_the_place_it_belongs_to(): void
+    {
+        $here = $this->jurisdiction(['code' => 'ZN', 'country_code' => 'ZN', 'name' => 'Synthetic North']);
+        $there = $this->jurisdiction(['code' => 'ZS', 'country_code' => 'ZS', 'name' => 'Synthetic South']);
+        $this->authority($there, ['code' => 'S1', 'name' => 'Southern Office']);
+        $this->authority($here, ['code' => 'N1', 'name' => 'Northern Office']);
+
+        $rows = $this->actingAs($this->reader())->getJson('/api/v1/legal/authorities')->assertOk()->json('data');
+
+        self::assertSame(
+            [['Northern Office', 'Synthetic North'], ['Southern Office', 'Synthetic South']],
+            array_map(static fn (array $row): array => [$row['name'], $row['jurisdiction']['name']], $rows),
+        );
+        $this->actingAs($this->userWith([]))->getJson('/api/v1/legal/authorities')->assertForbidden();
+    }
+
+    #[Test]
     public function an_authority_of_another_jurisdiction_is_not_reachable_through_this_one(): void
     {
         $uae = $this->jurisdiction(['code' => 'AE', 'country_code' => 'AE']);

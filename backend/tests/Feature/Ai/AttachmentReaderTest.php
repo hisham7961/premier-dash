@@ -8,6 +8,7 @@ use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Kinds;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Quoted;
+use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
 use App\Models\AiAttachment;
 use OpenSpout\Common\Entity\Cell;
@@ -558,6 +559,30 @@ final class AttachmentReaderTest extends TestCase
         $this->assertStringContainsString('Balance due 1,000.000', $envelope);
         $this->assertStringStartsWith('-----PREMIER ATTACHMENT BEGIN-----', $envelope);
         $this->assertStringEndsWith('-----PREMIER ATTACHMENT END-----', $envelope);
+    }
+
+    #[Test]
+    public function a_page_is_known_however_the_objects_of_the_file_are_ordered(): void
+    {
+        // Fonts and page objects stand between the header and the first stream, and the second
+        // page's words come first in the file, as most programs that write one leave it.
+        $path = $this->write('two.pdf', $this->pdf([
+            1 => '<< /Type /Catalog /Pages 2 0 R >>',
+            2 => '<< /Type /Pages /Kids [4 0 R 5 0 R] /Count 2 >>',
+            3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            4 => '<< /Type /Page /Parent 2 0 R /Contents 7 0 R >>',
+            5 => '<< /Type /Page /Parent 2 0 R /Contents 6 0 R >>',
+            6 => $this->pdfStream('', 'BT /F1 12 Tf (The second page of a synthetic paper.) Tj ET'),
+            7 => $this->pdfStream('', 'BT /F1 12 Tf (The first page of a synthetic paper.) Tj ET'),
+        ]));
+
+        $read = app(PdfReader::class)->read($path, 'pdf');
+
+        $this->assertTrue($read->summary['paged']);
+        $this->assertSame(
+            ['The first page of a synthetic paper.', 'The second page of a synthetic paper.'],
+            explode("\f", (string) $read->text),
+        );
     }
 
     // ─── Fixture builders ─────────────────────────────────────────────────────────────────

@@ -38,6 +38,11 @@ final class DocumentReader implements Reader
         return Kinds::DOCUMENT;
     }
 
+    public function version(): string
+    {
+        return '1';
+    }
+
     public function read(string $path, string $extension): Extraction
     {
         $zip = new ZipArchive;

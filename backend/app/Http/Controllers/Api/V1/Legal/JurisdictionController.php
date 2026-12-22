@@ -262,6 +262,22 @@ class JurisdictionController extends Controller
 
     // ── Authorities ──────────────────────────────────────────────────────────────────
 
+    /** Every authority in one list, each with the place it belongs to. */
+    public function authorities(): JsonResponse
+    {
+        return response()->json([
+            'data' => LegalAuthority::query()
+                ->with('jurisdiction:id,code,name,name_ar')
+                ->orderBy('jurisdiction_id')
+                ->orderBy('name')
+                ->get()
+                ->map(fn (LegalAuthority $authority): array => $this->presentAuthority($authority) + [
+                    'jurisdiction' => $authority->jurisdiction?->only(['id', 'code', 'name', 'name_ar']),
+                ])
+                ->all(),
+        ]);
+    }
+
     public function storeAuthority(Request $request, int $jurisdiction): JsonResponse
     {
         if (Jurisdiction::query()->whereKey($jurisdiction)->doesntExist()) {
