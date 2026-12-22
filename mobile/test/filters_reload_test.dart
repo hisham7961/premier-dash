@@ -62,6 +62,9 @@ class _FakeStore extends SecureStore {
 /// Answers every endpoint with an empty, well-formed body and records what was asked. The
 /// figures are beside the point here; which question was asked, and when, is the whole test.
 class _Recorder extends http.BaseClient {
+  _Recorder({this.permissions = const []});
+
+  final List<String> permissions;
   final List<Uri> asked = [];
 
   List<Uri> matching(String path) => asked.where((u) => u.path.endsWith(path)).toList();
@@ -78,7 +81,7 @@ class _Recorder extends http.BaseClient {
           'name': 'Owner',
           'email': 'owner@fixtures.test',
           'locale': 'en',
-          'permissions': <String>[],
+          'permissions': permissions,
           'companies': <dynamic>[],
         },
       },
@@ -545,7 +548,9 @@ void main() {
         'premier.locale': 'en',
       });
 
-      client = _Recorder();
+      client = _Recorder(
+        permissions: const ['dashboard.view', 'sales.view', 'finance.view', 'inventory.view'],
+      );
       auth = AuthController(store: _FakeStore(), httpClient: client);
       filters = FiltersController();
       await auth.bootstrap(biometricRequired: false);
