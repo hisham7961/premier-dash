@@ -12,6 +12,7 @@ use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * The books of a legal entity that one reader may open.
@@ -28,6 +29,21 @@ final readonly class ReadableBooks
     public function of(LegalEntity $entity): array
     {
         return array_values(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds()));
+    }
+
+    /** @return Collection<int, Company> the same companies, with their names and currencies */
+    public function companies(LegalEntity $entity): Collection
+    {
+        return Company::query()->whereKey($this->of($entity))->orderBy('id')->get();
+    }
+
+    /** @return list<int> the other companies of this one's Odoo account that the reader holds */
+    public function beside(Company $company): array
+    {
+        return Company::query()
+            ->where('odoo_connection_id', $company->odoo_connection_id)
+            ->whereKeyNot($company->id)->whereKey($this->companies->grantedIds())
+            ->pluck('id')->map(intval(...))->values()->all();
     }
 
     /** One of those companies, or nothing where the entity or the reader does not hold it. */
