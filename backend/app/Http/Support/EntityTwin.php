@@ -345,7 +345,7 @@ final readonly class EntityTwin
                 'where' => EntityRecords::where($row->jurisdiction),
             ], $day->taxRegistrations()),
             RecordKind::PLANNED_SCENARIO => [
-                ...ExpansionStudy::query()->readableBy($reader)->where('legal_entity_id', $id)->orderByDesc('id')->get()
+                ...ExpansionStudy::query()->whereDoesntHave('revisedBy')->where('legal_entity_id', $id)->orderByDesc('id')->get()
                     ->map(static fn (ExpansionStudy $study): array => $scenario('study', (int) $study->id, $study->title, $study->title_ar)),
                 ...WhatIfScenario::query()->where('legal_entity_id', $id)->whereNotNull('legal_scenario_type')->orderByDesc('id')->get()
                     ->filter(static fn (WhatIfScenario $saved): bool => $saved->isVisibleTo($reader))

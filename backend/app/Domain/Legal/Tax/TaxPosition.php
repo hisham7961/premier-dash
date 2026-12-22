@@ -290,8 +290,13 @@ final class TaxPosition
             return ['currency' => $currency, 'collected' => $withheld, 'paid' => $withheld, 'net' => $withheld];
         }
 
-        [$collected] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
-        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
+        // In the currency the books are kept in: what a law asks tax to be worked out in is a matter
+        // for the rates, and this reads none.
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
+        $in = $currency === null ? null : TaxCurrency::ofTheBooks($currency, $to);
+
+        [$collected] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
+        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
 
         return ['currency' => $currency, 'collected' => $collected, 'paid' => $paid, 'net' => $this->net($collected, $paid, $currency)];
     }

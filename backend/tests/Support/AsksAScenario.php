@@ -69,7 +69,7 @@ trait AsksAScenario
     }
 
     /** An entity whose books are this company's. */
-    private function entityOf(string $name, Jurisdiction $place, int $companyId, string $currency): LegalEntity
+    private function entityIn(string $name, Jurisdiction $place, int $companyId, string $currency): LegalEntity
     {
         /** @var LegalEntity $entity */
         $entity = LegalEntity::query()->withoutLegalEntityScope()->create([

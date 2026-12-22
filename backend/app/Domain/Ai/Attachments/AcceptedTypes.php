@@ -158,6 +158,14 @@ final class AcceptedTypes
         return self::REFUSED[$extension] ?? null;
     }
 
+    /** Whether a file is a table, as separated values or as a workbook, by its name and by its bytes. */
+    public static function holdsATable(string $name, ?string $mime): bool
+    {
+        $kind = self::kindFor(pathinfo($name, PATHINFO_EXTENSION));
+
+        return in_array($kind, [Kinds::DELIMITED, Kinds::WORKBOOK], true) && self::sniffMatches($kind, (string) $mime);
+    }
+
     /**
      * Whether a file is text that can be read line by line into rows, by its name and by its bytes.
      *

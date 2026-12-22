@@ -62,8 +62,8 @@ final class ScenarioMoneyTest extends TestCase
         ], $this->secondId);
         $this->journal(8102, '2026-05-11', [['Administrative expenses', 'expense', '5000.000', '0']], $this->secondId);
 
-        $this->entity = $this->entityOf('First Entity', $this->home, $this->companyId, 'KWD');
-        $this->other = $this->entityOf('Second Entity', $this->home, $this->secondId, 'KWD');
+        $this->entity = $this->entityIn('First Entity', $this->home, $this->companyId, 'KWD');
+        $this->other = $this->entityIn('Second Entity', $this->home, $this->secondId, 'KWD');
 
         // Turnover as the law measures it is read from the invoices, not from the journal.
         $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '100000.000', date: '2026-05-10');

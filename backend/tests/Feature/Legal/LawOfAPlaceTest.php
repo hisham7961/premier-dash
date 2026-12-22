@@ -141,7 +141,7 @@ final class LawOfAPlaceTest extends TestCase
     #[Test]
     public function a_company_in_an_emirate_is_measured_against_the_countrys_limit(): void
     {
-        $entity = $this->entityOf('Cedarline Dubai', $this->emirate, $this->companyIds[0], 'AED');
+        $entity = $this->entityIn('Cedarline Dubai', $this->emirate, $this->companyIds[0], 'AED');
 
         $position = app(ThresholdPosition::class)->for($entity, CarbonImmutable::parse('2026-06-15'));
 

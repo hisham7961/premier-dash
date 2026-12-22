@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Legal\Books\EntriesFile;
 use App\Domain\Legal\Books\EntriesImport;
 use App\Domain\Legal\Derived\OwnBooks;
@@ -15,7 +16,6 @@ use App\Models\LegalAccountingImport;
 use App\Models\LegalEntityFact;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 
 /** The books of a company that keeps them somewhere else, brought in as files. */
 final class EntityBooksController extends EntityRecordController
@@ -70,8 +70,9 @@ final class EntityBooksController extends EntityRecordController
     {
         $file = $request->file('file');
         $problem = match (true) {
-            ! $file instanceof UploadedFile || ! $file->isValid() => 'missing:file',
-            ! in_array(strtolower($file->getClientOriginalExtension()), EntriesFile::FORMATS, true) => 'not_a_table:file',
+            ! is_object($file) || ! $file->isValid() => 'missing:file',
+            ! in_array(strtolower($file->getClientOriginalExtension()), EntriesFile::FORMATS, true),
+            ! AcceptedTypes::holdsATable($file->getClientOriginalName(), $file->getMimeType()) => 'not_a_table:file',
             $file->getSize() > self::LARGEST_KILOBYTES * 1024 => 'too_large:file',
             default => null,
         };

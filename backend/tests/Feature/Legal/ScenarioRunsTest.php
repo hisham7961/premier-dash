@@ -49,7 +49,7 @@ final class ScenarioRunsTest extends TestCase
 
         $this->home = $this->place('KW', 'Home');
         $this->secondId = (int) DB::table('companies')->where('odoo_id', 2)->value('id');
-        $this->entity = $this->entityOf('First Entity', $this->home, $this->companyId, 'KWD');
+        $this->entity = $this->entityIn('First Entity', $this->home, $this->companyId, 'KWD');
         $this->aSale($this->connectionId, $this->companyId, 'out_invoice', '100000.000', date: '2026-05-10');
     }
 
@@ -461,7 +461,7 @@ final class ScenarioRunsTest extends TestCase
     public function asking_any_type_of_scenario_changes_no_other_record(): void
     {
         $this->law();
-        $second = $this->entityOf('Second Entity', $this->home, $this->secondId, 'KWD');
+        $second = $this->entityIn('Second Entity', $this->home, $this->secondId, 'KWD');
         $planner = $this->planner([$this->companyId, $this->secondId]);
         $asked = [];
 

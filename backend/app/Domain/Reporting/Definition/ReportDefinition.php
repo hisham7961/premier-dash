@@ -248,7 +248,7 @@ final class ReportDefinition implements JsonSerializable
     public function definition(DateRange $range, string $tax = TaxPresentation::EXCLUDING, ?User $user = null): AnalysisDefinition
     {
         if (! $this->isAnalysis()) {
-            throw new InvalidAnalyticsQuery("Report '{$this->id}' lists records and is not an engine question.");
+            throw new InvalidAnalyticsQuery('report', "Report '{$this->id}' lists records and is not an engine question.");
         }
 
         $metrics = $user === null ? $this->metrics : $this->metricsFor($user);

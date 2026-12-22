@@ -89,10 +89,18 @@ final class LegalMonitoringBoundaryTest extends TestCase
     private const PUBLIC_KNOWLEDGE = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php'];
 
     /**
-     * Run in a terminal by whoever answers for the installation, about the one legal entity they name.
-     * It compares this database with a copy beside it, table by table and never through a model.
+     * Run in a terminal by whoever answers for the installation, and never by the schedule. Each says
+     * what it would do and changes nothing until it is told to write.
+     *
+     * @var array<string, string> whose records it is about, and so why no one entity's scope holds it
      */
-    private const ONE_NAMED_BY_HAND = ['Console/Commands/RestoreLegalEntity.php'];
+    private const BY_HAND = [
+        'Console/Commands/BringInExistingCompanies.php' => 'Every company there is, to give each a legal record of its own.',
+        'Console/Commands/RestoreLegalEntity.php' => 'The one legal entity named on the command line, compared table by table with a copy beside this database.',
+    ];
+
+    /** Works out for the scheduler what there is to say. Who may be told is asked of each person after that. */
+    private const WORKS_OUT_NOTICES = ['Providers/Legal/CentreNotices.php', 'Providers/Legal/ClosingDeadlineDetector.php'];
 
     /**
      * A pass that keeps no record of its own runs, because the schedule asks for the same one again.
@@ -132,9 +140,10 @@ final class LegalMonitoringBoundaryTest extends TestCase
                 continue;
             }
 
-            if (in_array($path, self::ONE_NAMED_BY_HAND, true)) {
-                self::assertStringContainsString('{entity', $code, $path.' does not say which legal entity');
-                self::assertStringNotContainsString('::query()', $code, $path);
+            if (isset(self::BY_HAND[$path])) {
+                self::assertStringContainsString('{--write', $code, $path.' changes something without being told to');
+                self::assertSame(1, preg_match('/\$signature = \'([\w:-]+)/', $code, $named), $path);
+                self::assertStringNotContainsString($named[1], (string) file_get_contents(dirname(__DIR__, 2).'/routes/console.php'), $path);
 
                 continue;
             }
@@ -167,12 +176,12 @@ final class LegalMonitoringBoundaryTest extends TestCase
         // would show an entity to somebody who was never given it. The notices are worked out by the
         // scheduler, and who may read each is asked one person at a time after that.
         foreach (self::code('') as $path => $code) {
-            if (str_contains($code, '->runOnly(') && $path !== 'Providers/Legal/CentreNotices.php') {
+            if (str_contains($code, '->runOnly(') && ! in_array($path, self::WORKS_OUT_NOTICES, true)) {
                 self::assertMatchesRegularExpression('#^(Jobs|Console/Commands)/#', $path, 'an entity would be read for somebody nobody asked about');
             }
 
             if (str_starts_with($path, 'Http/')) {
-                self::assertDoesNotMatchRegularExpression('/\bLegalNotices\b|\bCentreNotices\b/', $code, $path);
+                self::assertDoesNotMatchRegularExpression('/\b(LegalNotices|CentreNotices|ClosingDeadlineDetector)\b/', $code, $path);
             }
         }
     }
