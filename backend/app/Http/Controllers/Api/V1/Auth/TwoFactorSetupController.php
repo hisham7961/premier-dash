@@ -50,6 +50,7 @@ class TwoFactorSetupController extends Controller
         if ($user->hasTwoFactorEnabled()) {
             return response()->json([
                 'message' => 'Two-factor authentication is already enabled. Disable it first to enrol a new device.',
+                'message_ar' => 'التحقق بخطوتين مفعّل. أوقفه أولاً كي تسجّل جهازاً جديداً.',
                 'error' => 'already_enabled',
             ], 409);
         }
@@ -98,7 +99,7 @@ class TwoFactorSetupController extends Controller
         $this->assertPassword($request, $user);
 
         if (! $user->hasTwoFactorEnabled()) {
-            return response()->json(['message' => 'Two-factor authentication is not enabled.'], 409);
+            return response()->json(['message' => 'Two-factor authentication is not enabled.', 'message_ar' => 'التحقق بخطوتين غير مفعّل.'], 409);
         }
 
         $codes = $this->twoFactor->generateRecoveryCodes();

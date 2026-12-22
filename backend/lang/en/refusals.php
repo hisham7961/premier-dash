@@ -21,5 +21,8 @@ return [
     'too_many' => 'That is too many requests in a short time. Wait a moment and try again.',
     'unavailable' => 'The service is not available at the moment. Try again shortly.',
     'our_fault' => 'Something went wrong on our side.',
+    'too_many_columns' => 'That length of time divided this finely comes to more than :limit columns. Choose longer periods.',
+    'too_many_columns_by' => ':days days shown :grain come to :columns columns. Try it :other.',
+    'grain' => ['day' => 'by day', 'week' => 'by week', 'month' => 'by month'],
     'query' => 'This question cannot be answered with what was sent for the :attribute field.',
 ];

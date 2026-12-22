@@ -332,6 +332,7 @@ final class SyncController extends Controller
                 'error' => 'not_a_reconciliation',
                 'message' => 'Only a reconciliation retires mirrored records, so only a '
                     .'reconciliation can be authorised to retire a large share of a table.',
+                'message_ar' => 'المطابقة وحدها هي التي تزيل السجلات المنسوخة، فلا يُؤذن لغيرها بإزالة جزء كبير من جدول.',
             ], 422);
         }
 
@@ -339,6 +340,7 @@ final class SyncController extends Controller
             return response()->json([
                 'error' => 'confirmation_required',
                 'message' => 'A full read of every model is heavy. Confirm it explicitly (confirm: true).',
+                'message_ar' => 'القراءة الكاملة لكل الجداول ثقيلة. أكّد أنك تريدها.',
             ], 422);
         }
 
@@ -350,6 +352,7 @@ final class SyncController extends Controller
             return response()->json([
                 'error' => 'setup_incomplete',
                 'message' => 'This account is not ready to synchronise yet.',
+                'message_ar' => 'هذا الحساب غير جاهز للمزامنة بعد.',
                 'blocked_by_step' => $blocking['key'],
                 'reason' => $blocking['reason'],
                 'action' => $blocking['action'],
@@ -583,6 +586,7 @@ final class SyncController extends Controller
         return response()->json([
             'error' => 'sync_in_progress',
             'message' => 'A synchronisation is already running for this connection. Wait for it to finish.',
+            'message_ar' => 'توجد مزامنة قيد التنفيذ لهذا الاتصال. انتظر حتى تنتهي.',
             'meta' => [
                 'run_id' => $active?->id,
                 'mode' => $active?->mode,
@@ -649,6 +653,7 @@ final class SyncController extends Controller
             'error' => 'sync_lock_held',
             'message' => 'A previous run of this job still holds its lock on this connection, so '
                 .'nothing was queued. The lock expires on its own; try again shortly.',
+            'message_ar' => 'ما زال تشغيل سابق لهذه المهمة يحجز هذا الاتصال، فلم يُضف شيء إلى قائمة الانتظار. ينتهي الحجز وحده. حاول مرة أخرى بعد قليل.',
             'meta' => [
                 'mode' => $mode,
                 'unique_id' => $uniqueId,

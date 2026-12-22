@@ -11,5 +11,11 @@
     "Only the person who saved this can change it.": "لا يغيّر هذا إلا من حفظه.",
     "Only the person who saved this can delete it.": "لا يحذف هذا إلا من حفظه.",
     "Combining companies into one figure requires the \"View combined reports\" permission.": "جمع أكثر من شركة في رقم واحد يحتاج صلاحية «عرض التقارير المجمعة».",
-    "Reading several legal entities together requires the \"View combined reports\" permission.": "الاطلاع على أكثر من كيان قانوني معاً يحتاج صلاحية «عرض التقارير المجمعة»."
+    "Reading several legal entities together requires the \"View combined reports\" permission.": "الاطلاع على أكثر من كيان قانوني معاً يحتاج صلاحية «عرض التقارير المجمعة».",
+    "no gateway is configured": "لم تُضبط بوابة",
+    "the address could not be read": "تعذّرت قراءة العنوان",
+    "only http and https are allowed": "لا يُقبل إلا http وhttps",
+    "that is not the configured gateway": "هذه ليست البوابة المضبوطة",
+    "the gateway must be on a private network": "يجب أن تكون البوابة على شبكة خاصة",
+    "that port belongs to other infrastructure": "هذا المنفذ مخصّص لخدمة أخرى في الخادم"
 }
