@@ -5496,3 +5496,97 @@ deleted.
 **Verified:** 1,077 backend across Odoo, Sync, Architecture, Unit/Odoo, Api and the OpenAPI
 document; 1,428 Flutter; 512 node; the panel photographed in Arabic, English and dark with no
 console error; migrations rolled back and reapplied. Thirteen negative checks.
+
+---
+
+## R10.13 — forecasting when a registration threshold will be crossed
+
+§10 asks for "monitoring registration thresholds and forecasting when they will be reached — only
+with appropriate assumptions and coverage". M4d built the monitoring. This is the forecast, and the
+qualification is most of the work.
+
+### Where it lives, and why not in one place
+
+`ModuleBoundaryTest` allows `Legal` only `Access`, `Approvals` and `Money`, so Legal cannot see
+`ForecastEngine`; `FinancialEngineTest::money_is_only_aggregated_inside_the_engine` excludes `Http`,
+so the arithmetic cannot live in the controller. The seam that satisfies both already existed:
+R21.21's penalty projection has `PenaltyExposure` return plain buckets, `ForecastEngine` consume
+them, and `LegalRiskController` hold both. This follows it exactly.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Monthly series | `DerivedFigures::seriesFor()` | The same rows and the same `MoneySum` that `sum()` reads, bucketed by month |
+| Coverage floor | `DerivedFigures::importedFromFor()` | The backfill floor for the entity's **own verified** companies |
+| Projection | `ForecastEngine::project()` | Unchanged; handed a `Series`, returns a `Projection` |
+| Window fold | `ThresholdCrossing::fold()` | Re-sums each rule's own window at every projected month |
+| Composition | `LegalThresholdController::forecast()` | The one place holding all three |
+
+The engine buckets a month as its first day and the fold counts in `Y-m`. That seam was verified by
+running a projection through it rather than assumed — guessing wrong would have silently refused
+every forecast, with the refusal reading as "insufficient history".
+
+### The arithmetic, which is the whole correctness question
+
+The window is re-resolved and re-summed at every evaluated month. It is never accumulated. A rolling
+twelve months drops a month as it gains one, so its total can fall for five consecutive months while
+every projected month is positive; calendar, fiscal and quarterly windows reset to nought at their
+boundary. An accumulator is right for exactly one of the six windows — `since_inception` — and right
+for the three resetting ones **until the first reset**, which is how the bug ships green: a
+two-month horizon run in October passes for `calendar_year`. Every reset test here spans a reset.
+
+On the worked fixtures the accumulator dates the crossing **eleven months early** (rolling-12, where
+the window is at its trough while the projection rises) and **eight months early** (calendar year),
+both in the direction that tells a business to register before it must.
+
+### What is refused, and what is said instead of a number
+
+| Situation | Answer |
+|---|---|
+| Already crossed | No date. A date for an event that has happened is a contradiction. |
+| Position could not compare | That reason, unchanged — not a second one invented here. |
+| No monthly series | Refused, with the coverage that was available. |
+| `since_inception` window | Not projected at all. |
+| Too little history | The engine's own `observations_needed` / `observations_available`. |
+| Gap inside a future window | The walk **stops** rather than skipping the month. |
+| Fiscal year not starting on the 1st | Refused by name, with the day quoted. Whole months cannot fold it. |
+| Month the backfill only partly reached | Leaves the series with the months before it. |
+
+That last one was a defect in my own first draft, found by an independent design pass: the comment
+above the guard described the hazard — "a part-month summed as if it were whole understates that
+month, which, in a series a trend is fitted to, reads as a dip the business never had" — and the
+condition underneath compared the floor against the month's **end**, admitting exactly that month.
+Comparing against the first day costs at most one month of history and removes a fabricated dip from
+the middle of it.
+
+`importedFromFor()` deliberately duplicates `HistoricalCoverage::importedFrom()`'s rule rather than
+calling it: that helper takes a `MetricContext`, which derives from the **selected** companies, and
+this series reads the companies **verified against the entity**. Asking about the wrong set would
+hide imported months or, worse, fit a projection to months nobody has read. Documented in both
+places to change together.
+
+### What the reader is given with every date
+
+The whole `Projection` — `method`, `methodology`, `accuracy`, `caveat`, in both languages — plus
+`coverage` (months in span, measured, not imported, the floor, companies counted and excluded). The
+crossing is `YYYY-MM`, never a day: a monthly history cannot locate a crossing inside a month, and a
+`YYYY-MM` string cannot be rendered as a statutory due date, every real one here being `YYYY-MM-DD`.
+Where the engine published an error band, the same fold runs against its upper bound and returns the
+earliest crossing the band admits; where it withheld the band, this is withheld too.
+
+`finance.view` gates the whole payload, not individual fields. On the position screen a limit
+without its figure still says what the law requires; a crossing date without the figure behind it is
+this business's own turnover expressed as a date.
+
+### Claims that had to be withdrawn
+
+Four places published "no forecast". Each was revised rather than left to contradict the new route:
+`ThresholdPosition` and `DerivedFigure` now say why *those classes* still hold none and where the
+projection is; `legal.threshold_has_no_forecast` in both languages, and the position route's OpenAPI
+description, now say these figures are measured and the projection is served separately and labelled.
+
+**Verified:** `ThresholdForecastApiTest` 7 tests / 125 assertions; `ThresholdCrossingTest` 13 / 93;
+1,554 Legal and Architecture tests, 18,977 assertions; pint clean; 317 paths in the API document.
+Negative checks 237 (accumulate instead of re-sum — 6 of 13 failed), 238 (skip an unknown window
+rather than stopping), 239 (drop the mid-month fiscal guard) and 240 (admit the part-traded current
+month — 2 failed) each bit and were restored byte-identical. The two client renderers are held by
+the M9 workstream and land with it.

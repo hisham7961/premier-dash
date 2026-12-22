@@ -64,21 +64,43 @@ The decomposition is by **namespace**, not by requirement count, so that two age
 file. `wt/w9` writes no backend code at all and `wt/w4` is the only stream permitted to write
 inside `Legal/Rules/`.
 
-## The dependency the parallelism exposed
+## The dependency the parallelism exposed, and why no edge was declared
 
-Four requirements independently demand that Legal read the Intelligence engine: R10.13 names
+Four requirements independently demand that Legal reach the Intelligence engine: R10.13 names
 `Intelligence/Forecast` as the precedent to reuse for a threshold projection, R4.18 asks for a legal
 cost forecast, R2.31 states that legal liabilities travel "through the existing Cash Flow Forecast,
 What-if and budget engines, with no second forecasting or scenario engine in a legal module", and
 §20's simulator must be expressed in `Intelligence/WhatIf`. The boundary map allows Legal only
 `Access`, `Approvals` and `Money`.
 
-The edge is acyclic — nothing under `Intelligence` imports Legal, and Legal is not in
-Intelligence's own row — so the declaration is sound. It cannot be made in advance, though:
-`ModuleBoundaryTest` asserts in both directions, and
-`a module still has every dependency the map claims` fails on a map entry the tree does not yet
-justify. The map is a description, not an intention. So the edge is declared in the same commit as
-the first import, which is the threshold forecast's.
+**The first instinct was to declare the edge. That was wrong, and the tree says so.**
+
+Declaring `'Intelligence'` on Legal's row failed immediately:
+`a_module_still_has_every_dependency_the_map_claims` refuses a claimed dependency the tree does not
+yet justify, because the map is a description and not an intention. The obvious fix — declare it in
+the same commit as the first import — turned out to be solving the wrong problem, because the
+codebase already had an answer.
+
+**The house pattern is composition in the controller.** R21.21 reached this exact wall first:
+`PenaltyExposure::seriesFor()` returns plain buckets, `ForecastEngine::project()` consumes them, and
+`LegalRiskController::forecast()` is the only thing that holds both. Its own comment states the
+rule — §2 lets neither module import the other, so the composition is the controller's, which is
+where it is allowed to be. R10.13 followed it: `ThresholdCrossing` folds a projection it is handed
+as an array and never names the engine that produced it.
+
+**So the boundary map is unchanged, and every workstream facing this wall has the same seam.** The
+engine-side class exchanges plain arrays of `bucket => value`; the controller composes. Two
+constraints make this the only shape rather than a preference:
+
+- `ModuleBoundaryTest` asserts in both directions and reads `@see` tags, which Pint's
+  `fully_qualified_strict_types` promotes into real imports — so a cross-module reference goes in
+  backticked prose, never a `@see`.
+- `FinancialEngineTest::money_is_only_aggregated_inside_the_engine` deliberately excludes `Http`, so
+  the arithmetic itself cannot live in the controller either. The controller wires; it does not sum.
+
+This applies directly to w5's simulator (§20 / `Intelligence/WhatIf`) and w6's R4.18 legal cost
+forecast. Neither needs a boundary change, and a boundary change proposed by either is a sign the
+seam was put in the wrong place.
 
 ## What the agents were told they may not do
 

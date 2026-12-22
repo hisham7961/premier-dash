@@ -2477,7 +2477,7 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 | `R10.10` | M4 | `partial` | Reconcile, side by side and as separate measures, the source taxes collected, charged, recoverable, paid and outstanding against the modelled statutory liability for the same period, showing the difference and never blending a recorded amount with a modelled one. |
 | `R10.11` | M4 | `partial` | Compute each jurisdiction's liability in that jurisdiction's own tax currency on the legally required conversion basis named by the rule, and convert to the reader's reporting currency only for display — never assuming the management KWD reporting currency is the filing currency. |
 | `R10.12` | M4 | `implemented` | Monitor each approved registration threshold per entity, jurisdiction and tax domain: compute the rule's window measure (for example 12-month rolling taxable turnover) ending on any given date from posted facts and report the position as below, approaching, crossed or unknown with the amount remaining. |
-| `R10.13` | M4 | `planned` | Forecast when a monitored threshold will be crossed, stating the assumptions used and refusing to forecast at all when history or source coverage is insufficient. |
+| `R10.13` | M4 | `done` | Forecast when a monitored threshold will be crossed, stating the assumptions used and refusing to forecast at all when history or source coverage is insufficient. |
 | `R10.14` | M4 | `partial` | Extend registration-monitoring findings to the per-jurisdiction registration: tax charged while not registered there, nothing charged while registered, charges before or after the registration window, and a registration number Odoo does not evidence — adding codes to the existing consistency engine rather than building a second one. |
 | `R10.15` | M4 | `partial` | Apply exemptions, reliefs and exclusions to the taxable base strictly as the approved rule version defines them, and name each applied relief, with its rule reference, in the calculation trace. |
 | `R10.16` | M4 | `planned` | Hold a tax credits register per entity, jurisdiction and period and apply eligible credits against the computed liability, recording the eligibility basis and evidence and flagging a credit as review-required where eligibility is uncertain. |
@@ -2582,11 +2582,27 @@ The owner wants one integrated tax centre that covers twenty-five named tax doma
 
 *Notes.* No thresholds table, no nexus concept and no rolling-window measure exist in the tax area. The window sum must be built on MoneyAggregator::sum()/sumByKey() over FactSource::TAX_LINES rather than a new SQL aggregate, or tests/Architecture/FinancialEngineTest.php fails.
 
-**`R10.13` — M4 · `planned`**
+**`R10.13` — M4 · `done`**
 
 *Acceptance.* A forecast response carries a projected crossing date, the named assumption basis in both languages, and the coverage it relied on; a test with too few periods or a partly-synced source returns unavailable with a coverage reason instead of a date, and a test proves the forecast is labelled estimated, never presented as a due date.
 
-*Notes.* backend/app/Domain/Intelligence/Forecast/ (ForecastEngine, Accuracy) is the explainable backtested precedent to reuse for the projection, but note that CashFlowEngine deliberately never calls ForecastEngine to avoid double counting a projection against a recorded obligation — keep that separation for liabilities.
+*Evidence.* `GET /api/v1/legal/entities/{entity}/thresholds/forecast`, `LegalThresholdController::forecast()`. Three modules composed in the controller because §2 permits nothing else: the monthly series from `DerivedFigures::seriesFor()` (the same rows and the same money engine `sum()` reads), the projection from `ForecastEngine::project()`, and the window fold from `ThresholdCrossing::fold()`. R21.21's penalty projection is the precedent followed; no boundary-map change was needed or made.
+
+The fold re-sums each window from its own start at every evaluated month rather than carrying a running total — the correctness requirement this row turns on. Proven by `ThresholdCrossingTest` (13 tests, 93 assertions): `a_rolling_window_does_not_accumulate` pins `2027-03` at `315000` where an accumulator gives `390000`; `a_rolling_window_can_fall_while_every_projected_month_is_positive`; `a_calendar_year_resets_and_does_not_carry_december_into_january`. On the worked fixtures an accumulator dates the crossing eleven months early (rolling-12) and eight months early (calendar year), both toward premature registration.
+
+Assumptions and coverage both on the wire, which is the second half of the row: the projection object travels whole, carrying `method`, `methodology`, `accuracy` and `caveat` in both languages, and `coverage` carries `months_in_span`, `months_measured`, `months_not_imported`, `imported_from`, `companies_counted` and `companies_excluded_unverified`. Where the engine published an error band the same fold runs against its upper bound, returned as `earliest_crossing_in_band`; where the engine withheld the band it is withheld, not invented.
+
+Refusals, each tested: too little history carries the engine's own `observations_needed`/`observations_available` rather than a bare no (`too_little_history_carries_the_engine_own_refusal_rather_than_a_bare_no`); a limit already reached gets no date; a window measured `since_inception` is refused; a gap inside a future window stops the walk; a fiscal year not starting on the first is refused by name rather than folded in whole months; and a month the backfill has only partly reached leaves the series with the months before it, compared against the month's **first** day — the straddling defect an independent design pass found and the fix for it.
+
+The crossing is published as `YYYY-MM`, never a day: a monthly history cannot locate a crossing inside a month, and `meta.is_estimate` plus `legal.threshold_forecast_is_an_estimate` state in both languages that it is not a due date (`a_rising_history_is_projected_and_the_crossing_is_dated_to_a_month`, `the_payload_says_it_is_an_estimate_and_publishes_what_it_rested_on`). `finance.view` gates the whole payload rather than per field, because a crossing date without the figure behind it is this business's turnover expressed as a date.
+
+Four published claims that there is no forecast were revised rather than left to contradict the new route: `ThresholdPosition`'s and `DerivedFigure`'s docblocks now say why those classes still hold none, and `legal.threshold_has_no_forecast` and the position route's OpenAPI description now say the figures are measured and the projection is served separately.
+
+`ThresholdForecastApiTest` 7 tests / 125 assertions; `ThresholdCrossingTest` 13 / 93; 1,554 Legal and Architecture tests pass. Negative checks 237 (accumulate instead of re-sum, 6 of 13 failed), 238 (skip an unknown window instead of stopping), 239 (drop the mid-month fiscal guard) and 240 (admit the part-traded current month) each bit and were restored byte-identical.
+
+*Remaining.* The two client renderers — `ThresholdsPage.vue` and `thresholds_screen.dart` — are held by the M9 workstream and land with it.
+
+*Notes.* backend/app/Domain/Intelligence/Forecast/ (ForecastEngine, Accuracy) is the explainable backtested precedent to reuse for the projection, but note that CashFlowEngine deliberately never calls ForecastEngine to avoid double counting a projection against a recorded obligation — keep that separation for liabilities. That separation is intact: this route projects a derived figure against a statutory limit and touches no recorded obligation.
 
 **`R10.14` — M4 · `partial`**
 
