@@ -10,7 +10,6 @@ use App\Domain\Legal\Rules\RecordAttribute;
 use App\Models\CrossBorderFact;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
-use App\Models\SupplyClassification;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -336,17 +335,5 @@ final class Crossings
             ->where('class.provenance', '<>', LegalFactKey::AI_PROPOSED)
             ->on('class.effective_from', '<=', $day)
             ->where(static fn ($q) => $q->whereNull('class.effective_to')->orWhereColumn('class.effective_to', '>=', $day));
-    }
-
-    /** What a product is in law on a day, or null where nobody has classified it. */
-    public static function classificationOf(LegalEntity $entity, int $productId, CarbonImmutable $on): ?SupplyClassification
-    {
-        return SupplyClassification::query()
-            ->where('legal_entity_id', $entity->id)
-            ->where('product_id', $productId)
-            ->authoritative()
-            ->standingOn($on)
-            ->orderByDesc('id')
-            ->first();
     }
 }
