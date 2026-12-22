@@ -6440,8 +6440,8 @@ export default {
                 supplier_country: 'بلد المورّد',
                 customer_country: 'بلد العميل',
                 storage_country: 'بلد التخزين',
-                dispatch_country: 'أُرسل من',
-                destination_country: 'أُرسل إلى',
+                dispatch_country: 'بلد الإرسال',
+                destination_country: 'بلد الوصول',
                 customer_is_a_business: 'العميل منشأة',
                 data_category: 'نوع البيانات',
                 presence_kind: 'نوع الوجود',
@@ -6570,6 +6570,7 @@ export default {
                 },
                 fromInvoice: 'ما عبر الحدود وما تقوله القواعد',
                 fromInvoiceOf: 'ما عبر الحدود لدى {who}',
+                inTheBooks: 'المستند كما هو في الدفاتر',
             },
             kinds: {
                 lead: 'منتجات سُجِّل نوعها',
