@@ -1617,6 +1617,7 @@ export default {
                 exempt: 'Exempt: {title}.',
                 outside_scope: 'Outside the tax: {title}.',
                 reduced: 'A reduced rate: {title}.',
+                unsaid: 'No tax to charge: {title}. Whether the sale is exempt or taxed at nought is not said.',
             },
             baseRelieved: 'Sales with no tax to charge',
             inYours: {

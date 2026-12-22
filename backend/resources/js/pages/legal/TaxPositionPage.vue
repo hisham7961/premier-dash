@@ -142,7 +142,7 @@ function attributesOf(shape) {
 function remarksOn(shape) {
     return [
         rateChanged.value && isolateFigures(formatDateRange(shape.from, shape.to, locale.value)),
-        shape.relief && t(`legal.tax.treatment.${shape.relief.treatment}`, { title: inLocale(shape.relief, 'title', locale.value) }),
+        shape.relief && t(`legal.tax.treatment.${shape.relief.treatment ?? 'unsaid'}`, { title: inLocale(shape.relief, 'title', locale.value) }),
         inThisLanguage(shape.reason, shape.reason_ar),
         !isAvailable(shape.base) && unavailableText(shape.base, t, locale.value),
         shape.agreed_with?.length > 0 && t('legal.tax.agreedWith', { rules: formatList(shape.agreed_with, locale.value) }),

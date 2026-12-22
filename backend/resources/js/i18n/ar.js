@@ -1793,6 +1793,7 @@ export default {
                 exempt: 'معفاة: {title}.',
                 outside_scope: 'خارج نطاق الضريبة: {title}.',
                 reduced: 'نسبة مخفَّضة: {title}.',
+                unsaid: 'لا ضريبة عليها: {title}. ولم يُحدَّد هل هي معفاة أم خاضعة بنسبة صفر.',
             },
             baseRelieved: 'مبيعات لا ضريبة عليها',
             inYours: {

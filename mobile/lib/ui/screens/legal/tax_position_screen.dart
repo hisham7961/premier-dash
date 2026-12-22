@@ -290,7 +290,8 @@ class _Kind extends StatelessWidget {
     final remarks = [
       if (dated) formats.range(kind['from'] as String?, kind['to'] as String?),
       if (relief.isNotEmpty)
-        strings('legal.tax.treatment.${relief['treatment']}', {
+        // A rule may take the tax off and not say what the sale becomes.
+        strings('legal.tax.treatment.${relief['treatment'] ?? 'unsaid'}', {
           'title': isolated(titleOf(strings, relief) ?? '${relief['rule_key']}'),
         }),
       (strings.isArabic ? kind['reason_ar'] : null) ?? kind['reason'],

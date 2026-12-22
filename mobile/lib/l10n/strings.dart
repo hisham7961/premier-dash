@@ -2360,6 +2360,8 @@ const Map<String, String> _en = {
   'legal.tax.treatment.exempt': 'Exempt: {title}.',
   'legal.tax.treatment.outside_scope': 'Outside the tax: {title}.',
   'legal.tax.treatment.reduced': 'A reduced rate: {title}.',
+  'legal.tax.treatment.unsaid':
+      'No tax to charge: {title}. Whether the sale is exempt or taxed at nought is not said.',
   'legal.tax.shapesCovered': 'A rate is settled for {covered} of {total} kinds of sale',
   'legal.tax.ratesInForce': 'Rates in force',
   'legal.tax.noRates': 'No approved rule states a rate for this jurisdiction over this period.',
@@ -4113,8 +4115,7 @@ const Map<String, String> _en = {
   'users.activeLabel': 'Can sign in',
   'users.activeHint': 'Off keeps the account and its history, and refuses its sign-in.',
   'users.companies': 'Which companies',
-  'users.companiesHint':
-      'Figures outside these are not theirs to read. With none, they open only the legal entities somebody lets them into by name.',
+  'users.companiesHint': 'Figures outside these are not theirs to read. With none, they open only the legal entities somebody lets them into by name.',
   'users.ownerCompanies': 'The owner reaches every company by ownership, not by a grant.',
   'users.create': 'Create the account',
   'users.setPassword': 'Set a password',
@@ -11445,6 +11446,8 @@ const Map<String, String> _ar = {
   'legal.tax.treatment.exempt': 'معفاة: {title}.',
   'legal.tax.treatment.outside_scope': 'خارج نطاق الضريبة: {title}.',
   'legal.tax.treatment.reduced': 'نسبة مخفَّضة: {title}.',
+  'legal.tax.treatment.unsaid':
+      'لا ضريبة عليها: {title}. ولم يُحدَّد هل هي معفاة أم خاضعة بنسبة صفر.',
   'legal.tax.shapesCovered': 'حُدِّدت النسبة لـ{covered} من {total} من أنواع البيع',
   'legal.tax.ratesInForce': 'النِّسَب السارية',
   'legal.tax.noRates': 'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الولاية القضائية في هذه الفترة.',
@@ -13297,8 +13300,7 @@ const Map<String, String> _ar = {
   'users.activeLabel': 'يستطيع الدخول',
   'users.activeHint': 'إغلاقه يُبقي الحساب وسجلّه ويرفض دخوله.',
   'users.companies': 'أي الشركات',
-  'users.companiesHint':
-      'الأرقام خارجها ليست من حقه. ومن دون شركة لا يفتح إلا الكيانات القانونية التي يُمنح الوصول إليها بالاسم.',
+  'users.companiesHint': 'الأرقام خارجها ليست من حقه. ومن دون شركة لا يفتح إلا الكيانات القانونية التي يُمنح الوصول إليها بالاسم.',
   'users.ownerCompanies': 'المالك يصل إلى كل الشركات بحكم الملكية لا بمنح.',
   'users.create': 'إنشاء الحساب',
   'users.setPassword': 'تعيين كلمة مرور',
