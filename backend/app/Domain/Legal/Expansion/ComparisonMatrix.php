@@ -59,9 +59,13 @@ use Illuminate\Support\Facades\DB;
  */
 final class ComparisonMatrix
 {
+    /** The reporting currency of the matrix being computed, set by {@see self::for()}. */
+    private string $currency = '';
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
+        private readonly ?CostTotals $totals = null,
     ) {}
 
     /**
@@ -73,6 +77,7 @@ final class ComparisonMatrix
     public function for(ExpansionStudy $study, array $jurisdictionIds, ExpansionProfile $profile): array
     {
         $currency = (string) $study->reporting_currency;
+        $this->currency = $currency;
         $comparable = $this->comparableJurisdictions($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
@@ -136,6 +141,11 @@ final class ComparisonMatrix
             // R19.18, attached to every response rather than to a screen.
             ...$this->notice(),
         ];
+    }
+
+    private function currencyFor(): string
+    {
+        return $this->currency;
     }
 
     /**
@@ -271,6 +281,8 @@ final class ComparisonMatrix
         ?ExpansionFact $fact,
         ExpansionProfile $profile,
     ): array {
+        // Set for the length of one matrix by `for()`; the envelope needs it for the breakdown and
+        // threading it through four signatures would say nothing the field does not.
         $shape = $spec['shape'];
         $isFigure = $shape === ExpansionDimension::MONEY && $fact?->hasMoney() === true;
 
@@ -338,6 +350,18 @@ final class ComparisonMatrix
              */
             'for_this_study' => $spec['evaluated']
                 ? $this->outcomes->for($dimension, $fact, $profile)
+                : null,
+
+            /*
+             * ── The itemised total and the trace that explains it (R19.8) ──
+             *
+             * Only for the money dimensions, and the figure it publishes is NOT the same as
+             * `figure` above: the cell's own `as_of` is the date the cell was read, and a total
+             * built from items is only as current as its OLDEST item. A reader takes a single
+             * figure's date to be a single date, so the trace names every item with its own.
+             */
+            'breakdown' => $shape === ExpansionDimension::MONEY
+                ? ($this->totals ?? new CostTotals($this->converter))->for($fact, $this->currencyFor())
                 : null,
         ];
     }

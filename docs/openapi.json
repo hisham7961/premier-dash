@@ -14418,6 +14418,264 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/expansion-dimensions": {
+            "get": {
+                "operationId": "legalExpansionDimensions",
+                "summary": "The sixteen things §19 asks be compared before operating somewhere new, each with the shape its answer takes — money, a percentage, one of four permission words, a list of requirements, or a list of risks. The shape is what lets a client draw a cost cell, an eligibility answer and a banking requirement differently without knowing which dimension it is looking at, and what makes an engine returning prose where a permission was declared fail a test rather than reach a reader. Nothing in the catalogue carries a weight and nothing is ranked: sixteen incommensurable dimensions have no single number behind them, and a platform publishing one would be publishing its own opinion of what matters to this business dressed as arithmetic. A catalogue rather than anybody's data, so it costs legal.view alone.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/expansion-studies": {
+            "get": {
+                "operationId": "legalExpansionStudiesIndex",
+                "summary": "The expansion studies this reader may open. A study about a legal entity is readable by whoever may read that entity; a study about a company nobody has formed is readable by its author alone, because a question about where to put a company next is one an owner may not have asked their staff. Each row holds the question — the business profile and the jurisdictions being compared — and no figures at all.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalExpansionStudiesStore",
+                "summary": "Save a study: the intended activities, the target markets, the owner nationalities and the share intended, whether residence is needed, the headcount, the premises and warehousing, and the expected turnover as a BAND rather than a figure — nobody knows the turnover of a company that does not exist. The catalogue version is stamped by the server and never taken from the request, because a study claiming a version it was not written against would be replayed under rules it never saw. Nothing here writes to a registered legal entity, to companies, or to any Odoo-mirrored table.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/expansion-studies/{study}": {
+            "get": {
+                "operationId": "legalExpansionStudiesShow",
+                "summary": "One study, with everything that would stop a comparison being computed from it: a catalogue version this platform no longer replays, a jurisdiction that has since gone, a profile field that no longer parses. Reported on the study itself rather than only when a comparison is asked for, so a reader is told before waiting for a matrix. A study the reader may not open answers 404 rather than 403, because a 403 would confirm it exists.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "study",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/expansion-studies/{study}/comparison": {
+            "get": {
+                "operationId": "legalExpansionStudiesComparison",
+                "summary": "The comparison matrix: sixteen dimensions against two or more jurisdictions, with every cell an honest envelope — a figure with the day it was read, a figure estimated with its basis stated, a band where the schedule gives one, or a refusal with its reason. An unresearched cell says nobody has looked rather than coming back blank, because a blank reads as nothing to pay, as no restriction, or as compliant. A jurisdiction whose coverage is not verified, reviewed or active contributes nothing and says so, so an empty column for that reason is distinguishable from an empty column because the place asks for nothing. Money is normalised into the study's reporting currency and a missing rate refuses the cell rather than dropping it, since a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing. Cost totals are built from their items and dated by the OLDEST of them, because a reader takes one figure's date to be one date. The four eligibility dimensions are answered against the study's own profile beside the general position, with the basis each used. Nothing is ranked, scored or recommended, and every response carries the notice that none of it is legal or tax advice.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "study",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/fact-keys": {
             "get": {
                 "operationId": "legalFactKeys",

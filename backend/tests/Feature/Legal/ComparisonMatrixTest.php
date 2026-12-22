@@ -531,6 +531,114 @@ final class ComparisonMatrixTest extends TestCase
         self::assertNotNull($cell['statement']);
     }
 
+    #[Test]
+    public function a_total_is_only_as_current_as_its_oldest_item(): void
+    {
+        /*
+         * R19.8. A formation cost is a licence fee plus a registration plus a notarisation, each
+         * read on a different day. The total is one figure and a reader takes its date to be one
+         * date — so the date published is the OLDEST of the items', not the newest and not the
+         * cell's. Taking the newest would make the total look fresher than its weakest part, which
+         * is the specific way a cost comparison misleads: the figure right, the belief about how
+         * current it is, wrong.
+         */
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, [
+            'amount' => '750.000',
+            'currency' => 'KWD',
+            'as_of' => '2026-11-01',
+            'items' => [
+                ['label' => 'Commercial licence', 'amount' => '500.000', 'currency' => 'KWD', 'as_of' => '2026-11-01'],
+                ['label' => 'Notarisation', 'amount' => '250.000', 'currency' => 'KWD', 'as_of' => '2024-03-15'],
+            ],
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FORMATION_COST, $kuwait);
+        $breakdown = $cell['breakdown'];
+
+        self::assertSame('750.000', $breakdown['total']->decimal());
+        self::assertSame('2024-03-15', $breakdown['oldest_as_of'], 'the total is as old as its oldest item');
+        self::assertStringContainsString('2024-03-15', (string) $breakdown['total']->basis);
+
+        // The cell's own date is the day the cell was read, and the two are deliberately different.
+        self::assertSame('2026-11-01', $cell['as_of']);
+
+        // Every item, with what the schedule says and what it comes to.
+        self::assertCount(2, $breakdown['items']);
+        self::assertSame('Notarisation', $breakdown['items'][1]['label']);
+        self::assertSame('250.000', $breakdown['items'][1]['native_amount']);
+        self::assertSame('KWD', $breakdown['items'][1]['native_currency']);
+        self::assertSame('2024-03-15', $breakdown['items'][1]['as_of']);
+    }
+
+    #[Test]
+    public function an_item_that_cannot_be_priced_refuses_the_total(): void
+    {
+        /*
+         * A total missing a component reads as a cheaper jurisdiction — and the component most
+         * likely to be in an unusual currency is the one most likely to be large.
+         */
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FORMATION_COST, [
+            'amount' => '750.000',
+            'currency' => 'KWD',
+            'items' => [
+                ['label' => 'Commercial licence', 'amount' => '500.000', 'currency' => 'KWD'],
+                ['label' => 'Agent retainer', 'amount' => '900.00', 'currency' => 'XOF'],
+            ],
+        ]);
+
+        $breakdown = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FORMATION_COST, $kuwait)['breakdown'];
+
+        self::assertFalse($breakdown['total']->isAvailable());
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $breakdown['total']->reason);
+        self::assertStringContainsString('1 of 2 cost items', (string) $breakdown['total']->detail);
+
+        // Named, so somebody can go and find the rate.
+        self::assertSame('Agent retainer', $breakdown['unpriceable'][0]['label']);
+        self::assertSame('XOF', $breakdown['unpriceable'][0]['currency']);
+    }
+
+    #[Test]
+    public function a_stated_figure_with_no_items_says_it_was_stated_rather_than_built(): void
+    {
+        // A reader should not be told a figure was itemised when it was not: the trace is how an
+        // explainable total is distinguished from an asserted one.
+        $this->seedCurrencies();
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::DISSOLUTION, [
+            'amount' => '420.000',
+            'currency' => 'KWD',
+            'as_of' => '2026-05-20',
+        ]);
+
+        $breakdown = $this->cellOf($this->matrix($this->study()), ExpansionDimension::DISSOLUTION, $kuwait)['breakdown'];
+
+        self::assertSame('420.000', $breakdown['total']->decimal());
+        self::assertSame([], $breakdown['items']);
+        self::assertTrue($breakdown['total']->meta['stated_rather_than_itemised'] ?? false);
+        self::assertStringContainsString('stated_schedule', (string) $breakdown['total']->basis);
+    }
+
+    #[Test]
+    public function only_the_money_dimensions_carry_a_breakdown(): void
+    {
+        // A permission has nothing to total, and publishing an empty breakdown beside one would
+        // invite a client to draw a cost panel for a residence rule.
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::RESIDENCE, ['outcome' => ExpansionDimension::PERMITTED]);
+
+        $matrix = $this->matrix($this->study());
+
+        self::assertNull($this->cellOf($matrix, ExpansionDimension::RESIDENCE, $kuwait)['breakdown']);
+        self::assertNotNull($this->cellOf($matrix, ExpansionDimension::FORMATION_COST, $kuwait)['breakdown']);
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     /** @param list<int>|null $jurisdictionIds */

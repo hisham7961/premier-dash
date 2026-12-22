@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
@@ -1067,6 +1068,41 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // because an objection has no pleadings and a dispute has no hearing.
                 Route::get('case-vocabulary', [LegalCaseController::class, 'vocabulary'])
                     ->name('case-vocabulary');
+
+                // And §19's sixteen comparison dimensions with the shape each one's answer takes,
+                // which is what lets a client draw a money cell, a permission and a requirement
+                // differently without knowing which dimension it is looking at.
+                Route::get('expansion-dimensions', [ExpansionStudyController::class, 'dimensions'])
+                    ->name('expansion-dimensions');
+
+                /*
+                | §19's expansion advisor. A study holds the question and no figures: the comparison
+                | is recomputed from the recorded sources every time it is opened, because a stored
+                | answer would go on saying what was true the day it was computed under a heading
+                | that says what the law requires.
+                |
+                | `ExpansionStudy` carries no global scope — its scope column is nullable, because
+                | the point of a study is a company nobody has formed — so `readableBy()` is applied
+                | on every action here, and a study the reader may not open answers 404 rather than
+                | 403: a 403 would confirm that somebody in this business is thinking about where
+                | to put a company next.
+                |
+                | The comparison is its own route because computing it reads every pack, every rule
+                | version in force and every source behind them for two or more jurisdictions, and a
+                | list that computed each row's would do that for studies nobody opened.
+                */
+                Route::prefix('expansion-studies')->name('expansion-studies.')->group(function (): void {
+                    Route::get('/', [ExpansionStudyController::class, 'index'])->name('index');
+                    Route::get('{study}', [ExpansionStudyController::class, 'show'])
+                        ->whereNumber('study')->name('show');
+                    Route::get('{study}/comparison', [ExpansionStudyController::class, 'comparison'])
+                        ->whereNumber('study')->name('comparison');
+
+                    // Writing a study costs `legal.manage_entities`: it is a question about which
+                    // legal person to create next, which is the authority that key names.
+                    Route::post('/', [ExpansionStudyController::class, 'store'])
+                        ->middleware('permission:legal.manage_entities')->name('store');
+                });
 
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');

@@ -83,6 +83,16 @@ final class JurisdictionRetention
         // be told there are live matters under it before the list goes quiet.
         'legal_cases',
 
+        /*
+         * §19's comparison content. Counted among the RECORDS rather than the knowledge, and the
+         * distinction is worth stating: a country pack is knowledge about a jurisdiction's law, and
+         * an expansion fact is a figure somebody read out of that jurisdiction's own fee schedule on
+         * a named day. Detaching it would leave a formation cost belonging to no country — and the
+         * owner removing the jurisdiction is exactly the person who should be told the research
+         * they commissioned is about to be orphaned.
+         */
+        'expansion_facts',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is

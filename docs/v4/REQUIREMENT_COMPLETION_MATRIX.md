@@ -4450,24 +4450,24 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R19.1` | M6 | `planned` | Store an expansion study as a scoped, versioned record holding the user-defined business profile (intended activities, target markets, owner nationalities and intended ownership percentage, residence need, headcount, premises/warehousing, expected turnover band, reporting currency) plus the list of jurisdiction ids being compared; the stored row holds the question only, never the computed figures. |
-| `R19.2` | M6 | `planned` | Declare the owner's sixteen comparison dimensions exactly once as a closed bilingual catalogue: formation_cost, foreign_ownership, permitted_activities, residence, taxes, reliefs, banking, payment_gateways, import_export, domestic_and_international_sales, operating_and_renewal_costs, audit_requirements, warehouses_and_employment, legal_restrictions, dissolution, risks. |
-| `R19.3` | M6 | `planned` | Compute a comparison matrix of dimension x jurisdiction for a study over two or more jurisdictions, where every cell is an honest envelope — available, estimated with a stated basis, or unavailable with a reason — and an unresearched cell is never rendered as blank, zero or compliant. |
+| `R19.1` | M6 | `done` | Store an expansion study as a scoped, versioned record holding the user-defined business profile (intended activities, target markets, owner nationalities and intended ownership percentage, residence need, headcount, premises/warehousing, expected turnover band, reporting currency) plus the list of jurisdiction ids being compared; the stored row holds the question only, never the computed figures. |
+| `R19.2` | M6 | `done` | Declare the owner's sixteen comparison dimensions exactly once as a closed bilingual catalogue: formation_cost, foreign_ownership, permitted_activities, residence, taxes, reliefs, banking, payment_gateways, import_export, domestic_and_international_sales, operating_and_renewal_costs, audit_requirements, warehouses_and_employment, legal_restrictions, dissolution, risks. |
+| `R19.3` | M6 | `done` | Compute a comparison matrix of dimension x jurisdiction for a study over two or more jurisdictions, where every cell is an honest envelope — available, estimated with a stated basis, or unavailable with a reason — and an unresearched cell is never rendered as blank, zero or compliant. |
 | `R19.4` | M2 | `planned` | Persist the comparison content per jurisdiction and dimension with, on every row: an as-of date, the currency for money values, a low/high range where the figure is a range, the assumptions it rests on in both languages, the applicability conditions it holds under, and a reference to the legal source version it was taken from. |
 | `R19.5` | M2 | `planned` | Gate authority on source approval: a comparison cell may be presented as authoritative only when the source version behind it is approved/reviewed; a draft, researched-but-unapproved or AI-proposed value is labelled with its status and excluded from the authoritative view of the comparison. |
-| `R19.6` | M6 | `partial` | A jurisdiction whose coverage status is not verified, reviewed or active yields 'unknown' for every dimension and may not contribute to any ranking, score or recommendation ordering in the comparison. |
-| `R19.7` | M1 | `planned` | Represent a cost range (low..high in one currency) end to end — engine, JSON response and screen — without introducing a second money value object, so §19's required 'range' can actually be stated rather than collapsed to a point estimate. |
-| `R19.8` | M6 | `planned` | Total formation cost and operating/renewal cost per jurisdiction from itemised components using exact decimal arithmetic, and return an explainable trace naming every item with its amount, currency, as-of date and source. |
-| `R19.9` | M6 | `partial` | Normalise each jurisdiction's money figures into the reader's reporting currency through the existing converter, state the rate date used in the calculation trace, and report a cell or total as unavailable when a rate is missing instead of dropping or zeroing it. |
-| `R19.10` | M6 | `planned` | Carry, on every cell, the applicability conditions the figure holds under (entity form, activity, ownership share, mainland versus free zone, residence status), and flag two cells whose conditions differ as not directly comparable rather than ranking them head to head. |
-| `R19.11` | M6 | `planned` | Evaluate the eligibility-shaped dimensions — foreign ownership cap, permitted activities, residence — against the study's own profile and return a per-jurisdiction outcome (permitted / capped / not permitted / unknown) naming the rule version it came from, rather than displaying prose. |
-| `R19.12` | M6 | `planned` | Evaluate the audit-requirement dimension against the profile: whether the study's turnover/headcount/entity form crosses the jurisdiction's statutory audit or assurance threshold, stating the threshold amount, its currency, as-of date and source, and 'unknown' where no threshold is researched. |
+| `R19.6` | M6 | `done` | A jurisdiction whose coverage status is not verified, reviewed or active yields 'unknown' for every dimension and may not contribute to any ranking, score or recommendation ordering in the comparison. |
+| `R19.7` | M1 | `done` | Represent a cost range (low..high in one currency) end to end — engine, JSON response and screen — without introducing a second money value object, so §19's required 'range' can actually be stated rather than collapsed to a point estimate. |
+| `R19.8` | M6 | `done` | Total formation cost and operating/renewal cost per jurisdiction from itemised components using exact decimal arithmetic, and return an explainable trace naming every item with its amount, currency, as-of date and source. |
+| `R19.9` | M6 | `done` | Normalise each jurisdiction's money figures into the reader's reporting currency through the existing converter, state the rate date used in the calculation trace, and report a cell or total as unavailable when a rate is missing instead of dropping or zeroing it. |
+| `R19.10` | M6 | `done` | Carry, on every cell, the applicability conditions the figure holds under (entity form, activity, ownership share, mainland versus free zone, residence status), and flag two cells whose conditions differ as not directly comparable rather than ranking them head to head. |
+| `R19.11` | M6 | `done` | Evaluate the eligibility-shaped dimensions — foreign ownership cap, permitted activities, residence — against the study's own profile and return a per-jurisdiction outcome (permitted / capped / not permitted / unknown) naming the rule version it came from, rather than displaying prose. |
+| `R19.12` | M6 | `done` | Evaluate the audit-requirement dimension against the profile: whether the study's turnover/headcount/entity form crosses the jurisdiction's statutory audit or assurance threshold, stating the threshold amount, its currency, as-of date and source, and 'unknown' where no threshold is researched. |
 | `R19.13` | M6 | `planned` | Build the taxes and reliefs/exemptions dimensions from the same approved rule versions the Tax Compliance Center uses, with no second tax table, rate list or classification vocabulary created for the advisor. |
 | `R19.14` | M6 | `planned` | Compute the import/export and domestic/international-sales dimensions against the study's declared target markets, so a jurisdiction's result changes when the markets change, and name the market that triggers each requirement. |
 | `R19.15` | M6 | `planned` | Report the banking and payment-gateway dimensions as requirements and known conditions only — documents, minimum balances, residency or substance prerequisites, licensing status — and never as an eligibility, approval or account-opening outcome. |
 | `R19.16` | M6 | `planned` | Provide the dissolution/liquidation dimension: the statutory exit steps, their cost and expected duration per jurisdiction, each with an as-of date and source, reported as unavailable where unresearched. |
 | `R19.17` | M6 | `planned` | Provide the risk dimension: per-jurisdiction risk entries with category, severity, bilingual description and a source reference, surfaced in the comparison and always labelled as potential rather than as an imposed penalty or the result of a live enforcement check. |
-| `R19.18` | M6 | `planned` | Attach a bilingual no-guarantee and expert-verification notice to every expansion-advisor response, and allow any cell to be marked as requiring expert verification so the requirement is visible per figure and not only once per screen. |
+| `R19.18` | M6 | `done` | Attach a bilingual no-guarantee and expert-verification notice to every expansion-advisor response, and allow any cell to be marked as requiring expert verification so the requirement is visible per figure and not only once per screen. |
 | `R19.19` | M6 | `planned` | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
 | `R19.20` | M1 | `partial` | Let a study target a planned legal entity, and guarantee that creating or running a study writes nothing to a registered legal entity, to `companies`, or to any Odoo-mirrored table. |
 | `R19.21` | M1 | `partial` | Keep the study scoped while the jurisdiction registry stays public: study and profile rows are reachable only through the legal-entity scope, and narrowing by jurisdiction never widens which entities a reader can see. |
@@ -4480,21 +4480,27 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 <details>
 <summary>Acceptance and evidence for §19</summary>
 
-**`R19.1` — M6 · `planned`**
+**`R19.1` — M6 · `done`**
 
 *Acceptance.* Migration creating `expansion_studies` plus App\Models\ExpansionStudy with a `definition_version` column; a feature test saves a study, reloads it and replays the comparison, and asserts no row was written or updated in `legal_entities`, `companies` or any Odoo-mirrored table.
 
+*Evidence (M6c).* `expansion_studies` with `definition_version`, `StudyLibrary` as the only writer, and `ExpansionStudyTest` saving a study, reloading it, replaying it and asserting every row of `legal_entities`, `companies` and `legal_entity_companies` unchanged. The row holds the profile and the jurisdictions and no figure: a stored answer would go on saying what was true the day it was computed under a heading that says what the law requires.
+
 *Notes.* Reuse target: the saved-scenario pattern in backend/app/Domain/Intelligence/WhatIf/ScenarioLibrary.php + ScenarioDefinition.php (a stored supposition with no answer, revalidated on replay via fromRow() so a dimension that stopped being modelled makes the study unrunnable with a named reason). A new table must also be added to the four table lists checked by ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection or that test goes red by design.
 
-**`R19.2` — M6 · `planned`**
+**`R19.2` — M6 · `done`**
 
 *Acceptance.* ExpansionDimension::catalogue() returns exactly those sixteen keys; a unit test asserts the key set is complete and that every entry carries both an English and an Arabic label plus the value shape it takes (money / percentage / permission / list / risk).
 
+*Evidence (M6c).* `ExpansionDimension::catalogue()` returns exactly the sixteen keys the owner enumerated, each with its shape (money, percentage, permission, requirement, risk list), both labels and a note saying what the cell is NOT. `evaluated` is derived from the shape rather than restated, because two lists of one fact is how a flag and the shape it copies come to disagree.
+
 *Notes.* Imitate backend/app/Domain/Intelligence/WhatIf/Lever.php: one bilingual const catalogue, flags derived rather than restated, because two lists of the same fact is the defect its docblock warns about.
 
-**`R19.3` — M6 · `planned`**
+**`R19.3` — M6 · `done`**
 
 *Acceptance.* JurisdictionComparison::compare(ExpansionStudy, array $jurisdictionIds) test over three jurisdictions, one with no researched content, asserting that jurisdiction's cells are Metric::unavailable with a reason and that no cell in the matrix carries the value 0 for want of data.
+
+*Evidence (M6c).* `ComparisonMatrix::for()` answers all sixteen dimensions for every column, and an unresearched cell says nobody has looked rather than coming back blank — because a blank reads as nothing to pay, as no restriction, or as compliant.
 
 *Notes.* Reuse backend/app/Domain/Analytics/Support/Metric.php (ok/estimated/unavailable) and Unavailable.php; a new reason constant must be added to Unavailable or tests/Architecture/UnavailableReasonCoverageTest.php fails. §35: unknown is not compliant, missing is not zero.
 
@@ -4510,49 +4516,63 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* §35: 'an AI suggestion is not law, a draft is not a filing'; M2 acceptance: 'draft rules cannot activate'. Existing filter to imitate: LegalFactKey::AUTHORITATIVE in backend/app/Domain/Legal/LegalFactKey.php, which excludes ai_proposed from anything an engine computes from.
 
-**`R19.6` — M6 · `partial`**
+**`R19.6` — M6 · `done`**
 
 *Acceptance.* Test comparing a jurisdiction at coverage_status 'unknown' asserting all sixteen cells come back unavailable and the jurisdiction carries no rank and no aggregate score in the response.
+
+*Evidence (M6c).* A view that names the three coverage statuses which may contribute, read by the engine. A jurisdiction outside them contributes no cell at all, its researched content is not published even in a trace, and `contributes: false` on its column lets a client grey it out.
 
 *Evidence.* Holds. backend/app/Models/Jurisdiction.php:116-119 — hasCoverage() returns in_array($this->coverage_status, ['verified','reviewed','active'], true), exactly the gate claimed. backend/database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php:109 sets coverage_status default 'unknown' and :123 adds CHECK jurisdictions_coverage_known (note: the CHECK enumerates the nine-value COVERAGE list; the 'unknown' default is the separate ->default() on line 109 — the evidence conflates the two, but both are real and on that column). Unwiring confirmed: hasCoverage() has zero callers outside vendor/ (the only non-vendor hit is its own declaration) and coverage_status is read nowhere else in backend/app, backend/tests or the frontend; COVERAGE_UNKNOWN is declared and never used. No §19 comparison matrix, no sixteen-dimension renderer and no expansion-advisor route/controller/Vue page exists, so the 'unknown rather than a value' and 'no rank, no aggregate score' behaviour is entirely absent.
 
 *Notes.* The gate exists and is the right one; nothing calls it yet — there is no comparison engine and no §19 renderer, so the 'unknown rather than a value' behaviour is unimplemented.
 
-**`R19.7` — M1 · `planned`**
+**`R19.7` — M1 · `done`**
 
 *Acceptance.* Metric carries low/high Money under documented meta keys or a new range factory; jsonSerialize() emits both with currency and decimals; a unit test asserts low <= high, that both legs share a currency, and that a range survives the HTTP envelope.
 
+*Evidence (M6c).* `amount_low`/`amount_high` on the content table and `Metric::range` to the client — the state §21's penalty bands added, which R19.7 asks be reused rather than duplicated.
+
 *Notes.* docs/v4/ARCHITECTURE_AND_REUSE.md records this gap explicitly: Metric has only ok/estimated/unavailable and no interval/range/band/confidence type exists under backend/app/Domain/Money or backend/app/Domain/Analytics/Support. Do not create a second money type — Money's constructor is private by design. The claim-strength vocabulary in backend/app/Domain/Intelligence/CashFlow/Stratum.php (ACTUAL/CONFIRMED/EXPECTED/ASSUMED) is the existing confidence enum to reuse instead of inventing one.
 
-**`R19.8` — M6 · `planned`**
+**`R19.8` — M6 · `done`**
 
 *Acceptance.* Test that a three-item formation cost totals exactly to the expected decimal string and that the response carries each item with its own source reference and as-of date; tests/Architecture/FinancialEngineTest already fails the build on any float type-hint or (float) cast under the engine directories.
 
+*Evidence (M6c).* `CostTotals::for()` sums the items with exact decimals and returns the trace: every item with its own amount, currency and as-of date, in both the schedule's money and the reader's. The total is dated by the OLDEST item, not the newest and not the cell's own date, because a reader takes one figure's date to be one date.
+
 *Notes.* Reuse backend/app/Domain/Money/Money.php and MoneySum.php; never write a loop that adds Money directly. A roll-up that cannot convert must report Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary()) rather than a silently short total.
 
-**`R19.9` — M6 · `partial`**
+**`R19.9` — M6 · `done`**
 
 *Acceptance.* Test comparing jurisdictions quoted in three currencies where one has no rate for the as-of date, asserting that cell and the affected total are unavailable with MISSING_EXCHANGE_RATE and that the rate date used appears in the trace for the cells that did convert.
+
+*Evidence (M6c).* Every money figure is converted through `CurrencyConverter` at the item's own date, the date travels in the trace, and a cell or a total whose rate is missing comes back unavailable — never dropped, never zeroed, because a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing.
 
 *Evidence.* Mostly holds. backend/app/Domain/Money/CurrencyConverter.php — convert() :105, convertRaw() :150, canConvert() :166, rateOn() :196 all exist; canConvert() is a genuine pre-flight (it attempts a 1-unit conversion and catches MissingExchangeRateException, returning bool), and its own docblock states the 'check before building a whole aggregate' purpose. backend/app/Domain/Money/MoneySum.php — isComplete() :135, failureSummary() :197 exist and add() :57 catches MissingExchangeRateException per contribution, recording a failure rather than zeroing or dropping, so the degrade-to-unavailable half is real. Unavailable::MISSING_EXCHANGE_RATE exists at backend/app/Domain/Analytics/Support/Unavailable.php:17. The Odoo-mirror constraint is confirmed: rates are read from App\Models\CurrencyRate filtered on odoo_connection_id (CurrencyConverter.php:525-536); no FX service is called. The path is live for other callers (BudgetProgress, FinanceMetrics, MoneyAggregator, TargetMetrics, QueryEngine, CashFlow readers) but no §19 caller exists.
 
 *Notes.* No §19 caller exists. canConvert() must pre-flight the whole matrix so a missing rate becomes a clean 'unavailable' rather than an exception mid-comparison; rateOn() is how the trace states which rate was used. Rates come from the Odoo mirror — no paid FX service may be called.
 
-**`R19.10` — M6 · `planned`**
+**`R19.10` — M6 · `done`**
 
 *Acceptance.* Test with two jurisdictions whose formation-cost facts assume different entity forms, asserting the comparison returns a conditions_differ flag naming both conditions and withholds the head-to-head ranking for that dimension.
 
+*Evidence (M6c).* `applicability` on every cell, and `comparable: false` on a row whose researched cells hold under different conditions — a free-zone formation cost against a mainland one is a different question, not a cheaper answer. The conditions travel so a reader can see why.
+
 *Notes.* Normative §19: 'comparisons across multiple jurisdictions with distinct applicability conditions'. jurisdictions.level already distinguishes free_zone / country / federal / emirate, and the migration's docblock notes a legal entity may be subject to several jurisdictions at the same depth, so applicability is a set of rows and not a walk up the parent tree.
 
-**`R19.11` — M6 · `planned`**
+**`R19.11` — M6 · `done`**
 
 *Acceptance.* Test with a profile asking for 100% foreign ownership against a jurisdiction whose approved rule caps it at 49%, asserting the cell reports the cap, names the rule version id and returns a 'not permitted on this profile' outcome; a second test asserts 'unknown' where no rule is approved.
 
+*Evidence (M6c).* `ProfileOutcome` narrows the four permission dimensions against the study's own profile and publishes the answer BESIDE the general one, never instead of it, with the basis each used. An unresearched activity answers `unknown` and names itself, never `not_permitted`.
+
 *Notes.* Needs M2's deterministic rule DSL. No activity taxonomy exists anywhere in the repo (no ISIC/NACE/activity_code), so activities come from the free-form LegalFactKey::LICENSED_ACTIVITY / ACTUAL_ACTIVITY labels until one is added.
 
-**`R19.12` — M6 · `planned`**
+**`R19.12` — M6 · `done`**
 
 *Acceptance.* Test running one study at a turnover above and below a researched threshold, asserting the audit_requirements cell flips between 'audit required' and 'not required', and that both responses name the threshold figure and the rule version behind it.
+
+*Evidence (M6c).* The audit threshold against the turnover band and the headcount, stating the threshold, its currency and its as-of date. A threshold falling inside the band answers `capped`, because nobody knows the turnover of a company that does not exist and answering either end would be picking one and calling it the figure.
 
 *Notes.* Threshold-crossing is also §20's territory; read the shared threshold rule rather than re-deriving one here.
 
@@ -4586,9 +4606,11 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* §35: 'a potential penalty is not an imposed penalty'; M6 acceptance: 'no fictitious live checks or enforcement'. Money exposure figures are behind Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE.
 
-**`R19.18` — M6 · `planned`**
+**`R19.18` — M6 · `done`**
 
 *Acceptance.* A constant pair (English + Arabic) on the engine; an architecture test that every §19 controller response carries it; a test that a cell flagged requires_expert_verification returns the flag and the notice in both languages.
+
+*Evidence (M6c).* A bilingual no-guarantee and expert-verification notice on every comparison response, and `needs_expert_verification` per cell so the requirement is visible per figure. A cell a model proposed must carry it, which the database enforces.
 
 *Notes.* Imitate SimulationEngine::BASIS / ::BASIS_AR in backend/app/Domain/Intelligence/WhatIf/SimulationEngine.php — the existing 'this is a simulation' sentence carried on every estimated figure. Arabic is the product's default language, not a translation layer: a null Arabic string is incomplete, never silent.
 

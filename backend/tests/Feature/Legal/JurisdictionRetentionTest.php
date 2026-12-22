@@ -167,6 +167,13 @@ final class JurisdictionRetentionTest extends TestCase
             // still readable, still cited, and answering for nowhere.
             'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
+            /*
+             * §19's comparison content: a figure somebody read out of a jurisdiction's own fee
+             * schedule on a named day. Restricted, because detaching it leaves a formation cost
+             * belonging to no country — and the owner removing the jurisdiction is the person who
+             * should be told the research they commissioned is about to be orphaned.
+             */
+            'expansion_facts.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'jurisdictions.parent_id -> jurisdictions' => 'SET NULL',
 
             // The one CASCADE, and the reason a jurisdiction holding an authority is refused outright:
