@@ -51,7 +51,7 @@ String? findingAnswer(Strings strings, Formats formats, Json finding) {
 
   return before == null
       ? null
-      : strings('legal.closing.checks.before', {'what': named(before['explanation'])});
+      : strings('legal.closing.checks.before', {'what': written('${before['explanation']}')});
 }
 
 class ClosingFindingScreen extends StatelessWidget {

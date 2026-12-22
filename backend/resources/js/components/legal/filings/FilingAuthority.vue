@@ -16,7 +16,7 @@ import { filings as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { formatName, nextOf, STATUS_TONES } from '../../../lib/filings.js';
+import { formatName, nextOf, standingOf, STATUS_TONES } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -72,6 +72,9 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
     };
 }));
 
+/** What stands where the submissions would be. An approval can fall before anybody hands it in. */
+const nothingYet = computed(() => `legal.filing.authorityPart.${{ approved: 'notYet', invalidated: 'fallen' }[standingOf(props.one)] ?? 'none'}`);
+
 /* ── Sending it from here ──────────────────────────────────────────────────────────────── */
 
 const gate = useCompanyResource((signal) => api.sending(props.one.id, signal), () => [props.one.id, props.one.status]);
@@ -113,7 +116,7 @@ const amend = () => ({
 <template>
   <PageSection :title="t('legal.filing.authorityPart.title')">
     <template v-if="one.may.record_submission && nextOf(one) !== 'handIn'" #actions><UiButton variant="secondary" size="sm" @click="emit('paper', 'handIn')">{{ t('legal.filing.authorityPart.handIn') }}</UiButton></template>
-    <NothingYet v-if="handedIn.length === 0" :text="t(one.may.record_submission ? 'legal.filing.authorityPart.notYet' : 'legal.filing.authorityPart.none')" />
+    <NothingYet v-if="handedIn.length === 0" :text="t(nothingYet)" />
     <RowList v-else :rows="handedIn">
       <template #acts="{ row: { row } }">
         <UiButton v-if="manages && !row.receipt" variant="secondary" size="sm" @click="emit('paper', 'receipt', row)">{{ t('legal.filing.authorityPart.addReceipt') }}</UiButton>

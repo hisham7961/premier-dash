@@ -32,6 +32,9 @@ return static function (LegalDemoWorld $world): void {
         RateLimiter::for($limited, static fn (): Limit => Limit::none());
     }
 
+    // A signature covers the books as they are, so the entries the audit is shown on come first.
+    $world->section('b1');
+
     $today = BusinessTime::today();
     [$medical, $emirates] = Company::query()->orderBy('id')->get()->all();
     $trading = $world->entities['trading'];
