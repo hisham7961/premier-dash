@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalGovernanceAct;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -32,7 +33,7 @@ final class ActDates implements DatedRecords
                     because: 'typed_by_a_person',
                     title: ['en' => $act->title, 'ar' => $act->title_ar ?? $act->title],
                     legalEntityId: (int) $act->legal_entity_id,
-                    link: '/legal/governance?act='.$act->id,
+                    link: RecordPage::about($act),
                     namesSomebody: $act->isSensitive(),
                 );
             }

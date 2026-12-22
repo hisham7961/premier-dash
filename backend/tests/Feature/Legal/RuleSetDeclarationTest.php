@@ -173,7 +173,6 @@ final class RuleSetDeclarationTest extends TestCase
             LegalFactKey::TAX_RESIDENCY,
             LegalFactKey::LICENCE,
             LegalFactKey::CERTIFICATE,
-            LegalFactKey::RELATED_PARTY,
         ], $readable);
     }
 

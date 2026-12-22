@@ -19,6 +19,9 @@ final readonly class StatementLine
 
     public const TOTAL = 'total';
 
+    /** Said about the statement as a whole. It has no figure. */
+    public const MEMO = 'memo';
+
     /** @param  array<string, BigDecimal|null>  $amounts  by column */
     public function __construct(
         public string $key,

@@ -72,7 +72,7 @@ final class CashMovement
 
         $lines = [new StatementLine(
             'opening', StatementLine::TOTAL,
-            'Bank and cash before '.$from, 'النقد لدى البنوك وفي الصندوق قبل '.$from,
+            'Bank and cash at the start of the period', 'النقد لدى البنوك وفي الصندوق في بداية الفترة',
             ['amount' => $opening],
         )];
         $net = BigDecimal::zero();
@@ -125,7 +125,7 @@ final class CashMovement
 
         $lines[] = new StatementLine(
             'closing', StatementLine::TOTAL,
-            'Bank and cash at the end of '.$to, 'النقد لدى البنوك وفي الصندوق في نهاية '.$to,
+            'Bank and cash at the end of the period', 'النقد لدى البنوك وفي الصندوق في نهاية الفترة',
             ['amount' => $closing],
             note: 'As recorded in the ledger. It is not a bank statement balance.',
             noteAr: 'كما هو مسجَّل في دفتر الأستاذ، وليس رصيد كشف حساب بنكي.',

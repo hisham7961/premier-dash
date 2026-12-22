@@ -94,7 +94,7 @@ function changed() {
 
     <PageSection v-if="sources.length > 0" :title="t('legal.source.list')"><SourceTable :sources="sources" :worded="worded" /></PageSection>
 
-    <ExplainNotes v-if="sources.length > 0" :notes="[t('legal.source.howRead'), t('legal.source.howClosed'), t('legal.source.howRules')]" />
+    <ExplainNotes v-if="sources.length > 0" :title="t('legal.source.howItWorks')" :notes="[t('legal.source.howRead'), t('legal.source.howClosed'), t('legal.source.howRules')]" />
 
     <ActForm
       :open="adding"

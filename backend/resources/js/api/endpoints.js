@@ -660,6 +660,8 @@ export const audit = {
  * forms print as they are: see `lib/compliance.js`.
  */
 const entityAt = (entity) => `/legal/entities/${entity}`;
+/** One entity's reports are at its own address. Several are asked about together at another, by name. */
+const reportsAt = (entity, question) => (question.entities ? '/legal/compliance-reports' : `${entityAt(entity)}/compliance-reports`);
 
 export const compliance = {
     modules: (entity, workspace, signal) => api.get('/legal/compliance-modules', { params: { legal_entity_id: entity, workspace }, signal }),
@@ -730,8 +732,8 @@ export const compliance = {
     knowledge: (entity, q, signal) => api.get(`${entityAt(entity)}/legal-knowledge`, { params: { q }, signal }),
 
     reports: (entity, signal) => api.get(`${entityAt(entity)}/compliance-reports`, { signal }),
-    report: (entity, dataset, params, signal) => api.get(`${entityAt(entity)}/compliance-reports/${dataset}`, { params, signal }),
-    exportReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/exports`, payload),
+    report: (entity, dataset, params, signal) => api.get(`${reportsAt(entity, params)}/${dataset}`, { params, signal }),
+    exportReport: (entity, payload) => api.post(`${reportsAt(entity, payload)}/exports`, payload),
     saveReport: (entity, payload) => api.post(`${entityAt(entity)}/compliance-reports/saved`, payload),
     forgetReport: (entity, report) => api.delete(`${entityAt(entity)}/compliance-reports/saved/${report}`),
 
@@ -983,6 +985,123 @@ export const legalChanges = {
     answerSettled: (id, body) => api.post(`/legal/restatements/${id}/answer`, body),
 };
 
+/** A file and what it is attached to, sent as a browser sends one. */
+function upload(path, parts) {
+    const form = new FormData();
+    Object.entries(parts).forEach(([name, value]) => { if (value !== null && value !== undefined && value !== '') form.append(name, value); });
+
+    return api.post(path, form);
+}
+
+/** The closing of each set of books, period by period. */
+const periodAt = (period, rest = '') => `/legal/closing/periods/${period}${rest}`;
+
+export const closing = {
+    catalogue: (signal) => api.get('/legal/closing/catalogue', { signal }),
+    periods: (signal) => api.get('/legal/closing/periods', { signal }),
+    open: (body) => api.post('/legal/closing/periods', body),
+    period: (period, signal) => api.get(periodAt(period), { signal }),
+    move: (period, status) => api.patch(periodAt(period), { status }),
+    complete: (period, step, body) => api.put(periodAt(period, `/checklist/${step}`), body),
+    undo: (period, step) => api.delete(periodAt(period, `/checklist/${step}`)),
+    askFor: (period, body) => api.post(periodAt(period, '/missing-data'), body),
+    settle: (entry, body) => api.post(`/legal/closing/missing-data/${entry}`, body),
+    explain: (period, check, body) => api.put(periodAt(period, `/findings/${check}/explanation`), body),
+    withdrawExplanation: (period, check) => api.delete(periodAt(period, `/findings/${check}/explanation`)),
+    bankAndCash: (period, signal) => api.get(periodAt(period, '/bank-and-cash'), { signal }),
+    tax: (period, signal) => api.get(periodAt(period, '/tax'), { signal }),
+    taxWorkingPaper: (period, signal) => api.get(periodAt(period, '/tax-working-paper'), { signal }),
+    reviewers: (period, signal) => api.get(periodAt(period, '/reviewers'), { signal }),
+    nameReviewer: (period, reviewer) => api.put(periodAt(period, '/reviewer'), { reviewer_id: reviewer }),
+    /** `stage` is `review` or `approval`. */
+    ask: (period, stage) => api.post(periodAt(period, `/${stage}`), {}),
+    decide: (period, stage, body) => api.post(periodAt(period, `/${stage}/decision`), body),
+    reopen: (period, reason) => api.post(periodAt(period, '/reopening'), { reason }),
+    documents: (period, signal) => api.get(periodAt(period, '/documents'), { signal }),
+    attach: (period, file, step) => upload(periodAt(period, '/documents'), { file, item_key: step }),
+    detach: (document) => api.delete(`/legal/closing/documents/${document}`),
+    document: (document) => api.raw(`/legal/closing/documents/${document}/download`),
+    packages: (period, signal) => api.get(periodAt(period, '/packages'), { signal }),
+    makePackage: (period, kind) => api.post(periodAt(period, '/packages'), { kind }),
+    package: (id) => api.raw(`/legal/closing/packages/${id}/download`),
+};
+
+/**
+ * One company's own record: who it is, who owns and runs it, where it works, what it was allowed to
+ * do, and how it is formed or closed. Every address names the company, so nothing typed about one
+ * can be saved to another.
+ */
+const recordOf = (entity, rest = '') => `/legal/entities/${entity}${rest}`;
+
+export const entityRecord = {
+    factKinds: (signal) => api.get('/legal/fact-keys', { signal }),
+    places: (signal) => api.get('/legal/jurisdictions', { signal }),
+    place: (id, signal) => api.get(`/legal/jurisdictions/${id}`, { signal }),
+    papers: (entity, params, signal) => api.get(recordOf(entity, '/documents'), { params, signal }),
+    people: (entity, signal) => api.get(recordOf(entity, '/lifecycle/people'), { signal }),
+
+    twin: (entity, signal) => api.get(recordOf(entity, '/twin'), { signal }),
+    timeline: (entity, params, signal) => api.get(recordOf(entity, '/timeline'), { params, signal }),
+    calendar: (entity, params, signal) => api.get(recordOf(entity, '/calendar'), { params, signal }),
+    footprint: (entity, signal) => api.get(recordOf(entity, '/footprint'), { signal }),
+    ownership: (entity, params, signal) => api.get(recordOf(entity, '/ownership'), { params, signal }),
+    capital: (entity, signal) => api.get(recordOf(entity, '/capital'), { signal }),
+    authorities: (entity, params, signal) => api.get(recordOf(entity, '/authorities'), { params, signal }),
+    successions: (entity, signal) => api.get(recordOf(entity, '/successions'), { signal }),
+    lifecycle: (entity, signal) => api.get(recordOf(entity, '/lifecycle'), { signal }),
+
+    changeParticulars: (entity, payload) => api.patch(recordOf(entity), payload),
+    linkCompany: (entity, payload) => api.post(recordOf(entity, '/companies'), payload),
+    confirmCompany: (entity, link) => api.post(recordOf(entity, `/companies/${link}/verify`), {}),
+    unlinkCompany: (entity, link, reason) => api.delete(recordOf(entity, `/companies/${link}`), { body: { reason } }),
+
+    facts: (entity, params, signal) => api.get(recordOf(entity, '/facts'), { params, signal }),
+    writeFact: (entity, payload) => api.post(recordOf(entity, '/facts'), payload),
+    factAct: (entity, fact, act, payload) => api.post(recordOf(entity, `/facts/${fact}/${act}`), payload),
+
+    establishments: (entity, params, signal) => api.get(recordOf(entity, '/establishments'), { params, signal }),
+    writeEstablishment: (entity, payload) => api.post(recordOf(entity, '/establishments'), payload),
+    changeEstablishment: (entity, place, payload) => api.patch(recordOf(entity, `/establishments/${place}`), payload),
+    establishmentAct: (entity, place, act, payload) => api.post(recordOf(entity, `/establishments/${place}/${act}`), payload),
+
+    registrations: (entity, params, signal) => api.get(recordOf(entity, '/registrations'), { params, signal }),
+    writeRegistration: (entity, payload) => api.post(recordOf(entity, '/registrations'), payload),
+    changeRegistration: (entity, registration, payload) => api.patch(recordOf(entity, `/registrations/${registration}`), payload),
+    checkRegistration: (entity, registration, payload) => api.post(recordOf(entity, `/registrations/${registration}/verify`), payload),
+
+    transfer: (entity, payload) => api.post(recordOf(entity, '/ownership/transfers'), payload),
+    succeed: (entity, payload) => api.post(recordOf(entity, '/successions'), payload),
+    withdrawSuccession: (entity, succession, payload) => api.post(recordOf(entity, `/successions/${succession}/withdraw`), payload),
+    ledTo: (entity, act, payload) => api.post(recordOf(entity, `/governance-acts/${act}/outcome`), payload),
+
+    openCase: (entity, payload) => api.post(recordOf(entity, '/lifecycle/cases'), payload),
+    giveUpCase: (entity, one, payload) => api.post(recordOf(entity, `/lifecycle/cases/${one}/give-up`), payload),
+    assignStage: (entity, stage, payload) => api.patch(recordOf(entity, `/lifecycle/stages/${stage}`), payload),
+    settleStage: (entity, stage, payload) => api.post(recordOf(entity, `/lifecycle/stages/${stage}/outcome`), payload),
+    promote: (entity, payload) => api.post(recordOf(entity, '/promotion'), payload),
+    askBank: (entity, payload) => api.post(recordOf(entity, '/bank-openings'), payload),
+    changeBankRequest: (entity, opening, payload) => api.patch(recordOf(entity, `/bank-openings/${opening}`), payload),
+    bankAnswered: (entity, opening, payload) => api.post(recordOf(entity, `/bank-openings/${opening}/answer`), payload),
+
+    books: (entity, signal) => api.get(recordOf(entity, '/books'), { signal }),
+    book: (entity, one, signal) => api.get(recordOf(entity, `/books/${one}`), { signal }),
+    readBooks(entity, { file, ...payload }) {
+        const form = new FormData();
+        form.append('file', file);
+        Object.entries(payload).filter(([, value]) => value !== undefined && value !== null && value !== '').forEach(([key, value]) => form.append(key, value));
+
+        return api.post(recordOf(entity, '/books'), form);
+    },
+    acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
+    closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+
+    onboardings: (signal) => api.get('/legal/onboarding', { signal }),
+    begin: (payload) => api.post('/legal/onboarding', payload),
+    onboarding: (entity, signal) => api.get(recordOf(entity, '/onboarding'), { signal }),
+    sayOfPart: (entity, payload) => api.patch(recordOf(entity, '/onboarding'), payload),
+    finishOnboarding: (entity) => api.post(recordOf(entity, '/onboarding/finish'), {}),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *
@@ -1163,4 +1282,89 @@ export const simulations = {
     remove: (id) => api.delete(`/legal/simulations/${id}`),
     ask: (id, payload) => api.post(`/legal/simulations/${id}/approval`, payload),
     adopt: (id, payload) => api.post(`/legal/simulations/${id}/adoption`, payload),
+};
+
+/** What is filed with each authority, from the first draft to the answer. */
+const filingAt = (filing, rest = '') => `/legal/filings/${filing}${rest}`;
+
+export const filings = {
+    list: (entity, params, signal) => api.get('/legal/filings', { params: { legal_entity_id: entity, ...params }, signal }),
+    options: (entity, signal) => api.get(`/legal/entities/${entity}/filing-options`, { signal }),
+    open: (body) => api.post('/legal/filings', body),
+    one: (filing, signal) => api.get(filingAt(filing), { signal }),
+    chooseForm: (filing, form) => api.patch(filingAt(filing), { form_definition_id: form }),
+    answer: (filing, answers) => api.put(filingAt(filing, '/answers'), { answers }),
+    amend: (filing, reason) => api.post(filingAt(filing, '/amendments'), { reason }),
+    make: (filing, body) => api.post(filingAt(filing, '/documents'), body),
+    document: (document) => api.raw(`/legal/filings/documents/${document}/download`),
+    /** `stage` is `review` or `approval`. */
+    ask: (filing, stage) => api.post(filingAt(filing, `/${stage}`), {}),
+    decide: (filing, stage, body) => api.post(filingAt(filing, `/${stage}/decision`), body),
+    handIn: (filing, body) => api.post(filingAt(filing, '/submissions'), body),
+    receipt: (submission, document) => api.put(`/legal/filings/submissions/${submission}/receipt`, { receipt_document_id: document }),
+    outcome: (submission, body) => api.put(`/legal/filings/submissions/${submission}/outcome`, body),
+    /** Whether the platform could hand it over itself, and what is missing. */
+    sending: (filing, signal) => api.get(filingAt(filing, '/submission'), { signal }),
+    askToSend: (filing) => api.post(filingAt(filing, '/external-approval'), {}),
+    send: (filing) => api.post(filingAt(filing, '/submit'), {}),
+    check: (submission) => api.post(`/legal/filings/submissions/${submission}/check`, {}),
+    /** The papers of one entity that came from an authority: a receipt, a letter. */
+    papers: (entity, signal) => api.get(`/legal/entities/${entity}/documents`, { params: { classification: 'government_correspondence' }, signal }),
+    addPaper: (entity, file, { title, title_ar: titleAr }) => upload(`/legal/entities/${entity}/documents`, {
+        file, classification: 'government_correspondence', title, title_ar: titleAr,
+    }),
+};
+
+/** What an authority's forms and taxonomies look like here, and how far a connection to it has come. */
+export const filingForms = {
+    list: (signal) => api.get('/legal/filing-forms', { signal }),
+    /** What a field may be filled from. With an authority, what its forms leave for a person to answer too. */
+    vocabulary: (authority, signal) => api.get('/legal/filing-forms/vocabulary', { params: authority ? { authority_id: authority } : {}, signal }),
+    one: (form, signal) => api.get(`/legal/filing-forms/${form}`, { signal }),
+    describe: (body) => api.post('/legal/filing-forms', body),
+    change: (form, body) => api.patch(`/legal/filing-forms/${form}`, body),
+    discard: (form) => api.delete(`/legal/filing-forms/${form}`),
+    askApproval: (form) => api.post(`/legal/filing-forms/${form}/approval`, {}),
+    retire: (form) => api.post(`/legal/filing-forms/${form}/retirement`, {}),
+};
+
+export const taxonomies = {
+    list: (authority, signal) => api.get('/legal/taxonomies', { params: authority ? { authority_id: authority } : {}, signal }),
+    one: (taxonomy, signal) => api.get(`/legal/taxonomies/${taxonomy}`, { signal }),
+    concepts: (taxonomy, search, signal) => api.get(`/legal/taxonomies/${taxonomy}/concepts`, { params: { search }, signal }),
+    describe: (body) => api.post('/legal/taxonomies', body),
+    change: (taxonomy, body) => api.patch(`/legal/taxonomies/${taxonomy}`, body),
+    discard: (taxonomy) => api.delete(`/legal/taxonomies/${taxonomy}`),
+    addPart: (taxonomy, contents, path) => upload(`/legal/taxonomies/${taxonomy}/parts`, { contents, path }),
+    removePart: (taxonomy, part) => api.delete(`/legal/taxonomies/${taxonomy}/parts/${part}`),
+    map: (taxonomy, body) => api.put(`/legal/taxonomies/${taxonomy}/mappings`, body),
+    unmap: (taxonomy, mapping) => api.delete(`/legal/taxonomies/${taxonomy}/mappings/${mapping}`),
+    askApproval: (taxonomy) => api.post(`/legal/taxonomies/${taxonomy}/approval`, {}),
+    retire: (taxonomy) => api.post(`/legal/taxonomies/${taxonomy}/retirement`, {}),
+};
+
+export const filingConnections = {
+    list: (signal) => api.get('/legal/filing-connections', { signal }),
+    add: (body) => api.post('/legal/filing-connections', body),
+    verify: (endpoint, from) => api.post(`/legal/filing-connections/${endpoint}/verification`, { verified_from: from }),
+    allow: (endpoint) => api.post(`/legal/filing-connections/${endpoint}/permission`, {}),
+    remove: (endpoint) => api.delete(`/legal/filing-connections/${endpoint}`),
+};
+
+/** Reports made here from the platform's own measures, for an authority that asks for its own layout. */
+export const customReports = {
+    list: (signal) => api.get('/legal/custom-reports', { signal }),
+    make: (body) => api.post('/legal/custom-reports', body),
+    change: (report, body) => api.put(`/legal/custom-reports/${report}`, body),
+    discard: (report) => api.delete(`/legal/custom-reports/${report}`),
+    run: (report, signal) => api.get(`/legal/custom-reports/${report}/run`, { signal }),
+    /** A file in the format the report was saved with. */
+    export: (report) => api.post(`/legal/custom-reports/${report}/export`, {}),
+};
+
+/** What the tax on profit adds back or leaves out, from one set of books. */
+export const taxAdjustments = {
+    list: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-adjustments`, { params, signal }),
+    record: (entity, body) => api.post(`/legal/entities/${entity}/tax-adjustments`, body),
+    remove: (adjustment, reason) => api.delete(`/legal/tax-adjustments/${adjustment}`, { body: { reason } }),
 };

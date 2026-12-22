@@ -66,6 +66,35 @@ final class FilingTaxonomyTest extends TestCase
         ])->assertUnprocessable()->assertJsonPath('problems', ['version_exists']);
     }
 
+    /** Whoever maps a figure or describes a field chooses from what there is, by name. */
+    #[Test]
+    public function what_a_field_may_be_filled_from_is_listed_by_name(): void
+    {
+        $this->adoptedForm();
+        $url = '/api/v1/legal/filing-forms/vocabulary';
+        $listed = $this->callAs($this->owner, 'GET', $url)->assertOk()->json('data');
+
+        self::assertContains('vat_return.net_tax', array_column($listed['figures'], 'key'));
+        self::assertContains('entity.tax_identification_number', array_column($listed['facts'], 'key'));
+        self::assertContains('vat', $listed['registrations']);
+        foreach ([...$listed['figures'], ...$listed['facts']] as $one) {
+            self::assertNotSame('', $one['label']);
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', $one['label_ar']);
+        }
+        self::assertSame([], $listed['answers'], 'What a person answers was listed without saying whose forms.');
+
+        // A later version that nobody has approved yet names it as it will be called.
+        $renamed = array_map(static fn (array $field): array => $field['source'] === 'answer' ? [...$field, 'label' => 'Called something else'] : $field, $this->fields());
+        $this->describedForm($renamed, ['version' => '2027.1', 'effective_from' => '2027-01-01']);
+        $answers = $this->callAs($this->owner, 'GET', $url.'?authority_id='.$this->authority->id)->assertOk()->json('data.answers');
+        self::assertSame(
+            array_values(array_map(static fn (array $field): array => ['answer.'.$field['key'], 'Called something else'], array_filter($this->fields(), static fn (array $field): bool => $field['source'] === 'answer'))),
+            array_map(static fn (array $one): array => [$one['key'], $one['label']], $answers),
+        );
+        self::assertNotSame([], $answers);
+        self::assertSame([], $this->callAs($this->owner, 'GET', $url.'?authority_id='.$this->authorityIn($this->authority->jurisdiction, 'OTHER', 'Another Fixture Office')->id)->assertOk()->json('data.answers'));
+    }
+
     /** A field that comes from nowhere shows as that in the file and in what was checked about it. */
     #[Test]
     public function an_unmapped_field_is_marked_in_the_document_and_holds_the_filing(): void
@@ -90,6 +119,7 @@ final class FilingTaxonomyTest extends TestCase
     {
         $id = $this->describedForm([]);
         $url = '/api/v1/legal/filing-forms/'.$id;
+        self::assertSame(['no_fields'], array_column($this->callAs($this->owner, 'GET', $url)->assertOk()->json('data.still_needs'), 'code'));
         $this->callAs($this->owner, 'POST', $url.'/approval')->assertUnprocessable()->assertJsonPath('problems', ['no_fields']);
 
         $slips = $this->fields([
@@ -106,7 +136,7 @@ final class FilingTaxonomyTest extends TestCase
         $this->decideWaiting(LegalFormDefinition::class, $id);
 
         $form = $this->callAs($this->owner, 'GET', $url)->assertOk()->json('data');
-        self::assertSame('approved', $form['status']);
+        self::assertSame(['approved', []], [$form['status'], $form['still_needs']]);
         $this->callAs($this->owner, 'PATCH', $url, ['title' => 'Other'])->assertUnprocessable()->assertJsonPath('problems', ['approved_does_not_change']);
         $this->callAs($this->owner, 'DELETE', $url)->assertUnprocessable();
 
@@ -203,7 +233,10 @@ final class FilingTaxonomyTest extends TestCase
         $this->mapped($id, 'vat_return.net_tax', 'NetTax', ['decimals' => null])->assertUnprocessable()->assertJsonPath('problems', ['decimals_not_stated']);
         $this->mapped($id, 'made.up', 'NetTax')->assertUnprocessable()->assertJsonPath('problems.0', 'figure_unknown:made.up');
 
+        $needs = fn (): array => array_column($this->callAs($this->owner, 'GET', '/api/v1/legal/taxonomies/'.$id)->assertOk()->json('data.still_needs'), 'code');
+        self::assertSame(['no_mappings'], $needs(), 'It cannot be approved yet, and says why before anybody asks.');
         $mapping = $this->mapped($id, 'vat_return.net_tax', 'NetTax')->assertOk()->json('data.mappings.0');
+        self::assertSame([], $needs());
         self::assertSame(['duration', 'currency', '3', 'http://identifiers.example.invalid'], [$mapping['period_type'], $mapping['unit'], $mapping['decimals'], $mapping['entity_scheme']]);
     }
 

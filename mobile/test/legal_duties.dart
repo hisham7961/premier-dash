@@ -93,7 +93,7 @@ Map<String, dynamic> missingPiece([Map<String, dynamic> over = const {}]) => {
   'why': both('Nobody has recorded it.', 'لم يسجّله أحد.', 'not_recorded'),
   'remediation': {
     ...both('Record it on the entity.', 'سجّله على الكيان.', 'record_the_fact'),
-    'path': '/legal/entities?entity=1',
+    'path': '/legal/entities/1/who',
   },
   ...over,
 };

@@ -8,6 +8,8 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
+use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 
 /** The day accepted evidence stops proving the duty it was accepted for. */
@@ -39,7 +41,7 @@ final class EvidenceDates implements DatedRecords
                 title: $evidence->obligation?->called() ?? ['en' => null, 'ar' => null],
                 legalEntityId: (int) $evidence->legal_entity_id,
                 jurisdictionId: $evidence->obligation?->jurisdiction_id === null ? null : (int) $evidence->obligation->jurisdiction_id,
-                link: '/legal/status/'.$evidence->legal_obligation_id,
+                link: RecordPage::PAGES[LegalObligation::class].$evidence->legal_obligation_id,
             );
         }
     }

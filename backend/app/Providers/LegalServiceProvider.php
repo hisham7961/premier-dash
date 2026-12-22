@@ -9,6 +9,7 @@ use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
+use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -40,6 +41,7 @@ use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\RuleReportRows;
+use App\Providers\Legal\TaxDueInCash;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -93,6 +95,9 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
+
+        // The cash statement reads no law, so which taxes fall due is told to it.
+        $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.

@@ -33,15 +33,18 @@ export const LEGAL_MODULES = [
 
     { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
     { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
+    { to: '/legal/onboarding', key: 'onboarding', group: 'companies', permission: ['legal.view', 'legal.manage_entities'] },
 
     { to: '/legal/sources', key: 'sources', group: 'rules', permission: ['legal.view'] },
 
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
     { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
+    { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
 
     { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
     { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },

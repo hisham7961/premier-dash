@@ -1,7 +1,7 @@
 /* What can be recorded about what a business does and which countries it deals with. */
 import { industries as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
-import { useRecordActs } from '../../../composables/useRecordActs.js';
+import { useDatedRecordActs } from '../../../composables/useDatedRecordActs.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { choices as listed } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -14,7 +14,7 @@ import { useI18n } from '../../../i18n/index.js';
 export function useIndustryActs(dialog, entity, onTheList) {
     const { t, locale } = useI18n();
     const choices = useChoices();
-    const dated = useRecordActs(dialog);
+    const dated = useDatedRecordActs(dialog);
 
     const since = () => ({ key: 'effective_from', type: 'date', label: t('legal.industries.form.since'), required: true });
     const against = () => ({ key: 'checked_against', type: 'text', label: t('legal.industries.form.against'), hint: t('legal.industries.form.againstHint'), wide: true });

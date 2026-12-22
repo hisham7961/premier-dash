@@ -444,18 +444,13 @@ class _FindListState extends State<FindList> {
                         ],
                       ),
                     ),
-                  if (empty)
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(16, widget.title == null ? 18 : 0, 16, 18),
-                      child: ProseText(widget.none(_narrowed), style: theme.textTheme.bodyMedium),
-                    )
-                  else
-                    PagedRows(
-                      first: answer,
-                      page: _ask,
-                      row: (row) => widget.row(row, meta),
-                      notes: (_) => widget.notes?.call(meta) ?? const [],
-                    ),
+                  PagedRows(
+                    first: answer,
+                    page: _ask,
+                    row: (row) => widget.row(row, meta),
+                    notes: (_) => widget.notes?.call(meta) ?? const [],
+                    empty: ProseText(widget.none(_narrowed), style: theme.textTheme.bodyMedium),
+                  ),
                 ],
               ),
             );

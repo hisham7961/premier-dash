@@ -163,6 +163,11 @@ return [
         'word' => 'إفادة من يدوّنه',
     ],
 
+    'figures' => [
+        'turnover' => 'إجمالي المبيعات',
+        'purchases' => 'فواتير الموردين',
+    ],
+
     'period' => [
         'first_period_as_recorded' => 'الفترة الأولى بالتاريخين المحددين لها.',
         'formed_during_it' => 'تأسست الشركة خلالها.',
@@ -184,6 +189,11 @@ return [
         'tax_residency_country' => 'دولة الإقامة الضريبية',
         'formation_date' => 'تاريخ التأسيس',
         'dissolution_date' => 'تاريخ الحل',
+    ],
+
+    // What a field is called in one kind of record, where its own word would say something else.
+    'fields_of' => [
+        'bank_account' => ['identifier' => 'رقم الحساب'],
     ],
 
     'fields' => [

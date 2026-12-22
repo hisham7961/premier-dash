@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
@@ -91,7 +92,7 @@ final class WaitingNotices
                     body: $body('en'),
                     bodyAr: $body('ar'),
                     data: ['legal_source_id' => (int) $source->id, 'health' => $health, 'last_read_on' => $last],
-                    deepLink: '/legal/sources/'.$source->id,
+                    deepLink: RecordPage::about($source),
                     ageExempt: true,
                     announceOnFirstRun: true,
                 );

@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalRisk;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -39,7 +40,7 @@ final class RiskDates implements DatedRecords
                 title: ['en' => $risk->title, 'ar' => $risk->title_ar],
                 legalEntityId: (int) $risk->legal_entity_id,
                 jurisdictionId: $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
-                link: '/legal/risks/'.$risk->id,
+                link: RecordPage::about($risk),
                 holderId: $risk->responsible_user_id === null ? null : (int) $risk->responsible_user_id,
                 settled: $risk->isClosed(),
                 namesSomebody: true,

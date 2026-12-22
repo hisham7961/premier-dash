@@ -13,7 +13,7 @@
  * and the reader can stop one — which is recorded and honoured at the next block of rows,
  * never pretended to be instant.
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch as follow } from 'vue';
 import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
@@ -24,6 +24,7 @@ import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { exportsApi } from '../api/endpoints.js';
+import { inLocale } from '../lib/bilingual.js';
 import { saveResponse, tokenOf } from '../lib/download.js';
 import { api } from '../api/client.js';
 import { useResource } from '../composables/useResource.js';
@@ -49,13 +50,25 @@ const downloading = ref(null);
 const reportOptions = computed(() =>
     reports.value.map((report) => ({
         value: report.key,
-        label: t(`exports.reports.${report.key}`, {}, locale.value === 'ar' ? report.name_ar : report.name),
+        label: inLocale(report, 'name', locale.value),
     })),
 );
 
-const formatOptions = computed(() =>
-    (reports.value[0]?.formats ?? ['csv', 'xlsx', 'pdf']).map((key) => ({ value: key, label: key.toUpperCase() })),
-);
+const chosen = computed(() => reports.value.find((report) => report.key === form.value.report) ?? null);
+/** A statement is of a period. A list of orders with no dates is all of them. */
+const needsDates = computed(() => chosen.value?.needs_period === true);
+const ready = computed(() => Boolean(chosen.value) && (!needsDates.value || Boolean(form.value.from && form.value.to)));
+
+/** A statement or a return comes in formats a list of orders does not. */
+const formats = computed(() => chosen.value?.formats ?? ['csv', 'xlsx', 'pdf']);
+const formatOptions = computed(() => formats.value.map((key) => ({ value: key, label: key.toUpperCase() })));
+
+follow(formats, (offered) => {
+    if (!offered.includes(form.value.format)) form.value.format = offered[0];
+});
+
+/** Said under the name where the file is something other than a report for the team. */
+const kindOf = (row) => (row.artifact_class === 'management_report' ? null : inLocale(row, 'artifact_class_label', locale.value));
 
 const STATUS_TONES = {
     completed: 'positive',
@@ -109,7 +122,7 @@ const columns = computed(() => [
 ]);
 
 async function generate() {
-    if (!form.value.report) return;
+    if (!ready.value) return;
     busy.value = true;
     try {
         const created = await exportsApi.create({
@@ -123,7 +136,7 @@ async function generate() {
         await load();
         if (queued) watch();
     } catch (cause) {
-        ui.toast(cause.message, 'danger');
+        ui.toast((locale.value === 'ar' ? cause.payload?.message_ar : null) ?? cause.message, 'danger');
     } finally {
         busy.value = false;
     }
@@ -137,7 +150,7 @@ async function download(row) {
     try {
         await saveResponse(await api.raw(`/exports/download/${token}`), `${row.report}.${row.format}`);
     } catch (cause) {
-        ui.toast(cause.status === 410 ? t('exports.expired') : cause.message, 'danger');
+        ui.toast(cause.status === 410 ? t('exports.expired') : t(`exports.revoked_${cause.payload?.error}`, {}, cause.message), 'danger');
         await load();
     } finally {
         downloading.value = null;
@@ -157,27 +170,27 @@ onMounted(async () => {
 
         <UiCard :title="t('exports.newExport')">
             <div class="form">
-                <UiField :label="t('exports.report')" required>
-                    <UiSelect v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
+                <UiField :label="t('exports.report')" for-id="export-report" required>
+                    <UiSelect id="export-report" v-model="form.report" :options="reportOptions" :placeholder="t('exports.chooseReport')" />
                 </UiField>
-                <UiField :label="t('exports.format')" required>
-                    <UiSelect v-model="form.format" :options="formatOptions" />
+                <UiField :label="t('exports.format')" for-id="export-format" required>
+                    <UiSelect id="export-format" v-model="form.format" :options="formatOptions" />
                 </UiField>
-                <UiField :label="t('filters.start')">
-                    <UiInput v-model="form.from" type="date" />
+                <UiField :label="t('filters.start')" for-id="export-from" :required="needsDates">
+                    <UiInput id="export-from" v-model="form.from" type="date" />
                 </UiField>
-                <UiField :label="t('filters.end')">
-                    <UiInput v-model="form.to" type="date" />
+                <UiField :label="t('filters.end')" for-id="export-to" :required="needsDates">
+                    <UiInput id="export-to" v-model="form.to" type="date" />
                 </UiField>
                 <div class="form__submit">
-                    <UiButton variant="primary" :loading="busy" :disabled="!form.report" @click="generate">
+                    <UiButton variant="primary" :loading="busy" :disabled="!ready" @click="generate">
                         {{ t('exports.generate') }}
                     </UiButton>
                 </div>
             </div>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="recent"
@@ -186,7 +199,11 @@ onMounted(async () => {
                 :empty-text="t('exports.empty')"
                 @retry="load"
             >
-                <template #cell-report="{ row }">{{ t(`exports.reports.${row.report}`, {}, row.report) }}</template>
+                <template #cell-report="{ row }">
+                    <bdi>{{ inLocale(row, 'name', locale) }}</bdi>
+                    <span v-if="kindOf(row)" class="kind">{{ kindOf(row) }}</span>
+                    <span v-if="row.held" class="kind">{{ t('exports.held') }}</span>
+                </template>
                 <template #cell-format="{ row }">{{ row.format.toUpperCase() }}</template>
                 <template #cell-status="{ row }">
                     <StatusChip :tone="STATUS_TONES[row.status] ?? 'neutral'" :label="t(`exports.${row.status}`, {}, row.status)" />
@@ -224,7 +241,7 @@ onMounted(async () => {
                     <span v-else-if="row.cancel_requested && ['queued', 'running'].includes(row.status)" class="muted">
                         {{ t('exports.cancelRequested') }}
                     </span>
-                    <span v-else-if="row.error" class="error">{{ row.error }}</span>
+                    <span v-else-if="row.error" class="error"><bdi>{{ row.error }}</bdi></span>
                     <!--
                         The row stays — the owner ran it, and that is history — but the file
                         is no longer theirs to fetch. Saying which of the two reasons it is
@@ -251,6 +268,7 @@ onMounted(async () => {
 }
 .form__submit { display: flex; }
 .error { color: var(--danger-text); font-size: 12.5px; }
+.kind { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
 /* The secondary sentences in the actions and rows columns: a revoked file, a stop that will
    be honoured shortly, a count still climbing. The class was already being used here and had
    never been defined, so all of it rendered at body weight and colour. */

@@ -436,7 +436,8 @@ class _Paper {
       foot: !desk.mayFile
           ? null
           : ActRow([
-              if (suggested)
+              // Nobody is asked to confirm a guess about a file that is gone.
+              if (suggested && !_gone)
                 RecordAct(
                   _w('confirmKind'),
                   () => desk.papers.amendDocument(id, {'classification': paper['classification']}),

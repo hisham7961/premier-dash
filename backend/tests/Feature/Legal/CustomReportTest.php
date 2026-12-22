@@ -114,6 +114,9 @@ class CustomReportTest extends TestCase
 
         self::assertSame('draft', $export->artifact_class);
         self::assertStringContainsString('submitted to nobody', $file);
+        // The list of exports calls the file by the report's name, which the report may outlive.
+        self::assertSame('Levies', $export->filters['report_name']);
+        self::assertSame('Levies', $this->getJson($this->acrossCompanies('/api/v1/exports'))->json('data.recent.0.name'));
 
         foreach ($shown as [$company, $tax]) {
             self::assertMatchesRegularExpression('/'.$company.'"?,"?'.preg_quote($tax, '/').'/', $file);

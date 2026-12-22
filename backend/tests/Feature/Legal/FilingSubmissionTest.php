@@ -17,6 +17,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -164,7 +165,7 @@ final class FilingSubmissionTest extends TestCase
         $this->handedIn($id, ['receipt_document_id' => $theirs->id])->assertUnprocessable()->assertJsonPath('problems', ['unknown:document']);
 
         $seen = $this->handedIn($id)->assertCreated()->json('data');
-        self::assertSame(['submitted', 'handed_in'], [$seen['status'], $seen['readiness']['state']]);
+        self::assertSame(['submitted', 'handed_in', '2026-12-10T05:30:00+00:00'], [$seen['status'], $seen['readiness']['state'], $seen['submissions'][0]['submitted_at']]);
         self::assertSame(['manual', 'FX-REF-77', null, null], array_map(static fn (string $key) => $seen['submissions'][0][$key], ['channel', 'reference', 'receipt', 'outcome']));
 
         // The receipt came later.
@@ -174,6 +175,26 @@ final class FilingSubmissionTest extends TestCase
             ->assertOk()->assertJsonPath('data.submissions.0.receipt.id', (int) $receipt->id);
 
         $this->handedIn($id)->assertUnprocessable()->assertJsonPath('problems.0', 'already_filed');
+    }
+
+    /** Somebody who writes down only the day means the day where the business is. */
+    #[Test]
+    public function a_day_is_the_day_where_the_business_is(): void
+    {
+        $id = $this->approvedFiling();
+        // Half past midnight in Kuwait, and still the day before in Greenwich.
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 00:30:00', 'Asia/Kuwait'));
+        $this->handedIn($id, ['submitted_at' => '2026-12-21'])->assertUnprocessable()->assertJsonPath('problems', ['submitted_in_the_future']);
+
+        $seen = $this->handedIn($id, ['submitted_at' => '2026-12-20'])->assertCreated()->json('data.submissions.0');
+        self::assertSame('2026-12-19T21:00:00+00:00', $seen['submitted_at']);
+
+        $say = fn (string $on): TestResponse => $this->callAs($this->owner, 'PUT', self::FILINGS.'/submissions/'.$seen['id'].'/outcome', [
+            'outcome' => 'accepted', 'outcome_on' => $on, 'source' => 'manual_entry',
+        ]);
+        $say('2026-12-19')->assertUnprocessable()->assertJsonPath('problems', ['outcome_before_submission']);
+        $say('2026-12-21')->assertUnprocessable()->assertJsonPath('problems', ['outcome_in_the_future']);
+        $say('2026-12-20')->assertOk()->assertJsonPath('data.submissions.0.outcome_on', '2026-12-20');
     }
 
     /** What is kept here has to be what was handed in, or the record says something untrue. */

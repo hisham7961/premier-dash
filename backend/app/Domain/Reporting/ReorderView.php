@@ -34,6 +34,8 @@ use Generator;
  */
 final class ReorderView
 {
+    public const TITLE = ['en' => 'Reorder recommendations', 'ar' => 'توصيات إعادة الطلب'];
+
     /**
      * The columns, in the order a buyer reads them: what and how urgent, then the shelf, then the
      * arithmetic, then the money, then who decided what.
@@ -99,7 +101,7 @@ final class ReorderView
         $arabic = $locale === 'ar';
 
         return [
-            'title' => $arabic ? 'توصيات إعادة الطلب' : 'Reorder recommendations',
+            'title' => self::TITLE[$arabic ? 'ar' : 'en'],
             'columns' => array_map(static fn (array $c): string => $c['key'], self::COLUMNS),
             'types' => array_map(static fn (array $c): string => $c['type'], self::COLUMNS),
             'headers' => array_map(

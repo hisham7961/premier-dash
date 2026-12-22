@@ -35,6 +35,8 @@ final class ReportColumn implements JsonSerializable
      *                        because a reader who may not see the column must not be told what
      *                        the column would have said — a note naming a figure discloses that
      *                        the figure exists just as surely as a blank cell under its header.
+     * @param  bool  $leads  What a row is called by, where there is room for one value: the
+     *                       heading of its card on a phone. Without it the clients choose.
      */
     public function __construct(
         public readonly string $id,
@@ -50,6 +52,7 @@ final class ReportColumn implements JsonSerializable
         public readonly ?string $noteAr = null,
         public readonly ?string $statusSet = null,
         public readonly bool $localised = false,
+        public readonly bool $leads = false,
     ) {}
 
     public static function text(
@@ -59,8 +62,9 @@ final class ReportColumn implements JsonSerializable
         bool $sortable = false,
         ?string $sortKey = null,
         bool $localised = false,
+        bool $leads = false,
     ): self {
-        return new self($id, $label, $labelAr, 'text', sortable: $sortable, sortKey: $sortKey, localised: $localised);
+        return new self($id, $label, $labelAr, 'text', sortable: $sortable, sortKey: $sortKey, localised: $localised, leads: $leads);
     }
 
     /**
@@ -70,9 +74,9 @@ final class ReportColumn implements JsonSerializable
      * reader asked for. Sorting is left off by design — ordering rows by a sentence in one
      * language would reorder them in the other.
      */
-    public static function localisedText(string $id, string $label, string $labelAr): self
+    public static function localisedText(string $id, string $label, string $labelAr, bool $leads = false): self
     {
-        return self::text($id, $label, $labelAr, localised: true);
+        return self::text($id, $label, $labelAr, localised: true, leads: $leads);
     }
 
     public static function date(string $id, string $label, string $labelAr, bool $sortable = true, ?string $sortKey = null): self
@@ -147,6 +151,7 @@ final class ReportColumn implements JsonSerializable
             'note_ar' => $this->noteAr,
             'status_set' => $this->statusSet,
             'localised' => $this->localised,
+            'leads' => $this->leads,
         ];
     }
 }

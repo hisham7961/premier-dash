@@ -86,15 +86,15 @@ final class BalanceSheet
 
             if ($side === Accounts::EQUITY) {
                 $lines[] = new StatementLine(
-                    'result_before', StatementLine::TOTAL,
-                    'Profit or loss before '.$from.', not distributed',
-                    'أرباح أو خسائر ما قبل '.$from.' غير موزعة',
+                    'result_before', StatementLine::ACCOUNT,
+                    'Profit or loss of the periods before, not distributed',
+                    'أرباح أو خسائر الفترات السابقة غير الموزعة',
                     ['amount' => $before],
                 );
                 $lines[] = new StatementLine(
-                    'result_of_period', StatementLine::TOTAL,
-                    'Profit or loss from '.$from.' to '.$to,
-                    'أرباح أو خسائر الفترة من '.$from.' إلى '.$to,
+                    'result_of_period', StatementLine::ACCOUNT,
+                    'Profit or loss of this period',
+                    'أرباح أو خسائر هذه الفترة',
                     ['amount' => $during],
                 );
                 $total = $total->plus($before)->plus($during);

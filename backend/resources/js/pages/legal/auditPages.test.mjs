@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
+import { knownByNumber } from '../../lib/legalAudit.js';
 
 const BOOKS = '/legal/entities/1/books-audit';
 const COMPARISONS = '/legal/entities/1/audit-runs';
@@ -317,8 +318,16 @@ test('an empty list is read by what the last run looked at, what it left, or why
     assert.doesNotMatch(await opened(null, '?year=2025'), /The last run/, 'nobody looked back that far, which the list of years says');
 });
 
+test('a document is printed as a number, and an account or a month as a name', () => {
+    const asNumber = (kind, reference) => knownByNumber({ kind, reference });
+
+    assert.deepEqual([asNumber('invoice', 'INV/2026/1'), asNumber('series', 'BILL/2026-01/')], [true, true]);
+    assert.deepEqual([asNumber('account', '690000 Fixture account'), asNumber('account_month', '230000 Fixture deferral'), asNumber('month', '2026-03')], [false, false, false]);
+    assert.equal(asNumber('tax_setting', ''), false, 'a finding about no record is told by what was found');
+});
+
 test('an account found again in a later year stands under the earlier one, and whose amount it shows is said', async () => {
-    const account = (periods) => list([line(1, { kind: 'account', reference: '690000', affected_periods: periods })]);
+    const account = (periods) => list([line(1, { kind: 'account', reference: '690000 Fixture account', affected_periods: periods })]);
     const later = /What was found again in a later year shows that year's date and amount\./;
     const opened = (periods, path = '/legal/audit/checks/payment_status?year=2025') => read(path, { [`${BOOKS}/findings`]: account(periods) });
 

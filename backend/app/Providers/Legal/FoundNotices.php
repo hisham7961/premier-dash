@@ -7,6 +7,7 @@ namespace App\Providers\Legal;
 use App\Domain\Legal\Monitoring\Watch\CriticalWatcher;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\SalesWatcher;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
@@ -140,7 +141,7 @@ final class FoundNotices
                 'about' => $about->all(),
             ],
             deepLink: $type === NotificationTypes::LEGAL_REGULATION_CHANGED
-                ? ($about->count() === 1 && $about[0]['kind'] === 'legal_source_change' ? '/legal/sources/changes/'.$about[0]['id'] : '/legal/sources')
+                ? ($about->count() === 1 && $about[0]['kind'] === 'legal_source_change' ? RecordPage::PAGES[LegalSourceChange::class].$about[0]['id'] : '/legal/sources')
                 : '/legal/monitoring?entity='.$entity->id.'&subject='.$run->subject,
             occurredAt: $run->finished_at,
             announceOnFirstRun: true,
