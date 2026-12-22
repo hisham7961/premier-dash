@@ -10,12 +10,16 @@ use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\BooksSweep;
+use App\Domain\Intelligence\Audit\RelatedParties;
+use App\Domain\Intelligence\Audit\RelatedParty;
+use App\Domain\Money\CurrencyPrecision;
 use App\Jobs\RunBooksAudit;
 use App\Models\AccountingAccount;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalEntity;
 use App\Models\Permission;
@@ -133,13 +137,15 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertSame(array_sum(array_column($data['checks'], 'open')), $data['open']);
 
         $row = $this->found('entries_balance');
-        $lists = [$this->url('/findings'), $this->url('/findings?check=entries_balance'), $this->url('/sweeps/'.$sweep->id)];
+        $lists = [$this->url('/findings'), $this->url('/sweeps/'.$sweep->id)];
 
         foreach ($lists as $list) {
             self::assertStringNotContainsString('OFF/1', self::written($this->getJson($list)->assertOk()->json()));
         }
 
-        self::assertNotContains('entries_balance', array_column($this->getJson($lists[2])->json('data.stretches.0.checks'), 'check'));
+        $refused = $this->getJson($this->url('/findings?check=entries_balance'))->assertForbidden();
+        self::assertStringNotContainsString('OFF/1', self::written($refused->json()));
+        self::assertNotContains('entries_balance', array_column($this->getJson($lists[1])->json('data.stretches.0.checks'), 'check'));
         $this->getJson($this->url('/findings/'.$row->id))->assertNotFound();
         $this->getJson($this->url('/checks/entries_balance'))->assertForbidden();
         $this->getJson($this->url('/checks/no_such_check'))->assertNotFound();
@@ -293,6 +299,54 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertStringNotContainsString('identity', self::written($finding));
     }
 
+    /** A name is looked up when somebody who may see it asks. No finding holds one. */
+    #[Test]
+    public function who_a_finding_is_with_is_told_to_who_may_see_parties(): void
+    {
+        $this->books->bill('BILL/1', '2026-03-10', ['ref' => null, 'partner' => $this->books->partner('Fixture Supplier')]);
+        // The same number in the other Odoo account is somebody else.
+        (new MirroredBooks($this->other))->partner('Fixture Stranger');
+        $this->look();
+        $row = $this->found('document_references');
+        self::assertStringNotContainsString('Fixture Supplier', self::written(DB::table('books_audit_findings')->get()));
+
+        $shown = $this->actingAs($this->reader())->getJson($this->url('/findings/'.$row->id))->assertOk()->json('data');
+        self::assertSame(['name' => null, 'withheld' => true], $shown['party']);
+        self::assertStringNotContainsString('Fixture Supplier', self::written($shown));
+
+        $this->actingAs($this->reader([Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        self::assertSame(['name' => 'Fixture Supplier', 'withheld' => false], $this->getJson($this->url('/findings/'.$row->id))->json('data.party'));
+    }
+
+    #[Test]
+    public function a_finding_leads_to_its_record_while_that_is_there_and_may_be_opened(): void
+    {
+        $this->app->instance(RelatedParties::class, new class implements RelatedParties
+        {
+            public function of(int $companyId, string $from, string $to): ?array
+            {
+                return [new RelatedParty([4444], 'Fixture sister company', '2026-01-01', null)];
+            }
+        });
+        $invoice = $this->books->invoice('INV/1', '2026-03-10', ['partner' => $this->books->partner('Fixture Holding', ['odoo_id' => 4444])]);
+        $sweep = $this->look();
+        $url = $this->url('/findings/'.$this->found('related_party_transactions')->id);
+        $link = ['type' => 'invoice', 'id' => (int) $invoice->id];
+
+        // Somebody who may see parties and not invoices reads the finding and is offered no page.
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        self::assertNull($this->getJson($url)->assertOk()->json('data.link'));
+        self::assertNull($this->getJson($this->url('/checks/related_party_transactions'))->json('data.result.evidence.0.link'));
+
+        $this->actingAs($this->reader([Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]));
+        self::assertEquals($link, $this->getJson($url)->json('data.link'));
+        self::assertEquals($link, $this->getJson($this->url('/findings?check=related_party_transactions'))->json('data.0.link'));
+
+        DB::table('invoices')->where('id', $invoice->id)->update(['removed_at' => now()]);
+        self::assertNull($this->getJson($url)->json('data.link'));
+        self::assertSame('complete', $sweep->state);
+    }
+
     #[Test]
     public function the_list_keeps_what_was_asked_for_and_puts_the_worst_first(): void
     {
@@ -318,6 +372,52 @@ final class BooksAuditApiTest extends AuditTestCase
         $gone = $this->getJson($this->url('/findings?state=gone&check=entries_balance'))->json('data');
         self::assertSame([['OFF/1', 'gone']], array_map(static fn (array $row): array => [$row['reference'], $row['state']], $gone));
         $this->getJson($this->url('/findings?state=fixed'))->assertUnprocessable();
+    }
+
+    /** A page about one check has its name to put at the top, whether or not anything is under it. */
+    #[Test]
+    public function the_list_of_one_check_says_which_it_is_even_when_it_is_empty(): void
+    {
+        $this->actingAs($this->reader());
+
+        $meta = $this->getJson($this->url('/findings?check=entries_balance'))->assertOk()->json('meta');
+        $check = app(BooksAudit::class)->check('entries_balance');
+        self::assertSame(
+            ['entries_balance', $check->title()['en'], $check->title()['ar'], $check->method()['en'], $check->remediation()['ar'], $check->severity()],
+            [$meta['check']['check'], $meta['check']['title'], $meta['check']['title_ar'], $meta['check']['method'], $meta['check']['remediation_ar'], $meta['check']['severity']],
+        );
+        self::assertSame(['id' => (int) $this->home->id, 'name' => $this->home->displayName(), 'currency_code' => 'KWD'], $meta['company']);
+        self::assertNull($this->getJson($this->url('/findings'))->json('meta.check'));
+
+        $this->getJson($this->url('/findings?check=no_such_check'))->assertNotFound();
+        $this->getJson($this->url('/findings?check=owner_movements'))->assertForbidden();
+    }
+
+    /** Two years that overlap a finding both show it, and a year that does not shows nothing of it. */
+    #[Test]
+    public function the_list_can_be_kept_to_the_days_a_finding_is_about_and_read_a_page_at_a_time(): void
+    {
+        foreach (['OFF/1' => '2025-11-10', 'OFF/2' => '2026-03-10', 'OFF/3' => '2026-04-10'] as $name => $on) {
+            $this->offBalance($name, $on);
+        }
+        $this->look();
+        $this->actingAs($this->reader());
+        $of = fn (string $asked): array => $this->getJson($this->url('/findings?check=entries_balance&'.$asked))->assertOk()->json();
+
+        self::assertSame(['OFF/3', 'OFF/2'], array_column($of('from=2026-01-01&to=2026-12-31')['data'], 'reference'));
+        self::assertSame(['OFF/1'], array_column($of('from=2025-01-01&to=2025-12-31')['data'], 'reference'));
+        self::assertSame([], $of('to=2024-12-31')['data']);
+
+        // On the edge of what was asked for, which is still inside it.
+        self::assertSame(['OFF/2'], array_column($of('from=2026-03-10&to=2026-03-10')['data'], 'reference'));
+
+        $second = $of('per_page=2&page=2');
+        self::assertSame(['OFF/1'], array_column($second['data'], 'reference'));
+        self::assertSame([3, 2, 2, 2], [$second['meta']['total'], $second['meta']['page'], $second['meta']['per_page'], $second['meta']['last_page']]);
+
+        foreach (['from=last-year', 'per_page=0', 'per_page=101'] as $wrong) {
+            $this->getJson($this->url('/findings?'.$wrong))->assertUnprocessable();
+        }
     }
 
     // ─── What is done about it ───
@@ -439,6 +539,49 @@ final class BooksAuditApiTest extends AuditTestCase
         $this->getJson($this->url('/checks/entries_balance?from=2026-06-30&to=2026-01-01'))->assertUnprocessable();
     }
 
+    /**
+     * A currency is written to as many places as the account the books are read from writes it. The
+     * other account keeps the same code to a finer one, and that changes nothing here.
+     */
+    #[Test]
+    public function an_amount_says_to_how_many_places_its_own_account_writes_it(): void
+    {
+        foreach ([[$this->home, 2], [$this->other, 3]] as [$company, $places]) {
+            Currency::query()->updateOrCreate(
+                ['odoo_connection_id' => $company->odoo_connection_id, 'code' => 'KWD'],
+                ['name' => 'KWD', 'symbol' => 'KWD', 'decimal_places' => $places, 'is_active' => true],
+            );
+        }
+
+        CurrencyPrecision::flush();
+        $this->offBalance('OFF/1');
+        $this->look();
+        $row = $this->found('entries_balance');
+        $this->actingAs($this->reader([...$this->everyPermission(), Permissions::REPORTS_EXPORT]));
+
+        $line = $this->getJson($this->url('/findings?check=entries_balance'))->assertOk()->json('data.0');
+        self::assertSame(['KWD', 2], [$line['currency'], $line['currency_decimals']]);
+
+        $whole = $this->getJson($this->url('/findings/'.$row->id))->assertOk()->json('data');
+        self::assertSame(2, $whole['currency_decimals']);
+        $money = array_filter($whole['evidence']['values'], static fn (array $value): bool => $value['kind'] === 'money');
+        self::assertNotEmpty($money);
+        self::assertSame([2], array_values(array_unique(array_column($money, 'currency_decimals'))));
+
+        $asked = $this->getJson($this->url('/checks/entries_balance?from=2026-01-01&to=2026-06-30'))->json('data.result.evidence.0.values');
+        self::assertSame([2], array_values(array_unique(array_filter(array_column($asked, 'currency_decimals')))));
+
+        // The figures two checks set side by side are money of the same books.
+        $this->books->invoice('INV/1', '2026-02-10', ['untaxed' => '40.000']);
+        $table = $this->getJson($this->url('/checks/ledger_revenue_agreement?from=2026-01-01&to=2026-06-30'))->json('data.result.figures.table');
+        self::assertSame(['KWD', 2], [$table['currency'], $table['currency_decimals']]);
+
+        $made = $this->postJson($this->url('/export'), ['company_id' => $this->home->id, 'format' => 'csv'])->assertCreated();
+        $file = $this->get('/api/v1/exports/download/'.ReportExport::query()->findOrFail($made->json('data.id'))->download_token)->streamedContent();
+        self::assertStringContainsString('10.00 KWD', $file);
+        self::assertStringNotContainsString('10.000', $file);
+    }
+
     // ─── Runs ───
 
     #[Test]
@@ -462,7 +605,9 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertSame(3, $this->getJson($this->url())->json('data.running.0.checks_settled'));
 
         $this->postJson($this->url('/sweeps/'.$made['id'].'/stop'))->assertOk()->assertJsonPath('data.state', 'abandoned');
-        self::assertSame(['the_run_has_ended'], $this->postJson($this->url('/sweeps/'.$made['id'].'/stop'))->assertUnprocessable()->json('problems'));
+        $refused = $this->postJson($this->url('/sweeps/'.$made['id'].'/stop'))->assertUnprocessable()->json();
+        self::assertSame(['the_run_has_ended'], $refused['problems']);
+        self::assertSame(['code' => 'the_run_has_ended', 'en' => 'It had already ended.', 'ar' => 'كان قد انتهى من قبل.'], $refused['details'][0]);
 
         // What it never reached is not among what was looked at.
         $checks = collect($this->getJson($this->url('/sweeps/'.$made['id']))->json('data.stretches.0.checks'));
@@ -496,8 +641,41 @@ final class BooksAuditApiTest extends AuditTestCase
         self::assertSame(['not_checked', 'outside_coverage'], [$before['state'], $before['code']], 'A year from which nothing is held is not a year with nothing wrong.');
         self::assertSame($made['id'], $this->getJson($this->url())->json('data.history_run.id'));
 
-        $this->postJson($this->url('/sweeps'), [...$ask, 'from' => '1950-01-01'])->assertUnprocessable();
+        self::assertStringContainsString((string) BooksSweep::MAX_YEARS, $this->postJson($this->url('/sweeps'), [...$ask, 'from' => '1950-01-01'])->assertUnprocessable()->json('details.0.en'));
         $this->postJson($this->url('/sweeps'), [...$ask, 'span' => 'recent', 'from' => '2026-01-01'])->assertUnprocessable();
+    }
+
+    /** There is a run a day, so a look back over the years would soon be behind all of them. */
+    #[Test]
+    public function the_last_look_back_is_found_behind_the_daily_runs(): void
+    {
+        $this->offBalance('OFF/1', '2024-03-10');
+        [$back] = app(BooksSweep::class)->openHistory((int) $this->home->id, '2026-01-01');
+        app(BooksSweep::class)->abandon($back);
+
+        $daily = $back->replicate()->fill(['span' => BooksAuditSweep::RECENT, 'state' => BooksAuditSweep::COMPLETE, 'finished_at' => now()]);
+        foreach (range(1, 15) as $day) {
+            $daily->replicate()->fill(['opened_at' => now()->addDays($day)])->save();
+        }
+
+        $this->actingAs($this->reader());
+        self::assertNotContains((int) $back->id, array_column($this->getJson($this->url('/sweeps'))->json('data'), 'id'));
+        self::assertSame([[(int) $back->id, 'abandoned']], array_map(
+            static fn (array $run): array => [$run['id'], $run['state']],
+            $this->getJson($this->url('/sweeps?span=history'))->assertOk()->json('data'),
+        ));
+        $this->getJson($this->url('/sweeps?span=yearly'))->assertUnprocessable();
+    }
+
+    /** The page the accounts are given their roles on asks for both, and a link to it would be refused. */
+    #[Test]
+    public function only_who_may_open_the_page_of_account_roles_is_pointed_to_it(): void
+    {
+        $may = fn (array $permissions): bool => $this->actingAs($this->reader([Permissions::FINANCE_VIEW, ...$permissions]))->getJson($this->url())->json('meta.may.classify');
+
+        self::assertFalse($may([Permissions::ADMIN_MANAGE_SETTINGS]));
+        self::assertFalse($may([Permissions::ADMIN_VIEW]));
+        self::assertTrue($may([Permissions::ADMIN_VIEW, Permissions::ADMIN_MANAGE_SETTINGS]));
     }
 
     // ─── The file ───

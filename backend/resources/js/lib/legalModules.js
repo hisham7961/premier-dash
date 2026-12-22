@@ -44,6 +44,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/documents', key: 'documents', group: 'documents', permission: ['legal.view'] },
     { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
 
+    { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
+
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

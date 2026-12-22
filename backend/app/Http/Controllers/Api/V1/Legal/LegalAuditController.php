@@ -4,21 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Audit\AuditFinding;
 use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
 use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RemediationRequestResource;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -74,7 +80,7 @@ class LegalAuditController extends Controller
 
         return response()->json([
             'data' => $runs->map(fn (LegalAuditRun $run): array => $this->runPayload($run))->all(),
-            'meta' => $this->meta(),
+            'meta' => $this->meta($request),
         ]);
     }
 
@@ -112,6 +118,7 @@ class LegalAuditController extends Controller
             return response()->json([
                 'message' => __('legal.audit_run_rejected'),
                 'problems' => $problems,
+                'details' => AuditProblems::explain($problems),
             ], 422);
         }
 
@@ -119,7 +126,7 @@ class LegalAuditController extends Controller
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
-            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+            'meta' => array_merge($this->meta($request), ['pass' => $pass]),
         ], 201);
     }
 
@@ -138,7 +145,7 @@ class LegalAuditController extends Controller
 
         return response()->json([
             'data' => $this->runPayload($run->fresh() ?? $run),
-            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+            'meta' => array_merge($this->meta($request), ['pass' => $pass]),
         ]);
     }
 
@@ -165,8 +172,14 @@ class LegalAuditController extends Controller
 
         $findings = LegalAuditFinding::query()
             ->where('legal_audit_run_id', $run->id)
+            ->with(['remediationRequests' => static fn ($rows) => $rows->with(['requester', 'task.assignee'])->orderByDesc('id')])
             ->orderBy('id')
             ->get();
+
+        $versions = LegalRuleVersion::query()
+            ->with('rule')
+            ->findMany($findings->flatMap(static fn (LegalAuditFinding $finding): array => array_column($finding->rulesRead(), 'rule_version_id'))->unique())
+            ->keyBy('id');
 
         return response()->json([
             'data' => array_merge($this->runPayload($run), [
@@ -201,12 +214,18 @@ class LegalAuditController extends Controller
                     ->all(),
 
                 'findings' => $findings
-                    ->map(fn (LegalAuditFinding $finding): array => $this->findingPayload($finding, $disclosure))
+                    ->map(fn (LegalAuditFinding $finding): array => [
+                        ...$this->findingPayload($finding, $disclosure),
+                        'rules' => $this->rulesPayload($finding, $versions),
+                        'requests' => $finding->remediationRequests
+                            ->map(static fn (LegalAuditRemediationRequest $row): array => RemediationRequestResource::one($row, $request->user()))
+                            ->all(),
+                    ])
                     ->all(),
 
                 'withheld' => $this->withheld($disclosure),
             ]),
-            'meta' => $this->meta(),
+            'meta' => $this->meta($request),
         ]);
     }
 
@@ -242,6 +261,7 @@ class LegalAuditController extends Controller
             return response()->json([
                 'message' => __('legal.audit_remediation_rejected'),
                 'problems' => $problems,
+                'details' => AuditProblems::explain($problems),
             ], 422);
         }
 
@@ -254,7 +274,7 @@ class LegalAuditController extends Controller
                 'state' => (string) $recorded->state,
                 'requested_at' => $recorded->requested_at?->toIso8601String(),
             ],
-            'meta' => array_merge($this->meta(), [
+            'meta' => array_merge($this->meta($request), [
                 'nothing_was_sent_to_the_source' => __('legal.audit_remediation_is_a_request_only', [], 'en'),
                 'nothing_was_sent_to_the_source_ar' => __('legal.audit_remediation_is_a_request_only', [], 'ar'),
             ]),
@@ -341,6 +361,9 @@ class LegalAuditController extends Controller
             'figures_reason' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'en'),
             'figures_reason_ar' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'ar'),
             'currency' => $maySeeFigures ? $finding->currency_code : null,
+            // No account is named: an entity's companies may be read from more than one, and then the
+            // finest any of them publishes loses nobody's smallest unit.
+            'currency_decimals' => $maySeeFigures && $finding->currency_code !== null ? CurrencyPrecision::for((string) $finding->currency_code) : null,
 
             // Never gated. Which approved rule version decided a period is public legal knowledge
             // already readable through the rule registry, and withholding it would leave a reader
@@ -348,6 +371,30 @@ class LegalAuditController extends Controller
             'rule_version_ids' => array_map(intval(...), is_array($finding->rule_version_ids) ? $finding->rule_version_ids : []),
             'recorded_at' => $finding->recorded_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The rules a period was read under, by the names a person knows them by, and for which days.
+     *
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return list<array<string, mixed>>
+     */
+    private function rulesPayload(LegalAuditFinding $finding, Collection $versions): array
+    {
+        return array_map(static function (array $read) use ($versions): array {
+            $version = $versions->get($read['rule_version_id']);
+
+            return [
+                'rule_version_id' => $read['rule_version_id'],
+                'title' => $version?->rule?->titleIn('en'),
+                'title_ar' => $version?->rule?->titleIn('ar'),
+                'version' => $version?->version_label,
+                // The days it answered for. Where several versions stood over the same days, which is
+                // the finding, each is given with the days it claims.
+                'from' => $read['from'] ?? $version?->effective_from?->toDateString(),
+                'to' => $read['to'] ?? $version?->effective_to?->toDateString(),
+            ];
+        }, $finding->rulesRead());
     }
 
     /**
@@ -390,9 +437,13 @@ class LegalAuditController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function meta(): array
+    private function meta(Request $request): array
     {
+        $mayAct = $request->user()->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
+
         return [
+            'may' => ['run' => $mayAct, 'act' => $mayAct],
+
             // R11.26, on every response. See the class docblock for why this is not decoration.
             'not_an_audit_opinion' => __('legal.audit_is_not_an_audit_opinion', [], 'en'),
             'not_an_audit_opinion_ar' => __('legal.audit_is_not_an_audit_opinion', [], 'ar'),

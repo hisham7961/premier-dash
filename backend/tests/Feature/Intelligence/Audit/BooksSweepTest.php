@@ -186,6 +186,24 @@ final class BooksSweepTest extends AuditTestCase
         self::assertSame(1, BooksAuditMethod::query()->where('check_key', 'payment_status_agreement')->count());
     }
 
+    /** Whoever asked to look back has read it already, and the daily run did not go near that year. */
+    #[Test]
+    public function what_a_look_back_over_the_years_found_is_not_news_of_the_next_daily_run(): void
+    {
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        $this->travel(1)->hours();
+        $this->books->invoice('INV/OLD', '2024-03-10', ['payment_state' => 'paid']);
+        $this->finish($this->history('2024-01-01'));
+        self::assertSame(['INV/OLD'], $this->of('payment_status_agreement')->pluck('reference')->all());
+
+        $this->travel(1)->days();
+        $this->books->invoice('INV/NEW', '2026-07-16', ['payment_state' => 'paid']);
+        $daily = $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        self::assertSame(['INV/NEW'], $this->newIn($daily));
+    }
+
     #[Test]
     public function what_is_put_right_is_closed_and_opened_again_if_it_comes_back(): void
     {

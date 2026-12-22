@@ -109,7 +109,7 @@ final class AuditFindingsView
             'columns' => array_column(self::COLUMNS, 'key'),
             'types' => array_column(self::COLUMNS, 'type'),
             'headers' => array_column(self::COLUMNS, $arabic ? 'ar' : 'en'),
-            'rows' => self::rows($findings, $company->displayName(), $arabic),
+            'rows' => self::rows($findings, $company, $arabic),
             'notes' => $this->notes($reading, $reader, $written, $last, $arabic),
         ];
     }
@@ -130,7 +130,7 @@ final class AuditFindingsView
      * @param  Builder<BooksAuditFinding>  $findings
      * @return Generator<int, list<string>>
      */
-    private static function rows(Builder $findings, string $company, bool $arabic): Generator
+    private static function rows(Builder $findings, Company $company, bool $arabic): Generator
     {
         foreach ($findings->lazy(200) as $finding) {
             /** @var BooksAuditFinding $finding */
@@ -138,14 +138,14 @@ final class AuditFindingsView
             $words = $arabic ? 1 : 0;
 
             $cells = [
-                'company' => $company,
+                'company' => $company->displayName(),
                 'check' => $arabic ? $finding->how?->title_ar : $finding->how?->title,
                 'note' => $arabic ? ($row['note_ar'] ?? null) : ($row['note'] ?? null),
                 'reference' => $finding->reference,
                 'date' => $finding->on_date?->toDateString(),
-                'amount' => self::money($finding->amount, $finding->currency_code),
+                'amount' => self::money($finding->amount, $finding->currency_code, $company),
                 'currency' => $finding->currency_code,
-                'evidence' => self::evidence($row, $arabic),
+                'evidence' => self::evidence($row, $company, $arabic),
                 'periods' => implode(', ', $finding->affected_periods ?? []),
                 'severity' => self::SEVERITIES[(string) $finding->how?->severity][$words] ?? null,
                 'confidence' => self::CONFIDENCES[(string) $finding->how?->confidence][$words] ?? null,
@@ -165,7 +165,7 @@ final class AuditFindingsView
      *
      * @param  array<string, mixed>  $row
      */
-    private static function evidence(array $row, bool $arabic): string
+    private static function evidence(array $row, Company $company, bool $arabic): string
     {
         $said = [];
 
@@ -178,17 +178,17 @@ final class AuditFindingsView
 
             $currency = $fact['currency'] ?? null;
             $said[] = ($arabic ? $fact['label_ar'] : $fact['label']).': '
-                .(is_string($currency) ? self::money((string) $value, $currency).' '.$currency : $value);
+                .(is_string($currency) ? self::money((string) $value, $currency, $company).' '.$currency : $value);
         }
 
         return implode($arabic ? '؛ ' : '; ', $said);
     }
 
-    private static function money(?string $amount, ?string $currency): ?string
+    private static function money(?string $amount, ?string $currency, Company $company): ?string
     {
         return $amount === null || $currency === null
             ? $amount
-            : (string) BigDecimal::of($amount)->toScale(CurrencyPrecision::for($currency), RoundingMode::HalfUp);
+            : (string) BigDecimal::of($amount)->toScale(CurrencyPrecision::for($currency, $company), RoundingMode::HalfUp);
     }
 
     /**

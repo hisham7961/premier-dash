@@ -616,6 +616,37 @@ export const risks = {
 };
 
 /*
+ * Behind /legal/audit, and two engines that stay two. The first half is about the records of one
+ * company the entity answers for; `comparisons` are the entity's past tax periods, each against the
+ * rule in force on its own dates.
+ */
+const booksAudit = (entity) => `/legal/entities/${entity}/books-audit`;
+const periodAudit = (entity) => `/legal/entities/${entity}/audit-runs`;
+
+export const audit = {
+    books: (entity, params, signal) => api.get(booksAudit(entity), { params, signal }),
+    findings: (entity, params, signal) => api.get(`${booksAudit(entity)}/findings`, { params, signal }),
+    finding: (entity, finding, signal) => api.get(`${booksAudit(entity)}/findings/${finding}`, { signal }),
+    askToPutRight: (entity, finding, payload) => api.post(`${booksAudit(entity)}/findings/${finding}/remediation-requests`, payload),
+    explain: (entity, finding, explanation) => api.put(`${booksAudit(entity)}/findings/${finding}/explanation`, { explanation }),
+    takeBackExplanation: (entity, finding) => api.delete(`${booksAudit(entity)}/findings/${finding}/explanation`),
+    /** One check asked now, about days the reader names. */
+    check: (entity, check, params, signal) => api.get(`${booksAudit(entity)}/checks/${check}`, { params, signal }),
+    run: (entity, run, signal) => api.get(`${booksAudit(entity)}/sweeps/${run}`, { signal }),
+    runs: (entity, params, signal) => api.get(`${booksAudit(entity)}/sweeps`, { params, signal }),
+    startRun: (entity, payload) => api.post(`${booksAudit(entity)}/sweeps`, payload),
+    stopRun: (entity, run) => api.post(`${booksAudit(entity)}/sweeps/${run}/stop`, {}),
+    makeFile: (entity, payload) => api.post(`${booksAudit(entity)}/export`, payload),
+
+    comparisons: (entity, signal) => api.get(periodAudit(entity), { signal }),
+    comparison: (entity, run, signal) => api.get(`${periodAudit(entity)}/${run}`, { signal }),
+    startComparison: (entity, payload) => api.post(periodAudit(entity), payload),
+    /** The next few periods. A comparison goes forward only while somebody is looking at it. */
+    continueComparison: (entity, run) => api.post(`${periodAudit(entity)}/${run}/passes`, {}),
+    askAboutPeriod: (entity, finding, payload) => api.post(`/legal/entities/${entity}/audit-findings/${finding}/remediation-requests`, payload),
+};
+
+/*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *
  * Grouped by the question each answers rather than by the controller behind it, because that is
@@ -710,6 +741,9 @@ export const classification = {
     revenues: (params, signal) => api.get('/admin/revenue-categories', { params, signal }),
     classifyRevenue: (accountId, payload) => api.patch(`/admin/revenue-categories/${accountId}`, payload),
     discoverRevenues: (payload) => api.post('/admin/revenue-categories/discover', payload),
+    /** The accounts Odoo has no type for: owners, lenders, later income, stock. A null role takes it back. */
+    roles: (params, signal) => api.get('/admin/account-roles', { params, signal }),
+    giveRole: (accountId, payload) => api.patch(`/admin/account-roles/${accountId}`, payload),
 };
 
 /* §40's benchmark centre. Planning a run is the only call here that can cost money. */

@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../models/filing_period.dart';
 import '../models/json.dart';
 
-/// What the Legal & Compliance Center is looking at: one legal entity and one filing period.
+/// What the Legal & Compliance Center is looking at: one legal entity and one filing period, and on
+/// the audit's pages the books of one of the entity's companies.
 ///
 /// A part of `FiltersController`, where the companies and the dates are, and not a filter store
 /// beside it. It notifies on its own because the thirty reporting screens that ask again when the
@@ -11,6 +12,7 @@ import '../models/json.dart';
 class LegalScope extends ChangeNotifier {
   int? _entityId;
   String? _periodKey;
+  int? _booksOf;
 
   Map<String, dynamic>? _directory;
   Set<int> _directoryOf = const {};
@@ -64,9 +66,25 @@ class LegalScope extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The company whose books the audit reads, while [entity] answers for it with a verified link.
+  /// Null leaves it to the server, which answers for the entity's first.
+  int? booksCompanyIn(Map<String, dynamic> entity) =>
+      listOf(entity['company_links']).whereType<Map<dynamic, dynamic>>().any(
+        (link) => link['link_state'] == 'verified' && link['company_id'] == _booksOf,
+      )
+      ? _booksOf
+      : null;
+
+  void chooseBooks(int companyId) {
+    if (_booksOf == companyId) return;
+    _booksOf = companyId;
+    notifyListeners();
+  }
+
   void reset() {
     _entityId = null;
     _periodKey = null;
+    _booksOf = null;
     _directory = null;
     _directoryOf = const {};
     notifyListeners();

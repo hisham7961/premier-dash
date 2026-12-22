@@ -408,6 +408,42 @@ export const routes = [
                 component: () => import('./pages/legal/LetterPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * The audit of the books, and the records it is made of: one check, one finding, one past
+             * year, and one comparison of past tax periods. `legal.view` opens them all. What a check
+             * reads has a permission of its own, which the server asks for check by check, and a reader
+             * without it is told the check's name.
+             */
+            {
+                path: '/legal/audit',
+                name: 'legal.audit',
+                component: () => import('./pages/legal/AuditPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/checks/:check',
+                name: 'legal.audit.check',
+                component: () => import('./pages/legal/AuditCheckPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/findings/:finding(\\d+)',
+                name: 'legal.audit.finding',
+                component: () => import('./pages/legal/AuditFindingPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/years/:year(\\d{4})',
+                name: 'legal.audit.year',
+                component: () => import('./pages/legal/AuditYearPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/audit/periods/:run(\\d+)',
+                name: 'legal.audit.comparison',
+                component: () => import('./pages/legal/AuditComparisonPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
         ],
     },
 

@@ -7,6 +7,9 @@ defineProps({
     /** The route name of the list, and what its link says. */
     list: { type: String, required: true },
     label: { type: String, required: true },
+    /** Which place of it the record was opened from, where the list has more than one. */
+    params: { type: Object, default: () => ({}) },
+    query: { type: Object, default: () => ({}) },
 });
 
 const directory = useLegalEntityStore();
@@ -15,7 +18,7 @@ const entity = computed(() => directory.entity);
 
 <template>
   <nav class="whose" :aria-label="label">
-    <router-link :to="{ name: list, query: entity ? { entity: entity.id } : {} }" class="whose__back">{{ label }}</router-link>
+    <router-link :to="{ name: list, params, query: { ...(entity ? { entity: entity.id } : {}), ...query } }" class="whose__back">{{ label }}</router-link>
     <p v-if="entity" class="whose__entity"><bdi>{{ entity.display_name || entity.name }}</bdi></p>
   </nav>
 </template>
