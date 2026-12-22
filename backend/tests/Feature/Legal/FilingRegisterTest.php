@@ -158,8 +158,8 @@ final class FilingRegisterTest extends TestCase
         self::assertSame(['fields', 'document', 'validation', 'closes'], $filing['readiness']['holding']);
         self::assertSame(['unanswered:C1', 'unmapped:D1'], array_column($checks['fields']['reasons'], 'code'));
         self::assertSame(['no_document'], array_column($checks['document']['reasons'], 'code'));
-        self::assertSame(['No close has been opened for 2026-11-01 to 2026-11-30.'], array_column($checks['closes']['reasons'], 'message'));
-        self::assertSame(['لم يُفتح إقفال للمدة من 2026-11-01 إلى 2026-11-30.'], array_column($checks['closes']['reasons'], 'message_ar'));
+        self::assertSame(['No close has been opened for November 2026.'], array_column($checks['closes']['reasons'], 'message'));
+        self::assertSame(['لم يُفتح إقفال لدفاتر نوفمبر 2026.'], array_column($checks['closes']['reasons'], 'message_ar'));
 
         // The figures are there with it, and the ones a rule gave say how.
         $lines = array_column($filing['lines'], null, 'key');
@@ -216,6 +216,24 @@ final class FilingRegisterTest extends TestCase
         $this->asked($id, 'approval')->assertUnprocessable();
 
         $this->callAs($this->owner, 'POST', '/api/v1/legal/closing/periods/'.$period.'/reopening', ['reason' => 'Not signed yet'])->assertUnprocessable();
+    }
+
+    /** A return of three months says how far the books of each of them are. */
+    #[Test]
+    public function each_part_of_the_period_that_is_not_closed_is_named(): void
+    {
+        $duty = $this->dutyIn($this->jurisdiction, from: '2026-10-01', to: '2026-12-31');
+        $this->openedPeriod($this->owner, $this->company, 'month', '2026-10-31');
+        $this->openedPeriod($this->owner, $this->company, 'month', '2026-11-30');
+
+        $filing = $this->opening(['legal_obligation_id' => $duty->id])->assertCreated()->json('data');
+        $said = array_column(collect($filing['readiness']['checks'])->firstWhere('key', 'closes')['reasons'], 'message');
+
+        self::assertCount(3, $said);
+        self::assertStringStartsWith('The close of October 2026 is not approved.', $said[0]);
+        self::assertStringStartsWith('The close of November 2026 is not approved.', $said[1]);
+        self::assertSame('No close has been opened for December 2026.', $said[2]);
+        self::assertSame(['October 2026', 'November 2026'], array_column($filing['readiness']['closes'], 'name'));
     }
 
     // ── What was approved ─────────────────────────────────────────────────────────────

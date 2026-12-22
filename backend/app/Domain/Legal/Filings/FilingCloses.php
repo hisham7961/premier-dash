@@ -33,6 +33,8 @@ final class FilingCloses
     public function covering(int $companyId, string $from, string $to, ?User $reader = null): array
     {
         $periods = ClosingPeriod::query()
+            // What a period's readiness reads of it.
+            ->with(['company', 'reviewer', 'reviewerAssigner'])
             ->where('company_id', '=', $companyId)
             ->where('period_start', '<=', $to)
             ->where('period_end', '>=', $from)
@@ -108,8 +110,8 @@ final class FilingCloses
         foreach ($never as [$from, $to]) {
             $reasons[] = [
                 'code' => 'never_closed',
-                'message' => 'No close has been opened for '.$from.' to '.$to.'.',
-                'message_ar' => 'لم يُفتح إقفال للمدة من '.$from.' إلى '.$to.'.',
+                'message' => 'No close has been opened for '.PeriodName::between($from, $to, 'en').'.',
+                'message_ar' => 'لم يُفتح إقفال لدفاتر '.PeriodName::between($from, $to, 'ar').'.',
             ];
         }
 
