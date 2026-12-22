@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Profile;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -223,7 +223,7 @@ trait WritesKeptRows
      * @param  list<string>  $mayBeAhead  dates an authority fixes in advance
      * @return list<string>
      */
-    private static function dateProblems(array $given, array $fields, ?Model $existing, array $mayBeAhead = []): array
+    private static function dateProblems(LegalEntity $entity, array $given, array $fields, ?Model $existing, array $mayBeAhead = []): array
     {
         $problems = [];
         $days = [];
@@ -242,7 +242,7 @@ trait WritesKeptRows
                 continue;
             }
 
-            if (! in_array($field, $mayBeAhead, true) && $value > BusinessTime::today()->toDateString()) {
+            if (! in_array($field, $mayBeAhead, true) && (new EntityClock)->isYetToCome($entity, $value)) {
                 $problems[] = 'not_yet:'.$field;
             }
 

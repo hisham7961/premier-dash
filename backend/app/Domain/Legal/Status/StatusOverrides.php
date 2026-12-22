@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvaluation;
@@ -31,6 +32,7 @@ final readonly class StatusOverrides
         private ApprovalGate $gate,
         private ObligationJudge $judge,
         private AuditLogger $audit,
+        private EntityClock $clock = new EntityClock,
     ) {}
 
     /** @return array{0: ?LegalObligationOverride, 1: list<string>} */
@@ -52,7 +54,7 @@ final readonly class StatusOverrides
             $obligation->applicability === 'unknown' && in_array($status, [LegalObligation::AT_RISK, LegalObligation::NON_COMPLIANT], true)
                 ? 'nobody_could_tell_whether_it_applies' : null,
             $obligation->lifecycle_state === LegalObligation::CLOSED ? 'the_obligation_is_closed' : null,
-            $until !== null && $until < CarbonImmutable::now()->toDateString() ? 'it_would_already_be_over' : null,
+            $until !== null && $until < $this->clock->dayFor($obligation) ? 'it_would_already_be_over' : null,
             $obligation->liveOverride()->exists() ? 'another_override_stands_or_waits' : null,
         ]));
 

@@ -83,7 +83,7 @@ class EntityProfileController extends EntityRecordController
             return $this->notFound();
         }
 
-        $today = $this->today();
+        $today = $this->today($request);
         $from = $request->string('from')->trim()->value() ?: $today;
         $to = $request->string('to')->trim()->value() ?: $from;
         $calendar = FiscalCalendar::of($row);

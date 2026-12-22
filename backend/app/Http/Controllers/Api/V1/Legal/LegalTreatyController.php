@@ -8,6 +8,7 @@ use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\Treaties;
+use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\Jurisdiction;
@@ -59,7 +60,7 @@ final class LegalTreatyController extends Controller
             return Refusal::notFound(self::CATALOGUE);
         }
 
-        $on = CarbonImmutable::parse($data['as_of'] ?? 'today');
+        $on = CarbonImmutable::parse($data['as_of'] ?? (new EntityClock)->todayWhere(null, $country)->toDateString());
         $rows = Treaties::coverage($country, $on);
         $people = self::people(collect($rows)->flatMap(static fn (array $row): array => $row['versions']));
 

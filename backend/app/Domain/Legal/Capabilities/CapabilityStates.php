@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Capabilities;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -221,7 +222,7 @@ final class CapabilityStates
             return;
         }
 
-        $today = now()->toDateString();
+        $today = BusinessTime::today()->toDateString();
         $direct = DB::table('legal_entities')->whereIn('id', $ask)->whereNotNull('jurisdiction_id')
             ->select(['id as entity', 'jurisdiction_id as place'])
             ->union(DB::table('legal_entity_establishments')->whereIn('legal_entity_id', $ask)->whereNotNull('jurisdiction_id')

@@ -14,6 +14,7 @@ use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\EstablishmentExposure;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\CrossBorderDetermination;
@@ -35,7 +36,7 @@ final class LegalPresenceController extends Controller
 {
     private const CATALOGUE = LegalCrossingController::CATALOGUE;
 
-    public function __construct(private readonly EstablishmentExposure $exposure) {}
+    public function __construct(private readonly EstablishmentExposure $exposure, private readonly EntityClock $clock) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
@@ -43,7 +44,7 @@ final class LegalPresenceController extends Controller
 
         return response()->json($this->countries(
             $entity,
-            CarbonImmutable::parse($data['as_of'] ?? 'today'),
+            $this->clock->asked($entity, $data['as_of'] ?? null),
             $request->user(),
             isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null,
         ));
@@ -96,9 +97,10 @@ final class LegalPresenceController extends Controller
     /** Put what is on record in every country to that country's approved rules, and keep the answers. */
     public function determine(Request $request, LegalEntity $entity, CrossBorderReview $review): JsonResponse
     {
-        $review->ofEstablishments($entity, CarbonImmutable::today(), $request->user());
+        $today = $this->clock->date($entity);
+        $review->ofEstablishments($entity, $today, $request->user());
 
-        return response()->json($this->countries($entity, CarbonImmutable::today(), $request->user()));
+        return response()->json($this->countries($entity, $today, $request->user()));
     }
 
     /** Ask for the approval a conclusion needs. It is about one answer and about these words. */

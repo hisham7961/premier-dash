@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Governance;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\Statement;
 use App\Models\LegalEntity;
 use App\Models\LegalEntitySuccession;
@@ -31,7 +31,9 @@ final class Successions
      */
     public function record(int $entityId, array $input, User $by): array
     {
-        if (! $this->entities->allows($entityId)) {
+        $entity = $this->entities->allows($entityId) ? LegalEntity::query()->find($entityId) : null;
+
+        if (! $entity instanceof LegalEntity) {
             return [null, ['unknown:legal_entity']];
         }
 
@@ -54,7 +56,7 @@ final class Successions
             match (true) {
                 $on === '' => 'missing:effective_on',
                 ! Statement::isDate($on) => 'not_a_date:effective_on',
-                $on > BusinessTime::today()->toDateString() => 'not_yet:effective_on',
+                (new EntityClock)->isYetToCome($entity, $on) => 'not_yet:effective_on',
                 default => null,
             },
         ]));

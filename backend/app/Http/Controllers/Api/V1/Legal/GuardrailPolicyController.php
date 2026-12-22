@@ -86,7 +86,7 @@ final class GuardrailPolicyController extends Controller
      */
     public function form(): JsonResponse
     {
-        $today = CarbonImmutable::now()->toDateString();
+        $today = BusinessTime::today()->toDateString();
 
         $rules = LegalRuleVersion::query()
             ->with(['rule'])

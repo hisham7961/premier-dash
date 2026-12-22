@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Filings;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Support\ArtifactClass;
 use App\Models\LegalDocument;
 use App\Models\LegalFiling;
@@ -37,6 +38,25 @@ final class FilingSubmissions
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
+    /** The day a document was handed in where it is owed: an evening in one country is the next day in another. */
+    public static function handedInOn(LegalFilingSubmission $submission, LegalFiling $filing): string
+    {
+        return BusinessTime::dayOf($submission->submitted_at, self::zoneOf($filing));
+    }
+
+    /** The zone a filing's days are counted in: the one its deadline is in, or its entity's own. */
+    private static function zoneOf(LegalFiling $filing): string
+    {
+        $clock = new EntityClock;
+        $filing->loadMissing(['obligation', 'legalEntity']);
+
+        return match (true) {
+            $filing->obligation !== null => $clock->zoneFor($filing->obligation),
+            $filing->legalEntity !== null => $clock->zoneOf($filing->legalEntity)['zone'],
+            default => BusinessTime::zone(),
+        };
+    }
+
     /**
      * Write down that somebody handed an approved document in, somewhere outside this platform.
      *
@@ -49,8 +69,8 @@ final class FilingSubmissions
      */
     public function record(LegalFiling $filing, array $input, User $by): array
     {
-        // A day on its own is a day where the business is. The column keeps no offset, so it is told UTC.
-        $at = CarbonImmutable::parse($input['submitted_at'], BusinessTime::zone())->utc();
+        // A day on its own is a day where it is owed. The column keeps no offset, so it is told UTC.
+        $at = CarbonImmutable::parse($input['submitted_at'], self::zoneOf($filing))->utc();
         $receipt = $input['receipt_document_id'] ?? null;
         $approved = FilingApproval::approvedDocuments($filing);
         $document = isset($input['document_id']) ? $approved->firstWhere('id', (int) $input['document_id']) : $approved->first();
@@ -137,8 +157,8 @@ final class FilingSubmissions
 
         $problems = array_values(array_filter([
             $submission->outcome !== null ? 'outcome_already_recorded' : null,
-            $on < $submission->submitted_at->setTimezone(BusinessTime::zone())->toDateString() ? 'outcome_before_submission' : null,
-            $on > BusinessTime::today()->toDateString() ? 'outcome_in_the_future' : null,
+            $on < self::handedInOn($submission, $filing) ? 'outcome_before_submission' : null,
+            $on > BusinessTime::today(self::zoneOf($filing))->toDateString() ? 'outcome_in_the_future' : null,
             $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
             $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && ($submission->acknowledgement['outcome'] ?? null) === null ? 'evidence_not_named' : null,
             $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,

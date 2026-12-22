@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
@@ -263,7 +264,7 @@ final readonly class ComplianceRequirements
 
         if (! is_string($on) || $on === '') {
             $problems[] = 'required:assessed_on';
-        } elseif (CarbonImmutable::parse($on)->isFuture()) {
+        } elseif ((new EntityClock)->isYetToCome($row->loadMissing('legalEntity')->legalEntity, CarbonImmutable::parse($on)->toDateString())) {
             $problems[] = 'in_the_future:assessed_on';
         }
 
@@ -441,7 +442,7 @@ final readonly class ComplianceRequirements
      */
     private function fromRule(LegalEntity $entity, string $module, int $versionId): array
     {
-        $today = CarbonImmutable::now();
+        $today = (new EntityClock)->date($entity);
 
         foreach ($this->rules->jurisdictionsOf($entity, $today, $module) as $jurisdictionId) {
             foreach ($this->rules->governing($jurisdictionId, $today, owned: false) as [$rule, $version]) {

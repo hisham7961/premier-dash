@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\EntityClock;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -23,7 +24,11 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ProductSafety
 {
-    public function __construct(private AuditLogger $audit, private ProductRequirements $requirements) {}
+    public function __construct(
+        private AuditLogger $audit,
+        private ProductRequirements $requirements,
+        private EntityClock $clock = new EntityClock,
+    ) {}
 
     /**
      * Put a reviewed safety document in the file. It replaces the one of the same kind before it.
@@ -100,10 +105,11 @@ final readonly class ProductSafety
     public function restrictImport(ProductComplianceProfile $file, array $values, User $by): array
     {
         $problems = [];
-        $from = CarbonImmutable::parse((string) ($values['effective_from'] ?? CarbonImmutable::today()->toDateString()));
+        $today = $this->clock->date($file->legalEntity);
+        $from = CarbonImmutable::parse((string) ($values['effective_from'] ?? $today->toDateString()));
 
         $version = $this->requirements->governingVersion(
-            (int) $file->jurisdiction_id, (int) ($values['legal_rule_version_id'] ?? 0), CarbonImmutable::today(),
+            (int) $file->jurisdiction_id, (int) ($values['legal_rule_version_id'] ?? 0), $today,
         );
 
         $outcome = is_array($version?->outcome) ? $version->outcome : [];
@@ -184,7 +190,7 @@ final readonly class ProductSafety
             $problems[] = 'say_who_reported_it_and_how_serious_it_was';
         }
 
-        $reported = CarbonImmutable::parse((string) ($values['reported_on'] ?? CarbonImmutable::today()->toDateString()));
+        $reported = CarbonImmutable::parse((string) ($values['reported_on'] ?? $this->clock->today($entity)->toDateString()));
 
         if (isset($values['occurred_on']) && CarbonImmutable::parse((string) $values['occurred_on'])->gt($reported)) {
             $problems[] = 'it_was_reported_before_it_happened';
@@ -204,7 +210,7 @@ final readonly class ProductSafety
                 'legal_entity_id' => (int) $entity->id,
                 'company_id' => $companyId,
                 'product_id' => (int) $product->id,
-                'reference' => CaseReference::next('product_adverse_events', 'AE', (int) $entity->id),
+                'reference' => CaseReference::next('product_adverse_events', 'AE', $entity),
                 'reported_on' => $reported->toDateString(),
                 'state' => ProductSafetyVocabulary::EVENT_RECORDED,
                 'recorded_by' => (int) $by->id,
