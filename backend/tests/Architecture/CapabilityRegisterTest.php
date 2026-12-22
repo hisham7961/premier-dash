@@ -9,6 +9,7 @@ use App\Domain\Legal\Capabilities\Capability;
 use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Capabilities\PlaceSupport;
 use App\Domain\Legal\Capabilities\Prerequisite;
+use App\Domain\Legal\Officer\OfficerCycle;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Middleware\CapabilityIsOn;
 use Illuminate\Routing\Route;
@@ -129,6 +130,17 @@ final class CapabilityRegisterTest extends TestCase
             array_filter(NotificationTypes::keys(), static fn (string $type): bool => str_starts_with($type, 'legal_')),
             $notices,
         )), 'A notice of the centre that is about no part of it.');
+    }
+
+    /** The officer goes through the parts one after another, and leaves out one that is turned off. */
+    #[Test]
+    public function every_step_of_the_officer_says_which_part_it_rests_with(): void
+    {
+        foreach (OfficerCycle::STEPS as $class) {
+            $part = app($class)->part();
+
+            self::assertTrue($part === null || in_array($part, CapabilityRegister::thatMayRest(), true), $class.' works in '.$part.', which nobody can turn off');
+        }
     }
 
     #[Test]
