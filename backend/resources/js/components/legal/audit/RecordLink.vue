@@ -7,11 +7,13 @@
  * following the link chooses its company first.
  */
 import { computed } from 'vue';
-import { recordPage } from '../../../lib/legalAudit.js';
+import { knownByNumber, recordPage } from '../../../lib/legalAudit.js';
 import { useFilterStore } from '../../../stores/filters.js';
 
 const props = defineProps({
     reference: { type: String, required: true },
+    /** What the record is: `invoice`, `account`… */
+    kind: { type: String, required: true },
     /** `{ type, id }`, or null where there is nothing this reader can open. */
     link: { type: Object, default: null },
     companyId: { type: Number, required: true },
@@ -19,6 +21,7 @@ const props = defineProps({
 
 const filters = useFilterStore();
 const page = computed(() => recordPage(props.link));
+const mono = computed(() => knownByNumber(props));
 
 function choose() {
     if (!filters.companies.includes(props.companyId)) filters.setCompanies([props.companyId]);
@@ -26,8 +29,8 @@ function choose() {
 </script>
 
 <template>
-  <router-link v-if="page" :to="page" class="record mono" @click="choose"><bdi>{{ reference }}</bdi></router-link>
-  <bdi v-else class="mono">{{ reference }}</bdi>
+  <router-link v-if="page" :to="page" class="record" :class="{ mono }" @click="choose"><bdi>{{ reference }}</bdi></router-link>
+  <bdi v-else :class="{ mono }">{{ reference }}</bdi>
 </template>
 
 <style scoped>

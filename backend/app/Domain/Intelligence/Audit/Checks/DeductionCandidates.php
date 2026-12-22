@@ -204,9 +204,10 @@ final class DeductionCandidates extends CompanyCheck
             );
         }
 
-        return $costs->groupBy('l.accounting_account_id', 'l.account_odoo_id', 'l.account_code', 'l.company_currency_code', 'c.category')
+        return $costs->leftJoin('accounting_accounts as a', 'a.id', '=', 'l.accounting_account_id')
+            ->groupBy('l.accounting_account_id', 'l.account_odoo_id', 'l.account_code', 'a.name', 'l.company_currency_code', 'c.category')
             ->havingRaw('sum(l.balance::numeric) > 0')
-            ->selectRaw('l.accounting_account_id as record_id, l.account_odoo_id as odoo_id, l.account_code as reference, max(l.date) as on_date')
+            ->selectRaw("l.accounting_account_id as record_id, l.account_odoo_id as odoo_id, concat_ws(' ', l.account_code, a.name) as reference, max(l.date) as on_date")
             // Payroll is read under a permission of its own, so its amount travels as a value that
             // asks for it and never as the figure on the row.
             ->selectRaw("case when c.category = '".ExpenseCategory::PAYROLL."' then null else sum(l.balance::numeric) end as amount")

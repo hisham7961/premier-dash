@@ -904,7 +904,7 @@ void main() {
       Future<bool> said(List<String> months) async {
         final screen = await open(tester, {
           '$_books/findings': _list([
-            {..._line(1), 'kind': 'account', 'reference': '690000', 'affected_periods': months},
+            {..._line(1), 'kind': 'account', 'reference': '690000 Fixture account', 'affected_periods': months},
           ]),
         }, page: (books) => AuditCheckScreen(books: books, check: 'payment_status', year: '2025'));
 

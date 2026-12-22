@@ -100,7 +100,7 @@ function asked() {
         <dl class="facts">
           <div v-if="finding.reference && finding.kind !== 'month'">
             <dt>{{ t('legal.audit.finding.record') }}</dt>
-            <dd><RecordLink :reference="finding.reference" :link="finding.link" :company-id="finding.company.id" /></dd>
+            <dd><RecordLink :reference="finding.reference" :kind="finding.kind" :link="finding.link" :company-id="finding.company.id" /></dd>
           </div>
           <div v-if="finding.date">
             <dt>{{ t('legal.audit.finding.date') }}</dt>
