@@ -221,12 +221,22 @@ return [
 
     // How far a source can still be relied on.
     'source_health' => [
-        'current' => 'Read on time, and it still says what is on record.',
+        'current' => 'It is read when it should be, so a change in it would be noticed.',
         'not_watched' => 'Nobody watches it, so nobody would notice if it changed.',
         'overdue' => 'It should have been read again by now, so it may have changed.',
         'out_of_reach' => 'It could not be read the last several times.',
         'withdrawn' => 'It is no longer published.',
         'never_read' => 'It is on the list and has never been read.',
+    ],
+
+    // The same in a word or two, for a list.
+    'source_health_name' => [
+        'current' => 'Read on time',
+        'not_watched' => 'Not watched',
+        'overdue' => 'Not read in time',
+        'out_of_reach' => 'Could not be read',
+        'withdrawn' => 'No longer published',
+        'never_read' => 'Never read',
     ],
 
     // What a source is, and how much a citation from it weighs.
@@ -300,6 +310,16 @@ return [
         'reissue' => 'The same law, issued again',
     ],
 
+    // What sort of text a version of a source is.
+    'version_kind' => [
+        'initial' => 'A new text',
+        'amendment' => 'An amendment',
+        'repeal' => 'A repeal',
+        'correction' => 'A correction of a mistake',
+        'future_effective' => 'Announced, and not in force yet',
+        'reissue' => 'The same law, issued again',
+    ],
+
     'change_state' => [
         'open' => 'Waiting for a decision',
         'accepted' => 'Accepted as a change in the law',
@@ -307,9 +327,9 @@ return [
     ],
 
     'found_by' => [
-        'monitoring' => 'Found by the scheduled reading',
-        'upload' => 'Found in a file somebody uploaded',
-        'typed' => 'Found in a text somebody typed',
+        'monitoring' => 'The scheduled reading found it.',
+        'upload' => 'It was in a file somebody uploaded.',
+        'typed' => 'It was in a text somebody typed.',
     ],
 
     // What came of reading a copy of an official text.
@@ -356,7 +376,7 @@ return [
 
     // What could be done about a change.
     'recommendation' => [
-        'review_rule' => 'Read this rule again. It quotes the text that changed',
+        'review_rule' => 'Read this rule again',
         'amend_rule' => 'Change this rule',
         'end_rule' => 'End this rule',
         'new_rule' => 'Write a new rule',
@@ -387,6 +407,13 @@ return [
         'uncertified' => 'Sources are recorded and no qualified person has signed for them.',
         'certified' => 'A qualified person signed for the texts and rules as they stand.',
         'lapsed' => 'It was signed for, and a text or a rule has changed since. The signature no longer covers it.',
+    ],
+
+    'certification_name' => [
+        'unknown' => 'Nothing on record',
+        'uncertified' => 'Not signed',
+        'certified' => 'Signed',
+        'lapsed' => 'Signed, and changed since',
     ],
 
     // What a scheduled pass looks at.
@@ -500,6 +527,12 @@ return [
         'open' => 'It was settled under a version of the rule that no longer governs its dates. Somebody has to say whether it stands.',
         'left_as_it_was' => 'Somebody decided that it stands as it was.',
         'to_be_corrected' => 'Somebody decided that it has to be corrected with the authority.',
+    ],
+
+    // How a record came to be settled.
+    'settled_how' => [
+        'legal_obligation' => 'Handed in',
+        'legal_audit_period' => 'Examined',
     ],
 
     // The calendar: what sort of record a day comes from, what the day is for, and how far to trust it.

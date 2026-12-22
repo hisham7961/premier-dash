@@ -165,7 +165,9 @@ final class ReEvaluationTest extends TestCase
 
         $reader = $this->reader();
         $this->actingAs($reader)->getJson('/api/v1/legal/restatements?state=open')->assertOk()
-            ->assertJsonPath('data.0.was_under.id', (int) $old->id)->assertJsonPath('data.0.state.code', 'open');
+            ->assertJsonPath('data.0.was_under.id', (int) $old->id)->assertJsonPath('data.0.state.code', 'open')
+            ->assertJsonPath('data.0.how.en', 'Handed in')
+            ->assertJsonPath('data.0.link', "/legal/status/{$question->subject_id}?entity={$question->legal_entity_id}");
         $this->actingAs($reader)->postJson("/api/v1/legal/restatements/{$question->id}/answer", ['answer' => 'to_be_corrected'])->assertStatus(422);
         $this->actingAs($reader)->postJson("/api/v1/legal/restatements/{$question->id}/answer", ['answer' => 'to_be_corrected', 'note' => 'The frequency differs.'])
             ->assertOk()->assertJsonPath('data.reviewed_by', $reader->name);

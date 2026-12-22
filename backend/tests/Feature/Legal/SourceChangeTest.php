@@ -183,7 +183,16 @@ final class SourceChangeTest extends TestCase
 
         $this->actingAs($this->person())->getJson("/api/v1/legal/sources/{$source->id}/texts")
             ->assertOk()
-            ->assertJsonPath('data.0.flags', $text->flags);
+            ->assertJsonPath('data.0.flags', $text->flags)
+            ->assertJsonPath('data.0.addresses_an_assistant', true);
+
+        // A footnote mark is not an attempt, and a reader is not warned of one.
+        $plain = $this->watchedSource();
+        $this->lookAt($plain, self::page('Article 1', 'The rate [[1]] is 5 per cent.'));
+        $this->actingAs($this->person())->getJson("/api/v1/legal/sources/{$plain->id}/texts")
+            ->assertOk()
+            ->assertJsonPath('data.0.flags', ['reference_shape'])
+            ->assertJsonPath('data.0.addresses_an_assistant', false);
     }
 
     // ── a text somebody brings ───────────────────────────────────────────────────────────────────

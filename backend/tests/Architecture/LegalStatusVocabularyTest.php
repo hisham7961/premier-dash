@@ -50,8 +50,10 @@ use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalRestatement;
+use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceText;
+use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\Task;
 use App\Providers\Legal\BooksForMonitoring;
@@ -201,6 +203,14 @@ final class LegalStatusVocabularyTest extends TestCase
 
         foreach ([
             'source_health' => SourceHealth::ALL,
+            'source_health_name' => SourceHealth::ALL,
+            'source_kind' => LegalSource::KINDS,
+            'trust_tier' => LegalSource::TRUST_TIERS,
+            'review_state' => LegalSource::REVIEW_STATES,
+            'text_from' => [LegalSourceText::FETCHED, LegalSourceText::UPLOADED, LegalSourceText::TYPED],
+            'version_kind' => LegalSourceVersion::CHANGE_KINDS,
+            'version_state' => LegalSourceVersion::STATUSES,
+            'look' => ['same', 'changed', 'not_compared'],
             'verification' => RuleProvenance::STATES,
             'change_kind' => [LegalSourceChange::UNCLASSIFIED, ...LegalSourceChange::KINDS],
             'change_state' => LegalSourceChange::STATES,
@@ -213,7 +223,9 @@ final class LegalStatusVocabularyTest extends TestCase
             'recommendation_from' => [LegalChangeRecommendation::DERIVED, LegalChangeRecommendation::PERSON, LegalChangeRecommendation::AI_PROPOSED],
             'conflict' => [RuleConflicts::TWO_VERSIONS, RuleConflicts::TWO_RULES],
             'certification' => SourceCoverage::STATES,
+            'certification_name' => SourceCoverage::STATES,
             'restatement' => [LegalRestatement::OPEN, ...LegalRestatement::ANSWERS],
+            'settled_how' => [LegalRestatement::OBLIGATION, LegalRestatement::AUDIT_PERIOD],
             'run_state' => LegalMonitoringRun::STATES,
             'run_cause' => LegalMonitoringRun::CAUSES,
             'research' => LegalMonitoringRun::RESEARCH,
