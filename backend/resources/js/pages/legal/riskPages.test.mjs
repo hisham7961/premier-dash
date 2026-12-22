@@ -186,9 +186,7 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
     const given = answers({
         '/legal/jurisdictions': { data: [{ id: 1, name: 'Kuwait', name_ar: 'الكويت', parent: null }] },
         '/legal/entities/1/risks/people': { data: [{ id: 9, name: 'Reviewer' }] },
-        'POST /legal/entities/1/risks': ({ body }) => (body.severity ? { data: risk() } : new Response(JSON.stringify({
-            error: 'unprocessable', problems: ['unknown:severity'], details: [{ code: 'unknown:severity', en: 'Choose how serious it is.', ar: 'اختر درجة الخطورة.' }],
-        }), { status: 422 })),
+        'POST /legal/entities/1/risks': { data: risk() },
     });
 
     await read('/legal/risks', given, {}, async (page) => {
@@ -198,13 +196,18 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
         await page.fill('Is the penalty known?', 'actual');
         await page.fill('Penalty', '١٬٢٥٠٫٥');
         await page.click('Record it');
-        assert.match(page.text(), /Choose how serious it is\./);
+        assert.match(page.text(), /Still needed: What is wrong, or may be, How serious it is, How likely it is\./);
+        const sent = () => page.asked.filter(({ method }) => method === 'POST');
+        assert.deepEqual(sent(), [], 'sent only to be refused');
 
+        await page.fill('What is wrong, or may be (In English)', 'The bank held the transfer.');
         await page.fill('How serious it is', 'high');
+        await page.fill('How likely it is', 'likely');
         await page.click('Record it');
-        const { body } = page.asked.filter(({ method }) => method === 'POST').at(-1);
+        const { body } = sent().at(-1);
         assert.deepEqual(body, {
-            title: 'Paid late', title_ar: 'سداد متأخر', severity: 'high', provenance: 'observed', detected_on: body.detected_on,
+            title: 'Paid late', title_ar: 'سداد متأخر', description: 'The bank held the transfer.', severity: 'high', likelihood: 'likely',
+            provenance: 'observed', detected_on: body.detected_on,
             penalty_basis: 'actual', penalty_amount: '1250.5', penalty_currency: 'KWD',
         });
         assert.ok(!page.text().includes('Record it'), 'the form is still open');

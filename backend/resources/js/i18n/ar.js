@@ -2894,6 +2894,7 @@ export default {
         topic: {
             corporate_tax: 'ضريبة الشركات',
             value_added_tax: 'ضريبة القيمة المضافة',
+            sales_tax: 'ضريبة المبيعات',
             withholding_tax: 'ضريبة الاستقطاع',
             payroll_and_social: 'الرواتب والتأمينات الاجتماعية',
             customs_and_trade: 'الجمارك والتجارة',
@@ -7184,6 +7185,9 @@ export default {
                         amended: 'تغيّر كيان قانوني بتصرف في الحوكمة',
                         promoted: 'تأسّس كيان قانوني كان مخططاً',
                         put_back: 'إعادة سجلات كيان قانوني من نسخة احتياطية',
+                        entered: 'بُدئ إدخال شركة',
+                        brought_in: 'أُنشئ سجل قانوني لشركة قائمة',
+                        brought_in_undone: 'أُزيل السجل القانوني لشركة قائمة',
                     },
                     fact: {
                         recorded: 'سُجّلت معلومة عن كيان قانوني',
@@ -7645,6 +7649,17 @@ export default {
                         run_stopped: 'أُوقف مسار عمل',
                         step_moved: 'تقدّمت خطوة في مسار عمل',
                     },
+                    books: {
+                        read: 'قُرئ ملف من دفاتر الشركة نفسها',
+                        accepted: 'أُدخل ملف من دفاتر الشركة نفسها',
+                        discarded: 'استُبعد ملف من دفاتر الشركة نفسها',
+                        withdrawn: 'سُحب ملف من دفاتر الشركة نفسها',
+                    },
+                    tax_payment_recorded: 'سُجّلت دفعة ضريبية',
+                    tax_payment_paper_added: 'أُضيف إثبات دفعة ضريبية',
+                    tax_payment_withdrawn: 'سُحبت دفعة ضريبية',
+                    tax_refund_opened: 'فُتحت مطالبة استرداد ضريبي',
+                    tax_refund_step_recorded: 'سُجّلت خطوة في مطالبة استرداد ضريبي',
                 },
                 notifications: {
                     rule_created: 'إنشاء قاعدة تنبيه',

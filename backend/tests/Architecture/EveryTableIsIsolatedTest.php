@@ -336,6 +336,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
+        'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
     ];
 

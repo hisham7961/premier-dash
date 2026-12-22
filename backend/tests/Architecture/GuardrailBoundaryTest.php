@@ -77,6 +77,7 @@ final class GuardrailBoundaryTest extends TestCase
     private const GRANTS_ABOUT_THE_LAW = [
         'app/Domain/Legal/Monitoring/SourceChanges.php' => ['api.v1.legal.changes.accept' => ApprovalOperation::SOURCE_CHANGE_ACCEPT],
         'app/Domain/Legal/Monitoring/SourceCoverage.php' => ['api.v1.legal.sources.coverage.certify' => ApprovalOperation::JURISDICTION_CERTIFY],
+        'app/Domain/Legal/SourceRegistry.php' => ['api.v1.legal.sources.versions.accept' => ApprovalOperation::SOURCE_ACCEPT],
     ];
 
     /** The one grant that takes no password: a clerk accepts the evidence for a duty all day long. */

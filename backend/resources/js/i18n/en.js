@@ -2678,6 +2678,7 @@ export default {
         topic: {
             corporate_tax: 'Corporate tax',
             value_added_tax: 'Value added tax',
+            sales_tax: 'Sales tax',
             withholding_tax: 'Withholding tax',
             payroll_and_social: 'Payroll and social insurance',
             customs_and_trade: 'Customs and trade',
@@ -6797,6 +6798,9 @@ export default {
                         amended: 'Legal entity changed by a governance act',
                         promoted: 'Planned legal entity formed',
                         put_back: 'Legal entity records put back from a backup',
+                        entered: 'Entry of a company begun',
+                        brought_in: 'Legal record made for an existing company',
+                        brought_in_undone: 'Legal record of an existing company taken away',
                     },
                     fact: {
                         recorded: 'Fact about a legal entity recorded',
@@ -7258,6 +7262,17 @@ export default {
                         run_stopped: 'Workflow stopped',
                         step_moved: 'Step of a workflow moved on',
                     },
+                    books: {
+                        read: 'File of a company’s own books read',
+                        accepted: 'File of a company’s own books taken in',
+                        discarded: 'File of a company’s own books discarded',
+                        withdrawn: 'File of a company’s own books withdrawn',
+                    },
+                    tax_payment_recorded: 'Tax payment recorded',
+                    tax_payment_paper_added: 'Proof of a tax payment added',
+                    tax_payment_withdrawn: 'Tax payment withdrawn',
+                    tax_refund_opened: 'Tax refund claim opened',
+                    tax_refund_step_recorded: 'Step in a tax refund claim recorded',
                 },
                 notifications: {
                     rule_created: 'Alert rule created',

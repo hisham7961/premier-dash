@@ -127,7 +127,7 @@ final class ExistingCompanies
      *
      * One that somebody confirmed, added to or went through is theirs now. It stays and is named.
      *
-     * @return array{gone: list<string>, kept: list<string>}
+     * @return array{gone: list<int>, kept: list<string>} the numbers they had, and the names of those that stay
      */
     public function takeAway(): array
     {
@@ -147,7 +147,7 @@ final class ExistingCompanies
                     continue;
                 }
 
-                $gone[] = $entity->name;
+                $gone[] = (int) $entity->id;
                 $entity->delete();
             }
 

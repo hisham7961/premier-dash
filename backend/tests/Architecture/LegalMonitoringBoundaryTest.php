@@ -89,6 +89,12 @@ final class LegalMonitoringBoundaryTest extends TestCase
     private const PUBLIC_KNOWLEDGE = ['Jobs/CheckLegalSource.php', 'Console/Commands/CheckLegalSources.php'];
 
     /**
+     * Run in a terminal by whoever answers for the installation, about the one legal entity they name.
+     * It compares this database with a copy beside it, table by table and never through a model.
+     */
+    private const ONE_NAMED_BY_HAND = ['Console/Commands/RestoreLegalEntity.php'];
+
+    /**
      * A pass that keeps no record of its own runs, because the schedule asks for the same one again.
      *
      * @var array<string, string> the job, and the command that queues it anew
@@ -123,6 +129,13 @@ final class LegalMonitoringBoundaryTest extends TestCase
 
         foreach (self::unattended() as $path => $code) {
             if (in_array($path, self::PUBLIC_KNOWLEDGE, true)) {
+                continue;
+            }
+
+            if (in_array($path, self::ONE_NAMED_BY_HAND, true)) {
+                self::assertStringContainsString('{entity', $code, $path.' does not say which legal entity');
+                self::assertStringNotContainsString('::query()', $code, $path);
+
                 continue;
             }
 

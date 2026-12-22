@@ -19,6 +19,7 @@ use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -52,6 +53,7 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.governance_act.withdrawn', 'legal.governance_act.superseded', 'legal.governance_act.proof_recorded',
         ],
         ClosingWorkspace::class => ['legal.closing_item_completed_withdrawn'],
+        EntityBooksController::class => ['legal.books.read', 'legal.books.accepted', 'legal.books.discarded', 'legal.books.withdrawn'],
         TaskTrail::class => ['legal.task.opened', 'legal.task.assigned', 'legal.task.updated'],
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
