@@ -100,6 +100,9 @@ class AuthController extends ChangeNotifier {
   /// figures through somebody else's lens.
   void Function()? onSessionEnded;
 
+  /// The companies the reader is looking at, wired by the app to the filters for the same reason.
+  Iterable<int> Function()? companiesInScope;
+
   /// The preferences that belong to the handset and outlive every session: how it looks,
   /// what language it is in, whether it asks for a fingerprint, and which server it talks
   /// to. Everything else this app writes to SharedPreferences belongs to the reader who set
@@ -351,7 +354,7 @@ class AuthController extends ChangeNotifier {
         notifyListeners();
       },
       onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
-    );
+    )..readCompanies = () => companiesInScope?.call() ?? const [];
 
     _api = client;
     client.locale = apiLocale;
@@ -724,11 +727,32 @@ List<CompanyAccount> groupByAccount(List<Company> companies) {
   ];
 }
 
+/// What one tap on company [id] makes of the [chosen] ones.
+///
+/// There is always a company chosen, because figures always belong to one, so the last one
+/// cannot be taken away. From every company a tap means that company alone. A reader who may not
+/// combine is choosing between companies rather than ticking them.
+Set<int> companyTapped(
+  Set<int> chosen,
+  int id, {
+  required int available,
+  required bool canCombine,
+}) {
+  if (!canCombine || chosen.length == available) return {id};
+  if (!chosen.contains(id)) return {...chosen, id};
+
+  return chosen.length > 1 ? ({...chosen}..remove(id)) : chosen;
+}
+
 /// Period, companies, currency and tax basis — the four things every analytics call carries.
 class FiltersController extends ChangeNotifier {
   String preset = 'last_30_days';
   DateTime? customStart;
   DateTime? customEnd;
+
+  /// The companies the figures cover, always named. Empty means only that the session has not
+  /// arrived: it was once this app's spelling of "every company", while the server answers a
+  /// request that names none for a single one.
   Set<int> companyIds = {};
   String? currency;
   String taxBasis = 'excluding_tax';
@@ -828,8 +852,27 @@ class FiltersController extends ChangeNotifier {
     onCompaniesChosen?.call({...companyIds});
   }
 
-  void setAvailable(List<Company> companies) {
+  /// The companies this reader may choose between have arrived, and with them [landing]: the
+  /// ones the server answers a request that names none for.
+  ///
+  /// A selection already made is kept as far as the reader may still hold it. Where nothing is
+  /// left the app takes the server's, so that the control names whose figures these are.
+  void setAvailable(List<Company> companies, {Iterable<int> landing = const []}) {
     available = companies;
+
+    if (companies.isNotEmpty) {
+      Set<int> allowed(Iterable<int> ids) {
+        final held = {
+          for (final id in ids)
+            if (companies.any((company) => company.id == id)) id,
+        };
+        return held.length > 1 && !canCombine ? {} : held;
+      }
+
+      final kept = allowed(companyIds);
+      companyIds = kept.isNotEmpty ? kept : allowed(landing);
+    }
+
     notifyListeners();
   }
 
@@ -845,10 +888,9 @@ class FiltersController extends ChangeNotifier {
 
   /// The account whose figures are on the screen, or null when naming one would say nothing.
   ///
-  /// Null in three cases, each of them honest silence rather than a gap: the reader holds one
-  /// account; the selection spans two, so no single account is "the" account; or the server
-  /// named none. An empty selection means "every company I may see", so it is read as all of
-  /// them — which spans every account the reader holds, and therefore names none.
+  /// Null in four cases, each of them honest silence rather than a gap: the reader holds one
+  /// account; the selection is not known yet; it spans two, so no single account is "the"
+  /// account; or the server named none.
   ///
   /// Built out of [groupByAccount] rather than beside it, which is the whole point. This
   /// gathered a `Set<String?>` of names while the grouping gathered ids, so two Odoo accounts
@@ -858,10 +900,9 @@ class FiltersController extends ChangeNotifier {
   String? get activeAccountName {
     if (!spansAccounts) return null;
 
-    final selected = companyIds.isEmpty ? {for (final c in available) c.id} : companyIds;
     final inScope = groupByAccount([
       for (final company in available)
-        if (selected.contains(company.id)) company,
+        if (companyIds.contains(company.id)) company,
     ]);
 
     if (inScope.length != 1) return null;
@@ -1010,8 +1051,7 @@ class FiltersController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Exactly the shape the API's AnalyticsRequest expects. An empty company set means
-  /// "everything I am allowed to see" and is sent as nothing at all, not as a guess.
+  /// Exactly the shape the API's AnalyticsRequest expects.
   Map<String, dynamic> get query => {
     'range': preset,
     if (preset == 'custom' && customStart != null) 'start': _iso(customStart!),

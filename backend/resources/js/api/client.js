@@ -22,6 +22,29 @@ let requestLocale = null;
 export function setRequestLocale(locale) {
     requestLocale = locale || null;
 }
+
+/*
+ * The companies the reader is looking at, named on every request that does not name its own.
+ * The filter store sets this, for the same one-way reason as the locale above.
+ */
+let requestScope = () => [];
+
+export function setRequestScope(read) {
+    requestScope = typeof read === 'function' ? read : () => [];
+}
+
+/** The query a request goes out with: its own, plus the reader's companies where it is silent. */
+export function scopedParams(path, params, body) {
+    // Signing in and the session itself are about the reader, not about any company.
+    if (path.startsWith('/auth/') || params?.companies !== undefined || body?.companies !== undefined) {
+        return params;
+    }
+
+    const companies = requestScope() ?? [];
+
+    return companies.length > 0 ? { ...params, companies } : params;
+}
+
 const TOKEN_KEY = 'premier.token';
 const TOKEN_EXPIRY_KEY = 'premier.token_expires_at';
 
@@ -139,7 +162,7 @@ async function request(method, path, { body = null, params = null, signal = null
 
     let response;
     try {
-        response = await fetch(BASE + path + (params ? queryString(params) : ''), {
+        response = await fetch(BASE + path + queryString(scopedParams(path, params, body) ?? {}), {
             method,
             headers,
             signal,

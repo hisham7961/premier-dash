@@ -1,0 +1,65 @@
+/*
+ * The center's navigation: every page reachable, none that refuses, and the right one marked.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LEGAL_GROUPS, LEGAL_MODULES, legalModuleAt, legalNavigation } from './legalModules.js';
+import en from '../i18n/en.js';
+import ar from '../i18n/ar.js';
+
+const router = readFileSync(new URL('../router.js', import.meta.url), 'utf8');
+const everything = () => true;
+
+test('every page is in a group the center draws, and nothing is listed twice', () => {
+    for (const { to, group } of LEGAL_MODULES) assert.ok(LEGAL_GROUPS.includes(group), `${to} is in '${group}'`);
+
+    assert.equal(new Set(LEGAL_MODULES.map((m) => m.to)).size, LEGAL_MODULES.length);
+    assert.equal(new Set(LEGAL_MODULES.map((m) => m.key)).size, LEGAL_MODULES.length);
+});
+
+test('every page and every group has a name in both languages', () => {
+    for (const words of [en, ar]) {
+        for (const { key } of LEGAL_MODULES) assert.ok(words.legal.modules[key], `legal.modules.${key}`);
+        for (const key of LEGAL_GROUPS) assert.ok(words.legal.groups[key], `legal.groups.${key}`);
+    }
+});
+
+test('every page the center lists is a route of the center, and every route of it is listed', () => {
+    // A detail address (`/legal/risks/:risk`) belongs to its list and is not an entry of its own.
+    const routed = [...router.matchAll(/path: '(\/legal[^']*)'/g)].map((m) => m[1]).filter((path) => !path.includes(':'));
+
+    assert.deepEqual(LEGAL_MODULES.map((m) => m.to).filter((to) => !routed.includes(to)), []);
+    assert.deepEqual([...new Set(routed)].filter((path) => !LEGAL_MODULES.some((m) => m.to === path)), []);
+});
+
+test('an address belongs to its own page, and a record to the list it came from', () => {
+    assert.equal(legalModuleAt('/legal')?.key, 'overview');
+    assert.equal(legalModuleAt('/legal/')?.key, 'overview');
+    assert.equal(legalModuleAt('/legal/tax')?.key, 'tax');
+    assert.equal(legalModuleAt('/legal/tax-position')?.key, 'taxPosition');
+    assert.equal(legalModuleAt('/legal/entities/7')?.key, 'entities');
+    assert.equal(legalModuleAt('/legal/nowhere'), null, 'the overview does not claim every address under it');
+});
+
+test('one page and one group are marked, and they are the ones being read', () => {
+    const groups = legalNavigation(everything, '/legal/thresholds');
+
+    assert.deepEqual(groups.filter((g) => g.current).map((g) => g.key), ['tax']);
+    assert.deepEqual(groups.flatMap((g) => g.pages).filter((p) => p.current).map((p) => p.key), ['thresholds']);
+});
+
+test('a reader is offered what they may open and nothing else', () => {
+    const reader = legalNavigation((key) => key === 'legal.view', '/legal');
+    const offered = reader.flatMap((g) => g.pages).map((p) => p.key);
+
+    assert.ok(offered.includes('entities'));
+    assert.ok(!offered.includes('tax'), 'the tax settings ask for the administration pair');
+
+    // Half of the pair is not the pair.
+    assert.deepEqual(legalNavigation((key) => key === 'admin.manage_settings', '/legal/tax'), []);
+
+    // A group is entered by the first page inside it that opens.
+    const admin = legalNavigation((key) => key.startsWith('admin.'), '/legal/tax');
+    assert.deepEqual(admin.map((g) => [g.key, g.to]), [['tax', '/legal/tax']]);
+});

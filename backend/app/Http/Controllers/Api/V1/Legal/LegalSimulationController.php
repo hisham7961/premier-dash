@@ -21,6 +21,7 @@ use App\Domain\Legal\Simulation\SimulatedBasis;
 use App\Domain\Legal\Simulation\SimulationGuard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Models\Currency;
 use App\Models\User;
 use App\Models\WhatIfScenario;
 use Illuminate\Http\JsonResponse;
@@ -400,7 +401,7 @@ final class LegalSimulationController extends Controller
             'legal_definition.as_of' => ['required', 'date_format:Y-m-d'],
             'legal_definition.jurisdiction_ids' => ['required', 'array', 'min:1'],
             'legal_definition.jurisdiction_ids.*' => ['integer', 'min:1'],
-            'legal_definition.currency' => ['sometimes', 'string', 'size:3'],
+            'legal_definition.currency' => ['sometimes', ...Currency::codeRules()],
             // Bounded to four decimal places and three digits before them, as the V3 boundary bounds
             // a lever: below this point there is no float in the arithmetic at all.
             'legal_definition.supposed_turnover' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],

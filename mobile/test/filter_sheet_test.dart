@@ -294,6 +294,45 @@ void main() {
     expect(control, closeTo(tester.getTopLeft(find.text(isolated('Nahda Holding'))).dy, 24));
   });
 
+  testWidgets('all companies chooses every one of them by name', (tester) async {
+    // A request that names none is answered for one company, so nothing chosen cannot mean all.
+    final filters = _twoAccounts()
+      ..canCombine = true
+      ..companyIds = {3};
+    await _openSheet(tester, filters);
+
+    await _tapChip(tester, 'All companies');
+    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.pumpAndSettle();
+
+    expect(filters.companyIds, {1, 2, 3});
+    expect(filters.query['companies'], [1, 2, 3]);
+  });
+
+  testWidgets('a reader who may not combine chooses between companies', (tester) async {
+    final filters = _twoAccounts()
+      ..canCombine = false
+      ..companyIds = {1};
+    await _openSheet(tester, filters);
+
+    expect(find.widgetWithText(FilterChip, 'All companies'), findsNothing);
+    await _tapChip(tester, 'Nahda Trading');
+    await tester.tap(find.widgetWithText(FilledButton, 'Apply'));
+    await tester.pumpAndSettle();
+
+    expect(filters.companyIds, {3}, reason: 'the server refuses the pair on every read');
+  });
+
+  test('one tap on a company, from each place the selection can stand', () {
+    Set<int> tap(Set<int> chosen, int id) =>
+        companyTapped(chosen, id, available: 3, canCombine: true);
+
+    expect(tap({1, 2, 3}, 2), {2}, reason: 'from every company, a tap means that one');
+    expect(tap({1}, 3), {1, 3});
+    expect(tap({1, 3}, 1), {3});
+    expect(tap({3}, 3), {3}, reason: 'figures always belong to some company');
+  });
+
   testWidgets('with the permission every account can be taken whole', (tester) async {
     await _openSheet(tester, _twoAccounts()..canCombine = true);
 
@@ -356,8 +395,7 @@ void main() {
     // Inside either one the name is still said: the silence is about the span, not the name.
     expect((colliding()..companyIds = {1}).activeAccountName, 'Premier Group');
     expect((colliding()..companyIds = {2}).activeAccountName, 'Premier Group');
-    // An empty selection is every company, which spans both.
-    expect(colliding().activeAccountName, isNull);
+    expect(colliding().activeAccountName, isNull, reason: 'nothing is known yet');
   });
 
   testWidgets('the filter button names no account when two same-named ones are in scope', (
@@ -413,6 +451,7 @@ void main() {
       3,
     ], reason: 'the grant, not the single company the request resolved to');
     expect(filters.spansAccounts, isTrue);
+    expect(filters.companyIds, {1}, reason: 'and the company a silent request is answered for');
     expect(
       filters.canCombine,
       isTrue,
@@ -660,7 +699,7 @@ void _accountParsingTests() {
 
     test('is not named when the scope spans two accounts, or is everything', () {
       expect((controller()..companyIds = {2, 3}).activeAccountName, isNull);
-      expect(controller().activeAccountName, isNull, reason: 'an empty selection is every company');
+      expect((controller()..companyIds = {1, 2, 3}).activeAccountName, isNull);
     });
 
     test('is not named when the reader holds only one account', () {
@@ -826,6 +865,17 @@ class _ShellClient extends http.BaseClient {
 }
 
 /// Build the real shell against that server and hand back the controller it filled.
+/// Taps a company chip, scrolled to first: the sheet is taller than the screen under it.
+Future<void> _tapChip(WidgetTester tester, String label) async {
+  final chip = find.widgetWithText(FilterChip, label);
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.widgetWithText(FilledButton, 'Apply'));
+  await tester.pumpAndSettle();
+}
+
 Future<FiltersController> _pumpShell(
   WidgetTester tester, {
   required List<String> permissions,
