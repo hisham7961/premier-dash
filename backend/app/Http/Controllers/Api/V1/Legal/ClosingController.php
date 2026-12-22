@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Support\ArtifactClass;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingLifecycle;
@@ -17,6 +16,7 @@ use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Controller;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;

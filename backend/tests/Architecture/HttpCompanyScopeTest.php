@@ -174,11 +174,20 @@ final class HttpCompanyScopeTest extends TestCase
             }
         }
 
+        // Named one by one. Whatever joins this list holds figures nobody's permission was checked
+        // for, and has to say who decides what a reader is shown.
+        $allowed = [
+            // Hands back findings; `ClosingReadiness::readFor()` withholds them.
+            'Domain/Intelligence/Audit/BooksAudit.php',
+            // Stores what a close was signed on. A package is written only for a reader who may
+            // see every section in it.
+            'Providers/Legal/BooksSnapshot.php',
+            // Answers nobody: it compares a signed close with its figures and moves it to review.
+            'Jobs/RecheckApprovedClose.php',
+        ];
+
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
-        $this->assertSame([], array_values(array_filter(
-            $callers,
-            static fn (string $path): bool => str_starts_with($path, 'Http/'),
-        )));
+        $this->assertSame([], array_values(array_diff($callers, $allowed)));
     }
 
     /**

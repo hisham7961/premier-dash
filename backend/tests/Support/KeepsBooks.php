@@ -9,6 +9,7 @@ use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
 use App\Models\Journal;
 use App\Models\SyncCheckpoint;
@@ -194,28 +195,6 @@ trait KeepsBooks
             'synced_at' => now(),
         ]);
 
-        if (! BigDecimal::of($tax)->isZero()) {
-            InvoiceTax::query()->create([
-                'odoo_connection_id' => $company->odoo_connection_id,
-                'odoo_id' => ++$this->bookOdooId,
-                'invoice_id' => $invoice->id,
-                'move_odoo_id' => $move,
-                'company_id' => $company->id,
-                'tax_odoo_id' => $taxOdooId,
-                'name' => 'Fixture tax',
-                'base_amount_company' => $untaxed,
-                'tax_amount_company' => $tax,
-                'tax_amount' => $tax,
-                'currency_code' => $company->currency_code,
-                'company_currency_code' => $company->currency_code,
-                'move_type' => $type,
-                'move_state' => $state,
-                'invoice_date' => $date,
-                'sign' => $sign,
-                'synced_at' => now(),
-            ]);
-        }
-
         // What the document owes against what it earned or cost, with the tax on its own account.
         $lines = [
             [$sale ? '1100' : '2100', $total],
@@ -237,6 +216,56 @@ trait KeepsBooks
         }
 
         $this->journalEntry($company, $date, $posted, $sale ? 'sale' : 'purchase', $name, $state, $type, (int) $invoice->id, $move);
+
+        // What was sold or bought. A rate is decided on the line, not on the document's total.
+        InvoiceItem::query()->create([
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'odoo_id' => ++$this->bookOdooId,
+            'invoice_id' => $invoice->id,
+            'move_odoo_id' => $move,
+            'company_id' => $company->id,
+            'name' => 'Fixture line',
+            'quantity' => '1',
+            'price_unit' => $untaxed,
+            'discount' => '0',
+            'price_subtotal' => $untaxed,
+            'price_total' => $total,
+            'currency_code' => $company->currency_code,
+            'move_type' => $type,
+            'move_state' => $state,
+            'invoice_date' => $date,
+            'sign' => $sign,
+            'display_type' => 'product',
+            'synced_at' => now(),
+        ]);
+
+        if (! BigDecimal::of($tax)->isZero()) {
+            InvoiceTax::query()->create([
+                'odoo_connection_id' => $company->odoo_connection_id,
+                // The mirror reads the tax line twice, once as a tax and once as a ledger line, so
+                // both rows carry the one Odoo id. It is how a tax finds the account it is posted to.
+                'odoo_id' => AccountingEntryLine::query()->withoutGlobalScopes()
+                    ->where('odoo_connection_id', $company->odoo_connection_id)
+                    ->where('move_odoo_id', $move)
+                    ->where('account_code', $sale ? '2200' : '1700')
+                    ->value('odoo_id'),
+                'invoice_id' => $invoice->id,
+                'move_odoo_id' => $move,
+                'company_id' => $company->id,
+                'tax_odoo_id' => $taxOdooId,
+                'name' => 'Fixture tax',
+                'base_amount_company' => $untaxed,
+                'tax_amount_company' => $tax,
+                'tax_amount' => $tax,
+                'currency_code' => $company->currency_code,
+                'company_currency_code' => $company->currency_code,
+                'move_type' => $type,
+                'move_state' => $state,
+                'invoice_date' => $date,
+                'sign' => $sign,
+                'synced_at' => now(),
+            ]);
+        }
 
         return $invoice;
     }

@@ -28,7 +28,7 @@ final class LiquidityJournals
 
     /**
      * @return array{
-     *     state: string, reason: ?string, reason_ar: ?string, currency: ?string,
+     *     state: string, reason_code: ?string, reason: ?string, reason_ar: ?string, currency: ?string,
      *     journals: list<array<string, mixed>>, what_this_is: array{en: string, ar: string}
      * }
      */
@@ -43,6 +43,7 @@ final class LiquidityJournals
         if ($books->problem !== null) {
             return [
                 'state' => 'unavailable',
+                'reason_code' => $books->problem['reason'],
                 'reason' => $books->problem['en'],
                 'reason_ar' => $books->problem['ar'],
                 'currency' => null,
@@ -53,7 +54,7 @@ final class LiquidityJournals
 
         $currency = (string) $books->currency;
         $journals = $this->journals($company);
-        $balances = $this->balances($company, $from, $to);
+        $balances = $this->balances($company, $from, $to, $journals);
         $unmatched = $this->unmatched($company, $to);
         $rows = [];
 
@@ -99,6 +100,7 @@ final class LiquidityJournals
 
         return [
             'state' => 'ok',
+            'reason_code' => null,
             'reason' => null,
             'reason_ar' => null,
             'currency' => $currency,
@@ -114,7 +116,10 @@ final class LiquidityJournals
             ->where('odoo_connection_id', $company->odoo_connection_id)
             ->where('company_id', $company->id)
             ->whereIn('type', self::JOURNAL_TYPES)
-            ->get(['odoo_id', 'code', 'name', 'type'])
+            ->orderBy('type')
+            ->orderBy('code')
+            ->orderBy('odoo_id')
+            ->get(['odoo_id', 'code', 'name', 'type', 'active'])
             ->keyBy('odoo_id')
             ->all();
     }
@@ -126,9 +131,13 @@ final class LiquidityJournals
      * an opening entry. It is part of what the ledger says the business holds, so it has a row of its
      * own instead of being left out of the sum.
      *
+     * A journal in use that nothing was ever posted to is listed with nought. That is a figure here
+     * and not a gap: these balances are drawn only from books read back to their beginning.
+     *
+     * @param  array<int, object>  $journals
      * @return array<int|string, array{opening: BigDecimal, in: BigDecimal, out: BigDecimal}>
      */
-    private function balances(Company $company, string $from, string $to): array
+    private function balances(Company $company, string $from, string $to, array $journals): array
     {
         $rows = DB::table('accounting_entry_lines as l')
             ->where('l.company_id', $company->id)
@@ -145,6 +154,13 @@ final class LiquidityJournals
             ->get();
 
         $balances = [];
+        $nothing = ['opening' => BigDecimal::zero(), 'in' => BigDecimal::zero(), 'out' => BigDecimal::zero()];
+
+        foreach ($journals as $id => $journal) {
+            if ($journal->active) {
+                $balances[(int) $id] = $nothing;
+            }
+        }
 
         foreach ($rows as $row) {
             $balances[$row->journal === null ? 'none' : (int) $row->journal] = [

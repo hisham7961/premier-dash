@@ -108,6 +108,12 @@ class AiAttachment extends Model
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
     }
 
+    /** The financial close this file supports, where it was attached to one. */
+    public function closingPeriod(): BelongsTo
+    {
+        return $this->belongsTo(ClosingPeriod::class, 'closing_period_id');
+    }
+
     /**
      * The legal identity recorded for these bytes, if any.
      *

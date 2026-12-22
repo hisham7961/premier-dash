@@ -70,6 +70,12 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+
+        // A set of books signed, refused or opened again, and a file taken out of a close.
+        'legal.closing_approved',
+        'legal.closing_approval_refused',
+        'legal.closing_period_reopened',
+        'legal.closing_document_downloaded',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

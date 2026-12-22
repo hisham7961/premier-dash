@@ -39,4 +39,9 @@ final class NoLedgerReview implements LedgerReview
                 .'ولم يُستبعد شيء.',
         ];
     }
+
+    public function figures(ClosingPeriod $period): ?array
+    {
+        return null;
+    }
 }

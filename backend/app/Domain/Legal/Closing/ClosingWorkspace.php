@@ -66,14 +66,22 @@ final class ClosingWorkspace
 
     public const STATE_MOVED = 'legal.closing_state_moved';
 
+    /** The approval stopped describing the period because the figures moved. Nobody did it. */
+    public const APPROVAL_LAPSED = 'legal.closing_approval_lapsed';
+
+    private readonly ClosingGuard $guard;
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
         // No default: one would be a readiness that has checked nothing, and the container would
         // use it without a word.
         private readonly ClosingReadiness $readiness,
+        private readonly ClosingSnapshot $snapshots,
         private readonly AuditLogger $audit = new AuditLogger,
-    ) {}
+    ) {
+        $this->guard = new ClosingGuard($companies, $readiness);
+    }
 
     /**
      * Open the close of the period containing `$asOf`, for this company and scope.
@@ -167,7 +175,7 @@ final class ClosingWorkspace
         ?string $evidenceReference = null,
         ?string $note = null,
     ): array {
-        $problems = $this->writable($period);
+        $problems = $this->guard->problemsWriting($period);
 
         $definition = ChecklistRegistry::get($itemKey);
 
@@ -201,9 +209,8 @@ final class ClosingWorkspace
         $this->audit->log(self::ITEM_COMPLETED, $row, [
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
+            ...$this->guard->carry($period),
         ], actor: $by, companyId: (int) $period->company_id);
-
-        $this->advance($period, $by);
 
         return [$row, []];
     }
@@ -221,7 +228,7 @@ final class ClosingWorkspace
      */
     public function uncomplete(ClosingPeriod $period, string $itemKey, User $by): array
     {
-        $problems = $this->writable($period);
+        $problems = $this->guard->problemsWriting($period);
 
         $definition = ChecklistRegistry::get($itemKey);
 
@@ -245,6 +252,7 @@ final class ClosingWorkspace
         $this->audit->log(self::ITEM_COMPLETED.'_withdrawn', $row, [
             'closing_period_id' => (int) $period->id,
             'item_key' => $itemKey,
+            ...$this->guard->carry($period),
         ], actor: $by, companyId: (int) $period->company_id);
 
         $row->delete();
@@ -264,7 +272,7 @@ final class ClosingWorkspace
      */
     public function raise(ClosingPeriod $period, array $attributes, User $by): array
     {
-        $problems = $this->writable($period);
+        $problems = $this->guard->problemsWriting($period);
 
         foreach (['subject', 'subject_ar', 'affects', 'affects_ar'] as $field) {
             $value = $attributes[$field] ?? null;
@@ -307,9 +315,8 @@ final class ClosingWorkspace
         $this->audit->log(self::MISSING_DATA_RAISED, $row, [
             'closing_period_id' => (int) $period->id,
             'blocking' => (bool) $row->blocking,
+            ...$this->guard->carry($period),
         ], actor: $by, companyId: (int) $period->company_id);
-
-        $this->advance($period, $by);
 
         return [$row, []];
     }
@@ -333,7 +340,7 @@ final class ClosingWorkspace
             return [null, ['unknown:closing_period']];
         }
 
-        $problems = $this->writable($period);
+        $problems = $this->guard->problemsWriting($period);
 
         if (! in_array($status, [ClosingBlocker::ANSWERED, ClosingBlocker::WITHDRAWN], true)) {
             $problems[] = 'unknown:status';
@@ -361,6 +368,7 @@ final class ClosingWorkspace
         $this->audit->log(self::MISSING_DATA_ANSWERED, $blocker, [
             'closing_period_id' => (int) $period->id,
             'status' => $status,
+            ...$this->guard->carry($period),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$blocker->fresh(), []];
@@ -377,17 +385,16 @@ final class ClosingWorkspace
      * A period that is still blocked may not be sent for approval. It *may* be sent for review —
      * that is the point of a review, and §12's own flow has an accountant look at a close that is
      * not finished. What a blocked period may not do is reach approval, which is R12.16 read from
-     * the write side.
+     * the write side. Asking for a review puts the period in review.
+     *
+     * The figures are stored first and their digest is part of what the decider is shown, so what
+     * was signed can be read back later exactly as it was.
      *
      * @return array{0: Approval|null, 1: list<string>}
      */
     public function requestStage(ClosingPeriod $period, string $operation, User $by): array
     {
-        $problems = [];
-
-        if (! $this->companies->isGranted((int) $period->company_id)) {
-            $problems[] = 'unknown:company';
-        }
+        $problems = $this->guard->problemsWriting($period);
 
         if (! ClosingApproval::isAStage($operation)) {
             $problems[] = 'unknown:operation';
@@ -413,7 +420,7 @@ final class ClosingWorkspace
 
             $predecessor = ClosingApproval::predecessorOf($operation);
 
-            if ($predecessor !== null && ! $this->standsFor($period, $predecessor, $fingerprint)) {
+            if ($predecessor !== null && ! ClosingApproval::standsFor($period, $predecessor, $fingerprint)) {
                 /*
                  * R12.1's ordered stages, and R12.11's "a review recorded against one period state
                  * does not survive a change to that state". The review must be standing *against
@@ -427,7 +434,8 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
-        $payload = $this->payloadFor($period, $readiness);
+        $figures = $this->snapshots->take($period, $readiness, $by);
+        $payload = $this->payloadFor($period, $readiness, (string) $figures->payload_digest);
         $digest = ApprovalDigest::of($payload);
 
         // One request waiting per stage. An older one describes a period that has moved since, and
@@ -459,6 +467,7 @@ final class ClosingWorkspace
             'operation' => $operation,
             'approval_id' => (int) $approval->id,
             'source_fingerprint' => $fingerprint,
+            ...$this->guard->carry($period, ClosingLifecycle::IN_REVIEW),
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$approval, []];
@@ -469,7 +478,8 @@ final class ClosingWorkspace
      *
      * Only declared transitions, and a move to the state it is already in is refused rather than
      * ignored: a no-op accepted as a transition is a success a caller can act on, and the audit
-     * entry would say a period moved when nothing did.
+     * entry would say a period moved when nothing did. Granting the final approval already marks
+     * the period approved, so nothing has to be moved by hand after it.
      *
      * @return array{0: ClosingPeriod|null, 1: list<string>}
      */
@@ -501,12 +511,8 @@ final class ClosingWorkspace
          * to an approval row nobody had decided. The digest is what ties the two together: an
          * approval raised against an earlier state does not authorise this one.
          */
-        if ($state === ClosingLifecycle::APPROVED) {
-            $readiness = $this->readiness->for($period);
-
-            if (! $this->standsFor($period, ClosingApproval::APPROVE, (string) $readiness['source_fingerprint'])) {
-                $problems[] = 'approval_not_standing';
-            }
+        if ($state === ClosingLifecycle::APPROVED && ! $this->readiness->approvalStillStands($period)) {
+            $problems[] = 'approval_not_standing';
         }
 
         if ($problems !== []) {
@@ -523,6 +529,28 @@ final class ClosingWorkspace
         ], actor: $by, companyId: (int) $period->company_id);
 
         return [$period->fresh(), []];
+    }
+
+    /**
+     * Return a signed period to review once its figures have moved.
+     *
+     * The approval itself is not touched. It keeps the digest it was given on, which is what shows
+     * that it no longer describes the period.
+     *
+     * @return bool whether there was anything to return
+     */
+    public function lapse(ClosingPeriod $period): bool
+    {
+        if (! $period->isApproved() || $this->readiness->approvalStillStands($period)) {
+            return false;
+        }
+
+        $this->audit->log(self::APPROVAL_LAPSED, $period, [
+            'because' => 'the figures of the period changed after it was approved',
+            ...$this->guard->carry($period),
+        ], companyId: (int) $period->company_id);
+
+        return true;
     }
 
     /**
@@ -557,7 +585,7 @@ final class ClosingWorkspace
             $problems[] = 'missing:reason';
         }
 
-        if (! $by->is_owner && ! $by->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS)) {
+        if (! $by->is_owner && ! $by->hasPermission(Permissions::LEGAL_APPROVE_CLOSING)) {
             // Undoing a sign-off costs what making it cost. A reopening that cost less than the
             // approval would make the approval worth less than it looks.
             $problems[] = 'not_permitted';
@@ -601,9 +629,10 @@ final class ClosingWorkspace
      * binds the detail.
      *
      * @param  array<string, mixed>  $readiness
+     * @param  string  $figures  digest of the stored figures this was drawn from
      * @return array<string, mixed>
      */
-    private function payloadFor(ClosingPeriod $period, array $readiness): array
+    private function payloadFor(ClosingPeriod $period, array $readiness, string $figures): array
     {
         /** @var array<string, mixed> $methodology */
         $methodology = $readiness['how_this_was_measured'];
@@ -617,10 +646,12 @@ final class ClosingWorkspace
             'period_end' => $period->period_end?->toDateString(),
             'readiness_state' => (string) $readiness['state'],
             'source_fingerprint' => (string) $readiness['source_fingerprint'],
+            'figures_digest' => $figures,
             'blocking_checklist_items' => (int) $methodology['blocking_checklist_items'],
             'blocking_checklist_items_complete' => (int) $methodology['blocking_checklist_items_complete'],
             'missing_data_entries_open' => (int) $methodology['missing_data_entries_open'],
             'reconciliation_checks_run' => (int) $methodology['reconciliation_checks_run'],
+            'findings_explained' => (int) $methodology['findings_explained'],
             'reasons_holding_the_close' => (int) $methodology['reasons_holding_the_close'],
             // Carried into the approval payload so the sentence is part of what was approved,
             // rather than something a screen said at the time and a stored record does not hold.
@@ -641,65 +672,6 @@ final class ClosingWorkspace
             ->pending()
             ->get()
             ->all();
-    }
-
-    /**
-     * Is a stage approved and still bound to this exact state?
-     *
-     * `subject_version` carries the fingerprint the stage was raised against, so this is a
-     * comparison rather than a recomputation — and a review of an earlier state is visibly not a
-     * review of this one.
-     */
-    private function standsFor(ClosingPeriod $period, string $operation, string $fingerprint): bool
-    {
-        return Approval::query()
-            ->forOperation($operation)
-            ->forSubject($period->approvalSubjectType(), (int) $period->id)
-            ->approved()
-            ->where('subject_version', '=', $fingerprint)
-            ->exists();
-    }
-
-    /**
-     * The problems common to every write against a period.
-     *
-     * An approved period is read-only. Recording work against a close somebody has signed off would
-     * change the thing the approval describes while the approval still read as current — the
-     * approval would be invalidated by the digest, which is right, but the owner would be left with
-     * a signed close that silently stopped being signed. Reopen it first, which is an act with a
-     * reason and an audit entry.
-     *
-     * @return list<string>
-     */
-    private function writable(ClosingPeriod $period): array
-    {
-        $problems = [];
-
-        if (! $this->companies->isGranted((int) $period->company_id)) {
-            $problems[] = 'unknown:company';
-        }
-
-        if ($period->isApproved()) {
-            $problems[] = 'period_is_approved';
-        }
-
-        return $problems;
-    }
-
-    /**
-     * Move `open` to `in_progress` the first time anything is recorded.
-     *
-     * Not a transition a caller asks for: R12.2's `in_progress` means *somebody has started*, and
-     * the only honest moment to record that is when they do. Failure is swallowed deliberately —
-     * the work is recorded either way, and a lifecycle nicety must not roll back a completion.
-     */
-    private function advance(ClosingPeriod $period, User $by): void
-    {
-        if ((string) $period->status !== ClosingLifecycle::OPEN) {
-            return;
-        }
-
-        $this->moveTo($period, ClosingLifecycle::IN_PROGRESS, $by);
     }
 
     /**

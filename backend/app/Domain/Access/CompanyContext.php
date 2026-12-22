@@ -51,6 +51,9 @@ final class CompanyContext
     /** True when the caller explicitly asked for more than one company. */
     private bool $combined = false;
 
+    /** True inside {@see self::runOver()}: the answer is about the books and not for a reader. */
+    private bool $onNobodysBehalf = false;
+
     /**
      * Resolve the scope for a user and an optional requested subset.
      *
@@ -60,6 +63,7 @@ final class CompanyContext
     {
         $this->user = $user;
         $this->unscoped = false;
+        $this->onNobodysBehalf = false;
         $this->connectionIds = null;
 
         $allowed = $this->allowedIdsFor($user);
@@ -443,12 +447,12 @@ final class CompanyContext
      */
     public function preserving(callable $callback): mixed
     {
-        $before = [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined];
+        $before = [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf];
 
         try {
             return $callback();
         } finally {
-            [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined] = $before;
+            [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined, $this->onNobodysBehalf] = $before;
         }
     }
 
@@ -470,8 +474,19 @@ final class CompanyContext
             $this->user = null;
             $this->unscoped = false;
             $this->combined = count($this->companyIds) > 1;
+            $this->onNobodysBehalf = true;
 
             return $callback();
         });
+    }
+
+    /**
+     * Whether what is being computed is a record of the books and not an answer to a person.
+     *
+     * No permission is missing then, because nobody is being shown anything yet.
+     */
+    public function answersOnNobodysBehalf(): bool
+    {
+        return $this->onNobodysBehalf;
     }
 }

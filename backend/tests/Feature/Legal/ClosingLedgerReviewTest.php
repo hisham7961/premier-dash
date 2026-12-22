@@ -467,10 +467,12 @@ final class ClosingLedgerReviewTest extends TestCase
             self::assertSame([], $problems, $stage);
             self::assertTrue((bool) $decided?->isApproved());
 
+            // Deciding is what moves the period. Nobody has to say so a second time.
             $to = $stage === ApprovalOperation::CLOSING_REVIEW ? ClosingLifecycle::IN_REVIEW : ClosingLifecycle::APPROVED;
-            [, $problems] = $workspace->moveTo($period->fresh() ?? $period, $to, $this->owner());
-            self::assertSame([], $problems, $stage);
+            self::assertSame($to, $period->fresh()?->status, $stage);
         }
+
+        $this->owner();
     }
 
     /** @return array<string, mixed> */

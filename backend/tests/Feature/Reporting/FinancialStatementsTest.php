@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\LiquidityJournals;
@@ -25,6 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\Sanctum;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsBooks;
@@ -208,6 +210,20 @@ final class FinancialStatementsTest extends TestCase
         self::assertAmounts($statement, 'closing', ['amount' => '10885']);
         self::assertNull($statement->line('unexplained'), 'moving money to the cash box was read as a movement');
         self::assertStringContainsString('not a bank statement', (string) $statement->line('closing')?->note);
+    }
+
+    /**
+     * What happened, and not what is expected to. Money somebody owes is the forecast's business.
+     */
+    #[Test]
+    public function the_cash_statement_takes_nothing_from_the_forecast(): void
+    {
+        $this->app->bind(CashFlowEngine::class, static fn () => throw new LogicException('The forecast was asked.'));
+        $before = $this->draw(FinancialStatements::CASH_FLOW)->rows();
+
+        $this->document($this->company, '2026-11-29', '50000.000');
+
+        self::assertSame($before, $this->draw(FinancialStatements::CASH_FLOW)->rows());
     }
 
     #[Test]

@@ -59,6 +59,14 @@ final class ClosingLifecycle
     public const ALL = [self::OPEN, self::IN_PROGRESS, self::IN_REVIEW, self::APPROVED, self::REOPENED];
 
     /**
+     * Where a signed period goes when its figures move and the approval no longer describes them.
+     *
+     * Outside {@see self::TRANSITIONS} because nobody may ask for it: a person who wants to change a
+     * signed period reopens it and says why. This one follows from what happened to the books.
+     */
+    public const LAPSED_APPROVAL_RETURNS_TO = self::IN_REVIEW;
+
+    /**
      * From => the states it may move to.
      *
      * `approved` can only be reopened. There is no `approved -> in_review` because re-reviewing

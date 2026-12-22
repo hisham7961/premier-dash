@@ -12,6 +12,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
@@ -113,9 +114,6 @@ final class TaxPosition
     ) {}
 
     /**
-     * @return array<string, mixed>
-     */
-    /**
      * @param  ?string  $governingOn  the date whose law decides this period, for a **historical**
      *                                reading. Null — the default, and what every screen passes —
      *                                resolves the rules that apply *now* and is the only correct
@@ -129,6 +127,9 @@ final class TaxPosition
      *                                covers today, and admitting it everywhere would turn settled
      *                                estimates into "several rates apply" across every caller. V4
      *                                §11's historical audit is the one caller that passes it.
+     * @param  ?Company  $book  only this company's books, where the question is about one of them:
+     *                          a close is of one book, a filing is of the whole entity
+     * @return array<string, mixed>
      */
     public function for(
         LegalEntity $entity,
@@ -136,12 +137,20 @@ final class TaxPosition
         string $to,
         TaxDisclosure $disclosure,
         ?string $governingOn = null,
+        ?Company $book = null,
     ): array {
         // One answer to *whose books* and *which currency*, shared with the derived figures:
         // two copies of that would drift and two screens would disagree about one business.
         $companies = EntityBooks::verifiedCompanies($entity);
         $proposed = EntityBooks::proposedCompanyCount($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+
+        if ($book !== null) {
+            // One of them, in the currency it is kept in. A book the entity does not hold with a
+            // verified link leaves nothing to add up, and the figures say so.
+            $companies = array_values(array_intersect($companies, [(int) $book->id]));
+            $currency = strtoupper((string) $book->currency_code);
+        }
 
         $collected = $this->recorded($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
         $paid = $this->recorded($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);

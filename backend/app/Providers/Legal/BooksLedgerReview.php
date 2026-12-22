@@ -47,11 +47,20 @@ final class BooksLedgerReview implements LedgerReview
             'not_checked' => array_map(self::unchecked(...), $report['not_checked']),
             'withheld' => [],
             'gaps' => $gaps,
-            'figures' => $this->figures->of($company, $range->startDate(), $range->endDate()),
+            'figures' => $this->figures($period),
             'read_at' => $coverage->lastReadAt?->toIso8601String(),
             'reason' => null,
             'reason_ar' => null,
         ];
+    }
+
+    public function figures(ClosingPeriod $period): array
+    {
+        return $this->figures->of(
+            (int) $period->company_id,
+            (string) $period->period_start?->toDateString(),
+            (string) $period->period_end?->toDateString(),
+        );
     }
 
     /**

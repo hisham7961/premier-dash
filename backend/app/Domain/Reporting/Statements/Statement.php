@@ -20,7 +20,7 @@ final readonly class Statement
     /**
      * @param  list<StatementLine>  $lines
      * @param  list<string>  $columns  the money columns its lines carry
-     * @param  array{en: string, ar: string}|null  $withheldBecause
+     * @param  array{reason: string, en: string, ar: string}|null  $withheldBecause
      */
     public function __construct(
         public string $kind,

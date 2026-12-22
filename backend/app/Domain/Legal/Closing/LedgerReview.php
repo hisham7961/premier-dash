@@ -50,4 +50,11 @@ interface LedgerReview
      * }
      */
     public function for(ClosingPeriod $period): array;
+
+    /**
+     * The `figures` of that answer on their own, without running a single check.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function figures(ClosingPeriod $period): ?array;
 }

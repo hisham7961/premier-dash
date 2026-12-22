@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Approvals;
 
-use InvalidArgumentException;
+use App\Domain\Support\CanonicalJson;
 
 /**
  * The one place a payload becomes a digest.
@@ -25,18 +25,14 @@ use InvalidArgumentException;
 final class ApprovalDigest
 {
     /**
-     * The canonical JSON encoding of a payload.
+     * The canonical JSON encoding of a payload. The encoding itself is shared: a stored calculation
+     * is digested the same way, so an approval and the figures it was given on can be compared.
      *
      * @param  array<array-key, mixed>  $payload
      */
     public static function canonical(array $payload): string
     {
-        $encoded = json_encode(
-            self::normalise($payload),
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR,
-        );
-
-        return $encoded;
+        return CanonicalJson::encode($payload);
     }
 
     /**
@@ -57,42 +53,5 @@ final class ApprovalDigest
     public static function matches(array $payload, string $digest): bool
     {
         return hash_equals(strtolower($digest), self::of($payload));
-    }
-
-    /**
-     * Sort every map by key, at every depth, and refuse what cannot be compared stably.
-     */
-    private static function normalise(mixed $value): mixed
-    {
-        if (is_float($value)) {
-            // A float is not a figure in this codebase. The caller means a decimal string.
-            throw new InvalidArgumentException(
-                'An approval payload holds no floats: pass the figure as a decimal string.',
-            );
-        }
-
-        if (is_object($value)) {
-            throw new InvalidArgumentException(
-                'An approval payload holds no objects: pass arrays and scalars, so the digest does not depend on a class.',
-            );
-        }
-
-        if (! is_array($value)) {
-            return $value;
-        }
-
-        if (array_is_list($value)) {
-            return array_map(self::normalise(...), $value);
-        }
-
-        $keys = array_keys($value);
-        sort($keys, SORT_STRING);
-
-        $sorted = [];
-        foreach ($keys as $key) {
-            $sorted[(string) $key] = self::normalise($value[$key]);
-        }
-
-        return $sorted;
     }
 }
