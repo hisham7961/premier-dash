@@ -12,6 +12,7 @@ use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\CountryPack;
 use App\Models\Jurisdiction;
@@ -163,10 +164,18 @@ trait WorksWithComplianceModules
         return $this->rule($key, country: $country, kind: RuleOutcome::DUE_DATE, outcome: ['anchor' => 'notice_date', 'offset_days' => $days]);
     }
 
-    private function documentOnFile(string $title = 'Fixture paper', ?LegalEntity $entity = null, string $kind = DocumentCategory::UNCLASSIFIED): LegalDocument
+    /** @param  int|null  $file  The stored file it holds. One of its own is made where none is named. */
+    private function documentOnFile(string $title = 'Fixture paper', ?LegalEntity $entity = null, string $kind = DocumentCategory::UNCLASSIFIED, ?int $file = null): LegalDocument
     {
+        $entity ??= $this->entity();
+        $file ??= AiAttachment::query()->create([
+            'legal_entity_id' => $entity->id, 'user_id' => $this->manager()->id, 'company_ids' => [], 'original_name' => 'fixture.pdf',
+            'mime' => 'application/pdf', 'extension' => 'pdf', 'bytes' => 7, 'sha256' => hash('sha256', $title),
+            'path' => 'legal-documents/fixture.pdf', 'kind' => 'pdf', 'state' => AiAttachment::EXTRACTED, 'created_at' => now(),
+        ])->id;
+
         return LegalDocument::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => ($entity ?? $this->entity())->id, 'classification' => $kind,
+            'legal_entity_id' => $entity->id, 'classification' => $kind, 'ai_attachment_id' => $file,
             'title' => $title, 'title_ar' => 'مستند تجريبي', 'state' => LegalDocument::ACTIVE,
         ]);
     }

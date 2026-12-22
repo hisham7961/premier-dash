@@ -174,11 +174,13 @@ final class FactRegister
      */
     public function withdraw(int $entityId, int $factId, string $reason, User $by): array
     {
-        if (trim($reason) === '') {
-            return [null, ['missing:reason']];
-        }
-
         return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($reason, $by): array {
+            // Asked once it is known whose fact this is, or the answer would tell a fact that is not
+            // here from one that is.
+            if (trim($reason) === '') {
+                return [null, ['missing:reason']];
+            }
+
             $dayBefore = $fact->effective_from->copy()->subDay()->toDateString();
             // What this row closed runs on to wherever this row ran. One that had already ended
             // before this began ended for a reason of its own.
@@ -275,10 +277,10 @@ final class FactRegister
         ));
     }
 
-    /** One of the entity's own facts, as the reader's scope reaches it. */
+    /** One of the entity's own facts, as the reader's scope reaches it. What a document says is decided with the document. */
     public function find(int $entityId, int $factId): ?LegalEntityFact
     {
-        return LegalEntityFact::query()->where('legal_entity_id', $entityId)->whereKey($factId)->first();
+        return LegalEntityFact::query()->where('legal_entity_id', $entityId)->aboutTheEntity()->whereKey($factId)->first();
     }
 
     /** Write the row. The caller has checked it, and holds the entity. */

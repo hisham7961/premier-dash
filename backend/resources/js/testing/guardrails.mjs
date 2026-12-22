@@ -13,6 +13,7 @@ export const vocabulary = () => ({
             effect: { proceeded: pair('Went ahead', 'مضت'), warned: pair('Went ahead with a warning', 'مضت مع تنبيه'), released: pair('Released', 'أُذن بها'), held: pair('Held', 'معلَّقة'), blocked: pair('Refused', 'رُفضت') },
             would: { proceeded: pair('Would go ahead', 'ستمضي'), warned: pair('Would go ahead with a warning', 'ستمضي مع تنبيه'), held: pair('Would wait for a person', 'ستنتظر موافقة شخص'), blocked: pair('Would be refused', 'ستُرفض') },
             finding: { violation: pair('An established breach', 'مخالفة ثابتة'), none: pair('Nothing', 'لا شيء') },
+            what_to_do: { violation: pair('Put right what it names and close it with proof.', 'صحّح ما تذكره، ثم أغلقها بما يثبت ذلك.') },
             trigger: { on_finding: pair('When something is on record', 'عند وجود شيء في السجلات'), every_time: pair('Every time', 'في كل مرة') },
             behaviour: { proceed: pair('Let it go ahead, and say so', 'تمضي العملية مع التنبيه'), hold: pair('Ask for a person', 'تُطلب موافقة شخص'), block: pair('Refuse', 'تُرفض') },
             situation: { missing_evidence: pair('When nothing on record shows a duty was met', 'إذا لم يكن في السجلات ما يثبت أداء واجب'), stale_rule: pair('When the rule can no longer be relied on', 'إذا لم تعد القاعدة صالحة للاعتماد عليها'), integration_unavailable: pair('When the accounts stop arriving', 'إذا توقّف وصول الحسابات'), outage: pair('When the registers cannot be read', 'إذا تعذّرت قراءة السجلات') },
@@ -145,7 +146,7 @@ export const policy = (over = {}) => {
 
     return {
         id: 2,
-        about: { scope_kind: 'legal_entity', company: null, entity, operation: 'export.produce', jurisdiction: null, violation_type: null, severity: 'high', activity_code: null, rule_version: null },
+        about: { scope_kind: 'legal_entity', company: null, entity, operation: 'export.produce', jurisdiction: null, violation_type: null, severity: 'high', activity: null, activity_code: null, rule_version: null },
         state: 'in_force', in_force: live, proposed: null, cannot_run_because: null,
         versions: [over.proposed, live].filter(Boolean), ...over,
     };

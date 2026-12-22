@@ -279,7 +279,7 @@ return static function (LegalDemoWorld $world): void {
             ]);
         }
 
-        $trading->registrations()->create(['jurisdiction_id' => $this->kuwait->id, 'kind' => 'chamber_membership', 'number' => 'EXAMPLE-CHAMBER-88', 'status' => 'active', 'effective_to' => $day(33)]);
+        $trading->registrations()->create(['jurisdiction_id' => $this->kuwait->id, 'kind' => 'chamber_of_commerce', 'number' => 'EXAMPLE-CHAMBER-88', 'status' => 'active', 'effective_to' => $day(33)]);
 
         // ── Work that comes back ────────────────────────────────────────────────────────────
         $standing = fn (array $what): int => (int) $this->call($owner, 'POST', '/legal/standing-tasks', $what + ['entity_id' => $trading->id, 'assigned_to' => $owner->id])['data']['id'];

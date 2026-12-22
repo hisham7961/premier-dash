@@ -71,7 +71,7 @@ final class BringInExistingCompanies extends Command
             $audit->log('legal.entity.brought_in', $entity, [], ['country_code' => $entity->country_code], $by);
         }
 
-        $this->info(sprintf('%d records made. Each one\'s link to Odoo waits for somebody to confirm it.', count($made)));
+        $this->info('Records made: '.count($made).'. The link of each to Odoo waits for somebody to confirm it.');
 
         return self::SUCCESS;
     }
@@ -84,7 +84,7 @@ final class BringInExistingCompanies extends Command
             $audit->log('legal.entity.brought_in_undone', null, [], ['legal_entity_id' => $entity], $by);
         }
 
-        $this->info(sprintf('%d records taken away.', count($done['gone'])));
+        $this->info('Records taken away: '.count($done['gone']).'.');
 
         foreach ($done['kept'] as $name) {
             $this->line($name.': kept, because somebody has worked on it.');

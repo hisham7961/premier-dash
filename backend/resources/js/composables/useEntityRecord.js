@@ -81,14 +81,6 @@ export function provideEntityRecord(entityId) {
         return row ? { ...row, jurisdiction_id: row.jurisdiction?.id ?? null } : null;
     });
 
-    /** Somebody may have added it since the list was read, so it is looked for once more before it is not there. */
-    let lookedFor = null;
-    watch([entityId, () => directory.state], () => {
-        if (directory.state !== 'ready' || entityId.value === null || company.value !== null || lookedFor === entityId.value) return;
-        lookedFor = entityId.value;
-        directory.load();
-    }, { immediate: true });
-
     const record = {
         entityId, company, facts, held, may, version, words, catalogue, changed, ready,
 

@@ -96,6 +96,62 @@ Future<T?> showChoiceSheet<T>(
   },
 );
 
+/// A row that opens a picker and shows what is currently picked.
+class ChooserRow extends StatelessWidget {
+  const ChooserRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.empty,
+    this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final bool empty;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 11, color: colors.muted),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(fontSize: 13.5, color: empty ? colors.subtle : colors.text),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.expand_more_rounded, size: 20, color: colors.subtle),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// `display_name` is the server's: it has already picked the reader's language, with its own
 /// fallback. The pair below it is for an answer that carries no `display_name`.
 String legalEntityName(Strings strings, Map<dynamic, dynamic> row) {

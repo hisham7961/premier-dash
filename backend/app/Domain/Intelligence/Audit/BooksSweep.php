@@ -424,11 +424,11 @@ final class BooksSweep
             'covers_to' => max($ends),
             'starts_at' => $startsAt,
             'earliest_record' => AuditCoverage::earliestRecord($companyId),
-            'beside_company_ids' => Company::query()
+            'beside_company_ids' => $this->audit->joinedTo($companyId, Company::query()
                 ->where('odoo_connection_id', $company->odoo_connection_id)
                 ->whereKeyNot($companyId)
                 ->orderBy('id')
-                ->pluck('id')->map(intval(...))->all(),
+                ->pluck('id')->map(intval(...))->all()),
             'state' => BooksAuditSweep::OPEN,
             'units_total' => count($stretches) * count($this->audit->checks()),
             'opened_by' => $by?->id,

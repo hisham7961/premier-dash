@@ -282,7 +282,7 @@ test('the signatures say whether they still cover the period, and a package whet
         'Sent back by Example reviewer', 'The rent bill is missing.', 'Evidence package', 'Audit package', 'English, 2 KB', 'The period was opened again.', 'Overtaken', 'Make the audit package');
     assert.ok(!text.includes('This is a month.'), 'a month is no annual report, and nobody has to be told so');
 
-    inOrder(await visit('/legal/closing/11?view=signing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'المراجِع', 'وقّعه', 'أُعيد فتح الفترة.', 'إعداد حزمة التدقيق');
+    inOrder(await visit('/legal/closing/11?view=signing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'المراجِع', 'بتوقيع', 'أُعيد فتح الفترة.', 'إعداد حزمة التدقيق');
 });
 
 test('a reviewer is named from the people who may review, two of one name told apart', async () => {

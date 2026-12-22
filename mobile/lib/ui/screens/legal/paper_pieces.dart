@@ -567,11 +567,14 @@ class FoldedPart extends StatelessWidget {
 
 /// A label and what it says, on one line while both fit on it.
 class Fact extends StatelessWidget {
-  const Fact(this.label, this.value, {super.key, this.note, this.quiet = false});
+  const Fact(this.label, this.value, {super.key, this.note, this.tone, this.quiet = false});
 
   final String label;
   final String value;
   final String? note;
+
+  /// How much the note wants attention, in words that say so too.
+  final Urgency? tone;
 
   /// The answer is that nobody recorded one, or that this reader may not see it.
   final bool quiet;
@@ -594,7 +597,14 @@ class Fact extends StatelessWidget {
               ),
             ),
           ),
-          if (note case final words?) ProseText(words, style: theme.textTheme.bodySmall),
+          if (note case final words?)
+            ProseText(
+              words,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: toneColor(context, tone),
+                fontWeight: tone == null ? null : FontWeight.w600,
+              ),
+            ),
         ],
       ),
     );

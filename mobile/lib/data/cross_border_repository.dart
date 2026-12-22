@@ -109,6 +109,15 @@ class CrossBorderRepository {
       _post('transfer-pricing/$id/$step', body);
 }
 
+/// What each of the owner's entities owes, one beside another and never added together.
+class ComparedRepository {
+  const ComparedRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<Json> entities(Json query) => _api.get('/legal/group-comparison', query: query);
+}
+
 /// Tax treaties, which belong to pairs of countries and to no entity.
 class TreatiesRepository {
   const TreatiesRepository(this._api);

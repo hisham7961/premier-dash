@@ -14,19 +14,24 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import MissingData from '../../components/legal/tax/MissingData.vue';
 import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
+import TaxReports from '../../components/legal/tax/TaxReports.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
+import { inLocale } from '../../lib/bilingual.js';
+import { countryName } from '../../lib/countries.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from '../../lib/format.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
-import { decimalsOf, formatPercent } from '../../lib/money.js';
+import { decimalSign, decimalsOf, formatPercent } from '../../lib/money.js';
 
 const { t, tn, locale } = useI18n();
 const { period } = useFilingPeriod();
@@ -52,12 +57,25 @@ const recorded = computed(() => strip([
     ['sales_base', 'salesBase'],
 ]));
 
+const has = (key) => isAvailable(payload.value.figures?.[key]) && decimalSign(payload.value.figures[key].value) !== 0;
 const modelled = computed(() => strip([
     ['tax_estimated', 'estimated'],
     ['estimate_difference', 'difference'],
     ['base_at_a_decided_rate', 'baseDecided'],
+    ...(has('base_relieved') ? [['base_relieved', 'baseRelieved']] : []),
     ['base_without_a_decided_rate', 'baseUndecided'],
 ]));
+
+/** The same figures in the reader's own currency, where the law works the tax out in another. */
+const NAMES = { tax_collected: 'collected', tax_paid: 'paid', tax_net: 'netLabel', tax_estimated: 'estimated', estimate_difference: 'difference' };
+const inYours = computed(() => {
+    const shown = payload.value.in_your_currency;
+
+    return shown && {
+        ...shown,
+        figures: Object.entries(NAMES).filter(([key]) => shown.figures[key]).map(([key, label]) => ({ key, label: t(`legal.tax.${label}`), metric: shown.figures[key] })),
+    };
+});
 
 /** Over how much of the business the figures were worked out. */
 const scope = computed(() => {
@@ -69,6 +87,7 @@ const scope = computed(() => {
         excluded > 0 && tn('legal.frame.companiesExcluded', excluded),
         shapes > 0 && t('legal.tax.shapesCovered', { covered: count(basis.value.sale_shapes_decided), total: count(shapes) }),
         unvalued > 0 && tn('legal.tax.shapesWithoutValue', unvalued),
+        payload.value.currency !== payload.value.books_currency && t('legal.tax.workedIn', { law: payload.value.currency, books: payload.value.books_currency }),
     ].filter(Boolean).map(isolateFigures);
 });
 
@@ -90,7 +109,7 @@ const attributesRead = computed(() => {
 
 /* ── The kinds of sale ─────────────────────────────────────────────────────────────────── */
 
-const TONES = { decided: 'neutral', no_rule_applies: 'warning', several_rates_apply: 'warning', not_settled: 'warning' };
+const TONES = { decided: 'neutral', relieved: 'neutral', no_rule_applies: 'warning', several_rates_apply: 'warning', not_settled: 'warning' };
 
 const classification = computed(() => payload.value.classification ?? {});
 const shapes = computed(() => (classification.value.shapes ?? []).map((shape, index) => ({ ...shape, id: index })));
@@ -102,17 +121,25 @@ const shapeColumns = computed(() => [
     { key: 'lines', label: t('legal.tax.lines'), numeric: true },
 ]);
 
+function valueOf(key, value) {
+    if (value === null || value === '') return t('legal.tax.attributeMissing');
+    if (typeof value === 'boolean') return t(value ? 'legal.crossBorder.yes' : 'legal.crossBorder.no');
+
+    return key.endsWith('_country') ? countryName(String(value), locale.value) : String(value);
+}
+
 function attributesOf(shape) {
     return Object.entries(shape.attributes ?? {}).map(([key, value]) => ({
         key,
         label: t(`legal.tax.attribute.${key}`),
-        value: value === null || value === '' ? t('legal.tax.attributeMissing') : String(value),
+        value: valueOf(key, value),
     }));
 }
 
 function remarksOn(shape) {
     return [
         rateChanged.value && isolateFigures(formatDateRange(shape.from, shape.to, locale.value)),
+        shape.relief && t(`legal.tax.treatment.${shape.relief.treatment}`, { title: inLocale(shape.relief, 'title', locale.value) }),
         inThisLanguage(shape.reason, shape.reason_ar),
         !isAvailable(shape.base) && unavailableText(shape.base, t, locale.value),
         shape.agreed_with?.length > 0 && t('legal.tax.agreedWith', { rules: formatList(shape.agreed_with, locale.value) }),
@@ -122,6 +149,7 @@ function remarksOn(shape) {
 
 <template>
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
+    <TaxPositionTabs />
     <ResourceState :resource="position">
       <LeadFigure :label="t('legal.tax.netLabel')" :metric="payload.figures?.tax_net">
         <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>
@@ -134,6 +162,9 @@ function remarksOn(shape) {
 
       <PageSection :title="t('legal.tax.whatWasRecorded')"><FigureStrip :figures="recorded" /></PageSection>
       <PageSection :title="t('legal.tax.whatARuleSays')"><FigureStrip :figures="modelled" basis /></PageSection>
+
+      <PageSection v-if="inYours" :title="t('legal.tax.inYours.title', { currency: inYours.currency })" :subtitle="t('legal.tax.inYours.body', { on: formatDate(inYours.on, locale) })"><FigureStrip :figures="inYours.figures" /></PageSection>
+      <MissingData :missing="payload.missing_data ?? []" />
 
       <PageSection :title="t('legal.tax.ratesInForce')" :subtitle="rateChanged || null" framed>
         <StateBlock v-if="rates.length === 0" state="empty" :body="t('legal.tax.noRates')" :retryable="false" />
@@ -168,6 +199,8 @@ function remarksOn(shape) {
           <template #cell-lines="{ value }">{{ count(value) }}</template>
         </DataTable>
       </PageSection>
+
+      <TaxReports />
 
       <ExplainNotes :notes="[meta.recorded_note, meta.base_note, meta.estimate_note, attributesRead]" />
     </ResourceState>

@@ -102,7 +102,7 @@ final class LegalDocumentView
      */
     public function detail(LegalDocument $document, User $reader): array
     {
-        $document->load([...self::RELATIONS, 'holder:id,name']);
+        $document->load([...self::RELATIONS, 'holder:id,name', 'privilegedBy:id,name']);
 
         $disclosure = DocumentDisclosure::visibleTo($reader);
         $arabic = app()->getLocale() === 'ar';
@@ -116,6 +116,12 @@ final class LegalDocumentView
                 default => AttachmentView::asRecord($document->attachment, $arabic),
             },
             'legal_hold_by' => $document->holder?->name,
+            'privilege' => $document->privileged_at === null ? null : [
+                'reason' => $document->privilege_reason,
+                'by' => $document->privilegedBy?->name,
+                'at' => $document->privileged_at->toIso8601String(),
+                'legal_case_id' => $document->privileged_for_case_id === null ? null : (int) $document->privileged_for_case_id,
+            ],
             ...$this->decisions($document, $disclosure),
             'version_chain' => $this->chain($document),
             'readings' => $readings->map($disclosure->reading(...))->all(),

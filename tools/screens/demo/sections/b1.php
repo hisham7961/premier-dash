@@ -31,6 +31,9 @@ use Illuminate\Support\Facades\DB;
 use Tests\Support\MirroredBooks;
 
 return static function (LegalDemoWorld $world): void {
+    // Its related parties are written after every section, and the last run is to know of them.
+    $world->section('c1');
+
     // A run asked for here is carried here, and not by a worker that belongs to somebody else.
     $queue = config('queue.default');
     config(['queue.default' => 'sync']);
@@ -201,10 +204,15 @@ return static function (LegalDemoWorld $world): void {
     $home->bill('BILL/A/0004', $on(0, 19), ['partner' => $supplier, 'ref' => 'S-2026-131', 'untaxed' => '7315.000', 'account' => $has['5000']]);
     DB::table('invoice_items')->where('name', 'Fixture product')->update(['name' => 'Service agreement']);
 
-    $travel($today->setTime(5, 10));
-    $run($first);
-    $run($second);
-
     $travel(null);
     config(['queue.default' => $queue]);
+
+    $world->afterwards[] = static function () use ($travel, $today, $run, $first, $second, $queue): void {
+        config(['queue.default' => 'sync']);
+        $travel($today->setTime(5, 10));
+        $run($first);
+        $run($second);
+        $travel(null);
+        config(['queue.default' => $queue]);
+    };
 };

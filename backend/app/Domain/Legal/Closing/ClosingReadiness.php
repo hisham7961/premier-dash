@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
@@ -519,8 +520,8 @@ final class ClosingReadiness
         return [[
             'reason' => 'period_not_over',
             'subject' => 'calendar',
-            'detail' => 'This period runs to the end of '.$end.', so it cannot be signed off yet.',
-            'detail_ar' => 'تمتد هذه الفترة حتى نهاية يوم '.$end.'، فلا يمكن اعتمادها بعد.',
+            'detail' => 'This period runs to the end of '.PeriodName::day($period->period_end->toDateString(), 'en').', so it cannot be signed off yet.',
+            'detail_ar' => 'تمتد هذه الفترة حتى نهاية يوم '.PeriodName::day($period->period_end->toDateString(), 'ar').'، فلا يمكن اعتمادها بعد.',
         ]];
     }
 

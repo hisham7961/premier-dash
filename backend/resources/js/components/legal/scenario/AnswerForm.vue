@@ -23,7 +23,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'done']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const choices = useResource((signal) => expansion.choices(signal));
 const asked = computed(() => questionsAsked([...props.answered, ...props.questions]));
 const answerable = computed(() => asked.value.filter((one) => one.answerable !== false));
@@ -31,7 +31,7 @@ const answerable = computed(() => asked.value.filter((one) => one.answerable !==
 watch(() => props.open, (open) => { if (open && answerable.value.some(({ type }) => type === 'country_code')) choices.load(); });
 
 const countries = computed(() => (choices.data.value?.data.countries ?? []).map((one) => ({ value: one.value, label: inLanguage(locale.value, one.label, one.label_ar) })));
-const fields = computed(() => answerFields(answerable.value, { countries: countries.value, t, locale: locale.value }));
+const fields = computed(() => answerFields(answerable.value, { countries: countries.value, t, tn, locale: locale.value }));
 const held = computed(() => Object.fromEntries(props.answered.map(({ input, value }) => [input, value])));
 
 const beyond = computed(() => asked.value.filter((one) => one.answerable === false).map((one) => (

@@ -103,7 +103,7 @@ final class TaxDomain
         self::STATE => ['State tax', 'ضرائب الولايات والأقاليم', self::LEVELS, self::A_RULE],
 
         self::RESIDENCY => ['Tax residency', 'الإقامة الضريبية', self::STANDING, self::A_PERSON],
-        self::TREATIES => ['Tax treaties', 'الاتفاقيات الضريبية', self::STANDING, self::A_PERSON],
+        self::TREATIES => ['Tax treaties', 'المعاهدات الضريبية', self::STANDING, self::A_PERSON],
         self::ECONOMIC_NEXUS => ['Economic nexus', 'الارتباط الاقتصادي', self::STANDING, self::A_PERSON],
         self::PERMANENT_ESTABLISHMENT => ['Permanent establishment', 'المنشأة الدائمة', self::STANDING, self::A_PERSON],
         self::REGISTRATION_MONITORING => ['Registration thresholds', 'حدود التسجيل الضريبي', self::STANDING, self::A_RULE],

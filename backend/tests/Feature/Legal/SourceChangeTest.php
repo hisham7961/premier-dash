@@ -328,7 +328,9 @@ final class SourceChangeTest extends TestCase
         self::assertNotNull($row?->decided_at);
         self::assertSame(ApprovalOperation::SOURCE_CHANGE_ACCEPT, $row?->approval?->operation);
         self::assertNotNull($row?->approval?->consumed_at);
-        self::assertSame(1, AuditLog::query()->where('action', 'legal.source_change.accepted')->where('user_id', $decider->id)->count());
+        $kept = AuditLog::query()->where('action', 'legal.source_change.accepted')->where('user_id', $decider->id)->sole();
+        self::assertSame(['decision_note'], $kept->context['fields'] ?? null, 'the trail says that a reason was given, and the change says which');
+        self::assertStringNotContainsString('gazette', json_encode($kept->context, JSON_THROW_ON_ERROR));
 
         // It is decided once.
         $this->asJustSignedIn($decider)->postJson("/api/v1/legal/changes/{$change->id}/refuse", ['note' => 'No.'])

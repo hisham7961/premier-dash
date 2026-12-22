@@ -98,6 +98,16 @@ return static function (LegalDemoWorld $world): void {
         'expression' => ['compare' => ['input' => 'people', 'op' => '>=', 'value' => '3']],
         'inputs' => ['people' => ['type' => 'integer', 'source' => 'record', 'record_key' => 'personnel_count']],
     ];
+    $arriving = [
+        'expression' => ['all' => [
+            ['compare' => ['input' => 'kind', 'op' => '=', 'value' => 'goods']],
+            ['compare' => ['input' => 'to', 'op' => '=', 'value' => 'AE']],
+        ]],
+        'inputs' => [
+            'kind' => ['type' => 'string', 'source' => 'record', 'record_key' => 'supply_kind'],
+            'to' => ['type' => 'country_code', 'source' => 'record', 'record_key' => 'destination_country'],
+        ],
+    ];
     $treats = static fn (string $question, string $answer, ?string $names = null): array => array_filter(
         ['question' => $question, 'answer' => $answer, 'names' => $names], static fn ($value): bool => $value !== null,
     );
@@ -110,6 +120,8 @@ return static function (LegalDemoWorld $world): void {
     $rules($world->kuwait, 'customs_and_trade', 'customs_and_trade', $treatments([]));
     $rules($world->emirates, 'customs_and_trade', 'customs_and_trade', $treatments([
         ['presence.people', 'cross_border_treatment', $treats('permanent_establishment', 'exposure_indicated'), 'People working there (example)', 'عاملون في البلد (مثال)', $people],
+        // Asked of whoever sends goods there, so a business of another country owes it too.
+        ['arrivals.return', 'filing_requirement', ['form' => 'EXAMPLE-ARRIVALS', 'frequency' => 'quarter'], 'Return of goods sent there (example)', 'إقرار السلع المرسَلة إلى البلد (مثال)', $arriving],
     ]));
 
     foreach ($titles as $key => [$title, $titleAr]) {

@@ -322,6 +322,27 @@ test('a paper says what it was held for before, and who took it out of use', asy
     assert.ok(!(await record(paper())).includes('Earlier holds'));
 });
 
+test('whoever may read a privileged paper is told that it is one, why, and for which case', async () => {
+    const privilege = { reason: 'Advice on the objection', by: 'Counsel', at: '2027-01-12T09:00:00+00:00', legal_case_id: 12 };
+    const text = await record(paper({ is_privileged: true, privilege }), {}, (page) => {
+        assert.equal(page.all('a').find((link) => link.text() === 'Open its case').props.href, '/legal/cases/12?entity=1');
+    });
+
+    assert.match(text, /Only people who may read privileged papers see this one\.\s+Marked as privileged by Counsel on Jan 12, 2027: Advice on the objection/);
+    assert.ok(!(await record(paper())).includes('privileged'));
+
+    // On a phone a row leaves out what is so of most papers. This is not, nor is any of the others.
+    const uncommon = [{ is_privileged: true }, { legal_hold: true }, { content_flags: ['instructions'] }, { state: 'retired' }];
+    const rows = [paperRow({ id: 1 }), ...uncommon.map((over, at) => paperRow({ id: at + 2, title: at === 0 ? 'Advice of counsel' : `Paper ${at + 2}`, ...over }))];
+    const listed = await register(papers(rows), {}, (page) => {
+        const files = page.all('div').filter((cell) => /\bstack\b/.test(cell.props.class) && /^Read\b/.test(cell.text()));
+
+        assert.deepEqual(files.map((cell) => /\busual\b/.test(cell.props.class)), [true, false, false, false, false]);
+    });
+    assert.equal(times(listed, 'Privileged'), 1);
+    assert.match(listed, /Advice of counsel[\s\S]*Privileged/);
+});
+
 test('a paper of another entity is not here, and one of a company since lost says which it is', async () => {
     const elsewhere = await record(refuse(404, { message: 'Not found.' }));
     assert.match(elsewhere, /This document is not here/);

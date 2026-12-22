@@ -54,26 +54,26 @@ final class ObligationOverrideController extends Controller
 
     public function approve(Request $request, int $obligation, int $override): JsonResponse
     {
-        $note = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']])['note'] ?? null;
-
-        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->approve($row, $by, $note));
+        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->approve(
+            $row, $by, $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']])['note'] ?? null,
+        ));
     }
 
     public function reject(Request $request, int $obligation, int $override): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->reject($row, $by, $reason));
+        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->reject($row, $by, $this->reason($request)));
     }
 
     public function end(Request $request, int $obligation, int $override): JsonResponse
     {
-        $reason = $this->reason($request);
-
-        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->end($row, $by, $reason));
+        return $this->decide($request, $obligation, $override, fn (LegalObligationOverride $row, User $by): array => $this->overrides->end($row, $by, $this->reason($request)));
     }
 
-    /** @param  Closure(LegalObligationOverride, User): array{0: ?LegalObligationOverride, 1: list<string>}  $act */
+    /**
+     * What was sent is read by the act, once it is known that the override is there.
+     *
+     * @param  Closure(LegalObligationOverride, User): array{0: ?LegalObligationOverride, 1: list<string>}  $act
+     */
     private function decide(Request $request, int $obligation, int $override, Closure $act): JsonResponse
     {
         $row = $this->obligation($obligation)?->overrides()->whereKey($override)->first();

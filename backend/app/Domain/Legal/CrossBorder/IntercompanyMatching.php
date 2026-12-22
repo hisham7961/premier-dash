@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use Brick\Math\BigDecimal;
+use Closure;
 use DateTimeImmutable;
 
 /**
@@ -16,6 +17,9 @@ use DateTimeImmutable;
  * out, and no row is dropped because another came close.
  *
  * It takes rows and gives rows back. It reads no books and adds nothing up.
+ *
+ * A row is looked for among those that carry one of its references or are worth the same, and never
+ * held against every row of the other side: a year between two busy companies is thousands of each.
  */
 final class IntercompanyMatching
 {
@@ -58,8 +62,10 @@ final class IntercompanyMatching
             }
         }
 
+        $carrying = self::listed($theirs, self::references(...));
+
         foreach ($ours as $key => $one) {
-            $other = self::nearest($one, array_filter($theirs, static fn (array $row): bool => self::shareAReference($one, $row)));
+            $other = self::nearest($one, self::among($theirs, $carrying, self::references($one), static fn (array $row): bool => $one['reverses'] === $row['reverses']));
 
             if ($other !== null) {
                 $rows[] = self::row($one, $other, self::BY_REFERENCE, $from, $to);
@@ -68,9 +74,11 @@ final class IntercompanyMatching
         }
 
         $several = [];
+        $oursWorth = self::listed($ours, self::worth(...));
+        $theirsWorth = self::listed($theirs, self::worth(...));
 
         foreach ($ours as $key => $one) {
-            $like = array_filter($theirs, static fn (array $row): bool => self::couldBe($one, $row));
+            $like = self::among($theirs, $theirsWorth, self::worth($one), static fn (array $row): bool => self::couldBe($one, $row));
 
             if ($like === []) {
                 continue;
@@ -80,7 +88,7 @@ final class IntercompanyMatching
 
             // One and only one on each side. Two of the same amount in one week is a question for a
             // person, and picking the first of them would be an answer nobody gave.
-            if (count($like) === 1 && count(array_filter($ours, static fn (array $row): bool => self::couldBe($row, $other))) === 1) {
+            if (count($like) === 1 && count(self::among($ours, $oursWorth, self::worth($other), static fn (array $row): bool => self::couldBe($row, $other))) === 1) {
                 $rows[] = self::row($one, $other, self::BY_AMOUNT, $from, $to);
                 unset($ours[$key], $theirs[$other['key']]);
 
@@ -147,18 +155,63 @@ final class IntercompanyMatching
     }
 
     /**
-     * Whether two rows carry one reference: our number on their bill, or a word both quote.
+     * The rows under each word they can be found by.
      *
-     * @param  array<string, mixed>  $one
-     * @param  array<string, mixed>  $other
+     * @param  array<string, array<string, mixed>>  $rows
+     * @param  Closure(array<string, mixed>): list<string>  $by
+     * @return array<string, array<string, true>> word => the keys of the rows
      */
-    private static function shareAReference(array $one, array $other): bool
+    private static function listed(array $rows, Closure $by): array
     {
-        return $one['reverses'] === $other['reverses']
-            && array_intersect(self::references($one), self::references($other)) !== [];
+        $listed = [];
+
+        foreach ($rows as $key => $row) {
+            foreach ($by($row) as $word) {
+                $listed[$word][$key] = true;
+            }
+        }
+
+        return $listed;
     }
 
     /**
+     * Those of the rows still without a counterpart that stand under one of these words and could be it.
+     *
+     * @param  array<string, array<string, mixed>>  $rows
+     * @param  array<string, array<string, true>>  $listed
+     * @param  list<string>  $words
+     * @param  Closure(array<string, mixed>): bool  $could
+     * @return array<string, array<string, mixed>>
+     */
+    private static function among(array $rows, array $listed, array $words, Closure $could): array
+    {
+        $found = [];
+
+        foreach ($words as $word) {
+            foreach (array_keys($listed[$word] ?? []) as $key) {
+                if (isset($rows[$key]) && $could($rows[$key])) {
+                    $found[$key] = $rows[$key];
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * What a row is worth, as a word: rows of one amount and currency stand under the same one.
+     *
+     * @param  array<string, mixed>  $row
+     * @return list<string>
+     */
+    private static function worth(array $row): array
+    {
+        return $row['total'] === null ? [] : [$row['currency'].' '.BigDecimal::of($row['total'])->strippedOfTrailingZeros()];
+    }
+
+    /**
+     * What a row can be found by: its own number, and what it quotes.
+     *
      * @param  array<string, mixed>  $row
      * @return list<string>
      */

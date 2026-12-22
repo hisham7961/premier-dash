@@ -355,6 +355,8 @@ void main() {
 
     expect(
       page.reads([
+        'Put right what it names and close it with proof.',
+        'If tried now',
         'Policy',
         'Files wait',
         'It is the closest of the policies that cover this.',
@@ -459,7 +461,13 @@ void main() {
     );
 
     expect(page.reads(['Invoice register', 'Producing a file from a report']), isTrue);
-    expect(page.says('The policy “Files wait” holds this while an established breach'), isTrue);
+    expect(
+      page.reads([
+        'The policy “Files wait” holds this while an established breach',
+        'Put right what it names and close it with proof.',
+      ]),
+      isTrue,
+    );
     expect(page.reads(['Period', '1 Nov 2026']), isTrue);
     expect(page.reads(['Format', 'XLSX', 'Who', 'Example clerk']), isTrue);
 
@@ -742,6 +750,16 @@ void main() {
       permissions: _approver,
     );
     expect(reader.says('on the web dashboard'), isFalse);
+  });
+
+  testWidgets('the business a policy is about is said by its name, or by its code', (tester) async {
+    for (final (activity, said) in [('Wholesale of tea', 'Wholesale of tea'), (null, '46.30')]) {
+      final about = {'activity': activity, 'activity_code': '46.30'};
+      final page = await _policy(tester, policyAnswer(policy(const {}, about)));
+
+      expect(page.reads(['Activity', said]), isTrue);
+      expect(page.times('46.30'), activity == null ? 1 : 0);
+    }
   });
 
   testWidgets('a proposal is agreed to over its own words, with what changes marked', (

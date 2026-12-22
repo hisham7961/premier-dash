@@ -153,14 +153,13 @@ final class ModuleIsolationTest extends TestCase
     public function a_file_relied_on_as_evidence_is_handed_over_by_its_own_entity_only(): void
     {
         Storage::fake('local');
-        $paper = $this->documentOnFile('Fixture secret paper');
         Storage::disk('local')->put('legal-documents/fixture.pdf', 'fixture evidence');
         $file = AiAttachment::query()->create([
             'legal_entity_id' => $this->entity()->id, 'user_id' => $this->manager()->id, 'company_ids' => [], 'original_name' => 'fixture-secret.pdf',
             'mime' => 'application/pdf', 'extension' => 'pdf', 'bytes' => 16, 'sha256' => hash('sha256', 'fixture evidence'),
             'path' => 'legal-documents/fixture.pdf', 'kind' => 'pdf', 'state' => AiAttachment::EXTRACTED, 'created_at' => now(),
         ]);
-        $paper->forceFill(['ai_attachment_id' => $file->id])->save();
+        $paper = $this->documentOnFile('Fixture secret paper', file: (int) $file->id);
         $incident = $this->record('breach', 'Fixture secret incident', ['detected_at' => '2026-06-10T08:00:00+00:00']);
         $this->postJson($this->url("compliance-records/{$incident}/evidence"), ['legal_document_id' => $paper->id])->assertCreated();
         $given = static fn (): int => AuditLog::query()->where('action', 'legal.document.downloaded')->count();

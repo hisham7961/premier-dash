@@ -31,8 +31,9 @@ class LegalScope extends ChangeNotifier {
     _directoryOf = {...companies};
   }
 
-  /// The entity a page opens on: the one the reader chose, else the first registered one whose
-  /// figures come from somebody's books, else the first registered one, else the first.
+  /// The entity a page opens on: the one the reader chose, else the one that answers for the books
+  /// they chose, else the first registered one whose figures come from somebody's books, else the
+  /// first registered one, else the first.
   ///
   /// The first of the list is no answer by itself. It is usually a holding company with no books,
   /// and a tax position opened on it looks broken.
@@ -47,6 +48,7 @@ class LegalScope extends ChangeNotifier {
     bool registered(Map<String, dynamic> row) => row['kind'] != 'planned';
 
     return firstWhere((row) => row['id'] == _entityId) ??
+        firstWhere((row) => keepsBooksOf(row, _booksOf)) ??
         firstWhere((row) => registered(row) && booksOf(row).isNotEmpty) ??
         firstWhere(registered) ??
         rows.firstOrNull;
@@ -71,14 +73,17 @@ class LegalScope extends ChangeNotifier {
   /// The company whose books the audit reads, while [entity] answers for it with a verified link.
   /// Null leaves it to the server, which answers for the entity's first.
   int? booksCompanyIn(Map<String, dynamic> entity) =>
-      listOf(entity['company_links'])
-          .whereType<Map<dynamic, dynamic>>()
-          .any((link) => link['link_state'] == 'verified' && link['company_id'] == _booksOf)
-      ? _booksOf
-      : null;
+      keepsBooksOf(entity, _booksOf) ? _booksOf : null;
 
   void chooseBooks(int companyId) {
     if (_booksOf == companyId) return;
+    _booksOf = companyId;
+    notifyListeners();
+  }
+
+  /// These books, on the entity that answers for them, whichever was being read.
+  void openBooks(int companyId) {
+    _entityId = null;
     _booksOf = companyId;
     notifyListeners();
   }
@@ -102,6 +107,13 @@ class LegalScope extends ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// Whether an entity answers for the books of this company.
+bool keepsBooksOf(Map<String, dynamic> entity, int? companyId) =>
+    companyId != null &&
+    listOf(entity['company_links'])
+        .whereType<Map<dynamic, dynamic>>()
+        .any((link) => link['link_state'] == 'verified' && link['company_id'] == companyId);
 
 /// The companies whose books stand behind an entity: its verified links and no others. A link
 /// somebody proposed is not yet a source of figures.

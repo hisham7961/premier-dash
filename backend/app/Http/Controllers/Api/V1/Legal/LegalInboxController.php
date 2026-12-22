@@ -73,16 +73,16 @@ final class LegalInboxController extends Controller
      */
     public function progress(Request $request, int $task, TaskBoard $board, TaskTrail $trail): JsonResponse
     {
-        $asked = $request->validate([
-            'state' => ['required', Rule::in(self::THE_HOLDER_MAY)],
-            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
-        ]);
-
         $mine = Task::query()->assignedTo((int) $request->user()->id)->find($task);
 
         if (! $mine instanceof Task) {
             return response()->json(['message' => __('legal.task_not_found')], 404);
         }
+
+        $asked = $request->validate([
+            'state' => ['required', Rule::in(self::THE_HOLDER_MAY)],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
 
         $before = $trail->of($mine);
         [$moved, $problems] = $board->move($mine, $asked['state'], $request->user(), $asked['reason'] ?? null);

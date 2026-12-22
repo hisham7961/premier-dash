@@ -140,6 +140,29 @@ final class SearchIndexCoverageTest extends TestCase
         );
     }
 
+    /**
+     * Two migrations that each index the same column under names of their own both succeed, and
+     * from then on every write pays twice.
+     */
+    #[Test]
+    public function no_column_carries_two_indexes_for_the_same_search(): void
+    {
+        $twice = DB::select(<<<'SQL'
+            select t.relname || ': ' || string_agg(i.relname, ', ' order by i.relname) as said
+            from pg_index x
+            join pg_class t on t.oid = x.indrelid
+            join pg_class i on i.oid = x.indexrelid
+            join pg_namespace n on n.oid = t.relnamespace and n.nspname = current_schema()
+            join pg_am m on m.oid = i.relam and m.amname = 'gin'
+            group by t.relname, x.indrelid, x.indkey::text, x.indclass::text,
+                pg_get_expr(x.indexprs, x.indrelid), pg_get_expr(x.indpred, x.indrelid)
+            having count(*) > 1
+            order by 1
+            SQL);
+
+        self::assertSame([], array_column($twice, 'said'));
+    }
+
     #[Test]
     public function an_exempt_table_is_exempt_for_a_reason_that_is_still_true(): void
     {

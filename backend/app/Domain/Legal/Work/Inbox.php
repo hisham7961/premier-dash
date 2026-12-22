@@ -129,9 +129,9 @@ final class Inbox
         $items = [];
 
         foreach (Task::query()->live()->assignedTo((int) $reader->id)->withSubjectNamed()->with('assigner:id,name')->get() as $task) {
-            // A corrective action says who the dispute is with. It is still theirs to do, so it is
-            // listed with its words withheld and not left out.
-            $withheld = $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $named;
+            // Some work says who a dispute is with, or whose bill it is about. It is still theirs to
+            // do, so it is listed with its words withheld and not left out.
+            $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $named;
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
             $duty = $task->subject instanceof LegalObligation ? $task->subject : null;
@@ -144,7 +144,8 @@ final class Inbox
                 // What was typed says what to do. The duty it is for says whose return and which one.
                 'about' => $duty?->called(),
                 'period_key' => $duty?->period_key,
-                'closes_here' => ! in_array($task->kind, Task::CLOSES_WITH_ITS_SUBJECT, true),
+                // Some work ends with what it is about, or with what proves it, and is finished there.
+                'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),
                 'detail' => $withheld ? null : $task->detail,
                 'what' => Worded::of('task_kind', (string) $task->kind),
                 'state' => (string) $task->state,

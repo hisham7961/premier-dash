@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentReadings;
@@ -421,6 +422,18 @@ final class DocumentReadingTest extends TestCase
 
         $entity = $this->actingAs($this->clerk())->getJson('/api/v1/legal/entities/'.$this->cedar->id)->assertOk()->json('data');
         self::assertSame([], array_filter($entity['facts'] ?? [], static fn (array $fact): bool => str_starts_with($fact['key'] ?? $fact['fact_key'] ?? '', 'document')));
+
+        // Nor in the history of its record, which lists what has ended and what has no day as well.
+        $history = '/api/v1/legal/entities/'.$this->cedar->id.'/facts?history=1';
+        self::assertSame([], $this->actingAs($this->clerk())->getJson($history)->assertOk()->json('data'));
+
+        // It is agreed to where it was read, and is not there for the acts on the company's own facts.
+        $keeper = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES]);
+        $read = (int) LegalEntityFact::query()->withoutLegalEntityScope()->where('fact_key', LegalFactKey::DOCUMENT_IDENTIFIER)->value('id');
+
+        foreach (['verify', 'end', 'withdraw'] as $act) {
+            $this->actingAs($keeper)->postJson('/api/v1/legal/entities/'.$this->cedar->id."/facts/{$read}/{$act}", ['reason' => 'Example'])->assertNotFound();
+        }
 
         // And no question about a date is answered by one of them.
         self::assertSame(0, LegalEntityFact::query()->effectiveOn(now()->toDateString())->whereNotNull('legal_document_id')->count());

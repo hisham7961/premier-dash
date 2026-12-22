@@ -23,6 +23,7 @@ import 'agreements_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
 import 'crossing_screen.dart';
 import 'dated_records.dart';
+import 'entities_compared_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'market_pieces.dart';
@@ -124,6 +125,7 @@ class _Summary extends StatelessWidget {
             ('agreements', () => AgreementsScreen(auth: auth, filters: filters)),
             ('pricing', () => PricingFilesScreen(auth: auth, filters: filters)),
             ('treaties', () => TreatiesScreen(auth: auth, filters: filters)),
+            ('entities', () => EntitiesComparedScreen(auth: auth, filters: filters)),
           ])
             (
               title: strings('legal.crossBorder.tabs.$key'),

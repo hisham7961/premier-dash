@@ -72,6 +72,8 @@ class GuardrailDecisionScreen extends StatelessWidget {
                 inLanguage(strings, decision['reason_en'], decision['reason_ar']) ?? '',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
+              if (words.maybe(strings, 'what_to_do', decision['finding']) case final toDo?)
+                ProseText(toDo, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),

@@ -762,6 +762,41 @@ void main() {
     );
   });
 
+  testWidgets('a privileged paper says that it is one, why, and for which case', (tester) async {
+    final page = await _paper(
+      tester,
+      paper({
+        'is_privileged': true,
+        'privilege': {
+          'reason': 'Advice on the objection',
+          'by': 'Counsel',
+          'at': '2027-01-12T09:00:00+00:00',
+          'legal_case_id': 12,
+        },
+      }),
+      // Where the page leads. What is on the case is the case's own test.
+      more: {'/legal/entities/1/cases/12': 404, '/legal/entities/1/cases/12/history': 404},
+    );
+    expect(page.says('Only people who may read privileged papers see this one.'), isTrue);
+    expect(
+      page.says('Marked as privileged by Counsel on 12 Jan 2027: Advice on the objection'),
+      isTrue,
+    );
+    await page.tap('Open its case');
+    expect(page.asked.any((one) => one.path == '/legal/entities/1/cases/12'), isTrue);
+
+    expect((await _paper(tester, paper())).says('privileged'), isFalse);
+
+    final listed = await _register(
+      tester,
+      papers([
+        paperRow(),
+        paperRow({'id': 2, 'title': 'Advice of counsel', 'is_privileged': true}),
+      ]),
+    );
+    expect(listed.lines.where((line) => line == 'Privileged'), hasLength(1));
+  });
+
   testWidgets('a paper of another entity is not here, and one of a company since lost says which', (
     tester,
   ) async {

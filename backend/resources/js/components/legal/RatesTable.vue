@@ -21,7 +21,7 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
-const TONES = { yes: 'neutral', no: 'neutral', unknown: 'warning' };
+const TONES = { yes: 'neutral', no: 'neutral', by_payment: 'neutral', unknown: 'warning' };
 
 const columns = computed(() => [
     { key: 'title', label: t('legal.tax.rule'), primary: true },

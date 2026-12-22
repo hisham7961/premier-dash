@@ -594,6 +594,36 @@ void main() {
     });
   });
 
+  testWidgets('an item whose document cannot go with the letter says why where it may', (
+    tester,
+  ) async {
+    Json found(Json? document) => letter({
+      'requirements': [
+        requirement({'state': 'satisfied', 'document': document}),
+      ],
+    });
+
+    final counsel = await _open(
+      tester,
+      _theirs,
+      found({
+        'id': 4,
+        'title': 'Advice of counsel',
+        'title_ar': 'رأي المستشار',
+        'is_privileged': true,
+      }),
+    );
+    expect(
+      counsel.says('The document chosen for it is privileged, so it does not go with the letter.'),
+      isTrue,
+    );
+
+    // Somebody who is not told about the paper is not told that it is privileged either.
+    final clerk = await _open(tester, _theirs, found(null));
+    expect(clerk.says('The document chosen for it can no longer go with the letter.'), isTrue);
+    expect(clerk.says('privileged'), isFalse);
+  });
+
   testWidgets('an answer is prepared from the foot of the page, and opened', (tester) async {
     final page = await _open(
       tester,
@@ -956,7 +986,7 @@ void main() {
       }),
     );
 
-    expect(page.says('1 statement rests on nothing on file'), isTrue);
+    expect(page.says('1 statement has no valid source'), isTrue);
     expect(
       page.reads([
         'Our licence is enclosed.',
@@ -966,10 +996,7 @@ void main() {
       ]),
       isTrue,
     );
-    expect(
-      page.reads(['Revenue was 900.', 'Nothing on file supports this', 'It names no source.']),
-      isTrue,
-    );
+    expect(page.reads(['Revenue was 900.', 'No valid source', 'It names no source.']), isTrue);
     expect(page.says('It is not legal advice.'), isTrue);
 
     await page.tap('Arabic');
@@ -1308,7 +1335,9 @@ void main() {
         '$_list/3': ourLetter({'id': 3}),
       },
     );
+    expect(strayed.says('Do not send it. The approval no longer covers it.'), isTrue);
     expect(strayed.says('The letter is not what was approved.'), isTrue);
+    expect(strayed.says('Send it yourself'), isFalse);
     expect(strayed.says('Record that it was sent'), isFalse);
 
     await strayed.tap('Change the approved words');
@@ -1330,6 +1359,7 @@ void main() {
         }),
       }),
     );
+    expect(lapsed.says('Do not send it.'), isTrue);
     expect(lapsed.says('The approval ran out on 21 Dec 2026'), isTrue);
     expect(lapsed.says('Ask for approval'), isTrue);
   });

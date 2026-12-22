@@ -570,6 +570,101 @@ test('a version is checked, approved by somebody else and put in force, one step
     });
 });
 
+/* ── Each entity ──────────────────────────────────────────────────────────────────────── */
+
+const count = (value) => ({ state: 'ok', value });
+const NO_PAYROLL = unavailable('base_not_mirrored', 'No payroll is read here.', 'لا تُقرأ الرواتب هنا.');
+const NO_BOOKS = unavailable('no_company_in_scope', 'No company’s books are linked to it.', 'لا دفاتر شركة مربوطة به.');
+const owes = (id, over = {}) => ({
+    id, name: 'First Trading Company W.L.L.', name_ar: 'شركة الأولى للتجارة ذ.م.م', country_code: 'KW', currency: 'KWD',
+    sales_tax: { recorded: money('120.500'), estimated: estimate('131.250') },
+    other_taxes: { withholding: estimate('40.000'), digital_services: NO_PAYROLL, payroll: NO_PAYROLL, customs: NO_PAYROLL, corporate_income: NO_PAYROLL },
+    penalties: { imposed: money('15.000'), potential: { state: 'range', low: '100.000', high: '300.000', currency: 'KWD', decimals: 3 } },
+    duties: { in_breach: count(1), overdue: count(0), unknown: count(4) }, questions_open: count(2), ...over,
+});
+const dirham = (value) => money(value, { currency: 'AED', decimals: 2 });
+const sister = (over = {}) => owes(2, {
+    name: 'Second Trading FZ-LLC', name_ar: 'الثانية للتجارة م.م.ح', country_code: 'AE', currency: 'AED',
+    sales_tax: { recorded: dirham('880.25'), estimated: NO_BOOKS }, penalties: { imposed: dirham('7.00'), potential: dirham('900.50') }, ...over,
+});
+const beside = (rows, over = {}) => ({
+    data: rows,
+    meta: {
+        period: { from: '2026-10-01', to: '2026-12-31' }, is_consolidated: false, intercompany_not_eliminated: rows.length > 1, ...note,
+        estimate_note: 'An estimate is not on a return.', estimate_note_ar: 'التقدير ليس في إقرار.', planned_left_out: 1,
+        current_page: 1, last_page: 1, per_page: 5, total: rows.length, ...over,
+    },
+});
+const COMPARED = '/legal/group-comparison';
+const both = legalEntities({}, { id: 2, name: 'Second Trading FZ-LLC' });
+
+test('each entity owes its own: a column for every one of them, and no figure for them all', async () => {
+    const text = await read('/entities', { [COMPARED]: beside([owes(1), sister()]) }, {}, (page) => {
+        const heads = page.all('th').filter((cell) => cell.props.scope === 'col').map((cell) => cell.text().trim());
+        assert.equal(heads.length, 3, `one heading for the lines and one for each entity, and not ${heads}`);
+        assert.equal(page.asked.find(({ path }) => path === COMPARED).query.get('entities'), 'all');
+    });
+
+    inOrder(text, 'What each entity owes', 'What the page rests on.', 'First Trading Company W.L.L.', 'Kuwait, KWD', 'Second Trading FZ-LLC', 'United Arab Emirates, AED');
+    inOrder(text, 'Net sales tax on record', '120.500', 'KWD', '880.25', 'AED', 'Estimated withholding tax', 'Penalties imposed or agreed', '15.000', '7.00', '100.000', '900.50');
+    inOrder(text, 'Duties in breach', 'Cross-border questions to settle', 'An estimate is not on a return.', 'One planned entity is not here.');
+    // Neither what the two columns come to, nor a word for it.
+    assert.doesNotMatch(text, /1,000\.75|22\.00|\nTotal\n|All entities/);
+});
+
+test('what no entity has a figure for is said once beneath with its reason, and has no line of its own', async () => {
+    const text = await read('/entities', { [COMPARED]: beside([owes(1), sister()]) }, {}, (page) => {
+        const lines = page.all('th').filter((cell) => cell.props.scope === 'row').map((cell) => cell.text().trim());
+        assert.ok(! lines.includes('Estimated payroll tax'), `${lines}`);
+        assert.ok(lines.includes('Estimated sales tax'));
+    });
+
+    // A reason that holds for one of them names it, and one that holds for them all does not.
+    inOrder(text, 'Why some figures are missing', 'Estimated sales tax', 'No company’s books are linked to it.', 'Second Trading FZ-LLC', 'Estimated payroll tax', 'No payroll is read here.');
+    assert.equal(times(text, 'No payroll is read here.'), 1);
+    assert.equal(times(text, 'Second Trading FZ-LLC'), 2);
+});
+
+test('why the records give no figure waits to be asked, and what the reader may not see is open', async () => {
+    const reasons = (entities) => read('/entities', { [COMPARED]: beside(entities) }, {}, (page) => {
+        const [fold, ...others] = page.all('details').filter((one) => one.text().includes('Why some figures are missing'));
+        assert.equal(others.length, 0);
+        open = fold.props.open;
+    });
+    const withheld = unavailable('not_permitted', 'It needs the permission “View tax”.', 'يحتاج إلى صلاحية «عرض الضريبة».');
+    let open = null;
+
+    await reasons([owes(1), sister()]);
+    assert.ok(! open);
+
+    const text = await reasons([owes(1, { sales_tax: { recorded: withheld, estimated: estimate('131.250') } })]);
+    assert.ok(open);
+    inOrder(text, 'Why some figures are missing', 'Net sales tax on record', 'It needs the permission “View tax”.');
+});
+
+test('entities are set beside each other for who may combine, and others are answered for what is before them', async () => {
+    const text = await read('/entities', { [COMPARED]: beside([owes(1)], { intercompany_not_eliminated: false, planned_left_out: 0 }) }, { permissions: ['legal.view'] }, (page) => {
+        assert.equal(page.asked.find(({ path }) => path === COMPARED).query.get('entities'), null);
+    });
+
+    assert.match(text, /To set the entities of several companies beside each other takes the permission to combine companies\./);
+    assert.doesNotMatch(text, /planned/);
+});
+
+test('a figure leads to the page of its own entity, and only where that page would show the same one', async () => {
+    const leads = async (entities) => {
+        let found = [];
+        await visit('/legal/cross-border/entities', { '/legal/entities': entities, [COMPARED]: beside([owes(1), sister()]) }, {}, (page) => {
+            found = page.all('a').map((link) => link.props.href).filter((href) => /\/legal\/tax-position\?/.test(href ?? ''));
+        });
+
+        return found;
+    };
+
+    assert.deepEqual([...new Set(await leads(both))], ['/legal/tax-position?entity=1', '/legal/tax-position?entity=2']);
+    assert.deepEqual([...new Set(await leads(legalEntities()))], ['/legal/tax-position?entity=1']);
+});
+
 /* ── Everybody ────────────────────────────────────────────────────────────────────────── */
 
 const PAGES = [
@@ -584,6 +679,7 @@ const PAGES = [
     ['/transfer-pricing', { [FILES]: { data: [file()], meta: note } }],
     ['/transfer-pricing/21', { [`${FILES}/21`]: wholeFile() }],
     ['/treaties', looked('in_force', treaty(version(), version({ id: 3, state: 'draft' })))],
+    ['/entities', { [COMPARED]: beside([owes(1), sister()]) }],
 ];
 /* What only opens, narrows or turns a page. */
 const HARMLESS = /^(Previous|Next|Search|Clear|×|☰|▾|)$/;

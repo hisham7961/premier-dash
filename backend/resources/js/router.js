@@ -382,6 +382,21 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             /*
+             * What is owed and paid, and the registers beside the books. The server says who may read
+             * a register: `legal.view_financial_exposure` for the three, `finance.view_tax` for what
+             * is on record.
+             */
+            { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations', name: 'legal.taxRegistrations', component: () => import('./pages/legal/TaxRegistrationsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            /*
              * The companies, and each one's own page. `legal.view` opens both, like every other read in
              * the module: the server withholds a protected value inside them by the reader's own
              * permission, and gates every write by itself.
@@ -594,6 +609,7 @@ export const routes = [
             { path: '/legal/cross-border/agreements/:id(\\d+)', name: 'legal.agreement', component: () => import('./pages/legal/AgreementPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/cross-border/transfer-pricing', name: 'legal.transfer-pricing', component: () => import('./pages/legal/PricingFilesPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/entities', name: 'legal.entities-compared', component: () => import('./pages/legal/GroupComparisonPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view' } },
             /*
              * The closing of the books, period by period. `legal.view` opens both: what holds a period is

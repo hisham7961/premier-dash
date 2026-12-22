@@ -28,6 +28,8 @@ final class InputWords
         LegalFactKey::SUPPLIER_COUNTRY => ['supplier countries', 'دول المورّدين'],
         LegalFactKey::EMPLOYEE_COUNT => ['number of employees', 'عدد الموظفين'],
         LegalFactKey::TAX_CLASSIFICATION => ['tax classification', 'التصنيف الضريبي'],
+        LegalFactKey::TAX_RESIDENCY => ['tax residence', 'الإقامة الضريبية'],
+        LegalFactKey::REGISTERED_ADDRESS => ['registered address', 'العنوان المسجَّل'],
         LegalFactKey::FISCAL_PERIOD => ['fiscal year', 'السنة المالية'],
         LegalFactKey::LICENCE => ['licences', 'الرخص'],
         LegalFactKey::CERTIFICATE => ['certificates', 'الشهادات'],

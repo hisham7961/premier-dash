@@ -18,6 +18,7 @@ use App\Models\BooksAuditMethod;
 use App\Models\BooksAuditSweep;
 use App\Models\BooksAuditUnit;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -645,6 +646,7 @@ final class BooksSweepTest extends AuditTestCase
     {
         $this->home->forceFill(['vat' => 'KW-500'])->save();
         $this->sister->forceFill(['vat' => 'AE-700'])->save();
+        $this->ofOneEntity(LegalEntity::query()->withoutGlobalScopes()->create(['name' => 'Fixture entity', 'country_code' => 'KW']), $this->home, $this->sister);
         (new MirroredBooks($this->sister, 50000))->readEverything()->partner('Fixture Home', ['vat' => 'KW-500']);
         $sale = $this->books->partner('Fixture Sister', ['vat' => 'AE-700']);
         $this->books->invoice('INV/1', '2026-03-10', ['partner' => $sale]);

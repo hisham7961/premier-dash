@@ -83,6 +83,7 @@ final class RulesInForce
      * Both are needed to explain an old filing, because "that was the law" and "that was what we
      * knew of the law" are different defences.
      *
+     * @param  int|list<int>  $jurisdiction  one place, or it and what it is part of: {@see LawOfAPlace::reaching()}
      * @param  list<string>  $kinds  `RuleOutcome` kinds the caller can act on
      * @param  ?Closure(LegalRule, LegalRuleVersion): bool  $about  which of them the question is about
      * @return array{
@@ -90,9 +91,9 @@ final class RulesInForce
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
-    public function governingOn(int $jurisdictionId, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
+    public function governingOn(int|array $jurisdiction, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
     {
-        $history = $this->historyOf($jurisdictionId, $kinds, $knownAt);
+        $history = $this->historyOf($jurisdiction, $kinds, $knownAt);
 
         return self::only($this->settledOn($history, $date), self::byId($history), $about);
     }
@@ -195,6 +196,7 @@ final class RulesInForce
      * A period the law did not move in comes back as one stretch. A version that restates its
      * predecessor word for word does not cut it, and the stretch names the version that opened it.
      *
+     * @param  int|list<int>  $jurisdiction  as for {@see self::governingOn()}
      * @param  list<string>  $kinds
      * @param  ?Closure(LegalRule, LegalRuleVersion): bool  $about  which of them the question is about,
      *                                                              so that a change to another tax does
@@ -206,9 +208,9 @@ final class RulesInForce
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      * }>
      */
-    public function stretchesOf(int $jurisdictionId, string $from, string $to, array $kinds, ?Closure $about = null): array
+    public function stretchesOf(int|array $jurisdiction, string $from, string $to, array $kinds, ?Closure $about = null): array
     {
-        $history = $this->historyOf($jurisdictionId, $kinds);
+        $history = $this->historyOf($jurisdiction, $kinds);
         $byId = self::byId($history);
         $starts = [$from];
         $settled = [self::only($this->settledOn($history, $from), $byId, $about)];
@@ -246,6 +248,7 @@ final class RulesInForce
      * `real()` excludes the Country Builder's sandbox packs: a draft pack is a workspace, and
      * nothing in it ever decided anything, in the past or now.
      *
+     * @param  int|list<int>  $jurisdiction
      * @param  list<string>  $kinds
      * @return array{
      *     packs: array<int, CountryPackVersion>,
@@ -255,10 +258,10 @@ final class RulesInForce
      *     replaced_by: array<int, ?int>,
      * }
      */
-    private function historyOf(int $jurisdictionId, array $kinds, ?CarbonInterface $knownAt = null): array
+    private function historyOf(int|array $jurisdiction, array $kinds, ?CarbonInterface $knownAt = null): array
     {
         return $this->read(
-            CountryPack::query()->where('jurisdiction_id', $jurisdictionId),
+            CountryPack::query()->whereIn('jurisdiction_id', (array) $jurisdiction),
             LegalRule::query()->whereIn('kind', $kinds),
             $knownAt,
         );

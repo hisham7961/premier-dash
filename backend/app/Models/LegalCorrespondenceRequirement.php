@@ -59,14 +59,14 @@ class LegalCorrespondenceRequirement extends Model
     /**
      * Whether what was found is still there to send.
      *
-     * A document can be retired, or its file removed at the end of its retention, after it was put
-     * against the item. The row then still says it was found and there is nothing to enclose.
+     * A document can be retired or marked privileged, or its file removed at the end of its retention,
+     * after it was put against the item. The row then still says it was found and there is nothing to
+     * enclose.
      */
     public function isAnswered(): bool
     {
         return $this->state === self::SATISFIED
             && $this->document !== null
-            && ! $this->document->bytesAreGone()
-            && (string) $this->document->state !== LegalDocument::RETIRED;
+            && $this->document->mayLeaveWithALetter();
     }
 }

@@ -62,7 +62,9 @@ final class TaxWorkingTest extends TestCase
             DB::table('invoice_items')->whereIn('odoo_id', [$sale, $credited])->orderBy('id')->pluck('id')->all(),
             $steps['records']['ids'],
         );
-        self::assertSame('800.000 KWD at 5% by rule vat.standard, version '.$rule->id.'.', $line->how);
+        // The rule by its title: its key is for the people who write rules.
+        self::assertSame('800.000 KWD at 5% by "'.$rule->rule->title.'", version '.$rule->id.'.', $line->how);
+        self::assertSame('800.000 KWD بنسبة 5% وفق «'.$rule->rule->title_ar.'»، الإصدار '.$rule->id.'.', $line->howAr);
     }
 
     #[Test]
@@ -134,6 +136,14 @@ final class TaxWorkingTest extends TestCase
             $steps['currency'],
         );
         self::assertSame((int) $rule->id, $steps['rule']['rule_version_id']);
+        // A table shows the 9,661.54 and not that none of it was recorded in dirhams.
+        self::assertSame(
+            [
+                'Amounts in KWD and USD were brought into AED at the exchange rate of their own day.',
+                'حُوِّلت إلى AED المبالغ المسجَّلة بعملة KWD وUSD بسعر صرف يوم كل منها.',
+            ],
+            $this->vatReturn()->line('sales:0')->beyondItsFigures(),
+        );
 
         // What Odoo posted is restated in the same currency, so the two can be set side by side:
         // 15.384 KWD at 11.9.
@@ -152,8 +162,10 @@ final class TaxWorkingTest extends TestCase
         $this->sold('500.000', on: '2026-03-05');
         $this->vatRate('5', ['tax_currency' => 'AED', 'conversion_basis' => RateTerms::AT_PERIOD_END]);
 
-        $steps = $this->position()['classification']['shapes'][0]['working']->steps;
+        $working = $this->position()['classification']['shapes'][0]['working'];
+        $steps = $working->steps;
 
+        self::assertStringEndsWith('at the exchange rate of the last day of the period.', $working->broughtIn()[0]);
         // 303.030303030303 KWD at 12.1 is 3666.666667 AED, and 500 KWD at 12.1 is 6050.
         self::assertSame(['3666.666667', '6050.000000'], array_column($steps['amounts'], 'comes_to'));
         self::assertSame(['2026-03-31', '2026-03-31'], array_column($steps['amounts'], 'day'));

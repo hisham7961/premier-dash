@@ -13,10 +13,12 @@ use App\Domain\Legal\Guardrails\GuardrailVocabulary;
 use App\Domain\Legal\Guardrails\ModeResolver;
 use App\Domain\Legal\Guardrails\PolicyDefinition;
 use App\Domain\Legal\Guardrails\PolicyState;
+use App\Domain\Legal\LegalFactKey;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
@@ -43,6 +45,9 @@ final class GuardrailPresenter
 
     /** @var array<int, array{id: int, name: string, name_ar: string}|null> */
     private array $entities = [];
+
+    /** @var array<string, string>|null */
+    private ?array $activities = null;
 
     /** @var array<string, array<string, array{en: string, ar: string}>>|null */
     private ?array $words = null;
@@ -152,6 +157,7 @@ final class GuardrailPresenter
                 'violation_type' => $policy->violation_type,
                 'severity' => $policy->severity,
                 'activity_code' => $policy->activity_code,
+                'activity' => $policy->activity_code === null ? null : $this->activity((string) $policy->activity_code),
                 'rule_version' => $policy->legal_rule_version_id === null ? null : [
                     'id' => (int) $policy->legal_rule_version_id,
                     'label' => PolicyDefinition::ruleLabel($policy),
@@ -344,7 +350,7 @@ final class GuardrailPresenter
             'violation_type' => $word('violation_type'),
             'severity' => $word($wanted ? 'severity_threshold' : 'severity'),
             'jurisdiction' => $this->placeInWords(is_array($value) ? ($value[0] ?? null) : $value),
-            'activity' => self::same(is_array($value) ? implode(', ', array_map(strval(...), $value)) : (string) $value),
+            'activity' => self::same(implode(', ', array_map(fn (mixed $code): string => $this->activity((string) $code), (array) $value))),
             // Which company or entity, and which rule, are said beside the table by name.
             default => null,
         };
@@ -385,6 +391,28 @@ final class GuardrailPresenter
         return $this->places[$id];
     }
 
+    /**
+     * What a record this reader can open calls an activity, in the language it was written in.
+     *
+     * A policy and a record are matched on the code, which is nobody's word for what they do. It is
+     * said where no such record names it.
+     */
+    private function activity(string $code): string
+    {
+        $this->forgetSomebodyElse();
+
+        $this->activities ??= LegalEntityFact::query()
+            ->whereIn('fact_key', [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY])
+            ->authoritative()
+            ->orderBy('id')
+            ->get()
+            ->filter(static fn (LegalEntityFact $fact): bool => is_string($fact->value['code'] ?? null) && is_string($fact->value['label'] ?? null) && $fact->value['label'] !== '')
+            ->mapWithKeys(static fn (LegalEntityFact $fact): array => [$fact->value['code'] => $fact->value['label']])
+            ->all();
+
+        return $this->activities[$code] ?? $code;
+    }
+
     /** @return array<int, array{id: int, name: string, name_ar: string}> */
     private function companyNames(): array
     {
@@ -418,6 +446,7 @@ final class GuardrailPresenter
         if ($this->for !== $now) {
             $this->for = $now;
             $this->companies = null;
+            $this->activities = null;
             $this->entities = [];
         }
     }

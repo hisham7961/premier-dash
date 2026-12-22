@@ -230,6 +230,10 @@ final class FindingRegister
             ->whereNull('f.gone_at')
             // Not "seen by another run": the run over the years may have seen it since this one began.
             ->where('f.last_seen_at', '<', $sweep->opened_at)
+            // What lies between two companies is answered for only by a run that set them side by side.
+            ->where(static fn (Builder $between) => $between
+                ->whereNull('f.other_company_id')
+                ->orWhereIn('f.other_company_id', $sweep->besideCompanyIds()))
             ->whereExists(static fn (Builder $looked) => self::answered($looked, $sweep)
                 ->whereRaw("u.starts_on <= greatest(f.starts_on, date_trunc('month', f.ends_on)::date)")
                 ->whereColumn('u.ends_on', '>=', 'f.ends_on'));

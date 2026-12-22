@@ -9,16 +9,15 @@ use Illuminate\Support\Facades\DB;
  * The legal columns the search box reads, indexed the way every other one it reads is.
  *
  * `ILIKE '%term%'` cannot use an ordinary index. These registers are written a row at a time by
- * people, so what a trigram index costs a write is never noticed, and what it saves is.
+ * people, so what a trigram index costs a write is never noticed, and what it saves is. The
+ * registers of papers and of letters came with theirs.
  */
 return new class extends Migration
 {
     private const SEARCHED = [
         'legal_entities' => ['name', 'name_ar', 'short_name', 'registration_number'],
         'legal_rules' => ['title', 'title_ar'],
-        'legal_documents' => ['title', 'title_ar', 'reference'],
         'legal_governance_acts' => ['title', 'title_ar', 'minute_reference'],
-        'legal_correspondence' => ['subject', 'subject_ar', 'authority_reference'],
         'legal_cases' => ['title', 'title_ar', 'counterparty', 'reference'],
         'legal_risks' => ['title', 'title_ar'],
     ];

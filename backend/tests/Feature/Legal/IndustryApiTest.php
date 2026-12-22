@@ -454,6 +454,15 @@ final class IndustryApiTest extends TestCase
         $nowhere = $save(['kind' => LegalFactKey::MARKET, 'country' => 'KW', 'jurisdiction_code' => 'KW-ZZ'])->assertUnprocessable();
         self::assertSame(['the_region_is_not_on_the_register'], $nowhere->json('problems'));
         self::assertStringContainsString('not on the register of places', $nowhere->json('details.0.en'));
+
+        // One that is on it, in another country than the one given.
+        Jurisdiction::query()->create([
+            'code' => 'SA-01', 'level' => 'emirate', 'country_code' => 'SA', 'name' => 'Example region', 'name_ar' => 'منطقة مثال',
+        ]);
+        $elsewhere = $save(['kind' => LegalFactKey::MARKET, 'country' => 'KW', 'jurisdiction_code' => 'SA-01'])->assertUnprocessable();
+        self::assertSame(['not_in_that_country:jurisdiction_code'], $elsewhere->json('problems'));
+        self::assertSame(['not_in_that_country:jurisdiction_code'], $elsewhere->json('details.*.code'));
+        self::assertNotSame($elsewhere->json('details.0.en'), $elsewhere->json('details.0.ar'));
     }
 
     #[Test]

@@ -7,9 +7,11 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import 'legal_modules.dart';
 import 'legal_records.dart';
+import 'of_entity.dart';
 
 /// Opens the page a link names, on the entity it names. Null where this phone has no such page or
 /// the reader may not open it, so the caller can draw no tap target at all.
@@ -37,11 +39,29 @@ VoidCallback? legalLink(
         RegExp(r'^/legal/entities/(\d+)').firstMatch(address.path)?[1] ??
         '',
   );
+  final books = int.tryParse(address.queryParameters['company'] ?? '');
 
   return () {
-    // Before the page is built, so that it never opens on another entity first.
+    // Before the page is built, so that it never opens on another entity or other books first.
     if (entity != null) filters.legal.chooseEntity(entity);
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => record ?? module.screen(auth, filters)));
+    if (books != null) {
+      entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
+    }
+    final page = record ?? module.screen(auth, filters);
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => entity == null && books == null
+            ? page
+            : OfEntity(
+                auth: auth,
+                filters: filters,
+                entityId: entity,
+                booksOf: books,
+                title: Strings.of(context)('legal.modules.${module.name}'),
+                page: (_) => page,
+              ),
+      ),
+    );
   };
 }

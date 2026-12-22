@@ -138,7 +138,7 @@ final class AuditFindingsView
             'headers' => array_column($columns, $arabic ? 'ar' : 'en'),
             'rows' => self::rows($findings, $company, $columns, $arabic, $onPaper),
             'notes' => [
-                ...$this->notes($reading, $reader, $written, $last, $arabic),
+                ...$this->notes($reading, $reader, $company, $written, $last, $arabic),
                 ...($onPaper ? self::methods($findings, $arabic) : []),
             ],
         ];
@@ -166,10 +166,17 @@ final class AuditFindingsView
             ->values()->all();
     }
 
-    /** @return list<string> the checks whose findings may be written to a file this reader makes */
+    /**
+     * The checks whose findings may be written to a file this reader makes.
+     *
+     * Not those that need the right to see parties, and not what lies between two companies. Whether
+     * the two may be shown together is asked at every reading, and a file cannot ask.
+     *
+     * @return list<string>
+     */
     private function written(User $reader): array
     {
-        $readable = $this->audit->readableBy($reader);
+        $readable = array_diff($this->audit->readableBy($reader), $this->audit->betweenCompanies());
 
         return array_values(array_map(
             static fn (LedgerCheck $check): string => $check->key(),
@@ -295,7 +302,7 @@ final class AuditFindingsView
      * @param  list<string>  $written
      * @return list<string>
      */
-    private function notes(BooksReading $reading, User $reader, array $written, ?BooksAuditSweep $last, bool $arabic): array
+    private function notes(BooksReading $reading, User $reader, Company $company, array $written, ?BooksAuditSweep $last, bool $arabic): array
     {
         $notes = [
             $arabic
@@ -334,7 +341,15 @@ final class AuditFindingsView
             array_push($notes, ...$unjudged);
         }
 
-        if (count($written) < count($this->audit->readableBy($reader))) {
+        $leftOut = array_diff($this->audit->readableBy($reader), $written);
+
+        if (array_intersect($leftOut, $this->audit->betweenCompanies()) !== [] && $reading->beside((int) $company->id) !== []) {
+            $notes[] = $arabic
+                ? 'لا يتضمن هذا الملف ما وُجد بين هذه الشركة وشركة أخرى من شركاتك. يبقى ذلك في صفحة التدقيق، حيث يُتحقَّق في كل مرة من جواز عرض الشركتين معاً.'
+                : 'What was found between this company and another of yours is not in this file. It is on the audit page, where it is asked each time whether the two may be shown together.';
+        }
+
+        if (array_diff($leftOut, $this->audit->betweenCompanies()) !== []) {
             $notes[] = $arabic
                 ? 'لا يتضمن هذا الملف نتائج الفحوص التي تتطلب صلاحية الاطلاع على الأطراف، وتبقى في صفحة التدقيق.'
                 : 'Findings of the checks that need the right to see parties are not in this file. They are on the audit page.';
