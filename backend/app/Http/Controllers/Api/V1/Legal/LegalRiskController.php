@@ -16,8 +16,9 @@ use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
+use App\Http\Support\RecordTrail;
 use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
@@ -424,33 +425,14 @@ final class LegalRiskController extends Controller
     {
         $this->belongsTo($risk, $entity);
 
-        $entries = AuditLog::query()
-            ->where('subject_type', LegalRisk::class)
-            ->where('subject_id', (string) $risk->id)
-            ->whereIn('action', RiskRegister::ACTIONS)
-            ->orderByDesc('id')
-            ->get(['id', 'action', 'user_id', 'actor_label', 'changes', 'context', 'created_at']);
+        $entries = RecordTrail::of($risk, RiskRegister::ACTIONS);
 
         return response()->json([
-            'data' => $entries->map(static fn (AuditLog $entry): array => [
-                'id' => (int) $entry->id,
-                'action' => (string) $entry->action,
-
-                /*
-                 * The label the logger stored at the time, not a join to `users`. A reader of a
-                 * history is asking who did this *then*, and a renamed or deactivated user would
-                 * otherwise quietly change what the record says happened.
-                 */
-                'actor' => $entry->actor_label,
-                'actor_id' => $entry->user_id === null ? null : (int) $entry->user_id,
-                'changes' => $entry->changes ?? [],
-                'context' => $entry->context ?? [],
-                'at' => $entry->created_at?->toJSON(),
-            ])->all(),
+            'data' => $entries,
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'legal_risk_id' => (int) $risk->id,
-                'count' => $entries->count(),
+                'count' => count($entries),
                 'actions' => RiskRegister::ACTIONS,
 
                 /*
@@ -473,6 +455,12 @@ final class LegalRiskController extends Controller
         ]);
     }
 
+    /** Who can be made responsible for something of this entity: those who may open it. */
+    public function people(LegalEntity $entity): JsonResponse
+    {
+        return response()->json(['data' => WorkHolder::forEntity((int) $entity->id)]);
+    }
+
     /**
      * Open one step of a risk's remediation plan — R21.11.
      *
@@ -489,10 +477,8 @@ final class LegalRiskController extends Controller
             'detail' => ['sometimes', 'nullable', 'string'],
 
             /*
-             * Required, and `exists` on top of it: R21.11 asks for a NAMED responsible user, and an
-             * id pointing at nobody names nobody. Not scoped further here — who may be given work
-             * inside this business is a question about users, and `UserScope` answers it on the
-             * route that lists them.
+             * Required, and `exists` on top of it: an action with nobody named is a plan that says
+             * something will be done by no one. That they can open it is asked below.
              */
             'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
             'target_on' => ['sometimes', 'nullable', 'date'],
@@ -500,6 +486,11 @@ final class LegalRiskController extends Controller
 
         /** @var User $to */
         $to = User::query()->findOrFail((int) $data['responsible_user_id']);
+        $problems = WorkHolder::problems($to, (int) $entity->id);
+
+        if ($problems !== []) {
+            return $this->refused($problems);
+        }
 
         [$task, $problems] = $this->tasks->openCorrectiveAction(
             $risk,

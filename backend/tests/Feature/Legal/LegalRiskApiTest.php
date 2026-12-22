@@ -837,6 +837,30 @@ final class LegalRiskApiTest extends TestCase
     }
 
     #[Test]
+    public function work_is_offered_and_given_only_to_somebody_who_can_open_it(): void
+    {
+        $risk = $this->risk();
+        $officer = $this->fullReader();
+        $outsider = $this->userWith([Permissions::LEGAL_VIEW]);
+        $elsewhere = $this->userWith([Permissions::FINANCE_VIEW]);
+
+        $people = $this->actingAs($officer)->getJson($this->url().'/people')->assertOk()->json('data');
+
+        self::assertContains((int) $officer->id, array_column($people, 'id'));
+        self::assertNotContains((int) $outsider->id, array_column($people, 'id'), 'somebody with no access to this entity was offered');
+        self::assertNotContains((int) $elsewhere->id, array_column($people, 'id'), 'somebody who cannot open the centre was offered');
+
+        $refused = $this->postJson($this->url()."/{$risk->id}/actions", ['title' => 'File the late return', 'responsible_user_id' => $outsider->id])
+            ->assertUnprocessable();
+
+        self::assertSame(['the_person_does_not_reach_this_entity'], $refused->json('problems'));
+        self::assertStringContainsString('would never see this', (string) $refused->json('details.0.en'));
+
+        // Colleagues' names are for whoever may give work out.
+        $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))->getJson($this->url().'/people')->assertForbidden();
+    }
+
+    #[Test]
     public function a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps(): void
     {
         /*

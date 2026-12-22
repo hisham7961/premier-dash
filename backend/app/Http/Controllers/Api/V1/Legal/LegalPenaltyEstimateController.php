@@ -9,7 +9,6 @@ use App\Domain\Legal\Risk\PenaltySchedule;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Rules\RuleCitation;
-use App\Domain\Money\Money;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\LegalEntity;
@@ -113,7 +112,6 @@ final class LegalPenaltyEstimateController extends Controller
     {
         $version = $estimate->ruleVersion;
         $rule = $version?->rule;
-        $working = is_array($estimate->working) ? $estimate->working : [];
         [$schedule] = PenaltySchedule::read(is_array($version?->outcome) ? $version->outcome : []);
 
         return [
@@ -123,20 +121,7 @@ final class LegalPenaltyEstimateController extends Controller
                 ? RuleCitation::of($rule, $version, (int) $version->packVersion?->pack?->jurisdiction_id)
                 : null,
             'terms' => $schedule?->terms(),
-            'figures' => $disclosure->exposure ? [
-                'low' => Money::of((string) $estimate->low, (string) $estimate->currency)->toResponseString(),
-                'high' => Money::of((string) $estimate->high, (string) $estimate->currency)->toResponseString(),
-                'is_range' => bccomp((string) $estimate->low, (string) $estimate->high, 6) !== 0,
-                'currency' => $estimate->currency,
-                'base' => $working['base'] ?? null,
-                'base_currency' => $working['base_currency'] ?? null,
-                'late_from' => $working['late_from'] ?? null,
-                'late_until' => $working['late_until'] ?? null,
-                'days_late' => $working['days_late'] ?? null,
-                'times' => $working['times'] ?? null,
-                'periods' => $working['periods'] ?? null,
-                'reached_the_cap' => $working['reached_the_cap'] ?? null,
-            ] : null,
+            'figures' => $disclosure->exposure ? PenaltyEstimates::figures($estimate) : null,
             'exposure_withheld' => ! $disclosure->exposure,
 
             // Worked out again as this answer was written, from the version it names. Null where the

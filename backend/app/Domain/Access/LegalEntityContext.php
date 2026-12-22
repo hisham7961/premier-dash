@@ -252,6 +252,23 @@ final class LegalEntityContext
     }
 
     /**
+     * Every entity one named person may reach, without touching this request's own scope.
+     *
+     * For the questions asked about somebody who is not the caller: who may be told of a deadline,
+     * who may be given a task. A context of its own answers them, so there is one definition of a
+     * grant and the request keeps the scope it was resolved with.
+     *
+     * @return list<int>
+     */
+    public static function grantedTo(User $user): array
+    {
+        $context = new self(new CompanyContext);
+        $context->user = $user;
+
+        return $context->grantedIds();
+    }
+
+    /**
      * The Odoo accounts this caller may cite evidence from for the entities in scope.
      *
      * An **intersection**, and the intersection is the whole of the point. The first version of

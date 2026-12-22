@@ -738,6 +738,51 @@ final class LegalCaseApiTest extends TestCase
 
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
+    #[Test]
+    public function a_case_tells_what_happened_to_it_and_never_repeats_its_words(): void
+    {
+        $risk = $this->riskWithPenalty();
+        $earlier = $this->openCase(['type' => CaseVocabulary::VIOLATION]);
+        $id = $this->actingAs($this->writer())
+            ->postJson($this->url(), [...$this->payload(), 'counterparty' => 'Example Contractor W.L.L.'])
+            ->assertCreated()->json('data.id');
+
+        $this->patchJson($this->url()."/{$id}", [...$this->payload(), 'counterparty' => 'Another Contractor W.L.L.'])->assertOk();
+        $this->postJson($this->url()."/{$id}/contest", ['contests_case_id' => $earlier->id])->assertOk();
+        $this->postJson($this->url()."/{$id}/risks", ['legal_risk_id' => $risk->id, 'link' => CaseVocabulary::CONCERNS])->assertCreated();
+        $this->postJson($this->url()."/{$id}/stage", ['stage' => CaseVocabulary::UNDER_REVIEW])->assertOk();
+
+        // Nothing in it is withheld, so somebody who may only read the register reads all of it.
+        $answer = $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))
+            ->getJson($this->url()."/{$id}/history")->assertOk();
+
+        self::assertSame(
+            [CaseFile::STAGE_MOVED, CaseFile::RISK_LINKED, CaseFile::CONTESTED, CaseFile::REVISED, CaseFile::OPENED],
+            array_column($answer->json('data'), 'action'),
+        );
+        self::assertEquals(['from' => 'draft', 'to' => 'under_review'], $answer->json('data.0.changes.stage'));
+        self::assertSame((int) $earlier->id, $answer->json('data.2.changes.contests_case_id.to'));
+        self::assertContains('counterparty', $answer->json('data.3.context.fields'));
+        self::assertSame($this->writer()->name, $answer->json('data.0.actor_name'));
+
+        foreach (['Contractor', 'questioned the Q3 return', 'A matter with the tax authority'] as $words) {
+            self::assertStringNotContainsString($words, (string) $answer->getContent());
+        }
+    }
+
+    #[Test]
+    public function a_history_is_reached_through_its_own_entity(): void
+    {
+        $case = $this->openCase();
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Second Example Company', 'name_ar' => 'الشركة الثانية', 'country_code' => 'KW', 'status' => 'active', 'functional_currency' => 'KWD',
+        ]);
+        $reader = $this->fullReader();
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $other->id]);
+
+        $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$other->id}/cases/{$case->id}/history?entities=all")->assertNotFound();
+    }
+
     private function url(): string
     {
         return '/api/v1/legal/entities/'.$this->entity()->id.'/cases';

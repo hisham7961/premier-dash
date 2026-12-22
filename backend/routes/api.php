@@ -1270,6 +1270,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('cases.index');
                     Route::get('{entity}/cases/{case}', [LegalCaseController::class, 'show'])
                         ->whereNumber('entity')->whereNumber('case')->name('cases.show');
+                    Route::get('{entity}/cases/{case}/history', [LegalCaseController::class, 'history'])
+                        ->whereNumber('entity')->whereNumber('case')->name('cases.history');
 
                     /*
                     | One risk's trail. Not behind `admin.view_audit_log`: that key opens every
@@ -1377,6 +1379,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'store'])
                                 ->middleware('permission:legal.view_financial_exposure')
                                 ->whereNumber('risk')->name('penalty-estimates.store');
+
+                            // Colleagues' names, so it asks for the grant that lets work be given out.
+                            Route::get('/people', [LegalRiskController::class, 'people'])->name('people');
 
                             /*
                             | R21.11's corrective actions, which are tasks on the shared board

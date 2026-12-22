@@ -9,6 +9,7 @@ use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Http\Controllers\Controller;
+use App\Http\Support\RecordTrail;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -191,6 +192,30 @@ final class LegalCaseController extends Controller
                     .'does not mean there is nothing further.',
                 'note_ar' => 'تتوقّف السلسلة عند أول خطوة خارج صلاحيتك. وقِصَر السلسلة لا يعني أنه '
                     .'لا شيء بعدها.',
+            ],
+        ]);
+    }
+
+    /**
+     * What has happened to one case, latest first.
+     *
+     * The words of a case never enter the audit log, so nothing here is withheld and a reader of the
+     * register may open it.
+     */
+    public function history(Request $request, LegalEntity $entity, LegalCase $case): JsonResponse
+    {
+        $this->belongsTo($case, $entity);
+
+        $entries = RecordTrail::of($case, CaseFile::ACTIONS);
+
+        return response()->json([
+            'data' => $entries,
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_case_id' => (int) $case->id,
+                'count' => count($entries),
+                'note' => 'What changed and who changed it. Nothing here can be edited or deleted, and the words of the case are not in it.',
+                'note_ar' => 'ما تغيّر ومَن غيّره. لا يُعدَّل شيء هنا ولا يُحذف، وليس فيه نصّ القضية.',
             ],
         ]);
     }

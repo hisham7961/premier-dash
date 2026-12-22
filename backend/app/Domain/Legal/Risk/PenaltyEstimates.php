@@ -18,6 +18,7 @@ use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -34,6 +35,9 @@ use Throwable;
  */
 final class PenaltyEstimates
 {
+    /** What an estimate's working holds that is the company's own and not the law's. */
+    private const WORKING = ['base', 'base_currency', 'late_from', 'late_until', 'days_late', 'times', 'periods', 'reached_the_cap'];
+
     public function __construct(
         private readonly RulesInForce $rules,
         private readonly RiskRegister $register,
@@ -165,6 +169,25 @@ final class PenaltyEstimates
                 'reproduces' => $this->reproduces($estimate),
             ])
             ->all();
+    }
+
+    /**
+     * What one estimate came to and what it was worked out from, for a reader who may see amounts.
+     *
+     * @return array<string, mixed>
+     */
+    public static function figures(LegalPenaltyEstimate $estimate): array
+    {
+        $working = is_array($estimate->working) ? $estimate->working : [];
+        $currency = (string) $estimate->currency;
+
+        return [
+            'low' => Money::of((string) $estimate->low, $currency)->toResponseString(),
+            'high' => Money::of((string) $estimate->high, $currency)->toResponseString(),
+            'is_range' => bccomp((string) $estimate->low, (string) $estimate->high, 6) !== 0,
+            'currency' => $currency,
+            ...array_replace(array_fill_keys(self::WORKING, null), Arr::only($working, self::WORKING)),
+        ];
     }
 
     /**

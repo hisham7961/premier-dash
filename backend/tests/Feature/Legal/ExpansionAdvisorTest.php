@@ -386,7 +386,10 @@ final class ExpansionAdvisorTest extends TestCase
             now()->toDateString(),
         ))->assertOk()->json('data.basis.rates_in_force');
 
-        self::assertSame([['rule_key' => 'vat.standard', 'rule_version_id' => $versionId, 'rate' => $rate]], $centre);
+        self::assertSame(
+            [['vat.standard', $versionId, $rate]],
+            array_map(static fn (array $row): array => [$row['rule_key'], $row['rule_version_id'], $row['rate']], $centre),
+        );
     }
 
     /** @return array{0: int, 1: string} */

@@ -81,6 +81,11 @@ final class RiskProblems
         'missing:late_until' => ['This penalty grows with time. Give the date it was due and the date to count to.', 'تزيد هذه الغرامة بمرور الوقت. اذكر تاريخ الاستحقاق والتاريخ الذي يُحسب حتى نهايته.'],
         'missing:times' => ['Say how many times it happened.', 'اذكر كم مرة حدث ذلك.'],
         'nothing_is_late_yet' => ['The date to count to is not after the date it was due, so nothing is late.', 'التاريخ المحسوب إليه ليس بعد تاريخ الاستحقاق، فلا تأخير.'],
+
+        'the_person_has_no_active_account' => ['That person no longer has an active account.', 'لم يعد لهذا الشخص حساب نشط.'],
+        'the_person_may_not_read_legal_work' => ['That person cannot open the Legal Center, so they would never see this.', 'لا يستطيع هذا الشخص فتح المركز القانوني، فلن يرى هذا.'],
+        'the_person_does_not_reach_this_entity' => ['That person has no access to this company, so they would never see this.', 'لا صلاحية لهذا الشخص على هذه الشركة، فلن يرى هذا.'],
+        'the_person_does_not_reach_this_company' => ['That person has no access to this company, so they would never see this.', 'لا صلاحية لهذا الشخص على هذه الشركة، فلن يرى هذا.'],
     ];
 
     /** What a piece of evidence is called inside a sentence. */

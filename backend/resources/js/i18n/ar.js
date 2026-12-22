@@ -3806,6 +3806,8 @@ export default {
                     case_stage_moved: 'نُقلت مرحلة قضية',
                     case_risk_linked: 'رُبطت مخاطرة بقضية',
                     case_decided: 'صدر قرار في قضية',
+                    case_revised: 'عُدِّلت مسوّدة قضية',
+                    case_contested: 'رُبطت قضية بما تعترض عليه',
                     risk_recorded: 'سُجِّلت مخاطرة',
                     risk_evidence_attached: 'أُرفق دليل بمخاطرة',
                     risk_promoted: 'رُقِّيت مخاطرة',

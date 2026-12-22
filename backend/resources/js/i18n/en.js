@@ -3662,6 +3662,8 @@ export default {
                     case_stage_moved: 'Case stage moved',
                     case_risk_linked: 'Risk linked to a case',
                     case_decided: 'Case decided',
+                    case_revised: 'Case draft revised',
+                    case_contested: 'Case said to contest another',
                     risk_recorded: 'Risk recorded',
                     risk_evidence_attached: 'Evidence attached to a risk',
                     risk_promoted: 'Risk promoted',
