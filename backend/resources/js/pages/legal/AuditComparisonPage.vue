@@ -146,7 +146,7 @@ function asked() {
           </template>
           <template #cell-type="{ row }">{{ t(`legal.audit.law.type.${row.finding_type}`) }}</template>
           <template v-for="column in columns.filter((one) => one.figure)" :key="column.key" #[`cell-${column.key}`]="{ row }">
-            <MoneyText v-if="row.figures?.[column.figure] !== undefined" :value="row.figures[column.figure]" :currency="row.currency" />
+            <MoneyText v-if="row.figures?.[column.figure] !== undefined" :value="row.figures[column.figure]" :currency="row.currency" :decimals="row.currency_decimals" />
             <template v-else>—</template>
           </template>
         </DataTable>

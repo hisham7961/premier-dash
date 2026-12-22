@@ -12,6 +12,8 @@ const props = defineProps({
     /** money | quantity | count | date | month | text */
     kind: { type: String, default: 'text' },
     currency: { type: String, default: null },
+    /** To how many places the source writes this currency. */
+    decimals: { type: Number, default: null },
 });
 
 const { locale } = useI18n();
@@ -31,7 +33,7 @@ const said = computed(() => {
 
 <template>
   <span v-if="value === null || value === ''" class="none">—</span>
-  <MoneyText v-else-if="kind === 'money'" :value="value" :currency="currency" />
+  <MoneyText v-else-if="kind === 'money'" :value="value" :currency="currency" :decimals="decimals" />
   <span v-else-if="figure" class="num">{{ said }}</span>
   <bdi v-else>{{ said }}</bdi>
 </template>

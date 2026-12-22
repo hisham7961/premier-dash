@@ -91,7 +91,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
             </span>
           </template>
           <template #cell-date="{ row }">{{ row.date === null ? '—' : formatDate(row.date, locale) }}</template>
-          <template #cell-amount="{ row }"><MoneyText v-if="row.amount !== null" :value="row.amount" :currency="row.currency" /><template v-else>—</template></template>
+          <template #cell-amount="{ row }"><MoneyText v-if="row.amount !== null" :value="row.amount" :currency="row.currency" :decimals="row.currency_decimals" /><template v-else>—</template></template>
           <template #cell-first="{ row }">{{ formatDate(row.first_seen_at, locale) }}</template>
         </DataTable>
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />

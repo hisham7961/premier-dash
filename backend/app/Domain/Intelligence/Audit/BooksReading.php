@@ -6,9 +6,11 @@ namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\BooksAuditUnit;
+use App\Models\Company;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -58,6 +60,9 @@ final class BooksReading
 
     /** @var list<string> */
     private readonly array $readable;
+
+    /** @var array<int, int> which account each company's books are read from */
+    private array $accounts = [];
 
     /** @param  list<int>  $granted  every company this reader may open */
     public function __construct(
@@ -117,10 +122,11 @@ final class BooksReading
     public function lines(Collection $findings, ?BooksAuditSweep $last): array
     {
         $findings = $findings->values();
+        $companyId = (int) $findings->first()?->company_id;
         $rows = $findings->map(static fn (BooksAuditFinding $finding): array => (array) $finding->evidence)->all();
-        $links = $this->links(array_map(static fn (array $row): ?array => $row['link'] ?? null, $rows), (int) $findings->first()?->company_id);
+        $links = $this->links(array_map(static fn (array $row): ?array => $row['link'] ?? null, $rows), $companyId);
 
-        return $findings->map(static fn (BooksAuditFinding $finding, int $place): array => [
+        return $findings->map(fn (BooksAuditFinding $finding, int $place): array => [
             'id' => (int) $finding->id,
             'check' => (string) $finding->check_key,
             'title' => (string) $finding->how?->title,
@@ -135,6 +141,7 @@ final class BooksReading
             'date' => $finding->on_date?->toDateString(),
             'amount' => $finding->amount,
             'currency' => $finding->currency_code,
+            'currency_decimals' => $this->places($finding->currency_code, $companyId),
             'affected_periods' => $finding->affected_periods ?? [],
             'state' => self::stateOf($finding),
             'new' => $last instanceof BooksAuditSweep && self::isNewIn($finding, $last),
@@ -154,7 +161,7 @@ final class BooksReading
      */
     public function whole(BooksAuditFinding $finding, ?BooksAuditSweep $last): array
     {
-        $evidence = Evidence::shownTo($this->reader, (array) $finding->evidence);
+        $evidence = $this->placed(Evidence::shownTo($this->reader, (array) $finding->evidence), (int) $finding->company_id);
         $other = $finding->other_company_id === null ? null : (int) $finding->other_company_id;
 
         return [
@@ -190,13 +197,28 @@ final class BooksReading
         $links = $this->links(array_map(static fn (array $row): ?array => $row['link'] ?? null, $rows), $companyId);
 
         return array_map(
-            static fn (array $row, ?array $link): array => [
-                ...array_diff_key($row, array_flip([...Evidence::INTERNAL, 'other_link'])),
+            fn (array $row, ?array $link): array => [
+                ...array_diff_key($this->placed($row, $companyId), array_flip([...Evidence::INTERNAL, 'other_link'])),
                 'link' => $link,
             ],
             $rows,
             $links,
         );
+    }
+
+    /**
+     * The figures a check set side by side, saying to how many places they are written.
+     *
+     * @param  array<string, mixed>  $figures
+     * @return array<string, mixed>
+     */
+    public function figures(array $figures, int $companyId): array
+    {
+        if (isset($figures[FigureTable::KEY])) {
+            $figures[FigureTable::KEY]['currency_decimals'] = $this->places($figures[FigureTable::KEY]['currency'], $companyId);
+        }
+
+        return $figures;
     }
 
     /**
@@ -384,6 +406,36 @@ final class BooksReading
             'affected' => $found,
             'unjudged' => [self::ONLY_THOSE_OPEN_TO_YOU],
         ];
+    }
+
+    // ---------------------------------------------------------------- amounts
+
+    /** How many places a currency is written to in the account these books are read from. */
+    private function places(?string $currency, int $companyId): ?int
+    {
+        if ($currency === null) {
+            return null;
+        }
+
+        $account = $this->accounts[$companyId] ??= (int) Company::query()->whereKey($companyId)->value('odoo_connection_id');
+
+        return CurrencyPrecision::for($currency, $account);
+    }
+
+    /**
+     * One row of evidence, each amount in it saying to how many places it is written.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private function placed(array $row, int $companyId): array
+    {
+        $row['values'] = array_map(fn (array $fact): array => [
+            ...$fact,
+            'currency_decimals' => $this->places($fact['currency'] ?? null, $companyId),
+        ], $row['values'] ?? []);
+
+        return $row;
     }
 
     // ---------------------------------------------------------------- one record

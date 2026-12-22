@@ -51,7 +51,7 @@ const title = computed(() => (props.finding === null ? '' : formatList(
       <dl v-else-if="figures.length > 0" class="one__figures">
         <div v-for="figure in figures" :key="figure.key">
           <dt>{{ figure.label }}</dt>
-          <dd><MoneyText :value="figure.value" :currency="finding.currency" /></dd>
+          <dd><MoneyText :value="figure.value" :currency="finding.currency" :decimals="finding.currency_decimals" /></dd>
         </div>
       </dl>
 

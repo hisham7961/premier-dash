@@ -145,7 +145,7 @@ final class HistoricalAuditApiTest extends TestCase
         self::assertNotNull($difference);
         self::assertSame('50.000', $difference['figures']['tax_recorded']);
         self::assertSame('100.000', $difference['figures']['tax_estimated']);
-        self::assertSame('KWD', $difference['currency']);
+        self::assertSame(['KWD', 3], [$difference['currency'], $difference['currency_decimals']]);
         self::assertSame([(int) $new->id], $difference['rule_version_ids']);
         self::assertSame(['2025'], $difference['affected_periods']);
 
@@ -195,6 +195,7 @@ final class HistoricalAuditApiTest extends TestCase
         self::assertNotSame('', $difference['figures_reason']);
         self::assertNotSame('', $difference['figures_reason_ar']);
         self::assertNull($difference['currency']);
+        self::assertNull($difference['currency_decimals']);
 
         // Everything that is not a figure is still there, so the finding is readable as a finding.
         self::assertNotSame('', $difference['methodology']);

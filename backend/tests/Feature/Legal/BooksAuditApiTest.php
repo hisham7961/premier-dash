@@ -12,12 +12,14 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\RelatedParties;
 use App\Domain\Intelligence\Audit\RelatedParty;
+use App\Domain\Money\CurrencyPrecision;
 use App\Jobs\RunBooksAudit;
 use App\Models\AccountingAccount;
 use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\Company;
+use App\Models\Currency;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalEntity;
 use App\Models\Permission;
@@ -535,6 +537,49 @@ final class BooksAuditApiTest extends AuditTestCase
 
         self::assertSame(['period_is_longer_than_months:36'], $this->getJson($this->url('/checks/entries_balance?from=2020-01-01&to=2026-06-30'))->assertUnprocessable()->json('problems'));
         $this->getJson($this->url('/checks/entries_balance?from=2026-06-30&to=2026-01-01'))->assertUnprocessable();
+    }
+
+    /**
+     * A currency is written to as many places as the account the books are read from writes it. The
+     * other account keeps the same code to a finer one, and that changes nothing here.
+     */
+    #[Test]
+    public function an_amount_says_to_how_many_places_its_own_account_writes_it(): void
+    {
+        foreach ([[$this->home, 2], [$this->other, 3]] as [$company, $places]) {
+            Currency::query()->updateOrCreate(
+                ['odoo_connection_id' => $company->odoo_connection_id, 'code' => 'KWD'],
+                ['name' => 'KWD', 'symbol' => 'KWD', 'decimal_places' => $places, 'is_active' => true],
+            );
+        }
+
+        CurrencyPrecision::flush();
+        $this->offBalance('OFF/1');
+        $this->look();
+        $row = $this->found('entries_balance');
+        $this->actingAs($this->reader([...$this->everyPermission(), Permissions::REPORTS_EXPORT]));
+
+        $line = $this->getJson($this->url('/findings?check=entries_balance'))->assertOk()->json('data.0');
+        self::assertSame(['KWD', 2], [$line['currency'], $line['currency_decimals']]);
+
+        $whole = $this->getJson($this->url('/findings/'.$row->id))->assertOk()->json('data');
+        self::assertSame(2, $whole['currency_decimals']);
+        $money = array_filter($whole['evidence']['values'], static fn (array $value): bool => $value['kind'] === 'money');
+        self::assertNotEmpty($money);
+        self::assertSame([2], array_values(array_unique(array_column($money, 'currency_decimals'))));
+
+        $asked = $this->getJson($this->url('/checks/entries_balance?from=2026-01-01&to=2026-06-30'))->json('data.result.evidence.0.values');
+        self::assertSame([2], array_values(array_unique(array_filter(array_column($asked, 'currency_decimals')))));
+
+        // The figures two checks set side by side are money of the same books.
+        $this->books->invoice('INV/1', '2026-02-10', ['untaxed' => '40.000']);
+        $table = $this->getJson($this->url('/checks/ledger_revenue_agreement?from=2026-01-01&to=2026-06-30'))->json('data.result.figures.table');
+        self::assertSame(['KWD', 2], [$table['currency'], $table['currency_decimals']]);
+
+        $made = $this->postJson($this->url('/export'), ['company_id' => $this->home->id, 'format' => 'csv'])->assertCreated();
+        $file = $this->get('/api/v1/exports/download/'.ReportExport::query()->findOrFail($made->json('data.id'))->download_token)->streamedContent();
+        self::assertStringContainsString('10.00 KWD', $file);
+        self::assertStringNotContainsString('10.000', $file);
     }
 
     // ─── Runs ───

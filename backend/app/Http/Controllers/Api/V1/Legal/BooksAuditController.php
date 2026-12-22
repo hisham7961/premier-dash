@@ -294,7 +294,11 @@ final class BooksAuditController extends Controller
                 'company' => self::companyPayload($company),
                 'from' => $from->toDateString(),
                 'to' => $to->toDateString(),
-                'result' => $ran === null ? null : [...$ran, 'evidence' => $reading->shown($ran['evidence'], (int) $company->id)],
+                'result' => $ran === null ? null : [
+                    ...$ran,
+                    'evidence' => $reading->shown($ran['evidence'], (int) $company->id),
+                    'figures' => $reading->figures($ran['figures'] ?? [], (int) $company->id),
+                ],
                 'not_checked' => $report['not_checked'],
                 'coverage' => $report['coverage'][0] ?? null,
             ],

@@ -178,7 +178,7 @@ const about = {
 const line = (id, over = {}) => ({
     id, check: 'payment_status', title: about.title, title_ar: about.title_ar, severity: 'urgent', confidence: 'confirmed',
     condition: 'settled_but_owed', note: 'It is marked paid and 40.500 is still owed.', note_ar: 'مسجَّل مدفوعاً وما زال 40.500 مستحقاً.',
-    kind: 'invoice', reference: `INV/2026/${id}`, date: '2026-03-04', amount: '-40.500', currency: 'KWD', affected_periods: ['2026-03'],
+    kind: 'invoice', reference: `INV/2026/${id}`, date: '2026-03-04', amount: '-40.500000', currency: 'KWD', currency_decimals: 3, affected_periods: ['2026-03'],
     state: 'open', new: false, first_seen_at: '2026-12-01T02:10:00Z', last_seen_at: '2026-12-22T02:10:00Z', gone_at: null, reopened_at: null,
     link: { type: 'invoice', id: 900 + id }, ...over,
 });
@@ -221,13 +221,13 @@ test('the same check answers about other days, with its figures month by month',
             result: {
                 affected: 1, examined: 2, evidence: [{ kind: 'month', reference: '2026-02', note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null }],
                 figures: { table: {
-                    title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD',
+                    title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD', currency_decimals: 3,
                     columns: [
                         { key: 'month', label: 'Month', label_ar: 'الشهر', kind: 'month' },
                         { key: 'invoiced', label: 'Invoiced', label_ar: 'المفوتر', kind: 'money' },
                         { key: 'days', label: 'Days', label_ar: 'الأيام', kind: 'count' },
                     ],
-                    rows: [{ month: '2026-02', invoiced: '1250.500', days: null }],
+                    rows: [{ month: '2026-02', invoiced: '1250.500000', days: null }],
                 } },
             },
         },
@@ -271,8 +271,8 @@ const finding = (over = {}) => ({
     data: {
         ...line(1), finding_type: 'payment_status', scope: { company_id: 1, other_company_id: null, from: '2026-03-01', to: '2026-03-31' },
         evidence: { kind: 'invoice', reference: 'INV/2026/1', values: [
-            { label: 'Total', label_ar: 'الإجمالي', value: '1250.500', kind: 'money', currency: 'KWD' },
-            { label: 'Quantity', label_ar: 'الكمية', value: '12.500000', kind: 'quantity', currency: null },
+            { label: 'Total', label_ar: 'الإجمالي', value: '1250.500000', kind: 'money', currency: 'KWD', currency_decimals: 3 },
+            { label: 'Quantity', label_ar: 'الكمية', value: '12.500000', kind: 'quantity', currency: null, currency_decimals: null },
             { label: 'State', label_ar: 'الحالة', value: 'Paid', value_ar: 'مدفوعة', kind: 'text', currency: null },
             { label: 'Salary', label_ar: 'الراتب', value: null, kind: 'money', currency: null, withheld: true },
         ] },
@@ -323,7 +323,7 @@ test('asking for it to be put right opens a task and says nothing goes to Odoo',
 });
 
 test('an explanation is recorded, shown for the amount it was written about, and taken back', async () => {
-    const words = (stands) => ({ words: 'Paid in cash at the branch.', withheld: false, by: 'The bookkeeper', at: '2026-12-20T09:00:00Z', amount: '-40.500', stands });
+    const words = (stands) => ({ words: 'Paid in cash at the branch.', withheld: false, by: 'The bookkeeper', at: '2026-12-20T09:00:00Z', amount: '-40.500000', stands });
 
     await read('/legal/audit/findings/1', { [FINDING]: finding(), [`PUT ${FINDING}/explanation`]: finding({ state: 'explained', explanation: words(true) }) }, {}, async (page) => {
         await page.click('Say why it is right');
@@ -434,8 +434,8 @@ const differs = (over = {}) => ({
     id: 71, finding_type: 'recorded_tax_differs_from_rule_in_force', finding_type_description: 'The two figures differ. Neither is said to be right.', finding_type_description_ar: 'يختلف الرقمان.',
     affected_periods: ['2025-Q3'], confidence: 'rule_applied', confidence_description: 'Worked out from an approved rule.', confidence_description_ar: 'محسوب من قاعدة معتمَدة.',
     remediation: 'Compare it with the return that was filed.', remediation_ar: 'قارِنه بالإقرار المقدَّم.',
-    figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500', sales_base: '10000.000' }, figures_state: 'ok', figures_reason: null, figures_reason_ar: null,
-    currency: 'KWD', rules: [{ rule_version_id: 9, title: 'Standard rate', title_ar: 'النسبة الأساسية', version: '2025.01', from: '2025-07-01', to: '2025-09-30' }], requests: [], ...over,
+    figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500000', sales_base: '10000.000' }, figures_state: 'ok', figures_reason: null, figures_reason_ar: null,
+    currency: 'KWD', currency_decimals: 3, rules: [{ rule_version_id: 9, title: 'Standard rate', title_ar: 'النسبة الأساسية', version: '2025.01', from: '2025-07-01', to: '2025-09-30' }], requests: [], ...over,
 });
 const compared = (over = {}, meta = {}) => ({
     data: {
@@ -461,7 +461,7 @@ test('a comparison says how many periods it reached and why the others are not a
 });
 
 test('the amounts of a comparison are withheld whole, and it says from whom', async () => {
-    const kept = { figures: null, figures_state: 'not_permitted', figures_reason: 'Seeing them needs two rights.', figures_reason_ar: 'يتطلب عرضها صلاحيتين.', currency: null };
+    const kept = { figures: null, figures_state: 'not_permitted', figures_reason: 'Seeing them needs two rights.', figures_reason_ar: 'يتطلب عرضها صلاحيتين.', currency: null, currency_decimals: null };
     const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept)] }) });
 
     assert.match(text, /What was found\nSeeing them needs two rights\./);

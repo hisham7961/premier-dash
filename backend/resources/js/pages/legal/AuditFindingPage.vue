@@ -107,7 +107,7 @@ function asked() {
           </div>
           <div v-if="finding.amount !== null">
             <dt>{{ t('legal.audit.finding.amount') }}</dt>
-            <dd><MoneyText :value="finding.amount" :currency="finding.currency" /></dd>
+            <dd><MoneyText :value="finding.amount" :currency="finding.currency" :decimals="finding.currency_decimals" /></dd>
           </div>
           <div v-if="finding.party">
             <dt>{{ t('legal.audit.finding.party') }}</dt>
@@ -153,7 +153,7 @@ function asked() {
           <div v-for="value in values" :key="value.key">
             <dt>{{ words(value, 'label') }}</dt>
             <dd v-if="value.withheld" class="quiet">{{ t('legal.audit.finding.withheld') }}</dd>
-            <dd v-else><FactValue :value="value.said" :kind="value.kind" :currency="value.currency" /></dd>
+            <dd v-else><FactValue :value="value.said" :kind="value.kind" :currency="value.currency" :decimals="value.currency_decimals" /></dd>
           </div>
         </dl>
       </PageSection>
