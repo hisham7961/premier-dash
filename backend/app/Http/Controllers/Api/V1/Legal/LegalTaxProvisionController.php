@@ -8,6 +8,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Tax\TaxProvisions;
 use App\Domain\Legal\Tax\TaxType;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxProvision;
 use Illuminate\Http\JsonResponse;
@@ -142,7 +143,7 @@ class LegalTaxProvisionController extends Controller
             'period_from' => ['required', 'date_format:Y-m-d'],
             'period_to' => ['required', 'date_format:Y-m-d', 'after_or_equal:period_from'],
             'amount' => ['required', 'numeric', 'min:0'],
-            'currency_code' => ['required', 'string', 'size:3'],
+            'currency_code' => ['required', ...Currency::codeRules()],
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
             'basis_ar' => ['required', 'string', 'min:12', 'max:4000'],
         ]);

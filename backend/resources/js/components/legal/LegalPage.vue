@@ -1,0 +1,77 @@
+<script setup>
+/*
+ * A page of the Legal & Compliance Center: its title, whose filings it reads, and its content.
+ *
+ * `entity` and `period` offer the two choices the center remembers from page to page. A page that
+ * asks for an entity draws its content only once there is one, so it never has to decide what to
+ * show for nobody. See `README.md` beside this file.
+ */
+import { computed } from 'vue';
+import EntityPicker from './EntityPicker.vue';
+import PeriodPicker from './PeriodPicker.vue';
+import PageBody from '../PageBody.vue';
+import PageHeader from '../PageHeader.vue';
+import StateBlock from '../StateBlock.vue';
+import { useLegalEntityStore } from '../../stores/legalEntities.js';
+import { useLegalEntity } from '../../composables/useLegalScope.js';
+import { useI18n } from '../../i18n/index.js';
+
+const props = defineProps({
+    title: { type: String, required: true },
+    subtitle: { type: String, default: null },
+    /** The page answers for one legal entity. */
+    entity: { type: Boolean, default: false },
+    /** The page answers for one filing period. */
+    period: { type: Boolean, default: false },
+});
+
+const { t } = useI18n();
+const directory = useLegalEntityStore();
+
+if (props.entity) useLegalEntity();
+
+const waiting = computed(() => {
+    if (!props.entity || directory.entity !== null) return null;
+    if (directory.state === 'ready') return 'empty';
+
+    return directory.state === 'idle' ? 'loading' : directory.state;
+});
+</script>
+
+<template>
+  <PageBody>
+    <PageHeader :title="title" :subtitle="subtitle">
+      <template #actions><slot name="actions" /></template>
+    </PageHeader>
+
+    <StateBlock
+      v-if="waiting"
+      :state="waiting"
+      :title="waiting === 'empty' ? t('legal.frame.noEntity') : null"
+      :body="waiting === 'empty' ? t('legal.frame.noEntityBody') : null"
+      :rows="4"
+      @retry="directory.load()"
+    />
+
+    <template v-else>
+      <div v-if="entity || period || $slots.choices" class="choices">
+        <EntityPicker v-if="entity" class="choices__entity" />
+        <PeriodPicker v-if="period" class="choices__other" />
+        <slot name="choices" />
+      </div>
+
+      <slot />
+    </template>
+  </PageBody>
+</template>
+
+<style scoped>
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px 16px;
+}
+.choices__entity { flex: 1 1 320px; max-width: 620px; }
+.choices__other { flex: 0 1 200px; }
+</style>

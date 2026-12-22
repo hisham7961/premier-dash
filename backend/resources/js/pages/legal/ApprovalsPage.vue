@@ -29,22 +29,20 @@
  * because a reader who approves a rule version and then wonders why it is not in force has been
  * failed by this screen rather than by the engine.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
+import { computed, ref, watch } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
-import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
-const filters = useFilterStore();
 
 const status = ref('pending');
 const open = ref(null);
@@ -53,20 +51,16 @@ const qualification = ref('');
 const busy = ref(false);
 const refusal = ref(null);
 
-const queue = useResource((signal) =>
-    api.approvals(status.value === 'all' ? {} : { status: status.value }, signal));
+/*
+ * A company's request is in the queue only while that company is in the selection, so the queue is
+ * asked for again with the selection as well as with the status.
+ */
+const queue = useCompanyResource(
+    (signal) => api.approvals(status.value === 'all' ? {} : { status: status.value }, signal),
+    () => status.value,
+);
 
 const detail = useResource((signal) => api.approval(open.value, signal));
-
-onMounted(() => queue.load());
-
-/*
- * A company-scoped request is in the queue only while its company is in the selection, so a scope
- * change genuinely changes the answer. Reloading on it is §3's "cancel or segregate stale requests
- * after scope switches" applied to a list rather than to a figure.
- */
-watch(() => filters.companies, () => queue.load(), { deep: true });
-watch(status, () => queue.load());
 
 watch(open, () => {
     refusal.value = null;
@@ -131,129 +125,118 @@ async function decide(action) {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.approval.title')" :subtitle="t('legal.approval.subtitle')" />
+  <LegalPage :title="t('legal.approval.title')" :subtitle="t('legal.approval.subtitle')">
+    <UiCard>
+      <p v-if="meta?.note" class="approval-note">{{ meta.note }}</p>
 
-    <PageBody>
-      <LegalModuleNav />
+      <div class="approval-filter">
+        <label class="approval-filter__field">
+          <span class="approval-filter__label">{{ t('legal.approval.status') }}</span>
+          <select v-model="status" class="approval-filter__select">
+            <option v-for="value in STATUSES" :key="value" :value="value">
+              {{ t(`legal.approval.state.${value}`) }}
+            </option>
+          </select>
+        </label>
 
-      <UiCard>
-        <p v-if="meta?.note" class="approval-note">{{ meta.note }}</p>
+        <p v-if="meta" class="approval-filter__count figures">
+          {{ isolateFigures(t('legal.approval.waiting', { n: meta.pending })) }}
+        </p>
+      </div>
+    </UiCard>
 
-        <div class="approval-filter">
-          <label class="approval-filter__field">
-            <span class="approval-filter__label">{{ t('legal.approval.status') }}</span>
-            <select v-model="status" class="approval-filter__select">
-              <option v-for="value in STATUSES" :key="value" :value="value">
-                {{ t(`legal.approval.state.${value}`) }}
-              </option>
-            </select>
-          </label>
+    <!--
+      The payload, in full, beside the decision. The digest check only means anything if the
+      decider saw what they are deciding, and a hash beside a title proves nothing to a person.
 
-          <p v-if="meta" class="approval-filter__count figures">
-            {{ isolateFigures(t('legal.approval.waiting', { n: meta.pending })) }}
-          </p>
-        </div>
-      </UiCard>
-
-      <!--
-        The payload, in full, beside the decision. The digest check only means anything if the
-        decider saw what they are deciding, and a hash beside a title proves nothing to a person.
-
-        Above the list, not below it: opened from the fourth row of five, a panel appended after
-        the list is off the fold, and the reader learns the button did nothing.
-      -->
-      <UiCard v-if="open !== null" class="approval-detail">
-        <StateBlock
-          v-if="detail.state.value !== 'ready'"
-          :state="detail.state.value === 'idle' ? 'loading' : detail.state.value"
-          :rows="3"
-          @retry="detail.load()"
-        />
-
-        <template v-else-if="current">
-          <div class="approval-row__head">
-            <p class="approval-row__title">{{ labelFor(current) }}</p>
-            <UiButton variant="ghost" @click="open = null">{{ t('app.close') }}</UiButton>
-          </div>
-
-          <p class="approval-detail__label">{{ t('legal.approval.payload') }}</p>
-          <pre v-if="payloadText" class="approval-detail__payload">{{ payloadText }}</pre>
-          <!--
-            Withheld by name, not absent. The server serves the payload to whoever may act on it —
-            the operation's own decider, and the requester who wrote it — and withholds it from
-            everybody else who may open the centre. A reader who saw nothing here would read a
-            request about nothing; a reader who sees this knows there is something and that it is
-            not theirs to read.
-          -->
-          <p v-else class="approval-detail__withheld">
-            {{ t(`legal.approval.withheld.${current.payload_withheld_because ?? 'unknown'}`) }}
-          </p>
-
-          <p class="approval-detail__label">{{ t('legal.approval.history') }}</p>
-          <ul class="approval-detail__events">
-            <li v-for="(event, index) in current.events ?? []" :key="index">
-              <span class="approval-detail__event">{{ t(`legal.approval.event.${event.action}`) }}</span>
-              <span v-if="event.actor">{{ event.actor }}</span>
-              <span v-if="when(event.at)" class="figures">{{ when(event.at) }}</span>
-              <span v-if="event.note" class="approval-detail__note">{{ event.note }}</span>
-            </li>
-          </ul>
-
-          <template v-if="current.status === 'pending'">
-            <label class="approval-detail__field">
-              <span class="approval-filter__label">{{ t('legal.approval.note') }}</span>
-              <textarea v-model="note" rows="2" class="approval-detail__input" />
-            </label>
-
-            <!--
-              Only where the operation asks for it. §4's qualified reviewer is a claim about who
-              decided, so it is typed rather than inferred from a role.
-            -->
-            <label v-if="current.needs_a_stated_qualification" class="approval-detail__field">
-              <span class="approval-filter__label">{{ t('legal.approval.qualification') }}</span>
-              <input v-model="qualification" type="text" class="approval-detail__input" />
-            </label>
-
-            <p v-if="refusal" class="approval-detail__refusal">
-              {{ t('legal.approval.refused') }}
-              <span v-for="problem in refusal" :key="problem">
-                {{ t(`legal.approval.problem.${problem}`) }}
-              </span>
-            </p>
-
-            <div class="approval-row__acts">
-              <UiButton
-                v-if="current.may_decide"
-                :disabled="busy"
-                @click="decide('approve')"
-              >{{ t('legal.approval.approve') }}</UiButton>
-              <UiButton
-                v-if="current.may_decide"
-                variant="ghost"
-                :disabled="busy"
-                @click="decide('reject')"
-              >{{ t('legal.approval.reject') }}</UiButton>
-              <UiButton
-                v-if="current.is_mine"
-                variant="ghost"
-                :disabled="busy"
-                @click="decide('withdraw')"
-              >{{ t('legal.approval.withdraw') }}</UiButton>
-            </div>
-          </template>
-        </template>
-      </UiCard>
-
+      Above the list, not below it: opened from the fourth row of five, a panel appended after
+      the list is off the fold, and the reader learns the button did nothing.
+    -->
+    <UiCard v-if="open !== null" class="approval-detail">
       <StateBlock
-        v-if="queue.state.value !== 'ready'"
-        :state="queue.state.value === 'idle' ? 'loading' : queue.state.value"
-        :rows="4"
-        @retry="queue.load()"
+        v-if="detail.state.value !== 'ready'"
+        :state="detail.state.value === 'idle' ? 'loading' : detail.state.value"
+        :rows="3"
+        @retry="detail.load()"
       />
 
+      <template v-else-if="current">
+        <div class="approval-row__head">
+          <p class="approval-row__title">{{ labelFor(current) }}</p>
+          <UiButton variant="ghost" @click="open = null">{{ t('app.close') }}</UiButton>
+        </div>
+
+        <p class="approval-detail__label">{{ t('legal.approval.payload') }}</p>
+        <pre v-if="payloadText" class="approval-detail__payload">{{ payloadText }}</pre>
+        <!--
+          Withheld by name, not absent. The server serves the payload to whoever may act on it —
+          the operation's own decider, and the requester who wrote it — and withholds it from
+          everybody else who may open the centre. A reader who saw nothing here would read a
+          request about nothing; a reader who sees this knows there is something and that it is
+          not theirs to read.
+        -->
+        <p v-else class="approval-detail__withheld">
+          {{ t(`legal.approval.withheld.${current.payload_withheld_because ?? 'unknown'}`) }}
+        </p>
+
+        <p class="approval-detail__label">{{ t('legal.approval.history') }}</p>
+        <ul class="approval-detail__events">
+          <li v-for="(event, index) in current.events ?? []" :key="index">
+            <span class="approval-detail__event">{{ t(`legal.approval.event.${event.action}`) }}</span>
+            <span v-if="event.actor">{{ event.actor }}</span>
+            <span v-if="when(event.at)" class="figures">{{ when(event.at) }}</span>
+            <span v-if="event.note" class="approval-detail__note">{{ event.note }}</span>
+          </li>
+        </ul>
+
+        <template v-if="current.status === 'pending'">
+          <label class="approval-detail__field">
+            <span class="approval-filter__label">{{ t('legal.approval.note') }}</span>
+            <textarea v-model="note" rows="2" class="approval-detail__input" />
+          </label>
+
+          <!--
+            Only where the operation asks for it. §4's qualified reviewer is a claim about who
+            decided, so it is typed rather than inferred from a role.
+          -->
+          <label v-if="current.needs_a_stated_qualification" class="approval-detail__field">
+            <span class="approval-filter__label">{{ t('legal.approval.qualification') }}</span>
+            <input v-model="qualification" type="text" class="approval-detail__input" />
+          </label>
+
+          <p v-if="refusal" class="approval-detail__refusal">
+            {{ t('legal.approval.refused') }}
+            <span v-for="problem in refusal" :key="problem">
+              {{ t(`legal.approval.problem.${problem}`) }}
+            </span>
+          </p>
+
+          <div class="approval-row__acts">
+            <UiButton
+              v-if="current.may_decide"
+              :disabled="busy"
+              @click="decide('approve')"
+            >{{ t('legal.approval.approve') }}</UiButton>
+            <UiButton
+              v-if="current.may_decide"
+              variant="ghost"
+              :disabled="busy"
+              @click="decide('reject')"
+            >{{ t('legal.approval.reject') }}</UiButton>
+            <UiButton
+              v-if="current.is_mine"
+              variant="ghost"
+              :disabled="busy"
+              @click="decide('withdraw')"
+            >{{ t('legal.approval.withdraw') }}</UiButton>
+          </div>
+        </template>
+      </template>
+    </UiCard>
+
+    <ResourceState :resource="queue">
       <StateBlock
-        v-else-if="rows.length === 0"
+        v-if="rows.length === 0"
         state="empty"
         :title="t('legal.approval.none')"
         :body="t('legal.approval.noneBody')"
@@ -318,9 +301,8 @@ async function decide(action) {
           </div>
         </li>
       </ul>
-
-    </PageBody>
-  </div>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>

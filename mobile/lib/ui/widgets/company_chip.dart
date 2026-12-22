@@ -233,8 +233,8 @@ Color companyChipInk(Color accent, Brightness brightness) {
 /// filter sheet to a single company, would get the same chip on every row: no information, and a
 /// line of a list tile that a phone does not have to spare.
 ///
-/// The empty selection is this app's "every company I may see" — not "none" — exactly as
-/// `FiltersController.query` sends it, so it is read as the grant.
+/// An empty selection is one that is not known yet, and until it is the rows keep their labels:
+/// a label too many costs a line, and one too few leaves a row nobody can place.
 ///
 /// [granted] is `FiltersController.available`, which the shell fills from the session payload's
 /// own `companies`: the reader's GRANT, not the scope they are currently resolved to.
@@ -255,6 +255,9 @@ bool companyScopeControlVisible(List<Company> granted) => granted.length > 1;
 
 /// What the figures on the screen currently cover.
 enum CompanyScopeKind {
+  /// Not known yet: the session has not said.
+  none,
+
   /// Every company this reader may see.
   all,
 
@@ -284,13 +287,12 @@ class CompanyScope {
 
 /// [granted] and [selected] read as a statement about scope.
 ///
-/// An empty selection means every company the reader may see — the store's own spelling of
-/// "all", and what an empty company filter sends. Every company ticked by hand is still every
-/// company, guarded on the grant being known: a reader whose grant has not arrived yet has none,
-/// and a selection is not "all" of nothing.
+/// "All" is every company ticked, guarded on the grant being known: a reader whose grant has not
+/// arrived yet has none, and a selection is not "all" of nothing. An empty selection is not all
+/// of anything either; the server answers it for one company.
 CompanyScope companyScope(List<Company> granted, Set<int> selected) {
   if (selected.isEmpty) {
-    return CompanyScope(kind: CompanyScopeKind.all, id: null, count: granted.length);
+    return const CompanyScope(kind: CompanyScopeKind.none, id: null, count: 0);
   }
 
   if (granted.isNotEmpty && selected.length == granted.length) {

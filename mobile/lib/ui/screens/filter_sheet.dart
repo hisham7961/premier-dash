@@ -165,16 +165,19 @@ class ScopePill extends StatelessWidget {
   }
 
   /// "All companies" or a count. Not used for a single named company, which is its chip.
-  static String _written(Strings strings, CompanyScope scope) => scope.kind == CompanyScopeKind.all
-      ? strings('filters.allCompanies')
-      : strings.plural('filters.nCompanies', scope.count);
+  static String _written(Strings strings, CompanyScope scope) => switch (scope.kind) {
+    CompanyScopeKind.none => strings('filters.companies'),
+    CompanyScopeKind.all => strings('filters.allCompanies'),
+    _ => strings.plural('filters.nCompanies', scope.count),
+  };
 
   /// How many companies the figures cover, as a bare grouped numeral.
   ///
   /// Grouped and isolated through `Formats`, not interpolated: a raw `int` in an Arabic line is
   /// how a number ends up at the wrong end of it.
-  static String _counted(Strings strings, CompanyScope scope) =>
-      Formats(strings.locale.languageCode).count(scope.count);
+  static String _counted(Strings strings, CompanyScope scope) => scope.kind == CompanyScopeKind.none
+      ? ''
+      : Formats(strings.locale.languageCode).count(scope.count);
 
   /// What a screen reader is told, and what the tooltip says — the company's name included
   /// wherever the control is about exactly one. The chip's own label is suppressed so that the
@@ -369,19 +372,32 @@ class _FilterSheetState extends State<_FilterSheet> {
     Navigator.of(context).pop();
   }
 
-  /// "Every company I may see", which is sent as no company filter at all.
+  bool get _everyCompany => _companies.length == widget.filters.available.length;
+
+  void _choose(Set<int> companies) => setState(
+    () => _companies
+      ..clear()
+      ..addAll(companies),
+  );
+
+  /// Every company there is, named one by one: a request that names none is answered for one.
   Widget _allCompanies(Strings strings) => FilterChip(
     label: Text(strings('filters.allCompanies')),
-    selected: _companies.isEmpty,
-    onSelected: (_) => setState(_companies.clear),
+    selected: _everyCompany,
+    onSelected: (_) => _choose({for (final company in widget.filters.available) company.id}),
   );
 
   Widget _companyChip(Company company) => FilterChip(
     label: Text(company.displayName),
-    selected: _companies.contains(company.id),
-    onSelected: (_) => setState(() {
-      _companies.contains(company.id) ? _companies.remove(company.id) : _companies.add(company.id);
-    }),
+    selected: !_everyCompany && _companies.contains(company.id),
+    onSelected: (_) => _choose(
+      companyTapped(
+        {..._companies},
+        company.id,
+        available: widget.filters.available.length,
+        canCombine: widget.filters.canCombine,
+      ),
+    ),
   );
 
   /// Whether this account's heading is a control or only a label.
@@ -395,13 +411,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       account.companies.length == 1 || widget.filters.canCombine;
 
   /// Exactly this account's companies — no more, and not added to what was already chosen.
-  void _takeWhole(CompanyAccount account) {
-    setState(() {
-      _companies
-        ..clear()
-        ..addAll(account.companyIds);
-    });
-  }
+  void _takeWhole(CompanyAccount account) => _choose(account.companyIds);
 
   Future<void> _pickRange() async {
     final now = DateTime.now();
@@ -509,12 +519,12 @@ class _FilterSheetState extends State<_FilterSheet> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _allCompanies(strings),
+                      if (filters.canCombine) _allCompanies(strings),
                       for (final company in filters.available) _companyChip(company),
                     ],
                   )
                 else ...[
-                  _allCompanies(strings),
+                  if (filters.canCombine) _allCompanies(strings),
                   for (final account in filters.accounts) ...[
                     if (account.name != null) ...[
                       const SizedBox(height: 12),

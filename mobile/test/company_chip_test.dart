@@ -313,14 +313,16 @@ void main() {
   // ── What the control says ──────────────────────────────────────────────────────────────
 
   group('the scope', () {
-    test('an empty selection is all of them', () {
+    test('a selection that is not known yet is not called all of them', () {
       final scope = companyScope(_two, const {});
-      expect(scope.kind, CompanyScopeKind.all);
-      expect(scope.count, 2);
+      expect(scope.kind, CompanyScopeKind.none);
+      expect(scope.count, 0);
     });
 
-    test('every company ticked by hand is still all of them', () {
-      expect(companyScope(_two, const {1, 2}).kind, CompanyScopeKind.all);
+    test('every company ticked is all of them', () {
+      final scope = companyScope(_two, const {1, 2});
+      expect(scope.kind, CompanyScopeKind.all);
+      expect(scope.count, 2);
     });
 
     test('one is one, and names it', () {
@@ -465,7 +467,22 @@ void main() {
       expect(find.byType(TextButton), findsNothing);
     });
 
-    testWidgets('says "All companies" when nothing is narrowed', (tester) async {
+    testWidgets('says "All companies" when every one is chosen', (tester) async {
+      await _pump(
+        tester,
+        Scaffold(
+          appBar: AppBar(
+            actions: [
+              ScopePill(filters: _granted(_two, selected: {1, 2})),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.text('All companies'), findsOneWidget);
+    });
+
+    testWidgets('claims nothing about the scope until the session has said', (tester) async {
       await _pump(
         tester,
         Scaffold(
@@ -473,7 +490,8 @@ void main() {
         ),
       );
 
-      expect(find.text('All companies'), findsOneWidget);
+      expect(find.text('All companies'), findsNothing);
+      expect(find.text('Companies'), findsOneWidget);
     });
 
     testWidgets('counts a selection of several', (tester) async {
@@ -536,7 +554,7 @@ void main() {
     });
 
     testWidgets('opens the filter sheet on the companies, not on the period', (tester) async {
-      final filters = _granted(_two);
+      final filters = _granted(_two, selected: {1, 2});
       await _pump(
         tester,
         Scaffold(
@@ -597,12 +615,16 @@ void main() {
       expect(find.text('2 companies'), findsNothing);
     });
 
-    testWidgets('counts the whole grant when nothing is narrowed', (tester) async {
+    testWidgets('counts every company when every one is chosen', (tester) async {
       final three = [..._two, _company(3, 'Third')];
       await _pump(
         tester,
         Scaffold(
-          appBar: AppBar(actions: [ScopePill(filters: _granted(three), compact: true)]),
+          appBar: AppBar(
+            actions: [
+              ScopePill(filters: _granted(three, selected: {1, 2, 3}), compact: true),
+            ],
+          ),
         ),
       );
 
@@ -631,7 +653,7 @@ void main() {
     });
 
     testWidgets('opens the same sheet on the same section', (tester) async {
-      final filters = _granted(_two);
+      final filters = _granted(_two, selected: {1, 2});
       await _pump(
         tester,
         Scaffold(

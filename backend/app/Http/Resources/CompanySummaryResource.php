@@ -46,8 +46,9 @@ class CompanySummaryResource extends JsonResource
              *
              *   - `CompanyController::index` maps `CompanyContext::companies()`, which is the
              *     resolved scope and therefore a subset of the grant;
-             *   - `UserResource` maps the signed-in user's own `companies` relation, and is
-             *     only ever built for the authenticated user (login and `/me`);
+             *   - `UserResource` maps `ScopeSelection::choicesFor()`, the companies that user may
+             *     choose between, and is only ever built for the authenticated user (login and
+             *     `/me`);
              *   - `RecordSourceResource::companies()` intersects with `grantedIds()` itself.
              *
              * A reader's granted connections are exactly the connections of their granted

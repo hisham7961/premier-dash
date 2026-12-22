@@ -35,66 +35,31 @@
  * right one. So the rules in force are listed for every tax, measurable or not, and the state
  * column tells them apart in a word.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
+import { computed } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
-import StateBlock from '../../components/StateBlock.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { useResource } from '../../composables/useResource.js';
+import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { formatNumber } from '../../lib/format.js';
-import { filingPeriodFor, filingPeriodLabel, filingPeriods } from '../../lib/filingPeriods.js';
+import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { leadRow, taxRows, unmeasuredCount } from '../../lib/otherTaxes.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
 
-const entityId = ref(null);
-const period = ref(null);
+const { period } = useFilingPeriod();
 
-/*
- * The same menu the tax position offers, from the same module rather than a second copy of the
- * quarter arithmetic: the two screens are halves of one filing question, and a reader comparing
- * them across different windows is comparing nothing.
- */
-const PERIODS = filingPeriods();
+const periodLabel = computed(() => filingPeriodLabel(period.value, t));
 
-const chosenPeriod = computed(() => filingPeriodFor(PERIODS, period.value));
+const position = useEntityResource(
+    (entity, signal) => api.otherTaxes(entity, { from: period.value.from, to: period.value.to }, signal),
+    () => period.value.key,
+);
 
-const entities = useResource((signal) => api.entities({}, signal));
-
-const position = useResource((signal) => {
-    const chosen = chosenPeriod.value;
-
-    return api.otherTaxes(entityId.value, { from: chosen.from, to: chosen.to }, signal);
-});
-
-onMounted(async () => {
-    await entities.load();
-
-    const rows = entities.data.value?.data ?? [];
-
-    if (rows.length > 0) {
-        entityId.value = rows[0].id;
-        period.value = PERIODS[0].key;
-        await position.load();
-    }
-});
-
-/*
- * Reloading on a change of entity or period is not a convenience. A withholding figure drawn for
- * the previous quarter, sitting under this quarter's heading, is the most confidently wrong thing
- * this screen could show. `useResource` aborts the older request, so the last choice answers.
- */
-watch([entityId, period], () => {
-    if (entityId.value !== null) position.load();
-});
-
-const entityRows = computed(() => entities.data.value?.data ?? []);
 const payload = computed(() => position.data.value?.data ?? null);
 const meta = computed(() => position.data.value?.meta ?? null);
 
@@ -103,10 +68,6 @@ const lead = computed(() => leadRow(rows.value));
 const unmeasured = computed(() => unmeasuredCount(rows.value));
 
 const countOf = (n) => formatNumber(n ?? 0, { locale: locale.value, decimals: 0 });
-
-function periodLabel(row) {
-    return filingPeriodLabel(row, t);
-}
 
 function taxName(tax) {
     return t(`legal.otherTax.tax.${tax}`);
@@ -188,245 +149,189 @@ function reasonIn(block) {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.otherTax.title')" :subtitle="t('legal.otherTax.subtitle')" />
-
-    <PageBody>
-      <LegalModuleNav />
-
-      <StateBlock
-        v-if="entities.state.value !== 'ready'"
-        :state="entities.state.value === 'idle' ? 'loading' : entities.state.value"
-        :rows="3"
-        @retry="entities.load()"
-      />
-
-      <StateBlock
-        v-else-if="entityRows.length === 0"
-        state="empty"
-        :title="t('legal.otherTax.noEntity')"
-        :body="t('legal.otherTax.noEntityBody')"
-      />
-
-      <template v-else>
-        <!--
-          Two choices and no more: the entity that files and the period it files for. Which
-          companies are counted is the server's answer rather than the reader's option, so there is
-          no company control here and the shared analytics range is deliberately not used.
-        -->
-        <UiCard>
-          <div class="otax-choices">
-            <label class="otax-choices__field">
-              <span class="otax-choices__label">{{ t('legal.otherTax.entity') }}</span>
-              <select v-model="entityId" class="otax-choices__select">
-                <option v-for="row in entityRows" :key="row.id" :value="row.id">
-                  {{ locale === 'ar' && row.name_ar ? row.name_ar : row.name }}
-                </option>
-              </select>
-            </label>
-
-            <label class="otax-choices__field">
-              <span class="otax-choices__label">{{ t('legal.otherTax.period') }}</span>
-              <select v-model="period" class="otax-choices__select">
-                <option v-for="row in PERIODS" :key="row.key" :value="row.key">
-                  {{ periodLabel(row) }}
-                </option>
-              </select>
-            </label>
-          </div>
-        </UiCard>
-
-        <StateBlock
-          v-if="position.state.value !== 'ready'"
-          :state="position.state.value === 'idle' ? 'loading' : position.state.value"
-          :rows="4"
-          @retry="position.load()"
-        />
-
-        <template v-else>
-          <!--
-            The lead. The one tax on this screen that can be estimated at all, set large and
-            alone — and never without the word "estimated" in its label, the badge MoneyText draws
-            for an estimate, and the server's basis printed below rather than hidden in a title
-            attribute. Where even this is unavailable it reads as unavailable: the region does not
-            disappear, because a hero that vanishes when there is nothing to show leaves a gap a
-            reader fills with nought.
-          -->
-          <UiCard v-if="lead">
-            <div class="otax-lead">
-              <div class="otax-lead__figure">
-                <p class="otax-lead__tax">{{ taxName(lead.tax) }}</p>
-                <p class="otax-lead__label">{{ t('legal.otherTax.estimated') }}</p>
-                <p
-                  class="otax-lead__value"
-                  :class="{ 'otax-lead__value--unknown': !isAvailable(lead.estimated) }"
-                >
-                  <MoneyText v-if="isAvailable(lead.estimated)" :metric="lead.estimated" />
-                  <template v-else>{{ t('legal.otherTax.estimatedUnknown') }}</template>
-                </p>
-                <p v-if="leadBasis" class="otax-lead__reason">{{ leadBasis }}</p>
-              </div>
-
-              <div class="otax-lead__scope">
-                <p class="otax-lead__period">{{ periodLabel(chosenPeriod) }}</p>
-                <p v-if="unmeasuredLine" class="otax-lead__line figures">{{ unmeasuredLine }}</p>
-                <p v-if="meta?.estimate_note" class="otax-lead__note">{{ meta.estimate_note }}</p>
-              </div>
-            </div>
-          </UiCard>
-
-          <!--
-            Every tax, in one dense table rather than three identical cards. The state column is a
-            word, not a colour: a printed export and a colour-blind reader have to get the same
-            information, and on this screen most of those words are a refusal.
-          -->
-          <section class="otax-group" :aria-label="t('legal.otherTax.whereEachStands')">
-            <h2 class="otax-group__heading">{{ t('legal.otherTax.whereEachStands') }}</h2>
-
-            <table class="otax-table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('legal.otherTax.taxLabel') }}</th>
-                  <th scope="col">{{ t('legal.otherTax.stateLabel') }}</th>
-                  <th scope="col" class="otax-table__num">{{ t('legal.otherTax.base') }}</th>
-                  <th scope="col" class="otax-table__num">{{ t('legal.otherTax.estimated') }}</th>
-                  <th scope="col" class="otax-table__num">{{ t('legal.otherTax.rulesInForce') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in rows" :key="row.tax">
-                  <th scope="row" class="otax-table__name">{{ taxName(row.tax) }}</th>
-                  <td>
-                    <span class="otax-state" :class="`otax-state--${row.state}`">
-                      {{ stateWord(row) }}
-                    </span>
-                  </td>
-                  <!--
-                    MoneyText prints an unavailable figure's own reason rather than a zero, and
-                    takes the figure's own scale rather than a global two decimals — which is what
-                    keeps a dinar's three places and a dirham's two both right on one screen.
-                  -->
-                  <!--
-                    `data-label` is not decoration: below 620px the header row is hidden and each
-                    cell prints its own label from this attribute. A narrow layout that dropped the
-                    headers would leave two bare money figures and a count with nothing saying
-                    which is the base and which is the tax.
-                  -->
-                  <td class="otax-table__num" :data-label="t('legal.otherTax.base')">
-                    <MoneyText :metric="row.base" />
-                  </td>
-                  <td class="otax-table__num" :data-label="t('legal.otherTax.estimated')">
-                    <MoneyText :metric="row.estimated" />
-                  </td>
-                  <td class="otax-table__num figures" :data-label="t('legal.otherTax.rulesInForce')">
-                    {{ isolateFigures(t('legal.otherTax.ruleCount', { n: countOf(row.rules.length) })) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p v-if="meta?.unmeasured_note" class="otax-group__note">{{ meta.unmeasured_note }}</p>
-          </section>
-
-          <!--
-            One region per tax, carrying the sentences. This is where "we hold a rule and cannot
-            measure its base" is told apart from "we hold no rule", which is the distinction the
-            endpoint exists for.
-          -->
-          <section
-            v-for="row in rows"
-            :key="`detail-${row.tax}`"
-            class="otax-group"
-            :aria-label="taxName(row.tax)"
-          >
-            <h2 class="otax-group__heading">{{ taxName(row.tax) }}</h2>
-
-            <dl class="otax-facts">
-              <dt>{{ t('legal.otherTax.measuredOnLabel') }}</dt>
-              <dd>{{ t(`legal.otherTax.measuredOn.${row.tax}`) }}</dd>
-            </dl>
-
-            <p v-if="taxSentence(row)" class="otax-group__why">{{ taxSentence(row) }}</p>
-            <p v-if="rateSentence(row)" class="otax-group__why">{{ rateSentence(row) }}</p>
-
-            <!--
-              Excluded AND counted. Suppliers whose country is not recorded are left out of the
-              base rather than assumed resident or foreign, and the count is published because a
-              base over nine of fourteen suppliers that does not say so is a base that will be read
-              as covering all fourteen. The amount carries the payload's own functional currency,
-              and where those documents were in currencies that cannot be added together the count
-              stands alone rather than being printed as nought.
-            -->
-            <div v-if="excludedFor(row)" class="otax-excluded">
-              <p class="otax-excluded__head">
-                <span class="otax-excluded__label">{{ t('legal.otherTax.excluded') }}</span>
-                <span class="figures">{{ excludedLine(excludedFor(row)) }}</span>
-                <MoneyText
-                  v-if="excludedFor(row).amount !== null"
-                  :value="excludedFor(row).amount"
-                  :currency="excludedFor(row).currency"
-                />
-              </p>
-              <p v-if="excludedFor(row).amount === null" class="otax-group__why">
-                {{ t('legal.otherTax.excludedAmountUnknown') }}
-              </p>
-              <p v-if="reasonIn(excludedFor(row))" class="otax-group__why">
-                {{ reasonIn(excludedFor(row)) }}
-              </p>
-            </div>
-
-            <!--
-              Which rules are in force for this tax, whether or not any figure could be derived.
-              §33 asks an approved rule version's calculations to be reproducible, and a reader
-              checking a period needs the version ids rather than only the rate.
-            -->
-            <p v-if="row.rules.length === 0 && !row.missing" class="otax-group__note">
-              {{ t('legal.otherTax.noRules') }}
-            </p>
-            <table v-else-if="row.rules.length > 0" class="otax-table otax-table--rules">
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('legal.otherTax.ruleKey') }}</th>
-                  <th scope="col" class="otax-table__num">{{ t('legal.otherTax.rate') }}</th>
-                  <th scope="col" class="otax-table__num">{{ t('legal.otherTax.ruleVersion') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="rule in row.rules" :key="rule.rule_version_id">
-                  <td><code class="otax-table__key">{{ rule.key }}</code></td>
-                  <td class="otax-table__num">{{ rateText(rule.rate) }}</td>
-                  <td class="otax-table__num">{{ countOf(rule.rule_version_id) }}</td>
-                </tr>
-              </tbody>
-            </table>
-
+  <LegalPage :title="t('legal.otherTax.title')" :subtitle="t('legal.otherTax.subtitle')" entity period>
+    <ResourceState :resource="position">
+      <!--
+        The lead. The one tax on this screen that can be estimated at all, set large and
+        alone — and never without the word "estimated" in its label, the badge MoneyText draws
+        for an estimate, and the server's basis printed below rather than hidden in a title
+        attribute. Where even this is unavailable it reads as unavailable: the region does not
+        disappear, because a hero that vanishes when there is nothing to show leaves a gap a
+        reader fills with nought.
+      -->
+      <UiCard v-if="lead">
+        <div class="otax-lead">
+          <div class="otax-lead__figure">
+            <p class="otax-lead__tax">{{ taxName(lead.tax) }}</p>
+            <p class="otax-lead__label">{{ t('legal.otherTax.estimated') }}</p>
             <p
-              v-if="row.tax === 'withholding' && meta?.withholding_note"
-              class="otax-group__note"
+              class="otax-lead__value"
+              :class="{ 'otax-lead__value--unknown': !isAvailable(lead.estimated) }"
             >
-              {{ meta.withholding_note }}
+              <MoneyText v-if="isAvailable(lead.estimated)" :metric="lead.estimated" />
+              <template v-else>{{ t('legal.otherTax.estimatedUnknown') }}</template>
             </p>
-          </section>
+            <p v-if="leadBasis" class="otax-lead__reason">{{ leadBasis }}</p>
+          </div>
 
-          <!--
-            The sales tax is a different screen, not a tax this payload forgot. Said once, at the
-            end, with the server's own sentence and a plain link — no arrow appended to it.
-          -->
-          <section
-            v-if="payload?.sales_tax_is_elsewhere"
-            class="otax-group"
-            :aria-label="t('legal.otherTax.salesTax')"
-          >
-            <h2 class="otax-group__heading">{{ t('legal.otherTax.salesTax') }}</h2>
-            <p class="otax-group__note">{{ noteIn(payload.sales_tax_is_elsewhere) }}</p>
-            <router-link class="otax-link" :to="{ name: 'legal.taxPosition' }">
-              {{ t('legal.otherTax.openSalesTax') }}
-            </router-link>
-          </section>
-        </template>
-      </template>
-    </PageBody>
-  </div>
+          <div class="otax-lead__scope">
+            <p class="otax-lead__period">{{ periodLabel }}</p>
+            <p v-if="unmeasuredLine" class="otax-lead__line figures">{{ unmeasuredLine }}</p>
+            <p v-if="meta?.estimate_note" class="otax-lead__note">{{ meta.estimate_note }}</p>
+          </div>
+        </div>
+      </UiCard>
+
+      <!--
+        Every tax, in one dense table rather than three identical cards. The state column is a
+        word, not a colour: a printed export and a colour-blind reader have to get the same
+        information, and on this screen most of those words are a refusal.
+      -->
+      <section class="otax-group" :aria-label="t('legal.otherTax.whereEachStands')">
+        <h2 class="otax-group__heading">{{ t('legal.otherTax.whereEachStands') }}</h2>
+
+        <table class="otax-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('legal.otherTax.taxLabel') }}</th>
+              <th scope="col">{{ t('legal.otherTax.stateLabel') }}</th>
+              <th scope="col" class="otax-table__num">{{ t('legal.otherTax.base') }}</th>
+              <th scope="col" class="otax-table__num">{{ t('legal.otherTax.estimated') }}</th>
+              <th scope="col" class="otax-table__num">{{ t('legal.otherTax.rulesInForce') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.tax">
+              <th scope="row" class="otax-table__name">{{ taxName(row.tax) }}</th>
+              <td>
+                <span class="otax-state" :class="`otax-state--${row.state}`">
+                  {{ stateWord(row) }}
+                </span>
+              </td>
+              <!--
+                MoneyText prints an unavailable figure's own reason rather than a zero, and
+                takes the figure's own scale rather than a global two decimals — which is what
+                keeps a dinar's three places and a dirham's two both right on one screen.
+              -->
+              <!--
+                `data-label` is not decoration: below 620px the header row is hidden and each
+                cell prints its own label from this attribute. A narrow layout that dropped the
+                headers would leave two bare money figures and a count with nothing saying
+                which is the base and which is the tax.
+              -->
+              <td class="otax-table__num" :data-label="t('legal.otherTax.base')">
+                <MoneyText :metric="row.base" />
+              </td>
+              <td class="otax-table__num" :data-label="t('legal.otherTax.estimated')">
+                <MoneyText :metric="row.estimated" />
+              </td>
+              <td class="otax-table__num figures" :data-label="t('legal.otherTax.rulesInForce')">
+                {{ isolateFigures(t('legal.otherTax.ruleCount', { n: countOf(row.rules.length) })) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p v-if="meta?.unmeasured_note" class="otax-group__note">{{ meta.unmeasured_note }}</p>
+      </section>
+
+      <!--
+        One region per tax, carrying the sentences. This is where "we hold a rule and cannot
+        measure its base" is told apart from "we hold no rule", which is the distinction the
+        endpoint exists for.
+      -->
+      <section
+        v-for="row in rows"
+        :key="`detail-${row.tax}`"
+        class="otax-group"
+        :aria-label="taxName(row.tax)"
+      >
+        <h2 class="otax-group__heading">{{ taxName(row.tax) }}</h2>
+
+        <dl class="otax-facts">
+          <dt>{{ t('legal.otherTax.measuredOnLabel') }}</dt>
+          <dd>{{ t(`legal.otherTax.measuredOn.${row.tax}`) }}</dd>
+        </dl>
+
+        <p v-if="taxSentence(row)" class="otax-group__why">{{ taxSentence(row) }}</p>
+        <p v-if="rateSentence(row)" class="otax-group__why">{{ rateSentence(row) }}</p>
+
+        <!--
+          Excluded AND counted. Suppliers whose country is not recorded are left out of the
+          base rather than assumed resident or foreign, and the count is published because a
+          base over nine of fourteen suppliers that does not say so is a base that will be read
+          as covering all fourteen. The amount carries the payload's own functional currency,
+          and where those documents were in currencies that cannot be added together the count
+          stands alone rather than being printed as nought.
+        -->
+        <div v-if="excludedFor(row)" class="otax-excluded">
+          <p class="otax-excluded__head">
+            <span class="otax-excluded__label">{{ t('legal.otherTax.excluded') }}</span>
+            <span class="figures">{{ excludedLine(excludedFor(row)) }}</span>
+            <MoneyText
+              v-if="excludedFor(row).amount !== null"
+              :value="excludedFor(row).amount"
+              :currency="excludedFor(row).currency"
+            />
+          </p>
+          <p v-if="excludedFor(row).amount === null" class="otax-group__why">
+            {{ t('legal.otherTax.excludedAmountUnknown') }}
+          </p>
+          <p v-if="reasonIn(excludedFor(row))" class="otax-group__why">
+            {{ reasonIn(excludedFor(row)) }}
+          </p>
+        </div>
+
+        <!--
+          Which rules are in force for this tax, whether or not any figure could be derived.
+          §33 asks an approved rule version's calculations to be reproducible, and a reader
+          checking a period needs the version ids rather than only the rate.
+        -->
+        <p v-if="row.rules.length === 0 && !row.missing" class="otax-group__note">
+          {{ t('legal.otherTax.noRules') }}
+        </p>
+        <table v-else-if="row.rules.length > 0" class="otax-table otax-table--rules">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('legal.otherTax.ruleKey') }}</th>
+              <th scope="col" class="otax-table__num">{{ t('legal.otherTax.rate') }}</th>
+              <th scope="col" class="otax-table__num">{{ t('legal.otherTax.ruleVersion') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="rule in row.rules" :key="rule.rule_version_id">
+              <td><code class="otax-table__key">{{ rule.key }}</code></td>
+              <td class="otax-table__num">{{ rateText(rule.rate) }}</td>
+              <td class="otax-table__num">{{ countOf(rule.rule_version_id) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p
+          v-if="row.tax === 'withholding' && meta?.withholding_note"
+          class="otax-group__note"
+        >
+          {{ meta.withholding_note }}
+        </p>
+      </section>
+
+      <!--
+        The sales tax is a different screen, not a tax this payload forgot. Said once, at the
+        end, with the server's own sentence and a plain link — no arrow appended to it.
+      -->
+      <section
+        v-if="payload?.sales_tax_is_elsewhere"
+        class="otax-group"
+        :aria-label="t('legal.otherTax.salesTax')"
+      >
+        <h2 class="otax-group__heading">{{ t('legal.otherTax.salesTax') }}</h2>
+        <p class="otax-group__note">{{ noteIn(payload.sales_tax_is_elsewhere) }}</p>
+        <router-link class="otax-link" :to="{ name: 'legal.taxPosition' }">
+          {{ t('legal.otherTax.openSalesTax') }}
+        </router-link>
+      </section>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>
@@ -435,39 +340,6 @@ function reasonIn(block) {
  * floats above the page. Logical properties throughout, so the one stylesheet serves an Arabic
  * right-to-left layout and an English left-to-right one without a mirrored copy.
  */
-.otax-choices {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-}
-
-@media (min-width: 640px) {
-    .otax-choices {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        align-items: end;
-    }
-}
-
-.otax-choices__field {
-    display: grid;
-    gap: 6px;
-}
-
-.otax-choices__label {
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.otax-choices__select {
-    width: 100%;
-    padding: 9px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-}
 
 .otax-lead {
     display: grid;
@@ -499,8 +371,8 @@ function reasonIn(block) {
 .otax-lead__value {
     /*
      * The largest type on the page, and tabular so the digits do not shift width when the period
-     * changes. Isolated because in Arabic a currency code or a minus sign placed by the bidi
-     * algorithm at the wrong end of the string looks like a bug and reads as a different figure.
+     * changes. `MoneyText` isolates the figure itself; this line keeps the page's direction, so in
+     * Arabic the figure stands under its own label.
      */
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     font-weight: 700;
@@ -508,14 +380,11 @@ function reasonIn(block) {
     margin: 0;
     color: var(--text);
     font-variant-numeric: tabular-nums;
-    direction: ltr;
-    unicode-bidi: isolate;
 }
 
 .otax-lead__value--unknown {
     color: var(--text-muted);
     font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-    direction: inherit;
 }
 
 .otax-lead__reason,
