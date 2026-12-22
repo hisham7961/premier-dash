@@ -91,6 +91,12 @@ class Task extends Model
     /** One step of forming a company or closing one: who does it and by when. The step keeps its proof. */
     public const LIFECYCLE_STAGE = 'lifecycle_stage';
 
+    /** A verdict an adviser from outside was asked for. The only work they are ever given. */
+    public const ADVISER_REVIEW = 'adviser_review';
+
+    /** What an adviser needs from the business: something done, or a paper or a figure that is missing. */
+    public const ADVISER_REQUEST = 'adviser_request';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
 
@@ -100,10 +106,10 @@ class Task extends Model
      * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
      * the record they belong to masks them.
      */
-    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION];
+    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST];
 
     /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
-    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW];
+    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
@@ -120,6 +126,9 @@ class Task extends Model
     /** The kinds that are done only once somebody says what was done, or files what proves it. */
     public const CLOSES_ON_EVIDENCE = [self::CORRESPONDENCE_ACTION];
 
+    /** Something was given out and no answer came. Somebody finds out whether it arrived. */
+    public const OUTWARD_ANSWER = 'outward_answer';
+
     public const GENERAL = 'general';
 
     /** @var list<string> */
@@ -129,7 +138,7 @@ class Task extends Model
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
-        self::LIFECYCLE_STAGE,
+        self::LIFECYCLE_STAGE, self::OUTWARD_ANSWER, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -141,7 +150,25 @@ class Task extends Model
     /** @var list<string> */
     public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY];
 
+    /** Somebody opened it. */
+    public const BY_A_PERSON = 'person';
+
+    /** A schedule opened it on somebody's standing instruction, or because something was found. */
+    public const BY_A_SCHEDULE = 'schedule';
+
+    /** The legal officer opened it by itself, in the run it names. */
+    public const BY_THE_OFFICER = 'officer';
+
+    /** @var list<string> */
+    public const ORIGINS = [self::BY_A_PERSON, self::BY_A_SCHEDULE, self::BY_THE_OFFICER];
+
     protected $guarded = ['id'];
+
+    /** The run of the officer that opened it, where one did. */
+    public function officerRun(): BelongsTo
+    {
+        return $this->belongsTo(LegalOfficerRun::class, 'legal_officer_run_id');
+    }
 
     public function subject(): MorphTo
     {
@@ -346,6 +373,8 @@ class Task extends Model
             LegalAuditRemediationRequest::class => ['finding'],
             LegalSourceChange::class => ['source'],
             LegalObligation::class => ['rule'],
+            LegalAdviceReview::class => ['engagement'],
+            LegalAdviceRequest::class => ['engagement'],
         ])]);
     }
 

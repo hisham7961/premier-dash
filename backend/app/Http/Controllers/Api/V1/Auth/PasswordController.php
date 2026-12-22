@@ -38,7 +38,7 @@ class PasswordController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $policy = PasswordPolicy::current();
+        $policy = PasswordPolicy::for($user);
 
         $data = $request->validate([
             'current_password' => ['required', 'string'],

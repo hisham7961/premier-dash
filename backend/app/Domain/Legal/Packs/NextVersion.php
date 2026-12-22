@@ -77,7 +77,7 @@ final readonly class NextVersion
     {
         $rule = $version->rule()->firstOrFail();
         $said = [
-            'version_label' => (string) $next->version_label,
+            'version_label' => LegalRuleRegistry::freeLabel($rule, (string) $next->version_label),
             'expression' => $version->expression,
             'inputs' => $version->inputs ?? [],
             'outcome' => $version->outcome ?? [],

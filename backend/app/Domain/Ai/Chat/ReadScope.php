@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Chat;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\AiMessage;
+use App\Models\Company;
 use App\Models\User;
 
 /**
@@ -78,6 +79,25 @@ final readonly class ReadScope
             array_values($companies->ids()),
             array_values($companies->connectionIds()),
             app(LegalEntityContext::class)->ids(),
+            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            (bool) $reader->is_owner,
+        );
+    }
+
+    /**
+     * Everything this person holds today, whichever company is picked at the top of the page.
+     *
+     * For a history that belongs to one legal entity and is read as such. What is on show elsewhere
+     * says nothing about who may read it; what they hold does.
+     */
+    public static function heldBy(User $reader, CompanyContext $companies): self
+    {
+        $held = $companies->grantedIds();
+
+        return new self(
+            $held,
+            Company::query()->whereKey($held)->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all(),
+            app(LegalEntityContext::class)->grantedIds(),
             $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
             (bool) $reader->is_owner,
         );

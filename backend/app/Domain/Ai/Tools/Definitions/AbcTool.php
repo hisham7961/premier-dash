@@ -90,11 +90,11 @@ final class AbcTool implements AiTool
                 ],
                 'threshold_a' => [
                     'type' => 'string',
-                    'description' => 'Class A\'s cumulative share as a percentage, e.g. "80". Defaults to §32\'s suggestion.',
+                    'description' => 'Class A\'s cumulative share as a percentage, e.g. "80", which it is when left out.',
                 ],
                 'threshold_b' => [
                     'type' => 'string',
-                    'description' => 'Class B\'s cumulative share as a percentage, e.g. "95". Defaults to §32\'s suggestion.',
+                    'description' => 'Class B\'s cumulative share as a percentage, e.g. "95", which it is when left out.',
                 ],
                 'limit' => [
                     'type' => 'integer',

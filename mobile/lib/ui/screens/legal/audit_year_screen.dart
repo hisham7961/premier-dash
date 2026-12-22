@@ -302,6 +302,7 @@ class _LookBackSheetState extends State<_LookBackSheet> with Acts {
               : strings('legal.audit.years.fromFormation', {
                   'date': formatsOf(context).date(widget.formedOn),
                 }),
+          to: todayHere(),
           onChanged: (day) => setState(() => _from = day),
         ),
       ],

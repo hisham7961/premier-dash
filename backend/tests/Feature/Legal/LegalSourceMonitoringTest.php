@@ -534,7 +534,7 @@ final class LegalSourceMonitoringTest extends TestCase
         // no TTL, so a worker killed outright blocks this source's monitoring for good.
         self::assertGreaterThanOrEqual($job->timeout, $job->uniqueFor());
 
-        self::assertSame('default', $job->queue);
+        self::assertSame('legal', $job->queue);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────────────

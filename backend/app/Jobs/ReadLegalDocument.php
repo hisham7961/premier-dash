@@ -11,6 +11,7 @@ use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Documents\DocumentReadings;
 use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
 use App\Models\User;
@@ -31,11 +32,14 @@ use Throwable;
  * connected. It adds a reading beside the ones already there and replaces nothing that somebody
  * decided.
  */
-final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
+final class ReadLegalDocument implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> A file that could not be read is said to be unread, and somebody asks again from its page. */
+    public array $backoff = [];
 
     public int $timeout = 300;
 
@@ -44,7 +48,7 @@ final class ReadLegalDocument implements ShouldBeUnique, ShouldQueue
         public readonly int $documentId,
         public readonly ?int $askedBy = null,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

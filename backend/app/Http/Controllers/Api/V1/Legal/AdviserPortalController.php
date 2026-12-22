@@ -1,0 +1,523 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\EngagementInForce;
+use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Access\Permissions;
+use App\Domain\Ai\Attachments\AcceptedTypes;
+use App\Domain\Ai\Attachments\AttachmentRefused;
+use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Limits;
+use App\Domain\Legal\Advisers\AdviceNotes;
+use App\Domain\Legal\Advisers\AdviceRequests;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\AdviserActivity;
+use App\Domain\Legal\Advisers\EngagementTerms;
+use App\Domain\Legal\Advisers\Reviews;
+use App\Domain\Legal\Advisers\Standings;
+use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Reporting\ExportNames;
+use App\Http\Controllers\Concerns\SendsExportedFiles;
+use App\Http\Controllers\Controller;
+use App\Http\Support\AdviceView;
+use App\Http\Support\AdviserLog;
+use App\Http\Support\AskableRecords;
+use App\Http\Support\EngagementView;
+use App\Http\Support\LegalDocumentDelivery;
+use App\Http\Support\LegalDocumentView;
+use App\Http\Support\Refusal;
+use App\Http\Support\Words;
+use App\Jobs\ReadLegalDocument;
+use App\Models\LegalAdviceNote;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\ReportExport;
+use App\Models\User;
+use App\Models\UserLegalEntityAccess;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * An adviser's own pages: what they were asked, what they said, what they need, and their papers.
+ *
+ * Everything here is one adviser's work under one engagement. The door has held the request to that
+ * engagement before it comes here, and each query names the person as well, so one adviser never
+ * reads what another was asked by the same business.
+ */
+final class AdviserPortalController extends Controller
+{
+    use SendsExportedFiles;
+
+    private const WORDS = 'legal_advisers';
+
+    public function __construct(
+        private readonly EngagementInForce $engagements,
+        private readonly Reviews $reviews,
+        private readonly AdviceRequests $requests,
+        private readonly AdviceNotes $notes,
+        private readonly Standings $standings,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /** Where an adviser starts: what they are engaged for here, and what waits for them. */
+    public function show(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $standing = $this->standings->reliedOn($adviser, (string) $engagement->discipline);
+
+        return response()->json([
+            'data' => EngagementView::terms($engagement) + [
+                'entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
+                'permissions' => $adviser->grantedPermissionKeys(),
+                'reviews' => $this->mine(LegalAdviceReview::query(), $adviser, $entity)
+                    ->where('state', LegalAdviceReview::OPEN)
+                    ->with(AdviceView::REVIEW_WITH)
+                    ->orderByRaw('wanted_by is null, wanted_by, id')
+                    ->limit(100)
+                    ->get()
+                    ->map(static fn (LegalAdviceReview $one): array => AdviceView::review($one, $adviser))
+                    ->all(),
+                'requests' => $this->mine(LegalAdviceRequest::query(), $adviser, $entity)
+                    ->live()
+                    ->with(AdviceView::REQUEST_WITH)
+                    ->orderBy('id')
+                    ->limit(100)
+                    ->get()
+                    ->map(static fn (LegalAdviceRequest $one): array => AdviceView::request($one, $adviser))
+                    ->all(),
+                'contacts' => $this->requests->contacts($engagement)
+                    ->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => (string) $person->name])
+                    ->all(),
+                // What a signature given today would rest on.
+                'signs_as' => $standing === null ? null : EngagementView::standing($standing, EngagementTerms::today()),
+            ],
+            'meta' => $this->aboutThePages($adviser),
+        ]);
+    }
+
+    public function reviews(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+
+        return response()->json([
+            'data' => $this->mine(LegalAdviceReview::query(), $adviser, $entity)
+                ->with(AdviceView::REVIEW_WITH)
+                ->orderByRaw("state <> 'open', wanted_by is null, wanted_by, id desc")
+                ->limit(200)
+                ->get()
+                ->map(static fn (LegalAdviceReview $one): array => AdviceView::review($one, $adviser))
+                ->all(),
+            'meta' => ['verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing')],
+        ]);
+    }
+
+    public function review(Request $request, LegalEntity $entity, LegalAdviceReview $review): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
+        $standing = $this->standings->reliedOn($adviser, (string) $engagement->discipline);
+
+        return response()->json([
+            'data' => AdviceView::review($review->load(AdviceView::REVIEW_WITH), $adviser),
+            'meta' => [
+                'verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing'),
+                'signs_as' => $standing === null ? null : EngagementView::standing($standing, EngagementTerms::today()),
+                'cannot_sign' => $standing === null && AdviceSubject::isSigned((string) $review->subject_kind)
+                    ? Refusal::notes(['no_current_standing'], self::WORDS)
+                    : [],
+            ],
+        ]);
+    }
+
+    /** What the adviser says of it. Accepting something that is signed has an address of its own. */
+    public function verdict(Request $request, LegalEntity $entity, LegalAdviceReview $review): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+        $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
+
+        $said = $request->validate([
+            'verdict' => ['required', Rule::in(LegalAdviceReview::VERDICTS)],
+            'remarks' => ['nullable', 'string', 'max:8000'],
+            'seen' => ['required', 'string', 'size:64'],
+        ]);
+
+        if ($said['verdict'] === LegalAdviceReview::ACCEPTED && AdviceSubject::isSigned((string) $review->subject_kind)) {
+            return Refusal::because(['needs_a_signature'], self::WORDS);
+        }
+
+        return $this->answered($adviser, $review, $said['verdict'], $said['remarks'] ?? null, $said['seen']);
+    }
+
+    /** A professional's name under the text of a rule. The rule stays as inactive as it was. */
+    public function signRule(Request $request, LegalEntity $entity, LegalAdviceReview $review): JsonResponse
+    {
+        return $this->sign($request, $entity, $review, AdviceSubject::RULE_VERSION);
+    }
+
+    /** A professional's name under one file. A later version of the report is not the one approved. */
+    public function approveReport(Request $request, LegalEntity $entity, LegalAdviceReview $review): JsonResponse
+    {
+        return $this->sign($request, $entity, $review, AdviceSubject::REPORT);
+    }
+
+    /**
+     * The file a review is about, to the adviser who was asked about it.
+     *
+     * The bytes are compared with the digest in the question first. What an adviser signs is that
+     * digest, and handing them another file under it would put their name to something they never saw.
+     */
+    public function reviewFile(Request $request, LegalEntity $entity, LegalAdviceReview $review, AskableRecords $askable): StreamedResponse|JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
+        abort_unless($review->subject_kind === AdviceSubject::REPORT && $review->state !== LegalAdviceReview::WITHDRAWN, 404);
+
+        $file = ReportExport::query()->find($review->subject_id);
+        $problems = $file === null ? ['record_gone'] : $askable->problemsGiving($file, $engagement);
+
+        if ($file === null || $problems !== []) {
+            return Refusal::because($problems, self::WORDS, 403);
+        }
+
+        $promised = (string) (((array) $review->subject_facts)['sha256'] ?? '');
+        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+        $stored = $file->file_path !== null && $disk->exists($file->file_path) ? hash('sha256', (string) $disk->get($file->file_path)) : null;
+
+        if ($stored !== null && ! hash_equals($promised, $stored)) {
+            return Refusal::because(['record_moved'], self::WORDS, 409);
+        }
+
+        $name = ExportNames::of($file)['en'].'-'.$file->created_at?->format('Y-m-d').'.'.self::extensionOf($file);
+
+        return $this->sendExportedFile($file, $name, fn () => $this->audit->log('advisor.report_downloaded', $review, [], [
+            'legal_entity_id' => (int) $entity->id,
+            'engagement_id' => (int) $engagement->id,
+            'export_id' => (int) $file->id,
+            'sha256' => $promised,
+        ], $adviser));
+    }
+
+    public function notes(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+
+        return response()->json([
+            'data' => $this->mine(LegalAdviceNote::query(), $adviser, $entity)
+                ->with(AdviceView::NOTE_WITH)
+                ->orderByDesc('id')
+                ->limit(200)
+                ->get()
+                ->map(static fn (LegalAdviceNote $one): array => AdviceView::note($one, $adviser))
+                ->all(),
+            'meta' => [
+                'may_mark' => $adviser->hasPermission(Permissions::LEGAL_VIEW_PRIVILEGED),
+                'privileged_notes' => Words::text(self::WORDS.'.note.privileged_notes'),
+            ],
+        ]);
+    }
+
+    public function writeNote(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $said = $request->validate(['body' => ['required', 'string', 'max:8000'], 'privileged' => ['sometimes', 'boolean']]);
+        [$note, $problems] = $this->notes->write($adviser, $engagement, $said['body'], $request->boolean('privileged'), null);
+
+        return $note === null
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::note($note->load(AdviceView::NOTE_WITH), $adviser)], 201);
+    }
+
+    public function markNote(Request $request, LegalEntity $entity, LegalAdviceNote $note): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+        $this->standsHere($note, $note->engagement?->user_id, $adviser, $entity);
+        $request->validate(['privileged' => ['required', 'boolean']]);
+        $problems = $this->notes->mark($adviser, $note, $request->boolean('privileged'));
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::note($note->load(AdviceView::NOTE_WITH), $adviser)]);
+    }
+
+    public function requests(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+
+        return response()->json([
+            'data' => $this->mine(LegalAdviceRequest::query(), $adviser, $entity)
+                ->with(AdviceView::REQUEST_WITH)
+                ->orderByRaw("state in ('closed', 'withdrawn'), id desc")
+                ->limit(200)
+                ->get()
+                ->map(static fn (LegalAdviceRequest $one): array => AdviceView::request($one, $adviser))
+                ->all(),
+        ]);
+    }
+
+    /** Ask the business for something. The same question asked twice is one question. */
+    public function raise(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $asked = $request->validate([
+            'kind' => ['required', Rule::in(LegalAdviceRequest::KINDS)],
+            'title' => ['required', 'string', 'max:200'],
+            'detail' => ['nullable', 'string', 'max:4000'],
+            'needed_on' => ['nullable', 'date_format:Y-m-d'],
+            'asked_of' => ['nullable', 'integer'],
+            'subject_kind' => ['nullable', 'required_with:subject_id', Rule::in(array_keys(AdviceSubject::AREA))],
+            'subject_id' => ['nullable', 'required_with:subject_kind', 'integer', 'min:1'],
+        ]);
+        $about = isset($asked['subject_kind']) ? AdviceSubject::find($asked['subject_kind'], (int) $asked['subject_id'], (int) $entity->id) : null;
+
+        // One they were not given is as unknown as one that does not exist.
+        if (isset($asked['subject_kind']) && ($about === null || ! $about->mayBeAskedAboutBy($adviser))) {
+            return Refusal::because(['subject_unknown'], self::WORDS);
+        }
+
+        [$made, $problems] = $this->requests->raise($adviser, $engagement, $about, $asked);
+
+        return $made === null
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::request($made->load(AdviceView::REQUEST_WITH), $adviser)], $made->wasRecentlyCreated ? 201 : 200);
+    }
+
+    public function close(Request $request, LegalEntity $entity, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+        $this->standsHere($adviceRequest, $adviceRequest->asked_by, $adviser, $entity);
+        $problems = $this->requests->close($adviser, $adviceRequest);
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::request($adviceRequest->load(AdviceView::REQUEST_WITH), $adviser)]);
+    }
+
+    /** The papers the adviser brought in, and the ones they were given in answer. */
+    public function documents(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+
+        return response()->json([
+            'data' => $this->papers($adviser, $entity)
+                ->with(LegalDocumentView::RELATIONS)
+                ->orderByDesc('id')
+                ->limit(200)
+                ->get()
+                ->map(fn (LegalDocument $paper): array => $this->paper($paper, $adviser, $engagement))
+                ->all(),
+            'meta' => $this->aboutThePages($adviser),
+        ]);
+    }
+
+    /** Bring a paper in, through the one way a file comes into this platform. */
+    public function upload(Request $request, LegalEntity $entity, Attachments $attachments, DocumentRegister $register): JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $said = $request->validate([
+            'file' => ['required', 'file'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'classification' => ['nullable', 'string', Rule::in(DocumentCategory::CATEGORIES)],
+        ]);
+        $file = $request->file('file');
+
+        // Compared with their own papers and with no others. That the business holds the same file
+        // already is something it would tell them itself.
+        $again = $file?->isValid() === true
+            ? $this->papers($adviser, $entity)->whereHas('attachment', static fn ($held) => $held->where('sha256', (string) hash_file('sha256', (string) $file->getRealPath())))->first()
+            : null;
+
+        if ($again !== null) {
+            return response()->json(['data' => $this->paper($again, $adviser, $engagement), 'meta' => ['was_here_already' => true]]);
+        }
+
+        try {
+            $attachment = $attachments->storeForLegalEntity((int) $entity->id, $adviser, EntityBooks::verifiedCompanies($entity), $file);
+        } catch (AttachmentRefused $refused) {
+            throw $refused->asValidation(app()->getLocale());
+        }
+
+        $name = filled($said['title'] ?? null) ? trim((string) $said['title']) : pathinfo((string) $attachment->original_name, PATHINFO_FILENAME);
+
+        [$paper, $problems] = $register->record(
+            array_filter([
+                'classification' => $said['classification'] ?? null,
+                'title' => $name,
+                'title_ar' => $name,
+                'legal_entity_id' => (int) $entity->id,
+                'engagement_id' => (int) $engagement->id,
+            ], static fn (mixed $value): bool => $value !== null),
+            $adviser,
+            $attachment,
+            $attachment->isQuarantined() ? null : ReadLegalDocument::readingOf($attachment),
+        );
+
+        if ($paper === null) {
+            // The bytes arrived and the record did not, so the orphan goes.
+            $attachment->delete();
+
+            return Refusal::because($problems, self::WORDS);
+        }
+
+        $this->audit->log('advisor.document_uploaded', $paper, [], [
+            'legal_entity_id' => (int) $entity->id,
+            'engagement_id' => (int) $engagement->id,
+            'sha256' => (string) $attachment->sha256,
+        ], $adviser);
+
+        return response()->json(['data' => $this->paper($paper->load(LegalDocumentView::RELATIONS), $adviser, $engagement), 'meta' => ['was_here_already' => false]], 201);
+    }
+
+    /**
+     * A file to the adviser: one of their own, one they were given, or one of the register's where
+     * their engagement opens the register and lets them read who is named in it.
+     */
+    public function download(Request $request, LegalEntity $entity, LegalDocument $document, LegalDocumentView $papers, LegalDocumentDelivery $delivery): StreamedResponse|JsonResponse
+    {
+        [$adviser, $engagement] = $this->standing($request);
+        $via = ['engagement_id' => (int) $engagement->id];
+
+        if ($this->papers($adviser, $entity)->whereKey($document->id)->exists()) {
+            $papers->admit($entity, $document);
+
+            return $delivery->give($document, $adviser, $via);
+        }
+
+        // One that the engagement does not open is one that does not exist.
+        abort_unless(in_array('documents', $engagement->areas ?? [], true), 404);
+        $papers->admit($entity, $document);
+
+        return $delivery->hand($document, $adviser, $via);
+    }
+
+    /** What they did here, for themselves. */
+    public function activity(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [, $engagement] = $this->standing($request);
+
+        return AdviserLog::page(AdviserActivity::of($engagement, $request->integer('per_page', 50)));
+    }
+
+    private function sign(Request $request, LegalEntity $entity, LegalAdviceReview $review, string $kind): JsonResponse
+    {
+        [$adviser] = $this->standing($request);
+        $this->standsHere($review, $review->reviewer_id, $adviser, $entity);
+        abort_unless($review->subject_kind === $kind, 404);
+
+        $said = $request->validate(['remarks' => ['nullable', 'string', 'max:8000'], 'seen' => ['required', 'string', 'size:64']]);
+
+        return $this->answered($adviser, $review, LegalAdviceReview::ACCEPTED, $said['remarks'] ?? null, $said['seen']);
+    }
+
+    private function answered(User $adviser, LegalAdviceReview $review, string $verdict, ?string $remarks, string $seen): JsonResponse
+    {
+        [$answered, $problems] = $this->reviews->answer($adviser, $review, $verdict, $remarks, $seen);
+
+        return $answered === null
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::review($answered->load(AdviceView::REVIEW_WITH), $adviser)]);
+    }
+
+    /**
+     * Who is asking, and the engagement the door held them to.
+     *
+     * These pages are an adviser's. Somebody who works here has the same records on their own.
+     *
+     * @return array{0: User, 1: UserLegalEntityAccess}
+     */
+    private function standing(Request $request): array
+    {
+        /** @var User $adviser */
+        $adviser = $request->user();
+        $engagement = $this->engagements->current($adviser);
+
+        abort_if($engagement === null, 404);
+
+        return [$adviser, $engagement->setRelation('user', $adviser)];
+    }
+
+    /** What stands under this entity's address and is this person's, or no answer at all. */
+    private function standsHere(LegalAdviceReview|LegalAdviceRequest|LegalAdviceNote $row, mixed $whose, User $adviser, LegalEntity $entity): void
+    {
+        abort_unless((int) $row->legal_entity_id === (int) $entity->id && (int) $whose === (int) $adviser->id, 404);
+    }
+
+    /**
+     * Everything between this adviser and this entity, whichever of their engagements it was under.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $rows
+     * @return Builder<TModel>
+     */
+    private function mine(Builder $rows, User $adviser, LegalEntity $entity): Builder
+    {
+        return $rows->where('legal_entity_id', $entity->id)->whereIn('engagement_id', $this->engagementsOf($adviser, $entity));
+    }
+
+    /** @return Builder<LegalDocument> */
+    private function papers(User $adviser, LegalEntity $entity): Builder
+    {
+        return LegalDocument::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where(fn (Builder $theirs): Builder => $theirs
+                ->whereIn('engagement_id', $this->engagementsOf($adviser, $entity))
+                ->orWhereIn('id', LegalAdviceRequest::query()
+                    ->where('legal_entity_id', $entity->id)
+                    ->where('asked_by', $adviser->id)
+                    ->whereNotNull('answer_document_id')
+                    ->select('answer_document_id')));
+    }
+
+    /** @return Builder<UserLegalEntityAccess> */
+    private function engagementsOf(User $adviser, LegalEntity $entity): Builder
+    {
+        return OutsideAdvisers::engagementsFor((int) $entity->id, (int) $adviser->id)->select('id');
+    }
+
+    /** @return array<string, mixed> */
+    private function paper(LegalDocument $paper, User $adviser, UserLegalEntityAccess $engagement): array
+    {
+        $brought = $paper->engagement_id !== null && (int) $paper->recorded_by === (int) $adviser->id;
+
+        return [
+            'id' => (int) $paper->id,
+            'title' => $paper->title,
+            'title_ar' => $paper->title_ar,
+            'classification' => $paper->classification,
+            'classification_label' => DocumentCategory::labels()[$paper->classification] ?? null,
+            'version' => (int) $paper->version,
+            'brought_by_you' => $brought,
+            'at' => $paper->created_at?->toIso8601String(),
+            'has_file' => $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null,
+            'may_download' => $engagement->may_take_copies && $paper->ai_attachment_id !== null && $paper->bytes_discarded_at === null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function aboutThePages(User $adviser): array
+    {
+        return [
+            'verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing'),
+            'privileged_notes' => Words::text(self::WORDS.'.note.privileged_notes'),
+            'may_mark' => $adviser->hasPermission(Permissions::LEGAL_VIEW_PRIVILEGED),
+            'request_kinds' => array_map(
+                static fn (string $kind): array => ['key' => $kind] + Words::name(self::WORDS.'.request_kind.'.$kind),
+                LegalAdviceRequest::KINDS,
+            ),
+            'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
+            'max_bytes' => Limits::bytes(),
+        ];
+    }
+}

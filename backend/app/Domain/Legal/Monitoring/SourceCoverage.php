@@ -139,6 +139,25 @@ final readonly class SourceCoverage
         });
     }
 
+    /**
+     * Every place somebody has signed for, with whether the signature still covers what is held.
+     *
+     * @return array<int, array{state: string, by: ?string, qualification: ?string, at: ?string, note: ?string}>
+     */
+    public function certifications(): array
+    {
+        $signed = Approval::query()
+            ->forOperation(ApprovalOperation::JURISDICTION_CERTIFY)
+            ->whereNotNull('consumed_at')
+            ->distinct()
+            ->pluck('subject_id');
+
+        return Jurisdiction::query()->whereKey($signed)->get()
+            ->mapWithKeys(fn (Jurisdiction $place): array => [(int) $place->id => $this->certificationOf($place)])
+            ->filter()
+            ->all();
+    }
+
     /** @return ?array{state: string, by: ?string, qualification: ?string, at: ?string, note: ?string} */
     public function certificationOf(Jurisdiction $jurisdiction): ?array
     {

@@ -31,9 +31,8 @@ List<Choice> byNumber(Strings strings, Iterable<Json> rows) => [
 /// "Dubai (United Arab Emirates)" where a place is part of another.
 String placeName(Strings strings, Json place) {
   final name = nameOf(strings, place) ?? '';
-  final within = place['parent'] == null
-      ? inLanguage(strings, place['within'], place['within_ar'])
-      : nameOf(strings, place['parent']);
+  final within =
+      nameOf(strings, place['parent']) ?? inLanguage(strings, place['within'], place['within_ar']);
 
   return within == null ? name : '$name ($within)';
 }

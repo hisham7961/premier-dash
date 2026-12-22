@@ -749,7 +749,7 @@ final class DocumentRegister
         foreach ([
             'jurisdiction_id', 'authority_id', 'classification_method', 'classification_version',
             'classification_confidence', 'reference', 'issued_on', 'expires_on', 'expiry_provenance',
-            'expiry_citation', 'expiry_confidence', 'retain_until',
+            'expiry_citation', 'expiry_confidence', 'retain_until', 'engagement_id',
         ] as $optional) {
             if (array_key_exists($optional, $attributes)) {
                 $writable[$optional] = $attributes[$optional];

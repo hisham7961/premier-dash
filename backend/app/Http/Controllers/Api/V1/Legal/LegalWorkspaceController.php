@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Workspace\LegalDisclosure;
+use App\Domain\Legal\Workspace\Memory\CorporateMemory;
+use App\Domain\Legal\Workspace\Memory\MemoryEntry;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
@@ -17,6 +20,45 @@ use Illuminate\Validation\Rule;
 /** What the workspace offers beside the conversation itself, for one legal entity. */
 class LegalWorkspaceController extends Controller
 {
+    /**
+     * The entity's history in one line: what was asked, written, decided, filed and put on file.
+     *
+     * Read out of the stores that hold it and authorised again here, for whoever is asking now.
+     */
+    public function memory(Request $request, LegalEntity $entity, CorporateMemory $memory): JsonResponse
+    {
+        $asked = $request->validate([
+            'kinds' => ['sometimes', 'array'],
+            'kinds.*' => ['string', Rule::in($memory->kinds())],
+            'from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+        /** @var User $reader */
+        $reader = $request->user();
+        $page = (int) ($asked['page'] ?? 1);
+        $perPage = (int) ($asked['per_page'] ?? 50);
+        $line = $memory->of($entity, $reader, $asked['kinds'] ?? [], $asked['from'] ?? null, $asked['to'] ?? null, $page, $perPage);
+
+        return response()->json([
+            'data' => $line['entries'],
+            'meta' => [
+                'total' => $line['total'],
+                'current_page' => $page,
+                'per_page' => $perPage,
+                'last_page' => max(1, (int) ceil($line['total'] / $perPage)),
+                'kinds' => array_map(static fn (string $kind): array => [
+                    'key' => $kind, 'count' => $line['counts'][$kind] ?? 0, ...MemoryEntry::words('kinds.'.$kind),
+                ], $memory->kinds()),
+                'withheld' => count(array_filter($line['entries'], static fn (array $entry): bool => $entry['withheld'])),
+                // Said beside the list, or its silence about other people's questions reads as there being none.
+                'consultations_are' => MemoryEntry::words('consultations_are_yours'),
+                'statement' => LegalDisclosure::statement(),
+            ],
+        ]);
+    }
+
     /** The pack an answer offered, made as the reader's own request and not the assistant's. */
     public function advisorPack(Request $request, LegalEntity $entity, AdvisorPacks $packs): JsonResponse
     {

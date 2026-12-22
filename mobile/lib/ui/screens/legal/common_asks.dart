@@ -15,6 +15,7 @@ import '../../../state/app_state.dart';
 import '../../widgets/choice_menu.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
+import 'form_asks.dart' show placeName;
 
 /// Today where the business is, as a form begins with it.
 String get today => isoDay(Formats.toBusiness(DateTime.now()));
@@ -169,13 +170,4 @@ List<Choice> holdersOf(Strings strings, List<Json> entities) {
           companies(entity).length == 1 ? null : '${link['company_name']}',
         ),
   ];
-}
-
-/// "Dubai (United Arab Emirates)" where a place is part of another.
-String placeName(Strings strings, Json place) {
-  final name = nameOf(strings, place) ?? '';
-  final within =
-      nameOf(strings, place['parent']) ?? inLanguage(strings, place['within'], place['within_ar']);
-
-  return within == null ? name : '$name ($within)';
 }

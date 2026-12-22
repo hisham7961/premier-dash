@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Obligations\EntityVerdict;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalEntity;
@@ -16,9 +17,10 @@ use App\Models\LegalRuleVersion;
  * Which approved relief governs an entity's losses on a day, or why none can be said to — V4 R10.17.
  *
  * Read from the rules that **governed** the day, replaced ones included
- * ({@see RulesInForce::governingOn()}). The walk that answers for today forgets a version the moment
- * its successor is activated, and a schedule built on it would stop at every year whose law has
- * since changed, which are the years a carried balance rests on.
+ * ({@see RulesInForce::governingOn()}), of the place and of everything it is part of: a country's
+ * relief covers a company in one of its cities. The walk that answers for today forgets a version
+ * the moment its successor is activated, and a schedule built on it would stop at every year whose
+ * law has since changed, which are the years a carried balance rests on.
  *
  * ## A doubt is an answer and never a choice
  *
@@ -28,7 +30,7 @@ use App\Models\LegalRuleVersion;
  */
 final readonly class LossReliefInForce
 {
-    public function __construct(private RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private LawOfAPlace $rules = new LawOfAPlace) {}
 
     /** The relief, or the unavailable figure that stands wherever a balance needed one. */
     public function for(LegalEntity $entity, int $jurisdictionId, string $taxType, string $on): LossRelief|Metric
