@@ -1700,14 +1700,19 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> reports() => _api.get('$_entity/compliance-reports');
 
-  /// One report: [question] is `{columns, module, status, jurisdiction_id}`, null where it was not
-  /// narrowed.
+  /// One entity's reports are at its own address. Several are asked about together at another, by
+  /// name.
+  String _reportsOf(Map<String, dynamic> question) =>
+      question['entities'] == null ? '$_entity/compliance-reports' : '/legal/compliance-reports';
+
+  /// One report: [question] is `{columns, module, status, jurisdiction_id, entities}`, null where it
+  /// was not narrowed.
   Future<Map<String, dynamic>> report(
     String dataset,
     Map<String, dynamic> question, {
     int most = 25,
   }) => _api.get(
-    '$_entity/compliance-reports/$dataset',
+    '${_reportsOf(question)}/$dataset',
     query: {for (final MapEntry(:key, :value) in question.entries) key: ?value, 'per_page': most},
   );
 
@@ -1719,7 +1724,7 @@ class ComplianceRepository {
     Map<String, dynamic> question,
   ) async {
     final answer = await _api.post(
-      '$_entity/compliance-reports/exports',
+      '${_reportsOf(question)}/exports',
       body: {...question, 'dataset': dataset, 'format': format},
     );
     final file = ExportRecord.from(mapOf(answer['data']));

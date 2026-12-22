@@ -111,6 +111,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'Lists links between entities, each filtered to those whose two sides this reader '
                 .'holds whole. A link they hold one side of is left out and not mentioned.',
         ],
+        'Domain/Legal/Modules/Reports/ComplianceReports.php::others' => [
+            'kinds' => ['rechecks'],
+            'why' => 'What a report on several entities can name. The scope of the request holds the '
+                .'entities of the companies on show, and somebody choosing what a report covers is '
+                .'offered all they were let into. Each one is asked of `isGranted()` before it is '
+                .'named, and the report itself is read back under the scope of those it names.',
+        ],
         'Domain/Access/LegalEntityContext.php::grantedIds' => [
             'kinds' => ['derives'],
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '

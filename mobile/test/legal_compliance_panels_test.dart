@@ -671,6 +671,7 @@ void main() {
       expect(page.lines, isNot(contains('Actions')), reason: 'a file needs its own permission');
 
       await page.tap('Filters');
+      expect(page.lines, isNot(contains('Other legal entities')), reason: 'there is nobody to add');
       await page.choose('Status', 'Met');
       await page.choose('Columns to show', 'Due on');
       await page.tap('Apply');
@@ -726,6 +727,102 @@ void main() {
       expect(other.path, '$of/compliance-reports/dates');
       expect(other.query, isNot(contains('documents')));
       expect(other.query['from'], asked.query['from']);
+    });
+
+    testWidgets('about several entities is asked at their own address and says whose a line is', (
+      tester,
+    ) async {
+      const together = '/legal/compliance-reports/dates';
+      final one = {'en': 'First Trading LLC', 'ar': 'الشركة الأولى للتجارة'};
+      final two = {'en': 'Second Trading LLC', 'ar': 'الشركة الثانية للتجارة'};
+      final own = mapOf(_reportAnswers['$of/compliance-reports']);
+      Json kept(int id, String name, Json filters, int closed) => {
+        'id': id,
+        'name': name,
+        'dataset': 'dates',
+        'columns': ['title', 'status', 'due_on'],
+        'filters': filters,
+        'entities_left_out': closed,
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, {
+          ..._reportAnswers,
+          '$of/compliance-reports': {
+            'data': {
+              ...mapOf(own['data']),
+              'saved': [
+                kept(4, 'Both of us', {
+                  'entities': [1, 2],
+                }, 0),
+                kept(5, 'The whole group', const {}, 2),
+              ],
+            },
+            'meta': {
+              ...mapOf(own['meta']),
+              'entities': [
+                {'id': 2, 'label': two['en'], 'label_ar': two['ar']},
+              ],
+            },
+          },
+          together: {
+            'data': {
+              'dataset': 'dates',
+              'columns': [
+                {
+                  'key': 'entity',
+                  'type': 'text',
+                  'label': 'Legal entity',
+                  'label_ar': 'الكيان القانوني',
+                },
+                ..._reportColumns,
+              ],
+              'rows': [
+                [
+                  one,
+                  {'en': 'Early permit', 'ar': 'تصريح أول'},
+                  null,
+                  '2027-01-10',
+                ],
+                [
+                  two,
+                  {'en': 'Later permit', 'ar': 'تصريح لاحق'},
+                  null,
+                  '2027-01-20',
+                ],
+              ],
+            },
+            'meta': {'total': 2, 'withheld': 0, 'undated': 0},
+          },
+          'POST $of/compliance-reports/saved': {'data': <String, Object>{}},
+        }),
+      );
+
+      expect(page.says('It also covers 2 legal entities that are not open to you.'), isTrue);
+      expect(page.asked.map((asked) => asked.path), isNot(contains(together)));
+
+      await page.tap('Both of us');
+      expect(page.asked.last.path, together);
+      expect(page.asked.last.query, containsPair('entities[]', '2'));
+      expect(page.says('Later permit'), isTrue, reason: 'a line is called by what it is about');
+      expect(page.says('Second Trading LLC, 20 Jan 2027'), isTrue);
+
+      // Kept again, the question names this entity as well as the other one.
+      await page.tap('Keep this report');
+      await page.enter('Name', 'Ours');
+      await page.tap('Save');
+      expect(mapOf(writesOf(page).single.body)['entities'], [1, 2]);
+
+      // Without the other one the question is this entity's own, and goes to its own address.
+      await page.tap('Filters');
+      await page.choose('Other legal entities', 'Second Trading LLC');
+      await page.tap('Apply');
+      await page.tap('Apply');
+      expect(page.asked.last.path, '$of/compliance-reports/dates');
+      expect(page.asked.last.query, isNot(contains('entities[]')));
     });
 
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {

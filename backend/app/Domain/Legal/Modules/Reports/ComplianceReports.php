@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Reports;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Modules\ComplianceModule;
@@ -71,7 +72,7 @@ final readonly class ComplianceReports
 
     public const WITHOUT_DOCUMENTS = 'without';
 
-    public function __construct(private DueItems $due) {}
+    public function __construct(private DueItems $due, private LegalEntityContext $context) {}
 
     public static function exists(string $dataset): bool
     {
@@ -94,6 +95,22 @@ final readonly class ComplianceReports
             // Whether a line can have documents behind it, and so be asked for by whether it has.
             'counts_documents' => self::countsDocuments($key),
         ], array_keys(self::NAMES));
+    }
+
+    /**
+     * The other legal entities a report can be about as well: every one this reader was let into,
+     * whichever companies are on show, because a report names each of its entities.
+     *
+     * @return list<array{id: int, label: string, label_ar: string}>
+     */
+    public function others(LegalEntity $entity): array
+    {
+        return array_values(LegalEntity::query()->withoutLegalEntityScope()
+            ->whereKeyNot($entity->id)->orderBy('name')->orderBy('id')->get()
+            ->filter(fn (LegalEntity $other): bool => $this->context->isGranted((int) $other->id))
+            ->map(static fn (LegalEntity $other): array => [
+                'id' => (int) $other->id, 'label' => $other->displayName('en'), 'label_ar' => $other->displayName('ar'),
+            ])->all());
     }
 
     /** @return array<string, array{en: string, ar: string}> */
@@ -165,23 +182,40 @@ final readonly class ComplianceReports
     /**
      * The columns asked for, in the order the report declares them, or all of them.
      *
+     * Over several entities the first column says whose each line is, and cannot be left out.
+     *
      * @param  list<string>  $wanted
+     * @param  list<LegalEntity>  $entities
      * @return list<ReportColumn>
      */
-    public function chosen(string $dataset, array $wanted, User $reader): array
+    public function chosen(string $dataset, array $wanted, User $reader, array $entities = []): array
     {
         $columns = $this->columns($dataset, $reader);
+        $chosen = array_values($wanted === [] ? $columns : array_intersect_key($columns, array_flip($wanted)));
 
-        return array_values($wanted === [] ? $columns : array_intersect_key($columns, array_flip($wanted)));
+        return count($entities) > 1 && $chosen !== [] ? [self::whose($entities), ...$chosen] : $chosen;
+    }
+
+    /** @param  list<LegalEntity>  $entities */
+    private static function whose(array $entities): ReportColumn
+    {
+        $names = [];
+
+        foreach ($entities as $entity) {
+            $names[(int) $entity->id] = ['en' => $entity->displayName('en'), 'ar' => $entity->displayName('ar')];
+        }
+
+        return new ReportColumn('entity', 'text', 'Legal entity', 'الكيان القانوني', static fn (object $row): array => $names[$row instanceof DueItem ? $row->legalEntityId : (int) $row->legal_entity_id]);
     }
 
     /**
-     * The rows of one report, over the modules this reader may open.
+     * The rows of one report about one entity or several, over the modules this reader may open.
      *
+     * @param  list<LegalEntity>  $entities
      * @param  array{module?: string|null, status?: string|null, jurisdiction_id?: int|null, from?: string|null, to?: string|null, documents?: string|null}  $filters
      * @return array{rows: list<object>, withheld: int, undated: int, relies_on: list<string>}
      */
-    public function rows(LegalEntity $entity, string $dataset, array $filters, User $reader): array
+    public function rows(array $entities, string $dataset, array $filters, User $reader): array
     {
         $wanted = filled($filters['module'] ?? null) ? [(string) $filters['module']] : array_keys(Modules::every());
         $status = $filters['status'] ?? null;
@@ -190,13 +224,18 @@ final readonly class ComplianceReports
         $from = $filters['from'] ?? null;
         $to = $filters['to'] ?? null;
 
-        $rows = match ($dataset) {
+        $rows = collect($entities)->flatMap(fn (LegalEntity $entity): iterable => match ($dataset) {
             self::REQUIREMENTS => $this->requirements($entity),
             self::REGISTERS => $this->registers($entity),
-            self::DATES => collect($this->due->of($entity, self::daysAhead($from, $to))['items']),
+            self::DATES => $this->due->of($entity, self::daysAhead($from, $to))['items'],
             self::CONTROLS => $this->controls($entity),
             self::EVIDENCE => $this->evidence($entity),
-        };
+        });
+
+        if ($dataset === self::DATES) {
+            // What comes next comes next, whichever entity it belongs to.
+            $rows = $rows->sortBy(static fn (DueItem $row): string => $row->dueOn)->values();
+        }
 
         $asked = $rows->filter(static fn (object $row): bool => in_array(self::moduleOf($row), $wanted, true)
             && (blank($status) || self::statusOf($row) === $status)

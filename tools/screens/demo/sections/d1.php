@@ -249,5 +249,8 @@ return static function (LegalDemoWorld $world): void {
 
         // The second entity keeps a little, so that changing entity changes the page.
         $on($gulf)('compliance-records', ['kind' => 'permit', 'label' => 'Free zone licence', 'label_ar' => 'رخصة المنطقة الحرة', 'jurisdiction_id' => $this->emirates->id, 'fields' => ['permit_type' => 'trade_licence', 'permit_number' => 'EXAMPLE-FZ-9', 'covers' => 'Wholesale of medical supplies', 'starts_on' => $day(-200), 'ends_on' => $day(165)]]);
+
+        // One question about both, kept on the first one's page.
+        $write('compliance-reports/saved', ['name' => 'What both companies have to renew', 'dataset' => 'dates', 'columns' => ['due_on', 'event', 'title', 'days_left'], 'entities' => [$trading->id, $gulf->id]]);
     })->call($world);
 };

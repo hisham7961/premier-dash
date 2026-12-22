@@ -108,7 +108,7 @@ final readonly class DueItems
                 $field = $kind->fieldIn($column);
 
                 $items[] = $this->item(
-                    DueItem::RECORD, (int) $record->id, $column, $kind->module,
+                    $entity, DueItem::RECORD, (int) $record->id, $column, $kind->module,
                     [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
                     [$field->label ?? $event, $field->labelAr ?? $eventAr],
                     $date->toDateString(), $today, $record->owner,
@@ -122,7 +122,7 @@ final readonly class DueItems
                 && $record->retain_until->toDateString() <= $until->toDateString()) {
                 // Worth knowing beforehand: an entry still being worked on loses who it is about.
                 $items[] = $this->item(
-                    DueItem::RECORD, (int) $record->id, 'retain_until', $kind->module,
+                    $entity, DueItem::RECORD, (int) $record->id, 'retain_until', $kind->module,
                     [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
                     ['Last day its personal data is kept', 'آخر يوم لحفظ بياناته الشخصية'],
                     $record->retain_until->toDateString(), $today, $record->owner,
@@ -148,14 +148,14 @@ final readonly class DueItems
             ->whereHas('record', static fn ($record) => $record->live())
             ->with(['record.owner:id,name', 'jurisdiction'])
             ->get()
-            ->map(function (ComplianceRecordDeadline $clock) use ($now): DueItem {
+            ->map(function (ComplianceRecordDeadline $clock) use ($entity, $now): DueItem {
                 $record = $clock->record;
                 $kind = $record->definition();
                 $zone = (string) ($clock->due_timezone ?? BusinessTime::zone());
                 $country = $clock->jurisdiction;
 
                 return $this->item(
-                    DueItem::RECORD, (int) $record->id, 'clock.'.$clock->jurisdiction_id, (string) $record->module_key,
+                    $entity, DueItem::RECORD, (int) $record->id, 'clock.'.$clock->jurisdiction_id, (string) $record->module_key,
                     [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
                     [
                         'Deadline set by law, '.($country?->name ?? ''),
@@ -189,7 +189,7 @@ final readonly class DueItems
             if ($row->due_on !== null && $row->due_on->toDateString() <= $until->toDateString()
                 && $row->status !== RequirementVocabulary::MET) {
                 $items[] = $this->item(
-                    DueItem::REQUIREMENT, (int) $row->id, 'due_on', (string) $row->module_key, $title,
+                    $entity, DueItem::REQUIREMENT, (int) $row->id, 'due_on', (string) $row->module_key, $title,
                     ['Requirement due', 'موعد استيفاء المتطلب'],
                     $row->due_on->toDateString(), $today, $row->owner,
                     ruleVersionId: $row->due_rule_version_id === null ? null : (int) $row->due_rule_version_id,
@@ -198,7 +198,7 @@ final readonly class DueItems
 
             if ($row->next_review_on !== null && $row->next_review_on->toDateString() <= $until->toDateString()) {
                 $items[] = $this->item(
-                    DueItem::REQUIREMENT, (int) $row->id, 'next_review_on', (string) $row->module_key, $title,
+                    $entity, DueItem::REQUIREMENT, (int) $row->id, 'next_review_on', (string) $row->module_key, $title,
                     ['Next review', 'المراجعة التالية'],
                     $row->next_review_on->toDateString(), $today, $row->owner,
                 );
@@ -241,7 +241,7 @@ final readonly class DueItems
             }
 
             $items[] = $this->item(
-                DueItem::CONTROL_TEST, (int) $control->id, 'test', Modules::INTERNAL_CONTROLS,
+                $entity, DueItem::CONTROL_TEST, (int) $control->id, 'test', Modules::INTERNAL_CONTROLS,
                 [(string) $control->title, (string) $control->title_ar],
                 ['Control to be tested again', 'موعد إعادة اختبار الضابط'],
                 $next->toDateString(), $today, $control->owner,
@@ -273,7 +273,7 @@ final readonly class DueItems
             ->with(['control', 'owner:id,name'])
             ->get()
             ->map(fn (ComplianceControlException $row): DueItem => $this->item(
-                DueItem::CONTROL_EXCEPTION, (int) $row->id, 'target_date', Modules::INTERNAL_CONTROLS,
+                $entity, DueItem::CONTROL_EXCEPTION, (int) $row->id, 'target_date', Modules::INTERNAL_CONTROLS,
                 [(string) $row->control?->title, (string) $row->control?->title_ar],
                 ['Failed test to be put right', 'موعد معالجة إخفاق الاختبار'],
                 $row->target_date->toDateString(), $today, $row->owner,
@@ -306,7 +306,7 @@ final readonly class DueItems
                 }
 
                 $items[] = $this->item(
-                    DueItem::LEGAL_CASE, (int) $case->id, $column, Modules::LEGAL_CASES,
+                    $entity, DueItem::LEGAL_CASE, (int) $case->id, $column, Modules::LEGAL_CASES,
                     ['Legal case', 'قضية قانونية'], $event,
                     $date->toDateString(), $today, $case->responsible,
                 );
@@ -328,7 +328,7 @@ final readonly class DueItems
             ->get()
             ->map(fn (ComplianceWorkflowRunStep $step): DueItem => $this->item(
                 // The run, because that is the page a step is worked on from.
-                DueItem::WORKFLOW_STEP, (int) $step->compliance_workflow_run_id, 'step.'.$step->id, Modules::COMPLIANCE_WORKFLOWS,
+                $entity, DueItem::WORKFLOW_STEP, (int) $step->compliance_workflow_run_id, 'step.'.$step->id, Modules::COMPLIANCE_WORKFLOWS,
                 [(string) $step->title, (string) ($step->title_ar ?? $step->title)],
                 ['Workflow step', 'خطوة في مسار'],
                 $step->due_on->toDateString(), $today, $step->owner,
@@ -340,6 +340,7 @@ final readonly class DueItems
      * @param  array{0: string, 1: string}  $event
      */
     private function item(
+        LegalEntity $entity,
         string $subject,
         int $subjectId,
         string $date,
@@ -356,6 +357,7 @@ final readonly class DueItems
         $zone = $today->getTimezone();
 
         return new DueItem(
+            legalEntityId: (int) $entity->id,
             key: $subject.':'.$subjectId.':'.$date,
             subject: $subject,
             subjectId: $subjectId,
