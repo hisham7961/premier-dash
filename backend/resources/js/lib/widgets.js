@@ -87,6 +87,7 @@ const PANEL_ROUTES = {
     'admin.data-quality': '/admin/data-quality',
     insights: '/insights',
     targets: '/targets',
+    'legal.control-tower': '/legal',
 };
 
 export function panelRoute(source) {

@@ -50,6 +50,7 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 
 /**
  * How the companies in view stand with the law: what waits for somebody, what is owed, what it may
@@ -76,6 +77,12 @@ final readonly class ControlTower
 
     /** A deadline this many days out or nearer is "due soon" rather than merely upcoming. */
     public const DUE_SOON_DAYS = 30;
+
+    /** Where the whole of it is read. */
+    public const PAGE = '/legal';
+
+    /** How many of the things that want somebody are named on a page about something else. */
+    private const SHORT_LIST = 4;
 
     /** How many months back the recorded legal cost figures are read over. */
     public const COST_WINDOW_MONTHS = 12;
@@ -250,6 +257,37 @@ final readonly class ControlTower
             'companies' => $companies,
             'places' => $each->places(),
             'coverage_by_kind' => $this->coverageByKind->of($scope),
+        ];
+    }
+
+    /**
+     * What wants somebody, in as few lines as there are, for a page that is about something else.
+     *
+     * Picked out of the answer the tower's own page shows, so that the two cannot differ. The share
+     * of duties met is never here without what is confirmed wrong, nor without its own reason where
+     * there is none.
+     *
+     * @return array<string, mixed>
+     */
+    public function inShort(User $reader, ?CarbonImmutable $asOf = null): array
+    {
+        $whole = $this->figures($asOf, false, null, $reader);
+        $confirmed = count($whole['confirmed_critical']['items']);
+        ['rows' => $rows, 'none' => $none] = $whole['attention'];
+
+        return [
+            'as_of' => $whole['as_of'],
+            'companies' => $whole['scope']['legal_entities'],
+            'confirmed' => $confirmed === 0 ? null : TowerWords::count('confirmed', $confirmed),
+            // Several companies' things are told apart on the tower's own page.
+            'rows' => array_map(static fn (array $row): array => [
+                ...Arr::only($row, ['key', 'pressing', 'said']),
+                'link' => $row['link'] ?? (count($row['companies']) === 1 ? $row['companies'][0]['link'] : null) ?? self::PAGE,
+            ], array_slice($rows, 0, self::SHORT_LIST)),
+            'more' => max(0, count($rows) - self::SHORT_LIST),
+            'none' => $rows === [] && $confirmed === 0 ? $none : null,
+            'met' => Arr::except($whole['figures']['compliance_score']->jsonSerialize(), ['meta']),
+            'link' => self::PAGE,
         ];
     }
 

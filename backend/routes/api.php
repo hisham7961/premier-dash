@@ -2505,6 +2505,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // company selector decides which, exactly as it does for every other read.
                 Route::get('control-tower', [LegalControlTowerController::class, 'show'])
                     ->name('control-tower.show');
+                Route::get('control-tower/brief', [LegalControlTowerController::class, 'brief'])
+                    ->name('control-tower.brief');
 
                 /*
                 | §24's additional compliance modules.

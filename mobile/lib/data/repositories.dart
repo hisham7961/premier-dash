@@ -1391,6 +1391,10 @@ class LegalRepository {
     query: {...view, if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
+  /// The same standing in a few lines, for the legal panel of a dashboard.
+  Future<Map<String, dynamic>> controlTowerBrief({required List<int> companies}) =>
+      _api.get('/legal/control-tower/brief', query: {'companies': companies});
+
   /// The legal entities of the companies chosen at the top, or the one with this number, which the
   /// server answers for whichever companies are chosen.
   Future<Map<String, dynamic>> entities({int? only}) => _api.get(
