@@ -10,10 +10,12 @@ declare(strict_types=1);
  */
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceVersion;
@@ -62,14 +64,14 @@ return static function (LegalDemoWorld $world): void {
             ]))['id'];
             $world->call($owner, 'POST', "{$path}/{$written}/citations", ['legal_source_version_id' => $cites->id, 'article_note' => $article]);
             $world->call($owner, 'POST', "{$path}/{$written}/status", ['status' => LegalRuleVersion::REVIEWED]);
-            $asked = $agree((int) $body($world->call($owner, 'POST', "{$path}/{$written}/activation"))['id']);
+            $asked = $agree((int) $body($world->call($owner, 'POST', "{$path}/{$written}/activation"))['approval_id']);
             $world->call($second, 'POST', "{$path}/{$written}/activate", ['approval_id' => $asked]);
         }
 
         $path = "/legal/packs/{$pack->id}/versions/{$version}";
         $world->call($owner, 'POST', "{$path}/dry-run");
         $world->call($owner, 'POST', "{$path}/status", ['status' => CountryPackVersion::REVIEWED]);
-        $asked = $agree((int) $body($world->call($owner, 'POST', "{$path}/publication"))['id']);
+        $asked = $agree((int) $body($world->call($owner, 'POST', "{$path}/publication"))['approval_id']);
         $world->call($second, 'POST', "{$path}/publish", ['approval_id' => $asked]);
 
         return $version;
@@ -89,7 +91,7 @@ return static function (LegalDemoWorld $world): void {
         'sales.return' => [
             'kind' => RuleOutcome::FILING_REQUIREMENT, 'title' => ['Quarterly sales return (example)', 'إقرار المبيعات ربع السنوي (مثال)'],
             'says' => ['form' => 'EXAMPLE-41', 'frequency' => 'quarter', 'dated_by' => 'sales.return.date'],
-            'when' => ['all' => [$atLeast(5), ['known' => ['input' => 'employees']]]], 'reads' => $people,
+            'when' => $atLeast(5), 'reads' => $people,
             'cases' => [
                 ['name' => 'A shop with six people', 'name_ar' => 'متجر فيه ستة عاملين', 'evidence' => ['employees' => 6], 'expects' => 'yes'],
                 ['name' => 'A shop with two people', 'name_ar' => 'متجر فيه عاملان', 'evidence' => ['employees' => 2], 'expects' => 'no'],
@@ -109,7 +111,7 @@ return static function (LegalDemoWorld $world): void {
         'form.example' => [
             'kind' => RuleOutcome::ENTITY_FORM, 'title' => ['Example limited company', 'شركة محدودة (مثال)'],
             'says' => [
-                'form' => 'example_llc', 'called' => 'Example limited company', 'called_ar' => 'شركة محدودة (مثال)', 'least_capital' => '10000', 'unit' => 'USD',
+                'form' => 'example_llc', 'called' => 'Example limited company', 'called_ar' => 'شركة محدودة (مثال)', 'least_capital' => '10000', 'unit' => 'currency:USD',
                 'most_held_from_abroad' => '60', 'needs_a_local_partner' => false, 'needs_a_resident_manager' => true, 'least_owners' => 1, 'most_owners' => 35,
             ],
         ],
@@ -132,13 +134,14 @@ return static function (LegalDemoWorld $world): void {
     ], $gazette, 'Example article 3');
 
     // ── The version that follows: a rate that differs, a case nobody corrected, and a proposal ─
-    $next = (int) $body($world->call($owner, 'POST', "/legal/packs/{$sales->id}/versions/{$current}/next", ['version_label' => '2027', 'effective_from' => '2027-01-01']))['version']['id'];
+    $next = (int) $body($world->call($owner, 'POST', "/legal/packs/{$sales->id}/versions/{$current}/next", ['version_label' => '2027', 'effective_from' => '2027-01-01']))['id'];
     $of = static fn (string $key): LegalRuleVersion => LegalRuleVersion::query()->where('country_pack_version_id', $next)
         ->whereHas('rule', static fn ($rule) => $rule->where('key', $key))->firstOrFail();
-    $rate = $of('sales.rate');
-    $world->call($owner, 'PUT', "/legal/packs/{$sales->id}/rules/{$rate->legal_rule_id}/versions/{$rate->id}", ['outcome' => ['tax' => 'sales_tax', 'rate' => '4', 'unit' => 'percent']]);
-    $date = $of('sales.return.date');
-    $world->call($owner, 'PUT', "/legal/packs/{$sales->id}/rules/{$date->legal_rule_id}/versions/{$date->id}", ['outcome' => ['anchor' => 'period_end', 'offset_days' => 20, 'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY]]);
+    $says = static fn (LegalRuleVersion $one, array $outcome): array => $world->call($owner, 'PUT', "/legal/packs/{$sales->id}/rules/{$one->legal_rule_id}/versions/{$one->id}", [
+        'version_label' => $one->version_label, 'effective_from' => '2027-01-01', 'expression' => $one->expression, 'inputs' => $one->inputs ?? [], 'outcome' => $outcome,
+    ]);
+    $says($of('sales.rate'), ['tax' => 'sales_tax', 'rate' => '4', 'unit' => 'percent']);
+    $says($of('sales.return.date'), ['anchor' => 'period_end', 'offset_days' => 20, 'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY]);
     $keeping = (int) $body($world->call($owner, 'POST', "/legal/packs/{$sales->id}/rules", [
         'key' => 'sales.records', 'kind' => RuleOutcome::RECORD_KEEPING, 'title' => 'How long sales records are kept (example)', 'title_ar' => 'مدة حفظ سجلات المبيعات (مثال)',
     ]))['id'];
@@ -156,6 +159,22 @@ return static function (LegalDemoWorld $world): void {
     $rule = (int) $body($world->call($owner, 'POST', "/legal/packs/{$trial}/rules", ['key' => 'trial.threshold', 'kind' => RuleOutcome::REGISTRATION_THRESHOLD, 'title' => 'Invented threshold', 'title_ar' => 'حد مختلق']))['id'];
     $world->call($owner, 'POST', "/legal/packs/{$trial}/rules/{$rule}/versions", [
         'country_pack_version_id' => $drafted, 'version_label' => 'Trial 1', 'effective_from' => '2026-01-01', 'expression' => ['always' => true], 'inputs' => [],
-        'outcome' => ['amount' => '1000', 'unit' => 'AED', 'measured_over' => 'rolling_12_months'],
+        'outcome' => ['amount' => '1000', 'unit' => 'currency:AED', 'measured_over' => 'rolling_12_months'],
     ]);
+
+    // ── Every invented pack and rule is called something of its own, whichever section wrote it ─
+    $world->afterwards[] = static function (): void {
+        foreach (CountryPack::query()->where('title', 'Fixture pack')->with('jurisdiction')->get() as $pack) {
+            $subject = RuleCitation::topics()[$pack->topic];
+            $pack->update([
+                'title' => $subject['en'].', '.$pack->jurisdiction?->name.' (example)',
+                'title_ar' => $subject['ar'].' في '.($pack->jurisdiction?->name_ar ?? $pack->jurisdiction?->name).' (مثال)',
+            ]);
+        }
+
+        foreach (LegalRule::query()->where('title', 'like', 'Fixture rule%')->orderBy('id')->get() as $rule) {
+            $kind = static fn (string $locale): string => (string) __('legal_rules.kinds.'.$rule->kind, locale: $locale);
+            $rule->update(['title' => $kind('en').' (example '.$rule->id.')', 'title_ar' => $kind('ar').' (مثال '.$rule->id.')']);
+        }
+    };
 };

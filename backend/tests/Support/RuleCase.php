@@ -18,12 +18,13 @@ final class RuleCase
     /**
      * @param  array<string, mixed>  $expression
      * @param  array<string, mixed>  $inputs
-     * @return list<array{name: string, evidence: array<string, mixed>, expects: string}>
+     * @return list<array{name: string, name_ar: string, evidence: array<string, mixed>, expects: string}>
      */
     public static function withNothingOnRecord(array $expression = ['always' => true], array $inputs = []): array
     {
         return [[
             'name' => 'Nothing on record',
+            'name_ar' => 'لا شيء مسجَّل',
             'evidence' => [],
             'expects' => RuleEvaluator::evaluate($expression, $inputs, [])->answer,
         ]];
