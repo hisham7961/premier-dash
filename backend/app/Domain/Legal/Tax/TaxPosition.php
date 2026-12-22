@@ -80,8 +80,18 @@ use Illuminate\Support\Facades\DB;
  */
 final class TaxPosition
 {
-    /** The rule kinds that can state a rate. An exemption narrows one; it does not create one. */
-    private const RATE_KINDS = [RuleOutcome::RATE];
+    /**
+     * The rule kinds that can state a rate. An exemption narrows one; it does not create one.
+     *
+     * Public because V4 §11's historical audit asks the same question of a past period and must ask
+     * it the same way. A second copy of "which kinds state a rate" is the worst kind of duplicate:
+     * the copies drift, one of them starts admitting a kind the other refuses, and the symptom is a
+     * historical audit disagreeing with the tax screen about the same quarter with nothing in
+     * either to say why.
+     *
+     * @var list<string>
+     */
+    public const RATE_KINDS = [RuleOutcome::RATE];
 
     /**
      * A figure Odoo posted, as opposed to one this platform worked out.
@@ -121,8 +131,28 @@ final class TaxPosition
     /**
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure): array
-    {
+    /**
+     * @param  ?string  $governingOn  the date whose law decides this period, for a **historical**
+     *                                reading. Null — the default, and what every screen passes —
+     *                                resolves the rules that apply *now* and is the only correct
+     *                                answer for a current period. A date switches the walk to
+     *                                `RulesInForce::governingOn()`, which reads superseded versions
+     *                                too, because a period in 2024 was decided by the version in
+     *                                force in 2024 and that version is superseded the moment its
+     *                                successor is activated. It is a parameter rather than the
+     *                                default so that today's figures cannot change meaning: a
+     *                                superseded version whose `effective_to` was never closed still
+     *                                covers today, and admitting it everywhere would turn settled
+     *                                estimates into "several rates apply" across every caller. V4
+     *                                §11's historical audit is the one caller that passes it.
+     */
+    public function for(
+        LegalEntity $entity,
+        string $from,
+        string $to,
+        TaxDisclosure $disclosure,
+        ?string $governingOn = null,
+    ): array {
         // One answer to *whose books* and *which currency*, shared with the derived figures:
         // two copies of that would drift and two screens would disagree about one business.
         $companies = EntityBooks::verifiedCompanies($entity);
@@ -133,7 +163,7 @@ final class TaxPosition
         $paid = $this->recorded($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
         $base = $this->recordedBase($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
 
-        $rates = $this->ratesInForce($entity, $to);
+        $rates = $this->ratesInForce($entity, $governingOn ?? $to, $governingOn !== null);
         $decision = $this->decision->over($companies, $from, $to, $rates['versions'], $currency);
         $classified = $this->classified($decision, $currency);
         $estimated = $this->estimate($classified, $rates, $decision, $currency);
@@ -183,6 +213,16 @@ final class TaxPosition
             'basis' => [
                 'companies_counted' => count($companies),
                 'companies_excluded_unverified' => $proposed,
+                // The date the rules were resolved at, and whether superseded versions were read.
+                // §33 asks an approved rule version's calculations to be reproducible, and a reader
+                // re-running a historical period needs to know which clock the walk was on — the
+                // same figures resolved at today's date and at the period's own are two different
+                // answers whenever the law has moved since.
+                'rules_resolved_on' => $governingOn ?? $to,
+                'rules_read_as_history' => $governingOn !== null,
+                // Rules whose pack holds two readable versions covering the resolved date. Empty
+                // for every current reading; a historical one records it as a pack defect.
+                'rules_ambiguous' => $rates['ambiguous'],
                 // Every percentage rate in force, whether or not it decided anything. §33 asks an
                 // approved rule version's calculations to be reproducible, and a reader checking
                 // this period needs to know which rules were asked, not only which answered.
@@ -343,11 +383,12 @@ final class TaxPosition
      * @return array{
      *     versions: list<array{0: LegalRule, 1: LegalRuleVersion}>,
      *     rates: list<array{key: string, version_id: int, rate: string}>,
+     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      *     problem: ?string,
      *     problem_ar: ?string,
      * }
      */
-    private function ratesInForce(LegalEntity $entity, string $on): array
+    private function ratesInForce(LegalEntity $entity, string $on, bool $asHistory = false): array
     {
         $jurisdiction = $entity->jurisdiction_id;
 
@@ -360,7 +401,16 @@ final class TaxPosition
             ];
         }
 
-        $all = $this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS);
+        $ambiguous = [];
+
+        if ($asHistory) {
+            $walk = $this->rules->governingOn((int) $jurisdiction, $on, self::RATE_KINDS);
+            $all = $walk['governing'];
+            $ambiguous = $walk['ambiguous'];
+        } else {
+            $all = $this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS);
+        }
+
         $versions = [];
         $rates = [];
 
@@ -413,6 +463,15 @@ final class TaxPosition
         return [
             'versions' => $versions,
             'rates' => $rates,
+            /*
+             * Rules whose own pack cannot say which version governed the date. Always empty for a
+             * current reading, because the live walk takes the one active version; a historical
+             * reading can find two readable versions covering one date, and that is a defect
+             * somebody has to fix rather than one to resolve by picking. Carried out of here so
+             * the §11 audit can record it as a finding against the pack rather than against the
+             * business, and ignored by the screens, which never ask for history.
+             */
+            'ambiguous' => $ambiguous,
             'problem' => $rates === []
                 ? 'No approved rule states a percentage rate for this jurisdiction over this period.'
                 : null,
