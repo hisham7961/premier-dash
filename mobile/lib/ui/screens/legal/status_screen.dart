@@ -10,6 +10,7 @@ import '../../../data/duties_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -39,13 +40,15 @@ class StatusScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    follows: const {ViewPart.place, ViewPart.activity},
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 5,
         panel: true,
-        load: () => DutiesRepository(auth.api).report(subject.entityId),
+        load: () => DutiesRepository(auth.api).report(subject.entityId, subject.view),
         builder: (context, answer) => _Report(
           desk: Desk(auth: auth, filters: filters, entity: subject.entity),
+          view: subject.view,
           answer: answer,
         ),
       ),
@@ -54,9 +57,10 @@ class StatusScreen extends StatelessWidget {
 }
 
 class _Report extends StatefulWidget {
-  const _Report({required this.desk, required this.answer});
+  const _Report({required this.desk, required this.view, required this.answer});
 
   final Desk desk;
+  final Map<String, String> view;
 
   /// All of it, with no duty left out. What is true of the entity stays on screen while the list
   /// under it is narrowed.
@@ -137,11 +141,13 @@ class _ReportState extends State<_Report> {
         if (counts['total'] == 0)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.unknown,
-              title: strings('legal.duty.nothingYet'),
-              body: strings('legal.duty.nothingYetBody'),
-            ),
+            child: widget.view.isEmpty
+                ? StateBlock(
+                    state: LoadState.unknown,
+                    title: strings('legal.duty.nothingYet'),
+                    body: strings('legal.duty.nothingYetBody'),
+                  )
+                : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
           )
         else ...[
           _share(context, strings, score, counts, uncovered),
@@ -225,7 +231,7 @@ class _ReportState extends State<_Report> {
         child: AsyncSection<Json>(
           key: ValueKey('$_filters'),
           initial: _filters.isEmpty ? widget.answer : null,
-          load: () => _duties.report(_desk.entityId, _filters),
+          load: () => _duties.report(_desk.entityId, {...widget.view, ..._filters}),
           builder: (context, answer) => _rows(context, strings, mapOf(answer['data'])),
         ),
       ),

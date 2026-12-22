@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_industries.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -43,22 +44,39 @@ class IndustriesScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    follows: const {ViewPart.place, ViewPart.activity, ViewPart.day},
     regions: (context, subject) => [
       AsyncSection<Json>(
-        load: () => IndustriesRepository(auth.api).scope(subject.entityId),
+        load: () => IndustriesRepository(auth.api).scope(subject.entityId, subject.view),
         rows: 6,
-        builder: (context, answer) => _Business(answer, entity: subject.entityId, auth: auth),
+        builder: (context, answer) => _Business(
+          answer,
+          entity: subject.entityId,
+          viewed: subject.viewed,
+          auth: auth,
+          filters: filters,
+        ),
       ),
     ],
   );
 }
 
 class _Business extends StatelessWidget {
-  const _Business(this.answer, {required this.entity, required this.auth});
+  const _Business(
+    this.answer, {
+    required this.entity,
+    required this.viewed,
+    required this.auth,
+    required this.filters,
+  });
 
   final Json answer;
   final int entity;
+
+  /// Something was left out by what was chosen at the top, so an empty list is not an empty record.
+  final bool viewed;
   final AuthController auth;
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) {
@@ -113,15 +131,15 @@ class _Business extends StatelessWidget {
             ),
           ],
         ),
-        _Activities(scope, meta: meta, entity: entity, auth: auth),
-        _Requirements(requirements, listed: rowsOf(meta['activities'])),
+        _Activities(scope, meta: meta, entity: entity, viewed: viewed, auth: auth),
+        _Requirements(requirements, listed: rowsOf(meta['activities']), viewed: viewed),
         _Places(scope, entity: entity, auth: auth),
         WaysOn([
           (
             title: strings('legal.industries.tabs.coverage'),
             figure: null,
             signal: Signal.none,
-            page: () => IndustryCoverageScreen(auth: auth),
+            page: () => IndustryCoverageScreen(auth: auth, filters: filters),
           ),
         ]),
       ],
@@ -137,11 +155,18 @@ Future<void> _recorded(BuildContext context) async {
 }
 
 class _Activities extends StatelessWidget {
-  const _Activities(this.scope, {required this.meta, required this.entity, required this.auth});
+  const _Activities(
+    this.scope, {
+    required this.meta,
+    required this.entity,
+    required this.viewed,
+    required this.auth,
+  });
 
   final Json scope;
   final Json meta;
   final int entity;
+  final bool viewed;
   final AuthController auth;
 
   @override
@@ -153,7 +178,7 @@ class _Activities extends StatelessWidget {
     return RowsCard(
       title: strings('legal.industries.does'),
       note: strings('legal.industries.doesNote'),
-      empty: strings('legal.industries.doesNothing'),
+      empty: strings(viewed ? 'legal.view.nothing' : 'legal.industries.doesNothing'),
       rows: [
         for (final one in rowsOf(scope['activities']))
           RecordRow(
@@ -196,10 +221,11 @@ class _Activities extends StatelessWidget {
 /// Everything asked of the business, in three parts: because of what it does, whatever it does, and
 /// what asks about something it has not recorded.
 class _Requirements extends StatelessWidget {
-  const _Requirements(this.requirements, {required this.listed});
+  const _Requirements(this.requirements, {required this.listed, required this.viewed});
 
   final List<Json> requirements;
   final List<Json> listed;
+  final bool viewed;
 
   @override
   Widget build(BuildContext context) {
@@ -256,12 +282,14 @@ class _Requirements extends StatelessWidget {
         part(
           strings('legal.industries.group.brought_by_activity'),
           'brought_by_activity',
-          none: strings('legal.industries.groupEmpty.brought_by_activity'),
+          none: strings(
+            viewed ? 'legal.view.nothing' : 'legal.industries.groupEmpty.brought_by_activity',
+          ),
         ),
         part(
           strings('legal.industries.group.regardless'),
           'regardless',
-          none: strings('legal.industries.groupEmpty.regardless'),
+          none: strings(viewed ? 'legal.view.nothing' : 'legal.industries.groupEmpty.regardless'),
         ),
         // The first two say something when they are empty, and this one has nothing to say.
         if (requirements.any((one) => one['group'] == 'asks_about_another_activity'))

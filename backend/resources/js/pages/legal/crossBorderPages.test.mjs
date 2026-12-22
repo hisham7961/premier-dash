@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalEntities, estimate, money, unavailable } from '../../testing/legal.mjs';
+import { legalChoices, legalEntities, estimate, money, unavailable } from '../../testing/legal.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', level: 'country', country_code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -543,6 +543,23 @@ test('an entity in a part of a country is looked at from the whole of it, which 
     await read('/treaties', answers, {}, (page) => {
         const asked = page.asked.filter(({ path }) => path === '/legal/treaties/coverage').map(({ query }) => query.get('jurisdiction_id'));
         assert.deepEqual(asked, ['2']);
+    });
+});
+
+test('the country chosen here is the country of every other page, and one chosen there is kept here', async () => {
+    const places = legalChoices().data.places.map((place) => ({ ...place, code: String(place.id), country_code: String(place.id) }));
+    const answers = { ...looked('none_on_record', treaty(version())), '/legal/jurisdictions': { data: places }, '/legal/choices/view': legalChoices() };
+
+    await read('/treaties', answers, {}, async (page) => {
+        const last = () => page.asked.filter(({ path }) => path === '/legal/treaties/coverage').at(-1).query.get('jurisdiction_id');
+        await page.fill('Seen from', '3');
+        assert.equal(last(), '3');
+
+        // A part of a country stands for the whole of it, because a treaty binds the whole.
+        await page.narrow({ jurisdiction: 5 });
+        assert.equal(last(), '3');
+        await page.narrow({ jurisdiction: 2 });
+        assert.equal(last(), '2');
     });
 });
 

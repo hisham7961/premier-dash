@@ -10,6 +10,7 @@ import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../state/app_state.dart';
 import '../../../state/legal_scope.dart';
 import '../../../theme/app_theme.dart';
@@ -19,10 +20,12 @@ import '../../widgets/states.dart';
 import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
+import 'legal_view.dart';
 
-/// What a page is about: the legal entity and the filing period its reader chose.
+/// What a page is about: the legal entity and the filing period its reader chose, and what its
+/// registers are narrowed to.
 class LegalSubject {
-  const LegalSubject._(this._entity, this._period, this.directory);
+  const LegalSubject._(this._entity, this._period, this.directory, this.view);
 
   final Map<String, dynamic>? _entity;
   final FilingPeriod? _period;
@@ -36,6 +39,13 @@ class LegalSubject {
 
   /// The whole answer the entity was chosen from, for the page that counts them.
   final Map<String, dynamic> directory;
+
+  /// The country, the activity and the day chosen, as the parameters of a request: those the page
+  /// said it `follows`. Every request behind the page's figures and lists carries them.
+  final Map<String, String> view;
+
+  /// Something is left out by it, so an empty list is not one that has nothing on record.
+  bool get viewed => view.isNotEmpty;
 }
 
 class LegalPage extends StatefulWidget {
@@ -48,6 +58,7 @@ class LegalPage extends StatefulWidget {
     required this.regions,
     this.entity = false,
     this.period = false,
+    this.follows = const {},
     this.now,
     this.actions = const [],
     this.floatingAction,
@@ -67,6 +78,9 @@ class LegalPage extends StatefulWidget {
 
   /// The page answers for one filing period.
   final bool period;
+
+  /// The parts of the center's view its answer can be narrowed by. The page offers no others.
+  final Set<ViewPart> follows;
 
   /// The day the periods on offer are counted back from. Stated by a test; today otherwise.
   final DateTime? now;
@@ -193,34 +207,38 @@ class _LegalPageState extends State<LegalPage> {
     List<Map<String, dynamic>> entities = const [],
   }) {
     final period = widget.period ? _scope.periodIn(_periods) : null;
+    final view = _scope.viewFor(widget.follows);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (entity != null || period != null) ...[
+        if (entity != null || period != null || widget.follows.isNotEmpty) ...[
           _Choices(
             entity: entity,
             entities: entities,
             period: period,
             periods: _periods,
             scope: _scope,
+            view: widget.follows.isEmpty
+                ? null
+                : ViewPicker(auth: widget.auth, filters: widget.filters, follows: widget.follows),
           ),
           const SizedBox(height: 14),
         ],
         // Named by what the page is about, so that nothing below outlives it: one company's figures
         // never stand under another's name, even while the next ones are on their way.
         Column(
-          key: ValueKey('$_companiesKey/${entity?['id']}/${period?.key}'),
+          key: ValueKey('$_companiesKey/${entity?['id']}/${period?.key}/$view'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
-          children: widget.regions(context, LegalSubject._(entity, period, directory)),
+          children: widget.regions(context, LegalSubject._(entity, period, directory, view)),
         ),
       ],
     );
   }
 }
 
-/// The two choices the center remembers from page to page, and whose books stand behind them.
+/// The choices the center remembers from page to page, and whose books stand behind them.
 class _Choices extends StatelessWidget {
   const _Choices({
     required this.entity,
@@ -228,6 +246,7 @@ class _Choices extends StatelessWidget {
     required this.period,
     required this.periods,
     required this.scope,
+    required this.view,
   });
 
   final Map<String, dynamic>? entity;
@@ -235,6 +254,9 @@ class _Choices extends StatelessWidget {
   final FilingPeriod? period;
   final List<FilingPeriod> periods;
   final LegalScope scope;
+
+  /// What the registers are narrowed to. Null on a page that follows none of it.
+  final Widget? view;
 
   /// A legal entity and an Odoo company are different things: one with no verified link has no
   /// figures at all, and a reader who is not told that takes the page for a broken one.
@@ -283,13 +305,13 @@ class _Choices extends StatelessWidget {
 
     final cells = [
       if (entity != null)
-        _Choice(
+        ChoiceCell(
           label: strings('legal.frame.entity'),
           value: isolated(legalEntityName(strings, entity!)),
           onTap: entities.length < 2 ? null : () => _chooseEntity(context, strings),
         ),
       if (period != null)
-        _Choice(
+        ChoiceCell(
           label: strings('legal.frame.period'),
           value: period!.label(strings),
           onTap: () => _choosePeriod(context, strings),
@@ -324,49 +346,8 @@ class _Choices extends StatelessWidget {
               ),
             ),
           ],
+          if (view case final picker?) ...[if (cells.isNotEmpty) const Divider(), picker],
         ],
-      ),
-    );
-  }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.value, required this.onTap});
-
-  final String label;
-  final String value;
-
-  /// Null where there is nothing else to choose.
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    return Semantics(
-      button: onTap != null,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 8, 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-                    const SizedBox(height: 1),
-                    Text(value, style: theme.textTheme.titleMedium),
-                  ],
-                ),
-              ),
-              if (onTap != null) Icon(Icons.expand_more_rounded, size: 20, color: colors.muted),
-            ],
-          ),
-        ),
       ),
     );
   }
