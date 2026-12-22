@@ -667,6 +667,7 @@ class SessionUser {
     this.signInIdentifier,
     required this.permissions,
     required this.companies,
+    this.selectedCompanyIds = const [],
     required this.mustChangePassword,
     required this.twoFactorEnabled,
     this.passwordMinLength = 4,
@@ -701,7 +702,13 @@ class SessionUser {
   String get signInName => signInIdentifier ?? email ?? username ?? '';
 
   final Set<String> permissions;
+
+  /// The companies this reader may choose between.
   final List<Company> companies;
+
+  /// The ones a request that names no company is answered for: the reader's last choice, or
+  /// their first company. Empty from a server too old to say.
+  final List<int> selectedCompanyIds;
   final bool mustChangePassword;
   final bool twoFactorEnabled;
 
@@ -743,6 +750,9 @@ class SessionUser {
       companies: ((user['companies'] as List?) ?? const [])
           .whereType<Map>()
           .map((c) => Company.from(c.cast<String, dynamic>()))
+          .toList(),
+      selectedCompanyIds: ((user['selected_company_ids'] as List?) ?? const [])
+          .whereType<int>()
           .toList(),
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,

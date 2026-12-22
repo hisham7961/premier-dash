@@ -49,16 +49,19 @@
  * **"No shareholders"**, ever, for a masked register. Masked is not empty, which is exactly why the
  * server masks the values and keeps the rows.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
+import { computed, ref, watch } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiCard from '../../components/UiCard.vue';
+import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
+import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
@@ -75,46 +78,45 @@ import {
 } from '../../lib/legalEntities.js';
 
 const { t, locale } = useI18n();
+const filters = useFilterStore();
 
 const search = ref('');
 const kindFilter = ref('');
-const selectedId = ref(null);
 
-const directory = useResource((signal) => api.entities({
+const directory = useCompanyResource((signal) => api.entities({
     ...(search.value.trim() ? { search: search.value.trim() } : {}),
     ...(kindFilter.value ? { kind: kindFilter.value } : {}),
 }, signal));
 
-const detail = useResource((signal) => api.entity(selectedId.value, signal));
-
 const rows = computed(() => entityRows(directory.data.value));
 const counts = computed(() => entityCounts(directory.data.value));
+
+/* The entity the rest of the center is looking at, so that leaving this page keeps the choice. */
+const selectedId = computed(
+    () => (rows.value.find((row) => row.id === filters.entity) ?? rows.value[0])?.id ?? null,
+);
+
+const detail = useResource((signal) => api.entity(selectedId.value, signal));
 const chosen = computed(() => detail.data.value?.data ?? null);
 
-onMounted(async () => {
-    await directory.load();
-    selectFirst();
-});
+watch(selectedId, (id) => {
+    detail.clear();
+    if (id !== null) detail.load();
+}, { immediate: true });
 
 /*
- * The filters re-ask the server rather than filtering the rows here. The search covers the Arabic
- * name and the registration number, which a client-side filter over `display_name` would not —
- * and a reader typing a registration number is doing so precisely because they do not know which
- * name it is under.
+ * The filters ask the server again rather than filtering the rows here. The search covers the
+ * Arabic name and the registration number, which a filter over `display_name` would not — and a
+ * reader typing a registration number does so because they do not know which name it is under.
+ * The rows on screen stay until the answer arrives, and a typed word is asked once.
  */
-watch([search, kindFilter], async () => {
-    await directory.load();
+let typing = null;
 
-    if (!rows.value.some((row) => row.id === selectedId.value)) selectFirst();
+watch(kindFilter, () => directory.load());
+watch(search, () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => directory.load(), 250);
 });
-
-watch(selectedId, () => {
-    if (selectedId.value !== null) detail.load();
-});
-
-function selectFirst() {
-    selectedId.value = rows.value.length > 0 ? rows.value[0].id : null;
-}
 
 const kindOptions = computed(() => [
     { value: '', label: t('legal.entities.anyKind') },
@@ -162,317 +164,298 @@ function cycle(days) {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" />
+  <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')">
+    <template #choices>
+      <UiField :label="t('legal.entities.search')" for-id="entity-search" class="ent-filters__search">
+        <UiInput
+          id="entity-search"
+          v-model="search"
+          type="search"
+          :placeholder="t('legal.entities.searchHint')"
+        />
+      </UiField>
+      <UiField :label="t('legal.entities.kindLabel')" for-id="entity-kind" class="ent-filters__kind">
+        <UiSelect id="entity-kind" v-model="kindFilter" :options="kindOptions" />
+      </UiField>
+    </template>
 
-    <PageBody>
-      <LegalModuleNav />
+    <!--
+      The two counts side by side and never added together. §4 keeps a planned entity out of
+      every compliance denominator, and a single "5 entities" here would be the first place
+      that rule quietly stops holding.
+    -->
+    <div class="ent-counts">
+      <div class="ent-counts__item">
+        <span class="ent-counts__n figures">{{ counts.registered ?? '—' }}</span>
+        <span class="ent-counts__label">{{ t('legal.entities.registeredCount') }}</span>
+      </div>
+      <div class="ent-counts__item">
+        <span class="ent-counts__n figures">{{ counts.planned ?? '—' }}</span>
+        <span class="ent-counts__label">{{ t('legal.entities.plannedCount') }}</span>
+      </div>
+      <p v-if="counts.connectionCount > 1" class="ent-counts__note">
+        {{ isolateFigures(t('legal.entities.manyConnections', { n: counts.connectionCount })) }}
+      </p>
+    </div>
 
+    <ResourceState :resource="directory">
       <StateBlock
-        v-if="directory.state.value !== 'ready'"
-        :state="directory.state.value === 'idle' ? 'loading' : directory.state.value"
-        :rows="4"
-        @retry="directory.load()"
+        v-if="rows.length === 0"
+        state="empty"
+        :title="t('legal.entities.noneTitle')"
+        :body="t('legal.entities.noneBody')"
       />
 
-      <template v-else>
+      <div v-else class="ent-split">
         <!--
-          The two counts side by side and never added together. §4 keeps a planned entity out of
-          every compliance denominator, and a single "5 entities" here would be the first place
-          that rule quietly stops holding.
+          The list is the chooser. Every other legal screen picks an entity from a dropdown; here
+          the register itself is what the reader came for, so it is a list of buttons and the
+          selected one stays visible beside the detail rather than collapsing into a field.
         -->
-        <div class="ent-counts">
-          <div class="ent-counts__item">
-            <span class="ent-counts__n figures">{{ counts.registered ?? '—' }}</span>
-            <span class="ent-counts__label">{{ t('legal.entities.registeredCount') }}</span>
-          </div>
-          <div class="ent-counts__item">
-            <span class="ent-counts__n figures">{{ counts.planned ?? '—' }}</span>
-            <span class="ent-counts__label">{{ t('legal.entities.plannedCount') }}</span>
-          </div>
-          <p v-if="counts.connectionCount > 1" class="ent-counts__note">
-            {{ isolateFigures(t('legal.entities.manyConnections', { n: counts.connectionCount })) }}
-          </p>
-        </div>
+        <nav class="ent-list" :aria-label="t('legal.entities.listLabel')">
+          <button
+            v-for="row in rows"
+            :key="row.id"
+            type="button"
+            class="ent-list__row"
+            :class="{ 'ent-list__row--on': row.id === selectedId }"
+            :aria-current="row.id === selectedId ? 'true' : undefined"
+            @click="filters.setEntity(row.id)"
+          >
+            <span class="ent-list__name">{{ row.name }}</span>
+            <span class="ent-list__meta">
+              <StatusChip :tone="sourceTone(row.source)" :label="sourceWord(row.source)" />
+              <span v-if="row.country" class="ent-list__country figures">{{ row.country }}</span>
+            </span>
+            <span v-if="row.registrationNumber" class="ent-list__reg figures">
+              {{ row.registrationNumber }}
+            </span>
+          </button>
+        </nav>
 
-        <div class="ent-filters">
-          <label class="ent-filters__field">
-            <span class="ent-filters__label">{{ t('legal.entities.search') }}</span>
-            <input
-              v-model="search"
-              type="search"
-              class="ent-filters__input"
-              :placeholder="t('legal.entities.searchHint')"
-            >
-          </label>
-          <label class="ent-filters__field">
-            <span class="ent-filters__label">{{ t('legal.entities.kindLabel') }}</span>
-            <UiSelect v-model="kindFilter" :options="kindOptions" />
-          </label>
-        </div>
+        <section class="ent-detail">
+          <ResourceState :resource="detail" :rows="5">
+            <UiCard>
+              <header class="ent-head">
+                <h2 class="ent-head__name">{{ chosen.display_name || chosen.name }}</h2>
+                <div class="ent-head__chips">
+                  <StatusChip
+                    :tone="chosen.kind === 'planned' ? 'info' : 'neutral'"
+                    :label="t(`legal.entities.kind.${chosen.kind}`, {}, chosen.kind)"
+                  />
+                  <StatusChip
+                    tone="neutral"
+                    :label="t(`legal.entities.status.${chosen.status}`, {}, chosen.status)"
+                  />
+                  <StatusChip :tone="sourceTone(chosen.source)" :label="sourceWord(chosen.source)" />
+                </div>
+              </header>
 
-        <StateBlock
-          v-if="rows.length === 0"
-          state="empty"
-          :title="t('legal.entities.noneTitle')"
-          :body="t('legal.entities.noneBody')"
-        />
+              <p class="ent-head__source">{{ t(`legal.entities.sourceSays.${chosen.source}`, {}, '') }}</p>
 
-        <div v-else class="ent-split">
-          <!--
-            The list is the chooser. Every other legal screen picks an entity from a dropdown; here
-            the register itself is what the reader came for, so it is a list of buttons and the
-            selected one stays visible beside the detail rather than collapsing into a field.
-          -->
-          <nav class="ent-list" :aria-label="t('legal.entities.listLabel')">
-            <button
-              v-for="row in rows"
-              :key="row.id"
-              type="button"
-              class="ent-list__row"
-              :class="{ 'ent-list__row--on': row.id === selectedId }"
-              :aria-current="row.id === selectedId ? 'true' : undefined"
-              @click="selectedId = row.id"
-            >
-              <span class="ent-list__name">{{ row.name }}</span>
-              <span class="ent-list__meta">
-                <StatusChip :tone="sourceTone(row.source)" :label="sourceWord(row.source)" />
-                <span v-if="row.country" class="ent-list__country figures">{{ row.country }}</span>
-              </span>
-              <span v-if="row.registrationNumber" class="ent-list__reg figures">
-                {{ row.registrationNumber }}
-              </span>
-            </button>
-          </nav>
+              <!--
+                The owner's rule, said where it bites. An entity whose verified links span two
+                Odoo connections is one where a combined figure is not a thing this platform may
+                compute, and a reader who does not know that will add two cards together.
+              -->
+              <p v-if="manySources" class="ent-head__warn">{{ t('legal.entities.manySources') }}</p>
 
-          <section class="ent-detail">
-            <StateBlock
-              v-if="detail.state.value !== 'ready'"
-              :state="detail.state.value === 'idle' ? 'loading' : detail.state.value"
-              :rows="5"
-              @retry="detail.load()"
-            />
+              <dl class="ent-fields">
+                <template v-for="field in identity" :key="field.field">
+                  <dt>{{ t(`legal.entities.field.${field.field}`) }}</dt>
+                  <dd :class="{ 'ent-fields__unknown': !field.known }">
+                    <span v-if="!field.known">{{ t('legal.entities.unknownValue') }}</span>
+                    <span v-else-if="field.field.endsWith('Date')" class="figures">
+                      {{ date(field.value) }}
+                    </span>
+                    <span v-else class="figures">{{ field.value }}</span>
+                  </dd>
+                </template>
+                <template v-if="chosen.jurisdiction">
+                  <dt>{{ t('legal.entities.field.jurisdiction') }}</dt>
+                  <dd>{{ locale === 'ar' ? chosen.jurisdiction.name_ar || chosen.jurisdiction.name : chosen.jurisdiction.name }}</dd>
+                </template>
+              </dl>
+            </UiCard>
 
-            <template v-else-if="chosen">
-              <UiCard>
-                <header class="ent-head">
-                  <h2 class="ent-head__name">{{ chosen.display_name || chosen.name }}</h2>
-                  <div class="ent-head__chips">
-                    <StatusChip
-                      :tone="chosen.kind === 'planned' ? 'info' : 'neutral'"
-                      :label="t(`legal.entities.kind.${chosen.kind}`, {}, chosen.kind)"
-                    />
-                    <StatusChip
-                      tone="neutral"
-                      :label="t(`legal.entities.status.${chosen.status}`, {}, chosen.status)"
-                    />
-                    <StatusChip :tone="sourceTone(chosen.source)" :label="sourceWord(chosen.source)" />
-                  </div>
-                </header>
+            <UiCard :title="t('legal.entities.records')">
+              <p class="ent-note">{{ t('legal.entities.recordsNote') }}</p>
 
-                <p class="ent-head__source">{{ t(`legal.entities.sourceSays.${chosen.source}`, {}, '') }}</p>
+              <p v-if="links.live.length === 0" class="ent-empty">
+                {{ t('legal.entities.noLive') }}
+              </p>
 
-                <!--
-                  The owner's rule, said where it bites. An entity whose verified links span two
-                  Odoo connections is one where a combined figure is not a thing this platform may
-                  compute, and a reader who does not know that will add two cards together.
-                -->
-                <p v-if="manySources" class="ent-head__warn">{{ t('legal.entities.manySources') }}</p>
+              <ul v-else class="ent-links">
+                <li v-for="link in links.live" :key="link.id" class="ent-links__row">
+                  <span class="ent-links__company">{{ link.company_name }}</span>
+                  <StatusChip
+                    :tone="link.link_state === 'verified' ? 'positive' : 'info'"
+                    :label="t(`legal.entities.link.${link.link_state}`, {}, link.link_state)"
+                  />
+                  <span class="ent-links__conn">
+                    {{ t('legal.entities.throughConnection', { name: link.connection_name ?? '—' }) }}
+                  </span>
+                </li>
+              </ul>
 
-                <dl class="ent-fields">
-                  <template v-for="field in identity" :key="field.field">
-                    <dt>{{ t(`legal.entities.field.${field.field}`) }}</dt>
-                    <dd :class="{ 'ent-fields__unknown': !field.known }">
-                      <span v-if="!field.known">{{ t('legal.entities.unknownValue') }}</span>
-                      <span v-else-if="field.field.endsWith('Date')" class="figures">
-                        {{ date(field.value) }}
-                      </span>
-                      <span v-else class="figures">{{ field.value }}</span>
-                    </dd>
-                  </template>
-                  <template v-if="chosen.jurisdiction">
-                    <dt>{{ t('legal.entities.field.jurisdiction') }}</dt>
-                    <dd>{{ locale === 'ar' ? chosen.jurisdiction.name_ar || chosen.jurisdiction.name : chosen.jurisdiction.name }}</dd>
-                  </template>
-                </dl>
-              </UiCard>
-
-              <UiCard :title="t('legal.entities.records')">
-                <p class="ent-note">{{ t('legal.entities.recordsNote') }}</p>
-
-                <p v-if="links.live.length === 0" class="ent-empty">
-                  {{ t('legal.entities.noLive') }}
-                </p>
-
-                <ul v-else class="ent-links">
-                  <li v-for="link in links.live" :key="link.id" class="ent-links__row">
+              <details v-if="links.history.length > 0" class="ent-history">
+                <summary>{{ t('legal.entities.linkHistory', { n: links.history.length }) }}</summary>
+                <ul class="ent-links">
+                  <li v-for="link in links.history" :key="link.id" class="ent-links__row">
                     <span class="ent-links__company">{{ link.company_name }}</span>
                     <StatusChip
-                      :tone="link.link_state === 'verified' ? 'positive' : 'info'"
+                      tone="neutral"
                       :label="t(`legal.entities.link.${link.link_state}`, {}, link.link_state)"
                     />
-                    <span class="ent-links__conn">
-                      {{ t('legal.entities.throughConnection', { name: link.connection_name ?? '—' }) }}
-                    </span>
+                    <span v-if="link.reason" class="ent-links__reason">{{ link.reason }}</span>
                   </li>
                 </ul>
+              </details>
+            </UiCard>
 
-                <details v-if="links.history.length > 0" class="ent-history">
-                  <summary>{{ t('legal.entities.linkHistory', { n: links.history.length }) }}</summary>
-                  <ul class="ent-links">
-                    <li v-for="link in links.history" :key="link.id" class="ent-links__row">
-                      <span class="ent-links__company">{{ link.company_name }}</span>
-                      <StatusChip
-                        tone="neutral"
-                        :label="t(`legal.entities.link.${link.link_state}`, {}, link.link_state)"
-                      />
-                      <span v-if="link.reason" class="ent-links__reason">{{ link.reason }}</span>
-                    </li>
-                  </ul>
-                </details>
-              </UiCard>
+            <UiCard :title="t('legal.entities.registrations')">
+              <p v-if="registrations.length === 0" class="ent-empty">
+                {{ t('legal.entities.noRegistrations') }}
+              </p>
 
-              <UiCard :title="t('legal.entities.registrations')">
-                <p v-if="registrations.length === 0" class="ent-empty">
-                  {{ t('legal.entities.noRegistrations') }}
-                </p>
-
-                <table v-else class="ent-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ t('legal.entities.regKindLabel') }}</th>
-                      <th scope="col">{{ t('legal.entities.regNumber') }}</th>
-                      <th scope="col">{{ t('legal.entities.regStatus') }}</th>
-                      <th scope="col">{{ t('legal.entities.regCycle') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="row in registrations" :key="row.id">
-                      <th scope="row">{{ t(`legal.entities.regKind.${row.kind}`, {}, row.kind) }}</th>
-                      <td :data-label="t('legal.entities.regNumber')" class="figures">
-                        {{ row.number ?? t('legal.entities.unknownValue') }}
-                      </td>
-                      <td :data-label="t('legal.entities.regStatus')">
-                        {{ t(`legal.entities.regStatusWord.${row.status}`, {}, row.status) }}
-                      </td>
-                      <!--
-                        Null is "event-driven, or nobody has researched it" and reads as unknown.
-                        §9: no implicit conversion of unknown to not applicable, and a filing cycle
-                        guessed as annual is a missed deadline.
-                      -->
-                      <td :data-label="t('legal.entities.regCycle')" class="figures">{{ cycle(row.cycleDays) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </UiCard>
-
-              <UiCard :title="t('legal.entities.ownership')">
-                <!--
-                  Four states and four sentences. The figure appears in exactly one of them.
-                -->
-                <p v-if="ownership.state === 'absent'" class="ent-empty">
-                  {{ t('legal.entities.ownershipAbsent') }}
-                </p>
-                <p v-else-if="ownership.state === 'withheld'" class="ent-empty">
-                  {{ t('legal.entities.ownershipWithheld') }}
-                </p>
-                <template v-else>
-                  <p class="ent-own">
-                    <span class="ent-own__n figures">{{ ownership.total }}</span>
-                    <span class="ent-own__pc">{{ t('legal.entities.perCent') }}</span>
-                  </p>
-                  <p class="ent-note">
-                    {{ ownership.state === 'whole'
-                      ? t('legal.entities.ownershipWhole')
-                      : t(`legal.entities.ownership.${ownership.problem}`) }}
-                  </p>
-                </template>
-              </UiCard>
-
-              <UiCard :title="t('legal.entities.facts')">
-                <p v-if="facts.length === 0" class="ent-empty">{{ t('legal.entities.noFacts') }}</p>
-
-                <ul v-else class="ent-facts">
-                  <li v-for="fact in facts" :key="fact.id" class="ent-facts__row">
-                    <div class="ent-facts__head">
-                      <span class="ent-facts__key">
-                        {{ t(`legal.entities.fact.${fact.key}`, {}, fact.key) }}
-                      </span>
-                      <StatusChip
-                        v-if="fact.masked"
-                        tone="neutral"
-                        :label="t('legal.entities.withheld')"
-                      />
-                      <span class="ent-facts__prov">
-                        {{ t(`legal.entities.provenance.${fact.provenance}`, {}, fact.provenance) }}
-                      </span>
-                    </div>
-
-                    <dl class="ent-facts__fields">
-                      <template v-for="row in fact.fields" :key="row.field">
-                        <dt>{{ t(`legal.entities.factField.${row.field}`, {}, row.field) }}</dt>
-                        <dd class="figures">{{ row.value }}</dd>
-                      </template>
-                    </dl>
-
+              <table v-else class="ent-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('legal.entities.regKindLabel') }}</th>
+                    <th scope="col">{{ t('legal.entities.regNumber') }}</th>
+                    <th scope="col">{{ t('legal.entities.regStatus') }}</th>
+                    <th scope="col">{{ t('legal.entities.regCycle') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in registrations" :key="row.id">
+                    <th scope="row">{{ t(`legal.entities.regKind.${row.kind}`, {}, row.kind) }}</th>
+                    <td :data-label="t('legal.entities.regNumber')" class="figures">
+                      {{ row.number ?? t('legal.entities.unknownValue') }}
+                    </td>
+                    <td :data-label="t('legal.entities.regStatus')">
+                      {{ t(`legal.entities.regStatusWord.${row.status}`, {}, row.status) }}
+                    </td>
                     <!--
-                      Two clocks, both printed. §8 keeps "true since" and "told on" apart, and a
-                      screen that showed one under the other's label would make a late entry look
-                      like a late fact.
+                      Null is "event-driven, or nobody has researched it" and reads as unknown.
+                      §9: no implicit conversion of unknown to not applicable, and a filing cycle
+                      guessed as annual is a missed deadline.
                     -->
-                    <p class="ent-facts__clocks">
-                      {{ isolateFigures(t('legal.entities.trueSince', { date: date(fact.from) })) }}
-                      <span v-if="fact.recordedAt">
-                        · {{ isolateFigures(t('legal.entities.recordedOn', { date: date(fact.recordedAt) })) }}
-                      </span>
-                      <span v-if="fact.verifiedAt">
-                        · {{ isolateFigures(t('legal.entities.verifiedOn', { date: date(fact.verifiedAt) })) }}
-                      </span>
-                    </p>
+                    <td :data-label="t('legal.entities.regCycle')" class="figures">{{ cycle(row.cycleDays) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </UiCard>
 
-                    <p v-if="fact.noteWithheld" class="ent-facts__note">
-                      {{ t('legal.entities.noteWithheld') }}
-                    </p>
-                    <p v-else-if="fact.note" class="ent-facts__note">{{ fact.note }}</p>
-                  </li>
-                </ul>
-              </UiCard>
-
-              <UiCard :title="t('legal.entities.places')">
-                <p v-if="establishments.length === 0" class="ent-empty">
-                  {{ t('legal.entities.noPlaces') }}
+            <UiCard :title="t('legal.entities.ownership')">
+              <!--
+                Four states and four sentences. The figure appears in exactly one of them.
+              -->
+              <p v-if="ownership.state === 'absent'" class="ent-empty">
+                {{ t('legal.entities.ownershipAbsent') }}
+              </p>
+              <p v-else-if="ownership.state === 'withheld'" class="ent-empty">
+                {{ t('legal.entities.ownershipWithheld') }}
+              </p>
+              <template v-else>
+                <p class="ent-own">
+                  <span class="ent-own__n figures">{{ ownership.total }}</span>
+                  <span class="ent-own__pc">{{ t('legal.entities.perCent') }}</span>
                 </p>
+                <p class="ent-note">
+                  {{ ownership.state === 'whole'
+                    ? t('legal.entities.ownershipWhole')
+                    : t(`legal.entities.ownership.${ownership.problem}`) }}
+                </p>
+              </template>
+            </UiCard>
 
-                <ul v-else class="ent-places">
-                  <li v-for="place in establishments" :key="place.id" class="ent-places__row">
-                    <span class="ent-places__name">{{ place.name }}</span>
-                    <span class="ent-places__kind">
-                      {{ t(`legal.entities.place.${place.kind}`, {}, place.kind) }}
+            <UiCard :title="t('legal.entities.facts')">
+              <p v-if="facts.length === 0" class="ent-empty">{{ t('legal.entities.noFacts') }}</p>
+
+              <ul v-else class="ent-facts">
+                <li v-for="fact in facts" :key="fact.id" class="ent-facts__row">
+                  <div class="ent-facts__head">
+                    <span class="ent-facts__key">
+                      {{ t(`legal.entities.fact.${fact.key}`, {}, fact.key) }}
                     </span>
-                    <span v-if="place.country" class="ent-places__country figures">{{ place.country }}</span>
-                    <span v-if="place.licenceNumber" class="ent-places__licence figures">
-                      {{ place.licenceNumber }}
+                    <StatusChip
+                      v-if="fact.masked"
+                      tone="neutral"
+                      :label="t('legal.entities.withheld')"
+                    />
+                    <span class="ent-facts__prov">
+                      {{ t(`legal.entities.provenance.${fact.provenance}`, {}, fact.provenance) }}
                     </span>
-                    <!--
-                      Only ever shown when present. A null means the place is not a warehouse OR its
-                      warehouse is outside this reader's company scope, and nothing in the payload
-                      separates the two.
-                    -->
-                    <span v-if="place.warehouseId !== null" class="ent-places__wh">
-                      {{ t('legal.entities.warehouseLinked') }}
+                  </div>
+
+                  <dl class="ent-facts__fields">
+                    <template v-for="row in fact.fields" :key="row.field">
+                      <dt>{{ t(`legal.entities.factField.${row.field}`, {}, row.field) }}</dt>
+                      <dd class="figures">{{ row.value }}</dd>
+                    </template>
+                  </dl>
+
+                  <!--
+                    Two clocks, both printed. §8 keeps "true since" and "told on" apart, and a
+                    screen that showed one under the other's label would make a late entry look
+                    like a late fact.
+                  -->
+                  <p class="ent-facts__clocks">
+                    {{ isolateFigures(t('legal.entities.trueSince', { date: date(fact.from) })) }}
+                    <span v-if="fact.recordedAt">
+                      · {{ isolateFigures(t('legal.entities.recordedOn', { date: date(fact.recordedAt) })) }}
                     </span>
-                  </li>
-                </ul>
-              </UiCard>
-            </template>
-          </section>
-        </div>
-      </template>
-    </PageBody>
-  </div>
+                    <span v-if="fact.verifiedAt">
+                      · {{ isolateFigures(t('legal.entities.verifiedOn', { date: date(fact.verifiedAt) })) }}
+                    </span>
+                  </p>
+
+                  <p v-if="fact.noteWithheld" class="ent-facts__note">
+                    {{ t('legal.entities.noteWithheld') }}
+                  </p>
+                  <p v-else-if="fact.note" class="ent-facts__note">{{ fact.note }}</p>
+                </li>
+              </ul>
+            </UiCard>
+
+            <UiCard :title="t('legal.entities.places')">
+              <p v-if="establishments.length === 0" class="ent-empty">
+                {{ t('legal.entities.noPlaces') }}
+              </p>
+
+              <ul v-else class="ent-places">
+                <li v-for="place in establishments" :key="place.id" class="ent-places__row">
+                  <span class="ent-places__name">{{ place.name }}</span>
+                  <span class="ent-places__kind">
+                    {{ t(`legal.entities.place.${place.kind}`, {}, place.kind) }}
+                  </span>
+                  <span v-if="place.country" class="ent-places__country figures">{{ place.country }}</span>
+                  <span v-if="place.licenceNumber" class="ent-places__licence figures">
+                    {{ place.licenceNumber }}
+                  </span>
+                  <!--
+                    Only ever shown when present. A null means the place is not a warehouse OR its
+                    warehouse is outside this reader's company scope, and nothing in the payload
+                    separates the two.
+                  -->
+                  <span v-if="place.warehouseId !== null" class="ent-places__wh">
+                    {{ t('legal.entities.warehouseLinked') }}
+                  </span>
+                </li>
+              </ul>
+            </UiCard>
+          </ResourceState>
+        </section>
+      </div>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>
+.ent-filters__search { flex: 1 1 280px; max-width: 460px; }
+.ent-filters__kind { flex: 0 1 240px; }
+
 .ent-counts {
     display: flex;
     align-items: baseline;
@@ -504,35 +487,6 @@ function cycle(days) {
     margin: 0;
     font-size: 12.5px;
     color: var(--text-muted);
-}
-
-.ent-filters {
-    display: flex;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-block-end: 16px;
-}
-
-.ent-filters__field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-inline-size: 180px;
-}
-
-.ent-filters__label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-muted);
-}
-
-.ent-filters__input {
-    padding: 7px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
 }
 
 .ent-split {

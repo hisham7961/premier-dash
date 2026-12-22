@@ -36,51 +36,32 @@
  * instrument's own term — how long the mandate runs — and labelling it as effect would rebuild
  * the forbidden column in the presentation layer, where no CHECK can object.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
+import { computed, ref } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiCard from '../../components/UiCard.vue';
+import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
 
 const { t, locale } = useI18n();
 
-const entityId = ref(null);
 const kindFilter = ref('');
 const stateFilter = ref('');
 
-const entities = useResource((signal) => api.entities({}, signal));
-const kinds = useResource((signal) => api.governanceActKinds(signal));
-const acts = useResource((signal) => api.governanceActs(entityId.value, {
+const kinds = useResource((signal) => api.governanceActKinds(signal), { immediate: true });
+const acts = useEntityResource((entity, signal) => api.governanceActs(entity, {
     ...(kindFilter.value ? { kind: kindFilter.value } : {}),
     ...(stateFilter.value ? { record_state: stateFilter.value } : {}),
-}, signal));
-const standing = useResource((signal) => api.governanceStanding(entityId.value, signal));
+}, signal), () => `${kindFilter.value}|${stateFilter.value}`);
+const standing = useEntityResource((entity, signal) => api.governanceStanding(entity, signal));
 
-onMounted(async () => {
-    await Promise.all([entities.load(), kinds.load()]);
-
-    const rows = entities.data.value?.data ?? [];
-
-    if (rows.length > 0) {
-        entityId.value = rows[0].id;
-        await Promise.all([acts.load(), standing.load()]);
-    }
-});
-
-watch([entityId, kindFilter, stateFilter], () => {
-    if (entityId.value === null) return;
-    acts.load();
-    standing.load();
-});
-
-const entityRows = computed(() => entities.data.value?.data ?? []);
 const actRows = computed(() => acts.data.value?.data ?? []);
 const note = computed(() => (locale.value === 'ar' ? acts.data.value?.meta?.note_ar : acts.data.value?.meta?.note));
 const existence = computed(() => standing.data.value?.data?.existence ?? null);
@@ -146,32 +127,8 @@ function kindLabel(key) {
 </script>
 
 <template>
-    <PageHeader :title="t('legal.governance.title')" :subtitle="t('legal.governance.subtitle')" />
-
-    <PageBody>
-        <LegalModuleNav />
-
-        <StateBlock v-if="entities.isLoading.value" state="loading" :rows="4" />
-
-        <StateBlock
-            v-else-if="entityRows.length === 0"
-            state="empty"
-            :body="t('legal.governance.noEntities')"
-        />
-
-        <template v-else>
-            <UiCard :title="t('legal.governance.entity')">
-                <div class="filters">
-                    <UiSelect
-                        v-model="entityId"
-                        :label="t('legal.governance.entity')"
-                        :options="entityRows.map((row) => ({ value: row.id, label: row.name }))"
-                    />
-                    <UiSelect v-model="kindFilter" :label="t('legal.governance.kindFilter')" :options="kindOptions" />
-                    <UiSelect v-model="stateFilter" :label="t('legal.governance.stateFilter')" :options="stateOptions" />
-                </div>
-            </UiCard>
-
+    <LegalPage :title="t('legal.governance.title')" :subtitle="t('legal.governance.subtitle')" entity>
+        <ResourceState :resource="standing" :rows="3">
             <!-- What stands behind the company's existence, which is the question the register is
                  read to answer. Said before the owner tries a move and meets a refusal. -->
             <UiCard v-if="existence" :title="t('legal.governance.standing')">
@@ -209,13 +166,20 @@ function kindLabel(key) {
                 </ul>
             </UiCard>
 
-            <UiCard :title="t('legal.governance.register')" :subtitle="note">
-                <StateBlock v-if="acts.isLoading.value" state="loading" :rows="3" />
-                <StateBlock
-                    v-else-if="actRows.length === 0"
-                    state="empty"
-                    :body="t('legal.governance.noActs')"
-                />
+        </ResourceState>
+
+        <UiCard :title="t('legal.governance.register')" :subtitle="note">
+            <div class="filters">
+                <UiField :label="t('legal.governance.kindFilter')" for-id="governance-kind">
+                    <UiSelect id="governance-kind" v-model="kindFilter" :options="kindOptions" />
+                </UiField>
+                <UiField :label="t('legal.governance.stateFilter')" for-id="governance-state">
+                    <UiSelect id="governance-state" v-model="stateFilter" :options="stateOptions" />
+                </UiField>
+            </div>
+
+            <ResourceState :resource="acts" :rows="3">
+                <StateBlock v-if="actRows.length === 0" state="empty" :body="t('legal.governance.noActs')" />
 
                 <ul v-else class="acts">
                     <li v-for="act in actRows" :key="act.id" class="act">
@@ -265,9 +229,9 @@ function kindLabel(key) {
                         </dl>
                     </li>
                 </ul>
-            </UiCard>
-        </template>
-    </PageBody>
+            </ResourceState>
+        </UiCard>
+    </LegalPage>
 </template>
 
 <style scoped>
@@ -314,6 +278,7 @@ function kindLabel(key) {
     display: grid;
     grid-template-columns: 8.5rem 1fr;
     align-items: baseline;
+    justify-items: start;
     gap: 10px;
 }
 .moves__why {

@@ -58,7 +58,10 @@ globalThis.document = {
 
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
-const { routes, permissionGuard, requirementsOf } = await import('./router.js');
+const { routes: table, permissionGuard, requirementsOf } = await import('./router.js');
+
+/** Every record in the table, a section's own pages included. */
+const routes = table.flatMap((route) => [route, ...(route.children ?? [])]);
 const { useAuthStore } = await import('./stores/auth.js');
 
 /** A signed-in reader holding exactly these permissions, and nothing else. */

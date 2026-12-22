@@ -33,74 +33,32 @@
  * reader comparing them is owed that sentence or a difference between them reads as an error in
  * one of them, so the server's own note is printed rather than paraphrased.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
+import { computed } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
 import MetricTile from '../../components/MetricTile.vue';
 import MoneyText from '../../components/MoneyText.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
-import StateBlock from '../../components/StateBlock.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { useResource } from '../../composables/useResource.js';
+import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
 import { formatList, formatNumber } from '../../lib/format.js';
-import { filingPeriodFor, filingPeriodLabel, filingPeriods } from '../../lib/filingPeriods.js';
+import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
 
-const entityId = ref(null);
-const period = ref(null);
-
-/*
- * The filing periods on offer: the last eight calendar quarters and the last three calendar
- * years, newest first. Derived in `lib/filingPeriods.js` rather than here, because §10's other
- * tax types take the same period over the same entity and two screens deriving it separately is
- * two menus that drift — the way that shows is one screen offering a quarter the other does not.
- * It is only a menu: the server validates what comes back and refuses anything longer than three
- * years, so a clock skewed by a day offers a slightly different menu and never a wrong figure.
- */
-const PERIODS = filingPeriods();
-
-const chosenPeriod = computed(() => filingPeriodFor(PERIODS, period.value));
+const { period } = useFilingPeriod();
 
 /* A year is an identifier, not a quantity: `2026`, never `2,026`. */
-function periodLabel(row) {
-    return filingPeriodLabel(row, t);
-}
+const periodLabel = computed(() => filingPeriodLabel(period.value, t));
 
-const entities = useResource((signal) => api.entities({}, signal));
+const position = useEntityResource(
+    (entity, signal) => api.taxPosition(entity, { from: period.value.from, to: period.value.to }, signal),
+    () => period.value.key,
+);
 
-const position = useResource((signal) => {
-    const chosen = chosenPeriod.value;
-
-    return api.taxPosition(entityId.value, { from: chosen.from, to: chosen.to }, signal);
-});
-
-onMounted(async () => {
-    await entities.load();
-
-    const rows = entities.data.value?.data ?? [];
-
-    if (rows.length > 0) {
-        entityId.value = rows[0].id;
-        period.value = PERIODS[0].key;
-        await position.load();
-    }
-});
-
-/*
- * Reloading on a change of entity or period is not a convenience. A tax figure drawn for the
- * previous quarter, sitting under this quarter's heading, is the most confidently wrong thing
- * this screen could show. `useResource` aborts the older request, so the last choice answers.
- */
-watch([entityId, period], () => {
-    if (entityId.value !== null) position.load();
-});
-
-const entityRows = computed(() => entities.data.value?.data ?? []);
 const payload = computed(() => position.data.value?.data ?? null);
 const meta = computed(() => position.data.value?.meta ?? null);
 const figures = computed(() => payload.value?.figures ?? {});
@@ -223,227 +181,172 @@ function rateText(rate) {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" />
-
-    <PageBody>
-      <LegalModuleNav />
-
-      <StateBlock
-        v-if="entities.state.value !== 'ready'"
-        :state="entities.state.value === 'idle' ? 'loading' : entities.state.value"
-        :rows="3"
-        @retry="entities.load()"
-      />
-
-      <StateBlock
-        v-else-if="entityRows.length === 0"
-        state="empty"
-        :title="t('legal.tax.noEntity')"
-        :body="t('legal.tax.noEntityBody')"
-      />
-
-      <template v-else>
-        <!--
-          Two choices and no more. The entity that files and the period it files for: everything
-          else on this screen is the server's answer rather than the reader's option.
-        -->
-        <UiCard>
-          <div class="tax-choices">
-            <label class="tax-choices__field">
-              <span class="tax-choices__label">{{ t('legal.tax.entity') }}</span>
-              <select v-model="entityId" class="tax-choices__select">
-                <option v-for="row in entityRows" :key="row.id" :value="row.id">
-                  {{ locale === 'ar' && row.name_ar ? row.name_ar : row.name }}
-                </option>
-              </select>
-            </label>
-
-            <label class="tax-choices__field">
-              <span class="tax-choices__label">{{ t('legal.tax.period') }}</span>
-              <select v-model="period" class="tax-choices__select">
-                <option v-for="row in PERIODS" :key="row.key" :value="row.key">
-                  {{ periodLabel(row) }}
-                </option>
-              </select>
-            </label>
+  <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
+    <ResourceState :resource="position">
+      <!--
+        The lead. What this entity owes the authority on its own records — a figure Odoo
+        posted, set large and alone, because it is the one figure on this screen that is a
+        measurement rather than an interpretation.
+      -->
+      <UiCard>
+        <div class="tax-lead">
+          <div class="tax-lead__figure">
+            <p class="tax-lead__label">{{ t('legal.tax.netLabel') }}</p>
+            <!--
+              `MoneyText` and not a hand-formatted string: it carries the currency code, takes
+              the figure's own scale rather than a global two decimals, and isolates the
+              amount so a code or a minus sign cannot travel to the far end of an Arabic line.
+            -->
+            <p class="tax-lead__value" :class="{ 'tax-lead__value--unknown': !isAvailable(net) }">
+              <MoneyText v-if="isAvailable(net)" :metric="net" />
+              <template v-else>{{ t('legal.tax.netUnknown') }}</template>
+            </p>
+            <p v-if="netReason" class="tax-lead__reason">{{ netReason }}</p>
           </div>
-        </UiCard>
 
-        <StateBlock
-          v-if="position.state.value !== 'ready'"
-          :state="position.state.value === 'idle' ? 'loading' : position.state.value"
-          :rows="4"
-          @retry="position.load()"
-        />
-
-        <template v-else>
-          <!--
-            The lead. What this entity owes the authority on its own records — a figure Odoo
-            posted, set large and alone, because it is the one figure on this screen that is a
-            measurement rather than an interpretation.
-          -->
-          <UiCard>
-            <div class="tax-lead">
-              <div class="tax-lead__figure">
-                <p class="tax-lead__label">{{ t('legal.tax.netLabel') }}</p>
-                <!--
-                  `MoneyText` and not a hand-formatted string: it carries the currency code, takes
-                  the figure's own scale rather than a global two decimals, and isolates the
-                  amount so a code or a minus sign cannot travel to the far end of an Arabic line.
-                -->
-                <p class="tax-lead__value" :class="{ 'tax-lead__value--unknown': !isAvailable(net) }">
-                  <MoneyText v-if="isAvailable(net)" :metric="net" />
-                  <template v-else>{{ t('legal.tax.netUnknown') }}</template>
-                </p>
-                <p v-if="netReason" class="tax-lead__reason">{{ netReason }}</p>
-              </div>
-
-              <div class="tax-lead__scope">
-                <p class="tax-lead__period">{{ periodLabel(chosenPeriod) }}</p>
-                <ul class="tax-lead__lines figures">
-                  <li v-for="line in scopeLines" :key="line">{{ line }}</li>
-                </ul>
-                <p v-if="meta?.recorded_note" class="tax-lead__note">{{ meta.recorded_note }}</p>
-              </div>
-            </div>
-          </UiCard>
-
-          <section class="tax-group" :aria-label="t('legal.tax.whatWasRecorded')">
-            <h2 class="tax-group__heading">{{ t('legal.tax.whatWasRecorded') }}</h2>
-            <div class="tax-tiles">
-              <!--
-                No `compact`. Abbreviation belongs on a tile a reader glances at; every figure
-                here is one somebody copies onto a return or reads aloud to an accountant, and
-                `18.4K` is not a number you can do either with.
-              -->
-              <MetricTile
-                v-for="tile in recorded"
-                :key="tile.key"
-                :label="tile.label"
-                :metric="tile.metric"
-                kind="money"
-              />
-            </div>
-            <p v-if="meta?.base_note" class="tax-group__note">{{ meta.base_note }}</p>
-          </section>
-
-          <!--
-            The estimate, under its own heading and never in the row above. It is an
-            interpretation of approved rules, and the badge `MetricTile` draws for an estimate is
-            not enough on its own — the heading says what kind of figure this whole region holds.
-          -->
-          <section class="tax-group" :aria-label="t('legal.tax.whatARuleSays')">
-            <h2 class="tax-group__heading">{{ t('legal.tax.whatARuleSays') }}</h2>
-            <p v-if="meta?.estimate_note" class="tax-group__note">{{ meta.estimate_note }}</p>
-
-            <div class="tax-tiles">
-              <MetricTile :label="t('legal.tax.estimated')" :metric="estimated" kind="money" />
-              <MetricTile :label="t('legal.tax.difference')" :metric="difference" kind="money" />
-            </div>
-
-            <p v-if="estimatedBasis" class="tax-group__why">
-              <span class="tax-group__why-label">{{ t('legal.tax.estimated') }}</span>
-              <span>{{ estimatedBasis }}</span>
-            </p>
-            <p v-if="differenceBasis" class="tax-group__why">
-              <span class="tax-group__why-label">{{ t('legal.tax.difference') }}</span>
-              <span>{{ differenceBasis }}</span>
-            </p>
-
-            <div class="tax-tiles tax-tiles--coverage">
-              <MetricTile
-                v-for="tile in coverage"
-                :key="tile.key"
-                :label="tile.label"
-                :metric="tile.metric"
-                kind="money"
-              />
-            </div>
-          </section>
-
-          <!--
-            Which rules were asked, whether or not they answered. §33 asks an approved rule
-            version's calculations to be reproducible, and a reader checking this period needs the
-            version ids, not only the rate that won.
-          -->
-          <section class="tax-group" :aria-label="t('legal.tax.rulesAsked')">
-            <h2 class="tax-group__heading">{{ t('legal.tax.rulesAsked') }}</h2>
-
-            <p v-if="ratesInForce.length === 0" class="tax-group__note">{{ t('legal.tax.noRates') }}</p>
-            <table v-else class="tax-table">
-              <thead>
-                <tr>
-                  <th scope="col">{{ t('legal.tax.ruleKey') }}</th>
-                  <th scope="col" class="tax-table__num">{{ t('legal.tax.rate') }}</th>
-                  <th scope="col" class="tax-table__num">{{ t('legal.tax.ruleVersion') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in ratesInForce" :key="row.rule_version_id">
-                  <td><code class="tax-table__key">{{ row.rule_key }}</code></td>
-                  <td class="tax-table__num">{{ rateText(row.rate) }}</td>
-                  <td class="tax-table__num">{{ countOf(row.rule_version_id) }}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <p v-if="attributesRead.length > 0" class="tax-group__note">
-              {{ t('legal.tax.attributesRead') }} {{ formatList(attributesRead, locale) }}
-            </p>
-          </section>
-
-          <!--
-            The group-by-group answer: what the rules said about each distinct shape of sale. This
-            is what makes the estimate checkable rather than merely plausible, and it is the only
-            place a curator can see why a pack left part of a period unplaced.
-          -->
-          <section class="tax-group" :aria-label="t('legal.tax.shapes')">
-            <h2 class="tax-group__heading">{{ t('legal.tax.shapes') }}</h2>
-
-            <p v-if="classification?.state === 'not_permitted'" class="tax-group__note">
-              {{ locale === 'ar' ? classification.reason_ar : classification.reason }}
-            </p>
-            <p v-else-if="shapes.length === 0" class="tax-group__note">{{ t('legal.tax.noShapes') }}</p>
-
-            <ul v-else class="tax-shapes">
-              <li v-for="(shape, index) in shapes" :key="index" class="tax-shapes__row">
-                <div class="tax-shapes__head">
-                  <span class="tax-shapes__state" :class="`tax-shapes__state--${shape.state}`">
-                    {{ shapeState(shape) }}
-                  </span>
-                  <span v-if="shape.rule_key" class="tax-shapes__rule">
-                    <code class="tax-table__key">{{ shape.rule_key }}</code>
-                    <span class="figures">{{ rateText(shape.rate) }}</span>
-                  </span>
-                  <span class="tax-shapes__base figures">
-                    <MoneyText v-if="isAvailable(shape.base)" :metric="shape.base" />
-                    <template v-else>{{ unavailableText(shape.base, t, locale) }}</template>
-                  </span>
-                  <span class="tax-shapes__lines figures">
-                    {{ isolateFigures(t('legal.tax.lines', { n: countOf(shape.lines) })) }}
-                  </span>
-                </div>
-
-                <dl v-if="describe(shape).length > 0" class="tax-shapes__attrs">
-                  <template v-for="pair in describe(shape)" :key="pair.key">
-                    <dt>{{ pair.label }}</dt>
-                    <dd>{{ pair.value }}</dd>
-                  </template>
-                </dl>
-
-                <p v-if="shapeReason(shape)" class="tax-shapes__why">{{ shapeReason(shape) }}</p>
-
-                <p v-if="shape.agreed_with?.length" class="tax-shapes__why">
-                  {{ t('legal.tax.agreedWith') }} {{ formatList(shape.agreed_with, locale) }}
-                </p>
-              </li>
+          <div class="tax-lead__scope">
+            <p class="tax-lead__period">{{ periodLabel }}</p>
+            <ul class="tax-lead__lines figures">
+              <li v-for="line in scopeLines" :key="line">{{ line }}</li>
             </ul>
-          </section>
-        </template>
-      </template>
-    </PageBody>
-  </div>
+            <p v-if="meta?.recorded_note" class="tax-lead__note">{{ meta.recorded_note }}</p>
+          </div>
+        </div>
+      </UiCard>
+
+      <section class="tax-group" :aria-label="t('legal.tax.whatWasRecorded')">
+        <h2 class="tax-group__heading">{{ t('legal.tax.whatWasRecorded') }}</h2>
+        <div class="tax-tiles">
+          <!--
+            No `compact`. Abbreviation belongs on a tile a reader glances at; every figure
+            here is one somebody copies onto a return or reads aloud to an accountant, and
+            `18.4K` is not a number you can do either with.
+          -->
+          <MetricTile
+            v-for="tile in recorded"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            kind="money"
+          />
+        </div>
+        <p v-if="meta?.base_note" class="tax-group__note">{{ meta.base_note }}</p>
+      </section>
+
+      <!--
+        The estimate, under its own heading and never in the row above. It is an
+        interpretation of approved rules, and the badge `MetricTile` draws for an estimate is
+        not enough on its own — the heading says what kind of figure this whole region holds.
+      -->
+      <section class="tax-group" :aria-label="t('legal.tax.whatARuleSays')">
+        <h2 class="tax-group__heading">{{ t('legal.tax.whatARuleSays') }}</h2>
+        <p v-if="meta?.estimate_note" class="tax-group__note">{{ meta.estimate_note }}</p>
+
+        <div class="tax-tiles">
+          <MetricTile :label="t('legal.tax.estimated')" :metric="estimated" kind="money" />
+          <MetricTile :label="t('legal.tax.difference')" :metric="difference" kind="money" />
+        </div>
+
+        <p v-if="estimatedBasis" class="tax-group__why">
+          <span class="tax-group__why-label">{{ t('legal.tax.estimated') }}</span>
+          <span>{{ estimatedBasis }}</span>
+        </p>
+        <p v-if="differenceBasis" class="tax-group__why">
+          <span class="tax-group__why-label">{{ t('legal.tax.difference') }}</span>
+          <span>{{ differenceBasis }}</span>
+        </p>
+
+        <div class="tax-tiles tax-tiles--coverage">
+          <MetricTile
+            v-for="tile in coverage"
+            :key="tile.key"
+            :label="tile.label"
+            :metric="tile.metric"
+            kind="money"
+          />
+        </div>
+      </section>
+
+      <!--
+        Which rules were asked, whether or not they answered. §33 asks an approved rule
+        version's calculations to be reproducible, and a reader checking this period needs the
+        version ids, not only the rate that won.
+      -->
+      <section class="tax-group" :aria-label="t('legal.tax.rulesAsked')">
+        <h2 class="tax-group__heading">{{ t('legal.tax.rulesAsked') }}</h2>
+
+        <p v-if="ratesInForce.length === 0" class="tax-group__note">{{ t('legal.tax.noRates') }}</p>
+        <table v-else class="tax-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('legal.tax.ruleKey') }}</th>
+              <th scope="col" class="tax-table__num">{{ t('legal.tax.rate') }}</th>
+              <th scope="col" class="tax-table__num">{{ t('legal.tax.ruleVersion') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in ratesInForce" :key="row.rule_version_id">
+              <td><code class="tax-table__key">{{ row.rule_key }}</code></td>
+              <td class="tax-table__num">{{ rateText(row.rate) }}</td>
+              <td class="tax-table__num">{{ countOf(row.rule_version_id) }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p v-if="attributesRead.length > 0" class="tax-group__note">
+          {{ t('legal.tax.attributesRead') }} {{ formatList(attributesRead, locale) }}
+        </p>
+      </section>
+
+      <!--
+        The group-by-group answer: what the rules said about each distinct shape of sale. This
+        is what makes the estimate checkable rather than merely plausible, and it is the only
+        place a curator can see why a pack left part of a period unplaced.
+      -->
+      <section class="tax-group" :aria-label="t('legal.tax.shapes')">
+        <h2 class="tax-group__heading">{{ t('legal.tax.shapes') }}</h2>
+
+        <p v-if="classification?.state === 'not_permitted'" class="tax-group__note">
+          {{ locale === 'ar' ? classification.reason_ar : classification.reason }}
+        </p>
+        <p v-else-if="shapes.length === 0" class="tax-group__note">{{ t('legal.tax.noShapes') }}</p>
+
+        <ul v-else class="tax-shapes">
+          <li v-for="(shape, index) in shapes" :key="index" class="tax-shapes__row">
+            <div class="tax-shapes__head">
+              <span class="tax-shapes__state" :class="`tax-shapes__state--${shape.state}`">
+                {{ shapeState(shape) }}
+              </span>
+              <span v-if="shape.rule_key" class="tax-shapes__rule">
+                <code class="tax-table__key">{{ shape.rule_key }}</code>
+                <span class="figures">{{ rateText(shape.rate) }}</span>
+              </span>
+              <span class="tax-shapes__base figures">
+                <MoneyText v-if="isAvailable(shape.base)" :metric="shape.base" />
+                <template v-else>{{ unavailableText(shape.base, t, locale) }}</template>
+              </span>
+              <span class="tax-shapes__lines figures">
+                {{ isolateFigures(t('legal.tax.lines', { n: countOf(shape.lines) })) }}
+              </span>
+            </div>
+
+            <dl v-if="describe(shape).length > 0" class="tax-shapes__attrs">
+              <template v-for="pair in describe(shape)" :key="pair.key">
+                <dt>{{ pair.label }}</dt>
+                <dd>{{ pair.value }}</dd>
+              </template>
+            </dl>
+
+            <p v-if="shapeReason(shape)" class="tax-shapes__why">{{ shapeReason(shape) }}</p>
+
+            <p v-if="shape.agreed_with?.length" class="tax-shapes__why">
+              {{ t('legal.tax.agreedWith') }} {{ formatList(shape.agreed_with, locale) }}
+            </p>
+          </li>
+        </ul>
+      </section>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>
@@ -452,39 +355,6 @@ function rateText(rate) {
  * lead region is two columns on a desktop and stacks on a phone, with the figure first in both,
  * because the figure is the answer and the scope is the footnote.
  */
-.tax-choices {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-}
-
-@media (min-width: 640px) {
-    .tax-choices {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        align-items: end;
-    }
-}
-
-.tax-choices__field {
-    display: grid;
-    gap: 6px;
-}
-
-.tax-choices__label {
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.tax-choices__select {
-    width: 100%;
-    padding: 9px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-}
 
 .tax-lead {
     display: grid;
@@ -509,8 +379,8 @@ function rateText(rate) {
 .tax-lead__value {
     /*
      * The largest type on the page, and tabular so the digits do not shift width when the period
-     * changes. Isolated because in Arabic a currency code or a minus sign placed by the bidi
-     * algorithm at the wrong end of the string looks like a bug and reads as a different figure.
+     * changes. `MoneyText` isolates the figure itself; this line keeps the page's direction, so in
+     * Arabic the figure stands under its own label.
      */
     font-size: clamp(1.75rem, 4vw, 2.5rem);
     font-weight: 700;
@@ -518,14 +388,11 @@ function rateText(rate) {
     margin: 0;
     color: var(--text);
     font-variant-numeric: tabular-nums;
-    direction: ltr;
-    unicode-bidi: isolate;
 }
 
 .tax-lead__value--unknown {
     color: var(--text-muted);
     font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-    direction: inherit;
 }
 
 .tax-lead__reason,

@@ -219,16 +219,39 @@ test('an empty grant changes nothing, because it means nothing is known yet', ()
     assert.deepEqual(filters.companies, [1, 2]);
 });
 
-test('a selection wholly outside the grant becomes the empty one, which means "all I may see"', () => {
+test('a tab with no selection of its own names the company the server answers for', () => {
     freshTab();
     const filters = useFilterStore();
 
-    filters.setCompanies([9, 10]);
-    filters.confineToGranted([{ id: 1 }, { id: 2 }]);
+    filters.confineToGranted([{ id: 1 }, { id: 2 }], [2], true);
+    assert.deepEqual(filters.companies, [2]);
+    assert.deepEqual(filters.query.companies, [2], 'the read leaves it to the server to guess');
 
-    // Not [9, 10] and not [1, 2]: an empty selection is what this store and `CompanyContext`
-    // both already read as "every company I may see".
-    assert.deepEqual(filters.companies, []);
+    // Nor one whose saved selection was another reader's.
+    filters.setCompanies([9, 10]);
+    filters.confineToGranted([{ id: 1 }, { id: 2 }], [1], true);
+    assert.deepEqual(filters.companies, [1]);
+});
+
+test('a selection this tab made is not moved by what another device chose last', () => {
+    freshTab();
+    const filters = useFilterStore();
+
+    filters.setCompanies([1]);
+    filters.confineToGranted([{ id: 1 }, { id: 2 }], [2], true);
+
+    assert.deepEqual(filters.companies, [1]);
+});
+
+test('a combination is dropped with the permission it needs', () => {
+    // The server refuses it on every read, so a tab that kept it would show nothing but errors.
+    freshTab();
+    const filters = useFilterStore();
+
+    filters.setCompanies([1, 2]);
+    filters.confineToGranted([{ id: 1 }, { id: 2 }], [2], false);
+
+    assert.deepEqual(filters.companies, [2]);
 });
 
 test('the restored selection is confined wherever the grant arrives', () => {
@@ -236,4 +259,5 @@ test('the restored selection is confined wherever the grant arrives', () => {
     // the selection saved on this tab has to be intersected with them at that moment.
     const auth = readFileSync(new URL('./auth.js', import.meta.url), 'utf8');
     assert.match(auth, /confineToGranted\(/, 'nothing confines the saved selection to the grant');
+    assert.match(auth, /selected_company_ids/, 'the company the server answers for is not adopted');
 });

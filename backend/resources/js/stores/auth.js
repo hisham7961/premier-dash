@@ -135,18 +135,17 @@ export const useAuthStore = defineStore('auth', {
         },
 
         /*
-         * The grant has just arrived; narrow the saved selection to it.
+         * The grant has just arrived, and with it the answer to whose figures these are.
          *
-         * `filters.restore()` reads the company selection out of `sessionStorage` before any
-         * of this, and validated only the two fields that would make a request fail. A
-         * company id is the field that carries authority: the server refuses a scope outside
-         * the grant rather than serving it, so nothing leaks — but the hero named a company
-         * this reader was never granted, and the only control that could clear it writes it
-         * back. `CompanyContext` already defines the intersection on the server; this is the
-         * same rule, applied the moment the client learns what the grant is.
+         * `filters.restore()` read a company selection out of `sessionStorage` before any of
+         * this, and it may name a company this reader does not hold or nothing at all.
          */
         confineSelection() {
-            useFilterStore().confineToGranted(this.companies);
+            useFilterStore().confineToGranted(
+                this.companies,
+                this.user?.selected_company_ids ?? [],
+                this.can('reports.view_combined'),
+            );
         },
 
         /**
