@@ -141,6 +141,7 @@ use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxAdjustment;
+use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxonomyFile;
@@ -264,6 +265,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
+        yield 'tax tied to an entry in the books' => [LegalTaxBookEntry::class, 'legal_entity_id'];
         yield 'tax refund claim' => [LegalTaxRefundClaim::class, 'legal_entity_id'];
         yield 'tax refund step' => [LegalTaxRefundStep::class, 'legal_entity_id'];
         yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
@@ -2156,6 +2158,11 @@ final class LegalEntityIsolationTest extends TestCase
         ];
 
         LegalTaxPayment::query()->create([...$of, 'paid_on' => '2026-04-20', 'reference' => 'FIX-'.$entity->id]);
+        LegalTaxBookEntry::query()->create([
+            ...array_diff_key($of, ['amount' => 0, 'currency_code' => 0]),
+            'odoo_connection_id' => Company::query()->withoutGlobalScopes()->whereKey($of['company_id'])->value('odoo_connection_id'),
+            'move_odoo_id' => 900 + $entity->id, 'number' => 'FIX/'.$entity->id,
+        ]);
         $claim = LegalTaxRefundClaim::query()->create([...$of, 'basis' => 'Paid twice, in this fixture.']);
         LegalTaxRefundStep::query()->create([
             'claim_id' => $claim->id, 'legal_entity_id' => $entity->id, 'company_id' => $of['company_id'],

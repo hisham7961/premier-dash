@@ -127,6 +127,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
@@ -2833,6 +2834,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('payment')->name('tax-payments.destroy');
                     Route::post('tax-payments/{payment}/document', [LegalTaxSettlementController::class, 'addPaper'])
                         ->whereNumber('payment')->name('tax-payments.document');
+                    // Which entry of the books a tax already is, so that what is owed is counted once.
+                    Route::post('entities/{entity}/tax-book-entries', [LegalTaxBookEntryController::class, 'store'])
+                        ->whereNumber('entity')->name('entities.tax-book-entries.store');
+                    Route::delete('tax-book-entries/{entry}', [LegalTaxBookEntryController::class, 'destroy'])
+                        ->whereNumber('entry')->name('tax-book-entries.destroy');
                     Route::post('entities/{entity}/tax-refund-claims', [LegalTaxSettlementController::class, 'storeClaim'])
                         ->whereNumber('entity')->name('entities.tax-refund-claims.store');
                     Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])

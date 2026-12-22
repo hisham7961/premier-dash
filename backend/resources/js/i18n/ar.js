@@ -10851,6 +10851,8 @@ export default {
                         deleted: 'حُذف تقرير مخصّص',
                     },
                     tax_working_kept: 'حُفظت ورقة احتساب ضريبة',
+                    tax_book_entry_named: 'رُبطت ضريبة بقيد في الدفاتر',
+                    tax_book_entry_withdrawn: 'أُزيل ربط ضريبة بقيد',
                 },
                 notifications: {
                     rule_created: 'إنشاء قاعدة تنبيه',

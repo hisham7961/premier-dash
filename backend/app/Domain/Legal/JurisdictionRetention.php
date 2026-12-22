@@ -139,6 +139,7 @@ final class JurisdictionRetention
 
         // What was paid to an authority of this country and what was asked back from one.
         'legal_tax_payments',
+        'legal_tax_book_entries',
         'legal_tax_refund_claims',
 
         /*

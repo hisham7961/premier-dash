@@ -168,12 +168,12 @@ final class CashFlowTool implements AiTool
                 'en' => 'Every balance after the opening one is a projection from documents that '
                     .'exist today. It is not a bank balance and not a forecast of the business: no '
                     .'sale that has not been invoiced is in it. Closing cash counts only what is on '
-                    .'a document; recurring costs and planning assumptions are reported beside it, '
-                    .'never into it.',
+                    .'a document or a filed tax return; recurring costs, planning assumptions and tax '
+                    .'worked out from approved rules are reported beside it, never into it.',
                 'ar' => 'كل رصيد بعد الرصيد الافتتاحي إسقاط من مستندات قائمة اليوم. وهو ليس رصيداً '
                     .'بنكياً ولا توقّعاً للنشاط: فما لم يُفوتر من مبيعات ليس فيه. ويحتسب النقد '
-                    .'الختامي ما على المستندات فقط؛ أما التكاليف المتكرّرة وافتراضات التخطيط '
-                    .'فتُعرض بجانبه لا فيه.',
+                    .'الختامي ما على المستندات والإقرارات الضريبية المُقدَّمة فقط؛ أما التكاليف المتكرّرة '
+                    .'وافتراضات التخطيط والضريبة المحتسبة من القواعد المعتمدة فتُعرض بجانبه لا فيه.',
             ],
             direction: 'Never call any of these figures a bank balance or describe the statement as '
                 .'a forecast of the business. Keep the two chains apart: do not add '

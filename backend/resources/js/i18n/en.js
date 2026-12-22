@@ -10313,6 +10313,8 @@ export default {
                         deleted: 'Custom report deleted',
                     },
                     tax_working_kept: 'Tax working kept',
+                    tax_book_entry_named: 'Tax tied to an entry in the books',
+                    tax_book_entry_withdrawn: 'Tie between a tax and an entry removed',
                 },
                 notifications: {
                     rule_created: 'Alert rule created',

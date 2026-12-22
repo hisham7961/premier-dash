@@ -700,6 +700,8 @@ final class CashFlowStatementTest extends TestCase
             'receivables',
             'payables',
             'commitments',
+            // What falls due on a filed return, and what only the rules work out to.
+            'taxes',
             'collection_delay',
             'recurring_costs',
             'planning_assumptions',

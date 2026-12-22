@@ -275,6 +275,14 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
                 .'the job reads one period under the one company it belongs to and decides there.',
         ],
+        'Providers/Legal/TaxDueInCash.php::fallingDue' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A cash statement is also worked out by an alert, by a queued report and for the '
+                .'record of a closed period, where nobody is signed in to scope an entity to. It walks '
+                .'the companies of the statement and reaches an entity only through the verified link '
+                .'one of them holds, which is what gives a reader of that company the entity as well. '
+                .'What the reader may not see of a tax is still withheld by their own grants.',
+        ],
         'Console/Commands/RecheckFilings.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The same for filings that were reviewed or approved. It reads three ids a row and '
