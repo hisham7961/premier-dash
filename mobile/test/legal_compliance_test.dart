@@ -341,6 +341,41 @@ final _costs = {
   },
 };
 
+/// The same page where enough months are behind it to say something of the ones ahead.
+final _costsAhead = {
+  ..._costs,
+  '$of/legal-costs': {
+    'data': {
+      ...(_costs['$of/legal-costs']!['data']! as Json),
+      'forecast': {
+        ...estimate('7500.000'),
+        'meta': {
+          'method': 'naive',
+          'methods_considered': [
+            {
+              'method': 'linear_trend',
+              'label': 'Straight-line trend',
+              'label_ar': 'الاتجاه الخطي',
+              'accuracy': {
+                'mae': null,
+                'reason': 'Too few months to hold any back.',
+                'reason_ar': 'الأشهر أقل من أن يُحجز بعضها للاختبار.',
+              },
+            },
+            {
+              'method': 'naive',
+              'label': 'Last value repeated',
+              'label_ar': 'تكرار آخر قيمة',
+              'accuracy': {'mae': '20.0000', 'mape': '10.71'},
+            },
+          ],
+        },
+      },
+    },
+    'meta': {'horizon_months': 6},
+  },
+};
+
 void main() {
   group('the front page of a workspace', () {
     testWidgets('leads with the dates that passed, and counts each kind of asker apart', (
@@ -1033,6 +1068,24 @@ void main() {
       expect(page.says('0.000'), isFalse);
       expect(page.says('are not added together'), isTrue);
       expect(page.says('a case whose title is withheld'), isTrue);
+      expect(page.says('Methods considered'), isFalse, reason: 'nothing was estimated');
+    });
+
+    testWidgets('an estimate says which methods were tried and how wrong each has been', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('legal_cost_forecast'),
+        permissions: const ['legal.view', 'legal.view_financial_exposure'],
+        answers: panelOf(_costTool, _costsAhead),
+      );
+
+      await page.tap('Methods considered');
+      inOrder(page, ['Average error', 'Last value repeated', 'Used', 'Straight-line trend']);
+      expect(page.says('20.000'), isTrue);
+      expect(page.says('Too few months to hold any back.'), isTrue);
     });
   });
 
@@ -1138,6 +1191,7 @@ void main() {
       ),
       'a run': (_run, {'$of/compliance-workflows/runs/1': _runAnswer}),
       'costs': (areaOf('legal_cost_forecast'), panelOf(_costTool, _costs)),
+      'costs ahead': (areaOf('legal_cost_forecast'), panelOf(_costTool, _costsAhead)),
     };
 
     /// Names, numbers and what somebody typed, which stay as they were written.

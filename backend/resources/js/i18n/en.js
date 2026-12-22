@@ -593,6 +593,7 @@ export default {
                 howCompared: 'Names are compared letter by letter, in the script they are written in, and one is listed from a likeness of {likeness} up. A name written in another alphabet is not compared.',
             },
             cost: {
+                methodUsed: 'Used',
                 incurred: 'Spent on legal work',
                 since: 'Since {date}.',
                 noCurrency: 'No currency to count in',

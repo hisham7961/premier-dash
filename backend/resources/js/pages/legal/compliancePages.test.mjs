@@ -393,6 +393,42 @@ test('a kept report asks again exactly what it was kept with', async () => {
 
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */
 
+/* ── What legal work costs ────────────────────────────────────────────────────────────── */
+
+const costs = area({ key: 'legal_cost_forecast', label: 'Legal costs', label_ar: 'التكاليف القانونية', panels: ['cost'], record_kinds: [], required_permission: 'legal.view_financial_exposure' });
+const kwd = (value, over = {}) => ({ state: 'ok', value, currency: 'KWD', decimals: 3, ...over });
+const costAnswers = (forecast) => ({
+    [`${OF}/compliance-modules/legal_cost_forecast`]: areaPage({ ...costs, requirements: {}, entries: {}, waiting: {} }), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    [`${OF}/legal-costs`]: { data: { currency: 'KWD', window: { from: '2026-01-01', to: '2026-12-22' }, incurred: kwd('18196.250'), committed: kwd('320.000'), forecast }, meta: { horizon_months: 3 } },
+    [`${OF}/legal-cost-entries`]: { data: [], meta: { total: 0, page: 1, per_page: 50, pages: 1, categories: [], states: [] } },
+});
+const estimated = kwd('2100.000', {
+    state: 'estimated', basis: 'Worked out from ten recorded months.', basis_ar: 'محسوب من عشرة أشهر مسجَّلة.',
+    meta: {
+        method: 'naive',
+        methods_considered: [
+            { method: 'linear_trend', label: 'Straight-line trend', label_ar: 'الاتجاه الخطي', accuracy: { mae: null, reason: 'Too few months to hold any back.', reason_ar: 'الأشهر أقل من أن يُحجز بعضها للاختبار.' } },
+            { method: 'naive', label: 'Last value repeated', label_ar: 'تكرار آخر قيمة', accuracy: { mae: '20.0000' } },
+        ],
+    },
+});
+
+test('an estimate of costs says which methods were tried, how wrong each has been, or why it was not tried', async () => {
+    await look('/legal/controls/legal_cost_forecast', costAnswers(estimated), {}, async (page) => {
+        const text = page.text();
+
+        // The one used first, then the others with why each was not.
+        assert.match(text, /Methods considered[^]*Last value repeated ?Used[^]*20\.000[^]*Straight-line trend ?Too few months to hold any back\./);
+    });
+
+    // With too short a record there is no estimate, and so no method to defend.
+    const none = { state: 'unavailable', value: null, reason: 'insufficient_history', detail: 'Four months in a row are needed.', detail_ar: 'المطلوب أربعة أشهر متتالية.' };
+    await look('/legal/controls/legal_cost_forecast', costAnswers(none), {}, async (page) => {
+        assert.match(page.text(), /Four months in a row are needed\./);
+        assert.doesNotMatch(page.text(), /Methods considered/);
+    });
+});
+
 test('in Arabic every page keeps its figures in place and uses the server\'s Arabic words', async () => {
     const rows = [requirement({ due_on: '2027-01-31' }), requirement({ id: 4, source_class: 'platform_rule' }), requirement({ id: 6, source_class: 'internal_policy', status: 'met' })];
     const read = (path, answers, expected) => look(path, answers, { locale: 'ar' }, async (page) => {
@@ -405,6 +441,7 @@ test('in Arabic every page keeps its figures in place and uses the server\'s Ara
     await read('/legal/controls', landing({ modules: [area({ entries: { live: 12, expired: 3 }, requirements: { unknown: 2 } })], due: dueItems([dueItem()]), asked: requirements(...rows) }), [/الرخص والتصاريح/, /قانون/, /قاعدة منصة/]);
     await read('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1 } })], held: [missing] }, rows, due: dueItems([dueItem()]) }), [/تصريح تخزين/, /غير موجود/]);
     await read('/legal/controls/compliance_reports', reportAnswers({ meta: { undated: 12 } }), [/12 سطراً لا تحمل تاريخاً/, /سطران محجوبان عنك/]);
+    await read('/legal/controls/legal_cost_forecast', costAnswers(estimated), [/الاتجاه الخطي/, /الأشهر أقل من أن يُحجز بعضها للاختبار/]);
     await read('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: recordPage({ missing: ['permit_number'] }) }, [/الرخصة التجارية 2026/, /رقم التصريح/]);
     await read('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ due_on: '2027-01-31' }) }, [/حيازة تصريح تخزين/, /الجريدة التجريبية/]);
 });

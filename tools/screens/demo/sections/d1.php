@@ -231,6 +231,12 @@ return static function (LegalDemoWorld $world): void {
         }
         $write('legal-cost-entries', ['category' => 'renewal_fee', 'state' => 'committed', 'amount' => '320.000', 'currency' => 'KWD', 'on_date' => $day(41), 'description' => 'Renewal of the trade licence', 'description_ar' => 'تجديد الرخصة التجارية']);
 
+        // The first entity's record has gaps in it, so nothing can be said about the months ahead.
+        // The second has a cost in every one of ten months, so something can.
+        foreach (['2100.00', '2100.00', '2250.00', '2100.00', '2400.00', '2400.00', '2350.00', '2500.00', '2450.00', '2600.00'] as $i => $amount) {
+            $on($gulf)('legal-cost-entries', ['category' => 'advisor_fee', 'state' => 'incurred', 'amount' => $amount, 'currency' => 'AED', 'on_date' => now('Asia/Kuwait')->startOfMonth()->subMonths(10 - $i)->addDays(8)->toDateString()]);
+        }
+
         // The second entity keeps a little, so that changing entity changes the page.
         $on($gulf)('compliance-records', ['kind' => 'permit', 'label' => 'Free zone licence', 'label_ar' => 'رخصة المنطقة الحرة', 'jurisdiction_id' => $this->emirates->id, 'fields' => ['permit_type' => 'trade_licence', 'permit_number' => 'EXAMPLE-FZ-9', 'covers' => 'Wholesale of medical supplies', 'starts_on' => $day(-200), 'ends_on' => $day(165)]]);
     })->call($world);

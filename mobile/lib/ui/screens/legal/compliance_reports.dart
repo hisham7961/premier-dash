@@ -8,6 +8,7 @@ import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
+import '../../../models/forecast.dart' show ForecastCandidate;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../widgets/figures.dart';
@@ -468,6 +469,11 @@ class _CostPanelState extends State<CostPanel> {
       );
     }
 
+    final forecast = Metric.from(data['forecast']);
+    final considered = rowsOf(forecast.meta['methods_considered']).map(ForecastCandidate.from);
+    bool used(ForecastCandidate one) => one.method == forecast.meta['method'];
+    final tried = [...considered.where(used), ...considered.where((one) => !used(one))];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
@@ -487,12 +493,54 @@ class _CostPanelState extends State<CostPanel> {
           basis: true,
           figures: [
             Figure(word('committed'), Metric.from(data['committed'])),
-            Figure(
-              word('forecast', {'months': meta['horizon_months']}),
-              Metric.from(data['forecast']),
-            ),
+            Figure(word('forecast', {'months': meta['horizon_months']}), forecast),
           ],
         ),
+        if (tried.isNotEmpty)
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Folded(
+              title: strings('outlook.considered'),
+              flush: true,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: ProseText(strings('outlook.consideredNote'), style: small),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: FigureRow(
+                    start: Text(strings('outlook.method'), style: small),
+                    end: Text(strings('outlook.mae'), style: small),
+                  ),
+                ),
+                for (final one in tried) _method(context, one, forecast),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// One method tried: how wrong it was on months it had not seen, or why it could not be tried.
+  Widget _method(BuildContext context, ForecastCandidate one, Metric forecast) {
+    final strings = Strings.of(context);
+    final wrongBy = one.accuracy?.mae;
+
+    return RowTile(
+      title: one.name(strings.isArabic),
+      figure: wrongBy == null
+          ? null
+          : MoneyText(
+              wrongBy,
+              currency: forecast.currency,
+              decimals: forecast.decimals,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+            ),
+      lines: [
+        if (one.method == forecast.meta['method']) strings('legal.compliance.cost.methodUsed'),
+        if (wrongBy == null)
+          one.accuracy?.reasonText(strings.isArabic) ?? strings('outlook.notScored'),
       ],
     );
   }
