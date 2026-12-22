@@ -200,6 +200,10 @@ final class ScenarioRunsTest extends TestCase
         $refused = $this->outcomeOf($reader, $about)->assertStatus(422);
         self::assertSame('the_entity_of_this_scenario_is_out_of_reach', $refused->json('problems.0.code'));
         self::assertStringNotContainsString('First Entity', $refused->getContent());
+
+        // The page that says so, and the list it came from, name the company to nobody but its own readers.
+        self::assertStringNotContainsString('First Entity', $this->actingAs($reader)->getJson('/api/v1/legal/simulations')->assertOk()->getContent());
+        self::assertSame('First Entity', $this->outcomeOf($author, $about)->assertOk()->json('meta.scenario.legal_entity'));
     }
 
     // ─────────────────────────────────── side by side ─────────────────────────────────────────

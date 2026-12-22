@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Intelligence\WhatIf\Assumption;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
+use App\Domain\Legal\NamedPlaces;
 use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Domain\Legal\Simulation\GoverningRules;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
@@ -119,15 +120,19 @@ final class LegalSimulationController extends Controller
         $reader = $this->user($request);
 
         $scenarios = WhatIfScenario::query()
-            ->with(['user:id,name', 'planningApproval.decider:id,name'])
+            ->with(['user:id,name', 'planningApproval.decider:id,name', 'legalEntity:id,name,name_ar'])
             ->whereNotNull('legal_scenario_type')
             ->where(fn ($query) => $query->where('user_id', $reader->id)->orWhere('shared', true))
             ->orderByRaw('(user_id = ?) desc', [$reader->id])
             ->orderByDesc('updated_at')
             ->get();
 
+        $places = NamedPlaces::of($scenarios
+            ->flatMap(static fn (WhatIfScenario $s): array => array_map(intval(...), $s->legal_definition['jurisdiction_ids'] ?? []))
+            ->unique()->values()->all());
+
         return response()->json([
-            'data' => $scenarios->map(fn (WhatIfScenario $s): array => $this->library->present($s, $reader))->all(),
+            'data' => $scenarios->map(fn (WhatIfScenario $s): array => $this->library->present($s, $reader, $places))->all(),
             'meta' => [
                 'count' => $scenarios->count(),
                 'note' => 'A scenario holds the question and no figures: the answer is worked out again '

@@ -70,7 +70,7 @@ final class RiskProblems
         'unknown:legal_rule_version_id' => ['That rule could not be found.', 'لم يُعثر على هذه القاعدة.'],
         'not_a_penalty_rule' => ['That rule does not state a penalty.', 'هذه القاعدة لا تنص على غرامة.'],
         'not_an_approved_rule' => ['That rule has not been approved, so nothing can be worked out from it.', 'لم تُعتمد هذه القاعدة، فلا يُحسب منها شيء.'],
-        'another_jurisdictions_rule' => ['That rule belongs to another country.', 'هذه القاعدة لدولة أخرى.'],
+        'another_jurisdictions_rule' => ['That rule belongs to another place.', 'هذه القاعدة لمكان آخر.'],
         'not_in_force_on' => ['That rule was not in force on {of}.', 'لم تكن هذه القاعدة سارية في {of}.'],
         'two_versions_claim_the_day' => ['Two versions of that rule both claim this day. Somebody has to settle which applied before it can be used.', 'تتنازع هذا اليوم نسختان من القاعدة، ويلزم حسم أيهما كانت سارية قبل استخدامها.'],
         'this_rule_does_not_apply' => ['What is on record about this company says that rule does not apply to it.', 'المسجَّل عن هذه الشركة يفيد بأن القاعدة لا تنطبق عليها.'],

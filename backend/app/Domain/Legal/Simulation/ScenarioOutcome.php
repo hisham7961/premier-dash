@@ -8,9 +8,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 
@@ -41,7 +41,7 @@ final class ScenarioOutcome
     ];
 
     public function __construct(
-        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ScenarioThresholds $thresholds = new ScenarioThresholds,
         private readonly ScenarioPenalties $penalties = new ScenarioPenalties,
         private readonly ScenarioCosts $costs = new ScenarioCosts,

@@ -73,6 +73,7 @@ final class EstablishmentScenario implements ScenarioBlocks
         $asBranch = [];
         $asCompany = [];
         $rates = [];
+        $called = SuppositionName::values()[SuppositionName::ESTABLISHMENT_KIND];
 
         foreach ($run->places() as $place) {
             $found = $this->at($run, $place, $branch, 'branch');
@@ -97,8 +98,8 @@ final class EstablishmentScenario implements ScenarioBlocks
             'tax' => $this->treatedAs($rates),
             'comparisons' => [ScenarioComparison::between(
                 ScenarioComparison::CHOICE,
-                ['key' => 'branch', 'en' => 'Branch', 'ar' => 'فرع'],
-                ['key' => 'company', 'en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+                ['key' => 'branch', ...$called[SuppositionName::BRANCH]],
+                ['key' => 'company', ...$called[SuppositionName::SUBSIDIARY]],
                 $asBranch,
                 $asCompany,
             )],

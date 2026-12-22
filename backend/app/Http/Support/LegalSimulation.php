@@ -13,7 +13,7 @@ use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Simulation\GoverningRules;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
@@ -62,7 +62,7 @@ final class LegalSimulation
         private readonly LawfulPlanning $planning = new LawfulPlanning,
         private readonly ScenarioSensitivity $sensitivity = new ScenarioSensitivity,
         private readonly ProfitTax $profitTax = new ProfitTax,
-        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
     ) {}
 
     /**

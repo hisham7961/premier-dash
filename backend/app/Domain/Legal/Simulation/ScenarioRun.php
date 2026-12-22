@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -197,7 +198,9 @@ final class ScenarioRun
     /**
      * What the author supposed, by the name each thing has on the form.
      *
-     * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed}>
+     * `says` is what a value is called where the value itself is a code: a country, or what is sold.
+     *
+     * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: string|null, says_ar: string|null}>
      */
     public function stated(): array
     {
@@ -206,12 +209,15 @@ final class ScenarioRun
         $stated = [];
 
         foreach ($this->definition->inputs as $name => $value) {
+            $kind = $fields[$name][0] ?? ScenarioInput::CODE;
+
             $stated[] = [
                 'input' => $name,
                 'label' => $labels[$name]['en'] ?? $name,
                 'label_ar' => $labels[$name]['ar'] ?? $name,
-                'kind' => $fields[$name][0] ?? ScenarioInput::CODE,
+                'kind' => $kind,
                 'value' => $value,
+                ...self::says($kind, $value),
             ];
         }
 
@@ -222,6 +228,18 @@ final class ScenarioRun
     public function takenAs(): array
     {
         return array_values($this->takenAs);
+    }
+
+    /** @return array{says: string|null, says_ar: string|null} */
+    private static function says(string $kind, mixed $value): array
+    {
+        $words = match ($kind) {
+            ScenarioInput::COUNTRY => array_values(array_slice(Places::named((string) $value), 1)),
+            ScenarioInput::PRODUCT_KIND => array_values(SuppositionName::values()[SuppositionName::PRODUCT_KIND][$value] ?? [null, null]),
+            default => [null, null],
+        };
+
+        return ['says' => $words[0], 'says_ar' => $words[1]];
     }
 
     /** @return list<string> */
@@ -261,6 +279,14 @@ final class ScenarioRun
                 'title' => (string) $reading->rule->title,
                 'title_ar' => (string) $reading->rule->title_ar,
             ];
+
+            // The codes these rules compare with. Any other may be typed, and no rule will know it.
+            if ($type === RuleInputs::STRING && $this->questions[$key]['values'] === []) {
+                $this->questions[$key]['suggested'] = array_values(array_unique([
+                    ...$this->questions[$key]['suggested'],
+                    ...RuleExpression::literalsFor($reading->version->expression, [$name]),
+                ]));
+            }
         }
     }
 
@@ -281,7 +307,8 @@ final class ScenarioRun
             'label_ar' => $labelAr,
             'type' => $type,
             'unit' => $spec['unit'] ?? null,
-            'values' => is_array($spec['values'] ?? null) ? array_values($spec['values']) : [],
+            'values' => SuppositionName::choices($name, $spec),
+            'suggested' => [],
             'reads' => $reads,
             'period' => $spec['period'] ?? null,
             'gap' => $gap,

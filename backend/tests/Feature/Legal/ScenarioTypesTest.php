@@ -346,6 +346,58 @@ final class ScenarioTypesTest extends TestCase
         self::assertTrue($unsaid['open_questions'][0]['answerable']);
     }
 
+    #[Test]
+    public function a_question_offers_the_answers_its_rules_would_understand(): void
+    {
+        $this->pack($this->here, 'company_formation', [
+            'formation.register' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'entity_form', 'values' => ['free_zone_company', 'mainland_company']]],
+                ['entity_form' => $this->supplied('string')],
+            ],
+            'formation.minutes' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'entity_form', 'values' => ['mainland_company', 'partnership']]],
+                ['entity_form' => $this->supplied('string')],
+            ],
+            'formation.branch' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'branch']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.board' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'headcount', 'op' => '>=', 'value' => 5]],
+                ['headcount' => $this->supplied('integer')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
+            'jurisdiction_ids' => [$this->here->id],
+            'supply_country' => 'KW',
+            'product_kind' => 'service',
+        ]);
+        $asked = array_column($answer['open_questions'], null, 'input');
+
+        // Codes of the law: what the rules compare with, each once. Another may still be typed.
+        self::assertSame(['free_zone_company', 'mainland_company', 'partnership'], $asked['entity_form']['suggested']);
+        self::assertSame([], $asked['entity_form']['values']);
+
+        // Words of this platform: all of them, although the rule names only one, because "not a
+        // branch" is an answer too.
+        self::assertSame(['branch', 'subsidiary'], array_column($asked['establishment_kind']['values'], 'value'));
+        self::assertSame(['فرع', 'شركة مستقلة'], array_column($asked['establishment_kind']['values'], 'ar'));
+        self::assertSame([], $asked['establishment_kind']['suggested']);
+
+        // A size a rule turns on is a limit, and offering it as the answer would invite the author to
+        // state the limit as their own figure.
+        self::assertSame([], $asked['headcount']['suggested']);
+
+        $supposed = array_column($answer['assumptions'], null, 'input');
+        self::assertSame(['Kuwait', 'الكويت'], [$supposed['supply_country']['says'], $supposed['supply_country']['says_ar']]);
+        self::assertSame(['A service', 'خدمة'], [$supposed['product_kind']['says'], $supposed['product_kind']['says_ar']]);
+    }
+
     // ───────────────────────────────────── importing ──────────────────────────────────────────
 
     #[Test]

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\NamedPlaces;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -388,11 +389,14 @@ final class LegalScenarioLibrary
      * a client should not have to know the vocabulary to render the badge. An approved planning
      * scenario is still a supposition; what was approved is the plan, not the law.
      *
+     * @param  array<int, array<string, mixed>>|null  $places  already read, by id
      * @return array<string, mixed>
      */
-    public function present(WhatIfScenario $scenario, User $reader): array
+    public function present(WhatIfScenario $scenario, User $reader, ?array $places = null): array
     {
         $replay = $this->replay($scenario);
+        $asked = $replay['definition']->jurisdictionIds;
+        $places ??= NamedPlaces::of($asked);
 
         return [
             'id' => (int) $scenario->id,
@@ -402,7 +406,12 @@ final class LegalScenarioLibrary
             'scenario_type_label' => LegalScenarioType::catalogue()[(string) $scenario->legal_scenario_type]['en'] ?? null,
             'scenario_type_label_ar' => LegalScenarioType::catalogue()[(string) $scenario->legal_scenario_type]['ar'] ?? null,
             'legal_entity_id' => $scenario->legal_entity_id === null ? null : (int) $scenario->legal_entity_id,
+            'legal_entity' => $scenario->legalEntity?->name,
+            'legal_entity_ar' => $scenario->legalEntity?->name_ar,
             'is_about_a_prospect' => $scenario->legal_entity_id === null,
+
+            // In the order they were asked about, each with whether anything reviewed is on file.
+            'places' => array_values(array_filter(array_map(static fn (int $id): ?array => $places[$id] ?? null, $asked))),
             'shared' => (bool) $scenario->shared,
             'is_mine' => $scenario->isOwnedBy($reader),
             'may_edit' => $scenario->isOwnedBy($reader),

@@ -115,6 +115,41 @@ final class SuppositionName
     }
 
     /**
+     * What an input may be, where that is a closed list and the words for it are this platform's.
+     *
+     * @return array<string, array<string, array{en: string, ar: string}>>
+     */
+    public static function values(): array
+    {
+        return [
+            self::ESTABLISHMENT_KIND => [
+                self::BRANCH => ['en' => 'Branch', 'ar' => 'فرع'],
+                self::SUBSIDIARY => ['en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+            ],
+            self::PRODUCT_KIND => [
+                'goods' => ['en' => 'Goods', 'ar' => 'سلع'],
+                'service' => ['en' => 'A service', 'ar' => 'خدمة'],
+            ],
+        ];
+    }
+
+    /**
+     * The answers a question can be given, where its rule or this platform closes the list.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<array{value: string, en: string, ar: string}>
+     */
+    public static function choices(string $name, array $spec): array
+    {
+        $words = self::values()[$name] ?? [];
+
+        return array_map(
+            static fn (string $value): array => ['value' => $value, ...($words[$value] ?? ['en' => $value, 'ar' => $value])],
+            is_array($spec['values'] ?? null) ? array_values($spec['values']) : array_keys($words),
+        );
+    }
+
+    /**
      * Each recorded fact with what it is called, in the words the entity's own page uses.
      *
      * @return array<string, array{en: string, ar: string}>

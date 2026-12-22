@@ -65,7 +65,7 @@ final class ScenarioHeadline
     private static function hiring(array $answer): array
     {
         if (count($answer['employment']) !== 1) {
-            return self::statement('employing', self::words('each_place_costs'));
+            return self::sentence('employing', self::words('each_place_costs'));
         }
 
         $here = $answer['employment'][0];
@@ -83,7 +83,7 @@ final class ScenarioHeadline
         $components = $answer['tax']['components'] ?? [];
 
         if (count(array_unique(array_column($components, 'jurisdiction_id'))) > 1) {
-            return self::statement('at_the_border', self::words('each_place_charges'));
+            return self::sentence('at_the_border', self::words('each_place_charges'));
         }
 
         return self::figure('at_the_border', $answer['tax']['liability'], array_map(
@@ -98,7 +98,7 @@ final class ScenarioHeadline
         $received = array_values(array_filter(array_column($answer['legal_impact'], 'net_to_shareholder')));
 
         return match (true) {
-            count($received) > 1 => self::statement('received', self::words('each_place_withholds')),
+            count($received) > 1 => self::sentence('received', self::words('each_place_withholds')),
             $received === [] => self::figure('withheld', $answer['tax']['liability']),
             default => self::figure('received', $received[0], [self::beside('withheld', $answer['tax']['liability'])]),
         };
@@ -129,7 +129,7 @@ final class ScenarioHeadline
             default => self::words('below'),
         };
 
-        return self::statement(
+        return self::sentence(
             'against_the_limit',
             $says,
             $unsure === [] ? [] : [self::words('limit_may_not_apply')],
@@ -171,14 +171,14 @@ final class ScenarioHeadline
         $all = $yes + $no + $unknown;
 
         if ($all === 1) {
-            return self::statement('registering', self::words(match (true) {
+            return self::sentence('registering', self::words(match (true) {
                 $yes === 1 => 'register_there',
                 $no === 1 => 'no_registration_there',
                 default => 'registration_not_known_there',
             }));
         }
 
-        return self::statement(
+        return self::sentence(
             'registering',
             match (true) {
                 $yes > 0 => self::counted('register_in', $all, ['yes' => $yes]),
@@ -196,7 +196,7 @@ final class ScenarioHeadline
         [$branch, $company, $open] = self::effects($answer);
         $differ = $branch + $company;
 
-        return self::statement(
+        return self::sentence(
             'branch_or_company',
             match (true) {
                 $differ > 0 => self::counted('duties_differ', $differ),
@@ -217,7 +217,7 @@ final class ScenarioHeadline
         [$ends, $begins, $open] = self::effects($answer);
         $beyond = array_values(array_filter($answer['legs'] ?? [], static fn (array $leg): bool => ! $leg['reachable']));
 
-        return self::statement(
+        return self::sentence(
             'what_would_change',
             match (true) {
                 $begins > 0 => self::counted('duties_begin', $begins),
@@ -239,7 +239,7 @@ final class ScenarioHeadline
         $apply = array_sum(array_column($answer['counts'], 'would_apply'));
         $open = array_sum(array_column($answer['counts'], 'not_settled'));
 
-        return self::statement(
+        return self::sentence(
             'asked_for',
             match (true) {
                 $apply > 0 => self::counted('duties_apply', $apply),
@@ -288,7 +288,7 @@ final class ScenarioHeadline
      * @param  list<array{en: string, ar: string}>  $also
      * @param  list<array{label: string, label_ar: string, figure: Metric}|null>  $beside
      */
-    private static function statement(string $label, array $says, array $also = [], array $beside = []): array
+    private static function sentence(string $label, array $says, array $also = [], array $beside = []): array
     {
         return self::headline($label, null, $says, $also, $beside);
     }

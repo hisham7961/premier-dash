@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\NamedPlaces;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Models\Company;
@@ -18,7 +19,6 @@ use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Sixteen dimensions against two or more jurisdictions — V4 §19 R19.3, R19.6, R19.9, R19.10.
@@ -135,7 +135,7 @@ final class ComparisonMatrix
          */
         $this->mayReadMoney = $reader === null
             || $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
-        $comparable = self::covered($jurisdictionIds);
+        $comparable = NamedPlaces::covered($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
         $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
@@ -667,26 +667,6 @@ final class ComparisonMatrix
         }
 
         return 'same_conditions';
-    }
-
-    /**
-     * The jurisdictions whose coverage lets them contribute — R19.6.
-     *
-     * Read through the view the migration declares, so the three coverage statuses that may
-     * contribute are stated once, in the schema, rather than in each engine that asks.
-     *
-     * @param  list<int>  $ids
-     * @return array<int, true>
-     */
-    public static function covered(array $ids): array
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $rows = DB::table('expansion_comparable_jurisdictions')->whereIn('id', $ids)->pluck('id');
-
-        return array_fill_keys($rows->map(intval(...))->all(), true);
     }
 
     /**

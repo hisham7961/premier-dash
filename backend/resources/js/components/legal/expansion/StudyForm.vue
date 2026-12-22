@@ -2,10 +2,10 @@
 /* What a study asks: the places, what the company would do, who owns it, and how large it would be. */
 import { computed, watch } from 'vue';
 import ActForm from '../ActForm.vue';
-import { expansion as api, risks } from '../../../api/endpoints.js';
+import { expansion as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
 import { inLanguage } from '../../../lib/legalRisk.js';
-import { placeName } from '../../../lib/legalPlaces.js';
+import { placesByCoverage } from '../../../lib/legalPlaces.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useLegalEntityStore } from '../../../stores/legalEntities.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -19,26 +19,18 @@ const emit = defineEmits(['close', 'done']);
 
 const { t, locale } = useI18n();
 const directory = useLegalEntityStore();
-const places = useResource((signal) => risks.places(signal));
 const choices = useResource((signal) => api.choices(signal));
 
 watch(() => props.open, (open) => {
     if (!open) return;
     directory.ensure();
-    [places, choices].forEach((resource) => resource.load());
+    choices.load();
 }, { immediate: true });
 
 const NEEDS = ['residence_needed', 'premises_needed', 'warehousing_needed'];
 const offered = computed(() => choices.data.value?.data ?? {});
 const countries = computed(() => (offered.value.countries ?? []).map((one) => ({ value: one.value, label: inLanguage(locale.value, one.label, one.label_ar) })));
-/** The places that can be compared come first, and the rest say that they cannot yet. */
-const compared = computed(() => (places.data.value?.data ?? [])
-    .map((place) => ({
-        value: place.id,
-        covered: place.has_coverage,
-        label: place.has_coverage ? placeName(place, locale.value) : t('legal.expansion.form.noRules', { place: placeName(place, locale.value) }),
-    }))
-    .sort((a, b) => Number(b.covered) - Number(a.covered) || a.label.localeCompare(b.label, locale.value)));
+const compared = computed(() => placesByCoverage(offered.value.places, locale.value, (place) => t('legal.expansion.form.noRules', { place })));
 const companies = computed(() => directory.rows.map((one) => ({ value: one.id, label: one.display_name || one.name })));
 
 const held = computed(() => {

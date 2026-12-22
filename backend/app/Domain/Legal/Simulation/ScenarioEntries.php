@@ -226,7 +226,8 @@ final class ScenarioEntries
      * How many lines there are of each kind, and the rule versions behind each number.
      *
      * Only lines a rule is behind are counted. An unknown is listed and not counted as a duty, and a
-     * duty nobody could settle is counted apart from the ones a rule says would apply.
+     * duty nobody could settle is counted apart from the ones a rule says would apply. A country's
+     * rule reaches every place in it, and asked of two of them it is still one duty.
      *
      * @param  list<array<string, mixed>>  $entries
      * @return list<array<string, mixed>>
@@ -245,8 +246,8 @@ final class ScenarioEntries
             $counts[$category] ??= ['would_apply' => [], 'not_settled' => []];
 
             match ($entry['applies'] ?? null) {
-                RuleEvaluator::YES => $counts[$category]['would_apply'][] = (int) $entry['rule_version_id'],
-                RuleEvaluator::UNKNOWN => $counts[$category]['not_settled'][] = (int) $entry['rule_version_id'],
+                RuleEvaluator::YES => $counts[$category]['would_apply'][(int) $entry['rule_version_id']] = true,
+                RuleEvaluator::UNKNOWN => $counts[$category]['not_settled'][(int) $entry['rule_version_id']] = true,
                 default => null,
             };
         }
@@ -263,9 +264,9 @@ final class ScenarioEntries
                 'label' => $label['en'],
                 'label_ar' => $label['ar'],
                 'would_apply' => count($counts[$category]['would_apply']),
-                'would_apply_rule_version_ids' => $counts[$category]['would_apply'],
+                'would_apply_rule_version_ids' => array_keys($counts[$category]['would_apply']),
                 'not_settled' => count($counts[$category]['not_settled']),
-                'not_settled_rule_version_ids' => $counts[$category]['not_settled'],
+                'not_settled_rule_version_ids' => array_keys($counts[$category]['not_settled']),
             ];
         }
 

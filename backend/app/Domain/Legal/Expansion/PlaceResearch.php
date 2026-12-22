@@ -7,13 +7,13 @@ namespace App\Domain\Legal\Expansion;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\StatedAmount;
 use App\Models\Currency;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Brick\Math\BigDecimal;
-use Brick\Math\Exception\MathException;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -180,7 +180,7 @@ final class PlaceResearch
             return [];
         }
 
-        [$amount, $from, $to] = array_map(self::amount(...), [$one, $low, $high]);
+        [$amount, $from, $to] = array_map(StatedAmount::of(...), [$one, $low, $high]);
 
         if ($one !== null ? $amount === null : ($from === null || $to === null || $from->isGreaterThan($to))) {
             $problems[] = 'an_amount_or_a_range_from_low_to_high';
@@ -208,7 +208,7 @@ final class PlaceResearch
 
         foreach (is_array($given) ? $given : [] as $part) {
             $part = is_array($part) ? $part : [];
-            $amount = self::amount($part['amount'] ?? null);
+            $amount = StatedAmount::of($part['amount'] ?? null);
             [$label, $labelAr] = [self::words($part['label'] ?? null), self::words($part['label_ar'] ?? null)];
             $on = ($part['as_of'] ?? null) === null ? $asOf : self::day($part['as_of']);
 
@@ -241,7 +241,7 @@ final class PlaceResearch
             return [];
         }
 
-        $share = self::amount($given['cap_percent'] ?? null);
+        $share = StatedAmount::of($given['cap_percent'] ?? null);
 
         if ($outcome === ExpansionDimension::CAPPED && ($share === null || ! $share->isPositive() || $share->isGreaterThan(100))) {
             $problems[] = 'a_limit_needs_its_share';
@@ -249,7 +249,7 @@ final class PlaceResearch
 
         // An audit owed from a certain size is a permission with a size on it.
         $measured = $dimension === ExpansionDimension::AUDIT_REQUIREMENTS && $outcome === ExpansionDimension::PERMITTED;
-        $turnover = $measured ? self::amount($given['turnover_threshold'] ?? null) : null;
+        $turnover = $measured ? StatedAmount::of($given['turnover_threshold'] ?? null) : null;
         $people = $measured ? filter_var($given['headcount_threshold'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
 
         if ($measured && $turnover === null && $people === false) {
@@ -355,18 +355,6 @@ final class PlaceResearch
     private static function words(mixed $given): string
     {
         return is_string($given) ? trim($given) : '';
-    }
-
-    /** An amount of nought or more, exact, and small enough for its column. */
-    private static function amount(mixed $given): ?BigDecimal
-    {
-        try {
-            $amount = is_string($given) || is_int($given) ? BigDecimal::of($given) : null;
-        } catch (MathException) {
-            return null;
-        }
-
-        return $amount === null || $amount->isNegative() || $amount->getScale() > 6 || $amount->isGreaterThanOrEqualTo('100000000000000') ? null : $amount;
     }
 
     private static function day(mixed $given): ?string

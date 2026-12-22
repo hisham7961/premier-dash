@@ -108,7 +108,7 @@ const matrix = (over = {}) => ({
 
 const suggestions = { data: { state: 'not_about_an_entity', reason: 'Nothing on file.', reason_ar: 'لا شيء على الملف.', recommendations: [], facts_considered: [], facts_excluded: [] }, meta: {} };
 
-const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'medical supplies wholesale' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), currencies: ['KWD', 'AED'] } };
+const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'medical supplies wholesale' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), places, currencies: ['KWD', 'AED'] } };
 
 const subjects = { data: {
     foreign_ownership: { evaluated: true, shape: 'permission', group: 'eligibility', en: 'Foreign ownership', ar: 'الملكية الأجنبية' },
@@ -116,8 +116,6 @@ const subjects = { data: {
     taxes: { evaluated: false, shape: 'rules', group: 'tax', en: 'Taxes', ar: 'الضرائب' },
     banking: { evaluated: false, shape: 'requirement', group: 'operations', en: 'Banking', ar: 'الخدمات المصرفية' },
 }, meta: {} };
-
-const jurisdictions = { data: places.map((place) => ({ id: place.id, code: `P${place.id}`, level: place.within ? 'emirate' : 'country', country_code: 'KW', name: place.name, name_ar: place.name_ar, parent: null, coverage_status: 'active', has_coverage: place.is_covered })) };
 
 const answers = (over = {}) => ({
     '/legal/entities': legalEntities(),
@@ -127,7 +125,6 @@ const answers = (over = {}) => ({
     '/legal/expansion-studies/2/recommendations': suggestions,
     '/legal/expansion-choices': choices,
     '/legal/expansion-dimensions': subjects,
-    '/legal/jurisdictions': jurisdictions,
     ...over,
 });
 
