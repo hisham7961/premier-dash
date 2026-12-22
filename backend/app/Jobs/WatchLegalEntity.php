@@ -12,6 +12,7 @@ use App\Domain\Legal\Monitoring\Watch\MonitoringPass;
 use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Legal\Monitoring\Watch\WatchTurn;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use Carbon\CarbonImmutable;
@@ -27,7 +28,7 @@ use Throwable;
  * to that one entity and those companies, so a query that forgets to say whose records it wants can
  * only ever come back with these.
  */
-class WatchLegalEntity implements ShouldBeUnique, ShouldQueue
+class WatchLegalEntity implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
@@ -48,7 +49,7 @@ class WatchLegalEntity implements ShouldBeUnique, ShouldQueue
         public readonly string $setAt,
         public readonly array $companyIds = [],
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

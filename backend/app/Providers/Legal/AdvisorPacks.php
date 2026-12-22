@@ -296,7 +296,7 @@ final readonly class AdvisorPacks implements AdvisorPackOffer
             'sha256' => $document->attachment?->sha256,
         ])->values()->all(), $arabic, $left === 0 ? [] : [$arabic
             ? 'تُركت مستندات أخرى خارج هذا الملف لأنها سرية أو لا يحق لمعدّه تسليمها، وعددها '.$left.'.'
-            : $left.' more papers were left out, because they are privileged or not this reader’s to hand on.']);
+            : 'Other papers were left out, because they are privileged or not this reader’s to hand on: '.$left.' of them.']);
     }
 
     /** @param Collection<int, LegalRuleVersion> $versions */

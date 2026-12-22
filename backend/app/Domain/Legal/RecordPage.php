@@ -13,6 +13,8 @@ use App\Models\ComplianceRequirement;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
@@ -24,6 +26,10 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalOfficerRun;
+use App\Models\LegalOutwardAttempt;
+use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -56,6 +62,7 @@ final class RecordPage
         LegalGovernanceAct::class => '/legal/governance/',
         LegalGuardrailDecision::class => '/legal/guardrails/decisions/',
         LegalObligation::class => '/legal/status/',
+        LegalOfficerRun::class => '/legal/officer/runs/',
         LegalRisk::class => '/legal/risks/',
         LegalRuleVersion::class => '/legal/rules/versions/',
         LegalSource::class => '/legal/sources/',
@@ -73,6 +80,12 @@ final class RecordPage
         return $path.(str_contains($path, '?') ? '&' : '?').'entity='.$legalEntityId;
     }
 
+    /** One engagement as whoever gave it reads it. The adviser has pages of their own. */
+    public static function engagement(int $legalEntityId, int $id): string
+    {
+        return '/legal/advisors/'.$legalEntityId.'/engagements/'.$id;
+    }
+
     /** The page a record is read on: its own, or the page of what it is a part of. */
     public static function about(?Model $record): ?string
     {
@@ -83,12 +96,18 @@ final class RecordPage
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id
                 : self::PAGES[BooksAuditFinding::class].$record->books_audit_finding_id,
+            // What passes between a business and its adviser is read with the engagement it was under.
+            $record instanceof LegalAdviceReview, $record instanceof LegalAdviceRequest => self::engagement((int) $record->legal_entity_id, (int) $record->engagement_id),
             // A rule says nothing until a version of it does, so it is read with its pack.
             $record instanceof LegalRule => self::PAGES[CountryPack::class].$record->country_pack_id.'?rule='.$record->id,
             $record instanceof CountryPackVersion => self::PAGES[CountryPack::class].$record->country_pack_id.'?version='.$record->id,
             $record instanceof LegalLifecycleStage => self::PAGES[LegalEntity::class].$record->legal_entity_id.'/lifecycle',
             $record instanceof ComplianceRecord => DueItem::page((string) $record->module_key, DueItem::RECORD, (int) $record->id),
             $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),
+            // A suggestion is decided on where they all wait, and what was tried outside is read in its list.
+            $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
+            $record instanceof LegalOutwardAttempt => '/legal/officer/outside?attempt='.$record->id,
+            $record instanceof LegalOutwardOutcome => '/legal/officer/outside?outcome='.$record->id,
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
             default => null,

@@ -201,7 +201,7 @@ What a restore leaves behind, and what `premier:after-restore --write` does with
 
 | What | Why it cannot stay | What is done |
 |---|---|---|
-| Jobs waiting in the lanes `sync`, `sync-2`, `sync-3`, `sync-4`, `notifications`, `exports` and `default` | They name records by numbers of the old database. On the sync lanes `tries: 1` means they fail instead of being retried; elsewhere the number may now be another record | Every lane is emptied, with what was put off and what was in a worker's hands |
+| Jobs waiting in the lanes `sync`, `sync-2`, `sync-3`, `sync-4`, `notifications`, `exports`, `legal` and `default` | They name records by numbers of the old database. On the sync lanes `tries: 1` means they fail instead of being retried; elsewhere the number may now be another record | Every lane is emptied, with what was put off and what was in a worker's hands |
 | Held places: the slots of an Odoo account (up to 30 minutes), jobs that are queued once at a time, scheduled work that runs one at a time | A job that is gone goes on keeping its place, and until it lapses the next one is dropped without a word | They are let go, by name |
 | Sessions, telephones' sign-ins and their registration for notices | Somebody signed out after the backup was taken would be signed in again, and a new account may be given the number of one that is gone | All are ended |
 | Readings of Odoo, comparisons and reports that were under way when the backup was taken | The database says that they are running, and nothing runs them | They are closed as stopped or failed, and can be asked for again |
@@ -215,11 +215,11 @@ after the backup was taken, approvals among it, is not in the database any more 
 decided again.
 
 **A release from before this command** has two of its own that do part of it, `cache:clear` and one
-`queue:clear` for each lane. On its own `queue:clear` empties `default` and nothing else:
+`queue:clear` for each lane it has. On its own `queue:clear` empties `default` and nothing else:
 
 ```bash
 compose run --rm php php artisan cache:clear
-for lane in sync sync-2 sync-3 sync-4 notifications exports default; do
+for lane in sync sync-2 sync-3 sync-4 notifications exports legal default; do
   compose run --rm php php artisan queue:clear redis --queue="$lane" --force
 done
 ```

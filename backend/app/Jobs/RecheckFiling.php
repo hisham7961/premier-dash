@@ -7,10 +7,13 @@ namespace App\Jobs;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Filings\FilingRegister;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalFiling;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Look again at one filing that was reviewed or approved, and take it back to a draft where its
@@ -19,11 +22,14 @@ use Illuminate\Foundation\Queue\Queueable;
  * The filing's own page says so the moment it is opened. This is what makes the register say so
  * for the ones nobody opens.
  */
-class RecheckFiling implements ShouldBeUnique, ShouldQueue
+class RecheckFiling implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 1;
+    public int $tries = 2;
+
+    /** @var list<int> */
+    public array $backoff = [300];
 
     public int $timeout = 300;
 
@@ -32,7 +38,7 @@ class RecheckFiling implements ShouldBeUnique, ShouldQueue
         public readonly int $companyId,
         public readonly int $legalEntityId,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string
@@ -56,5 +62,13 @@ class RecheckFiling implements ShouldBeUnique, ShouldQueue
                 $register->lapse($filing);
             }
         }));
+    }
+
+    /** The filing still says so itself the moment somebody opens it. Only the register may be behind. */
+    public function failed(?Throwable $e): void
+    {
+        Log::warning('legal.filing_not_looked_at_again', [
+            'legal_filing_id' => $this->filingId, 'because' => $e === null ? null : $e::class,
+        ]);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\EngagementInForce;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Intelligence\SqlMoneyFold;
@@ -32,6 +33,10 @@ class OdooServiceProvider extends ServiceProvider
         // One company scope per request/job. Everything — queries, cache keys, exports,
         // notifications — reads the same instance, so a single request can never mix scopes.
         $this->app->scoped(CompanyContext::class, fn () => new CompanyContext);
+
+        // Which engagement an outside adviser is acting under. Both scopes ask it, so all three are
+        // one instance for a request or a job, and none outlives it.
+        $this->app->scoped(EngagementInForce::class);
 
         // V4 §29's legal scope, resolved once per request beside the company one and reading it:
         // a legal entity's access is derived from the company grants `user_company_access`

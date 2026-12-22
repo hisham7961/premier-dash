@@ -27,7 +27,7 @@ function became(row) {
             const before = from === null ? null : props.words(field, from);
             if (!now) return null;
 
-            return before ? t('legal.frame.was', { now, before }) : now;
+            return before && before !== now ? t('legal.frame.was', { now, before }) : now;
         })
         .filter(Boolean);
 }

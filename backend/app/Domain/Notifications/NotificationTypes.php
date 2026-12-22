@@ -66,6 +66,12 @@ final class NotificationTypes
     /** A filing is due soon and the books it is made from are not closed. */
     public const LEGAL_CLOSING_UNFINISHED = 'legal_closing_unfinished';
 
+    /** What the legal officer's run left for people, a run that did not get through, or an attempt outside with no answer. */
+    public const LEGAL_OFFICER = 'legal_officer';
+
+    /** The legal work itself gave up, is not moving, or is about to run out of what it needs. */
+    public const LEGAL_WORK_HEALTH = 'legal_work_health';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -351,6 +357,29 @@ final class NotificationTypes
                 'description_ar' => 'توقف وصول البيانات من أودو، ولم تعد أرقام اللوحة محدّثة.',
                 'push_body' => 'Data has stopped arriving from Odoo.',
                 'push_body_ar' => 'توقف وصول البيانات من أودو.',
+            ],
+            self::LEGAL_OFFICER => [
+                'name' => 'Legal officer',
+                'name_ar' => 'المسؤول القانوني',
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'The legal officer left something for you to look at, could not finish, or tried something outside and heard nothing back.',
+                'description_ar' => 'ترك لك المسؤول القانوني ما يحتاج إلى نظرك، أو لم يُكمل عمله، أو حاول إجراءً خارج المنصة ولم يصله ردّ.',
+                'push_body' => 'The legal officer left something for you to look at.',
+                'push_body_ar' => 'ترك لك المسؤول القانوني ما يحتاج إلى نظرك.',
+                'about' => 'legal_entity',
+            ],
+            self::LEGAL_WORK_HEALTH => [
+                'name' => 'Legal work in trouble',
+                'name_ar' => 'تعثّر في الأعمال القانونية',
+                'permission' => Permissions::ADMIN_VIEW_ERRORS,
+                'configurable' => false,
+                'thresholds' => [],
+                'description' => 'A piece of legal work gave up, the work is piling up, or the budget the assistants work from is nearly gone.',
+                'description_ar' => 'توقّف عمل قانوني قبل أن يكتمل، أو تتراكم الأعمال، أو أوشكت ميزانية المساعدين على النفاد.',
+                'push_body' => 'Legal work on the platform needs an operator.',
+                'push_body_ar' => 'الأعمال القانونية على المنصة تحتاج إلى مشغّل.',
             ],
             self::ODOO_KEY_EXPIRING => [
                 'name' => 'Odoo API key expiring',

@@ -92,7 +92,9 @@ final readonly class DocumentDisclosure
             parties: $parties,
             // Any line of a paper can carry a name, so somebody who is refused the lines is refused
             // the file they are in. Filing papers is not a way round what may be read in them.
-            files: $parties && $user->hasPermission(Permissions::LEGAL_MANAGE_DOCUMENTS),
+            // Somebody from outside files nothing here: theirs is an engagement that says they may
+            // take a copy.
+            files: $parties && $user->hasPermission($user->isFromOutside() ? Permissions::REPORTS_EXPORT : Permissions::LEGAL_MANAGE_DOCUMENTS),
         );
     }
 

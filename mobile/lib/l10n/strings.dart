@@ -4605,12 +4605,60 @@ const Map<String, String> _en = {
   'legal.risk.terms.per.quarter': '{charge} for each quarter',
   'legal.risk.terms.per.half_year': '{charge} for each half year',
   'legal.risk.terms.per.year': '{charge} for each year',
+  'legal.risk.terms.per.months': '{charge} for each {n} months',
+  'legal.risk.terms.per.monthsOne': '{charge} for each month',
   'legal.risk.terms.per.calendar_year': '{charge} for each calendar year',
   'legal.risk.terms.per.fiscal_year': '{charge} for each financial year',
   'legal.risk.terms.per.since_inception': '{charge} once',
   'legal.risk.terms.per.per_transaction': '{charge} for each transaction',
-  'legal.risk.terms.per.months': '{charge} for each {n} months',
-  'legal.risk.terms.per.monthsOne': '{charge} for each month',
+  'legal.risk.rule.none':
+      'Nobody has said which rule this breaks. Without one, nothing here checks whether the law '
+      'reaches this company.',
+  'legal.risk.rule.name': 'Name the rule',
+  'legal.risk.rule.change': 'Change the rule or the answers',
+  'legal.risk.rule.again': 'Check again',
+  'legal.risk.rule.check': 'Check it',
+  'legal.risk.rule.intro':
+      'Its conditions are checked against what is on record about the company that day.',
+  'legal.risk.rule.happenedOn': 'It happened on',
+  'legal.risk.rule.happenedOnHint':
+      'Leave it empty if the day is not known. The day it was due or found is used instead.',
+  'legal.risk.rule.sayWhere': 'Say which country this falls under. A rule is one place\'s law.',
+  'legal.risk.rule.noRules': 'No approved rule covers this country on that day.',
+  'legal.risk.rule.asksIntro':
+      'No record answers these, so somebody who knows what happened has to. Leave empty what '
+      'nobody knows.',
+  'legal.risk.rule.readFromRecord':
+      'Everything this rule turns on is read from the record. There is nothing to answer here.',
+  'legal.risk.rule.answeredOutOfSight':
+      'It was answered already. The answer can name people or companies, so it is not shown to '
+      'you. Leave it empty to keep it.',
+  'legal.risk.rule.notApproved': 'This rule has not been approved, so nothing is checked by it.',
+  'legal.risk.rule.outcome.matched': 'By what is on record, this rule applies to the company.',
+  'legal.risk.rule.outcome.not_matched':
+      'By what is on record, this rule does not apply to the company.',
+  'legal.risk.rule.outcome.unknown': 'Nobody can say yet whether this rule applies to the company.',
+  'legal.risk.rule.outcome.unchecked':
+      'Nobody has checked yet whether this rule applies to the company.',
+  'legal.risk.rule.answered.matched': 'the rule applies',
+  'legal.risk.rule.answered.not_matched': 'the rule does not apply',
+  'legal.risk.rule.answered.unknown': 'not known yet',
+  'legal.risk.rule.state.matched': 'Met',
+  'legal.risk.rule.state.not_matched': 'Not met',
+  'legal.risk.rule.state.unknown': 'Not known',
+  'legal.risk.rule.readOn.the_day_it_happened':
+      'Read as things stood on {date}, the day it happened.',
+  'legal.risk.rule.readOn.the_duty_it_breaches':
+      'Read as things stood on {date}, the day the duty was due.',
+  'legal.risk.rule.readOn.the_day_it_was_found':
+      'Read as things stood on {date}, the day this was found.',
+  'legal.risk.rule.readOn.today': 'Read as things stood on {date}.',
+  'legal.risk.rule.checkedOn': 'Checked on {date}.',
+  'legal.risk.rule.version': 'Version {version}, the law since {date}.',
+  'legal.risk.rule.locator': 'Where it says so: {where}.',
+  'legal.risk.rule.decidedElsewhere':
+      'An authority decided it, so it was confirmed without every condition being met here.',
+  'legal.risk.rule.missing': 'What is still needed',
   'legal.risk.estimate.title': 'Work it out from a rule',
   'legal.risk.estimate.action': 'Work it out',
   'legal.risk.estimate.intro':
@@ -4630,6 +4678,8 @@ const Map<String, String> _en = {
   'legal.risk.estimate.noRules': 'No approved penalty rule covers this country on that day.',
   'legal.risk.estimate.noPlace':
       'Say which country this risk falls under first. A penalty is one country\'s law.',
+  'legal.risk.estimate.governedBy.the_day_it_happened':
+      'Rules as they stood on {date}, the day it happened.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'Rules as they stood on {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'Rules as they stood on {date}, the day the duty was due.',
@@ -4664,6 +4714,9 @@ const Map<String, String> _en = {
       'goes on the record.',
   'legal.risk.confirm.document': 'The decision',
   'legal.risk.confirm.documentHint': 'The number or title of the authority\'s document.',
+  'legal.risk.confirm.documentInstead':
+      'Only where an authority has decided it. Without a decision, every condition of the rule '
+      'has to be met first.',
   'legal.risk.work.title': 'What is being done',
   'legal.risk.work.none': 'Nobody has been given anything to do about it yet.',
   'legal.risk.work.add': 'Give somebody a task',
@@ -5418,8 +5471,7 @@ const Map<String, String> _en = {
   'state.offlineBody':
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.off': 'Not turned on',
-  'state.offBody':
-      'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+  'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   // Drawn over figures that are real and are the previous answer: the refresh did not
@@ -5554,6 +5606,10 @@ const Map<String, String> _en = {
   'odoo.modelsNone':
       'This account has not been probed yet, so which models it can read is not known.',
   'odoo.modelsAllReadable': 'Every probed model is readable.',
+  'odoo.modelsWithout': 'Not offered here, and no figure waits for it: {names}.',
+  'odoo.dataset.account.bank.statement': 'Bank statements',
+  'odoo.dataset.account.bank.statement.line': 'Bank statement lines',
+  'odoo.dataset.ir.attachment': 'Files attached to documents',
 
   'odoo.holds': 'What this account holds',
   'odoo.holdsMirror': 'Rows mirrored from Odoo',
@@ -6346,6 +6402,7 @@ const Map<String, String> _en = {
   'admin.audit.actions.legal.risk_promoted': 'Standing of a risk changed',
   'admin.audit.actions.legal.risk_recorded': 'Risk recorded',
   'admin.audit.actions.legal.risk_remediation_moved': 'Handling of a risk changed',
+  'admin.audit.actions.legal.risk_rule_checked': 'Conditions of the rule checked',
 
   // --- budgets (V3 §37), worded as the web screen words it -----------------------------
   'nav.budgets': 'Budgets',
@@ -8640,12 +8697,12 @@ const Map<String, String> _en = {
   'legal.scenario.every.quarter': 'every quarter',
   'legal.scenario.every.half_year': 'every six months',
   'legal.scenario.every.year': 'every year',
+  'legal.scenario.every.months': 'once in any {n} months',
+  'legal.scenario.every.monthsOne': 'once in any month',
   'legal.scenario.every.calendar_year': 'every calendar year',
   'legal.scenario.every.fiscal_year': 'every financial year',
   'legal.scenario.every.since_inception': 'once',
   'legal.scenario.every.per_transaction': 'for every transaction',
-  'legal.scenario.every.months': 'once in any {n} months',
-  'legal.scenario.every.monthsOne': 'once in any month',
   'legal.scenario.table.sales': 'What the sales would do to profit',
   'legal.scenario.table.tax': 'Tax on profit',
   'legal.scenario.table.left': 'Left after tax',
@@ -8656,6 +8713,8 @@ const Map<String, String> _en = {
   'legal.scenario.table.onTop': 'Paid on top by the employer',
   'legal.scenario.table.cost': 'Cost to the employer',
   'legal.scenario.table.contributions': 'What is added to pay and taken from it',
+  'legal.scenario.table.contribution': 'Contribution',
+  'legal.scenario.table.paidBy': 'Paid by',
   'legal.scenario.table.borneBy.employer': 'The employer',
   'legal.scenario.table.borneBy.employee': 'The employee',
   'legal.scenario.table.rate': 'Rate',
@@ -8670,8 +8729,10 @@ const Map<String, String> _en = {
   'legal.scenario.table.noRate': 'Not known',
   'legal.scenario.table.charged': 'Tax charged to customers',
   'legal.scenario.table.border': 'What is charged at the border',
+  'legal.scenario.table.charge': 'Charge',
   'legal.scenario.table.all': 'All together',
   'legal.scenario.table.withheld': 'What is withheld',
+  'legal.scenario.table.rule': 'Rule',
   'legal.scenario.table.reaches': 'Reaches the shareholder',
   'legal.scenario.table.limits': 'Registration limits',
   'legal.scenario.table.against': 'Sales set against it',
@@ -8879,6 +8940,7 @@ const Map<String, String> _en = {
       'now.',
   'cashFlow.supposed.without': 'Show the statement without it',
   'cashFlow.supposed.countedOf': 'Counted here: {counted} of {all}',
+
   'cashFlow.tax.title': 'Tax still to pay',
   'cashFlow.tax.subtitle': 'What each tax authority is owed, on the day it falls due',
   'cashFlow.tax.filed': 'Counted from returns handed in',
@@ -13867,14 +13929,57 @@ const Map<String, String> _ar = {
   'legal.risk.terms.per.quarter': '{charge} عن كل ربع سنة',
   'legal.risk.terms.per.half_year': '{charge} عن كل نصف سنة',
   'legal.risk.terms.per.year': '{charge} عن كل سنة',
-  'legal.risk.terms.per.calendar_year': '{charge} عن كل سنة ميلادية',
-  'legal.risk.terms.per.fiscal_year': '{charge} عن كل سنة مالية',
-  'legal.risk.terms.per.since_inception': '{charge} مرة واحدة',
-  'legal.risk.terms.per.per_transaction': '{charge} عن كل معاملة',
   'legal.risk.terms.per.months': '{charge} عن كل {n} شهراً',
   'legal.risk.terms.per.monthsOne': '{charge} عن كل شهر',
   'legal.risk.terms.per.monthsTwo': '{charge} عن كل شهرين',
   'legal.risk.terms.per.monthsFew': '{charge} عن كل {n} أشهر',
+  'legal.risk.terms.per.calendar_year': '{charge} عن كل سنة ميلادية',
+  'legal.risk.terms.per.fiscal_year': '{charge} عن كل سنة مالية',
+  'legal.risk.terms.per.since_inception': '{charge} مرة واحدة',
+  'legal.risk.terms.per.per_transaction': '{charge} عن كل معاملة',
+  'legal.risk.rule.none':
+      'لم يذكر أحد القاعدة المخالَفة. وبدونها لا يُفحص هنا إن كان القانون يشمل هذه الشركة.',
+  'legal.risk.rule.name': 'ذكر القاعدة',
+  'legal.risk.rule.change': 'تغيير القاعدة أو الإجابات',
+  'legal.risk.rule.again': 'إعادة الفحص',
+  'legal.risk.rule.check': 'فحص',
+  'legal.risk.rule.intro': 'تُفحص شروطها على ما هو مسجَّل عن الشركة في ذلك اليوم.',
+  'legal.risk.rule.happenedOn': 'حدث ذلك في',
+  'legal.risk.rule.happenedOnHint':
+      'اتركه فارغاً إن لم يُعرف اليوم، فيُعتمد يوم الاستحقاق أو يوم الاكتشاف.',
+  'legal.risk.rule.sayWhere': 'اذكر الدولة التي يتبعها ذلك، فالقاعدة من قانون مكان بعينه.',
+  'legal.risk.rule.noRules': 'لا توجد قاعدة معتمدة لهذه الدولة في ذلك اليوم.',
+  'legal.risk.rule.asksIntro':
+      'لا يجيب أي سجل عن هذه الأسئلة، فيجيب عنها من يعرف ما حدث. اترك ما لا يعرفه أحد فارغاً.',
+  'legal.risk.rule.readFromRecord':
+      'كل ما تتوقف عليه هذه القاعدة يُقرأ من السجل، ولا يوجد ما يُجاب عنه هنا.',
+  'legal.risk.rule.answeredOutOfSight':
+      'أُجيب عنه من قبل. قد تذكر الإجابة أشخاصاً أو شركات، فلا تُعرض عليك. اتركه فارغاً لتبقى '
+      'كما هي.',
+  'legal.risk.rule.notApproved': 'لم تُعتمد هذه القاعدة، فلا يُفحص بها شيء.',
+  'legal.risk.rule.outcome.matched': 'وفق المسجَّل، تنطبق هذه القاعدة على الشركة.',
+  'legal.risk.rule.outcome.not_matched': 'وفق المسجَّل، لا تنطبق هذه القاعدة على الشركة.',
+  'legal.risk.rule.outcome.unknown': 'لا يمكن القول بعد إن كانت هذه القاعدة تنطبق على الشركة.',
+  'legal.risk.rule.outcome.unchecked': 'لم يفحص أحد بعد إن كانت هذه القاعدة تنطبق على الشركة.',
+  'legal.risk.rule.answered.matched': 'القاعدة تنطبق',
+  'legal.risk.rule.answered.not_matched': 'القاعدة لا تنطبق',
+  'legal.risk.rule.answered.unknown': 'غير معروف بعد',
+  'legal.risk.rule.state.matched': 'متحقق',
+  'legal.risk.rule.state.not_matched': 'غير متحقق',
+  'legal.risk.rule.state.unknown': 'غير معروف',
+  'legal.risk.rule.readOn.the_day_it_happened':
+      'قُرئ السجل كما كان في {date}، وهو اليوم الذي حدث فيه ذلك.',
+  'legal.risk.rule.readOn.the_duty_it_breaches':
+      'قُرئ السجل كما كان في {date}، وهو يوم استحقاق الالتزام.',
+  'legal.risk.rule.readOn.the_day_it_was_found':
+      'قُرئ السجل كما كان في {date}، وهو يوم اكتشاف المخاطرة.',
+  'legal.risk.rule.readOn.today': 'قُرئ السجل كما كان في {date}.',
+  'legal.risk.rule.checkedOn': 'فُحصت في {date}.',
+  'legal.risk.rule.version': 'الإصدار {version}، وهي سارية منذ {date}.',
+  'legal.risk.rule.locator': 'موضعها في النص: {where}.',
+  'legal.risk.rule.decidedElsewhere':
+      'قررت ذلك جهة رسمية، فأُكِّدت المخاطرة دون أن تتحقق كل الشروط هنا.',
+  'legal.risk.rule.missing': 'ما زال مطلوباً',
   'legal.risk.estimate.title': 'حسابها من قاعدة',
   'legal.risk.estimate.action': 'احسب',
   'legal.risk.estimate.intro':
@@ -13893,6 +13998,8 @@ const Map<String, String> _ar = {
   'legal.risk.estimate.noRules': 'لا توجد قاعدة غرامات معتمدة لهذه الدولة في ذلك اليوم.',
   'legal.risk.estimate.noPlace':
       'اذكر أولاً الدولة التي تتبعها هذه المخاطرة، فالغرامة من قانون دولة بعينها.',
+  'legal.risk.estimate.governedBy.the_day_it_happened':
+      'القواعد كما كانت في {date}، وهو اليوم الذي حدث فيه ذلك.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'القواعد كما كانت في {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'القواعد كما كانت في {date}، وهو يوم استحقاق الالتزام.',
@@ -13928,6 +14035,8 @@ const Map<String, String> _ar = {
       'قرّرت جهة رسمية أن هذا قد وقع. يلزم ذكر القرار، ويُسجَّل اسمك معه.',
   'legal.risk.confirm.document': 'القرار',
   'legal.risk.confirm.documentHint': 'رقم مستند الجهة أو عنوانه.',
+  'legal.risk.confirm.documentInstead':
+      'فقط إن قررت ذلك جهة رسمية. وبدون قرار يلزم أن تتحقق كل شروط القاعدة أولاً.',
   'legal.risk.work.title': 'ما يجري عمله',
   'legal.risk.work.none': 'لم يُكلَّف أحد بشيء بشأنها بعد.',
   'legal.risk.work.add': 'تكليف شخص بمهمة',
@@ -14686,8 +14795,7 @@ const Map<String, String> _ar = {
   'state.offlineBody':
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.off': 'غير مفعَّل',
-  'state.offBody':
-      'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
+  'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
@@ -14818,6 +14926,10 @@ const Map<String, String> _ar = {
   'odoo.modelsIncomplete': 'الناقصة',
   'odoo.modelsNone': 'لم يُفحص هذا الحساب بعد، فلا تُعرف النماذج التي يستطيع قراءتها.',
   'odoo.modelsAllReadable': 'كل نموذج مفحوص قابل للقراءة.',
+  'odoo.modelsWithout': 'لا يعرضها أودو هنا، ولا ينتظرها أي رقم: {names}.',
+  'odoo.dataset.account.bank.statement': 'كشوف البنك',
+  'odoo.dataset.account.bank.statement.line': 'بنود كشوف البنك',
+  'odoo.dataset.ir.attachment': 'مرفقات المستندات',
 
   'odoo.holds': 'ما يحمله هذا الحساب',
   'odoo.holdsMirror': 'صفوف منسوخة من أودو',
@@ -15661,6 +15773,7 @@ const Map<String, String> _ar = {
   'admin.audit.actions.legal.risk_promoted': 'تغيّر ثبوت مخاطرة',
   'admin.audit.actions.legal.risk_recorded': 'سُجِّلت مخاطرة',
   'admin.audit.actions.legal.risk_remediation_moved': 'تغيّرت معالجة مخاطرة',
+  'admin.audit.actions.legal.risk_rule_checked': 'فُحصت شروط القاعدة',
   // --- الموازنات (V3 §37) --------------------------------------------------------------
   'nav.budgets': 'الموازنات',
   'budgets.title': 'الموازنات',
@@ -17996,14 +18109,14 @@ const Map<String, String> _ar = {
   'legal.scenario.every.quarter': 'كل ربع سنة',
   'legal.scenario.every.half_year': 'كل ستة أشهر',
   'legal.scenario.every.year': 'كل سنة',
-  'legal.scenario.every.calendar_year': 'كل سنة ميلادية',
-  'legal.scenario.every.fiscal_year': 'كل سنة مالية',
-  'legal.scenario.every.since_inception': 'مرة واحدة',
-  'legal.scenario.every.per_transaction': 'عن كل معاملة',
   'legal.scenario.every.months': 'مرة في كل {n} شهراً',
   'legal.scenario.every.monthsOne': 'مرة في كل شهر',
   'legal.scenario.every.monthsTwo': 'مرة في كل شهرين',
   'legal.scenario.every.monthsFew': 'مرة في كل {n} أشهر',
+  'legal.scenario.every.calendar_year': 'كل سنة ميلادية',
+  'legal.scenario.every.fiscal_year': 'كل سنة مالية',
+  'legal.scenario.every.since_inception': 'مرة واحدة',
+  'legal.scenario.every.per_transaction': 'عن كل معاملة',
   'legal.scenario.table.sales': 'ما تفعله المبيعات بالربح',
   'legal.scenario.table.tax': 'الضريبة على الربح',
   'legal.scenario.table.left': 'ما يبقى بعد الضريبة',
@@ -18013,6 +18126,8 @@ const Map<String, String> _ar = {
   'legal.scenario.table.onTop': 'ما يدفعه صاحب العمل فوقها',
   'legal.scenario.table.cost': 'التكلفة على صاحب العمل',
   'legal.scenario.table.contributions': 'ما يُضاف إلى الأجر وما يُقتطع منه',
+  'legal.scenario.table.contribution': 'الاشتراك',
+  'legal.scenario.table.paidBy': 'على',
   'legal.scenario.table.borneBy.employer': 'صاحب العمل',
   'legal.scenario.table.borneBy.employee': 'الموظف',
   'legal.scenario.table.rate': 'النسبة',
@@ -18027,8 +18142,10 @@ const Map<String, String> _ar = {
   'legal.scenario.table.noRate': 'غير معروفة',
   'legal.scenario.table.charged': 'الضريبة المحصَّلة من العملاء',
   'legal.scenario.table.border': 'ما يُحصَّل عند الحدود',
+  'legal.scenario.table.charge': 'البند',
   'legal.scenario.table.all': 'المجموع',
   'legal.scenario.table.withheld': 'ما يُستقطع',
+  'legal.scenario.table.rule': 'القاعدة',
   'legal.scenario.table.reaches': 'يصل إلى المساهم',
   'legal.scenario.table.limits': 'حدود التسجيل',
   'legal.scenario.table.against': 'المبيعات المقارَنة به',
@@ -18237,6 +18354,7 @@ const Map<String, String> _ar = {
   'cashFlow.supposed.gone': 'حُذف، أو لم تتم مشاركته معك، أو أنه عن شركة لا تعرضها الآن.',
   'cashFlow.supposed.without': 'عرض البيان من دونه',
   'cashFlow.supposed.countedOf': 'المحتسب هنا: {counted} من {all}',
+
   'cashFlow.tax.title': 'ضريبة لم تُسدَّد بعد',
   'cashFlow.tax.subtitle': 'المستحق لكل جهة ضريبية في يوم استحقاقه',
   'cashFlow.tax.filed': 'محتسب من إقرارات مقدَّمة',

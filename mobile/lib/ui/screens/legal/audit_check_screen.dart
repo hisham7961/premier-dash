@@ -424,12 +424,14 @@ class _AskAgainState extends State<_AskAgain> with Acts {
             label: strings('legal.audit.check.from'),
             value: _from,
             required: true,
+            to: todayHere(),
             onChanged: (day) => setState(() => _from = day),
           ),
           DayField(
             label: strings('legal.audit.check.to'),
             value: _to,
             required: true,
+            to: todayHere(),
             onChanged: (day) => setState(() => _to = day),
           ),
           Align(

@@ -31,6 +31,8 @@ use App\Domain\Legal\Tower\TaxInScope;
 use App\Domain\Legal\Tower\TowerScope;
 use App\Domain\Legal\Tower\TowerWords;
 use App\Domain\Legal\Tower\WaitingToday;
+use App\Domain\Legal\Tower\WantsAttention;
+use App\Domain\Legal\Tower\WorkInScope;
 use App\Domain\Legal\Work\Inbox;
 use App\Models\Approval;
 use App\Models\CrossBorderDetermination;
@@ -42,7 +44,6 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalSource;
 use App\Models\LegalSourceCheck;
-use App\Models\Task;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -91,6 +92,8 @@ final readonly class ControlTower
         private StateOfAffairs $affairs,
         private CoverageByKind $coverageByKind,
         private WaitingToday $today,
+        private WorkInScope $work,
+        private WantsAttention $attention,
         private CapabilityStates $states,
         private LegalEntityContext $entities,
     ) {}
@@ -139,6 +142,7 @@ final readonly class ControlTower
         ]);
         $costs = $this->keptBy('cases', $scope, fn (TowerScope $on): array => $this->costsOf($on, $legalCostForecast));
         $today = $this->today->of($scope);
+        $work = $this->work->of($scope);
 
         $critical = new ConfirmedCritical;
         $each = new StandingOfEach($scope, $duties);
@@ -146,12 +150,88 @@ final readonly class ControlTower
         $applies = static fn (string ...$answers): Closure => static fn (object $duty): bool => in_array($duty->applicability, $answers, true);
         $everyPlace = ['references' => References::of([References::JURISDICTIONS => array_keys($scope->places())])];
 
+        $figures = [
+            'legal_entities_live' => Metric::ok($scope->entities->count(), $everyPlace),
+            'coverage' => $this->coverage($places, $covered)->withMeta($everyPlace),
+            'data_completeness' => $completeness['figure'],
+            'compliance_score' => ComplianceScore::of($duties->counts(), count($covered), count($uncovered))
+                ->withMeta(['references' => $duties->references()]),
+            'audit_readiness' => $readiness['figure'],
+            'legal_health' => $affairs['figure'],
+
+            'obligations_on_record' => $duties->figure(static fn (): bool => true),
+            'obligations_applicable' => $duties->figure($applies('yes')),
+            'obligations_not_applicable' => $duties->figure($applies('no', 'exempt')),
+            'obligations_applicability_unknown' => $duties->figure($applies('unknown')),
+            'obligations_compliant' => $duties->figure($status(LegalObligation::COMPLIANT), 'status='.LegalObligation::COMPLIANT),
+            // A breach stays visible whatever the share says. A day that is near with the work
+            // unfinished is counted apart: to call it a breach would cry wolf.
+            'obligations_in_breach' => $duties->figure($status(LegalObligation::NON_COMPLIANT), StandingOfEach::ASKS['in_breach'], ['stays_visible' => true]),
+            'obligations_at_risk' => $duties->figure($status(LegalObligation::AT_RISK), StandingOfEach::ASKS['at_risk']),
+            // Each against the day it is where it is owed, not against one clock for all.
+            'obligations_overdue' => $duties->figure($duties->isLate(...), StandingOfEach::ASKS['overdue'], [
+                'definition' => 'applicable, dated, past its date, and not compliant',
+                ...self::defined('overdue'),
+                'as_of' => $asOf->toDateString(),
+            ]),
+            'obligations_due_soon' => $duties->figure($duties->isSoon(...), StandingOfEach::ASKS['due_soon'], [
+                ...self::defined('due_soon', ['days' => self::DUE_SOON_DAYS]),
+                'window_days' => self::DUE_SOON_DAYS,
+                'from' => $asOf->toDateString(),
+                'to' => $asOf->addDays(self::DUE_SOON_DAYS)->toDateString(),
+            ]),
+            'obligations_compliance_unknown' => $duties->figure($status(LegalObligation::UNKNOWN), StandingOfEach::ASKS['unknown']),
+            // Duties that apply under a rule that was withdrawn, never approved or out of its
+            // dates. Counted by name, because they look like work and are really a gap in the law.
+            'obligations_uncovered' => $duties->figure(static fn (object $duty): bool => $duty->applicability === 'yes'
+                && in_array($duty->status_because, StatusJudgement::UNCOVERED, true)),
+
+            'licences_to_renew' => $licences['figure'],
+            'regulatory_changes' => $watched['changes'],
+            'cases_open' => $cases['figure'],
+            'critical_legal_risks' => $risks['critical'],
+            'cross_border_to_review' => $crossings['open'],
+            'source_changes_to_review' => $watched['checks'],
+            'tasks_open' => $work['open'],
+            'tasks_blocked' => $work['stopped'],
+            'approvals_pending' => $this->pendingApprovals($scope, $today['counts']),
+
+            // Seven amounts, each of one kind, and no key that adds two of them.
+            'estimated_tax_liability' => $maySeeFinancialExposure
+                ? $tax['estimated'] : GroupMoney::withheld(AmountState::ESTIMATED, $asOf->toDateString()),
+            'tax_recorded' => $tax['recorded'],
+            'potential_penalty_exposure' => $maySeeFinancialExposure
+                ? $penalties['possible'] : GroupMoney::withheld(AmountState::POSSIBLE_PENALTY, $asOf->toDateString()),
+            'penalties_imposed' => $maySeeFinancialExposure
+                ? $penalties['imposed'] : GroupMoney::withheld(AmountState::IMPOSED, $asOf->toDateString()),
+            ...array_filter($costs, static fn (mixed $said): bool => $said instanceof Metric),
+        ];
+        $confirmed = $critical->perEntity();
+        $companies = $each->companies($confirmed, [
+            'complete' => $completeness['companies'],
+            'ready' => $readiness['companies'],
+            'affairs' => $affairs['companies'],
+            'licences' => $licences['companies'],
+            'cases' => $cases['companies'],
+            'tax_estimated' => StandingOfEach::part($tax['companies'], 'estimated'),
+            'tax_recorded' => StandingOfEach::part($tax['companies'], 'recorded'),
+            'penalties_possible' => StandingOfEach::part($penalties['companies'], 'possible'),
+            'penalties_imposed' => StandingOfEach::part($penalties['companies'], 'imposed'),
+            ...$costs['companies'],
+        ], array_keys(array_filter(
+            $scope->everyone->all(),
+            static fn (int $id): bool => ($cases['companies'][$id]['open'] ?? 0) > 0 || $licences['companies'][$id]['on_record'] > 0
+                || array_filter($penalties['companies'][$id] ?? [], GroupMoney::hasAmount(...)) !== [],
+            ARRAY_FILTER_USE_KEY,
+        )));
+
         return [
             'as_of' => $asOf->toIso8601String(),
             // Ahead of every figure, and present when it is empty. No reader of the score below can
             // have it without this.
             'confirmed_critical' => $critical->findings(),
             'today' => $today,
+            'attention' => $this->attention->of($figures, $companies, array_sum($confirmed)),
             'scope' => [
                 'place' => TowerScope::placed($placeId === null ? null : Jurisdiction::query()->find($placeId)),
                 ...$placeId === null ? [] : self::defined('of_the_whole_company', as: 'of_the_whole_company'),
@@ -166,79 +246,8 @@ final readonly class ControlTower
                     array_slice($uncovered, 0, self::LINK_LIMIT),
                 ),
             ],
-            'figures' => [
-                'legal_entities_live' => Metric::ok($scope->entities->count(), $everyPlace),
-                'coverage' => $this->coverage($places, $covered)->withMeta($everyPlace),
-                'data_completeness' => $completeness['figure'],
-                'compliance_score' => ComplianceScore::of($duties->counts(), count($covered), count($uncovered))
-                    ->withMeta(['references' => $duties->references()]),
-                'audit_readiness' => $readiness['figure'],
-                'legal_health' => $affairs['figure'],
-
-                'obligations_on_record' => $duties->figure(static fn (): bool => true),
-                'obligations_applicable' => $duties->figure($applies('yes')),
-                'obligations_not_applicable' => $duties->figure($applies('no', 'exempt')),
-                'obligations_applicability_unknown' => $duties->figure($applies('unknown')),
-                'obligations_compliant' => $duties->figure($status(LegalObligation::COMPLIANT), 'status='.LegalObligation::COMPLIANT),
-                // A breach stays visible whatever the share says. A day that is near with the work
-                // unfinished is counted apart: to call it a breach would cry wolf.
-                'obligations_in_breach' => $duties->figure($status(LegalObligation::NON_COMPLIANT), StandingOfEach::ASKS['in_breach'], ['stays_visible' => true]),
-                'obligations_at_risk' => $duties->figure($status(LegalObligation::AT_RISK), StandingOfEach::ASKS['at_risk']),
-                // Each against the day it is where it is owed, not against one clock for all.
-                'obligations_overdue' => $duties->figure($duties->isLate(...), StandingOfEach::ASKS['overdue'], [
-                    'definition' => 'applicable, dated, past its date, and not compliant',
-                    ...self::defined('overdue'),
-                    'as_of' => $asOf->toDateString(),
-                ]),
-                'obligations_due_soon' => $duties->figure($duties->isSoon(...), StandingOfEach::ASKS['due_soon'], [
-                    ...self::defined('due_soon', ['days' => self::DUE_SOON_DAYS]),
-                    'window_days' => self::DUE_SOON_DAYS,
-                    'from' => $asOf->toDateString(),
-                    'to' => $asOf->addDays(self::DUE_SOON_DAYS)->toDateString(),
-                ]),
-                'obligations_compliance_unknown' => $duties->figure($status(LegalObligation::UNKNOWN), StandingOfEach::ASKS['unknown']),
-                // Duties that apply under a rule that was withdrawn, never approved or out of its
-                // dates. Counted by name, because they look like work and are really a gap in the law.
-                'obligations_uncovered' => $duties->figure(static fn (object $duty): bool => $duty->applicability === 'yes'
-                    && in_array($duty->status_because, StatusJudgement::UNCOVERED, true)),
-
-                'licences_to_renew' => $licences['figure'],
-                'regulatory_changes' => $watched['changes'],
-                'cases_open' => $cases['figure'],
-                'critical_legal_risks' => $risks['critical'],
-                'cross_border_to_review' => $crossings['open'],
-                'source_changes_to_review' => $watched['checks'],
-                'tasks_open' => $this->tasks($scope->narrow(Task::query()->live())),
-                'tasks_blocked' => $this->tasks($scope->narrow(Task::query()->where('state', Task::BLOCKED))),
-                'approvals_pending' => $this->pendingApprovals($scope, $today['counts']),
-
-                // Seven amounts, each of one kind, and no key that adds two of them.
-                'estimated_tax_liability' => $maySeeFinancialExposure
-                    ? $tax['estimated'] : GroupMoney::withheld(AmountState::ESTIMATED, $asOf->toDateString()),
-                'tax_recorded' => $tax['recorded'],
-                'potential_penalty_exposure' => $maySeeFinancialExposure
-                    ? $penalties['possible'] : GroupMoney::withheld(AmountState::POSSIBLE_PENALTY, $asOf->toDateString()),
-                'penalties_imposed' => $maySeeFinancialExposure
-                    ? $penalties['imposed'] : GroupMoney::withheld(AmountState::IMPOSED, $asOf->toDateString()),
-                ...array_filter($costs, static fn (mixed $said): bool => $said instanceof Metric),
-            ],
-            'companies' => $each->companies($critical->perEntity(), [
-                'complete' => $completeness['companies'],
-                'ready' => $readiness['companies'],
-                'affairs' => $affairs['companies'],
-                'licences' => $licences['companies'],
-                'cases' => $cases['companies'],
-                'tax_estimated' => StandingOfEach::part($tax['companies'], 'estimated'),
-                'tax_recorded' => StandingOfEach::part($tax['companies'], 'recorded'),
-                'penalties_possible' => StandingOfEach::part($penalties['companies'], 'possible'),
-                'penalties_imposed' => StandingOfEach::part($penalties['companies'], 'imposed'),
-                ...$costs['companies'],
-            ], array_keys(array_filter(
-                $scope->everyone->all(),
-                static fn (int $id): bool => ($cases['companies'][$id]['open'] ?? 0) > 0 || $licences['companies'][$id]['on_record'] > 0
-                    || array_filter($penalties['companies'][$id] ?? [], GroupMoney::hasAmount(...)) !== [],
-                ARRAY_FILTER_USE_KEY,
-            ))),
+            'figures' => $figures,
+            'companies' => $companies,
             'places' => $each->places(),
             'coverage_by_kind' => $this->coverageByKind->of($scope),
         ];
@@ -304,16 +313,6 @@ final readonly class ControlTower
             'numerator_is' => $numerator, 'numerator_is_ar' => $numeratorAr,
             'denominator_is' => $denominator, 'denominator_is_ar' => $denominatorAr,
         ]);
-    }
-
-    /** @param  Builder<Task>  $tasks */
-    private function tasks(Builder $tasks): Metric
-    {
-        return Metric::ok((int) $tasks->clone()->count(), ['references' => References::of([
-            References::JURISDICTIONS => $tasks->clone()->whereNotNull('jurisdiction_id')->distinct()->pluck('jurisdiction_id')->all(),
-            References::OBLIGATIONS => $tasks->clone()->where('subject_type', (new LegalObligation)->getMorphClass())
-                ->distinct()->pluck('subject_id')->all(),
-        ])]);
     }
 
     /**
@@ -393,6 +392,8 @@ final readonly class ControlTower
             'confirmed' => $count,
             'modelled' => (int) $modelled->clone()->count(),
             ...self::defined('critical_risks_suspected', as: 'modelled_is'),
+            'suspected_by_company' => $modelled->clone()->toBase()->selectRaw('legal_entity_id as id, count(*) as count')->groupBy('legal_entity_id')->get()
+                ->map(static fn (object $row): array => ['id' => (int) $row->id, 'count' => (int) $row->count])->all(),
             'ai_proposed' => (int) $critical->clone()->proposals()->count(),
             ...self::defined('critical_risks_proposed', as: 'ai_proposed_is'),
             'severity' => RiskVocabulary::CRITICAL,

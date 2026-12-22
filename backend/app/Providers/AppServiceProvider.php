@@ -293,6 +293,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip:'.$request->ip()),
         ]);
 
+        // Somebody with a link and no account: an invitation, or a room of documents. The link is
+        // too long to guess, and this keeps a program from trying. By address and by nothing the
+        // caller sends, because what they send is what is being guessed.
+        RateLimiter::for('outside', fn (Request $request) => Limit::perMinute(30)->by('ip:'.$request->ip()));
+
         RateLimiter::for('api', fn (Request $request) => $request->user()
             ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())
             : Limit::perMinute(30)->by('ip:'.$request->ip()));

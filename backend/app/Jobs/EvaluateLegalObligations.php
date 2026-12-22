@@ -9,6 +9,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Tax\TaxStanding;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use Carbon\CarbonImmutable;
@@ -35,11 +36,14 @@ use Throwable;
  * The unique index underneath makes a double write impossible rather than merely unlikely, but two
  * jobs racing would still have one of them throwing where nothing is wrong.
  */
-class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
+class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> Its turn is taken before the work. What broke is on the run, and the next night follows. */
+    public array $backoff = [];
 
     /** An estate with many packs and rules takes a while; an entity with none takes no time at all. */
     public int $timeout = 300;
@@ -48,7 +52,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         public readonly int $legalEntityId,
         public readonly ?string $asOf = null,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

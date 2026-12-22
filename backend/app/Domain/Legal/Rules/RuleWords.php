@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
@@ -228,7 +229,7 @@ final class RuleWords
     }
 
     /** @return array{en: string, ar: string} */
-    private static function fact(string $key, string $type): array
+    public static function fact(string $key, string $type): array
     {
         $what = ['en' => (string) __('legal_entities.asked.'.$key, [], 'en'), 'ar' => (string) __('legal_entities.asked.'.$key, [], 'ar')];
         $field = FactEvidence::fieldRead($key, $type)
@@ -410,6 +411,10 @@ final class RuleWords
     {
         if (in_array($field, self::COUNTED_IN_THE_UNIT, true) && is_string($outcome['unit'] ?? null)) {
             return self::figure($value, $outcome['unit']);
+        }
+
+        if ($field === 'answer' && is_string($value) && in_array($value, array_merge(...array_values(CrossBorderVocabulary::ANSWERS)), true)) {
+            return self::say('cross_border_answer.'.$value);
         }
 
         if ($field === 'most_held_from_abroad') {

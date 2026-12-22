@@ -12,6 +12,7 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
@@ -1161,11 +1162,15 @@ final class OdooConnectionController extends Controller
                 'missing_fields' => $capability->missing_fields ?? [],
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
+                // False where the account is as healthy without it.
+                'needed' => ! ModelRegistry::mayBeLeftOut($capability->model),
+                'left_out' => ModelRegistry::mayBeLeftOut($capability->model) && $capability->obstacle() !== null,
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
                 'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => ! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== []
+                    fn (OdooCapability $c): bool => ! ModelRegistry::mayBeLeftOut($c->model)
+                        && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
                 )->count(),
             ],
         ]);

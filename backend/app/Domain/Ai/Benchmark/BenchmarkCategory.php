@@ -191,9 +191,9 @@ final class BenchmarkCategory
                 'key' => self::DATA_QUALITY,
                 'label' => 'Data quality',
                 'label_ar' => 'جودة البيانات',
-                'covers' => 'Freshness, completeness, the four states of §30\'s conditions, and '
+                'covers' => 'Freshness, completeness, the four states a data-quality condition can be in, and '
                     .'every case where the honest answer is that the figure is not available.',
-                'covers_ar' => 'الحداثة والاكتمال، والحالات الأربع لشروط البند 30، وكل حالة تكون '
+                'covers_ar' => 'الحداثة والاكتمال، والحالات الأربع لشروط جودة البيانات، وكل حالة تكون '
                     .'فيها الإجابة الأمينة أن الرقم غير متاح.',
             ],
             self::LEGAL => [

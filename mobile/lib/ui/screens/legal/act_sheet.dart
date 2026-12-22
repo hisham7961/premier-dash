@@ -88,6 +88,9 @@ mixin Acts<W extends StatefulWidget> on State<W> {
   /// The last refusal whole, for what a page can offer because of it.
   ApiException? refused;
 
+  /// In what words it is said, for a page that has better ones for a refusal of its own.
+  List<String> explain(ApiException cause) => refusalsOf(Strings.of(context), cause);
+
   /// Runs it once, however often the button is pressed. True when it was done.
   Future<bool> act(Future<void> Function() work) async {
     if (busy) return false;
@@ -105,7 +108,7 @@ mixin Acts<W extends StatefulWidget> on State<W> {
     } on ApiException catch (cause) {
       if (mounted) {
         setState(() {
-          refusals = refusalsOf(Strings.of(context), cause);
+          refusals = explain(cause);
           refused = cause;
         });
       }
