@@ -43,33 +43,38 @@ class Box {
     : _asks = _Asks.words,
       sentAs = null,
       choices = null,
-      find = null;
+      find = null,
+      follows = null;
 
   const Box.long(this.key, this.label, {this.required = false, this.when})
     : _asks = _Asks.long,
       sentAs = null,
       hint = null,
       choices = null,
-      find = null;
+      find = null,
+      follows = null;
 
   const Box.figure(this.key, this.label, {this.hint, this.required = false})
     : _asks = _Asks.figure,
       sentAs = null,
       choices = null,
       find = null,
+      follows = null,
       when = null;
 
   const Box.day(this.key, this.label, {this.required = false, this.when, this.sentAs})
     : _asks = _Asks.day,
       hint = null,
       choices = null,
-      find = null;
+      find = null,
+      follows = null;
 
   const Box.choice(
     this.key,
     this.label, {
     this.choices,
     this.find,
+    this.follows,
     this.hint,
     this.required = false,
     this.when,
@@ -93,6 +98,9 @@ class Box {
 
   /// Looks for what it can be, once somebody opens the list, by the words they have typed.
   final Future<List<Choice>> Function(String words, Json answers)? find;
+
+  /// The box that says what this one can be. Another answer there takes this one away.
+  final String? follows;
 
   /// A value on record as this box opens with it. One that is offered no more stays as it is, or a
   /// change to the rest of the record would take it away.
@@ -132,8 +140,11 @@ String figureTyped(String typed) {
   List<Box> shown,
 ) {
   final said = [
-    for (final reason in rowsOf(cause.payload['reasons']))
-      ('${reason['key']}'.split(':').skip(1).join(':'), textIn(strings, reason)),
+    for (final reason in rowsOf(cause.payload['details']))
+      (
+        '${reason['code']}'.split(':').skip(1).join(':'),
+        inLanguage(strings, reason['en'], reason['ar']) ?? '',
+      ),
     for (final MapEntry(:key, value: lines) in cause.errors.entries)
       for (final line in lines) (key.split('.').last, line),
   ].where((reason) => reason.$2.isNotEmpty);
@@ -248,13 +259,22 @@ class _BoxSheetState extends State<BoxSheet> with Acts {
     'fields': formatsOf(context).list([for (final box in boxes) isolated(box.label)]),
   });
 
-  void _answer(Box box, Object? answer) => setState(() {
-    _answers[box.key] = answer;
-    _wrong = {
-      for (final MapEntry(:key, :value) in _wrong.entries)
-        if (key != box.key) key: value,
-    };
-  });
+  void _answer(Box box, Object? answer) {
+    final before = _answers[box.key];
+    final isAnother = before is! Choice || answer is! Choice || before.key != answer.key;
+
+    setState(() {
+      _answers[box.key] = answer;
+      _wrong = {
+        for (final MapEntry(:key, :value) in _wrong.entries)
+          if (key != box.key) key: value,
+      };
+      if (!isAnother) return;
+      for (final other in widget.boxes) {
+        if (other.follows == box.key) _answers.remove(other.key);
+      }
+    });
+  }
 
   Widget _field(Box box) {
     final value = _answers[box.key];
@@ -918,6 +938,7 @@ class RecordForms {
     Box.choice(
       'authority_id',
       strings('legal.record.registration.authority'),
+      follows: 'jurisdiction_id',
       when: (answers) => answers['jurisdiction_id'] != null,
       find: (_, answers) async => [
         for (final authority in await desk.record.authoritiesOf(
@@ -1008,16 +1029,30 @@ class RecordForms {
     );
   }
 
-  List<Box> _particulars(Strings strings, _Offered? offered) {
+  List<Box> _particulars(Strings strings, Json company, [_Offered? offered]) {
     String label(String key) => strings('legal.record.particulars.$key');
 
     return [
       Box.words('name', label('name'), required: true),
       Box.words('name_ar', label('name_ar')),
       Box.choice(
+        'country_code',
+        label('country_code'),
+        required: true,
+        choices: _countries(strings),
+      ),
+      Box.choice(
         'jurisdiction_id',
-        label('jurisdiction_id'),
-        choices: _places(strings, offered?.places ?? const []),
+        label('within'),
+        follows: 'country_code',
+        find: (_, answers) async {
+          final country = (answers['country_code'] as Choice?)?.key ?? company['country_code'];
+
+          return _places(strings, [
+            for (final place in offered?.places ?? const <Json>[])
+              if (place['country_code'] == country) place,
+          ]);
+        },
       ),
       Box.words('entity_form', label('entity_form')),
       Box.words('registration_number', label('registration_number')),
@@ -1043,7 +1078,7 @@ class RecordForms {
   /// Whether there is anything nobody has said yet. Filling it in departs from nothing, so it needs
   /// no decision.
   bool hasBlanks(Strings strings, Json company) =>
-      _particulars(strings, null).any((box) => !_said(company).containsKey(box.key));
+      _particulars(strings, company).any((box) => !_said(company).containsKey(box.key));
 
   Future<Object?> fillIn(BuildContext context, Json company) => _open(
     context,
@@ -1051,7 +1086,7 @@ class RecordForms {
       title: strings('legal.record.particulars.fillIn'),
       action: strings('app.save'),
       boxes: [
-        for (final box in _particulars(strings, offered))
+        for (final box in _particulars(strings, company, offered))
           if (!_said(company).containsKey(box.key)) box,
         Box.day('effective_on', strings('legal.record.trueFrom'), required: true),
         _source(strings),
@@ -1068,12 +1103,21 @@ class RecordForms {
       action: strings('app.save'),
       boxes: [
         ..._howItDiffers(strings, 'effective_on'),
-        for (final box in _particulars(strings, offered))
+        for (final box in _particulars(strings, company, offered))
           if (_said(company).containsKey(box.key)) box,
         _source(strings),
         ..._decision(strings, offered, _decided('particulars')),
       ],
-      held: {..._said(company), _how: 'changed', _since: company['formation_date']},
+      held: {
+        ..._said(company),
+        'jurisdiction_id': _called(
+          strings,
+          _said(company)['jurisdiction_id'],
+          company['jurisdiction'],
+        ),
+        _how: 'changed',
+        _since: company['formation_date'],
+      },
       send: (said) => desk.record.changeParticulars(_asChange(said)),
     ),
   );

@@ -1098,6 +1098,8 @@ export const entityRecord = {
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
 
     onboardings: (signal) => api.get('/legal/onboarding', { signal }),
+    /** Who a company of this name might already be, among all the reader may open. */
+    alike: (params) => api.get('/legal/entities/duplicates', { params }),
     begin: (payload) => api.post('/legal/onboarding', payload),
     onboarding: (entity, signal) => api.get(recordOf(entity, '/onboarding'), { signal }),
     sayOfPart: (entity, payload) => api.patch(recordOf(entity, '/onboarding'), payload),

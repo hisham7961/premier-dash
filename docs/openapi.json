@@ -37781,6 +37781,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/group-comparison": {
+            "get": {
+                "operationId": "legalGroupComparison",
+                "summary": "What each legal entity owes over a period, one beside another: sales tax recorded and estimated, the other taxes, penalties imposed and possible, duties in breach, past their date or of unknown standing, and cross-border questions still open. Every figure is the one the entity's own page gives, in its own currency; there is no figure for all of them, and what they owe each other is not taken out. `entities=all` or a list costs the permission to combine and is written to the audit trail; without it the answer covers what is already in scope.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/guardrail-vocabulary": {
             "get": {
                 "operationId": "legalGuardrailVocabulary",

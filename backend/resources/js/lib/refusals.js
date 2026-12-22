@@ -61,7 +61,7 @@ export function refusedFields(error, shown, locale) {
     const boxOf = (name) => shown.find(({ key, as, currency, type }) => [key, as, currency].includes(name)
         || (String(type).startsWith('both') && name === `${key}_ar`))?.key;
     const said = [
-        ...(error?.payload?.reasons ?? []).map(({ key, text, text_ar: textAr }) => [String(key).split(':').slice(1).join(':'), inLanguage(locale, text, textAr)]),
+        ...(error?.payload?.details ?? []).map(({ code, en, ar }) => [String(code).split(':').slice(1).join(':'), inLanguage(locale, en, ar)]),
         ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), isolateFigures(line)])),
     ].filter(([, sentence]) => sentence);
 

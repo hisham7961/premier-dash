@@ -82,6 +82,16 @@ test('words typed in a picker with nothing chosen are said, and not dropped as i
     assert.deepEqual(stillNeeded([{ ...paper, required: true }], { paper: UNCHOSEN }), []);
 });
 
+test('an answer that another box has since taken off the list is no answer, and one that was never on it is kept', () => {
+    const places = { KW: ['1'], AE: ['2', '3'] };
+    const asked = [{ key: 'country', type: 'choice' }, { key: 'place', type: 'choice', options: ({ country }) => (places[country] ?? []).map((value) => ({ value, label: value })) }];
+
+    assert.deepEqual(sendable(asked, { country: 'AE', place: '1' }), { country: 'AE' });
+    assert.deepEqual(sendable(asked, { country: 'AE', place: '1' }, { country: 'KW', place: '1' }), { country: 'AE', place: null });
+    assert.deepEqual(sendable(asked, { country: 'AE', place: '3' }, { country: 'KW', place: '1' }), { country: 'AE', place: '3' });
+    assert.deepEqual(sendable(asked, { country: 'KW', place: '9' }, { country: 'KW', place: '9' }), { country: 'KW', place: '9' }, 'a place that is no longer offered to anybody');
+});
+
 test('what must be filled in and is not is named by its label, and only while it is asked for', () => {
     const asked = [
         { key: 'title', type: 'both', label: 'Title', required: true },
