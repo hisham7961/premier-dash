@@ -3,7 +3,7 @@
  * on, from what the server sends of each (`about`, `whose`, `turns_on`).
  */
 import { asWritten } from './bilingual.js';
-import { figure, isolate } from '../components/figureText.js';
+import { figure } from '../components/figureText.js';
 import { formatDate, formatDateRange } from './format.js';
 import { formatDecimal } from './money.js';
 import { inOneLine, said } from './legalDuty.js';
@@ -15,8 +15,9 @@ const CAN_LEAD = ['what', 'who', 'amount'];
 
 function written(fact, locale) {
     if (fact.kind === 'money') return figure(formatDecimal(fact.amount, { decimals: fact.decimals, locale }), fact.currency);
-    if (fact.kind === 'day') return isolate(formatDate(fact.on, locale));
-    if (fact.kind === 'days') return isolate(formatDateRange(fact.from, fact.to, locale));
+    // A day reads in the direction of its month's name, never in that of a figure.
+    if (fact.kind === 'day') return asWritten(formatDate(fact.on, locale));
+    if (fact.kind === 'days') return asWritten(formatDateRange(fact.from, fact.to, locale));
 
     return asWritten(said(fact.text, locale));
 }

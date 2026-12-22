@@ -88,7 +88,7 @@ const notes = computed(() => [
           <div class="frame">
             <DataTable :columns="columns" :rows="rows" row-key="key">
               <template #cell-on="{ row }">
-                <span class="num">{{ formatDate(row.on, locale) }}</span>
+                <span class="day">{{ formatDate(row.on, locale) }}</span>
                 <span v-if="row.day_is === 'recorded'" class="quiet">{{ words('entered') }}</span>
               </template>
               <template #cell-what="{ row }">{{ told(row.what) }}</template>
