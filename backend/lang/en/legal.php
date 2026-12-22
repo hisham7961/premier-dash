@@ -193,6 +193,36 @@ return [
     'rule_trace_every_child_agrees' => 'Every branch agreed.',
     'rule_trace_unknown_operator' => 'The stored expression uses something this engine does not '
         .'know. Nothing was computed from it.',
+    // Why a rule's question could not be answered from what is recorded.
+    'rule_gap_nobody_recorded_it' => 'Nobody has recorded this yet.',
+    'rule_gap_recorded_but_not_verified' => 'It is recorded, and nobody has verified it yet.',
+    'rule_gap_nobody_supplied_it' => 'It was not given with the question.',
+    'rule_gap_this_question_is_not_asked_of_a_sale' => 'This asks about a single sale, and there is no sale here to read it from.',
+    'rule_gap_this_question_is_asked_of_a_record' => 'This asks about a single record, and there is no record here to read it from.',
+    'rule_gap_the_rule_does_not_say_which_figure_it_means' => 'The rule does not say which computed figure it means.',
+    'rule_gap_the_rule_does_not_say_over_what_window' => 'The rule does not say over which period to compute the figure.',
+    'rule_gap_no_computed_figure_answers_this_type' => 'No figure this platform computes answers the rule in the form it asks for.',
+    'rule_gap_the_figure_could_not_be_computed' => 'The figure could not be computed from the records held here.',
+    'rule_gap_input_declares_no_known_fact_key' => 'The rule names a fact this platform does not record.',
+    'rule_gap_the_record_states_no_order_for_this_kind' => 'The records do not say which of these comes first.',
+    'rule_gap_the_recorded_fact_does_not_answer_this_input' => 'What is recorded does not answer the question the rule asks.',
+    'rule_gap_no_recorded_fact_answers_this_type' => 'No recorded fact answers the rule in the form it asks for.',
+    'rule_gap_the_entity_has_several_and_the_rule_reads_one' => 'Several are recorded and the rule reads only one.',
+    'rule_gap_this_kind_records_one_state_and_not_a_set' => 'One value is recorded at a time, and the rule asks for a list.',
+    'rule_gap_no_recorded_fact_states_this_unit' => 'The recorded figure is in another unit from the one the rule uses.',
+    'rule_gap_the_recorded_figure_is_not_exact' => 'The recorded figure is not exact enough to compare.',
+    'rule_gap_this_platform_does_not_compute_that_figure' => 'This platform does not compute that figure.',
+    'rule_gap_this_platform_cannot_place_that_window_on_a_date' => 'The period the rule names cannot be placed on a calendar.',
+    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
+    'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
+    'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
+    'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'No formation date is recorded for this legal entity.',
+    'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this legal entity.',
+    'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'The rule asks for something this record has no place for.',
+    'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'The rule asks about another kind of record.',
+    'rule_gap_the_recorded_value_is_not_readable' => 'What is recorded here cannot be read as an answer to the rule.',
+    'rule_gap_the_recorded_figure_is_in_another_unit' => 'The recorded figure is in another unit from the one the rule uses.',
+
     /*
      * §8's monitoring. Every one of these sentences is holding the same line: a check is an
      * observation, a difference is a candidate, and neither is a finding that the law changed.

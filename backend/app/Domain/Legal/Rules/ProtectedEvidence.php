@@ -67,8 +67,12 @@ final class ProtectedEvidence
     public static function isProtected(array $declaration): bool
     {
         $key = $declaration['fact_key'] ?? null;
+        $record = $declaration['record_key'] ?? null;
 
-        return is_string($key) && LegalFactKey::isSensitive($key);
+        // A shareholding read through a payment is the same shareholding, so the catalogue of
+        // recorded fields says which of them carry a protected fact.
+        return (is_string($key) && LegalFactKey::isSensitive($key))
+            || (is_string($record) && RecordAttribute::isProtected($record));
     }
 
     /**

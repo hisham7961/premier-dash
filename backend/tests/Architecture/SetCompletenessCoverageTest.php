@@ -71,6 +71,7 @@ final class SetCompletenessCoverageTest extends TestCase
 
         self::assertSame([], SetCompleteness::CLAIMABLE_BY[RuleInputs::FROM_DERIVED]);
         self::assertSame([], SetCompleteness::CLAIMABLE_BY[RuleInputs::FROM_SALE]);
+        self::assertSame([], SetCompleteness::CLAIMABLE_BY[RuleInputs::FROM_RECORD]);
     }
 
     #[Test]

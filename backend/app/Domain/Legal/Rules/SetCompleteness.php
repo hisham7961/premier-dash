@@ -79,10 +79,11 @@ final class SetCompleteness
      * What each evidence source may claim, in `RuleInputs::SOURCES` order.
      *
      * `fact` may only ever say the record is open, for the reason in this class's docblock.
-     * `derived` and `sale` may claim nothing at all, because neither can produce a set: a derived
-     * figure is one sum over one window, and a sale attribute is one property of one line — which
-     * `RateDecision` groups lines *by*, so a set read has no meaning in that grouping. Both are
-     * refused at authoring time as well; this table is the second, independent answer.
+     * `derived`, `sale` and `record` may claim nothing at all, because none can produce a set: a
+     * derived figure is one sum over one window, a sale attribute is one property of one line —
+     * which `RateDecision` groups lines *by*, so a set read has no meaning in that grouping — and a
+     * recorded row holds one value of each field. All three are refused at authoring time as well;
+     * this table is the second, independent answer.
      *
      * @var array<string, list<string>>
      */
@@ -91,6 +92,7 @@ final class SetCompleteness
         RuleInputs::FROM_DERIVED => [],
         RuleInputs::FROM_SUPPLIED => [self::THE_RECORD_IS_OPEN, self::THE_CALLER_STATES_IT_IS_THE_WHOLE_LIST],
         RuleInputs::FROM_SALE => [],
+        RuleInputs::FROM_RECORD => [],
     ];
 
     public static function exists(string $claim): bool

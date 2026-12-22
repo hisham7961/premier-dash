@@ -84,6 +84,16 @@ final class LegalRuleApiTest extends TestCase
             ['turnover', 'taxable_turnover', 'purchases', 'taxable_purchases'],
             array_keys($response->json('data.derived_figures')),
         );
+        // What a rule may ask of one recorded row, and of which kind of row.
+        self::assertSame(
+            ['product_file', 'crossing', 'presence', 'payment'],
+            array_values(array_unique(array_column($response->json('data.record_attributes'), 'subject'))),
+        );
+        self::assertSame(['required'], $response->json('data.product_requirements.registration'));
+        self::assertSame(
+            ['supplier_country', 'customer_country', 'dispatch_country', 'destination_country'],
+            $response->json('data.cross_border_questions.place_of_supply'),
+        );
         // No arithmetic, no loops, no way to call anything: the grammar is closed on purpose.
         self::assertSame(12, $response->json('data.max_depth'));
         self::assertSame(200, $response->json('data.max_nodes'));

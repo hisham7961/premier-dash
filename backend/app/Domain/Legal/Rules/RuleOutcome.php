@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\TaxType;
 
 /**
@@ -62,10 +64,17 @@ final class RuleOutcome
 
     public const RECORD_KEEPING = 'record_keeping';
 
+    /** What a market asks of a product: a document, a label element, a limit on an ingredient. */
+    public const PRODUCT_REQUIREMENT = 'product_requirement';
+
+    /** What a country makes of a supply, a presence or a transfer that crosses its border. */
+    public const CROSS_BORDER_TREATMENT = 'cross_border_treatment';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
+        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT,
     ];
 
     /**
@@ -100,7 +109,8 @@ final class RuleOutcome
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
-     * `period`, `anchor`, `boolean`,
+     * `period`, `anchor`, `boolean`, `product_subject` and `product_requirement` (one of
+     * `ProductRequirement`'s), `cross_border_question` (one of `CrossBorderVocabulary`'s),
      * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
@@ -199,6 +209,23 @@ final class RuleOutcome
             'from' => ['anchor', false],
             'scope' => ['text', false],
         ],
+
+        self::PRODUCT_REQUIREMENT => [
+            'subject' => ['product_subject', true],
+            'requirement' => ['product_requirement', true],
+            // Which one: the standard, the element, the ingredient, the claim. Not needed where the
+            // subject is already the whole of it, as a registration is.
+            'names' => ['text', false],
+            'limit' => ['decimal', false],
+            'unit' => ['unit', false],
+        ],
+
+        self::CROSS_BORDER_TREATMENT => [
+            'question' => ['cross_border_question', true],
+            'answer' => ['text', true],
+            // The document required or the safeguard that makes a transfer lawful.
+            'names' => ['text', false],
+        ],
     ];
 
     /**
@@ -278,6 +305,9 @@ final class RuleOutcome
             // The catalogue is closed and pure, so this one is checked for real rather than for
             // shape: a figure nothing computes is a threshold nothing can test.
             'derived_key' => is_string($value) && DerivedFigure::exists($value) ? [] : $wrong,
+            'product_subject' => in_array($value, ProductRequirement::SUBJECTS, true) ? [] : $wrong,
+            'product_requirement' => in_array($value, ProductRequirement::REQUIREMENTS, true) ? [] : $wrong,
+            'cross_border_question' => in_array($value, CrossBorderVocabulary::QUESTIONS, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -294,7 +324,7 @@ final class RuleOutcome
         $has = static fn (string $field): bool => array_key_exists($field, $outcome) && $outcome[$field] !== null;
 
         // A figure with no unit is a number whose meaning depends on the reader.
-        foreach (['amount', 'rate', 'cap'] as $figure) {
+        foreach (['amount', 'rate', 'cap', 'limit'] as $figure) {
             if ($has($figure) && ! $has('unit')) {
                 $problems[] = 'needs_a_unit:'.$figure;
             }
@@ -309,6 +339,14 @@ final class RuleOutcome
         if ($kind === self::PENALTY && $has('cap') && ! $has('per')) {
             // A cap only means something on something that accrues.
             $problems[] = 'a_cap_needs_a_period:penalty';
+        }
+
+        if ($kind === self::PRODUCT_REQUIREMENT) {
+            $problems = array_merge($problems, ProductRequirement::problemsWith($outcome));
+        }
+
+        if ($kind === self::CROSS_BORDER_TREATMENT) {
+            $problems = array_merge($problems, CrossBorderVocabulary::problemsWithTreatment($outcome));
         }
 
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {
