@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Legal\Closing\PeriodName;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\ProblemSentences;
+use App\Domain\Legal\Rules\RatesForEntity;
+use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Tax\TaxAdjustments;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -62,6 +64,7 @@ class LegalTaxAdjustmentController extends Controller
 
         foreach (LegalTaxAdjustment::DIRECTIONS as $direction) {
             $rules[$direction] = array_map(static fn (array $rule): array => [
+                ...self::whyNotSettled($rule),
                 'key' => $rule['key'], 'title' => $rule['title'], 'title_ar' => $rule['title_ar'], 'rate' => $rule['rate'],
             ], $this->adjustments->rulesFor($entity, $direction, $asked['to']));
         }
@@ -92,6 +95,20 @@ class LegalTaxAdjustmentController extends Controller
     private static function named(string $from, string $to): array
     {
         return ['from' => $from, 'to' => $to, 'name' => PeriodName::between($from, $to, 'en'), 'name_ar' => PeriodName::between($from, $to, 'ar')];
+    }
+
+    /**
+     * What keeps an approved rule from settling an adjustment to this entity's profit: a fact nobody
+     * has recorded, or two versions that both claim the day. Nothing recorded under it counts till then.
+     *
+     * @param  array{key: string, version_id: int|null, verdict: string, missing: list<string>, clash: bool}  $rule
+     * @return array{why: ?string, why_ar: ?string}
+     */
+    private static function whyNotSettled(array $rule): array
+    {
+        $why = $rule['verdict'] === RuleEvaluator::YES && $rule['version_id'] !== null ? null : RatesForEntity::notSettled($rule);
+
+        return ['why' => $why?->detail, 'why_ar' => $why?->detailAr];
     }
 
     public function store(Request $request, LegalEntity $entity): JsonResponse

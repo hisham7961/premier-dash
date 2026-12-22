@@ -6,6 +6,8 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxType;
@@ -342,6 +344,30 @@ final class RuleReportsTest extends TestCase
         self::assertSame('1200.000', $this->line($this->report(RuleReports::CORPORATE_TAX, '2026-01-01', '2026-11-30'), 'Tax on profit after credits')['amount']);
     }
 
+    /**
+     * Whoever records an amount is told that the rule itself settles nothing yet: an amount under it
+     * would still leave the tax open, and they would not know why.
+     */
+    #[Test]
+    public function a_rule_that_turns_on_an_unrecorded_fact_says_so_where_an_amount_is_recorded(): void
+    {
+        $this->profitTax('10', publish: false);
+        $this->approvedRule(
+            $this->jurisdiction, RuleOutcome::RATE,
+            ['rate' => '100', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => RateBasis::ADDED_BACK],
+            key: 'corporate_income.entertaining', packCode: 'FIX.profit', topic: 'corporate_tax',
+            expression: ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 5]],
+            inputs: ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
+        );
+        $rules = $this->actingAs($this->owner)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments?company_id='.$this->company->id.'&from=2026-01-01&to=2026-11-30')
+            ->assertOk()->json('data.rules.added_back');
+
+        self::assertSame(['corporate_income.entertaining'], array_column($rules, 'key'));
+        self::assertStringContainsString('nobody has recorded', $rules[0]['why']);
+        self::assertStringContainsString('لم يسجّله أحد', $rules[0]['why_ar']);
+    }
+
     /** What an earlier year left behind is known from its recorded result, and not otherwise. */
     #[Test]
     public function an_earlier_loss_is_set_against_the_profit_under_the_approved_relief(): void
@@ -406,6 +432,7 @@ final class RuleReportsTest extends TestCase
         self::assertSame([$id, $again], array_column($listed['adjustments'], 'id'));
         self::assertSame('2000.000', $listed['adjustments'][0]['amount']);
         self::assertSame(['corporate_income.dividends'], array_column($listed['rules']['left_out'], 'key'));
+        self::assertSame([null, null], [$listed['rules']['left_out'][0]['why'], $listed['rules']['left_out'][0]['why_ar']]);
         self::assertSame(['from' => '2026-01-01', 'to' => '2026-11-30', 'name' => 'January to November 2026', 'name_ar' => 'يناير إلى نوفمبر 2026'], $listed['period']);
         self::assertSame([], $listed['elsewhere']);
 
