@@ -15,15 +15,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 
-Metric band(Object? low, Object? high, {String currency = 'KWD', int decimals = 3}) =>
-    Metric.from({
-      'state': 'range',
-      'value': null,
-      'low': low,
-      'high': high,
-      'currency': currency,
-      'decimals': decimals,
-    });
+Metric band(Object? low, Object? high, {String currency = 'KWD', int decimals = 3}) => Metric.from({
+  'state': 'range',
+  'value': null,
+  'low': low,
+  'high': high,
+  'currency': currency,
+  'decimals': decimals,
+});
 
 void main() {
   test('a band is parsed as a range and carries both of its ends', () {

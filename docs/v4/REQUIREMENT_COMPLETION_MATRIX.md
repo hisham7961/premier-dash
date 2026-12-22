@@ -40,10 +40,10 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 420 |
-| `partial` | 272 |
+| `planned` | 419 |
+| `partial` | 269 |
 | `implemented` | 71 |
-| `tested` | 109 |
+| `tested` | 113 |
 | `externally blocked` | 6 |
 | **total** | **878** |
 
@@ -51,13 +51,13 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | 36 | 59 | 9 | 31 | — | — | 135 |
 | M2 | 12 | 28 | 15 | 24 | — | 4 | 83 |
-| M3 | 18 | 48 | 35 | 6 | — | 1 | 108 |
-| M4 | 72 | 35 | 5 | 4 | — | — | 116 |
+| M3 | 18 | 46 | 35 | 8 | — | 1 | 108 |
+| M4 | 72 | 34 | 5 | 5 | — | — | 116 |
 | M5 | 55 | 27 | 6 | 8 | — | — | 96 |
 | M6 | 44 | 12 | — | 36 | — | — | 92 |
 | M7 | 61 | 21 | — | — | — | — | 82 |
 | M8 | 63 | 30 | 1 | — | — | — | 94 |
-| M9 | 56 | 3 | — | — | — | — | 59 |
+| M9 | 55 | 3 | — | 1 | — | — | 59 |
 | M10 | 3 | 9 | — | — | — | 1 | 13 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -127,7 +127,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**97** now `partial`, **62** now `implemented`, **109** now `tested` — 268 of 878 sub-capabilities.
+**94** now `partial`, **62** now `implemented`, **113** now `tested` — 269 of 878 sub-capabilities.
 
 ## Index
 
@@ -3437,9 +3437,9 @@ milestones.
 
 Owner §11 asks for a continuous financial and accounting audit that runs over seventeen named areas of the books — sales and invoices, purchases and expenses, missing invoices, undocumented payments, bank reconciliations, ledger-versus-sales differences, unusual entries, duplicates, owner and partner transfers, loans and dividends, taxes collected and paid, possibly deductible expenses, deferred revenue, subscription revenue, cross-border and related-party transactions, and the quality of accounting evidence. Each finding must record its type, scope, evidence, methodology, confidence, affected periods and remediation, and the audit must be runnable retroactively from the company's formation, resolving the law in force at each transaction's own date and disclosing wherever historical coverage is incomplete. The audit reads only: it may not edit source entries or touch Odoo, may not treat an anomaly as fraud or a candidate deduction as settled, and may not present its results as an audit opinion.
 
-| `planned` | `partial` |
-|---|---|
-| 16 | 10 |
+| `planned` | `partial` | `tested` |
+|---|---|---|
+| 16 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -3463,7 +3463,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.18` | M4 | `planned` | Audit related-party transactions: documents whose counterparty is a related party, listed per company and period with the relationship basis recorded, and cross-entity links shown only where an authorised relationship exists and the viewer reaches both sides. |
 | `R11.19` | M4 | `planned` | Assess the quality of accounting evidence and documents: for each audited period report how many posted documents carry supporting evidence, which carry none, and which could not be assessed, as coverage rather than a score. |
 | `R11.20` | M4 | `planned` | Run the audit retroactively from the company's formation date, not only over a requested period: the audit accepts a from-formation scope, walks it in bounded resumable passes, and records per-period results so an incomplete sweep can be continued rather than restarted. |
-| `R11.21` | M4 | `partial` ⟵ | Resolve the law in force at each transaction's own date for every historical finding, and attach the approved rule version used to that finding, so a historical conclusion is reproducible against the rules that applied then rather than the rules that apply now. |
+| `R11.21` | M4 | `tested` ⟵ | Resolve the law in force at each transaction's own date for every historical finding, and attach the approved rule version used to that finding, so a historical conclusion is reproducible against the rules that applied then rather than the rules that apply now. |
 | `R11.22` | M4 | `partial` | Show incomplete historical coverage explicitly: for every audited period state how far back the data actually reaches, which checks could not run and why, and never report a check that could not run as clean or a period with no data as having nothing wrong. |
 | `R11.23` | M4 | `planned` | Expose the §11 audit over HTTP inside the Legal & Compliance Center as a permission-gated, company-scoped endpoint returning findings, not-checked entries and withheld check names, with an exportable evidence package of the run. |
 | `R11.24` | M9 | `planned` | Render the continuous financial audit as a workspace inside the single Legal & Compliance Center on web and Flutter — findings list, per-finding evidence and methodology, period and coverage disclosure, not-checked and withheld sections — in Arabic RTL and English LTR, light and dark, with no second audit entry in the main navigation. |
@@ -3651,15 +3651,15 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* BooksAudit takes a single AuditScope(companyIds, DateRange, evidenceLimit) and caches nothing, so there is no persistence and no cursor today. FinancialReconciler is the worked example of the bounded-resumable shape to copy: work enumerated up front into units, BUDGET = 20 reads per pass, MAX_MONTHS = 36, cursor advanced per pass, unreached units written as 'not_attempted' so the page can tell 'we agree' from 'we never looked'. The formation date itself is an owner §5 legal-entity fact (M1).
 
-**`R11.21` — M4 · `partial`**
+**`R11.21` — M4 · `tested`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M4).
 
 *Acceptance.* A historical finding carries the identifier of the approved rule version effective on the transaction date; re-running the same period against the same rule versions reproduces the same findings byte for byte; a period with no approved rule version in force yields NOT_CHECKED.
 
-*Evidence.* The foundation this row was blocked on has landed: backend/database/migrations/2026_12_30_100000_country_packs_and_the_rules_they_carry.php creates legal_rules and legal_rule_versions with effective_from / effective_to and a status, backend/app/Models/LegalRuleVersion.php carries the version identity, and backend/app/Domain/Legal/Rules/RulesInForce.php::forJurisdiction($jurisdiction, $on, $kinds) resolves which approved versions were in force on a given date — which is exactly the law-at-transaction-date resolution the row needs. The matrix's note for this row ("Zero foundation: grep for rule_version/RuleVersion/rule_pack/effective_from returns nothing at all") is now out of date.
+*Evidence.* backend/app/Domain/Legal/Audit/HistoricalAudit.php judges each sale of a period under the approved versions that governed its own date, read through RulesInForce::stretchesOf(), and stores the identifiers of those versions with their dates under the finding's `rules` evidence. A period no approved version covers, one two approved versions both claim, one whose tax lines were not mirrored and one with a sale of unknown value are NOT_CHECKED with the reason of whichever side is missing.
 
-*Remaining.* The requirement itself is unmet: there are no §11 historical findings to pin, nothing resolves the rule in force at each transaction's own date (RulesInForce is called with a period or as-of date, not per transaction), and no period without an approved rule version yields NOT_CHECKED.
+*Tests.* `the_same_period_run_again_after_the_law_moved_on_gives_the_same_findings_to_the_byte`, `a_period_missing_tax_lines_is_not_checked_and_says_which_step_to_run`, `a_period_with_a_sale_of_unknown_value_is_not_checked_and_blames_the_currency`
 
 *Notes.* Zero foundation: grep -rl 'rule_version|RuleVersion|rule_pack|effective_from' over app/ and database/ returns nothing at all. This consumes M2's deterministic rule DSL, versioned packs and historical replay (section 33, M2 acceptance: 'draft rules cannot activate'), so it is blocked on M2 within the project. For real jurisdictions, source qualification approval is external (M2 acceptance says so in as many words).
 
@@ -9855,14 +9855,14 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 13 | 5 | 6 | 1 |
+| 12 | 3 | 6 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R35.1` | M3 | `tested` ⟵ | The Vue sidebar gains exactly one legal destination — `{ to: '/legal', label: t('nav.legal'), icon: …, permission: 'legal.view' }` — added to the existing `groups` array in SideNav.vue, and no second legal, tax or compliance link is added to the main sidebar. |
 | `R35.2` | M3 | `implemented` ⟵ | The `/legal` route's landing view is the Global Legal Control Tower — opening the centre with no sub-route selected renders the Control Tower, not a blank shell or a module list. |
-| `R35.3` | M3 | `partial` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
-| `R35.4` | M3 | `partial` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
+| `R35.3` | M3 | `tested` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
+| `R35.4` | M3 | `tested` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
 | `R35.5` | M9 | `planned` | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
 | `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
 | `R35.7` | M3 | `planned` | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
@@ -9878,7 +9878,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
 | `R35.18` | M9 | `planned` | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
 | `R35.19` | M9 | `planned` | Every screen of the centre renders correctly responsive on Vue and Flutter, in Arabic RTL and English LTR, in light, dark and system themes, with accessible contrast, small readable explanations and real API-backed loading/empty/error/unknown/blocked states — not a mock-only dashboard. |
-| `R35.20` | M9 | `planned` | The Flutter handset gains one Legal Center entry in the navigation sheet with the centre's own internal navigation inside it, gated by a single permission check applied both to the navigation row and at the top of the screen's build. |
+| `R35.20` | M9 | `tested` ⟵ | The Flutter handset gains one Legal Center entry in the navigation sheet with the centre's own internal navigation inside it, gated by a single permission check applied both to the navigation row and at the top of the screen's build. |
 | `R35.21` | M9 | `planned` | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
 | `R35.22` | M1 | `partial` | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
 | `R35.23` | M9 | `planned` | The centre's screens are built from the shared Premier Dash presentation layer — the one table, state block, analysis renderer, chart palette, page header, company chip and scope store — and introduce no legal-only duplicate of any of them. |
@@ -9912,27 +9912,27 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Zero `legal` matches in backend/resources/js/router.js (59 flat route records). The Control Tower's own content is owner §4 / spec §4; this row is only the landing-view binding. Imitate backend/resources/js/pages/DashboardPage.vue for the tower layout.
 
-**`R35.3` — M3 · `partial`**
+**`R35.3` — M3 · `tested`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M9).
 
 *Acceptance.* router.js contains exactly one route record with `children:` and all legal paths descend from it; resources/js/router.test.mjs asserts a reader holding none of a deep child route's keys is refused, that the owner reaches every legal route, that every declared key parses out of Permissions.php, and that there is still exactly one `router.beforeEach(permissionGuard)`.
 
-*Evidence.* All six /legal* records live in the single existing routes array in backend/resources/js/router.js, each declaring its own meta.permission (:279, :286, :301, :313, :325, :338), and there is exactly one router.beforeEach(permissionGuard) at :411.
+*Evidence.* backend/resources/js/router.js declares one parent record at `/legal` (`pages/legal/LegalCenter.vue`) and it is the only record of the array with `children:`; every page of the center is a child of it with its own `meta.permission`, and one `router.beforeEach(permissionGuard)` guards the whole table. backend/resources/js/router.test.mjs flattens the children into the permission table, so a deep child is refused, allowed and checked against Permissions.php like any other route.
 
-*Remaining.* The routes are flat siblings, not children of one /legal parent record — router.js contains no `children:` key at all, so the nesting the requirement specifies is absent.
+*Tests.* `every gated route refuses a reader who holds none of its permissions`, `the owner reaches every gated route, holding no permission key at all`, `every declared permission is one the server catalogue defines`, `the guard the router installs is the one under test`, `every page the center lists is a route of the center, and every route of it is listed`
 
 *Notes.* `grep -n 'children:' backend/resources/js/router.js` → zero; all 59 records are flat siblings and the only nested `<router-view>` is in App.vue. `requirementsOf(to.meta)` (router.js:47) reads `to.meta` only — vue-router 4.6 does merge matched records' meta into `to.meta`, but docs/v4/ARCHITECTURE_AND_REUSE.md asserts the opposite; verify empirically before relying on parent-gate inheritance, else repeat the section key per child the way the private `admin(permission)` helper does. Route keys must match `[a-z_]+\.[a-z_]+` (router.test.mjs regex over Permissions.php).
 
-**`R35.4` — M3 · `partial`**
+**`R35.4` — M3 · `tested`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M9).
 
 *Acceptance.* A sub-navigation component inside the centre renders every group legend from i18n keys and marks the active route; a test asserts each of the thirteen group keys has a label in both en.js and ar.js and that every declared child route of `/legal` appears in exactly one group.
 
-*Evidence.* The centre does render its own internal navigation from one source of truth: backend/resources/js/lib/legalModules.js holds LEGAL_MODULES and backend/resources/js/components/LegalModuleNav.vue draws it as RouterLinks filtered by auth.can(), hiding itself when one module survives — so adding a module needs no new navigation component.
+*Evidence.* backend/resources/js/lib/legalModules.js holds the thirteen groups of spec §3 in LEGAL_GROUPS and every page with its group in LEGAL_MODULES; backend/resources/js/components/legal/LegalNav.vue draws both from that one list, marks the group and the page being read, and leaves out a group with nothing this reader may open, so another page is a line in the list and no new component. The handset draws the same groups and pages from mobile/lib/ui/screens/legal/legal_modules.dart, held to the web's list by a test.
 
-*Remaining.* The list is a flat set of six modules with no functional grouping; none of §3's thirteen groups exists, and legalModules.js's own docblock records that modules are added as they are built.
+*Tests.* `every page is in a group the center draws, and nothing is listed twice`, `every page and every group has a name in both languages`, `one page and one group are marked, and they are the ones being read`, `a reader is offered what they may open and nothing else`, `is the web’s, but for the pages that stay at a desk by name`
 
 *Notes.* The precedent for one destination with many internal modules is backend/resources/js/pages/ReportsPage.vue's in-page `<nav class="rail">` plus `router.replace({ query })` deep links — but §35 asks for real internal routes, so the rail pattern supplies the look, not the routing.
 
@@ -10070,9 +10070,15 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Infrastructure is reusable and needs no per-component RTL branching: `applyDocumentLocale()` sets `document.documentElement.dir`/`lang` with logical CSS properties, theme tokens live in backend/resources/css/app.css (`:root` + `:root[data-theme='dark']`) with the switch in stores/ui.js, and Flutter RTL is automatic via `locale: _settings.locale` + GlobalWidgetsLocalizations in mobile/lib/theme/app_theme.dart. Gap to close first: components/StateBlock.vue has no `unknown` branch and i18n has no `states.unknownTitle/unknownBody` — that is the component the "Unknown is not compliant" rule needs. Screenshot tool: `node tools/screens/shoot.mjs`.
 
-**`R35.20` — M9 · `planned`**
+**`R35.20` — M9 · `tested`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* mobile/test/navigation_test.dart asserts the row is present for a reader holding `legal.view` and ABSENT (not disabled) for one who does not, scrolling to the row's neighbours before asserting absence; the pushed screen re-checks the permission itself.
+
+*Evidence.* mobile/lib/ui/screens/shell_screen.dart offers one entry to the center, absent for a reader without `legal.view`; inside it mobile/lib/ui/screens/legal/legal_nav.dart is the center's own navigation. mobile/lib/ui/screens/legal/legal_page.dart asks for the page's permissions again before it asks the server for anything, because an alert, a task or a search hit opens a page the navigation never offered.
+
+*Tests.* `the compliance centre is absent without the permission that opens it`, `a page reached without its permission says so, and asks for nothing`, `offers a page only to somebody who may open it, and no empty group`
 
 *Notes.* `grep -rniE 'obligation|jurisdiction|penalty|regulat|governance' mobile/lib --include=*.dart` → zero; the five `legal` hits are unrelated (a '/legal/privacy' URL, prose). There is no nested-shell precedent at all on the handset: zero TabBar/TabController/NestedScrollView hits, every one of the 46 screens builds its own Scaffold+AppBar reached by a bare `Navigator.push`, and the shell is an IndexedStack of four tabs plus a More sheet (`_openMore` in mobile/lib/ui/screens/shell_screen.dart, groups keyed nav.groupAnalytics/groupPlanning/groupRecords/groupTools). Keep the key as `legal.view`, not `admin.*`: `_openMore`'s gate auto-adds `admin.view` for any key starting with `admin.`.
 

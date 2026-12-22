@@ -55,6 +55,48 @@ either language.
   row in `LegalModule`.
 - A question with a few answers is `ChoiceMenu` in place or `showChoiceSheet` from the bottom edge.
 
+## Drawing what it says
+
+A page says one thing first. These draw it, and each keeps the place of a figure that is missing and
+says why (`widgets/figures.dart`):
+
+| To draw | Use |
+|---|---|
+| The figure the page is about, and what it covers | `LeadFigure` |
+| Several figures that answer one question | `FigureStrip` of `Figure`s |
+| One figure inside a line | `MetricText` |
+| How the figures were worked out, for whoever asks | `ExplainNotes` |
+| The approved rates that governed a period | `RatesInForce` (`legal_rates.dart`) |
+| Two versions of one rule that claim the same dates | `ContestedRules` |
+| A titled part of the page with anything else in it | `SectionCard` |
+
+- **A figure arrives as a `Metric`** and is handed on as one. A page never prints its `value`, and so
+  never prints an estimate as a record or a missing figure as a nought.
+- **A reason is said once** beneath the figures it is about, in the server's own sentence. Where a
+  payload words one refusal in two places, print it from one of them.
+- **A sentence with a figure in it is a `ProseText`**, which keeps a sign, a per-cent sign or a
+  currency code beside its digits in an Arabic line. A name, a key or a date is `isolated(…)`.
+- **The words are the web's.** Copy a key's text from `resources/js/i18n/{en,ar}.js`.
+
+## Testing it
+
+`test/legal_screen.dart` opens a page in its real frame over answers the test states, and reads it
+as a reader would:
+
+```dart
+final page = await openLegalScreen(tester, LegalModule.thresholds, answers: {
+  '/legal/entities/1/thresholds': {'data': {…}, 'meta': {…}},
+  '/legal/entities/1/thresholds/forecast': 403,
+}, locale: 'ar');
+
+expect(page.says('بُلغ الحدّ'), isTrue);
+expect(page.driftingFigures(), isEmpty);
+```
+
+A request with no answer fails the test. Give a figure as the server sends it (`money`, `estimate`,
+`unavailable`), and hold at least these: the figure missing, the reader without the permission, the
+page in Arabic with no English left in it, and nothing cut at `textScale: 1.5`.
+
 ## Looking at it
 
 `test/live_shots.dart` photographs any row of `LegalModule` against a running server. Its head says

@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import FigureValue from './FigureValue.vue';
+import { isolateFigures } from './figureText.js';
 import { figureColumns, figureNotes } from '../lib/figureNotes.js';
 import { formatList } from '../lib/format.js';
 import { isAvailable, isRange } from '../lib/metric.js';
@@ -58,7 +59,7 @@ function weight({ metric, tone }) {
     <ul v-if="notes.length > 0" class="strip__why">
       <li v-for="note in notes" :key="note.text">
         <strong v-if="!note.all" class="strip__about">{{ formatList(note.labels, locale) }}</strong>
-        {{ note.text }}
+        {{ isolateFigures(note.text) }}
       </li>
     </ul>
   </div>

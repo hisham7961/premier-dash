@@ -319,8 +319,6 @@ final class SalesTaxByPlace
             $sum->add((string) $row->amount, (string) $row->code, CarbonImmutable::parse((string) $row->day));
         }
 
-        return $sum->isComplete()
-            ? Metric::ok($sum->total())
-            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
+        return Metric::summed($sum);
     }
 }

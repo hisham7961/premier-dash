@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
-use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Money\CurrencyConverter;
@@ -121,6 +120,7 @@ final class RateDecision
      *     attributes_read: list<string>,
      *     signatures: int,
      *     sales: ?Metric,
+     *     summed: ?MoneySum,
      *     problem: ?string,
      *     problem_ar: ?string,
      * }
@@ -139,6 +139,7 @@ final class RateDecision
                 'attributes_read' => [],
                 'signatures' => 0,
                 'sales' => null,
+                'summed' => null,
                 'problem' => $noRate,
                 'problem_ar' => $noRateAr,
             ];
@@ -146,11 +147,13 @@ final class RateDecision
 
         $attributes = $this->attributesRead($rates);
         $sales = $this->salesBy($attributes, $companies, $from, $to, $only);
+        $summed = $this->summed(array_merge(...array_column($sales, 'rows')), $currency);
         $answer = [
             'groups' => [],
             'attributes_read' => $attributes,
             'signatures' => count($sales),
-            'sales' => $this->baseOf(array_merge(...array_column($sales, 'rows')), $currency),
+            'sales' => Metric::summed($summed),
+            'summed' => $summed,
             'problem' => $noRate,
             'problem_ar' => $noRateAr,
         ];
@@ -545,16 +548,18 @@ final class RateDecision
      */
     private function baseOf(array $rows, string $currency): Metric
     {
+        return Metric::summed($this->summed($rows, $currency));
+    }
+
+    /** @param list<array{amount: string, code: string, date: string}> $rows */
+    private function summed(array $rows, string $currency): MoneySum
+    {
         $sum = new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']));
         }
 
-        if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
-        }
-
-        return Metric::ok($sum->total(), ['contributions' => $sum->contributions()]);
+        return $sum;
     }
 }
