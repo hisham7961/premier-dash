@@ -303,7 +303,7 @@ return [
         'change' => 'تغيير معلن',
         'closing' => 'فترة محاسبية',
         'task' => 'مهمة',
-        'approval' => 'طلب موافقة',
+        'approval' => 'موافقة',
     ],
 
     'calendar_moment' => [
@@ -319,7 +319,7 @@ return [
         'ceases' => 'آخر يوم للعمل به',
         'period_ends' => 'نهاية الفترة',
         'aimed_for' => 'الموعد المستهدف',
-        'lapses' => 'ينقضي الطلب',
+        'lapses' => 'تنقضي الموافقة',
     ],
 
     'date_standing' => [
@@ -349,7 +349,7 @@ return [
         'the_letter_states_no_date' => 'لا يذكر الخطاب موعدًا للرد.',
         'the_books_own_calendar' => 'آخر يوم في هذه الفترة المحاسبية.',
         'the_team_chose_it' => 'موعد اخترتموه أنتم، وتجاوزه لا يخالف قاعدة.',
-        'a_request_is_open_for_a_time' => 'بعد هذا اليوم يجب تقديم الطلب من جديد.',
+        'an_approval_is_good_for_a_time' => 'أُعطيت الموافقة ولم تُستخدم، وبعد هذا اليوم يجب طلبها من جديد.',
         'the_evidence_says_so' => 'بعد هذا اليوم لا يثبت الدليل شيئًا.',
         'no_approved_rule_follows_it_yet' => 'قرأ أحدهم هذا اليوم في النص الجديد، ولا قاعدة معتمدة تتبعه بعد.',
     ],

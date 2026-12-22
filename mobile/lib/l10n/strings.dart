@@ -1323,6 +1323,10 @@ const Map<String, String> _en = {
   'metric.reason.base_not_mirrored':
       'This platform holds no records of the kind this figure is measured on, so no period will '
       'produce one. The rules may still be in force; what is missing is the base, not the law.',
+  'metric.reason.tax_lines_not_mirrored':
+      'Some documents of this period charged tax in Odoo and their tax lines have not been copied '
+      'here, so the tax posted is not known in full and no part of it is shown as the whole. '
+      'Synchronising the invoice taxes again settles it.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -4364,6 +4368,10 @@ const Map<String, String> _ar = {
   'metric.reason.base_not_mirrored':
       'لا تحتفظ هذه المنصة بسجلات من النوع الذي يُقاس عليه هذا الرقم، فلا تنتج أي فترة واحداً. '
       'وقد تكون القواعد سارية؛ فالناقص هو الوعاء لا الحكم.',
+  'metric.reason.tax_lines_not_mirrored':
+      'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة '
+      'المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير '
+      'من جديد.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

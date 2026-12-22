@@ -38,7 +38,8 @@ final class RuleStanding
     /** What an answer may rest on. @var list<string> */
     public const SUPPORTS = [self::IN_FORCE, self::STATED_BY_HAND];
 
-    public static function of(LegalObligation $obligation, ?LegalRuleVersion $version): string
+    /** @param  string|null  $today  what a duty with no period of its own is asked about */
+    public static function of(LegalObligation $obligation, ?LegalRuleVersion $version, ?string $today = null): string
     {
         if ($version === null) {
             return $obligation->origin === LegalObligation::MANUAL ? self::STATED_BY_HAND : self::NAMES_NO_RULE;
@@ -52,7 +53,7 @@ final class RuleStanding
             return self::WITHDRAWN;
         }
 
-        $day = $obligation->determined_at?->toDateString() ?? now()->toDateString();
+        $day = $today ?? now()->toDateString();
         $from = $obligation->period_start?->toDateString() ?? $day;
         $to = $obligation->period_end?->toDateString() ?? $day;
 

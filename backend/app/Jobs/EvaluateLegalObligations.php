@@ -92,7 +92,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             $this->asOf === null ? null : CarbonImmutable::parse($this->asOf),
         );
 
-        $context->runUnscoped(fn () => $runs->finish($run, $summary['recorded'] + $summary['refreshed'], []));
+        $context->runUnscoped(fn () => $runs->finish($run, $summary['recorded'] + $summary['refreshed'] + $summary['judged_again'], []));
 
         if ($summary['declined'] !== []) {
             // Every refusal to derive is worth a line: a rule stating no period, a fiscal year for an
@@ -130,6 +130,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             'refreshed' => $summary['refreshed'],
             'unchanged' => $summary['unchanged'],
             'left_as_filed' => $summary['left_as_filed'],
+            'judged_again' => $summary['judged_again'],
             // Stated on every line, not only on the bad ones: a reader scanning these is asking
             // whether this entity's position is fully known, and a flag that appears only when the
             // answer is no is a flag that has to be noticed to be read.

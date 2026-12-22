@@ -100,7 +100,7 @@ final class RuleStandingTest extends TestCase
         $rules = app(RulesInForce::class);
         $on = fn (?string $knownAt): array => array_map(
             static fn (array $pair): int => (int) $pair[1]->id,
-            $rules->governingOn((int) $this->place->id, '2026-06-30', [RuleOutcome::RATE], $knownAt === null ? null : CarbonImmutable::parse($knownAt))['governing'],
+            $rules->governingOn((int) $this->place->id, '2026-06-30', [RuleOutcome::RATE], knownAt: $knownAt === null ? null : CarbonImmutable::parse($knownAt))['governing'],
         );
 
         self::assertSame([(int) $new->id], $on(null));
@@ -336,6 +336,6 @@ final class RuleStandingTest extends TestCase
 
         $rules = app(RulesInForce::class);
         self::assertSame([], $rules->governingOn((int) $this->place->id, '2026-06-30', [RuleOutcome::RATE])['governing']);
-        self::assertCount(1, $rules->governingOn((int) $this->place->id, '2026-06-30', [RuleOutcome::RATE], CarbonImmutable::parse('2026-07-01'))['governing']);
+        self::assertCount(1, $rules->governingOn((int) $this->place->id, '2026-06-30', [RuleOutcome::RATE], knownAt: CarbonImmutable::parse('2026-07-01'))['governing']);
     }
 }

@@ -11,6 +11,7 @@ use App\Domain\Legal\Status\EvidenceStanding;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\RuleStanding;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvaluation;
@@ -19,6 +20,7 @@ use App\Models\LegalObligationException;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -233,6 +235,33 @@ final class ObligationRegistry
 
             return [$judged, [], $judged->wasChanged() ? 'refreshed' : 'unchanged'];
         });
+    }
+
+    /**
+     * Judge again every duty of an entity that a walk did not come to.
+     *
+     * A walk asks what is owed for the period today falls in, by the rules in force today. Last
+     * month's return is not among those, nor is a duty whose rule was taken back, and their dates
+     * pass and their evidence expires all the same.
+     *
+     * @param  list<int>  $seen
+     * @return int how many of them read differently now
+     */
+    public function judgeTheRest(LegalEntity $entity, array $seen, string $on, string $cause): int
+    {
+        $moved = 0;
+
+        LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
+            ->whereNotIn('id', $seen)
+            ->chunkById(200, function (Collection $duties) use (&$moved, $on, $cause): void {
+                foreach ($duties as $duty) {
+                    $moved += $this->judge->judge($duty, $cause, on: $on)->wasChanged() ? 1 : 0;
+                }
+            });
+
+        return $moved;
     }
 
     /**

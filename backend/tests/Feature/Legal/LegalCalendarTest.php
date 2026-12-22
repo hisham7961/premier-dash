@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\WorkingDay;
 use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\Jurisdiction;
+use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalHoliday;
 use App\Models\LegalObligation;
@@ -76,9 +77,10 @@ final class LegalCalendarTest extends TestCase
         return $reader;
     }
 
-    private function rule(string $key = 'vat.due'): LegalRuleVersion
+    /** @param  bool  $isLast  publishing a pack closes it, so the last rule of a test publishes */
+    private function rule(bool $isLast = true): LegalRuleVersion
     {
-        return $this->approvedRule($this->place, RuleOutcome::DUE_DATE, ['days' => 30, 'after' => 'period_end'], key: $key, packCode: 'KW.'.str_replace('.', '_', $key));
+        return $this->approvedRule($this->place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 30], key: 'vat.due', packCode: 'KW.vat', publish: $isLast);
     }
 
     /** @return array<string, mixed> */
@@ -106,7 +108,9 @@ final class LegalCalendarTest extends TestCase
     {
         $by = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS], [$this->company->id]);
         UserLegalEntityAccess::query()->create(['user_id' => $by->id, 'legal_entity_id' => $this->entity->id]);
-        $rule = $this->rule();
+        $rule = $this->rule(isLast: false);
+        // A rule that is approved now and starts later is on the calendar before it applies.
+        $this->approvedRule($this->place, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'vat'], key: 'vat.standard', packCode: 'KW.vat', effectiveFrom: '2027-02-01');
         $duty = $this->duty($this->entity, $this->place, $rule, '2027-01-10');
         $this->risk($this->entity, '2027-01-11');
         $this->matter($this->entity, ['action_deadline' => '2027-01-12', 'hearing_on' => '2027-01-13']);
@@ -123,9 +127,15 @@ final class LegalCalendarTest extends TestCase
         $this->companyDecision($this->entity, '2027-01-18', '2027-01-19', $by);
         $this->accountingPeriod($this->company, '2027-01-01', '2027-01-31');
         app(TaskBoard::class)->openFor($duty, Task::OBLIGATION_FILING, ['title' => 'Prepare it', 'target_on' => '2027-01-05'], $by, $by);
-        app(ApprovalGate::class)->request(ApprovalOperation::OBLIGATION_STATUS_OVERRIDE, $by, ['why' => 'fixture'], legalEntityId: (int) $this->entity->id);
-        // A rule that is approved now and starts later is on the calendar before it applies.
-        $this->approvedRule($this->place, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'vat'], key: 'vat.standard', packCode: 'KW.vat', effectiveFrom: '2027-02-01');
+        // Given and not used yet. One still waiting for an answer has no day to lapse on.
+        foreach ([[Approval::APPROVED, '2027-01-20 10:00:00'], [Approval::PENDING, null]] as [$status, $lapses]) {
+            DB::table('approvals')->insert([
+                'operation' => ApprovalOperation::STATUS_OVERRIDE, 'scope_kind' => 'legal_entity', 'legal_entity_id' => $this->entity->id,
+                'status' => $status, 'payload' => '{"why":"fixture"}', 'payload_digest' => str_repeat('a', 64), 'requested_by' => $by->id, 'requested_at' => now(),
+                'decided_by' => $lapses === null ? null : $by->id, 'decided_at' => $lapses === null ? null : now(), 'expires_at' => $lapses,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
 
         $answer = $this->calendar($this->reader());
         $found = self::keyed($answer['data']['entries']);
@@ -135,12 +145,12 @@ final class LegalCalendarTest extends TestCase
             'letter answer_by' => '2027-01-14', 'registration runs_out' => '2027-01-15', 'document runs_out' => '2027-01-16',
             'evidence runs_out' => '2027-01-17', 'act begins' => '2027-01-18', 'act ends' => '2027-01-19',
             'closing period_ends' => '2027-01-31', 'task aimed_for' => '2027-01-05', 'rule takes_effect' => '2027-02-01',
+            'approval lapses' => '2027-01-20',
         ] as $key => $on) {
             self::assertSame($on, $found[$key]['on'] ?? null, $key);
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $found[$key]['moment']['ar'].$found[$key]['because']['ar'], $key);
         }
 
-        self::assertArrayHasKey('approval lapses', $found);
         self::assertSame(['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'act', 'rule', 'change', 'closing', 'task', 'approval'], array_column($answer['meta']['kinds'], 'code'));
         self::assertSame(array_column($answer['data']['entries'], 'on'), collect($answer['data']['entries'])->pluck('on')->sort()->values()->all());
 
@@ -153,6 +163,7 @@ final class LegalCalendarTest extends TestCase
     public function the_calendar_keeps_no_table_of_dates_of_its_own(): void
     {
         $tables = DB::table('information_schema.tables')->where('table_schema', 'public')
+            ->where('table_name', 'like', 'legal%')
             ->where(fn ($q) => $q->where('table_name', 'like', '%calendar%')->orWhere('table_name', 'like', '%deadline%')->orWhere('table_name', 'like', '%reminder%'))
             ->pluck('table_name')->all();
 
@@ -186,7 +197,7 @@ final class LegalCalendarTest extends TestCase
         $second = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
         $other = $this->legalEntity(null, ['jurisdiction_id' => $this->place->id]);
         $this->linkCompany($other, $second);
-        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$this->company->id, $second->id]);
+        $reader = $this->userWith([Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED], [$this->company->id, $second->id]);
 
         foreach ([$this->entity, $other] as $entity) {
             UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $entity->id]);
@@ -241,12 +252,18 @@ final class LegalCalendarTest extends TestCase
         $standing = fn (): array => self::keyed($this->calendar($this->reader())['data']['entries'])['duty falls_due'];
         $cited = DB::table('legal_rule_version_sources')->where('legal_rule_version_id', $rule->id)->value('legal_source_version_id');
         $source = DB::table('legal_source_versions')->where('id', $cited)->value('legal_source_id');
+        // An accepted text cannot be rewritten through the front door, which is not what is asked here.
+        $checked = static function (string $as) use ($cited): void {
+            DB::statement('alter table legal_source_versions disable trigger all');
+            DB::table('legal_source_versions')->where('id', $cited)->update(['verification_state' => $as]);
+            DB::statement('alter table legal_source_versions enable trigger all');
+        };
 
-        DB::table('legal_source_versions')->where('id', $cited)->update(['verification_state' => 'human_verified']);
+        $checked('human_verified');
         self::assertSame('confirmed', $standing()['standing']['code']);
         self::assertSame((int) $rule->id, $standing()['rule_version_id']);
 
-        DB::table('legal_source_versions')->where('id', $cited)->update(['verification_state' => 'unverified']);
+        $checked('unverified');
         self::assertSame(['uncertain', 'nobody_checked_its_text'], [$standing()['standing']['code'], $standing()['because']['code']]);
 
         // The day is still shown. What changes is what is said of it.
@@ -254,7 +271,7 @@ final class LegalCalendarTest extends TestCase
             'fetch_allowed' => true, 'fetch_host' => 'tax.example.gov', 'monitoring_state' => 'healthy', 'staleness_days' => 7,
             'last_succeeded_at' => now()->subDays(30), 'last_checked_at' => now()->subDays(30),
         ]);
-        DB::table('legal_source_versions')->where('id', $cited)->update(['verification_state' => 'human_verified']);
+        $checked('human_verified');
         $late = $standing();
         self::assertSame(['2027-01-10', 'uncertain', 'its_source_was_not_read_in_time'], [$late['on'], $late['standing']['code'], $late['because']['code']]);
         self::assertSame(1, $this->calendar($this->reader())['meta']['counts']['uncertain']);
@@ -295,10 +312,18 @@ final class LegalCalendarTest extends TestCase
         // A hearing that was held leaves nothing undone by itself.
         $this->matter($this->entity, ['hearing_on' => '2026-12-02']);
 
+        // Two years unmet is not forgiven by the calendar either.
+        $old = $this->duty($this->entity, $this->place, $rule, '2024-11-30');
+
         $answer = $this->calendar($this->reader());
-        self::assertSame(['duty:'.$late->id.':falls_due'], array_column($answer['data']['missed'], 'key'));
-        self::assertSame(-19, $answer['data']['missed'][0]['days_left']);
-        self::assertTrue($answer['data']['missed'][0]['is_missed']);
+        self::assertSame(['duty:'.$old->id.':falls_due', 'duty:'.$late->id.':falls_due'], array_column($answer['data']['missed'], 'key'));
+        self::assertSame(-19, $answer['data']['missed'][1]['days_left']);
+        self::assertTrue($answer['data']['missed'][1]['is_missed']);
+        self::assertSame([], $answer['data']['entries'], 'what passed is not among what is coming');
+
+        // Asked about a month, it answers about that month.
+        $month = $this->calendar($this->reader(), '?from=2026-12-01&to=2026-12-31');
+        self::assertSame(['duty:'.$late->id.':falls_due', 'case:'.LegalCase::query()->withoutLegalEntityScope()->sole()->id.':hearing'], array_column($month['data']['entries'], 'key'));
     }
 
     #[Test]

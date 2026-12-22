@@ -308,7 +308,7 @@ return [
         'change' => 'Announced change',
         'closing' => 'Accounting period',
         'task' => 'Task',
-        'approval' => 'Approval request',
+        'approval' => 'Approval',
     ],
 
     'calendar_moment' => [
@@ -324,7 +324,7 @@ return [
         'ceases' => 'Last day it applies',
         'period_ends' => 'Period ends',
         'aimed_for' => 'Target',
-        'lapses' => 'Request lapses',
+        'lapses' => 'Approval lapses',
     ],
 
     'date_standing' => [
@@ -354,7 +354,7 @@ return [
         'the_letter_states_no_date' => 'The letter states no date to answer by.',
         'the_books_own_calendar' => 'The last day of this accounting period.',
         'the_team_chose_it' => 'Your own target. Missing it breaks no rule.',
-        'a_request_is_open_for_a_time' => 'After this day the request has to be made again.',
+        'an_approval_is_good_for_a_time' => 'It was approved and has not been used. After this day it has to be asked for again.',
         'the_evidence_says_so' => 'After this day the evidence proves nothing.',
         'no_approved_rule_follows_it_yet' => 'Somebody read this day in the new text. No approved rule follows it yet.',
     ],

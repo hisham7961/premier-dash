@@ -23,11 +23,14 @@ final class CalendarView
 {
     public const LIMIT = 500;
 
-    /** How long an unmet date that has passed is still shown as passed. */
-    public const LOOK_BACK_DAYS = 365;
-
     /** The days that leave something undone once they are gone. */
     private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for'];
+
+    /** The records that have such a day. */
+    private const LEAVE_SOMETHING_UNDONE = ['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task'];
+
+    /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
+    private const EVER = '1900-01-01';
 
     /** @var array<int, LegalEntity> */
     private array $named = [];
@@ -71,10 +74,13 @@ final class CalendarView
         $within = array_values(array_filter($this->calendar->between($span($from, $to, $withSettled), $kinds), $theirs));
         $undated = array_values(array_filter($this->calendar->withoutADate($span($from, $to, false), $kinds), $theirs));
 
-        // A duty nobody met does not leave the page because the page starts today.
-        $back = BusinessTime::today()->subDays(self::LOOK_BACK_DAYS);
-        $missed = $from->lte($back) ? [] : array_values(array_filter(
-            $this->calendar->between($span($back, $from->subDay(), false), $kinds),
+        // A duty nobody met does not leave the page because the page starts today, nor because it
+        // has been unmet for a long time.
+        $missed = array_values(array_filter(
+            $this->calendar->between(
+                $span(CarbonImmutable::parse(self::EVER), $from->subDay(), false),
+                array_values(array_intersect($kinds ?? self::LEAVE_SOMETHING_UNDONE, self::LEAVE_SOMETHING_UNDONE)),
+            ),
             fn (CalendarEntry $entry): bool => $theirs($entry) && $this->isMissed($entry),
         ));
 

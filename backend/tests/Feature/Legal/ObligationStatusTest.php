@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Status\EvaluationReplay;
@@ -25,6 +26,7 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -316,6 +318,40 @@ class ObligationStatusTest extends TestCase
         $after = $judge->judge($this->only(), LegalObligationEvaluation::SCHEDULED, on: '2027-02-01');
         self::assertNotSame(LegalObligation::COMPLIANT, $after->compliance_status);
         self::assertSame(StatusJudgement::EVIDENCE_EXPIRED, $after->status_because);
+    }
+
+    #[Test]
+    public function a_duty_the_nightly_walk_does_not_come_to_is_still_judged_that_day(): void
+    {
+        $this->travelTo('2026-09-15 09:00:00');
+        $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->engine()->evaluateEntity($this->entity());
+        $earlier = $this->only();
+        $this->accepted($earlier, ['occurred_on' => '2026-09-15', 'valid_until' => '2026-10-31']);
+        self::assertSame(LegalObligation::COMPLIANT, $this->only()->compliance_status);
+
+        // The next quarter's return is the one the walk is about. The last one's proof ran out.
+        $this->travelTo('2026-12-20 09:00:00');
+        $walk = $this->engine()->evaluateEntity($this->entity());
+        self::assertSame(1, $walk['recorded']);
+        self::assertSame(1, $walk['judged_again']);
+        self::assertSame(StatusJudgement::EVIDENCE_EXPIRED, $earlier->refresh()->status_because);
+
+        // The same night again finds nothing new to say.
+        self::assertSame(0, $this->engine()->evaluateEntity($this->entity())['judged_again']);
+
+        // A walk for a day that has gone is about that day's period and leaves the others alone.
+        self::assertSame(0, $this->engine()->evaluateEntity($this->entity(), CarbonImmutable::parse('2026-10-15'))['judged_again']);
+
+        [, $problems] = app(CountryPackRegistry::class)->withdrawVersion($this->pack()->versions()->sole(), $this->manager(), 'The text was misread.');
+        self::assertSame([], $problems);
+        $this->engine()->evaluateEntity($this->entity());
+
+        self::assertSame(
+            [StatusJudgement::RULE_WITHDRAWN, StatusJudgement::RULE_WITHDRAWN],
+            $this->obligations()->orderBy('id')->pluck('status_because')->all(),
+        );
     }
 
     #[Test]

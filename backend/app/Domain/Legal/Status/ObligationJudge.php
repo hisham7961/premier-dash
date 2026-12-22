@@ -129,7 +129,7 @@ final readonly class ObligationJudge
 
         return new StatusBasis(
             applicability: (string) $obligation->applicability,
-            rule: RuleStanding::of($obligation, $obligation->determinedByVersion),
+            rule: RuleStanding::of($obligation, $obligation->determinedByVersion, $today),
             today: $today,
             dueOn: $obligation->due_on?->toDateString(),
             evidence: $obligation->evidence

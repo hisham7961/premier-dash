@@ -39,7 +39,7 @@ final class RuleStandingController extends Controller
         ]);
         $on = $asked['on'] ?? BusinessTime::today()->toDateString();
         $knownAt = isset($asked['known_at']) ? CarbonImmutable::parse($asked['known_at']) : null;
-        $settled = $rules->governingOn((int) $asked['jurisdiction_id'], $on, RuleOutcome::KINDS, $knownAt);
+        $settled = $rules->governingOn((int) $asked['jurisdiction_id'], $on, RuleOutcome::KINDS, knownAt: $knownAt);
         $trust = RuleProvenance::of([
             ...array_map(static fn (array $pair): int => (int) $pair[1]->id, $settled['governing']),
             ...array_merge([], ...array_column($settled['ambiguous'], 'version_ids')),

@@ -493,6 +493,7 @@ export const legal = {
     // No period. A threshold has none of its own: each rule states its window and the only
     // question is as at when, which is now — the same reason the Control Tower takes none.
     thresholds: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds`, { signal }),
+    thresholdForecast: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds/forecast`, { signal }),
 
     /*
      * §18's register. The nouns ask and the verbs act — `recording` raises the approval a second
