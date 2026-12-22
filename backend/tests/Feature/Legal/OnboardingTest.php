@@ -188,7 +188,7 @@ final class OnboardingTest extends TestCase
         Http::assertNothingSent();
 
         // Doing it twice does it once.
-        $this->artisan('premier:bring-in-companies', ['--write' => true])->expectsOutputToContain('0 records made')->assertSuccessful();
+        $this->artisan('premier:bring-in-companies', ['--write' => true])->expectsOutputToContain('Records made: 0.')->assertSuccessful();
         $this->assertCount($made->count(), LegalEntity::query()->withoutGlobalScopes()->get());
 
         // One that somebody has worked on is theirs. The rest go, and everything is as it was.

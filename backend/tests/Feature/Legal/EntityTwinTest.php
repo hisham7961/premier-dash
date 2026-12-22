@@ -84,6 +84,41 @@ final class EntityTwinTest extends TestCase
     }
 
     #[Test]
+    public function what_is_studied_for_a_planned_company_is_reached_from_it_and_moves_no_company_that_exists(): void
+    {
+        $clerk = $this->clerkOf($this->company);
+        $planned = $this->let($clerk, $this->entityOf(null, [
+            'name' => 'Example Planned', 'kind' => LegalEntity::KIND_PLANNED, 'status' => 'draft', 'entity_form' => 'Free zone company',
+        ]));
+        $places = [$this->placeOnTheMap('AE')->id, $this->placeOnTheMap('KW', 'KW')->id];
+        $existing = static fn (): array => [
+            DB::table('legal_entities')->orderBy('id')->get()->toJson(), DB::table('companies')->orderBy('id')->get()->toJson(),
+            DB::table('legal_entity_facts')->count(), DB::table('legal_entity_registrations')->count(),
+        ];
+        $before = $existing();
+
+        $study = $this->actingAs($clerk)->postJson('/api/v1/legal/expansion-studies?entities=all', [
+            'title' => 'Example study', 'title_ar' => 'دراسة مثال', 'legal_entity_id' => $planned->id, 'reporting_currency' => 'KWD', 'jurisdiction_ids' => $places,
+            'profile' => ['activities' => ['trading'], 'owner_nationalities' => ['KW'], 'intended_ownership_percent' => '100'],
+        ])->assertCreated()->json('data');
+        $this->assertSame($before, $existing());
+
+        $twin = $this->getJson($this->entityUrl($planned, 'twin'))->assertOk()->json('data');
+        $this->assertSame(['planned', 'Free zone company'], [$twin['entity']['kind'], $twin['entity']['entity_form']]);
+        $this->assertSame([['study', $study['id']]], array_map(static fn (array $row): array => [$row['of'], $row['id']], $twin['records']['planned_scenario']));
+
+        // Nobody has looked anything up, and each place says so for each question.
+        $rows = $this->getJson("/api/v1/legal/expansion-studies/{$study['id']}/comparison?entities=all")->assertOk()->json('data.dimensions');
+        $this->assertCount(16, $rows);
+
+        foreach ($rows as $row) {
+            foreach ($places as $place) {
+                $this->assertSame([null, 'unavailable'], [$row['cells'][$place]['outcome'], $row['cells'][$place]['figure']['state'] ?? 'unavailable'], $row['dimension']);
+            }
+        }
+    }
+
+    #[Test]
     public function a_part_with_nothing_in_it_reads_unknown_and_nothing_adds_up_to_a_score(): void
     {
         $twin = $this->twin($this->clerkOf($this->company));

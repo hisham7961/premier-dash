@@ -201,6 +201,32 @@ final class EntityIdentityTest extends TestCase
     }
 
     #[Test]
+    public function the_standing_a_company_had_on_a_past_day_is_read_from_its_changes(): void
+    {
+        $moves = [['active', 'dormant', '2024-03-01'], ['dormant', 'active', '2024-09-01']];
+        $acts = [];
+
+        foreach ($moves as [$from, $to, $on]) {
+            $act = $this->recordedAct($this->entity, GovernanceActKind::LIFECYCLE_TRANSITION, ['from_status' => $from, 'to_status' => $to], ['decided_on' => $on]);
+            $this->change(['status' => $to, 'effective_on' => $on, 'caused_by_act_id' => $act->id])->assertOk();
+            $acts[] = (int) $act->id;
+        }
+
+        // Both were entered today, and each day is answered as it stood.
+        $stood = fn (string $day): string => $this->actingAs($this->clerk)
+            ->getJson($this->entityUrl($this->entity, 'twin', 'as_of='.$day))->assertOk()->json('data.entity.status');
+        $this->assertSame(['active', 'dormant', 'dormant', 'active'], array_map($stood, ['2024-02-29', '2024-03-01', '2024-08-31', '2024-09-01']));
+
+        // Each is a row of its own: from what to what, since when, who wrote it down, and by which decision.
+        $rows = LegalEntityChange::query()->withoutLegalEntityScope()->orderBy('id')->get()
+            ->map(static fn (LegalEntityChange $row): array => [$row->before, $row->after, $row->effective_on->toDateString(), $row->recorded_by, $row->caused_by_act_id])->all();
+        $this->assertSame(
+            array_map(fn (array $move, int $act): array => [['status' => $move[0]], ['status' => $move[1]], $move[2], $this->clerk->id, $act], $moves, $acts),
+            $rows,
+        );
+    }
+
+    #[Test]
     public function somebody_elses_company_does_not_exist_for_them(): void
     {
         $theirs = $this->entityOf($this->other, ['name' => 'Out Of Reach']);
