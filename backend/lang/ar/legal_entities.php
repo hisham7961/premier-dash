@@ -44,6 +44,10 @@ return [
         'dated_on_or_before_what_it_replaces' => 'ما يليه هذا بدأ في ذلك اليوم أو بعده. اختر يوما لاحقا، أو بيّن أن القيد السابق كان خطأ.',
 
         'over_one_hundred' => 'بهذا تتجاوز حصص هذه الفئة مئة في المئة.',
+        'no_longer_held' => 'كانت هذه الحصة قد انتهت قبل ذلك.',
+        'more_than_they_hold' => 'هذا أكثر مما يملكه.',
+        'the_same_holder' => 'المتنازل والمتلقي شخص واحد.',
+        'another_class' => 'تلك الحصة من فئة أسهم أخرى.',
         'not_the_functional_currency' => 'يُدوَّن رأس المال بالعملة التي تمسك بها الشركة حساباتها.',
         'more_than_was_authorised' => 'المُصدَر أكثر من المصرَّح به.',
         'more_than_was_issued' => 'المدفوع أكثر من المُصدَر.',
@@ -59,12 +63,17 @@ return [
         'the_incorporation_act_has_been_superseded' => 'حلّ قرار أحدث محل قرار تأسيس هذه الشركة.',
         'the_incorporation_act_has_no_decision_date' => 'قرار تأسيس هذه الشركة لا يذكر تاريخ اتخاذه.',
         'the_proof_was_withdrawn' => 'سُحب إثبات تسجيله لدى الجهة المختصة.',
+        'nobody_has_approved_it' => 'لم يعتمد أحد قرار تأسيس هذه الشركة.',
+        'the_proof_has_no_paper' => 'التسجيل مدوّن دون المستند الذي يثبته. أرفق المستند بالإثبات.',
         'no_lifecycle_act_for_this_move' => 'لا يوجد قرار مدوَّن بهذا الانتقال.',
         'the_lifecycle_act_is_still_a_draft' => 'قرار هذا الانتقال ما زال مسودة.',
         'the_lifecycle_act_was_withdrawn' => 'سُحب قرار هذا الانتقال.',
         'the_lifecycle_act_has_been_superseded' => 'حلّ قرار أحدث محل قرار هذا الانتقال.',
         'the_lifecycle_act_has_no_decision_date' => 'قرار هذا الانتقال لا يذكر تاريخ اتخاذه.',
         'a_dissolution_needs_the_registrar_and_not_only_the_board' => 'تُحل الشركة حين يشطبها السجل، ولا يوجد إثبات مدوَّن بذلك.',
+        'a_registration_is_still_open' => 'ما زالت الشركة مقيدة لدى إحدى الجهات. أنهِ ذلك التسجيل، أو اذكر لماذا يبقى قائما.',
+        'a_step_of_closing_is_still_open' => 'لم يكتمل العمل على إغلاق هذه الشركة.',
+        'a_dissolved_company_is_on_no_register' => 'هذه الشركة محلولة، فلا يكون لها تسجيل سارٍ.',
 
         'close_it_instead' => 'أغلق هذا الموقع ليكون له آخر يوم.',
         'already_closed' => 'سبق إغلاق هذا الموقع.',
@@ -99,6 +108,7 @@ return [
         'functional_currency' => 'عملة حساباتها',
         'registration_number' => 'رقم السجل',
         'formation_date' => 'تاريخ التأسيس',
+        'registered_address' => 'العنوان المسجل',
         'establishment' => 'المواقع التي تعمل منها',
         'tax_registration' => 'التسجيلات الضريبية',
         'shareholder' => 'المساهمون',
@@ -154,6 +164,22 @@ return [
         'not_recorded' => 'لم يدوّن أحد متى تبدأ السنة المالية.',
     ],
 
+    'particulars' => [
+        'name' => 'الاسم',
+        'name_ar' => 'الاسم بالعربية',
+        'kind' => 'مخطَّط لها أو مسجَّلة',
+        'status' => 'الحالة',
+        'country_code' => 'الدولة',
+        'jurisdiction_id' => 'مكان التسجيل',
+        'entity_form' => 'الشكل القانوني',
+        'registration_number' => 'رقم السجل',
+        'tax_identification_number' => 'الرقم الضريبي',
+        'functional_currency' => 'عملة الدفاتر',
+        'tax_residency_country' => 'دولة الإقامة الضريبية',
+        'formation_date' => 'تاريخ التأسيس',
+        'dissolution_date' => 'تاريخ الحل',
+    ],
+
     'fields' => [
         'name' => 'الاسم',
         'percentage' => 'النسبة المئوية',
@@ -207,6 +233,8 @@ return [
         'paid_up_amount' => 'رأس المال المدفوع',
         'shares' => 'عدد الأسهم',
         'nominal_value' => 'القيمة الاسمية للسهم',
+        'address' => 'العنوان',
+        'address_ar' => 'العنوان بالعربية',
     ],
 
     'choices' => [

@@ -1,0 +1,284 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\LegalFactKey;
+use App\Jobs\ReevaluateAfterChange;
+use App\Models\AuditLog;
+use App\Models\Company;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityChange;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RecordsALegalEntity;
+use Tests\TestCase;
+
+/**
+ * A decision from its first draft to the day an authority registers it, over HTTP.
+ *
+ * At every step the record says where the decision stands and what it has done in law, and the
+ * company itself changes at the last step and at no other.
+ */
+final class RegisteredAmendmentTest extends TestCase
+{
+    use RecordsALegalEntity;
+    use RefreshDatabase;
+
+    private const ORDINARY = [
+        'particulars' => ['business' => 'Example business'],
+        'decided_by_body' => 'shareholders_extraordinary',
+        'decision_mode' => 'meeting',
+        'decided_on' => '2024-05-01',
+    ];
+
+    private Company $company;
+
+    private LegalEntity $entity;
+
+    private User $clerk;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [, $this->company] = $this->seedCompanies();
+        $this->entity = $this->entityOf($this->company, ['name' => 'Example Trading', 'entity_form' => 'Limited company']);
+        $this->clerk = $this->granted([
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES, Permissions::LEGAL_APPROVE_ACTIONS,
+        ], $this->company);
+    }
+
+    #[Test]
+    public function an_amendment_changes_the_company_on_the_day_it_is_registered_and_not_before(): void
+    {
+        Queue::fake();
+        $this->factOn($this->entity, LegalFactKey::REGISTERED_ADDRESS, ['address' => 'Old Street 1']);
+        $act = $this->draft($this->amendment());
+
+        // The server writes down what the record says today beside what it is to say.
+        $this->assertSame([
+            ['field' => 'name', 'from' => 'Example Trading', 'to' => 'Example Holdings'],
+            ['field' => 'entity_form', 'from' => 'Limited company', 'to' => 'Joint stock company'],
+            ['field' => 'registered_address', 'from' => 'Old Street 1', 'to' => 'New Street 2'],
+        ], $act['particulars']['changes']);
+        $this->assertSame(['draft', 'draft'], [$act['stage']['key'], $act['effect']['state']]);
+
+        $recorded = $this->putOnRecord((int) $act['id']);
+        $this->assertSame(['recorded', 'awaiting_registration'], [$recorded['stage']['key'], $recorded['effect']['state']]);
+        $this->assertStringContainsString('no effect in law', $recorded['effect']['text']);
+        $this->assertStringContainsString('لا أثر له قانونا', $recorded['effect']['text_ar']);
+
+        // Decided, on record, and nothing about the company is different.
+        $this->assertSame(['Example Trading', 'Limited company', 'Old Street 1'], $this->identity());
+        $this->assertSame(0, LegalEntityChange::query()->withoutLegalEntityScope()->count());
+
+        $applied = $this->prove((int) $act['id'], '2024-05-20')->assertCreated()->json('meta.applied');
+
+        $this->assertSame('applied', $applied['state']);
+        $this->assertSame(['name', 'entity_form', 'registered_address'], array_column($applied['fields'], 'key'));
+        $this->assertSame(['Example Holdings', 'Joint stock company', 'New Street 2'], $this->identity());
+        $this->assertSame('registered', $this->read((int) $act['id'])['effect']['state']);
+        Queue::assertPushed(ReevaluateAfterChange::class, 1);
+
+        // Who, and what each of them said before.
+        $line = AuditLog::query()->where('action', 'legal.entity.amended')->sole();
+        $this->assertSame($this->clerk->id, $line->user_id);
+        $this->assertEquals([
+            'name' => ['from' => 'Example Trading', 'to' => 'Example Holdings'],
+            'entity_form' => ['from' => 'Limited company', 'to' => 'Joint stock company'],
+            'registered_address' => ['from' => 'Old Street 1', 'to' => 'New Street 2'],
+        ], $line->changes);
+
+        // The day before, the company is still what it was.
+        $twin = fn (string $on): array => $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'twin', 'as_of='.$on))->assertOk()->json('data.entity');
+        $this->assertSame(['Example Trading', 'Limited company'], [$twin('2024-05-19')['name'], $twin('2024-05-19')['entity_form']]);
+        $this->assertSame(['Example Holdings', 'Joint stock company'], [$twin('2024-05-20')['name'], $twin('2024-05-20')['entity_form']]);
+    }
+
+    #[Test]
+    public function a_refusal_by_the_authority_changes_nothing_and_is_kept(): void
+    {
+        $act = (int) $this->draft($this->amendment())['id'];
+        $this->putOnRecord($act);
+
+        $this->prove($act, null, ['outcome' => 'refused'])->assertCreated()->assertJsonPath('meta.applied', null);
+
+        $this->assertSame(['Example Trading', 'Limited company', null], $this->identity());
+        $this->assertSame('refused', $this->read($act)['effect']['state']);
+        $this->assertSame(['refused'], array_column($this->read($act)['registrations'], 'outcome'));
+    }
+
+    /** A company with its new name and its old address is a company nobody registered. */
+    #[Test]
+    public function all_of_it_is_applied_or_none_and_the_reason_is_said(): void
+    {
+        // Another address is on record from the very day the registrar gives, and one of the two is wrong.
+        $this->factOn($this->entity, LegalFactKey::REGISTERED_ADDRESS, ['address' => 'Old Street 1'], '2024-05-20');
+        $act = (int) $this->draft($this->amendment())['id'];
+        $this->putOnRecord($act);
+
+        $applied = $this->prove($act, '2024-05-20')->assertCreated()->json('meta.applied');
+
+        $this->assertSame(['not_applied', []], [$applied['state'], $applied['fields']]);
+        $this->assertSame(['dated_on_or_before_what_it_replaces:effective_from'], $applied['problems']);
+        $this->assertNotEmpty($applied['reasons'][0]['text_ar']);
+        $this->assertSame(['Example Trading', 'Limited company', 'Old Street 1'], $this->identity());
+        $this->assertSame(0, LegalEntityChange::query()->withoutLegalEntityScope()->count());
+        // The proof is a fact of its own and stands.
+        $this->assertTrue($this->read($act)['registrations'][0]['standing']);
+    }
+
+    #[Test]
+    public function a_second_authority_registering_the_same_change_moves_nothing_again(): void
+    {
+        $act = (int) $this->draft($this->amendment())['id'];
+        $this->putOnRecord($act);
+        $this->prove($act, '2024-05-20')->assertCreated();
+
+        $this->prove($act, '2024-06-20', ['external_party' => 'Example Chamber'])->assertCreated()->assertJsonPath('meta.applied.state', 'already');
+        $this->assertSame(1, AuditLog::query()->where('action', 'legal.entity.amended')->count());
+    }
+
+    #[Test]
+    public function a_resolution_goes_from_draft_to_record_and_each_step_says_what_it_is(): void
+    {
+        $paper = $this->paperOf($this->entity, 'shareholder_document', 'Signed resolution');
+        $draft = $this->draft([
+            'kind' => GovernanceActKind::RESOLUTION_OTHER, 'title' => 'Dividend policy', 'title_ar' => 'سياسة التوزيعات',
+            'particulars' => [
+                'business' => 'To keep a reserve', 'text' => 'It is resolved.', 'text_ar' => 'تقرر ما يلي.',
+                'signed_by' => [['name' => 'Signatory One', 'capacity' => 'Chair']], 'document_ids' => [$paper->id],
+            ],
+        ]);
+        $id = (int) $draft['id'];
+        $this->assertSame(['draft', 'Signed resolution'], [$draft['stage']['key'], $draft['documents'][0]['title']]);
+
+        $asked = (int) $this->write($id, 'recording')->assertStatus(202)->json('data.approval_id');
+        $this->assertSame('proposed', $this->read($id)['stage']['key']);
+
+        $this->agreeTo($asked, $this->entity);
+        $this->assertSame('agreed', $this->read($id)['stage']['key']);
+
+        $recorded = $this->write($id, 'record', ['approval_id' => $asked])->assertOk()->json('data');
+        $this->assertSame(['recorded', 'registration_not_settled'], [$recorded['stage']['key'], $recorded['effect']['state']]);
+
+        // Every part of it by name, in the order the kind asks for it.
+        $full = $this->read($id);
+        $this->assertSame(['business', 'text', 'text_ar', 'signed_by', 'document_ids'], array_column($full['details'], 'key'));
+        $this->assertSame(['ما تقرر', 'long_text', 'To keep a reserve'], [$full['details'][0]['name_ar'], $full['details'][0]['type'], $full['details'][0]['value']]);
+
+        // On record it is not edited. It is followed by another.
+        $this->revise($id, ['kind' => GovernanceActKind::RESOLUTION_OTHER, 'title' => 'Another policy'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['not_drafted']);
+        $next = (int) $this->draft(['kind' => GovernanceActKind::RESOLUTION_OTHER, 'title' => 'New policy', 'supersedes_act_id' => $id])['id'];
+        $this->putOnRecord($next);
+        $this->write($id, 'supersession', ['successor_act_id' => $next, 'reason' => 'The policy changed'])->assertOk();
+
+        $old = $this->read($id);
+        $this->assertSame(['superseded', 'ended', $next, 'To keep a reserve'], [
+            $old['stage']['key'], $old['effect']['state'], $old['superseded_by']['id'], $old['particulars']['business'],
+        ]);
+    }
+
+    /** What was agreed to and what is there now are both given, so that whoever is refused can compare. */
+    #[Test]
+    public function a_draft_changed_after_it_was_agreed_cannot_be_recorded_on_that_agreement(): void
+    {
+        $said = ['kind' => GovernanceActKind::RESOLUTION_OTHER, 'title' => 'Dividend policy'];
+        $draft = $this->draft($said);
+        $id = (int) $draft['id'];
+        $asked = (int) $this->write($id, 'recording')->json('data.approval_id');
+        $this->agreeTo($asked, $this->entity);
+
+        $changed = $this->revise($id, ['title' => 'Another policy'] + $said)->assertOk()->json('data');
+        $this->assertSame('draft', $changed['stage']['key']);
+        $this->assertNotSame($draft['content_digest'], $changed['content_digest']);
+
+        $refused = $this->write($id, 'record', ['approval_id' => $asked])->assertUnprocessable();
+        $this->assertContains('digest_mismatch', $refused->json('problems'));
+        $this->assertSame(['approved' => $draft['content_digest'], 'now' => $changed['content_digest']], $refused->json('digests'));
+        $this->assertSame('drafted', $this->read($id)['record_state']);
+    }
+
+    /** @return array<string, mixed> */
+    private function amendment(): array
+    {
+        return [
+            'kind' => GovernanceActKind::CONSTITUTIONAL_AMENDMENT,
+            'title' => 'Name, form and seat',
+            'particulars' => ['what_changed' => 'Three articles', 'changes' => [
+                ['field' => 'name', 'to' => 'Example Holdings'],
+                ['field' => 'entity_form', 'to' => 'Joint stock company'],
+                ['field' => 'registered_address', 'to' => 'New Street 2'],
+            ]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $act
+     * @return array<string, mixed>
+     */
+    private function draft(array $act): array
+    {
+        return $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'governance-acts'), $act + self::ORDINARY)
+            ->assertCreated()->json('data');
+    }
+
+    /** @param  array<string, mixed>  $act */
+    private function revise(int $id, array $act): TestResponse
+    {
+        return $this->actingAs($this->clerk)->patchJson($this->entityUrl($this->entity, 'governance-acts/'.$id), $act + self::ORDINARY);
+    }
+
+    /** @return array<string, mixed> */
+    private function putOnRecord(int $act): array
+    {
+        $asked = (int) $this->write($act, 'recording')->assertStatus(202)->json('data.approval_id');
+        $this->agreeTo($asked, $this->entity);
+
+        return $this->write($act, 'record', ['approval_id' => $asked])->assertOk()->json('data');
+    }
+
+    /** @param  array<string, mixed>  $more */
+    private function prove(int $act, ?string $on, array $more = []): TestResponse
+    {
+        $proof = $more + [
+            'outcome' => 'registered', 'external_party' => 'Example Registrar', 'requirement' => 'required', 'filed_on' => '2024-05-10',
+            'evidence_document_id' => $this->paperOf($this->entity, 'incorporation_document', 'Registry extract')->id,
+        ] + ($on === null ? [] : ['registered_on' => $on, 'authority_reference' => 'EX-REG-1', 'instrument_kind' => 'registry_extract']);
+
+        $asked = (int) $this->write($act, 'registrations/attestation', $proof)->assertStatus(202)->json('data.approval_id');
+        $this->agreeTo($asked, $this->entity);
+
+        return $this->write($act, 'registrations/attest', $proof + ['approval_id' => $asked]);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function write(int $act, string $path, array $body = []): TestResponse
+    {
+        return $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'governance-acts/'.$act.'/'.$path), $body);
+    }
+
+    /** @return array<string, mixed> */
+    private function read(int $act): array
+    {
+        return $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'governance-acts/'.$act))->assertOk()->json('data');
+    }
+
+    /** @return array{0: string, 1: ?string, 2: ?string} name, form and address as the record has them now */
+    private function identity(): array
+    {
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->findOrFail($this->entity->id);
+        $address = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'facts', 'fact_key='.LegalFactKey::REGISTERED_ADDRESS))->json('data.0.value.address');
+
+        return [$entity->name, $entity->entity_form, $address];
+    }
+}

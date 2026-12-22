@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Tax\TaxRegistrations;
 use App\Models\FiscalPosition;
@@ -54,6 +55,7 @@ final class RegistrationRegister
 
     public function __construct(
         private readonly LegalEntityContext $entities,
+        private readonly LifecycleCases $closing,
         private readonly ChangeLog $changes = new ChangeLog,
     ) {}
 
@@ -86,6 +88,7 @@ final class RegistrationRegister
                 $entity, LegalEntityChange::REGISTRATION, (int) $registration->id, (string) $registration->kind,
                 LegalEntityChange::RECORDED, $said, $by, material: true, after: $given,
             );
+            $this->closing->follow($registration);
 
             return [$registration->refresh(), []];
         });
@@ -111,6 +114,7 @@ final class RegistrationRegister
                 ...$this->problemsWith($entity, $given, $registration),
                 ...self::sayingProblems($said),
                 ...$said->problemsFor((int) $entity->id, self::DECISIONS),
+                ...RecordHistory::orderProblems($registration, LegalEntityChange::REGISTRATION, $moved, $said),
             ];
 
             if ($problems !== []) {
@@ -124,6 +128,7 @@ final class RegistrationRegister
                 material: array_diff(array_keys($moved), self::BEARS_ON_NO_DUTY) !== [],
                 action: $ended && ! $said->isCorrection ? LegalEntityChange::ENDED : null,
             );
+            $this->closing->follow($registration);
 
             return [$registration->refresh(), []];
         });
@@ -189,6 +194,10 @@ final class RegistrationRegister
             // Nobody has formed it, so no authority can have registered it. An application can be
             // under way, which is what pending says.
             $problems[] = 'planned_entity_cannot_be_registered:status';
+        }
+
+        if ($entity->status === 'dissolved' && in_array($status, ['active', 'suspended'], true)) {
+            $problems[] = 'a_dissolved_company_is_on_no_register:status';
         }
 
         if (in_array($status, self::OVER, true) && $value('effective_to') === null) {

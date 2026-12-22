@@ -199,10 +199,16 @@ final class FactField
         }
     }
 
-    private static function problem(string $key, string $field, mixed $given): ?string
+    /**
+     * What is wrong with one value of a type, or null.
+     *
+     * Asked by every register that holds typed fields, so an amount is one thing on a shareholding
+     * and on the mandate that lets somebody sign for it.
+     *
+     * @param  list<string>  $choices
+     */
+    public static function problemOfType(string $type, mixed $given, array $choices = []): ?string
     {
-        $type = self::typeOf($key, $field);
-
         return match ($type) {
             self::PERCENTAGE => self::percentageProblem($given),
             self::AMOUNT => self::amountProblem($given),
@@ -216,9 +222,14 @@ final class FactField
             self::YES_NO => is_bool($given) ? null : 'not_yes_or_no',
             self::EMAIL => is_string($given) && filter_var($given, FILTER_VALIDATE_EMAIL) !== false ? null : 'not_an_address',
             self::LAST_FOUR => is_string($given) && preg_match('/^[0-9A-Z]{4}$/D', $given) === 1 ? null : 'not_four_characters',
-            self::CHOICE => in_array($given, self::choicesFor($key, $field), true) ? null : 'not_on_the_list',
+            self::CHOICE => in_array($given, $choices, true) ? null : 'not_on_the_list',
             default => self::textProblem($given),
         };
+    }
+
+    private static function problem(string $key, string $field, mixed $given): ?string
+    {
+        return self::problemOfType(self::typeOf($key, $field), $given, self::choicesFor($key, $field));
     }
 
     private static function percentageProblem(mixed $given): ?string

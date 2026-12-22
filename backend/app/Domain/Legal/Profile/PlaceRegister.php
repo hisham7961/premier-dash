@@ -221,6 +221,7 @@ final class PlaceRegister
             ...$this->problemsWith($entity, $given, $place),
             ...self::sayingProblems($said),
             ...$said->problemsFor((int) $entity->id, self::DECISIONS),
+            ...RecordHistory::orderProblems($place, LegalEntityChange::ESTABLISHMENT, $moved, $said),
         ];
 
         if ($problems !== []) {

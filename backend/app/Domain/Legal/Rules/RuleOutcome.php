@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Products\ProductRequirement;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\TaxRelief;
@@ -83,11 +84,20 @@ final class RuleOutcome
      */
     public const LOSS_RELIEF = 'loss_relief';
 
+    /**
+     * How much of a company has to be represented for its owners to decide anything, and how long
+     * before the day they have to be told.
+     *
+     * A law's to state, and different for an ordinary meeting and an extraordinary one. Without an
+     * approved rule of this kind a meeting's quorum is unknown, whoever was in the room.
+     */
+    public const MEETING_QUORUM = 'meeting_quorum';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
-        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF,
+        self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
     ];
 
     /**
@@ -179,7 +189,8 @@ final class RuleOutcome
      * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
      * `period_days` (1-366), `currency` (three capital letters), `price_treatment`, `taxable_base`
-     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s).
+     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s),
+     * `body` (who met, as a recorded decision names them).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -319,6 +330,16 @@ final class RuleOutcome
             'dated_by' => ['rule_key', false],
         ],
 
+        self::MEETING_QUORUM => [
+            // Of the whole company, as a percentage.
+            'share' => ['decimal', true],
+            'unit' => ['unit', true],
+            // Left out where the law says one thing for every meeting.
+            'body' => ['body', false],
+            'notice_days' => ['integer', false],
+            'basis' => ['text', false],
+        ],
+
         self::RECORD_KEEPING => [
             'years' => ['integer', false],
             'months' => ['integer', false],
@@ -413,6 +434,7 @@ final class RuleOutcome
             'part_period' => is_string($value) && in_array($value, self::PART_PERIODS, true) ? [] : $wrong,
             'period_days' => is_int($value) && $value >= 1 && $value <= 366 ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
+            'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
@@ -519,6 +541,16 @@ final class RuleOutcome
 
         if ($kind === self::EXEMPTION) {
             $problems = array_merge($problems, TaxRelief::problemsWith($outcome));
+        }
+
+        if ($kind === self::MEETING_QUORUM) {
+            if ($has('unit') && $outcome['unit'] !== 'percent') {
+                $problems[] = 'a_quorum_is_a_percentage:meeting_quorum';
+            }
+
+            if ($has('share') && ! self::isAShareOfAWhole($outcome['share'])) {
+                $problems[] = 'a_quorum_is_between_0_and_100:meeting_quorum';
+            }
         }
 
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {

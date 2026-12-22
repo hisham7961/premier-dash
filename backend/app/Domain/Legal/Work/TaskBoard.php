@@ -11,6 +11,7 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalGuardrailDecision;
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
@@ -492,6 +493,12 @@ final class TaskBoard
                 ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalLifecycleStage) {
+            // No jurisdiction of its own: a step can be about a bank in one place and a register in
+            // another.
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

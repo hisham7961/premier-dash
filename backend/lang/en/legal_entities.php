@@ -53,6 +53,10 @@ return [
 
         // Holdings and capital.
         'over_one_hundred' => 'This would take the holdings of this class past one hundred per cent.',
+        'no_longer_held' => 'That holding had already ended.',
+        'more_than_they_hold' => 'That is more than they hold.',
+        'the_same_holder' => 'The one giving and the one receiving are the same.',
+        'another_class' => 'That holding is in another class of shares.',
         'not_the_functional_currency' => 'Capital is recorded in the currency the company keeps its accounts in.',
         'more_than_was_authorised' => 'More was issued than was authorised.',
         'more_than_was_issued' => 'More was paid up than was issued.',
@@ -69,12 +73,17 @@ return [
         'the_incorporation_act_has_been_superseded' => 'A later decision replaced the one to form this company.',
         'the_incorporation_act_has_no_decision_date' => 'The decision to form this company does not say when it was taken.',
         'the_proof_was_withdrawn' => 'The proof that an authority registered it was taken back.',
+        'nobody_has_approved_it' => 'Nobody has approved the decision to form this company.',
+        'the_proof_has_no_paper' => 'The registration is on record without the paper that shows it. Attach the paper to the proof.',
         'no_lifecycle_act_for_this_move' => 'There is no decision on record for this move.',
         'the_lifecycle_act_is_still_a_draft' => 'The decision for this move is still a draft.',
         'the_lifecycle_act_was_withdrawn' => 'The decision for this move was withdrawn.',
         'the_lifecycle_act_has_been_superseded' => 'A later decision replaced the one for this move.',
         'the_lifecycle_act_has_no_decision_date' => 'The decision for this move does not say when it was taken.',
         'a_dissolution_needs_the_registrar_and_not_only_the_board' => 'A company is dissolved when the registrar removes it. No proof of that is on record.',
+        'a_registration_is_still_open' => 'An authority still has this company on its books. End that registration, or say why it is left standing.',
+        'a_step_of_closing_is_still_open' => 'The work of closing this company is not finished.',
+        'a_dissolved_company_is_on_no_register' => 'This company has been dissolved, so no registration of it can be in force.',
 
         // Places and registrations.
         'close_it_instead' => 'Close this place to give it a last day.',
@@ -111,6 +120,7 @@ return [
         'functional_currency' => 'Currency of its accounts',
         'registration_number' => 'Registration number',
         'formation_date' => 'Day it was formed',
+        'registered_address' => 'Registered address',
         'establishment' => 'Places it operates from',
         'tax_registration' => 'Tax registrations',
         'shareholder' => 'Shareholders',
@@ -167,6 +177,23 @@ return [
         'not_recorded' => 'Nobody has recorded when the financial year opens.',
     ],
 
+    /** The company's own particulars, as they are called where one of them changed. */
+    'particulars' => [
+        'name' => 'Name',
+        'name_ar' => 'Name in Arabic',
+        'kind' => 'Planned or registered',
+        'status' => 'State',
+        'country_code' => 'Country',
+        'jurisdiction_id' => 'Place of registration',
+        'entity_form' => 'Legal form',
+        'registration_number' => 'Registration number',
+        'tax_identification_number' => 'Tax number',
+        'functional_currency' => 'Currency of its books',
+        'tax_residency_country' => 'Country of tax residence',
+        'formation_date' => 'Formed on',
+        'dissolution_date' => 'Dissolved on',
+    ],
+
     'fields' => [
         'name' => 'Name',
         'percentage' => 'Percentage',
@@ -220,6 +247,8 @@ return [
         'paid_up_amount' => 'Paid-up capital',
         'shares' => 'Number of shares',
         'nominal_value' => 'Nominal value of a share',
+        'address' => 'Address',
+        'address_ar' => 'Address in Arabic',
     ],
 
     'choices' => [

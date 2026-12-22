@@ -1600,6 +1600,7 @@ export default {
                 certificate: 'Certificate',
                 related_party: 'Related party',
                 share_capital: 'Share capital',
+                registered_address: 'Registered address',
             },
             factField: {
                 name: 'Name',

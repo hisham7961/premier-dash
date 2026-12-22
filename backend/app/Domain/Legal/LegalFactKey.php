@@ -71,6 +71,9 @@ final class LegalFactKey
 
     public const FISCAL_PERIOD = 'fiscal_period';
 
+    /** Where the law writes to the company, which is often not where it works. */
+    public const REGISTERED_ADDRESS = 'registered_address';
+
     public const LICENCE = 'licence';
 
     public const CERTIFICATE = 'certificate';
@@ -205,6 +208,7 @@ final class LegalFactKey
             // `first_from` and `first_to` are the bounds of the first period where they are not a
             // full year: a company formed in June, or one that chose eighteen months.
             self::FISCAL_PERIOD => [false, ['start_month', 'start_day'], ['basis', 'grain', 'first_from', 'first_to']],
+            self::REGISTERED_ADDRESS => [false, ['address'], ['address_ar', 'country', 'jurisdiction_code']],
             self::LICENCE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
             self::CERTIFICATE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
             self::RELATED_PARTY => [false, ['name'], ['relationship', 'country', 'identifier']],
@@ -238,6 +242,7 @@ final class LegalFactKey
         self::TAX_CLASSIFICATION,
         self::FISCAL_PERIOD,
         self::SHARE_CAPITAL,
+        self::REGISTERED_ADDRESS,
     ];
 
     /**

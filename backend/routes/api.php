@@ -64,6 +64,8 @@ use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
+use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
+use App\Http\Controllers\Api\V1\Legal\EntityLifecycleController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
 use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
@@ -1369,6 +1371,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('act')->name('governance-acts.show');
                     Route::get('{entity}/governance-standing', [GovernanceActController::class, 'standing'])
                         ->whereNumber('entity')->name('governance-standing');
+                    Route::get('{entity}/authorities', [EntityGovernanceController::class, 'authorities'])
+                        ->whereNumber('entity')->name('authorities');
+                    Route::get('{entity}/capital', [EntityGovernanceController::class, 'capital'])
+                        ->whereNumber('entity')->name('capital');
+                    Route::get('{entity}/lifecycle', [EntityLifecycleController::class, 'index'])
+                        ->whereNumber('entity')->name('lifecycle.index');
+                    Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])
+                        ->whereNumber('entity')->name('timeline');
+                    Route::get('{entity}/successions', [EntityGovernanceController::class, 'successions'])
+                        ->whereNumber('entity')->name('successions.index');
 
                     /*
                     | §21's risk register. `legal.view` opens the register; the money inside it
@@ -1706,6 +1718,34 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
                             Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
                             Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
+
+                            // Whoever moves somebody's shares has to be able to see whose they are.
+                            // Without it, a refusal for asking too much would be a way to find out
+                            // how much somebody holds.
+                            Route::post('{entity}/ownership/transfers', [EntityGovernanceController::class, 'transfer'])
+                                ->middleware('permission:legal.view_sensitive_parties')->name('ownership.transfer');
+                        });
+
+                        // Links between a decision and what came of it, and between one company and
+                        // the one that followed it. No row at either end changes.
+                        Route::whereNumber(['entity', 'act', 'succession'])->group(function (): void {
+                            Route::post('{entity}/governance-acts/{act}/outcome', [EntityGovernanceController::class, 'outcome'])->name('governance-acts.outcome');
+                            Route::post('{entity}/successions', [EntityGovernanceController::class, 'succeed'])->name('successions.store');
+                            Route::post('{entity}/successions/{succession}/withdraw', [EntityGovernanceController::class, 'withdrawSuccession'])->name('successions.withdraw');
+                        });
+
+                        // Forming a company and closing one. The steps are work and prove nothing by
+                        // themselves; `promotion` is refused until the registrar's paper is on file.
+                        Route::whereNumber(['entity', 'case', 'stage', 'opening'])->name('lifecycle.')->group(function (): void {
+                            Route::get('{entity}/lifecycle/people', [EntityLifecycleController::class, 'people'])->name('people');
+                            Route::post('{entity}/lifecycle/cases', [EntityLifecycleController::class, 'store'])->name('store');
+                            Route::post('{entity}/lifecycle/cases/{case}/give-up', [EntityLifecycleController::class, 'giveUp'])->name('give-up');
+                            Route::patch('{entity}/lifecycle/stages/{stage}', [EntityLifecycleController::class, 'assign'])->name('assign');
+                            Route::post('{entity}/lifecycle/stages/{stage}/outcome', [EntityLifecycleController::class, 'settle'])->name('settle');
+                            Route::post('{entity}/promotion', [EntityLifecycleController::class, 'promote'])->name('promote');
+                            Route::post('{entity}/bank-openings', [EntityLifecycleController::class, 'askBank'])->name('bank-openings.store');
+                            Route::patch('{entity}/bank-openings/{opening}', [EntityLifecycleController::class, 'changeRequest'])->name('bank-openings.update');
+                            Route::post('{entity}/bank-openings/{opening}/answer', [EntityLifecycleController::class, 'answer'])->name('bank-openings.answer');
                         });
 
                         /*

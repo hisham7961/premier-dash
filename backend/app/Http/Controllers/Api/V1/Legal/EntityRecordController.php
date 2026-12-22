@@ -25,6 +25,9 @@ use Illuminate\Http\Request;
  */
 abstract class EntityRecordController extends Controller
 {
+    /** The language file this controller's refusals are worded in. */
+    protected const CATALOGUE = 'legal_entities';
+
     /** Problems that mean the reader does not reach the record, whatever else is wrong. */
     private const OUT_OF_REACH = ['unknown:legal_entity', 'unknown:fact', 'unknown:record', 'unknown:case', 'unknown:import'];
 
@@ -88,14 +91,14 @@ abstract class EntityRecordController extends Controller
     protected function refused(array $problems, array $with = []): JsonResponse
     {
         $response = array_intersect($problems, self::OUT_OF_REACH) === []
-            ? Refusal::because($problems, 'legal_entities')
-            : Refusal::notFound('legal_entities');
+            ? Refusal::because($problems, static::CATALOGUE)
+            : Refusal::notFound(static::CATALOGUE);
 
         return $response->setData([...$response->getData(true), 'problems' => $problems, ...$with]);
     }
 
     protected function notFound(): JsonResponse
     {
-        return Refusal::notFound('legal_entities');
+        return Refusal::notFound(static::CATALOGUE);
     }
 }

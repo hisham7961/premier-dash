@@ -88,6 +88,9 @@ class Task extends Model
     /** Putting right the record that led a guardrail to a wrong answer. */
     public const GUARDRAIL_REMEDIATION = 'guardrail_remediation';
 
+    /** One step of forming a company or closing one: who does it and by when. The step keeps its proof. */
+    public const LIFECYCLE_STAGE = 'lifecycle_stage';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
 
@@ -123,6 +126,7 @@ class Task extends Model
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
+        self::LIFECYCLE_STAGE,
     ];
 
     public const SCOPE_GLOBAL = 'global';

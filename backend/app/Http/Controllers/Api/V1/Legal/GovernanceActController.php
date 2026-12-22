@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Permissions;
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Governance\Meeting;
+use App\Domain\Legal\Profile\RegisteredAmendments;
 use App\Http\Controllers\Controller;
+use App\Http\Support\EntityActs;
+use App\Http\Support\Refusal;
+use App\Http\Support\Words;
+use App\Jobs\ReevaluateAfterChange;
+use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
@@ -19,19 +26,14 @@ use Illuminate\Http\Request;
  * §18's register: what a body decided, and the separate proof an authority acted on it.
  *
  * Every write goes through {@see GovernanceRegistry}, which is the only writer of both tables and
- * the only place an approval for one is composed. This controller validates shapes, applies §5's
- * masking on the way out, and turns a list of problem keys into a 422 — it decides nothing.
+ * the only place an approval for one is composed. This controller validates shapes, hands what goes
+ * out to {@see EntityActs}, where it is masked, and turns a list of problems into sentences. It
+ * decides nothing.
  *
  * ## The masking, and what it costs the filters
  *
- * Twelve of the twenty-five kinds are `sensitive`: a share transfer, a UBO change, an officer
- * change. Their title and particulars name people, so a reader without
- * `legal.view_sensitive_parties` gets the kind, the dates, the state and the proofs, and not the
- * words. `title_ar` is masked by name alongside `title`, because masking the English title and
- * publishing the Arabic one returns the protected name one field lower down — on a payload that
- * visibly looks masked.
- *
- * The index therefore filters on `kind`, `record_state`, the decision dates and whether a proof
+ * Half the kinds name people, and a reader without `legal.view_sensitive_parties` does not get the
+ * words of one. The index therefore filters on `kind`, `record_state`, the decision dates and whether a proof
  * stands, and on nothing else. A `?title=` filter is a binary search over content the reader may
  * not read: ask it two hundred times and the masking has told you the title. That is why the
  * filters are a closed list here rather than whatever the client sends.
@@ -45,7 +47,12 @@ use Illuminate\Http\Request;
  */
 final class GovernanceActController extends Controller
 {
-    public function __construct(private readonly GovernanceRegistry $registry) {}
+    public function __construct(
+        private readonly GovernanceRegistry $registry,
+        private readonly RegisteredAmendments $amendments,
+        private readonly Meeting $meetings,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /**
      * The vocabulary a client needs before it can render a form.
@@ -67,6 +74,10 @@ final class GovernanceActController extends Controller
                 'optional_particulars' => $optional,
                 'may_cause' => $mayCause,
                 'default_requirement' => $requirement,
+                'fields' => [
+                    ...array_map(static fn (string $field): array => EntityActs::field($key, $field, required: true), $required),
+                    ...array_map(static fn (string $field): array => EntityActs::field($key, $field, required: false), $optional),
+                ],
             ];
         }
 
@@ -80,6 +91,11 @@ final class GovernanceActController extends Controller
                 'instruments' => LegalGovernanceActRegistration::INSTRUMENTS,
                 'requirements' => GovernanceActKind::REQUIREMENTS,
                 'sensitive_kinds' => GovernanceActKind::sensitiveKinds(),
+                // What a decision of any kind may carry besides its own particulars.
+                'on_any' => array_map(
+                    static fn (string $field): array => EntityActs::field(GovernanceActKind::RESOLUTION_OTHER, $field, required: false),
+                    GovernanceActKind::ON_ANY,
+                ),
             ],
         ]);
     }
@@ -115,34 +131,43 @@ final class GovernanceActController extends Controller
             ->orderByDesc('id');
 
         return response()->json([
-            'data' => $query->get()->map(fn (LegalGovernanceAct $act) => $this->present($act, $request))->all(),
+            'data' => $this->acts($request)->all($query->get()),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'note' => 'A recorded act is this platform\'s record of a decision. It does not '
                     .'incorporate, authorise, transfer ownership or dissolve anything; the separate '
                     .'proof below each act is what an authority did about it.',
-                'note_ar' => 'الفعل المسجَّل هو سِجلّ هذه المنصّة لقرارٍ اتُّخذ. وهو لا يؤسّس شركةً ولا '
-                    .'يفوّض ولا ينقل ملكيةً ولا يحلّ شيئاً؛ والإثبات المنفصل تحت كل فعل هو ما فعلته الجهة.',
+                'note_ar' => 'القرار المدوَّن هنا هو سجل هذه المنصة لقرار اتُّخذ. وهو لا يؤسس شركة ولا '
+                    .'يفوض أحدا ولا ينقل ملكية ولا يحل شيئا، والإثبات المنفصل تحت كل قرار هو ما فعلته الجهة.',
             ],
         ]);
     }
 
-    /** One act, with its proofs, its supersession chain and the approval that recorded it. */
+    /** One act: everything it says, its proofs, and the acts before, after and under it. */
     public function show(Request $request, LegalEntity $entity, LegalGovernanceAct $act): JsonResponse
     {
         $this->belongsTo($act, $entity);
 
+        $acts = $this->acts($request);
+        $near = LegalGovernanceAct::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where(static fn ($query) => $query
+                ->whereKey(array_filter([$act->supersedes_act_id, $act->superseded_by_act_id, $act->authorising_act_id]))
+                ->orWhere('authorising_act_id', $act->id))
+            ->orderBy('decided_on')->orderBy('id')
+            ->get();
+
         return response()->json([
             'data' => [
-                ...$this->present($act, $request),
-                'registrations' => $act->registrations()
-                    ->orderBy('id')
-                    ->get()
-                    ->map(fn (LegalGovernanceActRegistration $proof) => $this->presentProof($proof))
-                    ->all(),
-                'supersedes' => $this->summarise($act->supersedes_act_id, $request),
-                'superseded_by' => $this->summarise($act->superseded_by_act_id, $request),
-                'authorised_by' => $this->summarise($act->authorising_act_id, $request),
+                ...$acts->inFull($act),
+                'supersedes' => $acts->summary($near->find($act->supersedes_act_id)),
+                'superseded_by' => $acts->summary($near->find($act->superseded_by_act_id)),
+                'authorised_by' => $acts->summary($near->find($act->authorising_act_id)),
+                // What was decided under it: the resolutions a meeting passed, the transfers in a merger.
+                'carried_out_by' => $near->where('authorising_act_id', $act->id)->toBase()->map($acts->summary(...))->values()->all(),
+                'meeting' => $act->kind === GovernanceActKind::SHAREHOLDER_MEETING && ! $acts->isMasked($act)
+                    ? $acts->meeting($this->meetings->of($act, $entity))
+                    : null,
             ],
             'meta' => ['legal_entity_id' => (int) $entity->id],
         ]);
@@ -196,7 +221,7 @@ final class GovernanceActController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->present($act, $request)], 201);
+        return response()->json(['data' => $this->acts($request)->act($act)], 201);
     }
 
     public function update(Request $request, LegalEntity $entity, LegalGovernanceAct $act): JsonResponse
@@ -213,7 +238,7 @@ final class GovernanceActController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->present($revised, $request)]);
+        return response()->json(['data' => $this->acts($request)->act($revised)]);
     }
 
     public function destroy(Request $request, LegalEntity $entity, LegalGovernanceAct $act): JsonResponse
@@ -262,10 +287,12 @@ final class GovernanceActController extends Controller
         );
 
         if ($recorded === null) {
-            return $this->refused($problems);
+            return $this->refused($problems, in_array('digest_mismatch', $problems, true)
+                ? ['digests' => ['approved' => $this->signedDigest($act, (int) $data['approval_id']), 'now' => $act->content_digest]]
+                : []);
         }
 
-        return response()->json(['data' => $this->present($recorded, $request)]);
+        return response()->json(['data' => $this->acts($request)->act($recorded)]);
     }
 
     public function requestWithdrawal(Request $request, LegalEntity $entity, LegalGovernanceAct $act): JsonResponse
@@ -309,7 +336,7 @@ final class GovernanceActController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->present($withdrawn, $request)]);
+        return response()->json(['data' => $this->acts($request)->act($withdrawn)]);
     }
 
     /**
@@ -349,7 +376,7 @@ final class GovernanceActController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->present($superseded, $request)]);
+        return response()->json(['data' => $this->acts($request)->act($superseded)]);
     }
 
     public function requestAttestation(Request $request, LegalEntity $entity, LegalGovernanceAct $act): JsonResponse
@@ -392,7 +419,10 @@ final class GovernanceActController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->presentProof($proof)], 201);
+        return response()->json([
+            'data' => $this->acts($request)->proof($proof),
+            'meta' => ['applied' => $this->applied($entity, $act, $proof, $this->user($request))],
+        ], 201);
     }
 
     public function requestProofWithdrawal(
@@ -418,13 +448,11 @@ final class GovernanceActController extends Controller
 
         return response()->json([
             'data' => ['approval_id' => (int) $approval->id, 'status' => $approval->status],
-            'meta' => [
-                // Said when it is asked for as well as when it is done: the owner decides whether
-                // to ask, and this is the consequence they are deciding about.
-                'notices' => $this->registry->isLastProofOfExistence($registration)
-                    ? ['this_is_the_last_proof_holding_the_entity_in_existence']
-                    : [],
-            ],
+            // Said when it is asked for as well as when it is done: the owner decides whether to ask,
+            // and this is the consequence they are deciding about.
+            'meta' => self::noticing($this->registry->isLastProofOfExistence($registration)
+                ? ['this_is_the_last_proof_holding_the_entity_in_existence']
+                : []),
         ], 202);
     }
 
@@ -454,126 +482,78 @@ final class GovernanceActController extends Controller
         }
 
         return response()->json([
-            'data' => $this->presentProof($withdrawn),
+            'data' => $this->acts($request)->proof($withdrawn),
             // Reported on success, because it did not block: `legal_entities.kind` still reads
             // whatever it read, and nothing recomputes it.
-            'meta' => ['notices' => $notices],
+            'meta' => self::noticing($notices),
         ]);
     }
 
-    // ── Presentation ─────────────────────────────────────────────────────────────────────
-
     /**
-     * One act, masked for a reader without `legal.view_sensitive_parties`.
+     * What this proof changed on the company's own record, and why where it changed nothing.
      *
-     * Both titles are masked together. Masking the English one and publishing the Arabic one
-     * returns the protected name a field lower down, on a payload that visibly looks masked —
-     * which is worse than not masking at all, because the screen says it is protected.
-     *
-     * The kind, the dates, the body and the state are published either way: they disclose that a
-     * share transfer was recorded, which is exactly what `sensitive` already says, and withholding
-     * them would make the register unreadable rather than private.
-     *
-     * @return array<string, mixed>
-     */
-    private function present(LegalGovernanceAct $act, Request $request): array
-    {
-        $masked = GovernanceActKind::isSensitive((string) $act->kind) && ! $this->maySeeParties($request);
-
-        return [
-            'id' => (int) $act->id,
-            'kind' => $act->kind,
-            'sensitive' => GovernanceActKind::isSensitive((string) $act->kind),
-            'masked' => $masked,
-            'title' => $masked ? null : $act->title,
-            'title_ar' => $masked ? null : $act->title_ar,
-            'particulars' => $masked ? null : ($act->particulars ?? []),
-            'record_state' => $act->record_state,
-            'decided_by_body' => $act->decided_by_body,
-            'body_detail' => $masked ? null : $act->body_detail,
-            'decision_mode' => $act->decision_mode,
-            'decided_on' => $act->decided_on?->toDateString(),
-            'decided_on_is_unknown' => (bool) $act->decided_on_is_unknown,
-            'operative_from' => $act->operative_from?->toDateString(),
-            'operative_to' => $act->operative_to?->toDateString(),
-            'minute_reference' => $masked ? null : $act->minute_reference,
-            'subject_type' => $act->subject_type,
-            'subject_id' => $act->subject_id === null ? null : (int) $act->subject_id,
-            'content_digest' => $act->content_digest,
-            'approval_id' => $act->approval_id === null ? null : (int) $act->approval_id,
-            'recorded_at' => $act->recorded_at?->toIso8601String(),
-            'settled_reason' => $masked ? null : $act->settled_reason,
-            'settled_at' => $act->settled_at?->toIso8601String(),
-            'default_requirement' => GovernanceActKind::defaultRequirement((string) $act->kind),
-            'may_cause' => GovernanceActKind::mayCause((string) $act->kind),
-        ];
-    }
-
-    /**
-     * A proof, unmasked.
-     *
-     * A registrar is not a sensitive party: a certificate number and the name of a government
-     * department are the opposite of private, and they are what makes the proof checkable against
-     * the registry it came from. §5 masks the people a decision is about, not the authorities.
-     *
-     * @return array<string, mixed>
-     */
-    private function presentProof(LegalGovernanceActRegistration $proof): array
-    {
-        return [
-            'id' => (int) $proof->id,
-            'legal_governance_act_id' => (int) $proof->legal_governance_act_id,
-            'outcome' => $proof->outcome,
-            'standing' => $proof->isStanding(),
-            'requirement' => $proof->requirement,
-            'requirement_basis' => $proof->requirement_basis,
-            'external_party' => $proof->external_party,
-            'authority_id' => $proof->authority_id === null ? null : (int) $proof->authority_id,
-            'jurisdiction_id' => $proof->jurisdiction_id === null ? null : (int) $proof->jurisdiction_id,
-            'filed_on' => $proof->filed_on?->toDateString(),
-            'registered_on' => $proof->registered_on?->toDateString(),
-            'authority_reference' => $proof->authority_reference,
-            'instrument_kind' => $proof->instrument_kind,
-            'evidence_reference' => $proof->evidence_reference,
-            'provenance' => $proof->provenance,
-            'confidence' => $proof->confidence,
-            'supersedes_registration_id' => $proof->supersedes_registration_id === null
-                ? null
-                : (int) $proof->supersedes_registration_id,
-            'recorded_at' => $proof->recorded_at?->toIso8601String(),
-            'withdrawn_at' => $proof->withdrawn_at?->toIso8601String(),
-            'withdrawal_reason' => $proof->withdrawal_reason,
-        ];
-    }
-
-    /**
-     * A related act in one line, masked the same way.
+     * Null for a decision that is not about the company's particulars.
      *
      * @return array<string, mixed>|null
      */
-    private function summarise(?int $id, Request $request): ?array
+    private function applied(LegalEntity $entity, LegalGovernanceAct $act, LegalGovernanceActRegistration $proof, User $by): ?array
     {
-        if ($id === null) {
+        if (RegisteredAmendments::changesIn($act) === [] || $proof->outcome !== LegalGovernanceActRegistration::REGISTERED) {
             return null;
         }
 
-        /** @var LegalGovernanceAct|null $act */
-        $act = LegalGovernanceAct::query()->find($id);
+        [$moved, $problems] = $this->amendments->apply($act, $proof, $by);
 
-        if ($act === null) {
-            return null;
+        if ($moved !== []) {
+            $this->audit->log('legal.entity.amended', $entity, $moved, [
+                'legal_entity_id' => (int) $entity->id,
+                'caused_by_act_id' => (int) $act->id,
+                'registration_id' => (int) $proof->id,
+                'effective_on' => $proof->registered_on?->toDateString(),
+            ], $by);
+            ReevaluateAfterChange::ask((int) $entity->id);
         }
 
-        $masked = GovernanceActKind::isSensitive((string) $act->kind) && ! $this->maySeeParties($request);
+        $state = match (true) {
+            $problems !== [] => 'not_applied',
+            $moved === [] => 'already',
+            default => 'applied',
+        };
 
         return [
-            'id' => (int) $act->id,
-            'kind' => $act->kind,
-            'masked' => $masked,
-            'title' => $masked ? null : $act->title,
-            'record_state' => $act->record_state,
-            'decided_on' => $act->decided_on?->toDateString(),
+            'state' => $state,
+            ...Words::text('legal_governance.applied.'.$state),
+            'fields' => array_map(static fn (string $field): array => [
+                'key' => $field, ...Words::name('legal_governance.amendable.'.$field), ...$moved[$field],
+            ], array_keys($moved)),
+            'problems' => $problems,
+            'reasons' => Refusal::sentences($problems, 'legal_governance'),
         ];
+    }
+
+    /**
+     * What the reader should know about something that was done all the same.
+     *
+     * @param  list<string>  $notices
+     * @return array{notices: list<string>, reasons: list<array{key: string, text: string, text_ar: string}>}
+     */
+    private static function noticing(array $notices): array
+    {
+        return ['notices' => $notices, 'reasons' => Refusal::sentences($notices, 'legal_governance')];
+    }
+
+    /** The version of this act the approval was given for, where it is an approval of this act. */
+    private function signedDigest(LegalGovernanceAct $act, int $approvalId): ?string
+    {
+        return Approval::query()
+            ->forSubject('legal_governance_act', (int) $act->id)
+            ->whereKey($approvalId)
+            ->first()?->subject_version;
+    }
+
+    private function acts(Request $request): EntityActs
+    {
+        return EntityActs::for($request->user());
     }
 
     // ── The shapes ───────────────────────────────────────────────────────────────────────
@@ -623,6 +603,7 @@ final class GovernanceActController extends Controller
             'authority_reference' => ['sometimes', 'nullable', 'string', 'max:200'],
             'instrument_kind' => ['sometimes', 'nullable', 'string'],
             'evidence_reference' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'evidence_document_id' => ['sometimes', 'nullable', 'integer'],
             'legal_entity_registration_id' => ['sometimes', 'nullable', 'integer'],
             'legal_entity_establishment_id' => ['sometimes', 'nullable', 'integer'],
             'supersedes_registration_id' => ['sometimes', 'nullable', 'integer'],
@@ -651,17 +632,13 @@ final class GovernanceActController extends Controller
 
     /**
      * @param  list<string>  $problems
+     * @param  array<string, mixed>  $with  what stands behind them
      */
-    private function refused(array $problems): JsonResponse
+    private function refused(array $problems, array $with = []): JsonResponse
     {
-        // 422 and a list of keys, as every other registry surface in this module answers: the
-        // client renders each against its own dictionary, in the reader's language.
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
-    }
+        $response = Refusal::because($problems, 'legal_governance');
 
-    private function maySeeParties(Request $request): bool
-    {
-        return $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
+        return $response->setData(['error' => 'unprocessable', ...$response->getData(true), ...$with]);
     }
 
     private function user(Request $request): User

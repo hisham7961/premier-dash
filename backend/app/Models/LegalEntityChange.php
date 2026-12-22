@@ -34,8 +34,19 @@ class LegalEntityChange extends Model
 
     public const LINK = 'link';
 
+    /** One step of forming or closing the company. */
+    public const LIFECYCLE_STAGE = 'lifecycle_stage';
+
+    public const BANK_OPENING = 'bank_opening';
+
     public const SUBJECTS = [
         self::IDENTITY, self::FACT, self::ESTABLISHMENT, self::REGISTRATION, self::OWNERSHIP, self::CAPITAL, self::LINK,
+        self::LIFECYCLE_STAGE, self::BANK_OPENING,
+    ];
+
+    /** The subjects whose rows are changed in place, so what they said before is kept here. */
+    public const WITH_VALUES = [
+        self::IDENTITY, self::ESTABLISHMENT, self::REGISTRATION, self::LIFECYCLE_STAGE, self::BANK_OPENING,
     ];
 
     public const RECORDED = 'recorded';

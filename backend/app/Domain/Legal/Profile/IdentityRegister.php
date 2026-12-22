@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Profile;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
+use App\Domain\Legal\Governance\LifecycleCases;
+use App\Domain\Legal\Governance\Promotion;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -87,6 +89,7 @@ final class IdentityRegister
                 ...$this->placeProblems($entity, $given),
                 ...$this->authorityProblems($entity, $moved, $said),
                 ...$this->lifecycleProblems($entity, $moved),
+                ...RecordHistory::orderProblems($entity, LegalEntityChange::IDENTITY, $moved, $said),
             ];
 
             if ($problems !== []) {
@@ -205,29 +208,31 @@ final class IdentityRegister
     }
 
     /**
-     * Where a renaming here says something other than the decision it cites.
+     * Where a change here says something other than the decision it cites.
      *
      * @param  array<string, array{from: mixed, to: mixed}>  $moved
      * @return list<string>
      */
     private static function departuresFrom(LegalGovernanceAct $act, array $moved): array
     {
-        if ($act->kind !== GovernanceActKind::NAME_CHANGE) {
+        $decided = RegisteredAmendments::changesIn($act);
+
+        // An amendment described only in words says what it changed to whoever reads it, and there
+        // is nothing in it to compare.
+        if ($decided === []) {
             return [];
         }
 
-        $said = $act->particulars ?? [];
-        $problems = [];
+        $changed = array_filter(array_intersect_key($moved, self::IN_LAW), static fn (array $move): bool => $move['from'] !== null);
 
-        foreach (['name' => 'new_name', 'name_ar' => 'new_name_ar'] as $field => $particular) {
-            $decided = trim((string) ($said[$particular] ?? ''));
-
-            if (isset($moved[$field]) && $moved[$field]['from'] !== null && $decided !== (string) $moved[$field]['to']) {
-                $problems[] = 'not_what_was_decided:'.$field;
-            }
-        }
-
-        return $problems;
+        return array_values(array_map(
+            static fn (string $field): string => 'not_what_was_decided:'.$field,
+            array_keys(array_filter(
+                $changed,
+                static fn (array $move, string $field): bool => ($decided[$field] ?? '') !== (string) $move['to'],
+                ARRAY_FILTER_USE_BOTH,
+            )),
+        ));
     }
 
     /**
@@ -248,7 +253,7 @@ final class IdentityRegister
                 ? ['a_registered_company_is_not_planned_again:kind']
                 : array_map(
                     static fn (string $why): string => $why.':kind',
-                    $this->governance->existenceReadiness($entity)['problems'],
+                    Promotion::readiness($entity, $this->governance)['problems'],
                 );
         }
 
@@ -257,6 +262,15 @@ final class IdentityRegister
                 static fn (string $why): string => $why.':status',
                 $this->governance->lifecycleReadiness($entity, (string) $moved['status']['to'])['problems'],
             )];
+
+            if ($moved['status']['to'] === 'dissolved') {
+                $inTheWay = LifecycleCases::inTheWayOfClosing((int) $entity->id);
+                $problems = [
+                    ...$problems,
+                    ...($inTheWay['registrations'] === [] ? [] : ['a_registration_is_still_open:status']),
+                    ...($inTheWay['stages'] === [] ? [] : ['a_step_of_closing_is_still_open:status']),
+                ];
+            }
         }
 
         return $problems;

@@ -68,8 +68,8 @@ final class ReevaluateAfterChangeTest extends TestCase
         $this->record(LegalFactKey::EMPLOYEE_COUNT, ['count' => 9], '2024-06-01')->assertCreated();
         Queue::assertPushed(ReevaluateAfterChange::class, 2);
 
-        // A rule reads what somebody stated and what somebody checked alike, and none reads what we
-        // call a company among ourselves.
+        // A rule reads how many people work here whoever stands behind the figure, and none reads what
+        // we call a company among ourselves.
         $fact = LegalEntityChange::query()->withoutLegalEntityScope()->latest('id')->firstOrFail()->subject_id;
         $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts/'.$fact.'/verify'))->assertOk();
         $this->actingAs($this->clerk)->patchJson($this->entityUrl($this->entity), ['short_name' => 'ET'])->assertOk();
@@ -114,6 +114,22 @@ final class ReevaluateAfterChangeTest extends TestCase
         $this->assertSame($change['id'], $change['worked_out_again']['result']['because_of']);
         $this->assertSame($duties->count(), $change['worked_out_again']['result']['recorded']);
         $this->assertTrue($change['worked_out_again']['result']['complete']);
+    }
+
+    /** What a company sells and where is read only once somebody has checked it. */
+    #[Test]
+    public function checking_where_a_company_sells_is_what_brings_its_duty(): void
+    {
+        $this->rule(LegalFactKey::MARKET, 1);
+        $verdicts = fn (): array => LegalObligation::query()->withoutLegalEntityScope()
+            ->where('legal_entity_id', $this->entity->id)->pluck('applicability')->unique()->values()->all();
+
+        $fact = $this->record(LegalFactKey::MARKET, ['country' => 'AE'])->assertCreated()->json('data.id');
+        $this->assertNotContains('yes', $verdicts(), 'a market nobody has checked decided a duty');
+
+        $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts/'.$fact.'/verify'))->assertOk();
+        $this->assertContains('yes', $verdicts());
+        $this->answered('a market checked');
     }
 
     #[Test]
@@ -235,12 +251,12 @@ final class ReevaluateAfterChangeTest extends TestCase
         $this->assertSame([], $changes->whereNull('evaluated_at')->pluck('subject')->all(), $after.' left a question nobody asked');
     }
 
-    private function rule(): void
+    private function rule(string $key = LegalFactKey::EMPLOYEE_COUNT, int $from = 5): void
     {
         $this->approvedRule(
             $this->placeOnTheMap('AE'), 'filing_requirement', ['form' => 'EX-1', 'frequency' => 'quarter'],
-            expression: ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 5]],
-            inputs: ['staff' => ['type' => 'integer', 'source' => 'fact', 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
+            expression: ['compare' => ['input' => 'held', 'op' => '>=', 'value' => $from]],
+            inputs: ['held' => ['type' => 'integer', 'source' => 'fact', 'fact_key' => $key]],
         );
         app(LegalEntityContext::class)->resolve(null);
     }

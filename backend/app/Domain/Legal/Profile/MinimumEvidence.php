@@ -80,6 +80,7 @@ final class MinimumEvidence
             LegalFactKey::SHAREHOLDER => [self::OWNERSHIP, self::PAPER, true],
             LegalFactKey::SHARE_CAPITAL => [self::OWNERSHIP, self::PAPER, false],
             LegalFactKey::ULTIMATE_BENEFICIAL_OWNER => [self::OWNERSHIP, self::PAPER, false],
+            LegalFactKey::REGISTERED_ADDRESS => [self::IDENTITY, self::PAPER, false],
             LegalFactKey::DIRECTOR => [self::PEOPLE, self::PAPER, false],
             LegalFactKey::ASSIGNED_ADVISOR => [self::PEOPLE, self::WORD, false],
             LegalFactKey::EMPLOYEE_COUNT => [self::PRESENCE, self::SOURCE, false],

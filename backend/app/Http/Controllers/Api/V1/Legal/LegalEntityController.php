@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\FactField;
+use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
@@ -18,6 +19,7 @@ use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
+use App\Http\Support\EntityLifecycle;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
 use App\Http\Support\Words;
@@ -455,9 +457,14 @@ class LegalEntityController extends Controller
         $response = Refusal::because($problems, 'legal_entities');
         $twice = in_array('already_registered_in_that_country:registration_number', $problems, true);
 
+        $closing = $except !== null
+            && array_intersect(['a_registration_is_still_open:status', 'a_step_of_closing_is_still_open:status'], $problems) !== [];
+
         return $response->setData([
             ...$response->getData(true),
             ...($twice ? ['existing' => IdentityConflicts::holding($given, $except)] : []),
+            // Which ones, so that whoever is closing the company knows what is left to close.
+            ...($closing ? ['blocking' => EntityLifecycle::for(request()->user())->inTheWay(LifecycleCases::inTheWayOfClosing($except))] : []),
         ]);
     }
 

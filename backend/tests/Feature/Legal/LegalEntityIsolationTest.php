@@ -74,6 +74,7 @@ use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalAuthority;
+use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
 use App\Models\LegalCaseRisk;
 use App\Models\LegalChangeImpact;
@@ -93,16 +94,20 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalEntitySuccession;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalGovernanceOutcome;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalGuardrailRelease;
 use App\Models\LegalHolidayYear;
+use App\Models\LegalLifecycleCase;
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalMonitoringFinding;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
@@ -122,7 +127,6 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
-use App\Models\LegalSourceText;
 use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
@@ -209,6 +213,11 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'establishment' => [LegalEntityEstablishment::class, 'legal_entity_id'];
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
         yield 'change to a record' => [LegalEntityChange::class, 'legal_entity_id'];
+        yield 'work of forming or closing' => [LegalLifecycleCase::class, 'legal_entity_id'];
+        yield 'step of that work' => [LegalLifecycleStage::class, 'legal_entity_id'];
+        yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
+        yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
+        yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -1199,6 +1208,8 @@ final class LegalEntityIsolationTest extends TestCase
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
         $this->changeFor($entity);
+        $this->lifecycleFor($entity);
+        $this->linksFor($entity);
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
@@ -1325,6 +1336,37 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /** One line of an entity's own history. */
+    /** One step of closing a company, and a request to a bank. */
+    private function lifecycleFor(LegalEntity $entity): void
+    {
+        /** @var LegalLifecycleCase $case */
+        $case = LegalLifecycleCase::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'kind' => LegalLifecycleCase::DISSOLUTION, 'opened_on' => '2026-01-01',
+        ]);
+        LegalLifecycleStage::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_lifecycle_case_id' => $case->id, 'stage' => 'tax_clearance', 'position' => 10,
+        ]);
+        LegalBankOpening::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'bank_name' => 'Example Bank', 'requested_on' => '2026-01-01',
+            'jurisdiction_id' => Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], ['level' => 'country', 'country_code' => 'ZZ', 'name' => 'Example place'])->id,
+        ]);
+    }
+
+    private function linksFor(LegalEntity $entity): void
+    {
+        $act = $this->governanceActFor($entity);
+        $act->forceFill(['minute_reference' => 'BM-LINK-'.$entity->id])->save();
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Another company', 'country_code' => 'ZZ']);
+
+        LegalGovernanceOutcome::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_governance_act_id' => $act->id, 'planned_entity_id' => $other->id,
+        ]);
+        LegalEntitySuccession::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'successor_id' => $other->id, 'structure' => 'asset_purchase', 'effective_on' => '2026-01-01',
+            'legal_governance_act_id' => $act->id, 'act_entity_id' => $entity->id,
+        ]);
+    }
+
     private function changeFor(LegalEntity $entity): LegalEntityChange
     {
         /** @var LegalEntityChange $change */
