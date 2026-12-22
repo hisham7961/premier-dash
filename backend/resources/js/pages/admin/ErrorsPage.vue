@@ -266,7 +266,6 @@ async function move(row, nextState) {
                     <template #cell-occurrences="{ row }">
                         <span class="occurrences">
                             <span class="tabular">{{ count(row.occurrences) }}</span>
-                            <span class="muted">·</span>
                             <span
                                 class="tabular"
                                 :class="{ 'occurrences--widespread': row.is_widespread }"
@@ -356,7 +355,7 @@ async function move(row, nextState) {
                             -->
                             <div v-if="event.user || event.company" class="event__who">
                                 <span v-if="event.user">{{ event.user }}</span>
-                                <span v-if="event.company" class="muted">· {{ event.company }}</span>
+                                <span v-if="event.company" class="muted">{{ event.company }}</span>
                             </div>
                             <ol v-if="event.trace?.length" class="trace">
                                 <li v-for="(frame, i) in event.trace" :key="i" class="mono">{{ frame }}</li>

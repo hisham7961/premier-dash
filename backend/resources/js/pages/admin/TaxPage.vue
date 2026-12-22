@@ -303,7 +303,7 @@ onMounted(() => {
                 <DataTable :columns="columns" :rows="current.taxes" row-key="id">
                     <template #cell-name="{ row }">
                         <span>{{ row.name }}</span>
-                        <span v-if="!row.active" class="muted"> · {{ t('app.no') }}</span>
+                        <span v-if="!row.active" class="muted"> ({{ t('admin.tax.archived') }})</span>
                     </template>
                     <template #cell-use="{ row }">
                         {{ t(`admin.tax.${useLabel[row.type_tax_use] ?? 'none'}`) }}

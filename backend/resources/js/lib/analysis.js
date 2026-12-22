@@ -12,6 +12,7 @@
  * a precision: if the server did not say, the column does not claim.
  */
 
+import { formatFacts } from './format.js';
 import { metricDecimals } from './metric.js';
 
 /** The metric contract for each returned column, keyed by id. */
@@ -79,14 +80,13 @@ export function rowLabel(row, { bucketFormatter = null, unnamed = '—', meta = 
     const entries = Object.entries(row?.labels ?? {});
     if (entries.length) {
         // A group whose name was never recorded still has to be nameable on the axis.
-        return entries
+        return formatFacts(entries
             .map(([dimension, label]) => {
                 if (label === null || label === '') return unnamed;
                 const word = words?.[dimension]?.[label];
                 if (!word) return label;
                 return (locale === 'ar' ? word.ar : word.en) || label;
-            })
-            .join(' · ');
+            }), locale);
     }
     if (row?.bucket) return bucketFormatter ? bucketFormatter(row.bucket) : row.bucket;
     return '';

@@ -47,7 +47,7 @@ import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatFacts } from '../lib/format.js';
 import { LEDGER, RECORDS, STATEMENT, shapeOf } from '../lib/reportShape.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
 
@@ -233,7 +233,7 @@ const groupingOptions = computed(() => {
     // The first option is the report's own grouping, named. Inside a field already labelled
     // "Group by", an option that repeats "Group by" is noise.
     return [
-        { value: '', label: (report.value?.dimensions ?? []).map((id) => t(`dimension.${id}`)).join(' · ') },
+        { value: '', label: formatFacts((report.value?.dimensions ?? []).map((id) => t(`dimension.${id}`)), locale.value) },
         ...optional.map((id) => ({ value: id, label: t(`dimension.${id}`) })),
     ];
 });
@@ -674,7 +674,7 @@ watch(() => filters.analyticsQuery, () => {
                                 <span class="rail__name">
                                     <bdi>{{ entry.name }}</bdi>
                                     <small class="rail__sub">
-                                        {{ reportNameOf(entry.definition) }}<template v-if="!entry.mine && entry.author"> · {{ entry.author }}</template>
+                                        {{ formatFacts([reportNameOf(entry.definition), entry.mine ? null : entry.author], locale) }}
                                     </small>
                                 </span>
                             </button>
@@ -897,8 +897,10 @@ watch(() => filters.analyticsQuery, () => {
                         <li v-for="row in scheduleList" :key="row.id" class="delivery">
                             <div class="delivery__what">
                                 <p class="delivery__name"><bdi>{{ row.name }}</bdi></p>
-                                <p class="t-body-sm delivery__meta">
-                                    {{ reportNameOf(row.definition) }} · {{ row.format.toUpperCase() }} · {{ cadenceText(row) }}
+                                <p class="t-body-sm delivery__meta facts-line">
+                                    <span>{{ reportNameOf(row.definition) }}</span>
+                                    <span>{{ row.format.toUpperCase() }}</span>
+                                    <span>{{ cadenceText(row) }}</span>
                                 </p>
                                 <p v-if="row.last_status" class="t-body-sm delivery__last">
                                     <StatusChip

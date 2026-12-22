@@ -4,6 +4,7 @@
 /// this file, deliberately.
 library;
 
+import '../core/formats.dart';
 import 'metric.dart';
 import 'json.dart';
 
@@ -475,9 +476,9 @@ class CustomerRow {
   final String? lastOrderAt;
 
   /// Where the customer is, in one line, with whichever of the two parts exists.
-  String? get place {
-    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
-    return parts.isEmpty ? null : parts.join(' · ');
+  String? place(Formats formats) {
+    final place = formats.facts([city, country]);
+    return place.isEmpty ? null : place;
   }
 
   factory CustomerRow.from(Map<String, dynamic> map) => CustomerRow(
@@ -542,9 +543,9 @@ class SupplierRow {
   final List<int> companyIds;
 
   /// Where the supplier is, in one line, with whichever of the two parts exists.
-  String? get place {
-    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
-    return parts.isEmpty ? null : parts.join(' · ');
+  String? place(Formats formats) {
+    final place = formats.facts([city, country]);
+    return place.isEmpty ? null : place;
   }
 
   factory SupplierRow.from(Map<String, dynamic> map) => SupplierRow(

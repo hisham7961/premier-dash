@@ -189,7 +189,7 @@ const levelOptions = computed(() => LEVELS.map((value) => ({ value, label: class
 const purposeOptions = computed(() => ['chat', 'report', 'insight', 'classify', 'summarise']
     .map((value) => ({ value, label: t(`ai.purpose.${value}`, {}, value) })));
 const modelOptions = computed(() => models.value
-    .map((model) => ({ value: String(model.id), label: `${model.gateway_name} · ${model.provider ?? '—'}` })));
+    .map((model) => ({ value: String(model.id), label: model.provider ? `${model.gateway_name} (${model.provider})` : model.gateway_name })));
 
 function blank(value) {
     return value === '' || value === null || value === undefined ? null : Number(value);
@@ -675,10 +675,9 @@ onMounted(async () => {
                 <div v-else class="ai-budgets">
                     <div v-for="budget in budgets" :key="`${budget.scope}-${budget.period}`" class="ai-budget">
                         <div class="ai-budget__head">
-                            <p class="t-label">
-                                {{ budget.scope === 'global' ? t('ai.budgets.global') : t('ai.budgets.perUser') }}
-                                ·
-                                {{ budget.period === 'daily' ? t('ai.budgets.daily') : t('ai.budgets.monthly') }}
+                            <p class="t-label facts-line">
+                                <span>{{ budget.scope === 'global' ? t('ai.budgets.global') : t('ai.budgets.perUser') }}</span>
+                                <span>{{ budget.period === 'daily' ? t('ai.budgets.daily') : t('ai.budgets.monthly') }}</span>
                             </p>
                             <StatusChip
                                 v-if="budget.remaining === '0.000000'"

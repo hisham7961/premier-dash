@@ -5,12 +5,14 @@ import 'package:flutter/widgets.dart' show BuildContext, Builder, Locale, SizedB
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/purchase_orders_screen.dart';
 import 'package:premier_dashboard/ui/screens/suppliers_screen.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 void main() {
   group('SupplierRow', () {
@@ -34,7 +36,7 @@ void main() {
       expect(row.committed.raw, '639555.751');
       expect(row.committed.decimals, 3);
       expect(row.openPayable.raw, '354611.228');
-      expect(row.place, 'Khobar · Saudi Arabia');
+      expect(row.place(const Formats('en')), '${isolated('Khobar')}, ${isolated('Saudi Arabia')}');
     });
 
     test('a withheld payable is a state, never a zero', () {

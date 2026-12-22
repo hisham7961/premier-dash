@@ -129,8 +129,7 @@ function internal(href) {
                 read as a little table rather than as "this record, that code".
             -->
             <span class="turn__about-chip" dir="auto"
-                >{{ about.label
-                }}<span v-if="about.reference" class="turn__about-ref mono"> · {{ about.reference }}</span
+                >{{ about.label }} <span v-if="about.reference" class="turn__about-ref mono">{{ about.reference }}</span
             ></span>
             <span v-if="aboutPeriod" class="turn__about-period mono" dir="ltr">{{ aboutPeriod }}</span>
             <span v-if="about.currency" class="turn__about-period mono" dir="ltr">{{ about.currency }}</span>
@@ -386,6 +385,7 @@ function internal(href) {
 }
 
 .turn__about-ref {
+    margin-inline-start: 0.1875rem;
     font-size: 0.6875rem;
     color: var(--text-subtle);
     /* An identifier is one token. Allowed to wrap, GLV-NIT-PF-L broke at its own

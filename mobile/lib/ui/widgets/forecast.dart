@@ -102,9 +102,10 @@ class ForecastChart extends StatelessWidget {
     final ahead = PremierColors.of(context).brand.withValues(alpha: 0.7);
 
     return Semantics(
-      label:
-          '${strings.plural('outlook.nMeasured', history.length)} · '
-          '${strings.plural('outlook.nProjected', points.length)}',
+      label: formats.facts([
+        strings.plural('outlook.nMeasured', history.length),
+        strings.plural('outlook.nProjected', points.length),
+      ]),
       child: ChartSweep(
         child: SizedBox(
           height: height,

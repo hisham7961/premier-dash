@@ -370,7 +370,7 @@ class _Body extends StatelessWidget {
         '${strings('quality.scopeConnections')}: ${formats.list(connections)}',
     ];
 
-    return parts.isEmpty ? null : parts.join(' · ');
+    return parts.isEmpty ? null : parts.join('\n');
   }
 }
 
@@ -443,10 +443,10 @@ class _SelectionBar extends StatelessWidget {
     final theme = Theme.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
-    final selection = [
+    final selection = formats.facts([
       strings('quality.group.$group'),
       if (severity != null) strings('quality.severity.$severity'),
-    ].join(' · ');
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,11 +503,11 @@ class _FindingCard extends StatelessWidget {
     final title = _say(row['title'], arabic) ?? '${row['check']}';
     final detail = _say(row['detail'], arabic);
     final remediation = _say(row['remediation'], arabic);
-    final where = [
-      row['company'],
-      row['connection'],
-      row['dataset'],
-    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
+    final where = formats.facts([
+      row['company'] as String?,
+      row['connection'] as String?,
+      row['dataset'] as String?,
+    ]);
 
     return Card(
       margin: EdgeInsets.zero,

@@ -201,6 +201,11 @@ export function progressWidth(percentString) {
     return Math.min(100, Math.max(0, n));
 }
 
+/** Facts of different kinds as one string, a city and its country: a comma and never an "and". */
+export function formatFacts(facts, locale = 'en') {
+    return facts.filter(Boolean).join(locale === 'ar' ? '، ' : ', ');
+}
+
 /**
  * Join items into a list in the reader's language.
  *

@@ -20,6 +20,7 @@ import StatusChip from './StatusChip.vue';
 import UiIcon from './UiIcon.vue';
 import { figureOf, isChart, isFigure, metricsOf, panelRoute, viewFor } from '../lib/widgets.js';
 import { definitionsOf, metricKind, metricLabel } from '../lib/analysis.js';
+import { formatList } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -60,7 +61,7 @@ const title = computed(() => {
     const names = metricsOf(props.widget)
         .map((id) => metricLabel(definitions.value[id], locale.value) || id);
 
-    return names.length > 0 ? names.join(' · ') : kindLabel.value;
+    return names.length > 0 ? formatList(names, locale.value) : kindLabel.value;
 });
 
 /** A chart needs the answer in the shape `AnalysisView` reads. */

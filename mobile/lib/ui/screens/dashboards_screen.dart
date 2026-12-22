@@ -236,17 +236,14 @@ class _Page extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (!dashboard.mine)
-                        strings('builder.sharedBy', {'name': dashboard.owner ?? ''}),
-                      if (dashboard.companyName != null) dashboard.companyName!,
-                      strings.plural('builder.widgets', rendered.widgets.length, {
-                        'n': '${rendered.widgets.length}',
-                      }),
-                    ].join(' · '),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
+                  FactsLine([
+                    if (!dashboard.mine)
+                      strings('builder.sharedBy', {'name': dashboard.owner ?? ''}),
+                    if (dashboard.companyName != null) dashboard.companyName!,
+                    strings.plural('builder.widgets', rendered.widgets.length, {
+                      'n': '${rendered.widgets.length}',
+                    }),
+                  ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
                 ],
               ),
             ),
@@ -353,12 +350,10 @@ class _Page extends StatelessWidget {
                   size: 20,
                 ),
                 title: Text(row.title(strings.isArabic)),
-                subtitle: Text(
-                  [
-                    if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
-                    strings.plural('builder.widgets', row.widgetCount),
-                  ].join(' · '),
-                ),
+                subtitle: FactsLine([
+                  if (!row.mine) strings('builder.sharedBy', {'name': row.owner ?? ''}),
+                  strings.plural('builder.widgets', row.widgetCount),
+                ]),
                 selected: row.id == opening.rendered?.dashboard.id,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
