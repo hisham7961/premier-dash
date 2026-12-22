@@ -13,6 +13,7 @@ import FigureStrip from '../../components/FigureStrip.vue';
 import FigureValue from '../../components/FigureValue.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import OtherTaxTabs from '../../components/legal/tax/OtherTaxTabs.vue';
 import PageSection from '../../components/PageSection.vue';
 import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -89,6 +90,7 @@ function whyNone(row) {
 
 <template>
   <LegalPage :title="t('legal.otherTax.title')" :subtitle="t('legal.otherTax.subtitle')" entity period>
+    <OtherTaxTabs />
     <ResourceState :resource="position">
       <LeadFigure :label="nameOf(lead.tax)" :metric="lead.estimated">
         <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>

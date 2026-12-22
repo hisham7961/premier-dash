@@ -387,6 +387,14 @@ export const routes = [
              * is on record.
              */
             { path: '/legal/tax-ledger', name: 'legal.taxLedger', component: () => import('./pages/legal/TaxLedgerPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-position/reconciliation', name: 'legal.taxReconciliation', component: () => import('./pages/legal/TaxReconciliationPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-position/workings', name: 'legal.taxWorkings', component: () => import('./pages/legal/TaxWorkingsPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/tax-position/workings/:working(\\d+)', name: 'legal.taxWorking', component: () => import('./pages/legal/TaxWorkingPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/tax-position/alternatives', name: 'legal.taxAlternatives', component: () => import('./pages/legal/TaxAlternativesPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
+            { path: '/legal/other-taxes/withholding', name: 'legal.withholding', component: () => import('./pages/legal/TaxWithholdingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations', name: 'legal.taxRegistrations', component: () => import('./pages/legal/TaxRegistrationsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations/standing', name: 'legal.taxStanding', component: () => import('./pages/legal/TaxStandingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/tax-registrations/matters', name: 'legal.taxMatters', component: () => import('./pages/legal/TaxMattersPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/tax-ledger/:register(credits|provisions|results)', name: 'legal.taxLedger.register', component: () => import('./pages/legal/TaxLedgerRegisterPage.vue'), meta: { permission: ['legal.view', 'legal.view_financial_exposure'] } },
             /*
              * The companies, and each one's own page. `legal.view` opens both, like every other read in

@@ -19,6 +19,7 @@ import RatesTable from '../../components/legal/RatesTable.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import StatusChip from '../../components/StatusChip.vue';
+import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
@@ -122,6 +123,7 @@ function remarksOn(shape) {
 
 <template>
   <LegalPage :title="t('legal.tax.title')" :subtitle="t('legal.tax.subtitle')" entity period>
+    <TaxPositionTabs />
     <ResourceState :resource="position">
       <LeadFigure :label="t('legal.tax.netLabel')" :metric="payload.figures?.tax_net">
         <p class="scope__period">{{ filingPeriodLabel(period, t) }}</p>
