@@ -59,6 +59,33 @@ Map<String, dynamic> legalEntities([List<Map<String, dynamic>> entities = const 
   'meta': {'registered': entities.length, 'planned': 0},
 };
 
+/// `GET /legal/choices/view`: the places and the activities a register can be narrowed to.
+Map<String, dynamic> legalChoices() => {
+  'data': {
+    'places': [
+      for (final (id, parent, level, name, nameAr, own) in const [
+        (1, null, 'country', 'Kuwait', 'الكويت', true),
+        (2, null, 'country', 'Oman', 'عُمان', false),
+        (3, null, 'country', 'United Arab Emirates', 'الإمارات العربية المتحدة', true),
+        (4, 3, 'emirate', 'Dubai', 'دبي', true),
+        (5, 4, 'free_zone', 'Example Free Zone', 'المنطقة الحرة المثال', false),
+      ])
+        {
+          'id': id,
+          'parent_id': parent,
+          'level': level,
+          'name': name,
+          'name_ar': nameAr,
+          'is_yours': own,
+        },
+    ],
+    'activities': const [
+      {'code': 'cosmetics', 'label': 'Cosmetics', 'label_ar': 'مستحضرات التجميل'},
+      {'code': 'import_export', 'label': 'Import and export', 'label_ar': 'الاستيراد والتصدير'},
+    ],
+  },
+};
+
 /// A figure as the server sends one.
 Map<String, dynamic> money(String value, [Map<String, dynamic> over = const {}]) => {
   'state': 'ok',

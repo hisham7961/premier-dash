@@ -28,8 +28,8 @@ class ReorderHistoryRequest extends AnalyticsRequest
     {
         return [
             ...parent::messages(),
-            'company.required' => 'Name the company whose log you want to read.',
-            'product.required' => 'Name the product whose log you want to read.',
+            'company.required' => (string) __('requests.log_company'),
+            'product.required' => (string) __('requests.log_product'),
         ];
     }
 

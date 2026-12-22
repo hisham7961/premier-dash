@@ -44,7 +44,7 @@ class BudgetUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount.gt' => 'A budget of nothing is not a budget. Delete it instead.',
+            'amount.gt' => (string) __('requests.budget_of_nothing'),
         ];
     }
 

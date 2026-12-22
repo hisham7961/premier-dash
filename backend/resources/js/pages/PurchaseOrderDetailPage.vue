@@ -181,7 +181,7 @@ onMounted(load);
                 <p class="note">{{ t('purchases.basisNote') }}</p>
             </UiCard>
 
-            <UiCard :title="t('purchases.lines')" padded="false">
+            <UiCard :title="t('purchases.lines')" :padded="false">
                 <DataTable :columns="columns" :rows="items" :empty-text="t('table.noResults')">
                     <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
                     <template #cell-received="{ row }">{{ formatNumber(row.received, { locale, decimals: 2 }) }}</template>
@@ -224,7 +224,7 @@ onMounted(load);
 }
 .withheld {
     margin: 0;
-    padding: 14px 16px;
+    padding: 14px 20px;
     font-size: 12.5px;
     color: var(--text-muted);
     border-top: 1px solid var(--border);

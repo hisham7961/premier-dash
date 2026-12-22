@@ -19,7 +19,6 @@ import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { duties as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -105,8 +104,7 @@ const about = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="title">
-    <WhoseRecord list="legal.status" :label="t('legal.duty.back')" />
+  <LegalPage :title="title" whose>
     <RecordState :resource="record" :title="t('legal.duty.notHere')" :body="t('legal.duty.notHereBody')">
       <div class="stands">
         <p class="stands__where">

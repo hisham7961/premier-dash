@@ -419,12 +419,7 @@ final class BooksAuditController extends Controller
         abort_if($company === null, 404);
 
         if ($asked['format'] === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt — a fixed sentence about this server's own missing capability.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $state = $asked['state'] ?? BooksReading::OPEN;

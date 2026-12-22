@@ -6,7 +6,6 @@
  * Nothing here moves a rule by itself. The page ends with a draft at most.
  */
 import { computed, ref } from 'vue';
-import BackTo from '../../components/legal/BackTo.vue';
 import ChangeReading from '../../components/legal/source/ChangeReading.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -61,7 +60,6 @@ const open = (words, copy) => { reading.value = { title: inOneLine([title.value,
 
 <template>
   <LegalPage :title="title">
-    <BackTo :to="{ name: 'legal.sources' }" :label="t('legal.change.back')" />
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.change.notHere')" :body="t('legal.change.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <LeadFigure :label="t('legal.change.what')" :statement="isolateFigures(howItDiffers(change.size, { t, tn, locale }))">

@@ -40,7 +40,7 @@ class CrossBorderRepository {
 
   // ─── Who is there ───
 
-  Future<Json> presences() => _get('presences');
+  Future<Json> presences([Map<String, String> view = const {}]) => _get('presences', view);
   Future<Json> recordPresence(Json body) => _post('presences', body);
   Future<Json> confirmPresence(int id, Json body) => _post('presences/$id/confirmation', body);
   Future<Json> endPresence(int id, Json body) => _post('presences/$id/end', body);

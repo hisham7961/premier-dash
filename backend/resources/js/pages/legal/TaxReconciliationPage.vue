@@ -18,6 +18,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import TaxPositionTabs from '../../components/legal/tax/TaxPositionTabs.vue';
 import { isolateFigures } from '../../components/figureText.js';
 import { taxFigures as api } from '../../api/endpoints.js';
+import { useEntityBooks } from '../../composables/useEntityBooks.js';
 import { useEntityResource, useFilingPeriod } from '../../composables/useLegalScope.js';
 import { inLocale } from '../../lib/bilingual.js';
 import { figureNotes } from '../../lib/figureNotes.js';
@@ -26,6 +27,7 @@ import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
 const { period } = useFilingPeriod();
+const { closed } = useEntityBooks();
 const compared = useEntityResource(
     (entity, signal) => api.reconciliation(entity, { from: period.value.from, to: period.value.to }, signal),
     () => period.value.key,
@@ -77,7 +79,7 @@ const accountColumns = computed(() => [
     <TaxPositionTabs />
 
     <ResourceState :resource="compared" :rows="6">
-      <NothingYet v-if="books.length === 0" :text="t('legal.taxWork.noBooks')" />
+      <NothingYet v-if="books.length === 0" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-for="book in books" :key="book.id">
         <LeadFigure :label="word('lead')" :metric="book.net.difference"><FactList :facts="book.facts" /></LeadFigure>
 

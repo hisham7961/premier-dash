@@ -14,7 +14,7 @@ use RuntimeException;
  */
 final class InvalidWidget extends RuntimeException
 {
-    public function __construct(public readonly string $field, string $message)
+    public function __construct(public readonly string $field, string $message, public readonly ?string $arabic = null)
     {
         parent::__construct($message);
     }

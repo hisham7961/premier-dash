@@ -63,16 +63,15 @@ class CashFlowController extends Controller
          * different question than the one asked and return it under the asked-for name.
          */
         if ($horizon->tooManyBuckets()) {
+            $said = [
+                'limit' => $horizon->bucketLimit(), 'days' => $horizon->days, 'columns' => count($horizon->buckets()),
+                'grain' => __('refusals.grain.'.$horizon->grain), 'other' => __('refusals.grain.'.Horizon::suggestGrain($horizon->days)),
+            ];
+
             return response()->json([
-                'message' => 'That horizon and grain together produce more than '
-                    .$horizon->bucketLimit().' buckets. Try a wider grain.',
-                'errors' => [
-                    'grain' => [
-                        'A '.$horizon->days.'-day statement by '
-                            .$horizon->grain.' has '.count($horizon->buckets()).' buckets. '
-                            .'Suggested grain: '.Horizon::suggestGrain($horizon->days).'.',
-                    ],
-                ],
+                'message' => __('refusals.too_many_columns', $said, 'en'),
+                'message_ar' => __('refusals.too_many_columns', $said, 'ar'),
+                'errors' => ['grain' => [__('refusals.too_many_columns_by', $said)]],
             ], 422);
         }
 

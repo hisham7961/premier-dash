@@ -77,12 +77,18 @@ Map<String, dynamic> _position({
   Map<String, dynamic> figures = const {},
   Map<String, dynamic> basis = const {},
   List<Map<String, dynamic>>? kinds,
+  Map<String, dynamic> over = const {},
 }) {
   Map<String, dynamic> recorded(String value) =>
       mayReadRecorded ? money(value) : _withheld('finance.view_tax');
 
   return {
     'data': {
+      'currency': 'KWD',
+      'books_currency': 'KWD',
+      'in_your_currency': null,
+      'missing_data': <dynamic>[],
+      ...over,
       'figures': {
         'tax_collected': recorded('18450.500'),
         'tax_paid': recorded('6120.250'),
@@ -164,12 +170,14 @@ void main() {
     WidgetTester tester,
     Map<String, dynamic> position, {
     String locale = 'en',
+    List<String> permissions = const ['legal.view'],
     Map<String, dynamic>? entities,
     double textScale = 1,
     Brightness brightness = Brightness.light,
   }) => openLegalScreen(
     tester,
     LegalModule.taxPosition,
+    permissions: permissions,
     answers: {'/legal/entities/1/tax-position': position},
     // A test states the period it means and does not depend on the day it runs.
     page: (auth, filters) =>
@@ -325,7 +333,141 @@ void main() {
     });
   });
 
+  group('A tax worked out in the currency the law names', () {
+    testWidgets('says which, and gives the same figures in the reader’s own beside it', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _position(
+          over: {
+            'currency': 'AED',
+            'books_currency': 'KWD',
+            'in_your_currency': {
+              'currency': 'USD',
+              'on': '2026-12-31',
+              'figures': {
+                'tax_net': money('3360.00', {'currency': 'USD', 'decimals': 2}),
+              },
+            },
+          },
+        ),
+      );
+
+      expect(
+        page.says('Worked out in AED, the currency the rule names. The books are kept in KWD.'),
+        isTrue,
+      );
+      expect(page.lines, containsAllInOrder(['In USD', 'Net tax on record', '3,360.00 USD']));
+    });
+
+    testWidgets('and says nothing of a currency where there is only one', (tester) async {
+      final page = await open(tester, _position());
+
+      expect(page.says('the currency the rule names'), isFalse);
+      expect(page.says('For reading only'), isFalse);
+    });
+  });
+
+  testWidgets('a sale the law takes the tax off is answered, and says by which relief', (
+    tester,
+  ) async {
+    final page = await open(
+      tester,
+      _position(
+        figures: {'base_relieved': money('9000.000')},
+        kinds: [
+          {
+            ..._kind(state: 'relieved', rate: '0', base: money('9000.000')),
+            'relief': {
+              'rule_key': 'vat.zero.export',
+              'title': 'Goods sent abroad',
+              'title_ar': 'سلع مرسلة إلى الخارج',
+              'treatment': 'zero_rated',
+            },
+          },
+        ],
+      ),
+    );
+
+    expect(page.lines, containsAllInOrder(['Sales with no tax to charge', '9,000.000 KWD']));
+    expect(page.lines, contains('No tax to charge'));
+    expect(page.says('Taxed at nought: Goods sent abroad.'), isTrue);
+    expect(page.says('Not settled'), isFalse);
+  });
+
+  testWidgets('a credit is taken off beside the estimate, which stays as it was', (tester) async {
+    expect((await open(tester, _position())).says('Tax credits'), isFalse);
+
+    final page = await open(
+      tester,
+      _position(
+        over: {
+          'credits': {
+            'counted': [
+              {'id': 1},
+            ],
+            'credits_applied': estimate('30.000'),
+            'liability_after_credits': estimate('18420.500'),
+            'credit_unused': estimate('0.000'),
+          },
+        },
+      ),
+    );
+
+    expect(page.lines, containsAllInOrder(['Estimated tax', '18,450.500 KWD']));
+    expect(page.lines, containsAllInOrder(['Credits applied', '30.000 KWD']));
+    expect(page.lines, containsAllInOrder(['After credits', '18,420.500 KWD']));
+  });
+
+  testWidgets('what is missing is named, with the books it is missing from', (tester) async {
+    final page = await open(
+      tester,
+      _position(
+        over: {
+          'missing_data': [
+            {
+              'what': 'tax_lines',
+              'company': {'id': 1, 'name': 'First Trading'},
+              'detail': 'No tax line of its documents has been read yet.',
+              'detail_ar': 'لم تُقرأ بعد أي سطور ضريبية من مستنداتها.',
+            },
+          ],
+        },
+      ),
+    );
+
+    expect(
+      page.lines,
+      containsAllInOrder([
+        'What is missing',
+        'Tax lines of posted documents',
+        'First Trading',
+        'No tax line of its documents has been read yet.',
+      ]),
+    );
+  });
+
   group('What a reader may not see', () {
+    testWidgets('is not offered: the pages of what the rules work out ask for a grant', (
+      tester,
+    ) async {
+      final reader = await open(tester, _position());
+      expect(reader.lines, contains('Against the books'));
+      expect(reader.lines, isNot(contains('How it was worked out')));
+      expect(reader.lines, isNot(contains('Lawful alternatives')));
+
+      final analyst = await open(
+        tester,
+        _position(),
+        permissions: const ['legal.view', 'legal.view_financial_exposure'],
+      );
+      expect(
+        analyst.lines,
+        containsAllInOrder(['Against the books', 'How it was worked out', 'Lawful alternatives']),
+      );
+    });
+
     testWidgets('is named rather than dropped, with the grant that would open it', (tester) async {
       final page = await open(tester, _position(mayReadRecorded: false));
 

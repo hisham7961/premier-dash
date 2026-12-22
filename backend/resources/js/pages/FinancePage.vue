@@ -233,7 +233,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 <MetricNotes source="kpis" :metrics="['receivables_ageing']" />
             </UiCard>
 
-            <UiCard v-if="auth.can('finance.view_receivables')" :title="t('payment.slowest')" padded="false">
+            <UiCard v-if="auth.can('finance.view_receivables')" :title="t('payment.slowest')" :padded="false">
                 <DataTable
                     :columns="slowestColumns"
                     :rows="slowestRows"

@@ -76,6 +76,7 @@ void main() {
   ];
 
   late FiltersController filters;
+  late AuthController signedIn;
 
   Future<VoidCallback? Function(String? link, {LegalModule? otherwise})> reader(
     WidgetTester tester, {
@@ -86,6 +87,7 @@ void main() {
       'premier.locale': 'en',
     });
     final auth = AuthController(store: _FakeStore(), httpClient: _Client(permissions));
+    signedIn = auth;
     await auth.bootstrap(biometricRequired: false);
     filters = FiltersController();
     filters.legal.chooseEntity(3);
@@ -197,6 +199,38 @@ void main() {
       legalRecord(Uri.parse('/legal/entities/7/lifecycle'), auth, FiltersController()),
       isNotNull,
     );
+  });
+
+  testWidgets('figures worked out from rules open only for whoever may read them', (tester) async {
+    const everybody = [
+      '/legal/tax-position/reconciliation',
+      '/legal/other-taxes/withholding',
+      '/legal/tax-registrations/standing',
+      '/legal/tax-registrations/matters',
+    ];
+    const modelled = [
+      '/legal/tax-position/workings',
+      '/legal/tax-position/workings/5',
+      '/legal/tax-position/alternatives',
+      '/legal/tax-ledger/credits',
+      '/legal/tax-ledger/provisions',
+      '/legal/tax-ledger/results',
+    ];
+    Future<List<String>> opened(List<String> permissions) async {
+      final link = await reader(tester, permissions: permissions);
+
+      return [
+        for (final address in [...everybody, ...modelled])
+          if (legalRecord(Uri.parse(address), signedIn, filters) != null && link(address) != null)
+            address,
+      ];
+    }
+
+    expect(await opened(const ['legal.view']), everybody);
+    expect(await opened(const ['legal.view', 'legal.view_financial_exposure']), [
+      ...everybody,
+      ...modelled,
+    ]);
   });
 
   test('a search hit carries the address the server gave it', () {

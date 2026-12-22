@@ -89,7 +89,7 @@ function onSort(column) {
  * `state` wins where a page passes it; `error` is the old boolean and means the generic one.
  */
 const refusal = computed(() => {
-    if (['forbidden', 'offline', 'error'].includes(props.state)) return props.state;
+    if (['forbidden', 'off', 'offline', 'error'].includes(props.state)) return props.state;
 
     return props.error ? 'error' : null;
 });
@@ -305,6 +305,9 @@ function ariaSort(column) {
 
 html[dir='rtl'] .table th.th--num,
 html[dir='rtl'] .table td.num { text-align: left; }
+
+/* A sentence with a figure in it runs the way the page does, so its end is that same edge. */
+.table td.figures { text-align: end; }
 
 /* What drops beneath a figure for want of room keeps to that edge. In Arabic it already does: the
    cell runs left to right, and its start is the end of the row. */

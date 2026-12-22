@@ -6,12 +6,13 @@
 import { figure } from '../components/figureText.js';
 import { decimalsOf, formatDecimal, formatPercent } from './money.js';
 import { inLanguage } from './legalRisk.js';
+import { chargeText } from './measuredOver.js';
 
 const money = (metric, locale) => figure(formatDecimal(metric.value, { decimals: metric.decimals, locale }), metric.currency);
 const share = (rate, locale) => figure(formatPercent(rate, { locale, decimals: decimalsOf(rate, 0) }));
 
 /** @param {object|null} terms `terms` of a penalty rule or of an estimate */
-export function termsInWords(terms, { t, locale }) {
+export function termsInWords(terms, { t, tn, locale }) {
     if (!terms) return null;
 
     const charge = terms.charge === 'amount'
@@ -21,7 +22,7 @@ export function termsInWords(terms, { t, locale }) {
             base: inLanguage(locale, terms.charged_on_label, terms.charged_on_label_ar) ?? t('legal.risk.terms.unsaidBase'),
         });
 
-    const often = terms.per ? t(`legal.risk.terms.per.${terms.per}`, { charge }) : charge;
+    const often = chargeText(charge, terms.per, { t, tn });
     if (!terms.cap) return often;
 
     return t('legal.risk.terms.upTo', {

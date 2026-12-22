@@ -31,4 +31,10 @@ class SupplyClassification extends Model
     {
         return $this->belongsTo(Product::class, 'product_id');
     }
+
+    /** @return BelongsTo<LegalDocument, $this> the paper behind it, absent for whoever may not be told of it */
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
 }

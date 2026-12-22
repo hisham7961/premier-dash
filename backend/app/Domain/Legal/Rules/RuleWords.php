@@ -9,6 +9,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\RateTerms;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Worded;
@@ -213,6 +214,13 @@ final class RuleWords
 
                 return is_string($spec['period'] ?? null) ? self::over($what, $spec['period']) : $what;
             }
+        }
+
+        // A question put to a person, under one of the names this platform asks it by.
+        $supposed = SuppositionName::labels()[$name] ?? null;
+
+        if ($supposed !== null) {
+            return $supposed;
         }
 
         $plain = ucfirst(str_replace('_', ' ', $name));
@@ -486,24 +494,8 @@ final class RuleWords
             RuleInputs::INTEGER => self::same(self::grouped((string) $value)),
             RuleInputs::DATE => self::day((string) $value),
             RuleInputs::COUNTRY_CODE => self::country((string) $value),
-            default => self::word((string) $value, $spec),
+            default => CodedValue::named((string) $value, $spec) ?? self::same($value),
         };
-    }
-
-    /**
-     * A word off a list this platform keeps is said in both languages. One a law or a person wrote
-     * is repeated as it was written.
-     *
-     * @param  array<string, mixed>  $spec
-     * @return array{en: string, ar: string}
-     */
-    private static function word(string $value, array $spec): array
-    {
-        $listed = RecordAttribute::catalogue()[$spec['record_key'] ?? '']['values']
-            ?? SaleAttribute::catalogue()[$spec['sale_key'] ?? '']['values']
-            ?? [];
-
-        return in_array($value, $listed, true) ? self::say('word.'.$value) : self::same($value);
     }
 
     /**

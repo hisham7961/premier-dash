@@ -27,7 +27,11 @@ import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
+import 'legal/act_sheet.dart' show openPage;
+import 'legal/legal_modules.dart';
+import 'legal/market_pieces.dart' show Rights;
 import 'legal/scenario_payments.dart';
+import 'legal/tax_payments.dart';
 
 class CashFlowScreen extends StatefulWidget {
   const CashFlowScreen({super.key, required this.auth, required this.filters, this.legalScenario});
@@ -114,6 +118,12 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
             onBasis: (value) => _change(() => _basis = value),
             onScenario: (value) => _change(() => _scenario = value),
             onLeaveScenario: _leaveScenario,
+            onOpenTaxes: widget.auth.may('legal.view')
+                ? () => openPage<void>(
+                    context,
+                    LegalModule.taxLedger.screen(widget.auth, widget.filters),
+                  )
+                : null,
           ),
           (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
         },
@@ -135,6 +145,7 @@ class _Body extends StatelessWidget {
     required this.onBasis,
     required this.onScenario,
     required this.onLeaveScenario,
+    required this.onOpenTaxes,
   });
 
   final CashStatement plan;
@@ -146,8 +157,13 @@ class _Body extends StatelessWidget {
   final void Function(String) onScenario;
   final VoidCallback onLeaveScenario;
 
-  /// What the server says of a scenario of the simulator, which stands beside the scenario.
-  static const _ofTheScenario = {'a_scenario_is_supposed', 'a_scenario_payment_has_no_date'};
+  /// Null for a reader who has no part in the tax ledger.
+  final VoidCallback? onOpenTaxes;
+
+  /// What the server says of a scenario of the simulator or of the taxes stands beside them; the
+  /// rest is about the balance.
+  static const _besideTheScenario = 'a_scenario_';
+  static const _besideTheTaxes = 'tax_';
 
   /// Whether a scenario can move anything on the basis in force.
   ///
@@ -169,12 +185,14 @@ class _Body extends StatelessWidget {
 
     final presets = plan.horizonPresets.isEmpty ? const [30, 60, 90, 180] : plan.horizonPresets;
     final supposed = plan.legalScenario;
-    List<String> sentences({required bool ofTheScenario}) => [
+    final taxes = plan.taxes;
+    List<String> sentences(bool Function(String code) wanted) => [
       for (final warning in plan.warnings)
-        if (_ofTheScenario.contains(warning.code) == ofTheScenario)
-          warning.text(arabic) ?? warning.code,
+        if (wanted(warning.code)) warning.text(arabic) ?? warning.code,
     ];
-    final cautions = sentences(ofTheScenario: false);
+    final cautions = sentences(
+      (code) => !code.startsWith(_besideTheScenario) && !code.startsWith(_besideTheTaxes),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
@@ -240,7 +258,7 @@ class _Body extends StatelessWidget {
         if (supposed != null) ...[
           ScenarioPayments(
             supposed,
-            said: sentences(ofTheScenario: true),
+            said: sentences((code) => code.startsWith(_besideTheScenario)),
             currency: plan.currency,
             onLeave: onLeaveScenario,
           ),
@@ -368,10 +386,22 @@ class _Body extends StatelessWidget {
               children: [
                 for (var index = 0; index < plan.buckets.length; index++) ...[
                   if (index > 0) const Divider(height: 18),
-                  _BucketRow(bucket: plan.buckets[index], isSupposing: supposed != null),
+                  _BucketRow(
+                    bucket: plan.buckets[index],
+                    isSupposing: supposed != null || taxes != null,
+                  ),
                 ],
               ],
             ),
+          ),
+        ],
+
+        if (taxes != null) ...[
+          const SizedBox(height: 14),
+          TaxPayments(
+            taxes,
+            said: sentences((code) => code.startsWith(_besideTheTaxes)),
+            onOpen: onOpenTaxes,
           ),
         ],
 
@@ -396,7 +426,8 @@ class _BucketRow extends StatelessWidget {
 
   final CashBucket bucket;
 
-  /// A scenario is laid in, so what the period closes on with it is part of the answer.
+  /// A scenario or a tax nobody filed yet is laid in, so what the period closes on with it is part
+  /// of the answer.
   final bool isSupposing;
 
   @override

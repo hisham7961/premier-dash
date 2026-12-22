@@ -60,13 +60,10 @@ const says = computed(() => (company.value === null ? null : [
 
 <template>
   <LegalPage :title="title" :subtitle="says">
-    <div class="company__state">
-      <nav :aria-label="t('legal.entities.title')"><router-link class="company__back" :to="{ name: 'legal.entities' }">{{ t('legal.entities.all') }}</router-link></nav>
-      <template v-if="company">
-        <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
-        <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
-        <router-link v-if="mayGiveAccess" class="company__access" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
-      </template>
+    <div v-if="company" class="company__state">
+      <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
+      <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
+      <router-link v-if="mayGiveAccess" class="company__access" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
     </div>
     <CompanyHere>
       <ModuleTabs :tabs="tabs" :label="title" />
@@ -79,7 +76,5 @@ const says = computed(() => (company.value === null ? null : [
 
 <style scoped>
 .company__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.company__back { margin-inline-end: 8px; }
-.company__access { margin-inline-start: auto; }
-.company__back, .company__access { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.company__access { margin-inline-start: auto; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 </style>

@@ -4,7 +4,6 @@
  */
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import BackLink from '../../components/legal/BackLink.vue';
 import ClosingDocuments from '../../components/legal/closing/ClosingDocuments.vue';
 import ClosingFigures from '../../components/legal/closing/ClosingFigures.vue';
 import ClosingSigning from '../../components/legal/closing/ClosingSigning.vue';
@@ -41,9 +40,7 @@ const show = (chosen) => router.replace({ query: { ...route.query, view: chosen 
 </script>
 
 <template>
-  <LegalPage :title="title">
-    <BackLink :to="{ name: 'legal.closing' }" :label="t('legal.closing.back')" :whose="one?.company" />
-
+  <LegalPage :title="title" :whose="one?.company">
     <StateBlock v-if="missing" state="empty" :title="t('legal.closing.notHere')" :body="t('legal.closing.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <ClosingStanding :one="one" :dialog="dialog" />

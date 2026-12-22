@@ -27,6 +27,7 @@ final readonly class CalendarEntry
      * @param  bool  $handedIn  somebody recorded it as done, and nothing accepted shows it yet
      * @param  string|null  $movedFrom  the day off its own rule moved it from
      * @param  string|null  $dayOff  what a day off does to it, one of `DayOff::ALL`
+     * @param  string|null  $needs  a permission beyond the calendar's own that somebody has to hold to be told of it
      */
     public function __construct(
         public string $kind,
@@ -48,6 +49,7 @@ final readonly class CalendarEntry
         public bool $handedIn = false,
         public ?string $movedFrom = null,
         public ?string $dayOff = null,
+        public ?string $needs = null,
     ) {
         $this->link = RecordPage::of($link, $legalEntityId);
     }

@@ -174,6 +174,21 @@ final class AttachmentApiTest extends TestCase
     }
 
     #[Test]
+    public function a_file_that_a_scan_set_aside_is_not_handed_back(): void
+    {
+        $user = $this->reader([$this->alpha->id]);
+
+        $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', ['file' => $this->csv()]);
+        $attachment = AiAttachment::query()->sole();
+        $attachment->forceFill(['state' => AiAttachment::QUARANTINED])->save();
+
+        $this->actingAs($user)
+            ->getJson('/api/v1/ai/conversations/attachments/'.$attachment->id.'/download')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file');
+    }
+
+    #[Test]
     public function deleting_an_attachment_removes_the_bytes_as_well_as_the_row(): void
     {
         $user = $this->reader([$this->alpha->id]);

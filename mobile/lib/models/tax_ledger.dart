@@ -1,0 +1,110 @@
+/// `GET /legal/entities/{id}/tax-settlements`: what each authority is owed for a period, and what
+/// was paid.
+///
+/// Two authorities are never owed one sum, so nothing here is added up.
+library;
+
+import 'json.dart';
+import 'metric.dart';
+import 'papers.dart' show Json, rowsOf;
+
+/// One tax, in one place, for one period.
+class TaxBalance {
+  const TaxBalance(this.row);
+
+  static List<TaxBalance> all(Json data) => [
+    for (final row in rowsOf(data['balances'])) TaxBalance(row),
+  ];
+
+  final Json row;
+
+  Metric get due => Metric.from(row['due']);
+  Metric get paid => Metric.from(row['paid']);
+  Metric get outstanding => Metric.from(row['outstanding']);
+  Metric get givenBack => Metric.from(row['given_back']);
+  Metric get awaited => Metric.from(row['awaited']);
+
+  String? get dueOn => row['due_on'] as String?;
+  Json? get filing => mapOrNull(row['filing']);
+
+  /// The entry of the books that carries it, where somebody named one.
+  Json? get entry => mapOrNull(row['in_books']);
+
+  /// There is something left to pay. A balance nobody can work out is not one of nought.
+  bool get owes {
+    final left = outstanding.isAvailable ? outstanding.decimal : null;
+
+    return left != null && !left.isZero && !left.negative;
+  }
+
+  bool lateOn(String day) => owes && dueOn != null && dueOn!.compareTo(day) < 0;
+}
+
+/// How a period stands: what is owed, or why nobody can say. Never a sum.
+enum Owing { none, owed, unknown, settled }
+
+class TaxStandings {
+  const TaxStandings._(this.standing, this.owed, this.late, this.unknown);
+
+  factory TaxStandings.of(List<TaxBalance> balances, {required String today}) {
+    final owed = balances.where((one) => one.owes).length;
+    final unknown = balances.where((one) => !one.outstanding.isAvailable).length;
+
+    return TaxStandings._(
+      balances.isEmpty
+          ? Owing.none
+          : owed > 0
+          ? Owing.owed
+          : unknown == balances.length
+          ? Owing.unknown
+          : Owing.settled,
+      owed,
+      balances.where((one) => one.lateOn(today)).length,
+      unknown,
+    );
+  }
+
+  final Owing standing;
+
+  /// How many taxes something is left to pay on, and how many of those are past their day.
+  final int owed;
+  final int late;
+
+  /// How many are not known, which are said beside whatever is.
+  final int unknown;
+}
+
+/// Where an entry of a register stands. Only one that is [carried] counts.
+enum EntryStanding { proposed, carried, replaced, rejected, withdrawn, released }
+
+/// One entry of a register: a credit, a provision, or the taxable result of a period.
+class RegisterEntry {
+  const RegisterEntry(this.row);
+
+  static List<RegisterEntry> all(Object? rows) => [
+    for (final row in rowsOf(rows)) RegisterEntry(row),
+  ];
+
+  final Json row;
+
+  Metric get figure => Metric.from(row['amount'] ?? row['result']);
+
+  /// `{id, status}` of the approval its next step waits for.
+  Json? get approval => mapOrNull(row['approval']);
+
+  /// Somebody named the paper that shows it.
+  bool get hasPaper => row['evidence_kind'] != null || row['evidence_is_referenced'] == true;
+
+  EntryStanding get standing => row['is_carried'] == true
+      ? EntryStanding.carried
+      : row['superseded_by_id'] != null
+      ? EntryStanding.replaced
+      : switch (row['status']) {
+          'rejected' => EntryStanding.rejected,
+          'withdrawn' => EntryStanding.withdrawn,
+          'released' => EntryStanding.released,
+          // An approved one that is not carried has been left behind by another.
+          'approved' => EntryStanding.replaced,
+          _ => EntryStanding.proposed,
+        };
+}

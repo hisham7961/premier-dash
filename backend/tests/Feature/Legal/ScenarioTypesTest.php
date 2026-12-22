@@ -427,7 +427,48 @@ final class ScenarioTypesTest extends TestCase
         self::assertSame('no_legal_coverage', $import['optimization']['coverage']['reason']);
     }
 
+    #[Test]
+    public function a_relief_that_says_what_the_sale_becomes_is_called_that(): void
+    {
+        $this->pack($this->here, 'value_added_tax', [
+            'vat.exempt_services' => [RuleOutcome::EXEMPTION, ['scope' => 'Invented services', 'tax' => 'vat', 'treatment' => 'exempt']],
+            'vat.exports' => [RuleOutcome::EXEMPTION, ['scope' => 'Invented exports', 'tax' => 'vat', 'treatment' => 'zero_rated']],
+            'vat.books' => [RuleOutcome::EXEMPTION, ['scope' => 'Invented books', 'tax' => 'vat', 'treatment' => 'reduced', 'rate' => '2', 'unit' => 'percent']],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_ENTITY, [
+            'jurisdiction_ids' => [$this->here->id], 'currency' => 'AED', 'entity_form' => 'LLC', 'headcount' => 4,
+        ]);
+        $rates = array_column($answer['tax']['rates'], null, 'rule_key');
+
+        // Neither bears a tax, and only one of them is still a taxable sale.
+        self::assertSame(['full', 'Exempt'], [$rates['vat.exempt_services']['relief'], $rates['vat.exempt_services']['relief_label']]);
+        self::assertSame(['full', 'Taxed at nought'], [$rates['vat.exports']['relief'], $rates['vat.exports']['relief_label']]);
+        self::assertSame(['part', '2'], [$rates['vat.books']['relief'], $rates['vat.books']['rate_percent']]);
+    }
+
     // ───────────────────────────── selling into other countries ───────────────────────────────
+
+    #[Test]
+    public function a_place_whose_tax_on_sales_goes_by_another_name_is_asked_too(): void
+    {
+        $this->pack($this->here, 'value_added_tax', [
+            'sales.goods_and_services' => [RuleOutcome::RATE, ['rate' => '7', 'unit' => 'percent', 'tax' => 'gst']],
+        ]);
+        $this->pack($this->nowhere, 'value_added_tax', [
+            'sales.state' => [RuleOutcome::RATE, ['rate' => '4', 'unit' => 'percent', 'tax' => 'sales_tax']],
+        ]);
+
+        [$first, $second] = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
+            'jurisdiction_ids' => [$this->here->id, $this->nowhere->id],
+            'sales_by_jurisdiction' => [$this->here->id => '1000', $this->nowhere->id => '500'],
+            'currency' => 'AED',
+            'product_kind' => 'goods',
+        ])['destinations'];
+
+        self::assertSame(['7', '70.00'], [$first['rate_percent'], $first['tax']['value']]);
+        self::assertSame(['4', '20.00'], [$second['rate_percent'], $second['tax']['value']]);
+    }
 
     #[Test]
     public function each_destination_answers_for_itself_and_adding_one_does_not_cover_it(): void

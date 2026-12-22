@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
+use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskMoney;
@@ -304,8 +305,9 @@ final class LegalRiskController extends Controller
         return response()->json([
             'data' => [
                 ...$this->present($risk, $disclosure),
-                'conditions' => $risk->conditions,
-                'condition_trace' => $risk->condition_trace,
+
+                // The rule it names, and whether each of that rule's conditions is met.
+                'applicability' => RiskConditions::shown($risk, $disclosure),
 
                 // R21.22: what a generated narrative quoted, and from where — stored rather than
                 // interpolated into the prose, because a citation inside prose is one nothing can

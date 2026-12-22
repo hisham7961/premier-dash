@@ -465,6 +465,7 @@ final class FilingDraftTest extends TestCase
             'taxable_base' => Metric::ok(Money::of('1000.000', 'KWD')),
             'sales_base' => Metric::ok(Money::of('1100.000', 'KWD')),
             'base_at_a_decided_rate' => Metric::ok(Money::of('1100.000', 'KWD')),
+            'base_relieved' => Metric::ok(Money::of('0.000', 'KWD')),
             'base_without_a_decided_rate' => Metric::ok(Money::of('0.000', 'KWD')),
             'tax_estimated' => Metric::estimated(Money::of('55.000', 'KWD'), 'One approved rate of 5%.'),
             'estimate_difference' => Metric::estimated(Money::of('5.000', 'KWD'), 'Modelled less recorded.'),

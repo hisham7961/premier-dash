@@ -1,7 +1,7 @@
 <script setup>
 /*
  * How one version of a form or a taxonomy stands: whether filings may use it, what it still needs
- * first, and what this reader may do about that.
+ * first, whether its authority ever accepted anything made with it, and what this reader may do.
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
@@ -42,13 +42,18 @@ const standing = computed(() => {
 
     return { word, tone: 'neutral', why: t('legal.filing.published.withdrawnWhy') };
 });
-const lines = computed(() => [...needs.value.map((row) => inLocale(row, 'message', locale.value)), ...props.notes]);
+const lines = computed(() => [
+    ...needs.value.map((row) => inLocale(row, 'message', locale.value)),
+    ...(props.one.status === 'approved' && props.one.proven_on === null ? [t(`legal.filing.${props.kind}.notProven`)] : []),
+    ...props.notes,
+]);
 
 const known = computed(() => [
     { key: 'authority', label: t('legal.filing.authority'), value: inLocale(props.one, 'authority', locale.value) },
     { key: 'code', label: t('legal.filing.published.code'), value: props.one.code, mono: true },
     { key: 'covers', label: t('legal.filing.published.covers'), value: periodsOf(props.one, { t, locale: locale.value }), sentence: true },
     { key: 'approved', label: t('legal.filing.published.approvedBy'), value: props.one.approved_by && t('legal.filing.openedBy', { name: asWritten(props.one.approved_by), date: formatDate(props.one.approved_at, locale.value) }), sentence: true },
+    { key: 'proven', label: t('legal.filing.published.proven'), value: props.one.proven_on && t('legal.filing.published.provenBy', { date: formatDate(props.one.proven_on, locale.value) }), sentence: true },
     ...props.facts,
     { key: 'at', label: t('legal.filing.published.at'), value: address.value === null ? props.one.published_at : null },
 ]);
@@ -73,6 +78,9 @@ const address = computed(() => (/^https?:\/\/\S+$/i.test(props.one.published_at)
       </div>
     </template>
     <FactList :facts="known" />
+    <p v-for="filing in one.proven_by" :key="filing.id" class="source">
+      <router-link :to="{ name: 'legal.filing', params: { filing: filing.id } }">{{ t('legal.filing.published.provenFiling', { entity: asWritten(inLocale(filing, 'legal_entity', locale)), period: inLocale(filing, 'period', locale) }) }}</router-link>
+    </p>
     <p v-if="address" class="source"><a :href="address" target="_blank" rel="noopener noreferrer">{{ t('legal.filing.published.read') }}</a></p>
   </StandingLead>
 </template>

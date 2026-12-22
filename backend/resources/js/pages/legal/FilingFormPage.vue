@@ -1,7 +1,6 @@
 <script setup>
 /* One version of an authority's form: whether filings may use it, and what fills each field. */
 import { computed } from 'vue';
-import BackLink from '../../components/legal/BackLink.vue';
 import FormDescription from '../../components/legal/filings/FormDescription.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -36,7 +35,6 @@ const notes = computed(() => {
 
 <template>
   <LegalPage :title="inLocale(one, 'title', locale) ?? t('legal.filing.form')" :subtitle="one && t('legal.filing.versionOf', { n: one.version })">
-    <BackLink :to="{ name: 'legal.filing.forms' }" :label="t('legal.filing.forms.back')" />
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.forms.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="forms" :one="one" :dialog="dialog" :notes="notes" />

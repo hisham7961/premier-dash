@@ -62,7 +62,7 @@ class Currency extends Model
             'alpha',
             static function (string $attribute, mixed $value, Closure $fail): void {
                 if (! in_array(mb_strtoupper((string) $value), self::codes(), true)) {
-                    $fail('The :attribute is not a currency this installation has synchronised.');
+                    $fail('validation.currency_not_here')->translate();
                 }
             },
         ];

@@ -60,6 +60,10 @@ coverage/
 # Redis writes its snapshot into whatever directory it was started from.
 dump.rdb
 
+# Key files the containers are handed as files. Only the note that says so is kept.
+/infrastructure/secrets/*
+!/infrastructure/secrets/README.md
+
 # Backups are a complete copy of the financial database, encrypted or not.
 /infrastructure/backups/
 *.sql.gz.age

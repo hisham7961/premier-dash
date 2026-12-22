@@ -3,8 +3,8 @@
  *
  * It answers in one of four shapes: a sentence for each problem in both languages (`details`,
  * `refusals` or `reasons`), the name of each problem (`problems`), which `legal.problem` has the
- * words for, a message in both, or a line for each field it would not take, already in the reader's
- * language.
+ * words for, a line for each field it would not take, already in the reader's language, or one
+ * message in both.
  */
 import { isolateFigures } from '../components/figureText.js';
 
@@ -36,10 +36,11 @@ export function refusalsOf(error, t, locale) {
     const named = [...new Set((problems ?? []).map((problem) => sentenceFor(problem, t)).filter(Boolean))];
     if (named.length > 0) return named;
 
-    if (messageAr) return [inLanguage(locale, message, messageAr)];
-
+    // Ahead of the message, which repeats the first of these and only counts the others.
     const fields = Object.values(error?.errors ?? {}).flat();
     if (fields.length > 0) return [...new Set(fields.map(isolateFigures))];
+
+    if (messageAr) return [inLanguage(locale, message, messageAr)];
 
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }

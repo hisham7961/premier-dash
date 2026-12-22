@@ -31,7 +31,7 @@ import { KINDS, resultOf } from '../../lib/taxWorking.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { entityId, books, book, choose } = useEntityBooks();
+const { entityId, books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 const word = (key, params) => t(`legal.taxWork.working.${key}`, params);
 
@@ -78,7 +78,7 @@ const rows = computed(() => (kept.data.value?.data ?? []).map((one) => ({
     <TaxPositionTabs />
 
     <ResourceState :resource="worked" :rows="8">
-      <NothingYet v-if="working === null" :text="t('legal.taxWork.noBooks')" />
+      <NothingYet v-if="working === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <StandingLead v-else-if="working.refused" :label="t(`legal.taxWork.kind.${kind}`)" :standing="word('refused')" :why="inThisLanguage(working.refused)" tone="warning"><FactList :facts="facts" /></StandingLead>
       <StandingLead v-else-if="working.not_applicable" :label="t(`legal.taxWork.kind.${kind}`)" :standing="word('notApplicable')" :why="inThisLanguage(working.not_applicable)"><FactList :facts="facts" /></StandingLead>
       <template v-else>

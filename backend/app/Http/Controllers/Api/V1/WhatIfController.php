@@ -24,6 +24,7 @@ use App\Http\Requests\WhatIfCompareRequest;
 use App\Http\Requests\WhatIfRequest;
 use App\Http\Requests\WhatIfScenarioRequest;
 use App\Http\Requests\WhatIfScenarioUpdateRequest;
+use App\Http\Support\SpokenValidator;
 use App\Models\User;
 use App\Models\WhatIfScenario;
 use Carbon\CarbonImmutable;
@@ -164,7 +165,7 @@ class WhatIfController extends Controller
     {
         if ($this->library->nameIsTaken($author, $name)) {
             throw ValidationException::withMessages([
-                'name' => __('validation.unique', ['attribute' => 'name']),
+                'name' => __('validation.unique', ['attribute' => SpokenValidator::nameOf('name')]),
             ]);
         }
     }
@@ -199,6 +200,7 @@ class WhatIfController extends Controller
         if (! $definition->isRunnable()) {
             return response()->json([
                 'message' => 'This scenario was saved in a shape this platform no longer runs.',
+                'message_ar' => 'حُفظ هذا السيناريو بصيغة لم تعد هذه المنصة تشغّلها.',
                 'errors' => ['definition' => array_column($definition->problems, 'en')],
                 'data' => ['scenario' => $this->library->present($found, $request->user())],
             ], 422);
@@ -270,13 +272,7 @@ class WhatIfController extends Controller
         $format = $request->fileFormat();
 
         if ($format === 'pdf' && ReportWriter::browser() === null) {
-            return response()->json([
-                'error' => 'pdf_unavailable',
-                // @redaction-exempt — a fixed sentence about this server's own missing
-                // capability, carrying no external input.
-                'message' => (new MissingPdfBrowser)->getMessage(),
-                'formats' => ['csv', 'xlsx'],
-            ], 503);
+            return response()->json([...MissingPdfBrowser::answer(), 'formats' => ['csv', 'xlsx']], 503);
         }
 
         $asked = $request->scenarioIds();

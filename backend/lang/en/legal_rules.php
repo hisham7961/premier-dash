@@ -482,33 +482,6 @@ return [
         '>=' => 'is on or after',
     ],
 
-    // Words a record holds and a rule compares with.
-    'word' => [
-        'manufacturer' => 'Manufacturer',
-        'importer' => 'Importer',
-        'distributor' => 'Distributor',
-        'authorised_representative' => 'Authorised representative',
-        'goods' => 'Goods',
-        'service' => 'A service',
-        'combination' => 'Several products sold as one',
-        'electronically_supplied' => 'Supplied online',
-        'personal' => 'Personal data',
-        'sensitive_personal' => 'Sensitive personal data',
-        'not_personal' => 'Not personal data',
-        'office' => 'Office',
-        'warehouse' => 'Warehouse',
-        'factory' => 'Factory',
-        'retail_outlet' => 'Shop',
-        'project_site' => 'Project site',
-        'personnel' => 'People',
-        'agent' => 'Agent',
-        'server' => 'Server',
-        'dividend' => 'Dividend',
-        'interest' => 'Interest',
-        'royalty' => 'Royalty',
-        'service_fee' => 'Fee for a service',
-    ],
-
     'cross_border_answer' => [
         'supplier_country' => 'In the country of the supplier',
         'customer_country' => 'In the country of the customer',

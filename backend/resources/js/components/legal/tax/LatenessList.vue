@@ -38,7 +38,7 @@ function charged(delay, rule, at) {
         figure: rule.figure,
         about: [
             t('legal.taxLedger.late.since', { what: inLocale(delay, 'label', locale.value), days, since: day(delay.since), until: day(delay.until) }),
-            termsInWords(rule.terms, { t, locale: locale.value }),
+            termsInWords(rule.terms, { t, tn, locale: locale.value }),
             rule.reached_the_cap !== 'no' && t('legal.taxLedger.late.reachedCap'),
             waiting.length > 0 && { text: t('legal.taxLedger.late.cannotSay', { what: formatList(waiting, locale.value) }), tone: 'danger' },
             !known(rule.figure) && unavailableText(rule.figure, t, locale.value),

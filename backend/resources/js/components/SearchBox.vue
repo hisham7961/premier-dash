@@ -1,6 +1,7 @@
 <script setup>
 /*
- * One search box, in the top bar, over every record the reader may open.
+ * One search box: in the top bar over every record the reader may open, and in the legal center over
+ * the records of the center.
  *
  * Three things it deliberately does not do. It does not show amounts, because every figure in
  * this product sits behind a field permission and a result list that printed a total would be
@@ -15,6 +16,17 @@ import { hitAddress } from '../lib/searchHits.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 
+const props = defineProps({
+    /** Whom to ask: every record, or those of one part of the application. */
+    ask: { type: Function, default: searchApi.all },
+    /** Its own, because two can stand on one page. */
+    name: { type: String, default: 'global-search' },
+    label: { type: String, default: null },
+    placeholder: { type: String, default: null },
+    /** The answers push down what follows, where there is no page beside the box to lie over. */
+    inline: { type: Boolean, default: false },
+});
+
 const router = useRouter();
 const { t, tn, locale } = useI18n();
 
@@ -28,7 +40,6 @@ const { t, tn, locale } = useI18n();
  * passing an empty one for that group needs no branch here.
  */
 const terminology = useTerminologyStore();
-terminology.load();
 
 const SEARCH_TERMS = { order: 'orders', product: 'products' };
 const groupLabel = (type) => terminology.term(SEARCH_TERMS[type] ?? '', t('search.groups.' + type));
@@ -67,9 +78,11 @@ async function run(query) {
     inflight = new AbortController();
     loading.value = true;
     failed.value = false;
+    // The menu has asked already on most pages, and then nothing is asked again.
+    terminology.load();
 
     try {
-        const response = await searchApi.all({ q: query, per_group: 5 }, inflight.signal);
+        const response = await props.ask({ q: query, per_group: 5 }, inflight.signal);
         groups.value = response.data.groups;
         skipped.value = response.meta.skipped ?? [];
         active.value = -1;
@@ -160,26 +173,26 @@ defineExpose({ focusField });
 </script>
 
 <template>
-    <div ref="box" class="search">
-        <label class="search__label" :for="'global-search'">{{ t('search.label') }}</label>
+    <div ref="box" class="search" :class="{ 'search--inline': inline }">
+        <label class="search__label" :for="name">{{ label ?? t('search.label') }}</label>
         <input
-            id="global-search"
+            :id="name"
             ref="field"
             v-model="term"
             type="search"
             class="search__field"
             autocomplete="off"
             role="combobox"
-            aria-controls="global-search-results"
+            :aria-controls="`${name}-results`"
             :aria-expanded="open && (flat.length > 0 || nothingFound || failed)"
-            :placeholder="t('search.placeholder')"
+            :placeholder="placeholder ?? t('search.placeholder')"
             @focus="open = true"
             @keydown="onKeydown"
         />
 
         <div
             v-if="open && (loading || flat.length > 0 || nothingFound || failed || skipped.length > 0)"
-            id="global-search-results"
+            :id="`${name}-results`"
             class="search__panel"
             role="listbox"
         >
@@ -266,7 +279,8 @@ defineExpose({ focusField });
     position: absolute;
     inset-block-start: calc(100% + 8px);
     inset-inline-start: 0;
-    inset-inline-end: 0;
+    /* As wide as the field, or as whoever draws a narrow field asks for. */
+    width: var(--search-panel, 100%);
     max-height: min(70vh, 480px);
     overflow-y: auto;
     background: var(--surface-raised);
@@ -346,6 +360,13 @@ defineExpose({ focusField });
     margin-block-start: 4px;
     padding-block-start: 8px;
     border-block-start: 1px solid var(--border);
+}
+.search--inline { max-width: none; }
+.search--inline .search__panel {
+    position: static;
+    max-height: none;
+    margin-block-start: 8px;
+    box-shadow: none;
 }
 @media (max-width: 640px) {
     .search { max-width: none; }

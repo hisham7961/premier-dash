@@ -16,9 +16,11 @@ class DatesRepository {
     String? entity,
     String? kind,
     bool settledToo = false,
+    Map<String, String> view = const {},
   }) => _api.get(
     '/legal/calendar',
     query: {
+      ...view,
       'from': ?from,
       'to': ?to,
       'entity': ?entity,

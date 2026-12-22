@@ -177,7 +177,7 @@ final class RuleGrammar
             'en' => ucfirst(SaleAttribute::nameOf($key, false)),
             'ar' => SaleAttribute::nameOf($key, true),
             'type' => SaleAttribute::catalogue()[$key]['type'],
-            'values' => RuleWords::offered('word', SaleAttribute::catalogue()[$key]['values']),
+            'values' => self::named(SaleAttribute::catalogue()[$key]['values'], ['sale_key' => $key]),
         ], SaleAttribute::all());
     }
 
@@ -193,9 +193,23 @@ final class RuleGrammar
                 'type' => $attribute['type'],
                 'unit' => $attribute['unit'],
                 'subject' => ['code' => $attribute['subject'], ...RuleWords::say('subject.'.$attribute['subject'])],
-                'values' => RuleWords::offered('word', $attribute['values']),
+                'values' => self::named($attribute['values'], ['record_key' => $key]),
             ];
         }, RecordAttribute::all());
+    }
+
+    /**
+     * @param  list<string>  $values
+     * @param  array<string, string>  $spec  the field that holds them
+     * @return list<array{code: string, en: string, ar: string}>
+     */
+    private static function named(array $values, array $spec): array
+    {
+        return array_map(static function (string $value) use ($spec): array {
+            $called = CodedValue::named($value, $spec) ?? ['en' => $value, 'ar' => $value];
+
+            return ['code' => $value, 'en' => ucfirst($called['en']), 'ar' => $called['ar']];
+        }, $values);
     }
 
     /**

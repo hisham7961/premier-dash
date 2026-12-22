@@ -1,7 +1,6 @@
 <script setup>
 /* One subject for one entity: the last look in full, and every look before it to open. */
 import { computed } from 'vue';
-import BackTo from '../BackTo.vue';
 import LookResult from './LookResult.vue';
 import OneLook from './OneLook.vue';
 import PageSection from '../../PageSection.vue';
@@ -38,7 +37,7 @@ const cut = computed(() => (total.value > looks.value.length
 </script>
 
 <template>
-  <BackTo :to="back" :label="t('legal.monitoring.back')" />
+  <nav :aria-label="t('legal.monitoring.title')"><router-link :to="back" class="all">{{ t('legal.monitoring.back') }}</router-link></nav>
   <p v-if="turn" class="turn">{{ isolateFigures(turn) }}</p>
 
   <ResourceState :resource="list" :rows="5">
@@ -64,6 +63,7 @@ const cut = computed(() => (total.value > looks.value.length
 </template>
 
 <style scoped>
+.all { font-size: 13.5px; font-weight: 600; line-height: 1.7; color: var(--brand-ink); }
 .turn { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .earlier { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .earlier details + details { border-block-start: 1px solid var(--border); }

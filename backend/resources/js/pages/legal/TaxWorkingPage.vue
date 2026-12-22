@@ -5,7 +5,6 @@
  * still comes to them.
  */
 import { computed } from 'vue';
-import BackLink from '../../components/legal/BackLink.vue';
 import FactList from '../../components/legal/FactList.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
@@ -54,7 +53,6 @@ const makeWorkpaper = () => download(
     <template #actions>
       <UiButton v-if="opened.data.value?.data.may_export" size="sm" :loading="fetching === 'workpaper'" :title="word('workpaperBody')" @click="makeWorkpaper">{{ word('workpaper') }}</UiButton>
     </template>
-    <BackLink :to="{ name: 'legal.taxWorkings' }" :label="word('back')" />
 
     <ResourceState :resource="opened" :rows="8">
       <LeadFigure :label="word('lead')" :metric="resultOf(kept.working)">

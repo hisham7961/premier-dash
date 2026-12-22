@@ -20,6 +20,7 @@ use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\SpokenValidator;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
@@ -257,7 +258,7 @@ class ComplianceRegisterController extends Controller
             $field = $declared?->field((string) $key);
 
             if ($field === null || $field->type !== RecordField::CHOICE || $field->personal || ! isset($field->options[$value])) {
-                throw ValidationException::withMessages(['filter.'.$key => __('validation.in', ['attribute' => (string) $key])]);
+                throw ValidationException::withMessages(['filter.'.$key => __('validation.in', ['attribute' => SpokenValidator::nameOf((string) $key)])]);
             }
         }
 

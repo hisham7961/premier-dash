@@ -54,7 +54,7 @@ class PasswordController extends Controller
 
         if (Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'password' => ['Choose a password you have not used here before.'],
+                'password' => [__('auth.password_same')],
             ]);
         }
 

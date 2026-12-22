@@ -463,33 +463,6 @@ return [
         '>=' => 'في يوم أو بعده',
     ],
 
-    // كلمات يحملها السجل وتقارن بها القاعدة.
-    'word' => [
-        'manufacturer' => 'مُصنِّع',
-        'importer' => 'مستورد',
-        'distributor' => 'موزّع',
-        'authorised_representative' => 'ممثل معتمد',
-        'goods' => 'بضائع',
-        'service' => 'خدمة',
-        'combination' => 'عدة منتجات تُباع كمنتج واحد',
-        'electronically_supplied' => 'تُقدَّم عبر الإنترنت',
-        'personal' => 'بيانات شخصية',
-        'sensitive_personal' => 'بيانات شخصية حساسة',
-        'not_personal' => 'بيانات غير شخصية',
-        'office' => 'مكتب',
-        'warehouse' => 'مستودع',
-        'factory' => 'مصنع',
-        'retail_outlet' => 'متجر',
-        'project_site' => 'موقع مشروع',
-        'personnel' => 'أشخاص',
-        'agent' => 'وكيل',
-        'server' => 'خادم',
-        'dividend' => 'توزيع أرباح',
-        'interest' => 'فائدة',
-        'royalty' => 'إتاوة',
-        'service_fee' => 'أجر خدمة',
-    ],
-
     'cross_border_answer' => [
         'supplier_country' => 'في دولة المورّد',
         'customer_country' => 'في دولة العميل',

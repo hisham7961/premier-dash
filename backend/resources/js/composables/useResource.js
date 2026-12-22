@@ -10,7 +10,7 @@ import { ApiError } from '../api/client.js';
 
 export function useResource(loader, { immediate = false } = {}) {
     const data = shallowRef(null);
-    const state = ref('idle'); // idle | loading | ready | error | forbidden | offline
+    const state = ref('idle'); // idle | loading | ready | error | forbidden | off | offline
     const error = ref(null);
 
     let controller = null;
@@ -33,7 +33,10 @@ export function useResource(loader, { immediate = false } = {}) {
             if (cause?.name === 'AbortError' || mine.signal.aborted) return null;
             error.value = cause;
 
-            if (cause instanceof ApiError && cause.isForbidden) {
+            if (cause instanceof ApiError && cause.error === 'not_turned_on') {
+                // Somebody may open it, and the part of the center it is in is turned off.
+                state.value = 'off';
+            } else if (cause instanceof ApiError && cause.isForbidden) {
                 state.value = 'forbidden';
             } else if (cause instanceof ApiError && cause.status === 0) {
                 state.value = 'offline';
@@ -64,6 +67,6 @@ export function useResource(loader, { immediate = false } = {}) {
         isLoading: computed(() => state.value === 'loading'),
         isReady: computed(() => state.value === 'ready'),
         /** True for any state the page should render as a StateBlock rather than content. */
-        blocked: computed(() => ['error', 'forbidden', 'offline'].includes(state.value)),
+        blocked: computed(() => ['error', 'forbidden', 'off', 'offline'].includes(state.value)),
     };
 }

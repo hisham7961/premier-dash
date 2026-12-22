@@ -84,6 +84,7 @@ final class DeliveryController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'Viewing deliveries requires permission to view sales, purchases or inventory.',
+                'message_ar' => 'يحتاج الاطلاع على التسليمات إلى صلاحية عرض المبيعات أو المشتريات أو المخزون.',
             ], 403);
         }
 
@@ -115,6 +116,7 @@ final class DeliveryController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'That kind of movement is behind a permission this account does not hold.',
+                'message_ar' => 'يحتاج هذا النوع من الحركات إلى صلاحية لا يملكها حسابك.',
             ], 403);
         }
 
