@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingAuthorities;
 use App\Domain\Legal\Filings\FilingRegister;
@@ -37,6 +38,11 @@ final class Filings implements OfficerStep
     public function operation(): string
     {
         return AutonomyCatalogue::PREPARE_FILINGS;
+    }
+
+    public function part(): ?string
+    {
+        return CapabilityRegister::FILINGS;
     }
 
     public function permissions(): array

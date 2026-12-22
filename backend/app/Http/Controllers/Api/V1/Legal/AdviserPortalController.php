@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EngagementInForce;
+use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
@@ -482,11 +483,7 @@ final class AdviserPortalController extends Controller
     /** @return Builder<UserLegalEntityAccess> */
     private function engagementsOf(User $adviser, LegalEntity $entity): Builder
     {
-        return UserLegalEntityAccess::query()
-            ->where('user_id', $adviser->id)
-            ->where('legal_entity_id', $entity->id)
-            ->whereNotNull('discipline')
-            ->select('id');
+        return OutsideAdvisers::engagementsFor((int) $entity->id, (int) $adviser->id)->select('id');
     }
 
     /** @return array<string, mixed> */

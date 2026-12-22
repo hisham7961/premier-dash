@@ -330,6 +330,7 @@ test('a statement is given a source out of the papers of this file', async () =>
 
 const REQUEST = {
     ...askedApproval({ may_decide: true }), operation_label: 'Send a letter to an authority', subject_type: 'App\\Models\\LegalCorrespondence', subject_id: 2, subject_version: 'text 1',
+    record: '/legal/correspondence/2?entity=1',
     legal_entity_id: 1, is_mine: false, needs_a_stated_qualification: false, needs_a_second_person: false, payload_withheld_because: null,
     events: [{ action: 'requested', actor: 'Example officer', note: null, at: '2026-12-21T10:00:00+00:00' }],
     payload: {

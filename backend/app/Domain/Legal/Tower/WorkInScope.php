@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Worded;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,35 +25,52 @@ final class WorkInScope
     {
         $open = $scope->narrow(Task::query()->live());
         $stopped = $scope->narrow(Task::query()->where('state', Task::BLOCKED));
-        $namesParties = $scope->may(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
 
         return [
             'open' => Metric::ok((int) $open->clone()->count(), [
                 'without_anybody' => (int) $open->clone()->whereNull('assigned_to')->count(),
-                'link' => '/legal/inbox',
+                'rows' => $this->rows($scope, $open),
+                'rows_are_capped_at' => References::CAP,
                 'references' => self::references($open),
             ]),
             'stopped' => Metric::ok((int) $stopped->clone()->count(), [
-                'rows' => $stopped->clone()->withSubjectNamed()->with('assignee:id,name')
-                    ->orderByRaw('target_on asc nulls last')->orderBy('id')->limit(References::CAP)->get()
-                    ->map(static function (Task $task) use ($scope, $namesParties): array {
-                        $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $namesParties;
-                        $entity = $scope->everyone->get((int) $task->legal_entity_id);
-
-                        return [
-                            'id' => (int) $task->id,
-                            'title' => $withheld ? null : $task->called(),
-                            'is_title_withheld' => $withheld,
-                            'because' => $withheld ? null : $task->blocked_reason,
-                            'holder' => $task->assignee?->name,
-                            'company' => $entity === null ? null : TowerScope::named($entity),
-                            'link' => RecordPage::of(RecordPage::about($task->subject), $task->legal_entity_id === null ? null : (int) $task->legal_entity_id),
-                        ];
-                    })->all(),
+                'rows' => $this->rows($scope, $stopped),
                 'rows_are_capped_at' => References::CAP,
                 'references' => self::references($stopped),
             ]),
         ];
+    }
+
+    /**
+     * What is stopped first, then by the day it is wanted.
+     *
+     * @param  Builder<Task>  $tasks
+     * @return list<array<string, mixed>>
+     */
+    private function rows(TowerScope $scope, Builder $tasks): array
+    {
+        $namesParties = $scope->may(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
+        return $tasks->clone()->withSubjectNamed()->with('assignee:id,name')
+            ->orderByRaw('state = ? desc, target_on asc nulls last', [Task::BLOCKED])->orderBy('id')->limit(References::CAP)->get()
+            ->map(static function (Task $task) use ($scope, $namesParties): array {
+                $withheld = in_array($task->kind, Task::NAMES_PARTIES, true) && ! $namesParties;
+                $entityId = $task->legal_entity_id === null ? null : (int) $task->legal_entity_id;
+                $entity = $entityId === null ? null : $scope->everyone->get($entityId);
+
+                return [
+                    'id' => (int) $task->id,
+                    'title' => $withheld ? null : $task->called(),
+                    'is_title_withheld' => $withheld,
+                    'what' => Worded::of('task_kind', (string) $task->kind),
+                    'state' => Worded::of('work_state', (string) $task->state),
+                    'because' => $withheld ? null : $task->blocked_reason,
+                    'on' => $task->target_on?->toDateString(),
+                    'holder' => $task->assignee?->name,
+                    'company' => $entity === null ? null : TowerScope::named($entity),
+                    'link' => RecordPage::of(RecordPage::about($task->subject), $entityId),
+                ];
+            })->all();
     }
 
     /**

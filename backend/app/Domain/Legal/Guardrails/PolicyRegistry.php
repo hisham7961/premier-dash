@@ -6,15 +6,17 @@ namespace App\Domain\Legal\Guardrails;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
 use App\Models\LegalGuardrailPolicy;
 use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -171,7 +173,7 @@ final class PolicyRegistry
         }
 
         if ($version->enforces()) {
-            $problems = [...$problems, ...RuleStanding::problemsAsGrounds($policy->ruleVersion()->first(), self::today())];
+            $problems = [...$problems, ...RuleStanding::problemsAsGrounds($policy->ruleVersion()->first(), self::today($policy->legal_entity_id))];
         }
 
         if ($problems !== []) {
@@ -420,7 +422,7 @@ final class PolicyRegistry
 
         return RuleStanding::problemsAsGrounds(
             $id === null ? null : LegalRuleVersion::query()->whereKey($id)->first(),
-            self::today(),
+            self::today($selectors['legal_entity_id'] ?? null),
         );
     }
 
@@ -510,8 +512,11 @@ final class PolicyRegistry
         return $kept;
     }
 
-    private static function today(): string
+    /** The day it is for the entity a policy is about, or for the business where it is about no single one. */
+    private static function today(int|string|null $entityId): string
     {
-        return CarbonImmutable::now()->toDateString();
+        $entity = $entityId === null ? null : LegalEntity::query()->find((int) $entityId);
+
+        return ($entity instanceof LegalEntity ? (new EntityClock)->today($entity) : BusinessTime::today())->toDateString();
     }
 }

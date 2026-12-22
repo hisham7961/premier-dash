@@ -123,7 +123,7 @@ class TargetMetrics
              * one, and it points them at the wrong fix — they would go and set a target that
              * is already there, when what is missing is an exchange rate or a synchronisation.
              */
-            $because = Metric::unavailable($achieved->reason ?? Unavailable::DATA_NOT_AVAILABLE, $achieved->detail);
+            $because = Metric::missingAs($achieved);
 
             return [
                 ...$blank,

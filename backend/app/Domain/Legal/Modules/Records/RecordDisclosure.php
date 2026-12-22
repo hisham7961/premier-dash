@@ -29,7 +29,7 @@ final readonly class RecordDisclosure
 {
     /** What reading a record needs loaded. */
     public const WITH = [
-        'jurisdiction', 'authority', 'owner:id,name', 'amounts', 'links.linked.approval', 'links.linked.amounts',
+        'legalEntity', 'jurisdiction', 'authority', 'owner:id,name', 'amounts', 'links.linked.approval', 'links.linked.amounts',
         'links.linked.links', 'approval.decider:id,name', 'approval.requester:id,name', 'confirmer:id,name',
         'document.attachment', 'ruleVersion.rule', 'deadlines.jurisdiction',
         'deadlines.ruleVersion.rule', 'recorder:id,name', 'evidence.document.attachment',
@@ -53,6 +53,7 @@ final readonly class RecordDisclosure
     /** @return array<string, mixed> One line of a register. */
     public function line(ComplianceRecord $record, ?CarbonImmutable $today = null): array
     {
+        $today ??= RecordPosition::dayOf($record);
         $kind = $record->definition();
         $position = RecordPosition::of($record, $today);
         $statuses = RecordVocabulary::statusLabels();

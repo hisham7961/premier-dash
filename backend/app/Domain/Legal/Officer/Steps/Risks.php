@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\GapsOnFile;
 use App\Domain\Legal\Officer\OfficerProposals;
@@ -32,6 +33,11 @@ final class Risks implements OfficerStep
     public function operation(): string
     {
         return AutonomyCatalogue::FIND_DUTIES_AND_RISKS;
+    }
+
+    public function part(): ?string
+    {
+        return CapabilityRegister::RISKS;
     }
 
     public function permissions(): array

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Officer\OfficerMandates;
 use App\Jobs\RunLegalOfficer;
 use App\Models\LegalOfficerMandate;
@@ -23,7 +25,7 @@ final class RunLegalOfficers extends Command
 
     protected $description = 'Queue the legal officer for every legal entity whose turn has come';
 
-    public function handle(LegalEntityContext $context, OfficerMandates $mandates): int
+    public function handle(LegalEntityContext $context, OfficerMandates $mandates, CapabilityStates $parts): int
     {
         $now = CarbonImmutable::now();
         $only = $this->option('entity');
@@ -38,6 +40,8 @@ final class RunLegalOfficers extends Command
             ->filter(static fn (LegalOfficerMandate $row): bool => $row->legalEntity !== null && $mandates->isDue($row, $row->legalEntity, $now))
             ->mapWithKeys(static fn (LegalOfficerMandate $row): array => [(int) $row->legal_entity_id => $mandates->slotOf($row, $row->legalEntity, $now)])
             ->all());
+
+        $due = array_intersect_key($due, array_flip($parts->awake(CapabilityRegister::OFFICER, array_keys($due))));
 
         foreach ($due as $legalEntityId => $slot) {
             RunLegalOfficer::dispatch($legalEntityId, $slot);

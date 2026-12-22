@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use Carbon\CarbonImmutable;
 
 /**
@@ -75,7 +76,7 @@ final class RemediationReading
      */
     public function propose(array $standing, array $obligations, ?CarbonImmutable $asOf = null): array
     {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
+        $asOf ??= BusinessTime::today();
         $proposals = [];
 
         foreach ((array) ($standing['coverage_unknown'] ?? []) as $uncovered) {

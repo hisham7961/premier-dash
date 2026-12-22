@@ -19,6 +19,7 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
 use App\Http\Controllers\Controller;
+use App\Http\Support\OfficerTrace;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
@@ -97,6 +98,20 @@ class LegalObligationController extends Controller
 
         if ($request->filled('jurisdiction_id')) {
             $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $request->input('jurisdiction_id')));
+        }
+
+        // A country is everything inside it as well: a duty owed to a state or a free zone of it is owed there.
+        if ($request->filled('country')) {
+            $query->whereHas('jurisdiction', fn ($place) => $place->where('country_code', strtoupper((string) $request->input('country'))));
+        }
+
+        if ($request->filled('legal_form')) {
+            $query->whereHas('legalEntity', fn ($entity) => $entity->whereRaw('lower(entity_form) = ?', [mb_strtolower(trim((string) $request->input('legal_form')))]));
+        }
+
+        // The duties a rule about this activity brought. One recorded by hand names no activity.
+        if ($request->filled('activity')) {
+            $query->whereHas('contributions', fn ($brought) => $brought->where('activity_code', (string) $request->input('activity')));
         }
 
         foreach (['topic', 'compliance_status', 'lifecycle_state', 'applicability', 'recurrence'] as $parameter) {
@@ -198,6 +213,7 @@ class LegalObligationController extends Controller
 
         return response()->json([
             'data' => $this->present($row) + [
+                'from_the_officer' => OfficerTrace::of('duty', (int) $row->id),
                 'applicability_reason' => $row->applicability_reason ?? [],
                 'applies_because' => StatusView::appliesBecause($row->applicability, $row->applicability_reason, $row->origin === LegalObligation::MANUAL),
                 'unread_inputs' => $row->unreadInputs(),

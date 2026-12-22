@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -65,7 +65,9 @@ final class ReplySources
             return [];
         }
 
-        return collect($this->rules->governingOn(LawOfAPlace::reaching($jurisdiction), BusinessTime::today()->toDateString(), RuleOutcome::KINDS)['governing'])
+        $today = (new EntityClock)->today($reply->loadMissing('legalEntity')->legalEntity)->toDateString();
+
+        return collect($this->rules->governingOn(LawOfAPlace::reaching($jurisdiction), $today, RuleOutcome::KINDS)['governing'])
             ->map(static function (array $pair): array {
                 /** @var array{0: LegalRule, 1: LegalRuleVersion} $pair */
                 [$rule, $version] = $pair;

@@ -138,8 +138,21 @@ String? fieldText(
       final count? => _formats(strings).count(count),
       null => '$value',
     },
-    _ => '$value',
+    _ => nameOf(strings, names[field['key']]) ?? '$value',
   };
+}
+
+/// What a company does, as this reader reads it.
+///
+/// Somebody wrote it down in one language. Where those are the platform's own words for the activity
+/// they are read in the reader's language, and anybody's own words stay as they were written.
+String? activityName(Strings strings, Json fact) {
+  final label = mapOf(fact['value'])['label'] as String?;
+  final known = mapOf(mapOf(fact['names'])['code']);
+
+  return known.isNotEmpty && [known['name'], known['name_ar']].contains(label)
+      ? nameOf(strings, known)
+      : label;
 }
 
 /// How long a licence that ends has before somebody has to act on it.
@@ -258,8 +271,9 @@ const _beside = <String, List<String>>{
 
 /// One fact as a row that opens. [kind] is its row of `/legal/fact-keys`.
 RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
-  final value = mapOf(fact['value']);
   final names = mapOf(fact['names']);
+  final known = names['code'] != null;
+  final value = {...mapOf(fact['value']), if (known) 'label': activityName(strings, fact)};
   final fields = {for (final field in rowsOf(kind['fields'])) '${field['key']}': field};
 
   String? said(String key) => fields[key] == null
@@ -275,8 +289,12 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
       : kind['key'] == 'fiscal_period'
       ? strings('legal.record.yearStarts', {'on': '${said('start_day')} ${said('start_month')}'})
       : said(first) ?? '';
-  final beside = [for (final key in _beside[kind['key']] ?? const <String>[]) ?said(key)]
-      .firstOrNull;
+  // An activity the platform knows is named once, by its name and not by its key.
+  bool again(String key) => known && key == 'code' && said(key) == name;
+  final beside = [
+    for (final key in _beside[kind['key']] ?? const <String>[])
+      if (!again(key)) ?said(key),
+  ].firstOrNull;
   final ends = mapOf(fact['expiry'])['on'];
 
   return RecordRow(
@@ -290,7 +308,7 @@ RecordRow factRow(Strings strings, Json fact, Json kind, {String? today}) {
     lines: [
       for (final MapEntry(:key, value: field) in fields.entries)
         // The row is already called by its first field, or says that it is withheld.
-        if (key != first || (said(key) != name && !hidden))
+        if (!again(key) && (key != first || (said(key) != name && !hidden)))
           (label: nameOf(strings, field) ?? key, value: said(key)),
       ...behind(strings, fact),
     ],

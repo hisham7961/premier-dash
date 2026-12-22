@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;
@@ -54,7 +55,7 @@ abstract class EntityRecordController extends Controller
 
     protected function statement(Request $request, string $dateField): Statement
     {
-        return Statement::read($request->all(), $this->today(), $dateField);
+        return Statement::read($request->all(), $this->today($request), $dateField);
     }
 
     /**
@@ -67,9 +68,13 @@ abstract class EntityRecordController extends Controller
         ReevaluateAfterChange::ask($entity);
     }
 
-    protected function today(): string
+    /** The day it is where the entity in the address is. */
+    protected function today(Request $request): string
     {
-        return BusinessTime::today()->toDateString();
+        $entity = $this->reach((int) $request->route('entity'));
+
+        // Out of reach it is refused in a moment, and which day it is there is not said.
+        return ($entity === null ? BusinessTime::today() : (new EntityClock)->today($entity))->toDateString();
     }
 
     /** The day a page is about: the one asked for, or today. Null where what was asked is no day. */
@@ -78,7 +83,7 @@ abstract class EntityRecordController extends Controller
         $asked = $request->string('as_of')->trim()->value();
 
         return match (true) {
-            $asked === '' => $this->today(),
+            $asked === '' => $this->today($request),
             Statement::isDate($asked) => $asked,
             default => null,
         };

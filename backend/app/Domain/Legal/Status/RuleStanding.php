@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\EntityClock;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 
@@ -38,7 +39,7 @@ final class RuleStanding
     /** What an answer may rest on. @var list<string> */
     public const SUPPORTS = [self::IN_FORCE, self::STATED_BY_HAND];
 
-    /** @param  string|null  $today  what a duty with no period of its own is asked about */
+    /** @param  string|null  $today  what a duty with no period of its own is asked about: the day it is where it is owed */
     public static function of(LegalObligation $obligation, ?LegalRuleVersion $version, ?string $today = null): string
     {
         if ($version === null) {
@@ -53,9 +54,13 @@ final class RuleStanding
             return self::WITHDRAWN;
         }
 
-        $day = $today ?? now()->toDateString();
-        $from = $obligation->period_start?->toDateString() ?? $day;
-        $to = $obligation->period_end?->toDateString() ?? $day;
+        $from = $obligation->period_start?->toDateString();
+        $to = $obligation->period_end?->toDateString();
+
+        if ($from === null || $to === null) {
+            $today ??= (new EntityClock)->dayFor($obligation);
+            [$from, $to] = [$from ?? $today, $to ?? $today];
+        }
 
         $opens = $version->effective_from?->toDateString();
         $closes = $version->effective_to?->toDateString();

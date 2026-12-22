@@ -8,10 +8,14 @@ use App\Domain\Legal\Modules\Due\DueItem;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\ComplianceWorkflowRunStep;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
+use App\Models\CrossBorderDetermination;
+use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
@@ -23,21 +27,37 @@ use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalGuardrailDecision;
+use App\Models\LegalGuardrailPolicy;
+use App\Models\LegalGuardrailPolicyVersion;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationOverride;
 use App\Models\LegalOfficerProposal;
 use App\Models\LegalOfficerRun;
 use App\Models\LegalOutwardAttempt;
 use App\Models\LegalOutwardOutcome;
 use App\Models\LegalRisk;
 use App\Models\LegalRule;
+use App\Models\LegalRuleMergeReview;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
+use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxonomy;
+use App\Models\LegalTaxPeriodResult;
+use App\Models\LegalTaxProvision;
+use App\Models\ProductClaimVerdict;
 use App\Models\ProductRecall;
+use App\Models\ProductRecallText;
+use App\Models\TaxTreatyVersion;
 use App\Models\TransferPricingWorkpaper;
+use App\Models\WhatIfScenario;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -63,6 +83,7 @@ final class RecordPage
         LegalFiling::class => '/legal/filings/',
         LegalGovernanceAct::class => '/legal/governance/',
         LegalGuardrailDecision::class => '/legal/guardrails/decisions/',
+        LegalGuardrailPolicy::class => '/legal/guardrails/policies/',
         LegalObligation::class => '/legal/status/',
         LegalOfficerRun::class => '/legal/officer/runs/',
         LegalRisk::class => '/legal/risks/',
@@ -71,6 +92,28 @@ final class RecordPage
         LegalSourceChange::class => '/legal/sources/changes/',
         ProductRecall::class => '/legal/products/recalls/',
         TransferPricingWorkpaper::class => '/legal/cross-border/transfer-pricing/',
+        WhatIfScenario::class => '/legal/simulator/',
+    ];
+
+    /** What is read on the page of something else: the column that names it, and what that is. */
+    public const PART_OF = [
+        LegalGovernanceActRegistration::class => ['legal_governance_act_id', LegalGovernanceAct::class],
+        LegalGuardrailPolicyVersion::class => ['legal_guardrail_policy_id', LegalGuardrailPolicy::class],
+        LegalObligationEvidence::class => ['legal_obligation_id', LegalObligation::class],
+        LegalObligationOverride::class => ['legal_obligation_id', LegalObligation::class],
+        LegalRuleMergeReview::class => ['country_pack_id', CountryPack::class],
+        LegalSourceVersion::class => ['legal_source_id', LegalSource::class],
+        ProductRecallText::class => ['product_recall_id', ProductRecall::class],
+    ];
+
+    /** What stands as a line in a list, and has no page of its own. */
+    public const LISTED_ON = [
+        CrossBorderDetermination::class => '/legal/cross-border/presence',
+        IntercompanyRelationship::class => '/legal/cross-border/related-parties',
+        LegalTaxCredit::class => '/legal/tax-ledger/credits',
+        LegalTaxPeriodResult::class => '/legal/tax-ledger/results',
+        LegalTaxProvision::class => '/legal/tax-ledger/provisions',
+        TaxTreatyVersion::class => '/legal/cross-border/treaties',
     ];
 
     public static function of(?string $path, ?int $legalEntityId): ?string
@@ -94,6 +137,8 @@ final class RecordPage
         return match (true) {
             $record === null => null,
             isset(self::PAGES[$record::class]) => self::PAGES[$record::class].$record->getKey(),
+            isset(self::PART_OF[$record::class]) => self::partOf($record),
+            isset(self::LISTED_ON[$record::class]) => self::LISTED_ON[$record::class],
             // What was asked for is read beside the finding it was asked about.
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id
@@ -108,11 +153,27 @@ final class RecordPage
             $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),
             // A suggestion is decided on where they all wait, and what was tried outside is read in its list.
             $record instanceof LegalOfficerProposal => '/legal/officer?suggestion='.$record->id,
-            $record instanceof LegalOutwardAttempt => '/legal/officer/outside?attempt='.$record->id,
-            $record instanceof LegalOutwardOutcome => '/legal/officer/outside?outcome='.$record->id,
+            $record instanceof LegalOutwardAttempt => '/legal/approvals/outside?attempt='.$record->id,
+            $record instanceof LegalOutwardOutcome => '/legal/approvals/outside?outcome='.$record->id,
+            // A claim is decided for one market, on the product's papers for it.
+            $record instanceof ProductClaimVerdict => '/legal/products/files/'.$record->product_compliance_profile_id,
+            // Kept at a desk, so the phone opens the filings that use them.
+            $record instanceof LegalFormDefinition => '/legal/filings/forms/'.$record->id,
+            $record instanceof LegalTaxonomy => '/legal/filings/taxonomies/'.$record->id,
+            $record instanceof ComplianceNotice => self::about($record->record),
+            $record instanceof ComplianceWorkflowRunStep => self::about($record->run?->record ?? $record->run?->requirement ?? $record->run?->obligation)
+                ?? ($record->run?->workflow === null ? null : DueItem::page((string) $record->run->workflow->module_key, DueItem::WORKFLOW_STEP, (int) $record->id)),
             // A company stands in the centre by the audit of its books.
             $record instanceof Company => '/legal/audit?company='.$record->id,
             default => null,
         };
+    }
+
+    private static function partOf(Model $record): ?string
+    {
+        [$column, $of] = self::PART_OF[$record::class];
+        $id = $record->getAttribute($column);
+
+        return $id === null ? null : self::PAGES[$of].$id;
     }
 }

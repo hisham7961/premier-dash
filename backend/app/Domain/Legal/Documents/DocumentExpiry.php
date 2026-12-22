@@ -8,7 +8,9 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Documents\Correspondence\Days;
+use App\Domain\Legal\EntityClock;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -40,12 +42,12 @@ use Illuminate\Database\Eloquent\Builder;
  *    needs it — and `proposed` on the answer says which it is.
  *  - **A kind of document that does not expire.** An audit report has no end date to count to.
  *
- * ## The day boundary is in the business's zone
+ * ## The day boundary is where the legal entity is
  *
- * "Expires today" is a question about a calendar, and the calendar is the owner's, not the
- * server's. The comparison is therefore made on dates in `BusinessTime::zone()`. A server on
- * Greenwich time is three hours behind Kuwait and four behind Dubai, so for those hours of every
- * night it would call a licence that ended yesterday one that ends today.
+ * "Expires today" is a question about a calendar, and the calendar is the entity's own
+ * ({@see EntityClock}), not the server's. A server on Greenwich time is three hours behind Kuwait and
+ * four behind Dubai, so for those hours of every night it would call a licence that ended yesterday
+ * one that ends today.
  */
 final class DocumentExpiry
 {
@@ -73,8 +75,10 @@ final class DocumentExpiry
      */
     public const DEFAULT_WINDOW_DAYS = 60;
 
+    public function __construct(private readonly EntityClock $clock = new EntityClock) {}
+
     /**
-     * Where this document stands, as at a date.
+     * Where this document stands, as at a date, on the calendar of the legal entity it belongs to.
      *
      * `days_remaining` is a {@see Metric} rather than an int so that the three refusals above are
      * expressible without a magic number. Negative when it has lapsed, which is the one case where
@@ -98,8 +102,9 @@ final class DocumentExpiry
         ?CarbonImmutable $asOf = null,
         int $windowDays = self::DEFAULT_WINDOW_DAYS,
     ): array {
-        $asOf ??= BusinessTime::today();
-        $today = $asOf->setTimezone(BusinessTime::zone())->startOfDay();
+        $entity = $document->loadMissing('legalEntity')->legalEntity;
+        $zone = $entity === null ? BusinessTime::zone() : $this->clock->zoneOf($entity)['zone'];
+        $today = ($asOf ?? CarbonImmutable::now())->setTimezone($zone)->startOfDay();
 
         $provenance = $document->expiry_provenance === null ? null : (string) $document->expiry_provenance;
         $proposed = $provenance === LegalDocument::AI_PROPOSED;
@@ -145,7 +150,7 @@ final class DocumentExpiry
             ];
         }
 
-        $expires = CarbonImmutable::parse($document->expires_on->toDateString(), BusinessTime::zone())->startOfDay();
+        $expires = CarbonImmutable::parse($document->expires_on->toDateString(), $zone)->startOfDay();
         $days = (int) $today->diffInDays($expires, false);
 
         $position = match (true) {
@@ -178,7 +183,7 @@ final class DocumentExpiry
 
         return $answer + [
             'position' => $position,
-            'days_remaining' => Metric::ok($days, ['as_of' => $today->toDateString(), 'zone' => BusinessTime::zone()]),
+            'days_remaining' => Metric::ok($days, ['as_of' => $today->toDateString(), 'zone' => $zone]),
             'note' => self::note($days),
             'note_ar' => self::noteAr($days),
         ];
@@ -187,16 +192,14 @@ final class DocumentExpiry
     /**
      * The documents standing in one of these positions, asked of the database.
      *
-     * The same three comparisons as {@see of()}, on the same day in the same zone, so that a filter
-     * and the row it returns never disagree. `DocumentSearchTest` holds the two together.
+     * The same three comparisons as {@see of()}, each entity's papers on that entity's own day, so
+     * that a filter and the row it returns never disagree. `DocumentSearchTest` holds the two together.
      *
      * @param  Builder<LegalDocument>  $query
      * @return Builder<LegalDocument>
      */
     public function standing(Builder $query, string $position, int $windowDays = self::DEFAULT_WINDOW_DAYS): Builder
     {
-        $today = BusinessTime::today()->toDateString();
-        $edge = BusinessTime::today()->addDays($windowDays)->toDateString();
         $dated = $query->getModel()->qualifyColumn('expires_on');
         $kind = $query->getModel()->qualifyColumn('classification');
 
@@ -208,11 +211,41 @@ final class DocumentExpiry
 
         $query->whereNotNull($dated)->whereIn($kind, DocumentCategory::EXPIRABLE);
 
-        return match ($position) {
-            self::LAPSED => $query->where($dated, '<', $today),
-            self::LAPSING => $query->whereBetween($dated, [$today, $edge]),
-            default => $query->where($dated, '>', $edge),
-        };
+        $days = $this->days();
+        $whose = $query->getModel()->qualifyColumn('legal_entity_id');
+
+        return $query->where(static function (Builder $any) use ($days, $whose, $dated, $position, $windowDays): void {
+            foreach ($days as $today => $entities) {
+                $edge = CarbonImmutable::parse($today)->addDays($windowDays)->toDateString();
+
+                $any->orWhere(static function (Builder $theirs) use ($days, $entities, $whose, $dated, $position, $today, $edge): void {
+                    $theirs->when(count($days) > 1, static fn (Builder $q): Builder => $q->whereIn($whose, $entities));
+
+                    match ($position) {
+                        self::LAPSED => $theirs->where($dated, '<', $today),
+                        self::LAPSING => $theirs->whereBetween($dated, [$today, $edge]),
+                        default => $theirs->where($dated, '>', $edge),
+                    };
+                });
+            }
+        });
+    }
+
+    /**
+     * The day it is for the entities this reader reaches, and which of them it is that day for. One
+     * day for nearly all of the twenty-four hours, and two while midnight passes from one to the next.
+     *
+     * @return array<string, list<int>>
+     */
+    private function days(): array
+    {
+        $days = [];
+
+        foreach (LegalEntity::query()->with('jurisdiction')->get(['id', 'jurisdiction_id']) as $entity) {
+            $days[$this->clock->today($entity)->toDateString()][] = (int) $entity->id;
+        }
+
+        return $days === [] ? [BusinessTime::today()->toDateString() => []] : $days;
     }
 
     /**

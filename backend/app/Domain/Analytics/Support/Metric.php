@@ -129,6 +129,20 @@ final class Metric implements JsonSerializable
     }
 
     /**
+     * A figure that is missing because this other one is: the same reason, in the same words of both
+     * languages.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public static function missingAs(self $other, array $meta = []): self
+    {
+        return new self(
+            self::UNAVAILABLE, null, $other->reason ?? Unavailable::DATA_NOT_AVAILABLE, $other->detail, $meta,
+            detailAr: $other->detailAr, saidInFull: $other->saidInFull,
+        );
+    }
+
+    /**
      * A figure known only to lie between two bounds — V4 §4's R4.13.
      *
      * Both bounds are required and both are real figures somebody computed; the band between them

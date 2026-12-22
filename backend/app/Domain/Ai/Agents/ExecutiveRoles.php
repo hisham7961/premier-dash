@@ -157,7 +157,7 @@ final class ExecutiveRoles
                         .'and the risk register. A potential penalty and an imposed one are separate '
                         .'figures and are never summed.',
                     'ar' => 'التعرُّض القانوني والتنظيمي، عبر مهمة المخاطر لدى المسؤول القانوني '
-                        .'وسجل المخاطر. والغرامة المحتملة والمفروضة رقمان منفصلان لا يُجمعان.',
+                        .'وسجلّ المخاطر. والغرامة المحتملة والمفروضة رقمان منفصلان لا يُجمعان.',
                 ],
             ],
         ];

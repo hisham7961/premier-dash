@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Advisers;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
@@ -67,7 +68,7 @@ final class AdviceRequests
 
         return DB::transaction(function () use ($adviser, $engagement, $about, $given, $asked, $neededOn, $key): array {
             // Two presses of the same button meet here, and the second finds what the first wrote.
-            UserLegalEntityAccess::query()->whereKey($engagement->id)->lockForUpdate()->first();
+            OutsideAdvisers::engagementsFor((int) $engagement->legal_entity_id)->whereKey($engagement->id)->lockForUpdate()->first();
 
             $before = LegalAdviceRequest::query()
                 ->where('legal_entity_id', $engagement->legal_entity_id)

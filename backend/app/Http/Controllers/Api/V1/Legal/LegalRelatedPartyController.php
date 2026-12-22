@@ -17,7 +17,6 @@ use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\RelatedParty;
@@ -46,7 +45,7 @@ final class LegalRelatedPartyController extends Controller
 
     public function index(Request $request, LegalEntity $entity, RelatedDealings $dealings): JsonResponse
     {
-        [$from, $to] = LegalCrossingController::period($request->validate(self::dates()));
+        [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
         $reader = $request->user();
         $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
         $totals = $dealings->totals($entity, $this->books->of($entity), $from, $to);
@@ -163,7 +162,7 @@ final class LegalRelatedPartyController extends Controller
             'flow' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', RelatedDealings::FLOWS)],
         ]);
 
-        [$from, $to] = LegalCrossingController::period($data);
+        [$from, $to] = LegalCrossingController::period($entity, $data);
         $reader = $request->user();
         $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
 
@@ -173,7 +172,7 @@ final class LegalRelatedPartyController extends Controller
         );
 
         $rows = collect($page->items());
-        $companies = Company::query()->whereKey($rows->pluck('company_id')->unique())->get()->keyBy('id');
+        $companies = $this->books->companies($entity)->keyBy('id');
         $names = RelatedParty::query()->where('legal_entity_id', $entity->id)->whereKey($rows->pluck('party_id')->unique())->get()
             ->mapWithKeys(fn (RelatedParty $party): array => [(int) $party->id => $this->parties->mayName($party, $reader) ? $party->name : null]);
 
@@ -205,7 +204,7 @@ final class LegalRelatedPartyController extends Controller
     /** The two ledgers side by side, or this one alone. */
     public function ledgers(Request $request, LegalEntity $entity, RelatedParty $party, IntercompanyLedgers $ledgers): JsonResponse
     {
-        [$from, $to] = LegalCrossingController::period($request->validate(self::dates()));
+        [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
 
         if (! self::isOf($entity, $party)) {
             return Refusal::notFound(self::CATALOGUE);

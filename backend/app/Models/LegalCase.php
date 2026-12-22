@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\EntityClock;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -124,7 +124,7 @@ class LegalCase extends Model
         }
 
         return $this->action_deadline->toDateString()
-            < ($asOf ?? BusinessTime::today())->toDateString();
+            < ($asOf ?? (new EntityClock)->today($this->loadMissing('legalEntity')->legalEntity))->toDateString();
     }
 
     /**

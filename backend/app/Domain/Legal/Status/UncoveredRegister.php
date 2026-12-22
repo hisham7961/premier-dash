@@ -83,7 +83,7 @@ final class UncoveredRegister
         return [
             'year' => ['from' => $from, 'to' => $to],
             'jurisdictions' => $jurisdictions,
-            'obligations' => $this->obligations($entity, $within),
+            'obligations' => $this->obligations($entity, $today, $within),
             'subjects_uncovered' => $subjects,
             'note' => [
                 'en' => 'That does not mean nothing is owed. It means no approved rule says either way.',
@@ -98,7 +98,7 @@ final class UncoveredRegister
      * @param  list<int>|null  $within
      * @return list<array<string, mixed>>
      */
-    private function obligations(LegalEntity $entity, ?array $within): array
+    private function obligations(LegalEntity $entity, string $today, ?array $within): array
     {
         return LegalObligation::query()
             ->where('legal_entity_id', $entity->id)
@@ -109,8 +109,8 @@ final class UncoveredRegister
             ->orderBy('id')
             ->limit(ConfirmedCritical::LIMIT)
             ->get()
-            ->map(static function (LegalObligation $row): array {
-                $standing = RuleStanding::of($row, $row->determinedByVersion);
+            ->map(static function (LegalObligation $row) use ($today): array {
+                $standing = RuleStanding::of($row, $row->determinedByVersion, $today);
 
                 return [
                     'id' => (int) $row->id,

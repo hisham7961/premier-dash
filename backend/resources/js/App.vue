@@ -40,6 +40,8 @@ watch(
     },
 );
 
+watch(() => route.path, () => auth.recountWaiting());
+
 /** What a policy said about something that went ahead, whichever page it was done from. */
 setAdviceHandler((message) => ui.toast(message, 'warning'));
 

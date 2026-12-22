@@ -391,6 +391,9 @@ final class DerivedFiguresTest extends TestCase
         self::assertSame([], $months(DerivedFigure::TAXABLE_TURNOVER)['buckets']);
         self::assertNull($months(DerivedFigure::TURNOVER)['unavailable_reason']);
         self::assertCount(2, $months(DerivedFigure::TURNOVER)['buckets']);
+
+        // What reads a series reads the same names from one that could not be measured.
+        self::assertEqualsCanonicalizing(array_keys($months(DerivedFigure::TURNOVER)), array_keys($months(DerivedFigure::TAXABLE_TURNOVER)));
     }
 
     /** @return iterable<string, array{string, string, string, string}> */

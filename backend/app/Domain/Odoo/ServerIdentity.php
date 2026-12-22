@@ -22,6 +22,10 @@ use Carbon\CarbonImmutable;
  * switching to live produces a 404 on every call and an owner with no idea why. Saying so
  * before the switch is the whole point.
  *
+ * The two older protocols are written, and are tried here only with invented answers. What was
+ * tried over one protocol says nothing about another, so an account is asked about by the one it
+ * speaks: Odoo 19 read over XML-RPC is not a verified server.
+ *
  * §9's twenty per-connection fields include hosting type and edition. Neither is DETECTED,
  * and the honest reason is in the migration: `ir.module.module` — the only model that would
  * answer the edition question — is restricted to the system group by Odoo's own ACLs, so a
@@ -45,6 +49,14 @@ final class ServerIdentity
         'json2' => ['19.0'],
     ];
 
+    /**
+     * The one real server any of this has read, as the owner declares it. It was read by the owner's
+     * own installation: nothing in this repository ever contacts a server.
+     *
+     * @var array{transport: string, series: string, edition: string, hosting_type: string}
+     */
+    public const READ_FOR_REAL = ['transport' => 'json2', 'series' => '19.0', 'edition' => 'enterprise', 'hosting_type' => 'odoo_online'];
+
     /** @var list<string> */
     public const HOSTING_TYPES = ['odoo_online', 'odoo_sh', 'self_hosted', 'other'];
 
@@ -63,7 +75,7 @@ final class ServerIdentity
     public static function of(OdooConnection $connection): self
     {
         return new self(
-            transport: (string) $connection->provider,
+            transport: self::spokenBy($connection),
             series: $connection->server_series,
             major: $connection->server_major !== null ? (int) $connection->server_major : null,
             hostingType: $connection->hosting_type,
@@ -72,6 +84,14 @@ final class ServerIdentity
                 ? CarbonImmutable::parse($connection->server_detected_at)
                 : null,
         );
+    }
+
+    /** The protocol a live account speaks, or the demo fixtures, which speak none. */
+    private static function spokenBy(OdooConnection $connection): string
+    {
+        return $connection->provider === 'json2'
+            ? ($connection->protocol ?? OdooProtocol::DEFAULT)
+            : (string) $connection->provider;
     }
 
     /**
@@ -219,7 +239,7 @@ final class ServerIdentity
                 'en' => "Odoo {$this->series}, which this platform is tested against end to end.",
                 'ar' => "أودو {$this->series}، وهي النسخة التي جرى اختبار المنصّة عليها بالكامل.",
             ],
-            'unverified' => [
+            'unverified' => $this->transport === OdooProtocol::JSON2 ? [
                 'en' => "This server reports Odoo {$this->series}. Premier has been tested against "
                     ."Odoo {$verified} only, over the JSON-2 endpoint that Odoo introduced in 19. On an "
                     .'earlier server that endpoint does not exist, so every read will fail. Nothing here '
@@ -227,6 +247,13 @@ final class ServerIdentity
                 'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}. جرى اختبار بريمير على أودو {$verified} فقط، "
                     .'عبر واجهة JSON-2 التي أضافتها أودو في الإصدار 19. لا توجد هذه الواجهة في الإصدارات الأقدم، '
                     .'فتفشل كل عمليات القراءة. لا تدّعي المنصّة دعم هذا الإصدار.',
+            ] : [
+                'en' => "This server reports Odoo {$this->series}, and this account reads it over an older protocol than "
+                    ."JSON-2. Premier has been tested against Odoo {$verified} over JSON-2 only. The older protocols were "
+                    .'tried with invented answers and never with a server. It may work, and nothing here claims that it does.',
+                'ar' => "يُبلِغ هذا الخادم أنّه أودو {$this->series}، ويقرؤه هذا الحساب عبر بروتوكول أقدم من JSON-2. جرى اختبار "
+                    ."بريمير على أودو {$verified} عبر JSON-2 فقط. أمّا البروتوكولات الأقدم فجُرّبت بإجابات مصطنعة ولم تُجرَّب مع "
+                    .'خادم حقيقي. قد تعمل، ولا تدّعي المنصّة أنّها تعمل.',
             ],
             default => [
                 'en' => 'This server did not say which version it runs. The version probe reads '

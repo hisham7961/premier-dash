@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Calendar\CalendarView;
 use App\Domain\Legal\Calendar\LegalCalendar;
+use App\Domain\Legal\EntityClock;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -39,7 +40,11 @@ final class LegalCalendarController extends Controller
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
-        $from = isset($asked['from']) ? CarbonImmutable::parse($asked['from']) : CarbonImmutable::parse(BusinessTime::today()->toDateString());
+        $entityId = isset($asked['entity']) ? (int) $asked['entity'] : null;
+        $entity = $entityId === null ? null : LegalEntity::query()->find($entityId);
+        // Several entities can be on different days, and one answer over all of them starts on the business's.
+        $today = $entity === null ? BusinessTime::today() : (new EntityClock)->today($entity);
+        $from = CarbonImmutable::parse($asked['from'] ?? $today->toDateString());
         $to = isset($asked['to']) ? CarbonImmutable::parse($asked['to']) : $from->addDays(self::USUAL_DAYS);
 
         if ($to->lt($from) || $from->diffInDays($to) > self::LONGEST_DAYS) {
@@ -49,7 +54,6 @@ final class LegalCalendarController extends Controller
             ], 422);
         }
 
-        $entityId = isset($asked['entity']) ? (int) $asked['entity'] : null;
         $company = isset($asked['company']) ? (int) $asked['company'] : null;
 
         if ($refusal = $this->outOfReach($entityId, $company)) {
@@ -59,7 +63,7 @@ final class LegalCalendarController extends Controller
         return response()->json($view->answer(
             $from,
             $to,
-            $entityId === null ? null : LegalEntity::query()->find($entityId),
+            $entity,
             $company,
             isset($asked['kinds']) && $asked['kinds'] !== [] ? array_values($asked['kinds']) : null,
             $request->boolean('with_settled'),

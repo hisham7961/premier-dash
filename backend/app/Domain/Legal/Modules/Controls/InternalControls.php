@@ -220,7 +220,7 @@ final readonly class InternalControls
                 'evidence_examined' => array_values($evidenceExamined),
                 'result' => $result,
                 'note' => $note,
-                'recorded_at' => $asOf,
+                'recorded_at' => $asOf->utc(),
             ]);
 
             if ($result !== ControlVocabulary::INEFFECTIVE) {
@@ -250,7 +250,7 @@ final readonly class InternalControls
                 // where the control has no owner, which is one of the five parts it is missing.
                 'owner_user_id' => $control->owner_user_id,
                 'state' => ControlVocabulary::EXCEPTION_OPEN,
-                'recorded_at' => $asOf,
+                'recorded_at' => $asOf->utc(),
             ]);
 
             return ['test' => $test, 'exception' => $exception];

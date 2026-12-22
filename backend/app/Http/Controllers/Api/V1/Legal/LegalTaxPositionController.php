@@ -11,7 +11,6 @@ use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Http\Controllers\Controller;
-use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Providers\Legal\TaxMissingData;
 use Carbon\CarbonImmutable;
@@ -70,7 +69,7 @@ class LegalTaxPositionController extends Controller
         $position = $this->position->for($entity, $period['from'], $period['to'], $disclosure);
         // The books are all kept in one currency or the position states no figure, so any of them
         // answers for what that currency was worth.
-        $book = Company::query()->find(EntityBooks::verifiedCompanies($entity)[0] ?? null);
+        $book = EntityBooks::anyOf($entity);
 
         return response()->json([
             'data' => [

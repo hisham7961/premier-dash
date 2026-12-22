@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Workspace;
 
+use App\Domain\Support\ReviewAid;
+
 /**
  * The seven things a legal answer must say about itself, and the one sentence it must carry.
  *
@@ -69,12 +71,9 @@ final class LegalDisclosure
      * *"a review aid, not licensed legal advice or a binding determination"* (spec §26). Both
      * sentences are compressed into one the owner can actually read at the top of an answer.
      */
-    public const STATEMENT_EN = 'A review aid prepared from this platform\'s own records and the '
-        .'rule versions in force. It is not licensed legal advice and not a binding '
-        .'determination; a qualified adviser signs off on the position itself.';
+    public const STATEMENT_EN = ReviewAid::EN;
 
-    public const STATEMENT_AR = 'أداة مراجعة أُعدّت من سجلات هذه المنصة ونسخ القواعد السارية. '
-        .'وهي ليست استشارة قانونية مرخَّصة ولا قراراً مُلزِماً؛ والموقف نفسه يعتمده مستشار مؤهَّل.';
+    public const STATEMENT_AR = ReviewAid::AR;
 
     /**
      * @param  list<array{kind: string, id: int|string, label: string}>  $evidence  the records the

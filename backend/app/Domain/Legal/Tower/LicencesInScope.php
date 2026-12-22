@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\LicencesOnRecord;
 use App\Domain\Legal\RecordPage;
@@ -111,7 +112,7 @@ final class LicencesInScope
             $rows[] = [
                 'id' => (int) $held->id,
                 'kind' => $held->fact_key === LegalFactKey::LICENCE ? 'licence' : 'certificate',
-                'label' => (string) ($value['label'] ?? ''),
+                ...self::called((string) ($value['label'] ?? '')),
                 'number' => $value['number'] ?? null,
                 'authority' => $this->authority($value['authority'] ?? null),
                 'place' => TowerScope::placed($this->placeCalled($value['jurisdiction_code'] ?? null) ?? $entity->jurisdiction),
@@ -132,7 +133,7 @@ final class LicencesInScope
             $rows[] = [
                 'id' => (int) $registration->id,
                 'kind' => 'registration',
-                'label' => (string) $registration->kind,
+                ...self::called((string) $registration->kind, LegalRegistrationKind::isKnown((string) $registration->kind)),
                 'number' => $registration->number,
                 'authority' => $registration->authority === null ? null : [
                     'name' => (string) $registration->authority->name, 'name_ar' => (string) $registration->authority->name_ar,
@@ -145,6 +146,18 @@ final class LicencesInScope
         }
 
         return $rows;
+    }
+
+    /**
+     * What it is called: as somebody typed it, or by the name a kind of registration has.
+     *
+     * @return array{label: string, label_ar: string}
+     */
+    private static function called(string $as, bool $isKind = false): array
+    {
+        $said = static fn (string $in): string => $isKind ? (string) __('legal_entities.registration_kinds.'.$as, [], $in) : $as;
+
+        return ['label' => $said('en'), 'label_ar' => $said('ar')];
     }
 
     /** @return array{expires_on: ?string, days_left: ?int, state: string} */

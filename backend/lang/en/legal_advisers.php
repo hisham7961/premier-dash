@@ -17,6 +17,7 @@ return [
         'engagement_ended' => 'This engagement has ended, so its pages no longer open for you.',
         'engagement_revoked' => 'This engagement was ended by the business, so its pages no longer open for you.',
         'no_copies' => 'This engagement lets you read here and not take a copy away.',
+        'turned_off' => 'The advisers\' pages are turned off for this entity. What you recorded in them is kept.',
     ],
 
     // Said to whoever keeps the accounts, where an outside account is treated like any other.

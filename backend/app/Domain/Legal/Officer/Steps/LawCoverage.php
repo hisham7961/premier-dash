@@ -30,6 +30,11 @@ final class LawCoverage implements OfficerStep
         return AutonomyCatalogue::RESEARCH_THE_LAW;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW];

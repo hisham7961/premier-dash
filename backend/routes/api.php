@@ -150,13 +150,21 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkHealthController;
 use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
 use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
 use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
+use App\Http\Controllers\Api\V1\Legal\OfficerController;
+use App\Http\Controllers\Api\V1\Legal\OfficerSuggestionController;
+use App\Http\Controllers\Api\V1\Legal\OutwardController;
+use App\Http\Controllers\Api\V1\Legal\PackFileController;
+use App\Http\Controllers\Api\V1\Legal\PackVersionController;
+use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
@@ -2006,11 +2014,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
                     Route::get('/', [JurisdictionController::class, 'index'])->name('index');
+                    // Every place at once with what is held of its law, for the tree.
+                    Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
+                        // The places the owner named to begin with, with empty packs.
+                        Route::post('first-places', [PlaceCoverageController::class, 'addFirst'])->name('first-places');
                         Route::patch('{jurisdiction}', [JurisdictionController::class, 'update'])
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
@@ -2216,8 +2228,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('packs')->name('packs.')->group(function (): void {
                     Route::get('/', [CountryPackController::class, 'index'])->name('index');
+                    // What is being prepared and what each of it waits for.
+                    Route::get('in-hand', [PackVersionController::class, 'waiting'])->name('in-hand');
                     Route::get('{pack}', [CountryPackController::class, 'show'])
                         ->whereNumber('pack')->name('show');
+                    Route::get('{pack}/versions/{version}', [PackVersionController::class, 'show'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.show');
+                    // What publishing it would change for companies the reader names. Kept nowhere.
+                    Route::get('{pack}/versions/{version}/impact', [PackVersionController::class, 'impact'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.impact');
+                    // The pack as a file. The law of a place is about no company, which is as far as a
+                    // policy reaches, so there is nothing here for a guardrail to hold.
+                    Route::get('{pack}/versions/{version}/file', [PackVersionController::class, 'file'])
+                        ->middleware(['permission:reports.export', 'throttle:exports'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.file');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [CountryPackController::class, 'store'])->name('store');
@@ -2225,8 +2249,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('pack')->name('update');
                         Route::post('{pack}/versions', [CountryPackController::class, 'storeVersion'])
                             ->whereNumber('pack')->name('versions.store');
+                        Route::patch('{pack}/versions/{version}', [PackVersionController::class, 'update'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.update');
                         Route::post('{pack}/versions/{version}/status', [CountryPackController::class, 'markVersion'])
                             ->whereNumber('pack')->whereNumber('version')->name('versions.status');
+                        // Trying a version out, which publishing it asks for, and starting the next one
+                        // from it.
+                        Route::post('{pack}/versions/{version}/dry-run', [PackVersionController::class, 'dryRun'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.dry-run');
+                        Route::post('{pack}/versions/{version}/next', [PackVersionController::class, 'next'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.next');
+                        // A file from another installation: looked at first, and only ever a draft.
+                        Route::post('import/preview', [PackFileController::class, 'preview'])->name('import.preview');
+                        Route::post('import', [PackFileController::class, 'store'])->name('import');
                     });
 
                     Route::middleware('permission:legal.approve_rules')->group(function (): void {
@@ -2296,6 +2331,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('rule')->name('update');
                             Route::post('{rule}/versions', [LegalRuleController::class, 'storeVersion'])
                                 ->whereNumber('rule')->name('versions.store');
+                            Route::put('{rule}/versions/{version}', [LegalRuleController::class, 'reviseVersion'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.revise');
+                            Route::put('{rule}/versions/{version}/cases', [LegalRuleController::class, 'setCases'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.cases');
                             Route::post('{rule}/versions/{version}/status', [LegalRuleController::class, 'markVersion'])
                                 ->whereNumber('rule')->whereNumber('version')->name('versions.status');
                             Route::post('{rule}/versions/{version}/citations', [LegalRuleController::class, 'cite'])
@@ -2454,6 +2493,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('approvals')->name('approvals.')->group(function (): void {
                     Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
+                    // Two numbers for the frame around every page.
+                    Route::get('waiting', [LegalApprovalController::class, 'waiting'])->name('waiting');
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 
@@ -2465,6 +2506,45 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
                         ->whereNumber('approval')->name('withdraw');
+                });
+
+                // The legal officer: what it may do by itself, on whose authority and when, what each
+                // turn of it did, and what it suggests. Giving it leave asks for the password; taking the
+                // leave back lets nothing through and never does.
+                Route::prefix('officer')->name('officer.')->group(function (): void {
+                    Route::get('autonomy', [OfficerController::class, 'autonomy'])->name('autonomy');
+                    Route::get('runs/{run}', [OfficerController::class, 'run'])->whereNumber('run')->name('runs.show');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('suggestions/{suggestion}/accept', [OfficerSuggestionController::class, 'accept'])
+                            ->whereNumber('suggestion')->name('suggestions.accept');
+                        Route::post('suggestions/{suggestion}/decline', [OfficerSuggestionController::class, 'decline'])
+                            ->whereNumber('suggestion')->name('suggestions.decline');
+                    });
+                });
+                Route::prefix('entities/{entity}/officer')->name('entities.officer.')->whereNumber('entity')->group(function (): void {
+                    Route::get('/', [OfficerController::class, 'show'])->name('show');
+                    Route::get('runs', [OfficerController::class, 'runs'])->name('runs.index');
+                    Route::get('suggestions', [OfficerSuggestionController::class, 'index'])->name('suggestions.index');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::put('leave', [OfficerController::class, 'giveLeave'])->middleware('reauth')->name('leave.give');
+                        Route::delete('leave', [OfficerController::class, 'takeLeaveBack'])->name('leave.end');
+                        Route::post('runs', [OfficerController::class, 'runNow'])->middleware('reauth')->name('runs.start');
+                    });
+                });
+
+                // What reaches outside, for one entity: asked for, allowed, tried and stopped, and written
+                // down once a person has done it. Trying asks for the password itself, and only when
+                // nothing else is missing.
+                Route::prefix('entities/{entity}/outward')->name('entities.outward.')->whereNumber('entity')->group(function (): void {
+                    Route::get('/', [OutwardController::class, 'index'])->name('index');
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('approvals', [OutwardController::class, 'requestApproval'])->name('approvals.request');
+                        Route::post('outcomes', [OutwardController::class, 'recordOutcome'])->name('outcomes.record');
+                    });
+                    Route::post('attempts', [OutwardController::class, 'attempt'])
+                        ->middleware('permission:legal.approve_actions')->name('attempts.try');
                 });
 
                 // §4's Control Tower. One route for the group view and the company view both: the
@@ -3470,6 +3550,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // for every country and a client needs it before it has chosen one.
                 Route::get('rule-grammar', [LegalRuleController::class, 'grammar'])->name('rule-grammar');
 
+                // One version of a rule whole, by the number a trace, a duty or an approval carries.
+                Route::get('rule-versions/{version}', [RuleSheetController::class, 'show'])
+                    ->whereNumber('version')->name('rule-versions.show');
+
                 // What is held for one jurisdiction, topic by topic, including the topics nobody has
                 // researched. §4: no coverage means unknown, not compliance — so an unresearched topic
                 // appears in the list saying so, rather than being absent from a list a reader could
@@ -4097,6 +4181,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::put('{locale}/offered', [LocaleController::class, 'setOffered'])
                             ->whereNumber('locale')->name('offered');
                     });
+
+                // How the legal work is running: what is watched, from how many somebody is told, and what gave up.
+                Route::get('legal-work', LegalWorkHealthController::class)
+                    ->middleware('permission:admin.view_errors')->name('legal-work');
 
                 Route::prefix('errors')->name('errors.')->group(function (): void {
                     Route::get('/', [ErrorExplorerController::class, 'index'])

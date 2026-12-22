@@ -6,7 +6,7 @@ namespace App\Domain\Legal\Modules\Cost;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Money\Money;
 use App\Models\LegalCase;
 use App\Models\LegalCost;
@@ -147,7 +147,8 @@ final readonly class LegalCostEntries
             'invalid:period_start' => $from === null,
             'invalid:period_end' => $to === null,
             // Money that will be spent is owed. Only money already gone is spent.
-            'in_the_future:on_date' => $on !== null && $state === LegalCostVocabulary::INCURRED && $on->greaterThan(BusinessTime::today()),
+            'in_the_future:on_date' => $on !== null && $state === LegalCostVocabulary::INCURRED
+                && (new EntityClock)->isYetToCome(LegalEntity::query()->findOrFail($entityId), $on->toDateString()),
             'before_it_starts:period_end' => $from !== null && $to !== null && $to->lessThan($from),
         ]));
 

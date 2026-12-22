@@ -9,6 +9,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
@@ -162,7 +163,7 @@ class LegalEntityController extends Controller
                 'facts' => $records->facts($facts),
                 'establishments' => $records->places($row->establishments()->orderByRaw('closed_on is not null')->orderBy('name')->get()),
                 'registrations' => $records->registrations($row->registrations()->orderBy('kind')->get()),
-                'shareholding' => $records->shareholding(OwnershipRegister::on((int) $row->id, BusinessTime::today()->toDateString())),
+                'shareholding' => $records->shareholding(OwnershipRegister::on((int) $row->id, (new EntityClock)->today($row)->toDateString())),
             ],
         ]);
     }
@@ -208,7 +209,9 @@ class LegalEntityController extends Controller
         /** @var User $actor */
         $actor = $request->user();
 
-        $said = Statement::read($request->all(), BusinessTime::today()->toDateString(), 'effective_on');
+        $row = LegalEntity::query()->find($entity);
+        $today = $row === null ? BusinessTime::today() : (new EntityClock)->today($row);
+        $said = Statement::read($request->all(), $today->toDateString(), 'effective_on');
         [$updated, $problems, $moved] = $this->identity->change($entity, $request->all(), $said, $actor);
 
         if ($updated === null) {
