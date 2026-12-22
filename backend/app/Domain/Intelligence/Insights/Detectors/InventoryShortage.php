@@ -190,16 +190,16 @@ final class InventoryShortage implements Detector
                 'query' => ['product' => (string) $recommendation->productId],
             ],
             method: [
-                'en' => 'Products at or below the low-stock threshold set for them, assessed with '
-                    .'§34\'s reorder arithmetic: free stock against the demand rate measured over '
+                'en' => 'Products at or below the low-stock threshold set for them, assessed as '
+                    .'the replenishment list does: free stock against the demand rate measured over '
                     .'the trailing history, and the supplier wait. Reported only where the free '
                     .'stock is already nothing, or where it runs out before a delivery ordered '
                     .'today could arrive. A product that needs ordering but survives the wait is '
                     .'the replenishment list\'s business and is not reported here. A product with '
                     .'no threshold set is not examined: the replenishment screen assesses every '
                     .'product, and the data quality centre lists the ones no threshold covers.',
-                'ar' => 'المنتجات عند حدّ المخزون المنخفض المحدَّد لها أو دونه، مقيَّمة بحساب إعادة '
-                    .'الطلب في §34: المخزون الحر مقابل معدل الطلب المقيس على التاريخ السابق، ومدة '
+                'ar' => 'المنتجات عند حدّ المخزون المنخفض المحدَّد لها أو دونه، مقيَّمة كما في قائمة '
+                    .'التجديد: المخزون الحر مقابل معدل الطلب المقيس على التاريخ السابق، ومدة '
                     .'انتظار المورّد. ولا يُعرض إلا حيث صار المخزون الحر لا شيء، أو حيث ينفد قبل '
                     .'أن يصل طلب يُقدَّم اليوم. والمنتج الذي يحتاج طلباً ويصمد خلال الانتظار شأن '
                     .'قائمة التجديد ولا يُعرض هنا. والمنتج الذي لا حدّ محدَّداً له لا يُفحص: فشاشة '
