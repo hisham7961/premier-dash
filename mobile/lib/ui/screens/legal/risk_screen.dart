@@ -141,7 +141,7 @@ class RiskScreen extends StatelessWidget {
         RecordHead(
           title: titleOf(strings, risk) ?? strings('legal.risk.titleWithheld'),
           quiet: risk['masked'] == true,
-          lines: [whereAndWhen(strings, risk)],
+          lines: [whereAndWhen(strings, risk), named(desk.entityName(strings))],
         ),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: RiskMarks(risk)),
         if (said != null || risk['masked'] == true)
@@ -299,7 +299,7 @@ class RiskScreen extends StatelessWidget {
                 style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
               if (item['description'] != null)
-                Text(isolated('${item['description']}'), style: theme.textTheme.bodyMedium),
+                Text(written('${item['description']}'), style: theme.textTheme.bodyMedium),
               Text(
                 together(strings, [
                   strings('legal.risk.evidenceKind.${item['kind']}'),
@@ -433,10 +433,10 @@ class RiskScreen extends StatelessWidget {
         Fact(
           strings('legal.risk.ruleBroken'),
           rule,
-          note: risk['source_locator'] == null ? null : isolated('${risk['source_locator']}'),
+          note: risk['source_locator'] == null ? null : written('${risk['source_locator']}'),
         ),
       if (risk['remediation_plan'] case final plan?)
-        Fact(strings('legal.risk.form.plan'), isolated('$plan')),
+        Fact(strings('legal.risk.form.plan'), written('$plan')),
       if (needed.isNotEmpty) Fact(strings('legal.risk.form.neededToClose'), formats.list(needed)),
     ];
   }
@@ -468,7 +468,7 @@ class _Task extends StatelessWidget {
       children: [
         FigureRow(
           start: Text(
-            isolated('${task['title'] ?? strings('legal.risk.withheld')}'),
+            written('${task['title'] ?? strings('legal.risk.withheld')}'),
             style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
           ),
           end: StatusChip(
@@ -497,7 +497,7 @@ class _Task extends StatelessWidget {
         if (task['is_live'] == true && task['target_misses_the_deadline'] == true)
           SaidText((text: strings('legal.risk.work.afterTheLaw'), tone: Urgency.danger)),
         for (final words in [task['detail'], task['blocked_reason']])
-          if (words != null) Text(isolated('$words'), style: theme.textTheme.bodyMedium),
+          if (words != null) Text(written('$words'), style: theme.textTheme.bodyMedium),
         if (act != null) ActRow([act]),
       ],
     );

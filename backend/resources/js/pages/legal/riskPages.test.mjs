@@ -15,7 +15,7 @@ const penalty = (over = {}) => ({
 
 const risk = (over = {}) => ({
     id: 2, legal_entity_id: 1, jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت',
-    title: 'Tax was paid short', title_ar: 'سُدِّدت الضريبة ناقصة', description: 'By one line.', description_ar: 'بسطر واحد.', masked: false,
+    title: 'Tax was paid short', title_ar: 'سُدِّدت الضريبة ناقصة 5%', description: 'By one line.', description_ar: 'بسطر واحد فيه 5% من الدخل.', masked: false,
     severity: 'high', likelihood: 'likely', confidence: '0.5700', determination: 'established', provenance: 'observed', is_proposal: false, is_settled: true,
     attested_by: 'Owner', attested_at: '2026-12-20T09:00:00Z', determining_document: null,
     legal_rule_version_id: null, rule_title: null, rule_title_ar: null, source_locator: null, legal_obligation_id: null,

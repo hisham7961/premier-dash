@@ -129,6 +129,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
@@ -2393,7 +2394,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('compliance-reports/{dataset}', [ComplianceReportController::class, 'across'])
                     ->whereAlpha('dataset')->name('compliance-reports.show');
                 Route::post('compliance-reports/exports', [ComplianceReportController::class, 'exportAcross'])
-                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('compliance-reports.export');
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,compliance_report'])->name('compliance-reports.export');
 
                 Route::prefix('entities/{entity}/compliance-reports')->whereNumber('entity')
                     ->name('entities.compliance-reports.')->group(function (): void {
@@ -2827,6 +2828,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-settlements.index');
+                // What a late return or a late payment could cost, from approved penalty rules.
+                Route::get('entities/{entity}/tax-lateness', [LegalTaxLatenessController::class, 'show'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-lateness');
                 Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                     Route::post('entities/{entity}/tax-payments', [LegalTaxSettlementController::class, 'storePayment'])
                         ->whereNumber('entity')->name('entities.tax-payments.store');

@@ -212,7 +212,7 @@ class CrossingScreen extends StatelessWidget {
                 children: [
                   ProseText(isolated('${product['name']}'), style: theme.textTheme.bodyLarge),
                   ProseText(
-                    together(strings, [
+                    inTurn([
                       if (product['reference'] != null) isolated('${product['reference']}'),
                       switch (mapOrNull(product['classification'])) {
                         final held? => strings('legal.crossBorder.moves.${held['kind']}'),

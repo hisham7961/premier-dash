@@ -177,6 +177,10 @@ trait LegalWritesLeaveATrace
             return;
         }
 
+        if (preg_match('/"(\w*(?:digest|sha256|fingerprint))": ?"\[redacted\]"/', $entries->pluck('changes')->concat($entries->pluck('context'))->implode(' '), $masked) === 1) {
+            $this->untraced[] = "{$name} wrote {$masked[1]} and the trail masks it, so it cannot say what the act was about. Add its name to Redactor::DIGEST_KEYS.";
+        }
+
         foreach (array_diff_key($entities, $entries->pluck('legal_entity_id', 'legal_entity_id')->all()) as $entity => $table) {
             $this->untraced[] = "{$name} changed {$table} of legal entity {$entity}, and no entry names it. Pass the record as the subject, or legal_entity_id in the context.";
         }

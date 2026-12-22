@@ -70,7 +70,7 @@ class AiModel extends Model
     /** @return BelongsTo<User, $this> */
     public function authoriser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'generation_authorised_by');
+        return $this->belongsTo(User::class, 'generation_authorised_by')->withTrashed();
     }
 
     /**

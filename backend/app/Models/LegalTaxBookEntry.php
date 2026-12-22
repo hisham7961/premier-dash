@@ -35,7 +35,7 @@ class LegalTaxBookEntry extends Model
     /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** @param  Builder<self>  $query */

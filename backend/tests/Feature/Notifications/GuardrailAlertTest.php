@@ -7,7 +7,10 @@ namespace Tests\Feature\Notifications;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Guardrails\GuardrailAttempt;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
+use App\Domain\Legal\Guardrails\PolicyRegistry;
 use App\Jobs\EscalateGuardrailHold;
 use App\Models\Approval;
 use App\Models\LegalGuardrailDecision;
@@ -66,7 +69,7 @@ final class GuardrailAlertTest extends TestCase
         self::assertNotContains((int) $elsewhere->id, $told->pluck('user_id')->map(intval(...))->all(), 'nor is it another company\'s business');
 
         $mine = $told->firstWhere('user_id', $reader->id);
-        self::assertSame('/legal/guardrails', $mine?->deep_link);
+        self::assertSame('/legal/guardrails?entity='.$this->entity->id, $mine?->deep_link);
         self::assertStringContainsString('Producing a file from a report', (string) $mine?->body);
         self::assertStringContainsString('إخراج ملف من تقرير', (string) $mine?->body_ar);
 
@@ -109,6 +112,13 @@ final class GuardrailAlertTest extends TestCase
         $this->evaluate();
         self::assertSame(2, $this->saidTo($reader));
 
+        // Each opens the operation it is about, for the person who was told.
+        foreach (LegalGuardrailDecision::query()->withoutGlobalScopes()->pluck('id') as $held) {
+            $told = Notification::query()->where('user_id', $reader->id)->where('dedupe_key', 'guardrail:held:'.$held)->sole();
+            self::assertSame('/legal/guardrails/decisions/'.$held.'?entity='.$this->entity->id, $told->deep_link);
+            $this->actingAs($reader)->getJson('/api/v1/legal/guardrails/decisions/'.$held)->assertOk();
+        }
+
         // Not yet: the policy gives four hours.
         $this->travel(3)->hours();
         $this->escalate();
@@ -130,6 +140,50 @@ final class GuardrailAlertTest extends TestCase
         $this->evaluate();
         self::assertSame(3, $this->saidTo($reader));
         self::assertSame('danger', Notification::query()->where('user_id', $reader->id)->latest('id')->value('severity'));
+    }
+
+    /** A legal person with no company has readers of its own, by a grant that names it. */
+    #[Test]
+    public function an_entity_with_no_company_is_heard_by_whoever_was_let_into_it(): void
+    {
+        $this->policyInForce($this->about('draft.finalise'), self::says('approval', ['trigger' => LegalGuardrailPolicyVersion::EVERY_TIME, 'escalate_after_hours' => 1]));
+        DB::table('legal_entity_companies')->where('legal_entity_id', $this->entity->id)->delete();
+        [$reader, , $elsewhere] = $this->people();
+        DB::table('user_legal_entity_access')->insert(['user_id' => $reader->id, 'legal_entity_id' => $this->entity->id]);
+
+        $met = $this->guardrails()->run(new GuardrailAttempt(
+            operation: 'draft.finalise', actor: $this->actAs($this->owner), companyIds: [], legalEntityIds: [(int) $this->entity->id],
+            subjectKey: 'letter:1', request: ['to' => 'approved'],
+        ), static fn (): string => 'finalised');
+        self::assertNotContains('finalised', $met, 'it was held');
+
+        $this->evaluate();
+        self::assertSame([1, 0], [$this->saidTo($reader), $this->saidTo($elsewhere)]);
+
+        $this->travel(2)->hours();
+        $this->escalate();
+        $this->evaluate();
+        self::assertSame([2, 0], [$this->saidTo($reader), $this->saidTo($elsewhere)]);
+        self::assertNull(Notification::query()->where('user_id', $reader->id)->value('company_id'));
+    }
+
+    /** Whoever may let it through is asked by the guardrail, which also says when nobody answered. */
+    #[Test]
+    public function a_held_operation_is_not_announced_a_second_time_as_a_request_for_a_decision(): void
+    {
+        $this->policyInForce($this->about(), self::says('approval', ['trigger' => LegalGuardrailPolicyVersion::EVERY_TIME]));
+        [, $clerk] = $this->people();
+        $this->export($clerk)->assertStatus(409);
+        // A policy nobody has agreed to yet is a request like any other.
+        [, $problems] = app(PolicyRegistry::class)->propose($this->about('draft.finalise'), self::says(), $this->actAs($this->owner));
+        self::assertSame([], $problems);
+
+        $this->evaluate();
+        $this->evaluate('legal_approval_pending');
+
+        self::assertSame(1, $this->saidTo($this->officer()));
+        $asked = Notification::query()->where('user_id', $this->officer()->id)->where('type', 'legal_approval_pending')->sole();
+        self::assertSame(ApprovalOperation::POLICY_CHANGE, $asked->data['operation']);
     }
 
     /** The approval is invisible to a job that runs as nobody, and a hold it cannot see answered would look unanswered. */
@@ -216,10 +270,10 @@ final class GuardrailAlertTest extends TestCase
         ]);
     }
 
-    private function evaluate(): void
+    private function evaluate(string $type = 'legal_guardrail'): void
     {
         $this->nobody();
-        $this->artisan('notifications:evaluate --type=legal_guardrail')->assertSuccessful();
+        $this->artisan('notifications:evaluate --type='.$type)->assertSuccessful();
     }
 
     private function escalate(): void

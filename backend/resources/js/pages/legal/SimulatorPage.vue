@@ -82,7 +82,7 @@ const opened = (scenario) => router.push(to(scenario));
             </label>
           </template>
           <template #cell-name="{ row }">
-            <router-link :to="to(row)" class="name"><bdi>{{ row.name }}</bdi></router-link>
+            <router-link :to="to(row)" class="name">{{ nameIn(row.name) }}</router-link>
             <span class="under">{{ words(row, 'scenario_type_label') }}</span>
           </template>
           <template #cell-about="{ row }">

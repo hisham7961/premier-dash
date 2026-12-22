@@ -43,7 +43,7 @@ const addressOf = (subject) => address({ subject });
       <OneSubject v-if="chosen" :key="chosen" :subject="chosen" :watched="watched" :back="addressOf('')" />
       <StateBlock v-else-if="!meta.is_watched" state="empty" :title="t('legal.monitoring.notWatched')" :body="t('legal.monitoring.notWatchedBody')" />
       <WatchedSubjects v-else :rows="rows" :meta="meta" :address-of="addressOf" />
-      <ExplainNotes :notes="[t('legal.monitoring.howRead'), t('legal.monitoring.howNew'), t('legal.monitoring.howTold')]" />
+      <ExplainNotes :title="t('legal.monitoring.howItWorks')" :notes="[t('legal.monitoring.howRead'), t('legal.monitoring.howNew'), t('legal.monitoring.howTold')]" />
     </ResourceState>
   </LegalPage>
 </template>

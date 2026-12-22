@@ -220,4 +220,37 @@ final class ProductRequirementsTest extends TestCase
         $keys = array_keys($saved->json('data'));
         self::assertLessThan(array_search('status', $keys, true), array_search('restrictions', $keys, true));
     }
+
+    #[Test]
+    public function a_registration_alone_does_not_say_that_the_file_supports_selling(): void
+    {
+        $answer = fn (int $file): string => $this->requirements($file)->json('data.supports_selling');
+        $file = $this->registeredFile();
+
+        // Registered, and nobody has approved a rule that says what else the market asks for.
+        self::assertSame('registered', $this->requirements($file)->json('data.status.status'));
+        self::assertSame('unknown', $answer($file));
+
+        [, , $ban] = $this->productRules($this->here, [
+            ['subject' => 'registration', 'requirement' => 'required'],
+            ['subject' => 'safety_document', 'requirement' => 'required', 'names' => 'safety_data_sheet'],
+            ['subject' => 'import', 'requirement' => 'prohibited'],
+        ]);
+        self::assertSame('not_yet', $answer($file));
+
+        $this->ask($this->clerk, 'POST', "product-files/{$file}/safety-documents", [
+            'kind' => 'safety_data_sheet', 'title' => 'Fixture data sheet', 'reviewed_by' => 'Fixture assessor',
+            'reviewed_on' => '2026-01-05', 'review_due_on' => '2030-01-05',
+        ])->assertCreated();
+        self::assertSame('yes', $answer($file));
+
+        // What may not be brought in is not sold on the strength of its registration.
+        $this->ask($this->clerk, 'POST', "product-files/{$file}/import-restrictions", [
+            'kind' => 'prohibited', 'summary' => 'A fixture ban', 'effective_from' => '2026-01-01', 'legal_rule_version_id' => $ban,
+        ])->assertCreated();
+        self::assertSame('no', $answer($file));
+
+        // And without a registration nothing else on the file makes up for it.
+        self::assertSame('no', $answer($this->openFile($this->there)));
+    }
 }

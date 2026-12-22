@@ -615,8 +615,10 @@ test('side by side, each line stands under the scenarios, duties under one name,
 
 test('in Arabic the page speaks Arabic and no figure drifts out of its place', async () => {
     const drifting = {};
-    const text = await read(PAGE, answers(), { locale: 'ar' }, async (page) => { drifting.page = page.driftingFigures(); });
-    const compared = await read('/legal/simulator/compare/7,8', answers({ '/legal/simulations/comparison': matrix }), { locale: 'ar' }, async (page) => { drifting.compare = page.driftingFigures(); });
+    // A name somebody typed, with a figure of its own in it.
+    const named = (given) => JSON.parse(JSON.stringify(given).replaceAll('Six people in Dubai', 'رواتب أعلى 10% في دبي'));
+    const text = await read(PAGE, named(answers()), { locale: 'ar' }, async (page) => { drifting.page = page.driftingFigures(); });
+    const compared = await read('/legal/simulator/compare/7,8', named(answers({ '/legal/simulations/comparison': matrix })), { locale: 'ar' }, async (page) => { drifting.compare = page.driftingFigures(); });
 
     assert.deepEqual(drifting, { page: [], compare: [] });
     assert.match(text, /التكلفة على صاحب العمل في السنة/);

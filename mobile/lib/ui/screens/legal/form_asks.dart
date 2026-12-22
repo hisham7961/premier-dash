@@ -1,9 +1,10 @@
 /// Questions the forms about risks, cases and plans ask in the same way: the same thing in two
-/// languages, an amount and its currency, and several of a list.
+/// languages, an amount and its currency, several of a list, and rows of something.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
@@ -14,6 +15,58 @@ import 'act_sheet.dart';
 
 /// The value that is sent, its name, and a line that tells it from the others where a name does not.
 typedef Choice = (String value, String name, String? detail);
+
+/// Each of [keys] with its words, as a form or a sheet offers them.
+List<Choice> worded(Iterable<Object?> keys, String Function(String key) words) => [
+  for (final key in keys) ('$key', words('$key'), null),
+];
+
+/// People and places as a form offers them: by number, with their names.
+List<Choice> byNumber(Strings strings, Iterable<Json> rows) => [
+  for (final row in rows) ('${row['id']}', isolated(nameOf(strings, row) ?? '${row['id']}'), null),
+];
+
+/// "Dubai (United Arab Emirates)" where a place is part of another.
+String placeName(Strings strings, Json place) {
+  final name = nameOf(strings, place) ?? '';
+  final within = place['parent'] == null
+      ? inLanguage(strings, place['within'], place['within_ar'])
+      : nameOf(strings, place['parent']);
+
+  return within == null ? name : '$name ($within)';
+}
+
+List<Choice> placeChoices(Strings strings, Iterable<Json> places) =>
+    [for (final place in places) ('${place['id']}', isolated(placeName(strings, place)), null)]
+      ..sort((a, b) => a.$2.compareTo(b.$2));
+
+/// Today where the business is, as the server writes a day.
+String today() => Formats.apiDate(DateTime.now());
+
+/// What was answered to [names], without the ones left empty: the server tells "not said" from
+/// "none".
+Json saidOf(Json answers, List<String> names) => {
+  for (final name in names)
+    if (answers[name] case final value? when '$value'.trim().isNotEmpty)
+      name: value is String ? value.trim() : value,
+};
+
+/// The same for something chosen by its number.
+Json numbersOf(Json answers, List<String> names) => {
+  for (final name in names)
+    if (answers[name] != null) name: int.tryParse('${answers[name]}'),
+};
+
+/// A sheet whose choices are asked for when somebody opens it.
+Future<Object?> sheetOf<T>(
+  BuildContext context,
+  Future<T> Function() ask,
+  Widget Function(T choices) sheet,
+) async {
+  final choices = await ask();
+
+  return context.mounted ? showSheet<Object>(context, sheet(choices)) : null;
+}
 
 /// The same words in both languages, under [name] and `<name>_ar`, the reader's own first.
 List<FormAsk> bothAsks(
@@ -332,6 +385,157 @@ class _PickSheetState extends State<PickSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Several things of one kind, each written on a sheet of its own, answered with a list of them.
+///
+/// [of] is what one is asked for, [said] names one on the form, and [row] makes what is kept of the
+/// answers.
+FormAsk rowsAsk(
+  String name,
+  String label, {
+  required String add,
+  required List<FormAsk> Function(Json answers) of,
+  required String Function(Json row) said,
+  String? Function(Json row)? detail,
+  Json Function(Json answers)? row,
+  Json Function(Json row)? held,
+  bool required = false,
+}) => FormAsk.own(
+  name,
+  label,
+  (value, onChanged, error) => RowsField(
+    label: label,
+    add: add,
+    rows: rowsOf(value),
+    of: of,
+    said: said,
+    detail: detail,
+    row: row ?? _whole,
+    held: held ?? _whole,
+    error: error,
+    onChanged: (rows) => onChanged(rows.isEmpty ? null : rows),
+  ),
+  required: required,
+);
+
+Json _whole(Json row) => row;
+
+class RowsField extends StatelessWidget {
+  const RowsField({
+    super.key,
+    required this.label,
+    required this.add,
+    required this.rows,
+    required this.of,
+    required this.said,
+    required this.onChanged,
+    required this.row,
+    required this.held,
+    this.detail,
+    this.error,
+  });
+
+  final String label;
+
+  /// The words that start another one.
+  final String add;
+  final List<Json> rows;
+  final List<FormAsk> Function(Json answers) of;
+  final String Function(Json row) said;
+  final String? Function(Json row)? detail;
+
+  /// What is kept of the answers, and the answers one that was kept began with.
+  final Json Function(Json answers) row;
+  final Json Function(Json row) held;
+  final ValueChanged<List<Json>> onChanged;
+  final String? error;
+
+  Future<void> _write(BuildContext context, [int? at]) async {
+    final strings = Strings.of(context);
+    final answers = await showSheet<Json>(
+      context,
+      FormSheet(
+        title: at == null ? add : label,
+        action: strings(at == null ? 'legal.form.add' : 'app.save'),
+        held: at == null ? const {} : held(rows[at]),
+        asks: of,
+        send: (answers) async => row(answers),
+      ),
+    );
+    if (answers == null) return;
+
+    onChanged([
+      for (final (index, one) in rows.indexed) index == at ? answers : one,
+      if (at == null) answers,
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 6),
+        errorText: error,
+        errorMaxLines: 4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, one) in rows.indexed)
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    child: InkWell(
+                      onTap: () => _write(context, index),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 2,
+                          children: [
+                            ProseText(said(one), style: theme.textTheme.bodyLarge),
+                            if (detail?.call(one) case final words?)
+                              ProseText(words, style: theme.textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  tooltip: strings('legal.form.remove', {'name': said(one)}),
+                  onPressed: () => onChanged([
+                    for (final (other, kept) in rows.indexed)
+                      if (other != index) kept,
+                  ]),
+                ),
+              ],
+            ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                minimumSize: const Size(0, 44),
+              ),
+              onPressed: () => _write(context),
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(add),
+            ),
+          ),
+        ],
       ),
     );
   }

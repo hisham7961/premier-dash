@@ -73,11 +73,11 @@ class LegalChangeRecommendation extends Model
 
     public function proposer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'proposed_by');
+        return $this->belongsTo(User::class, 'proposed_by')->withTrashed();
     }
 
     public function decider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 }

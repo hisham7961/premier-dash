@@ -9,7 +9,7 @@ import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { formatDate } from '../../../lib/format.js';
 import { stageTone } from '../../../lib/legalCase.js';
-import { titleOf } from '../../../lib/legalRisk.js';
+import { nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -51,12 +51,12 @@ const asRisk = (step) => ({ exposure_withheld: step.exposure_withheld, penalty: 
     <li v-for="step in steps" :key="`${step.step}-${step.id}`" class="step" :class="{ 'step--here': step.is_this }" :aria-current="step.is_this ? 'step' : undefined">
       <p class="step__kind">{{ kind(step) }}</p>
       <div class="step__what">
-        <p v-if="step.is_this" class="step__title">{{ titleOf(step, locale) ?? t('legal.risk.titleWithheld') }} <span class="step__here">{{ t('legal.case.here') }}</span></p>
+        <p v-if="step.is_this" class="step__title">{{ nameIn(titleOf(step, locale) ?? t('legal.risk.titleWithheld')) }} <span class="step__here">{{ t('legal.case.here') }}</span></p>
         <router-link
           v-else
           class="step__title step__title--link"
           :to="step.step === 'case' ? { name: 'legal.case', params: { case: step.id } } : { name: 'legal.risk', params: { risk: step.id } }"
-        >{{ titleOf(step, locale) ?? t('legal.risk.titleWithheld') }}</router-link>
+        >{{ nameIn(titleOf(step, locale) ?? t('legal.risk.titleWithheld')) }}</router-link>
         <template v-if="step.step === 'penalty' && linkOf(step)">
           <p class="step__quiet">{{ t(`legal.risk.caseRiskLink.${linkOf(step).link}`) }}</p>
           <p v-if="linkOf(step).note" class="step__quiet"><bdi>{{ linkOf(step).note }}</bdi></p>

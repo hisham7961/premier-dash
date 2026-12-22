@@ -438,7 +438,7 @@ class _Places extends StatelessWidget {
           RecordRow(
             title: isolated(nameOf(strings, place) ?? ''),
             lines: [
-              together(strings, [
+              inTurn([
                 for (final way in listOf(place['reached_through'])) reached(way),
                 if (listOf(place['reached_through']).isEmpty) reached(null),
               ]),

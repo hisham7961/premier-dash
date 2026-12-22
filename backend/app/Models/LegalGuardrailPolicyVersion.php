@@ -93,12 +93,12 @@ class LegalGuardrailPolicyVersion extends Model
 
     public function proposer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'proposed_by');
+        return $this->belongsTo(User::class, 'proposed_by')->withTrashed();
     }
 
     public function activator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'put_in_force_by');
+        return $this->belongsTo(User::class, 'put_in_force_by')->withTrashed();
     }
 
     public function isLive(): bool

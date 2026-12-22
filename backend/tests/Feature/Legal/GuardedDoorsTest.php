@@ -91,6 +91,28 @@ final class GuardedDoorsTest extends TestCase
         self::assertEquals($told, $this->approvalOf($held)->payload['summary'], 'whoever releases it reads what it is and the days it covers');
     }
 
+    /** The policy names the first company alone, and the file is about it as much as about the other. */
+    #[Test]
+    public function a_report_about_several_companies_is_held_by_the_policy_of_any_of_them(): void
+    {
+        $this->policyInForce($this->about(), self::says('approval', ['trigger' => 'every_time']));
+        $reader = $this->userWith([
+            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::REPORTS_VIEW_COMBINED,
+        ], [$this->company->id, $this->otherCompany->id]);
+        $about = static fn (LegalEntity ...$which): array => ['/api/v1/legal/compliance-reports/exports', [
+            'dataset' => 'requirements', 'format' => 'csv', 'entities' => array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $which),
+        ]];
+
+        $held = $this->actingAs($reader)->postJson(...$about($this->otherEntity, $this->entity))->assertStatus(409)->assertJsonPath('guardrail.operation', 'export.produce');
+        self::assertSame(0, ReportExport::query()->count());
+        $this->release($held);
+
+        // Released for the two of them, which says nothing about a file on the first alone.
+        $this->actingAs($reader)->postJson(...$about($this->entity))->assertStatus(409);
+        $this->actingAs($reader)->postJson(...$about($this->entity, $this->otherEntity))->assertCreated();
+        $this->actingAs($reader)->postJson(...$about($this->otherEntity))->assertCreated();
+    }
+
     #[Test]
     public function a_released_file_goes_out_once_and_only_as_it_was_asked_for(): void
     {

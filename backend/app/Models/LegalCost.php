@@ -69,7 +69,7 @@ class LegalCost extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** Whether this money is already gone, as opposed to owed. */

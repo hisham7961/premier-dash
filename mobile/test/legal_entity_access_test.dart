@@ -232,12 +232,16 @@ void main() {
     await page.enter('The name they sign in with', ' planner@example.test ');
     await page.tap('Who they are');
     await page.tap('An adviser from outside');
+    await page.enter('What it is for', 'Reading the ledger of last year');
+    await page.tap('Let them in');
+    expect(_written(page), isEmpty, reason: 'no last day');
+
+    await _choose(page, 'Last day', _latest);
     await page.enter('What it is for', 'Too short');
     await page.tap('Let them in');
-    expect(_written(page), isEmpty, reason: 'no last day, and nine letters');
+    expect(_written(page), isEmpty, reason: 'nine letters say nothing');
 
     await page.enter('What it is for', 'Reading the ledger of last year');
-    await _choose(page, 'Last day', _latest);
     await page.tap('Let them in');
 
     expect(_written(page).single.path, _path);

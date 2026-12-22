@@ -55,12 +55,12 @@ class PlatformIntegration extends Model
 
     public function secretSetBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'secret_set_by');
+        return $this->belongsTo(User::class, 'secret_set_by')->withTrashed();
     }
 
     public function enabledBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'enabled_by');
+        return $this->belongsTo(User::class, 'enabled_by')->withTrashed();
     }
 
     /**

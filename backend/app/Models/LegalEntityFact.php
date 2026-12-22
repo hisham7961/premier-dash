@@ -67,7 +67,7 @@ class LegalEntityFact extends Model
     /** Who ended this fact, or took it back as recorded in error. */
     public function closedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by');
+        return $this->belongsTo(User::class, 'closed_by')->withTrashed();
     }
 
     /** The paper that bears it out: one of the entity's own documents, linked and never copied. */

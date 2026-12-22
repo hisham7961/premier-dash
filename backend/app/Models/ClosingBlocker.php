@@ -72,12 +72,12 @@ class ClosingBlocker extends Model
 
     public function raiser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'raised_by');
+        return $this->belongsTo(User::class, 'raised_by')->withTrashed();
     }
 
     public function answerer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'answered_by');
+        return $this->belongsTo(User::class, 'answered_by')->withTrashed();
     }
 
     public function scopeOutstanding(Builder $query): Builder

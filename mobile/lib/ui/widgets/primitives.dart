@@ -88,6 +88,11 @@ class ScreenTitle extends StatelessWidget {
 String isolated(String text) =>
     '${Formats.firstStrongIsolate}$text${Formats.popDirectionalIsolate}';
 
+/// A sentence somebody wrote, in the direction of its own language and with every figure in it in
+/// order. [isolated] alone gives the first without the second: inside it, "49%" after an Arabic
+/// word is still drawn "%49".
+String written(String text) => isolated(isolateFiguresInProse(text));
+
 /// Break opportunities inside a long unbroken value, so it wraps where a reader expects.
 ///
 /// An email is one token, and a column two thirds of a phone wide cannot hold

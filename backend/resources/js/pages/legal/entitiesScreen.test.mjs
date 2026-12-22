@@ -98,6 +98,18 @@ test('an old address still opens the company it named, and one out of reach says
     assert.match(text, /This company is not among yours/);
 });
 
+test('a company of the entity that the reader was never given is counted and never named', async () => {
+    const link = (id, over = {}) => ({ id, company_id: id, company_name: `Example Trading ${id}`, link_state: 'verified', ...over });
+    const company = { company_links: [link(1), link(2, { company_name: null, connection_name: null })] };
+
+    for (const [locale, said] of [['en', 'A company outside your access'], ['ar', 'شركة خارج صلاحيتك']]) {
+        const text = await visit('/legal/entities/1/who', recordOf({ company }), { permissions: READER, locale });
+        assert.equal(times(text, 'Example Trading 1'), 1);
+        assert.equal(times(text, said), 1);
+        assert.doesNotMatch(text, /null|undefined|Example Trading 2/);
+    }
+});
+
 test('ownership is unknown, withheld, partial or whole, and only what is recorded is totalled', async () => {
     const owner = (name, percentage) => fact('shareholder', { name, percentage });
     const register = (state, total, unknown, holders) => ({

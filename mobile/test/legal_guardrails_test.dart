@@ -9,10 +9,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:premier_dashboard/ui/screens/legal/guardrail_decision_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/guardrail_pieces.dart';
-import 'package:premier_dashboard/ui/screens/legal/guardrail_policy_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 
 import 'layout_fit.dart';
 import 'legal_guardrails.dart';
@@ -39,10 +38,10 @@ Future<LegalScreen> _page(
   textScale: textScale,
 );
 
-/// The page of one operation, or of one policy.
+/// The page of one operation, or of one policy, opened as an alert opens it: by its address.
 Future<LegalScreen> _record(
   WidgetTester tester,
-  Widget Function(GuardrailDesk desk) page,
+  String address,
   Map<String, Object> answers, {
   String locale = 'en',
   List<String> permissions = _owner,
@@ -51,7 +50,7 @@ Future<LegalScreen> _record(
   tester,
   LegalModule.guardrails,
   answers: {'/legal/guardrail-vocabulary': vocabulary, ...answers},
-  page: (auth, filters) => page(GuardrailDesk(auth: auth, filters: filters)),
+  page: (auth, filters) => legalRecord(Uri.parse(address), auth, filters)!,
   locale: locale,
   permissions: permissions,
   textScale: textScale,
@@ -66,7 +65,7 @@ Future<LegalScreen> _decision(
   double textScale = 1,
 }) => _record(
   tester,
-  (desk) => GuardrailDecisionScreen(desk: desk, id: 3),
+  '$_one?entity=1',
   {_one: answer, ...more},
   locale: locale,
   permissions: permissions,
@@ -82,7 +81,7 @@ Future<LegalScreen> _policy(
   double textScale = 1,
 }) => _record(
   tester,
-  (desk) => GuardrailPolicyScreen(desk: desk, id: 2),
+  '$_at/policies/2',
   {'$_at/policies/2': answer, ...more},
   locale: locale,
   permissions: permissions,

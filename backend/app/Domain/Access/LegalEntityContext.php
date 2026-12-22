@@ -352,6 +352,28 @@ final class LegalEntityContext
     }
 
     /**
+     * Which of these companies bring each of these entities into view when one of them is selected.
+     * An entity none of them does is in view whatever is selected, or belongs to a company the
+     * caller did not name.
+     *
+     * @param  list<int>  $entityIds
+     * @param  list<int>  $companyIds
+     * @return array<int, list<int>> by entity
+     */
+    public static function companiesFor(array $entityIds, array $companyIds): array
+    {
+        return DB::table('legal_entity_companies')
+            ->whereIn('legal_entity_id', $entityIds)
+            ->whereIn('company_id', $companyIds)
+            ->where('link_state', 'verified')
+            ->orderBy('company_id')
+            ->get(['legal_entity_id', 'company_id'])
+            ->groupBy('legal_entity_id')
+            ->map(static fn ($links): array => $links->pluck('company_id')->map(intval(...))->unique()->values()->all())
+            ->all();
+    }
+
+    /**
      * A fingerprint of this scope, for cache keys.
      *
      * §29 requires scope enforcement on "cache", and a cached legal answer keyed without the scope

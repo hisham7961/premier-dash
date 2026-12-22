@@ -21,23 +21,6 @@ import 'risk_words.dart';
 
 RisksRepository risksOf(Desk desk) => RisksRepository(desk.auth.api, desk.entityId);
 
-/// Today where the business is, as the server writes a day.
-String today() => Formats.apiDate(DateTime.now());
-
-/// What was answered to [names], without the ones left empty: the server tells "not said" from
-/// "none".
-Json saidOf(Json answers, List<String> names) => {
-  for (final name in names)
-    if (answers[name] case final value? when '$value'.trim().isNotEmpty)
-      name: value is String ? value.trim() : value,
-};
-
-/// The same for something chosen by its number.
-Json numbersOf(Json answers, List<String> names) => {
-  for (final name in names)
-    if (answers[name] != null) name: int.tryParse('${answers[name]}'),
-};
-
 /// Several lines somebody writes, long enough to be read as they are written.
 const _lines = 3;
 

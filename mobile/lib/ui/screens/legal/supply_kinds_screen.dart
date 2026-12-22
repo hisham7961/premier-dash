@@ -101,7 +101,7 @@ class _Kind extends StatelessWidget {
     return RowTile(
       title: isolated('${product['name']}'),
       lines: [
-        together(strings, [
+        inTurn([
           if (product['reference'] != null) isolated('${product['reference']}'),
           if (books.isNotEmpty)
             '${strings('legal.crossBorder.kinds.inBooks')}: ${strings.or('legal.crossBorder.kinds.books.$books', books)}',
