@@ -225,11 +225,16 @@ class LegalEntityController extends Controller
     /**
      * Who might already be this company, before anybody saves it a second time.
      *
-     * Names only what the reader's own scope reaches. That a number is taken by somebody out of it
-     * is one bit, about a number an authority published.
+     * Looks at every company the reader may open, whichever are on show, and names no other. That a
+     * number is taken by somebody out of their reach is one bit, about a number an authority
+     * published.
      */
     public function duplicates(Request $request): JsonResponse
     {
+        /** @var User $reader */
+        $reader = $request->user();
+        $this->entities->resolveAll($reader);
+
         $given = $request->all();
         $except = $request->filled('except') ? $request->integer('except') : null;
 
@@ -253,12 +258,7 @@ class LegalEntityController extends Controller
         );
 
         if ($link === null) {
-            $notFound = array_intersect($problems, ['unknown:legal_entity', 'unknown:company']) !== [];
-
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                $notFound ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.proposed', $link, [], [
@@ -278,10 +278,7 @@ class LegalEntityController extends Controller
         [$row, $problems] = $this->directory->verify($entity, $link, $actor);
 
         if ($row === null) {
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                in_array('unknown:link', $problems, true) || in_array('unknown:company', $problems, true) ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.verified', $row, [], [
@@ -305,10 +302,7 @@ class LegalEntityController extends Controller
         );
 
         if ($row === null) {
-            return response()->json(
-                ['message' => __('legal.link_rejected'), 'problems' => $problems],
-                in_array('unknown:link', $problems, true) ? 404 : 409,
-            );
+            return self::linkRefused($problems);
         }
 
         $this->audit->log('legal.link.unlinked', $row, [], [
@@ -317,6 +311,18 @@ class LegalEntityController extends Controller
         ], $actor);
 
         return response()->json(['data' => $row]);
+    }
+
+    /**
+     * Why two companies were not made one, or parted. What is out of reach is not here.
+     *
+     * @param  list<string>  $problems
+     */
+    private static function linkRefused(array $problems): JsonResponse
+    {
+        $isHere = array_filter($problems, static fn (string $problem): bool => str_starts_with($problem, 'unknown:')) === [];
+
+        return Refusal::because($problems, 'legal_entities', $isHere ? 409 : 404);
     }
 
     /**
@@ -481,17 +487,46 @@ class LegalEntityController extends Controller
     private function refused(array $problems, array $given, ?int $except = null): JsonResponse
     {
         $response = Refusal::because($problems, 'legal_entities');
-        $twice = in_array('already_registered_in_that_country:registration_number', $problems, true);
+        $answer = $response->getData(true);
+
+        if (in_array('already_registered_in_that_country:registration_number', $problems, true)) {
+            $this->entities->resolveAll(request()->user());
+            $answer = self::namingTheOther($answer, IdentityConflicts::holding($given, $except));
+        }
 
         $closing = $except !== null
             && array_intersect(['a_registration_is_still_open:status', 'a_step_of_closing_is_still_open:status'], $problems) !== [];
 
         return $response->setData([
-            ...$response->getData(true),
-            ...($twice ? ['existing' => IdentityConflicts::holding($given, $except)] : []),
+            ...$answer,
             // Which ones, so that whoever is closing the company knows what is left to close.
             ...($closing ? ['blocking' => EntityLifecycle::for(request()->user())->inTheWay(LifecycleCases::inTheWayOfClosing($except))] : []),
         ]);
+    }
+
+    /**
+     * The same refusal, saying which company has the number, where the reader may open that company.
+     *
+     * @param  array<string, mixed>  $answer
+     * @param  array{id: int, name: string, name_ar: ?string}|null  $holder
+     * @return array<string, mixed>
+     */
+    private static function namingTheOther(array $answer, ?array $holder): array
+    {
+        if ($holder !== null) {
+            $named = [];
+
+            foreach (['en' => $holder['name'], 'ar' => $holder['name_ar'] ?? $holder['name']] as $language => $name) {
+                $named[(string) __('legal_entities.problems.already_registered_in_that_country', locale: $language)]
+                    = (string) __('legal_entities.problems.already_registered_by', ['name' => $name], $language);
+            }
+
+            array_walk_recursive($answer, static function (mixed &$said) use ($named): void {
+                $said = is_string($said) ? $named[$said] ?? $said : $said;
+            });
+        }
+
+        return $answer + ['existing' => $holder];
     }
 
     /** @param  array<string, mixed>  $given */

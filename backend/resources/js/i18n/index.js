@@ -166,7 +166,7 @@ export function forgetChosenLocale() {
 
 export function applyDocumentLocale() {
     const entry = LOCALES.find((l) => l.key === state.locale) ?? LOCALES[0];
-    setRequestLocale(entry.key);
+    setRequestLocale(entry.key, { unreached: t('states.offlineTitle'), unreadable: t('states.errorBody') });
     document.documentElement.lang = entry.key;
     document.documentElement.dir = entry.dir;
 }

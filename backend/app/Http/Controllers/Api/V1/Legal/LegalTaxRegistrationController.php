@@ -6,8 +6,10 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
+use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\FormsAskedFor;
@@ -129,9 +131,16 @@ final class LegalTaxRegistrationController extends Controller
             ->whereKey($suppliers)->whereIn('odoo_connection_id', $this->books->connections($entity))
             ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $this->books->of($entity)))
             ->pluck('name', 'id');
+        $open = OpenApprovals::of(CrossBorderDetermination::class, $rows->modelKeys());
+
+        // Whoever records a conclusion records the words that were approved, so they are given those.
+        if ($reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS)) {
+            $open = EstablishmentConclusions::withTheirWords($open);
+        }
 
         return array_map(static fn (array $row): array => [
             ...$row,
+            'approval' => $open[$row['id']] ?? null,
             'supplier' => $row['about']['type'] !== CrossBorderVocabulary::ABOUT_A_SUPPLIER ? null : [
                 'id' => $row['about']['id'], 'name' => $names->get($row['about']['id']), 'name_withheld' => ! $mayReadNames,
             ],

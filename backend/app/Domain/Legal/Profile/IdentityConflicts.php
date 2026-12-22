@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\LegalEntityDirectory;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -14,7 +15,8 @@ use Illuminate\Support\Collection;
  * Entities, and companies in the ERP, that may already be the company somebody is about to record.
  *
  * Asked before saving, because a second record of a real company is hard to undo once obligations
- * hang from both. A candidate is a question for a person: two companies can share a name.
+ * hang from both. A candidate is a question for a person: two companies can share a name, and one
+ * company's name is written with its legal form in one place and without it in another.
  *
  * Read under the reader's own scopes, so it can only point at what they could have found.
  */
@@ -22,17 +24,24 @@ final class IdentityConflicts
 {
     /**
      * @param  array<string, mixed>  $given
-     * @return list<array{kind: string, id: int, name: ?string, name_ar: ?string, because: list<string>}>
+     * @return list<array{kind: string, id: int, name: ?string, name_ar: ?string, company_ids: list<int>, because: list<string>}>
      */
     public static function for(array $given, ?int $except = null): array
     {
         $country = strtoupper(trim((string) ($given['country_code'] ?? '')));
         $number = self::plain($given['registration_number'] ?? null);
-        $names = array_values(array_filter([self::plain($given['name'] ?? null), self::plain($given['name_ar'] ?? null)]));
+        $names = array_values(array_filter([$given['name'] ?? null, $given['name_ar'] ?? null], static fn (mixed $name): bool => self::plain($name) !== ''));
 
         if ($number === '' && $names === []) {
             return [];
         }
+
+        // The Odoo companies of the reader's that each entity is read through.
+        $through = LegalEntityCompany::query()
+            ->where('link_state', LegalEntityCompany::VERIFIED)
+            ->whereIn('company_id', app(CompanyContext::class)->grantedIds())
+            ->orderBy('id')->get(['legal_entity_id', 'company_id'])
+            ->groupBy('legal_entity_id');
 
         $entities = LegalEntity::query()
             ->when($except !== null, static fn ($query) => $query->whereKeyNot($except))
@@ -42,10 +51,11 @@ final class IdentityConflicts
                 'id' => (int) $entity->id,
                 'name' => $entity->name,
                 'name_ar' => $entity->name_ar,
+                'company_ids' => collect($through->get($entity->id))->pluck('company_id')->map(intval(...))->all(),
                 'because' => array_values(array_filter([
                     $number !== '' && self::plain($entity->registration_number) === $number
                         && ($country === '' || $entity->country_code === $country) ? 'same_number' : null,
-                    self::sharesAName($names, [$entity->name, $entity->name_ar, $entity->short_name]) ? 'same_name' : null,
+                    self::likeness($names, [$entity->name, $entity->name_ar, $entity->short_name]),
                 ])),
             ]);
 
@@ -58,7 +68,7 @@ final class IdentityConflicts
      * The entity already holding this number, where the reader may see it, or null.
      *
      * @param  array<string, mixed>  $given
-     * @return array{id: int, name: string}|null
+     * @return array{id: int, name: string, name_ar: ?string}|null
      */
     public static function holding(array $given, ?int $except = null): ?array
     {
@@ -72,7 +82,7 @@ final class IdentityConflicts
             ->when($except !== null, static fn ($query) => $query->whereKeyNot($except))
             ->orderBy('id')->first();
 
-        return $holder === null ? null : ['id' => (int) $holder->id, 'name' => (string) $holder->name];
+        return $holder === null ? null : ['id' => (int) $holder->id, 'name' => (string) $holder->name, 'name_ar' => $holder->name_ar];
     }
 
     /**
@@ -81,8 +91,8 @@ final class IdentityConflicts
      * Linking one is how such a company is brought in. Recording it by hand beside the ERP's own
      * copy leaves its books with nobody.
      *
-     * @param  list<string>  $names
-     * @return Collection<int, array{kind: string, id: int, name: ?string, name_ar: ?string, because: list<string>}>
+     * @param  list<mixed>  $names
+     * @return Collection<int, array{kind: string, id: int, name: ?string, name_ar: ?string, company_ids: list<int>, because: list<string>}>
      */
     private static function companies(array $names): Collection
     {
@@ -90,33 +100,61 @@ final class IdentityConflicts
             return collect();
         }
 
-        $claimed = LegalEntityCompany::query()->live()->pluck('company_id')->all();
-
         return Company::query()
-            ->whereIn('id', app(CompanyContext::class)->grantedIds())
-            ->whereNotIn('id', $claimed)
+            ->whereIn('id', app(LegalEntityDirectory::class)->unclaimed(app(CompanyContext::class)->grantedIds()))
             ->orderBy('id')->get()
             ->map(static fn (Company $company): array => [
                 'kind' => 'company',
                 'id' => (int) $company->id,
                 'name' => $company->displayName(),
                 'name_ar' => null,
-                'because' => self::sharesAName($names, [$company->name, $company->display_name_override, $company->legal_name]) ? ['same_name'] : [],
+                'company_ids' => [(int) $company->id],
+                'because' => array_values(array_filter([self::likeness($names, [$company->name, $company->display_name_override, $company->legal_name])])),
             ]);
     }
 
     /**
-     * @param  list<string>  $names
+     * How alike two companies' names are: the same, or one going on where the other stops after two
+     * words or more.
+     *
+     * @param  list<mixed>  $names
      * @param  list<?string>  $theirs
      */
-    private static function sharesAName(array $names, array $theirs): bool
+    private static function likeness(array $names, array $theirs): ?string
     {
-        return array_intersect($names, array_filter(array_map(self::plain(...), $theirs))) !== [];
+        $found = null;
+
+        foreach ($names as $name) {
+            foreach ($theirs as $their) {
+                if (self::plain($their) === '') {
+                    continue;
+                }
+
+                if (self::plain($name) === self::plain($their)) {
+                    return 'same_name';
+                }
+
+                [$one, $other] = [self::words($name), self::words($their)];
+                $shorter = min(count($one), count($other));
+
+                if ($shorter > 1 && array_slice($one, 0, $shorter) === array_slice($other, 0, $shorter)) {
+                    $found = 'similar_name';
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return list<string> */
+    private static function words(mixed $value): array
+    {
+        return preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower((string) $value), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     /** As it is compared: letters and figures only, so a comma or a full stop makes no new company. */
     private static function plain(mixed $value): string
     {
-        return mb_strtolower((string) preg_replace('/[^\p{L}\p{N}]+/u', '', (string) $value));
+        return implode('', self::words($value));
     }
 }

@@ -14,10 +14,15 @@ export const dated = ({ kind = 'duty', day = 'working', ...over } = {}) => ({
     standing: worded('confirmed', 'Checked', 'مُراجَع'), because: worded('a_rule_somebody_checked', 'Worked out from an approved rule whose text a person checked.'),
     title: { en: 'Data register entry (example)', ar: 'قيد سجل البيانات (مثال)' }, is_title_withheld: false,
     entity: { id: 1, name: 'First Trading', name_ar: 'الأولى للتجارة' }, company: null, jurisdiction: place(), zone: null,
-    day: { ...words(DAYS, day), holiday: null }, link: '/legal/status/13?entity=1', holder: null, rule_version_id: 4711,
+    day: { ...words(DAYS, day), holiday: null }, day_off: null, moved_from: null,
+    link: '/legal/status/13?entity=1', holder: null, rule_version_id: 4711,
     is_settled: false, is_handed_in: false,
     ...over,
 });
+
+/** What a rule makes of a day off: it moved the date, or does not say and somebody has to look. */
+export const movedOn = { ...worded('moved_on', 'It would have fallen on a day off there. The rule that dates it moves it to the next working day.', 'كان سيقع في يوم عطلة هناك، والقاعدة التي تحدد موعده تؤخّره إلى يوم العمل التالي.'), needs_a_look: false };
+export const stays = { ...worded('stays', 'This is a day off there. The rule that dates it does not say whether the date moves, so it has not been moved.', 'هذا يوم عطلة هناك، ولا تقول القاعدة التي تحدد موعده هل يتغيّر، فبقي كما هو.'), needs_a_look: true };
 
 export const notCertain = (over = {}) => dated({
     standing: worded('uncertain', 'Not certain', 'غير مؤكد'),

@@ -8,7 +8,6 @@ declare(strict_types=1);
 return [
     'entity_not_found' => 'لم يُعثر على هذا الكيان القانوني.',
     'entity_rejected' => 'تعذّر حفظ هذا الكيان القانوني.',
-    'link_rejected' => 'تعذّر تغيير هذا الربط.',
     'fact_rejected' => 'تعذّر تسجيل هذه الواقعة.',
     'scenario_name_taken' => 'لديك سيناريو بهذا الاسم من قبل، وقد يكون عن كيان قانوني لم يعد بإمكانك فتحه.',
 
@@ -330,10 +329,10 @@ return [
         'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',
         'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
         'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
-        'legal.governance_act.record' => 'تسجيل قرار من قرارات الحوكمة',
-        'legal.governance_registration.attest' => 'تسجيل أن جهة رسمية سجّلت القرار',
-        'legal.governance_act.withdraw' => 'سحب قرار حوكمة مسجَّل',
-        'legal.governance_registration.withdraw' => 'سحب ما سُجِّل من أن جهة رسمية سجّلت القرار',
+        'legal.governance_act.record' => 'تدوين قرار من قرارات الحوكمة',
+        'legal.governance_registration.attest' => 'تدوين أن جهة رسمية سجّلت القرار',
+        'legal.governance_act.withdraw' => 'سحب قرار حوكمة مدوَّن',
+        'legal.governance_registration.withdraw' => 'سحب ما دُوِّن من أن جهة رسمية سجّلت القرار',
         'legal.rule.merge' => 'اعتبار قاعدتين مسألة واحدة',
         'legal.tax_provision.approve' => 'اعتماد مخصّص ضريبي وحمله',
         'legal.tax_credit.approve' => 'اعتماد ائتمان ضريبي في السجل',

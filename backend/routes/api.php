@@ -103,6 +103,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
 use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
@@ -127,6 +128,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxAlternativesController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxLatenessController;
@@ -2828,6 +2830,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-settlements.index');
+                // What approved reliefs and treaties offer in place of the ordinary tax, for review.
+                Route::get('entities/{entity}/tax-alternatives', [LegalTaxAlternativesController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-alternatives');
                 // What a late return or a late payment could cost, from approved penalty rules.
                 Route::get('entities/{entity}/tax-lateness', [LegalTaxLatenessController::class, 'show'])
                     ->whereNumber('entity')
@@ -3536,6 +3543,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{treaty}/versions/{version}/withdrawal', [LegalTreatyController::class, 'withdraw'])->name('versions.withdraw');
                     });
                 });
+
+                // What each entity owes, one beside another. There is no figure for all of them.
+                Route::get('group-comparison', LegalGroupComparisonController::class)->name('group-comparison');
 
                 Route::prefix('intercompany-links')->name('intercompany-links.')->whereNumber('relationship')->group(function (): void {
                     Route::get('/', [LegalIntercompanyController::class, 'index'])->name('index');

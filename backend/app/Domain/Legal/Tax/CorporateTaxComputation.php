@@ -14,6 +14,8 @@ use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\Money;
+use App\Domain\Support\Figures;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -59,8 +61,11 @@ final class CorporateTaxComputation
         private readonly CreditLines $credits = new CreditLines,
     ) {}
 
-    /** @param  Metric  $profit  the period's net profit, as the finance figures state it */
-    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit): TaxComputation
+    /**
+     * @param  Metric  $profit  the period's net profit, as the finance figures state it
+     * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
+     */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit, ?SupposedRelief $supposing = null): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
 
@@ -87,7 +92,7 @@ final class CorporateTaxComputation
         foreach ($places->taxing as $at => $place) {
             $inPlace = $this->inPlace(
                 $book, $entity, (int) $place->id, $from, $to, $currency, $places->shareOf($profit, $place),
-                $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null,
+                $at === 0 ? array_values(array_diff($places->ids(), [(int) $place->id])) : null, $supposing,
             );
             $name = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
 
@@ -122,7 +127,7 @@ final class CorporateTaxComputation
      * @param  list<int>|null  $elsewhere
      * @return list<TaxComputationLine>
      */
-    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere): array
+    private function inPlace(Company $book, LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $profit, ?array $elsewhere, ?SupposedRelief $supposing): array
     {
         $accounting = new TaxComputationLine(
             self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
@@ -141,7 +146,7 @@ final class CorporateTaxComputation
             'The adjusted profit less the losses set against it.', 'الربح المعدَّل ناقص الخسائر المقابَلة به.',
         );
 
-        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable);
+        $charge = $this->charge($entity, $jurisdiction, $from, $to, $currency, $taxable, $supposing);
         [$credits, $counted] = $this->credits->against(
             $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge->amount?->money()?->currency ?? $currency, $charge->amount ?? $taxable,
             $jurisdiction, $elsewhere,
@@ -315,14 +320,14 @@ final class CorporateTaxComputation
             $set['rules'][0] ?? null,
             ($opening->isZero()
                 ? 'No unused loss is carried into this period.'
-                : $opening->toDecimalString().' '.$result->currency.' was carried in, and '.$used->toDecimalString().' of it is used here.').$begins[0],
+                : Figures::money($opening->amount, $result->currency).' was carried in, and '.Figures::money($used->amount, $result->currency).' of it is used here.').$begins[0],
             ($opening->isZero()
                 ? 'لا خسارة غير مستخدمة مرحَّلة إلى هذه الفترة.'
-                : 'المرحَّل إلى هذه الفترة '.$opening->toDecimalString().' '.$result->currency.'، يُستخدم منه هنا '.$used->toDecimalString().'.').$begins[1],
+                : 'المرحَّل إلى هذه الفترة '.Figures::money($opening->amount, $result->currency).'، يُستخدم منه هنا '.Figures::money($used->amount, $result->currency).'.').$begins[1],
         );
     }
 
-    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable): TaxComputationLine
+    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, string $currency, Metric $taxable, ?SupposedRelief $supposing): TaxComputationLine
     {
         $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null, ?TaxWorking $working = null): TaxComputationLine => new TaxComputationLine(
             self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها', $amount,
@@ -334,7 +339,7 @@ final class CorporateTaxComputation
         $rate = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->one($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null, [
             'Approved rules state a tax on profit here and none of them covers this entity.',
             'تنصّ القواعد المعتمدة هنا على ضريبة على الأرباح ولا تنطبق أيٌّ منها على هذا الكيان.',
-        ]);
+        ], $supposing);
 
         if ($rate instanceof Metric) {
             return $line($rate);
@@ -403,8 +408,8 @@ final class CorporateTaxComputation
 
         return Metric::unavailable(
             Unavailable::RULES_DO_NOT_SETTLE_IT,
-            'The approved rate of this tax changed on '.$on.', inside this period, and no approved rule says how a period that straddles the change is charged.', [],
-            'تغيّرت النسبة المعتمدة لهذه الضريبة في '.$on.' داخل هذه الفترة، ولا توجد قاعدة معتمدة تبيّن كيف تُحتسب الضريبة على فترة يتخلّلها التغيير.',
+            'The approved rate of this tax changed on '.PeriodName::day($on, 'en').', inside this period, and no approved rule says how a period that straddles the change is charged.', [],
+            'تغيّرت النسبة المعتمدة لهذه الضريبة في '.PeriodName::day($on, 'ar').' داخل هذه الفترة، ولا توجد قاعدة معتمدة تبيّن كيف تُحتسب الضريبة على فترة يتخلّلها التغيير.',
         );
     }
 
@@ -415,8 +420,8 @@ final class CorporateTaxComputation
         $due = match (true) {
             $charge->money() === null => Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                'Something above is not settled, so there is no final liability to state.', [],
-                'أمر أعلاه لم يُحسم، فلا توجد مستحقات نهائية تُذكر.',
+                'A part of its working is not settled, so there is no final liability to state.', [],
+                'جزء من احتسابها لم يُحسم، فلا توجد مستحقات نهائية تُذكر.',
             ),
             $credits->money() === null => $credits,
             default => Metric::estimated(
@@ -476,8 +481,8 @@ final class CorporateTaxComputation
         if ($anchor === null) {
             return [new TaxComputationLine(
                 'period', TaxComputationLine::MEMO, 'Tax year', 'السنة الضريبية',
-                how: 'Nobody has verified when this entity\'s year starts, so whether '.$from.' to '.$to.' is a whole one is not known.',
-                howAr: 'لم يتحقق أحد من بداية سنة هذا الكيان، فلا يُعرف هل المدة من '.$from.' إلى '.$to.' سنة كاملة.',
+                how: 'Nobody has verified when this entity\'s year starts, so whether '.PeriodName::between($from, $to, 'en', within: true).' is a whole one is not known.',
+                howAr: 'لم يتحقق أحد من بداية سنة هذا الكيان، فلا يُعرف هل تساوي هذه المدة سنة كاملة: '.PeriodName::between($from, $to, 'ar').'.',
             )];
         }
 
@@ -486,8 +491,8 @@ final class CorporateTaxComputation
 
         return $first === $from && $last === $to ? [] : [new TaxComputationLine(
             'period', TaxComputationLine::MEMO, 'Part of a tax year', 'جزء من سنة ضريبية',
-            how: 'This entity\'s year runs from '.$first.' to '.$last.', so this is not a whole year\'s tax.',
-            howAr: 'تمتد سنة هذا الكيان من '.$first.' إلى '.$last.'، فهذه ليست ضريبة سنة كاملة.',
+            how: 'This entity\'s year runs from '.PeriodName::day($first, 'en').' to '.PeriodName::day($last, 'en').', so this is not a whole year\'s tax.',
+            howAr: 'تمتد سنة هذا الكيان من '.PeriodName::day($first, 'ar').' إلى '.PeriodName::day($last, 'ar').'، فهذه ليست ضريبة سنة كاملة.',
         )];
     }
 }

@@ -206,6 +206,14 @@ final class DocumentClauseTest extends TestCase
         self::assertSame([$duty['id']], array_column($listed, 'id'));
         self::assertSame('Renew a document before it ends', $listed[0]['manual_title']);
         self::assertSame('تجديد مستند قبل انتهائه', $listed[0]['manual_title_ar']);
+
+        // On the calendar too, and never by the key it is filed under.
+        $called = ['en' => 'Renew a document before it ends', 'ar' => 'تجديد مستند قبل انتهائه'];
+        $due = $this->actingAs($this->clerk())
+            ->getJson('/api/v1/legal/calendar?entities='.$this->cedar->id.'&from=2026-12-01&to=2027-06-30&kinds[]=duty')
+            ->assertOk()->json('data.entries');
+        self::assertSame([$called], array_column($due, 'title'));
+        self::assertSame($called, $listed[0]['title']);
     }
 
     #[Test]

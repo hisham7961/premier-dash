@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 class DutyScreen extends StatelessWidget {
@@ -159,6 +160,8 @@ class _Duty {
     final due = duty['due_on'];
     final from = mapOrNull(duty['due_from']);
     final by = mapOf(duty['due_by_rule']);
+    final version = mapOf(duty['due_by_version'])['version_label'];
+    final dayOff = mapOf(duty['due_day']);
     final away = due is String && !settled
         ? howFar(strings, daysBetween('${meta['today']}', due))
         : null;
@@ -181,6 +184,7 @@ class _Duty {
               SaidText((text: away, tone: duty['is_overdue'] == true ? Urgency.danger : null))
             else if (due == null && undated != null)
               ProseText(undated, style: _text.bodyMedium),
+            if (saidOf(strings, dayOff['says']) case final said?) _quiet(said),
           ],
         ),
         PanelRow(
@@ -194,12 +198,33 @@ class _Duty {
                 ]),
               ),
             if (inLanguage(strings, by['title'], by['title_ar']) case final rule?)
-              Fact(_w('datedBy'), isolated(rule)),
+              Fact(
+                _w('datedBy'),
+                version == null
+                    ? isolated(rule)
+                    : _w('datedByVersion', {
+                        'rule': isolated(rule),
+                        'version': isolated('$version'),
+                      }),
+              ),
+            if (mapOrNull(dayOff['moved_from']) case final moved?)
+              Fact(_w('movedFrom'), together(strings, [?_dayOffOf(moved), _day(moved['on'])])),
             Fact(_w('stage'), _w('stages.${duty['lifecycle_state']}')),
           ],
         ),
       ],
     );
+  }
+
+  /// The day off a date was moved from, by the name of the holiday where it has one.
+  String? _dayOffOf(Json moved) {
+    final day = mapOf(moved['day']);
+
+    return switch (day['code']) {
+      'holiday' => named(nameOf(strings, day['holiday'])),
+      'weekend' => saidOf(strings, day),
+      _ => null,
+    };
   }
 
   // ─── What it rests on ───
@@ -382,6 +407,8 @@ class _Duty {
   Widget _rules() {
     final lines = rowsOf(duty['contributions']);
     final trust = mapOf(meta['rule_trust']);
+    // The paper or the licence behind a duty no rule produced.
+    final from = saidOf(strings, duty['came_from']);
 
     String rule(Object? one) {
       final read = mapOf(one);
@@ -403,13 +430,25 @@ class _Duty {
             ),
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: _text.bodyMedium),
-            if (duty['origin'] == 'manual')
+            if (duty['origin'] == 'manual') ...[
               _quiet(
                 [
                   _w('byHand', {'name': named(duty['recorded_by'])}),
-                  if (duty['manual_provenance'] != null) quoted(duty['manual_provenance']),
+                  if (from == null && duty['manual_provenance'] != null)
+                    quoted(duty['manual_provenance']),
                 ].join(' '),
               ),
+              if (from != null)
+                switch (legalLink(
+                  context,
+                  mapOf(duty['came_from'])['link'] as String?,
+                  auth: desk.auth,
+                  filters: desk.filters,
+                )) {
+                  final open? => LinkText(from, onTap: open),
+                  null => _quiet(from),
+                },
+            ],
           ],
         ),
         for (final line in lines)

@@ -393,14 +393,20 @@ class _Source {
     if (host == null) return null;
 
     final allowed = source['fetch_allowed'] == true;
+    final locked = mapOf(source['access'])['code'] == 'credentials';
     final act = _w(allowed ? 'stop' : 'allow');
 
     return _decided(
       _w('network'),
-      allowed ? _w('networkAllowed', {'host': named(host)}) : _w('networkClosed'),
+      locked
+          ? saidOf(strings, source['access']) ?? ''
+          : allowed
+          ? _w('networkAllowed', {'host': named(host)})
+          : _w('networkClosed'),
       acts: [
-        // Reading a source nobody accepted is refused, so it is not offered.
-        if (desk.opensTheNetwork && (allowed || source['is_citable'] == true))
+        // What would be refused is not offered: a source nobody accepted, a service without
+        // credentials.
+        if (desk.opensTheNetwork && !locked && (allowed || source['is_citable'] == true))
           RecordAct.asking(
             act,
             () => FormSheet(

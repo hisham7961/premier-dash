@@ -59,7 +59,7 @@ final class ReplyDrafts
             LegalCorrespondence::query()->whereKey($notice->id)->lockForUpdate()->first();
 
             $open = $notice->replies()
-                ->whereIn('state', [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED])
+                ->whereIn('state', CorrespondenceVocabulary::NOT_SENT)
                 ->orderByDesc('id')
                 ->first();
 
@@ -161,7 +161,8 @@ final class ReplyDrafts
             $words = $reply->latestDraft()->first()?->paragraphs;
 
             if ($words !== null) {
-                [$draft, $problems] = $this->write($next, $words, LegalCorrespondenceDraft::WRITTEN, $by);
+                // One of its sources may have been marked privileged or lost since. The words still open.
+                [$draft, $problems] = $this->write($next, $words, LegalCorrespondenceDraft::WRITTEN, $by, carriedOver: true);
 
                 if ($draft === null) {
                     return [null, $problems];
@@ -218,9 +219,9 @@ final class ReplyDrafts
      * @param  list<array<string, mixed>>  $paragraphs
      * @return array{0: LegalCorrespondenceDraft|null, 1: list<string>}
      */
-    private function write(LegalCorrespondence $reply, array $paragraphs, string $method, User $by): array
+    private function write(LegalCorrespondence $reply, array $paragraphs, string $method, User $by, bool $carriedOver = false): array
     {
-        [$checked, $problems] = $this->support->check($reply, $paragraphs);
+        [$checked, $problems] = $this->support->check($reply, $paragraphs, $carriedOver);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -234,7 +235,7 @@ final class ReplyDrafts
             'method_version' => $method === LegalCorrespondenceDraft::COMPOSED ? ReplyComposer::VERSION : null,
             'paragraphs' => $checked,
             'text_sha256' => self::hashOf($checked),
-            'unsupported' => count(array_filter($checked, static fn (array $paragraph): bool => $paragraph['supported'] === false)),
+            'unsupported' => StatementSupport::unsupportedAmong($checked),
             'gaps' => count(array_filter($checked, static fn (array $paragraph): bool => $paragraph['kind'] === StatementSupport::GAP)),
             'authored_by' => $by->id,
             'authored_at' => CarbonImmutable::now(),

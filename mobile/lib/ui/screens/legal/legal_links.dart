@@ -37,10 +37,12 @@ VoidCallback? legalLink(
         RegExp(r'^/legal/entities/(\d+)').firstMatch(address.path)?[1] ??
         '',
   );
+  final books = int.tryParse(address.queryParameters['company'] ?? '');
 
   return () {
-    // Before the page is built, so that it never opens on another entity first.
+    // Before the page is built, so that it never opens on another entity or other books first.
     if (entity != null) filters.legal.chooseEntity(entity);
+    if (books != null) filters.legal.chooseBooks(books);
     Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => record ?? module.screen(auth, filters)));
   };

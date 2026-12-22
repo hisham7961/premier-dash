@@ -120,6 +120,28 @@ final class DocumentAssistantTest extends TestCase
         self::assertSame(DocumentReading::NOT_READ, $this->ask(['document_id' => $picture])->data['why_not']);
     }
 
+    /** Whoever may read it opens it. A model is somebody else, and telling it is telling them. */
+    #[Test]
+    public function a_privileged_paper_is_not_read_out_to_a_model_even_for_somebody_who_may_read_it(): void
+    {
+        $counsel = $this->person([
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_PRIVILEGED, Permissions::LEGAL_MANAGE_DOCUMENTS,
+        ]);
+        $filed = $this->certificate('Certificate for the year 2026');
+        self::assertTrue($this->ask(['document_id' => $filed], $counsel)->data['words_can_be_read']);
+        $this->actingAs($counsel)->postJson($this->documentsUrl().'/'.$filed.'/privilege', ['reason' => 'Written by counsel'])->assertOk();
+
+        $result = $this->ask(['document_id' => $filed], $counsel);
+        self::assertSame([false, DocumentReading::PRIVILEGED], [$result->data['words_can_be_read'], $result->data['why_not']]);
+        self::assertStringNotContainsString('year 2026', (string) json_encode($result->payload()));
+        self::assertSame([DocumentReading::PRIVILEGED], array_column($this->ask([], $counsel)->data['findings'], 'why_not'));
+
+        // Somebody without the key asks about a paper that is not here.
+        self::assertSame([], $this->ask([])->data['findings']);
+        $this->expectException(ToolRefused::class);
+        $this->ask(['document_id' => $filed]);
+    }
+
     #[Test]
     public function a_file_set_aside_and_a_paper_whose_words_were_removed_are_not_read_out(): void
     {

@@ -2,10 +2,10 @@
  * A form written as a list of fields: what it opens with, and what it sends.
  *
  * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
- * options of a `choice` may be a function of what the other boxes hold. A field's
- * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
- * the server tells "not said" from "none". One that opened with something and was emptied is sent
- * as none, or what it held would stay.
+ * options of a `choice` may be a function of what the other boxes hold, and an answer that is no
+ * longer among them is no answer. A field's value is held as the text in its box until it is sent,
+ * and a box left empty is not sent at all: the server tells "not said" from "none". One that opened
+ * with something and was emptied is sent as none, or what it held would stay.
  *
  * | type | what it asks for |
  * |---|---|
@@ -23,6 +23,9 @@
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
  * | `file` | one file, of the kinds `accept` names |
  */
+/** What a picker holds while words stand in it and no record is chosen: neither a record nor none. */
+export const UNCHOSEN = Symbol('typed and not chosen');
+
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
 /** Commas that part the thousands, as in `1,234,567.8`. */
@@ -75,9 +78,31 @@ export function openWith(fields, held = {}) {
 /** The fields on show for these values. */
 export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
 
+/** Whether the list of a choice has this answer. A list that never changes is not asked. */
+const offers = (field, values, answer) => typeof field.options !== 'function'
+    || field.options(values).some(({ value }) => String(value) === String(answer));
+
+/**
+ * What a choice says. Where its list has changed since, the box shows nothing, and that is what it
+ * says. What is on record and was never on the list stays as it is.
+ */
+function chosen(field, values, held) {
+    const answer = values[field.key];
+    const wasNeverListed = String(answer) === String(held[field.key]) && !offers(field, { ...values, ...held }, answer);
+
+    return wasNeverListed || offers(field, values, answer) ? String(answer ?? '').trim() : '';
+}
+
+const isUnchosen = (field, values) => (field.type === 'rows'
+    ? values[field.key].some((row) => field.of.some((one) => isUnchosen(one, row)))
+    : values[field.key] === UNCHOSEN);
+
+/** The pickers somebody typed in and chose nothing from, by label. What was typed would be lost without a word. */
+export const notChosen = (fields, values) => shownFields(fields, values).filter((field) => isUnchosen(field, values)).map(({ label }) => label);
+
 /** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
 export const stillNeeded = (fields, values) => shownFields(fields, values)
-    .filter((field) => field.required && Object.keys(sendable([field], values)).length === 0)
+    .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
     .map(({ label }) => label);
 
 /** A percentage as a part of one, or as it was typed where it is no figure. */
@@ -108,7 +133,8 @@ export function sendable(fields, values, held = {}) {
             const amount = plainNumber(value);
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
-        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value);
+        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value === UNCHOSEN ? '' : value);
+        else if (field.type === 'choice') put(field.key, chosen(field, values, held));
         else words(field.key);
     }
 

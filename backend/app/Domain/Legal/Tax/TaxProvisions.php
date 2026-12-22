@@ -52,7 +52,7 @@ final class TaxProvisions extends TaxLedger
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => (string) $entity->name],
             'currency' => $currency,
-            'provisions' => $entries->map(fn (LegalTaxProvision $entry): array => $this->publish($entry))->all(),
+            'provisions' => $this->published($entries, fn (LegalTaxProvision $entry): array => $this->publish($entry)),
 
             /*
              * The total of what is currently carried, and only of that.

@@ -399,6 +399,7 @@ class _ReportRow extends StatelessWidget {
     'status',
     'standing',
     'supports',
+    'supports_a',
     'kind',
     'module',
   ];

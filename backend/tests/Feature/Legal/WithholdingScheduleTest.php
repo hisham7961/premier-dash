@@ -9,11 +9,14 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\CurrencyRate;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use App\Models\Partner;
 use App\Models\SyncCheckpoint;
@@ -93,7 +96,7 @@ final class WithholdingScheduleTest extends TestCase
             $answer['figures']['base']['value'], $answer['figures']['to_withhold']['value'], $answer['figures']['to_withhold']['state'],
         ]);
         self::assertSame(2, collect($answer['states'])->firstWhere('key', 'withheld')['documents']);
-        self::assertSame('1000.000 KWD at 15% by rule '.$one['rule']['key'].', version '.$rule.'.', $one['working']['in_words']);
+        self::assertSame('1,000.000 KWD at 15% by "'.$one['rule']['title'].'", version '.$rule.'.', $one['working']['in_words']);
         self::assertStringContainsString('15%', $one['working']['in_words_ar']);
     }
 
@@ -236,6 +239,26 @@ final class WithholdingScheduleTest extends TestCase
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $answer['figures']['to_withhold']['reason']);
     }
 
+    #[Test]
+    public function an_entity_in_a_part_of_a_country_goes_by_the_countrys_rate_and_its_relief(): void
+    {
+        $this->entity->forceFill(['jurisdiction_id' => Jurisdiction::query()->create([
+            'code' => 'KW-P1', 'level' => 'province', 'country_code' => 'KW', 'parent_id' => $this->here->id,
+            'name' => 'Fixture part', 'name_ar' => 'جزء اختباري',
+        ])->id])->save();
+        $this->withholdingRule('15', ['packCode' => 'FIX.withholding', 'publish' => false]);
+        $relief = $this->approvedRule($this->here, RuleOutcome::EXEMPTION, [
+            'scope' => 'Invented relief', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => 'withholding',
+        ], ...['key' => 'fixture.relief', 'packCode' => 'FIX.withholding', ...$this->onlyWhere('recipient_country', 'AE')]);
+        $this->bill($this->abroad, '1000', '2026-03-10');
+        $this->bill($this->party('SA', 'Synthetic Supplier Elsewhere'), '1000', '2026-03-11');
+
+        [$relieved, $withheld] = $this->schedule()['lines'];
+
+        self::assertSame([(int) $relief->id, '0.000'], [$relieved['rule']['version_id'], $relieved['tax']['value']]);
+        self::assertSame(['15', '150.000'], [$withheld['rate'], $withheld['tax']['value']]);
+    }
+
     // ── The currency of the tax ─────────────────────────────────────────────────────────
 
     #[Test]
@@ -336,8 +359,43 @@ final class WithholdingScheduleTest extends TestCase
 
         self::assertSame(['applied', '5', '15', '50.000'], [$after['treaty']['state'], $after['rate'], $after['domestic_rate'], $after['tax']['value']]);
         self::assertStringContainsString('Synthetic treaty, Article 0', $after['working']['in_words']);
-        self::assertStringContainsString('in place of 15%', $after['working']['in_words']);
+        self::assertStringContainsString('in place of 15% by "'.$after['rule']['title'].'"', $after['working']['in_words']);
         self::assertStringContainsString('بدلاً من 15%', $after['working']['in_words_ar']);
+        self::assertSame('50.000', $this->schedule()['figures']['to_withhold']['value']);
+    }
+
+    /** 1,000 at 15% is 150, and at the treaty's 5% it is 50. The hundred between is an if until a person concludes it. */
+    #[Test]
+    public function what_a_treaty_would_take_off_is_an_if_until_somebody_concludes_it(): void
+    {
+        $this->withholdingRule('15');
+        $treaty = $this->inventedTreaty([
+            ['payment_kind' => 'royalty', 'rate_percent' => '5', 'requires_beneficial_owner' => true],
+            ['payment_kind' => 'royalty', 'rate_percent' => '2', 'minimum_shareholding_percent' => '25'],
+        ]);
+        $this->bill($this->abroad, '1000', '2026-03-10');
+
+        // Nobody has said what it is paid for, and a treaty allows a rate for each kind of payment.
+        $unasked = $this->alternative();
+        self::assertSame([LawfulPlanning::NOT_ESTABLISHED, null, null, Unavailable::NOBODY_RECORDED_IT], [
+            $unasked['standing'], $unasked['takes_off'], $unasked['would_take_off']['value'], $unasked['would_take_off']['reason'],
+        ]);
+
+        $claim = $this->claim($this->abroad, 'royalty', '2026-01-01');
+        $waiting = $this->alternative();
+        self::assertSame([LawfulPlanning::NOT_ESTABLISHED, null, '100.000', 'estimated'], [
+            $waiting['standing'], $waiting['takes_off'], $waiting['would_take_off']['value'], $waiting['would_take_off']['state'],
+        ]);
+        self::assertSame([(int) $treaty->id, null, ['kind' => 'documents', 'count' => 1]], [$waiting['treaty']['treaty_version_id'], $waiting['rule'], $waiting['covers']]);
+        self::assertSame(
+            ['recipient_country' => LawfulPlanning::NOT_RECORDED, 'recipient_is_beneficial_owner' => LawfulPlanning::NOT_RECORDED],
+            array_column($waiting['conditions'], 'record', 'input'),
+        );
+        self::assertStringNotContainsString('Synthetic Supplier Abroad', (string) json_encode($waiting));
+
+        $this->concluded($claim);
+        $concluded = $this->alternative();
+        self::assertSame([LawfulPlanning::RECORD_MEETS_IT, '100.000', null], [$concluded['standing'], $concluded['takes_off']['value'], $concluded['would_take_off']]);
         self::assertSame('50.000', $this->schedule()['figures']['to_withhold']['value']);
     }
 
@@ -352,6 +410,9 @@ final class WithholdingScheduleTest extends TestCase
         $line = $this->lineOf($this->abroad);
 
         self::assertSame(['refused', '15', '150.000'], [$line['treaty']['state'], $line['rate'], $line['tax']['value']]);
+
+        $offered = $this->alternative();
+        self::assertSame([LawfulPlanning::RECORD_DOES_NOT_MEET_IT, null, null], [$offered['standing'], $offered['takes_off'], $offered['would_take_off']]);
     }
 
     #[Test]
@@ -690,6 +751,13 @@ final class WithholdingScheduleTest extends TestCase
     private function schedule(?User $as = null): array
     {
         return $this->ask($as ?? $this->accountant, 'GET', $this->path())->assertOk()->json('data');
+    }
+
+    /** @return array<string, mixed> the one treaty that offers anything */
+    private function alternative(): array
+    {
+        return collect($this->ask($this->accountant, 'GET', str_replace('tax-withholding', 'tax-alternatives', $this->path()))
+            ->assertOk()->json('data.alternatives'))->where('kind', 'withholding')->sole();
     }
 
     /** @return array<string, mixed> the one line about a supplier */

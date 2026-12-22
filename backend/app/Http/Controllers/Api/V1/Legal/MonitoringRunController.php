@@ -18,6 +18,7 @@ use App\Domain\Notifications\Channels\DeliveryLog;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\LegalAuditPeriod;
+use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
@@ -131,12 +132,12 @@ final class MonitoringRunController extends Controller
 
     public function answer(Request $request, int $restatement, Restatements $restatements): JsonResponse
     {
+        $row = LegalRestatement::query()->findOrFail($restatement);
+
         $data = $request->validate([
             'answer' => ['required', Rule::in(LegalRestatement::ANSWERS)],
             'note' => ['required', 'string', 'max:4000'],
         ]);
-
-        $row = LegalRestatement::query()->findOrFail($restatement);
 
         [$answered, $problems] = $restatements->answer($row, $request->user(), $data['answer'], $data['note']);
 
@@ -163,7 +164,7 @@ final class MonitoringRunController extends Controller
         return $rows->map(static function (LegalRestatement $row) use ($examinedIn): array {
             $page = match ($row->subject_type) {
                 LegalRestatement::OBLIGATION => RecordPage::PAGES[LegalObligation::class].$row->subject_id,
-                default => ($run = $examinedIn->get($row->subject_id)) === null ? null : '/legal/audit/periods/'.$run,
+                default => ($run = $examinedIn->get($row->subject_id)) === null ? null : RecordPage::PAGES[LegalAuditRun::class].$run,
             };
 
             return self::restatement($row) + ['link' => RecordPage::of($page, (int) $row->legal_entity_id)];

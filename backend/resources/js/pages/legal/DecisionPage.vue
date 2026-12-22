@@ -21,7 +21,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { nameOf, textOf } from '../../lib/entityWords.js';
 import { provideEntityRecord, useAbout } from '../../composables/useEntityRecord.js';
-import { useDecisionActs } from '../../composables/useDecisionActs.js';
+import { REVOCATION, useDecisionActs } from '../../composables/useDecisionActs.js';
 import { useI18n } from '../../i18n/index.js';
 import { useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 
@@ -40,6 +40,9 @@ const title = computed(() => (act.value ? titleOfAct(act.value, words.value) : t
 const chip = computed(() => chipOf(act.value, words.value));
 const holderName = (holding) => (facts.data.value?.data ?? []).find((fact) => fact.id === holding && !fact.masked)?.value.name ?? null;
 
+/** What ends an authority takes nobody's place: it has a first day, and names what it ended. */
+const ends = computed(() => act.value.kind === REVOCATION);
+
 const about = computed(() => {
     const it = act.value;
 
@@ -47,7 +50,7 @@ const about = computed(() => {
         { key: 'body', label: t('legal.governance.decidedBy'), value: it.decided_by_body ? [t(`legal.governance.body.${it.decided_by_body}`), it.body_detail].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ') : null },
         { key: 'mode', label: t('legal.decision.form.mode'), value: it.decision_mode ? t(`legal.decision.mode.${it.decision_mode}`) : null },
         { key: 'on', label: t('legal.governance.decidedOn'), value: whenDecided(it, words.value), sentence: true },
-        { key: 'from', label: t('legal.decision.form.from'), value: it.operative_from ? formatDate(it.operative_from, locale.value) : null },
+        { key: 'from', label: t(`legal.decision.form.${ends.value ? 'endsFrom' : 'from'}`), value: it.operative_from ? formatDate(it.operative_from, locale.value) : null },
         { key: 'to', label: t('legal.decision.form.to'), value: it.operative_to ? formatDate(it.operative_to, locale.value) : null },
         { key: 'minutes', label: t('legal.decision.form.minutes'), value: it.minute_reference },
         { key: 'settled', label: t('legal.record.whyOver'), value: it.settled_reason },
@@ -58,9 +61,9 @@ const about = computed(() => {
 const details = computed(() => detailRows(act.value, words.value, holderName));
 const lines = computed(() => details.value.filter(({ value }) => Array.isArray(value)));
 
-const LINKS = ['supersedes', 'superseded_by', 'authorised_by'];
+const LINKS = ['supersedes', 'ended_by', 'superseded_by', 'authorised_by'];
 const near = computed(() => [
-    ...LINKS.filter((key) => act.value[key]).map((key) => ({ key, label: t(`legal.decision.near.${key}`), act: act.value[key] })),
+    ...LINKS.filter((key) => act.value[key]).map((key) => ({ key, label: t(`legal.decision.near.${ends.value && key === 'supersedes' ? 'ends' : key}`), act: act.value[key] })),
     ...act.value.carried_out_by.map((one) => ({ key: `out-${one.id}`, label: t('legal.decision.near.carried_out_by'), act: one })),
 ]);
 
@@ -68,7 +71,9 @@ const isDraft = computed(() => act.value.record_state === 'drafted');
 const asked = computed(() => (act.value.asked?.is_this_version ? act.value.asked : null));
 const stands = computed(() => act.value.record_state === 'recorded');
 const canLead = computed(() => stands.value && act.value.kind === 'expansion_decision' && act.value.outcome === null);
-const canReplace = computed(() => stands.value && act.value.supersedes?.record_state === 'recorded');
+/** Somebody asked for it to be taken back already, and that request has its own place on the page. */
+const goingBack = computed(() => act.value.requests.some(({ does }) => does === 'withdraw'));
+const canReplace = computed(() => stands.value && !ends.value && act.value.supersedes?.record_state === 'recorded');
 </script>
 
 <template>
@@ -94,7 +99,7 @@ const canReplace = computed(() => stands.value && act.value.supersedes?.record_s
             <UiButton v-if="canLead" :loading="dialog.opening.value === 'led'" @click="acts.ledTo(act)">{{ t('legal.decision.led.title') }}</UiButton>
             <UiButton v-if="act.kind === 'shareholder_meeting'" @click="acts.draft(null, { authorising_act_id: act.id, decision_mode: 'meeting', decided_on: act.decided_on, decided_by_body: act.decided_by_body })">{{ t('legal.decision.resolution') }}</UiButton>
             <UiButton v-if="!act.masked" @click="acts.replace(act)">{{ t('legal.decision.replace') }}</UiButton>
-            <UiButton variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
+            <UiButton v-if="!goingBack" variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
           </template>
         </div>
       </section>

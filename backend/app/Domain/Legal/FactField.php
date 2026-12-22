@@ -214,7 +214,8 @@ final class FactField
             self::AMOUNT => self::amountProblem($given),
             // Named as they were before the fields had types, so that a client that knows them
             // keeps the sentence it already shows.
-            self::WHOLE, self::MONTH, self::DAY => self::inRange($type, self::whole($given)) ? null : 'out_of_range',
+            self::WHOLE => self::whole($given) === null ? 'not_a_whole_number' : null,
+            self::MONTH, self::DAY => self::inRange($type, self::whole($given)) ? null : 'out_of_range',
             self::ENTITY, self::USER, self::RULE_VERSION => (self::whole($given) ?? 0) > 0 ? null : 'not_a_reference',
             self::COUNTRY => is_string($given) && preg_match('/^[A-Z]{2}$/D', $given) === 1 ? null : 'not_a_country_code',
             self::CURRENCY => is_string($given) && preg_match('/^[A-Z]{3}$/D', $given) === 1 ? null : 'not_a_currency_code',
@@ -237,7 +238,8 @@ final class FactField
         $percentage = self::decimal($given);
 
         return match (true) {
-            $percentage === null, $percentage->isNegative(), $percentage->isGreaterThan(100) => 'out_of_range',
+            $percentage === null => 'not_a_number',
+            $percentage->isNegative(), $percentage->isGreaterThan(100) => 'out_of_range',
             $percentage->getScale() > self::PERCENT_SCALE => 'too_precise',
             default => null,
         };
@@ -266,11 +268,7 @@ final class FactField
 
     private static function inRange(string $type, ?int $given): bool
     {
-        return $given !== null && match ($type) {
-            self::MONTH => $given >= 1 && $given <= 12,
-            self::DAY => $given >= 1 && $given <= 31,
-            default => $given >= 0,
-        };
+        return $given !== null && $given >= 1 && $given <= ($type === self::MONTH ? 12 : 31);
     }
 
     private static function whole(mixed $given): ?int

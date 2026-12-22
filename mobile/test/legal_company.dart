@@ -298,6 +298,7 @@ Json actOf([Json over = const {}]) => {
   'details': const <Json>[],
   'meeting': null,
   'supersedes': null,
+  'ended_by': null,
   'superseded_by': null,
   'authorised_by': null,
   'carried_out_by': const <Json>[],

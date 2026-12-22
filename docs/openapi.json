@@ -15385,6 +15385,12 @@
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
                     },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
                     }
@@ -15393,7 +15399,8 @@
                     "legal.view",
                     "reports.export"
                 ],
-                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly.",
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
                     "required": true,
@@ -33259,6 +33266,65 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-alternatives": {
+            "get": {
+                "operationId": "legalEntitiesTaxAlternatives",
+                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure, and what each tax costs its report to read.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/tax-book-entries": {
             "post": {
                 "operationId": "legalEntitiesTaxBookEntriesStore",
@@ -33438,6 +33504,65 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-lateness": {
+            "get": {
+                "operationId": "legalEntitiesTaxLateness",
+                "summary": "What late returns and late payments of one set of books could cost (company_id, from, to, optional `until`, today or a day to come). Each row of `late` is one tax of one place for one period that was due, with a delay for the return and one for the money: since, until, days_late, and `charges`, one for each approved penalty rule of the day it was due, with its version, its terms, the amounts it was put to, the days counted, whether the cap was reached and the figure. A figure is an estimate or a range and nothing is added together. `charged_by_an_authority` is what the risk register holds as imposed, under words of its own. A rule that does not say what it is for is in `unplaced`. legal.view_financial_exposure; the tax due is also withheld from a reader who may not open its return.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/tax-loss-schedule": {
@@ -37613,6 +37738,53 @@
             "get": {
                 "operationId": "legalGovernanceActKinds",
                 "summary": "The catalogue of governance act kinds — what each one requires, which of them name parties and are therefore masked, the bodies that may decide, the decision modes, the record states, the registration outcomes and instruments. A vocabulary rather than anybody's data, so a client can render a form and a screen can name a masked act by its kind.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/group-comparison": {
+            "get": {
+                "operationId": "legalGroupComparison",
+                "summary": "What each legal entity owes over a period, one beside another: sales tax recorded and estimated, the other taxes, penalties imposed and possible, duties in breach, past their date or of unknown standing, and cross-border questions still open. Every figure is the one the entity's own page gives, in its own currency; there is no figure for all of them, and what they owe each other is not taken out. `entities=all` or a list costs the permission to combine and is written to the audit trail; without it the answer covers what is already in scope.",
                 "tags": [
                     "Analytics"
                 ],

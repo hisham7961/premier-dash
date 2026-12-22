@@ -820,6 +820,18 @@ final class GovernanceRegistryTest extends TestCase
         self::assertSame(['no_lifecycle_act_for_this_move'], $readiness['problems']);
     }
 
+    #[Test]
+    public function a_change_of_standing_has_to_change_it(): void
+    {
+        $move = fn (string $from, string $to): array => $this->registry->draft($this->entity->id, [
+            ...$this->resolution(), 'kind' => GovernanceActKind::LIFECYCLE_TRANSITION, 'minute_reference' => "{$from}-{$to}",
+            'particulars' => ['from_status' => $from, 'to_status' => $to],
+        ], $this->clerk)[1];
+
+        self::assertSame(['it_already_stands_so:to_status'], $move('active', 'active'));
+        self::assertSame([], $move('active', 'dormant'));
+    }
+
     /** And a dissolution takes the registrar, not only the board. */
     #[Test]
     public function a_dissolution_needs_the_registrar_as_well_as_the_resolution(): void

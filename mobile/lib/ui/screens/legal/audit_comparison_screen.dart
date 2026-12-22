@@ -13,7 +13,6 @@ import '../../../models/audit.dart';
 import '../../../models/json.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
 import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 
@@ -224,18 +223,16 @@ class AuditComparisonScreen extends StatelessWidget {
   final bool going;
 
   @override
-  Widget build(BuildContext context) => AuditPage(
+  Widget build(BuildContext context) => AuditRecordPage(
     title: Strings.of(context)('legal.audit.view.periods'),
-    child: AsyncSection<Map<String, dynamic>>(
-      rows: 6,
-      panel: true,
-      load: () => books.calls.comparison(run),
-      builder: (context, answer) => _Comparison(
-        books: books,
-        run: mapOf(answer['data']),
-        meta: mapOf(answer['meta']),
-        going: going,
-      ),
+    kind: 'law',
+    panel: true,
+    load: () => books.calls.comparison(run),
+    builder: (context, answer) => _Comparison(
+      books: books,
+      run: mapOf(answer['data']),
+      meta: mapOf(answer['meta']),
+      going: going,
     ),
   );
 }

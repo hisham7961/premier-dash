@@ -13,6 +13,7 @@ use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
@@ -38,6 +39,7 @@ final class ScenarioThresholds
 
     public function __construct(
         private readonly ThresholdCrossing $crossings = new ThresholdCrossing,
+        private readonly DeadlineResolver $deadlines = new DeadlineResolver,
     ) {}
 
     /**
@@ -302,10 +304,12 @@ final class ScenarioThresholds
         }
 
         $first = CarbonImmutable::parse($month.'-01');
+        $place = Jurisdiction::query()->findOrFail($reading->jurisdictionId);
+        $counted = fn (CarbonImmutable $passed): string => $this->deadlines->dateFrom($passed, $dating->outcome(), $place)[0]->toDateString();
 
         return [
-            'from' => DeadlineResolver::countFrom($first, $dating->outcome())->toDateString(),
-            'to' => DeadlineResolver::countFrom($first->endOfMonth(), $dating->outcome())->toDateString(),
+            'from' => $counted($first),
+            'to' => $counted($first->endOfMonth()),
             'rule' => ScenarioEntries::cite($dating),
             'reason' => 'Between these dates, depending on the day in the month the limit is passed.',
             'reason_ar' => 'بين هذين التاريخين، بحسب اليوم الذي يُتجاوَز فيه الحدّ من الشهر.',

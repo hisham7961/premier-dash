@@ -44,6 +44,10 @@ export function refusalsOf(error, t, locale) {
     return [t(error?.status === 403 ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown')];
 }
 
+/** One sentence on why a request failed: about this field, or about all of it. What was not a request at all has the page's own. */
+export const reasonOf = (error, otherwise, field = null) =>
+    (error?.status === undefined ? null : error.errors?.[field]?.[0] ?? error.message) || otherwise;
+
 /**
  * Why each box of a form was not taken, by its key, and what is left to say about the whole of it.
  *
@@ -57,7 +61,7 @@ export function refusedFields(error, shown, locale) {
     const boxOf = (name) => shown.find(({ key, as, currency, type }) => [key, as, currency].includes(name)
         || (String(type).startsWith('both') && name === `${key}_ar`))?.key;
     const said = [
-        ...(error?.payload?.reasons ?? []).map(({ key, text, text_ar: textAr }) => [String(key).split(':').slice(1).join(':'), inLanguage(locale, text, textAr)]),
+        ...(error?.payload?.details ?? []).map(({ code, en, ar }) => [String(code).split(':').slice(1).join(':'), inLanguage(locale, en, ar)]),
         ...Object.entries(error?.errors ?? {}).flatMap(([key, lines]) => [lines].flat().map((line) => [key.split('.').at(-1), isolateFigures(line)])),
     ].filter(([, sentence]) => sentence);
 

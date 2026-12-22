@@ -13,6 +13,7 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../record_detail_screens.dart';
 import 'act_sheet.dart';
 import 'choosing.dart';
 import 'common_asks.dart';
@@ -65,6 +66,20 @@ class ProductMarketsScreen extends StatelessWidget {
         ),
         _Markets(product, auth: auth, filters: filters),
         _Parts(product, auth: auth, filters: filters),
+        if (auth.may('products.view'))
+          WaysOn([
+            (
+              title: strings('legal.products.backToBooks'),
+              figure: null,
+              signal: Signal.none,
+              page: () => RecordDetailScreen.product(
+                auth: auth,
+                id: id,
+                title: '${product['name']}',
+                filters: filters,
+              ),
+            ),
+          ]),
       ],
     );
   }

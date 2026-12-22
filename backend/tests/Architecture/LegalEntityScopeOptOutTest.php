@@ -76,6 +76,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'`company_belongs_to_another_legal_entity` — are both about that company. The insert '
                 .'then creates the very link the grant would be derived from.',
         ],
+        'Domain/Legal/LegalEntityDirectory.php::unclaimed' => [
+            'kinds' => ['rechecks'],
+            'why' => 'The question `propose()` asks, before anybody asks it: whether an entity already '
+                .'claims a company. Each company is checked against the caller\'s own grants first, and '
+                .'the answer is company ids alone: whose entity it is is never said.',
+        ],
         'Domain/Legal/Profile/RegistrationRegister.php::numberProblems' => [
             'kinds' => ['probes'],
             'why' => 'Whether an authority has already given this number to another company, asked of '
@@ -253,9 +259,10 @@ final class LegalEntityScopeOptOutTest extends TestCase
         ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
             'kinds' => ['enumerates'],
-            'why' => 'A rule put in force applies to every entity in its jurisdiction, whoever approved '
-                .'it. The approver may not reach all of them, so the ids are read without the scope and '
-                .'one job each is queued. Only how many there are goes back to the approver.',
+            'why' => 'A rule put in force applies to every entity in its jurisdiction, and so do the days '
+                .'off recorded for it, whoever did that. They may not reach all of them, so the ids are '
+                .'read without the scope and one job each is queued. Only how many there are goes back '
+                .'to that person.',
         ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
             'kinds' => ['enumerates'],
@@ -558,6 +565,35 @@ final class LegalEntityScopeOptOutTest extends TestCase
             self::assertSame(1, preg_match("/\\\$signature = '([a-z:-]+)/", $code, $named));
             self::assertStringNotContainsString($named[1], $schedule, $site.' runs on its own, and so is not run by hand');
         }
+    }
+
+    /**
+     * A privileged paper is in view for keeping its file and for weighing what rests on it. Whatever tells or
+     * shows somebody something reads through the marker, or a notice would name a paper its reader must not
+     * know of.
+     */
+    #[Test]
+    public function every_place_that_sees_past_the_privilege_marker_is_named_here(): void
+    {
+        $found = [];
+
+        foreach (['->runUpkeepOf(', 'withoutGlobalScope(PrivilegeScope::class)'] as $way) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), $way)) {
+                    $found[$way][] = str_replace(app_path().'/', '', $file->getPathname());
+                }
+            }
+        }
+
+        self::assertSame([
+            // Removing a file at the end of its retention, and reading one again because somebody asked.
+            '->runUpkeepOf(' => ['Console/Commands/PruneLegalDocuments.php', 'Jobs/ReadLegalDocument.php'],
+            // Whether a statement rests on a paper marked since, what a new version inherits, and whether the file
+            // a status rests on is still the one that was accepted. None of them names the paper to anybody.
+            'withoutGlobalScope(PrivilegeScope::class)' => [
+                'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Models/LegalObligationEvidence.php',
+            ],
+        ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
     }
 
     #[Test]

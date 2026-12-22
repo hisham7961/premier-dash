@@ -162,12 +162,9 @@ final class TreatyClaims
             return self::said(self::KIND_NOT_RECORDED, $treaty, $claim);
         }
 
-        $allowed = $treaty->rates
-            ->filter(static fn (TaxTreatyRate $one): bool => $one->payment_kind === $kind && $one->minimum_shareholding_percent === null)
-            ->sort(static fn (TaxTreatyRate $one, TaxTreatyRate $other): int => BigDecimal::of($one->rate_percent)->compareTo($other->rate_percent))
-            ->first();
+        $allowed = self::allowedBy($treaty, $kind, $rate);
 
-        return $allowed === null || ! BigDecimal::of($allowed->rate_percent)->isLessThan($rate)
+        return $allowed === null
             ? self::said(self::NO_LOWER_RATE, $treaty, $claim)
             : self::said(self::APPLIED, $treaty, $claim, (string) BigDecimal::of($allowed->rate_percent)->strippedOfTrailingZeros(), (string) $allowed->article);
     }
@@ -199,6 +196,20 @@ final class TreatyClaims
             self::APPLIED, TaxTreatyVersion::query()->with('treaty')->find($result['treaty_version_id']), null,
             (string) BigDecimal::of($result['treaty_rate'])->strippedOfTrailingZeros(), (string) $result['article'],
         );
+    }
+
+    /**
+     * The lowest percentage a treaty allows on one kind of payment to a recipient that holds no share
+     * of the payer, or null where its articles state none that is lower.
+     */
+    public static function allowedBy(TaxTreatyVersion $treaty, string $kind, string $rate): ?TaxTreatyRate
+    {
+        $lowest = $treaty->rates
+            ->filter(static fn (TaxTreatyRate $one): bool => $one->payment_kind === $kind && $one->minimum_shareholding_percent === null)
+            ->sort(static fn (TaxTreatyRate $one, TaxTreatyRate $other): int => BigDecimal::of($one->rate_percent)->compareTo($other->rate_percent))
+            ->first();
+
+        return $lowest !== null && BigDecimal::of($lowest->rate_percent)->isLessThan($rate) ? $lowest : null;
     }
 
     /** The newest claim whose first day is no later than this one. */

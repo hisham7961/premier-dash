@@ -14,36 +14,24 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
+import 'searched_list.dart' show bothOf;
 
 const studyNeeds = ['residence_needed', 'premises_needed', 'warehousing_needed'];
-
-List<Choice> _countries(Strings strings, Json offered) => [
-  for (final one in rowsOf(offered['countries']))
-    ('${one['value']}', isolated(wordsOf(strings, one, 'label') ?? '${one['value']}'), null),
-];
 
 List<Choice> _activities(Json offered) => [
   for (final one in rowsOf(offered['activities']))
     ('${one['value']}', isolated('${one['label']}'), null),
 ];
 
-List<Choice> _currencies(Json offered) => [
-  for (final code in listOf(offered['currencies'])) ('$code', isolated('$code'), null),
-];
-
-/// Chosen from a list, or written where the list does not hold it.
-String Function(String written) _orWritten(Strings strings) =>
-    (written) => strings('legal.form.addThis', {'name': written});
-
 // ─── The question ───
 
 typedef StudyChoices = ({Json offered, List<Json> companies});
 
 Future<StudyChoices> studyChoices(ApiClient api) async {
-  final (offered, entities) = await (
+  final (offered, entities) = await bothOf(
     ExpansionRepository(api).choices(),
     LegalRepository(api).entities(),
-  ).wait;
+  );
 
   return (offered: offered, companies: rowsOf(entities['data']));
 }
@@ -63,19 +51,7 @@ FormSheet studySheet(
   final (:offered, :companies) = choices;
   final profile = mapOf(study?['profile']);
   final band = mapOf(profile['turnover_band']);
-  final countries = _countries(strings, offered);
-  // The places a comparison can say something about first.
-  final places = [
-    for (final covered in [true, false])
-      ...placeChoices(strings, [
-        for (final place in rowsOf(offered['places']))
-          if ((place['is_covered'] == true) == covered) place,
-      ]).map(
-        (one) =>
-            covered ? one : (one.$1, one.$2, strings('legal.expansion.none.no_legal_coverage')),
-      ),
-  ];
-
+  final countries = countriesOffered(strings, offered);
   return FormSheet(
     title: strings(study == null ? 'legal.expansion.start' : 'legal.expansion.form.change'),
     body: strings(study == null ? 'legal.expansion.form.intro' : 'legal.expansion.form.changeNote'),
@@ -122,7 +98,7 @@ FormSheet studySheet(
       pickAsk(
         'jurisdiction_ids',
         strings('legal.expansion.form.places'),
-        places,
+        placesOffered(strings, offered),
         hint: strings('legal.expansion.form.placesHint'),
         required: true,
       ),
@@ -131,7 +107,7 @@ FormSheet studySheet(
         strings('legal.expansion.form.activities'),
         _activities(offered),
         hint: strings('legal.expansion.form.activitiesHint'),
-        other: _orWritten(strings),
+        other: orWritten(strings),
         required: true,
       ),
       pickAsk(
@@ -157,7 +133,7 @@ FormSheet studySheet(
       FormAsk.choice(
         'reporting_currency',
         strings('legal.expansion.form.currency'),
-        _currencies(offered),
+        currenciesOffered(offered),
         required: true,
       ),
       FormAsk.words('turnover_low', strings('legal.expansion.form.turnoverLow'), number: true),
@@ -204,7 +180,7 @@ typedef FindingChoices = ({Json offered, Json subjects});
 
 Future<FindingChoices> findingChoices(ApiClient api) async {
   final expansion = ExpansionRepository(api);
-  final (offered, subjects) = await (expansion.choices(), expansion.subjects()).wait;
+  final (offered, subjects) = await bothOf(expansion.choices(), expansion.subjects());
 
   return (offered: offered, subjects: subjects);
 }
@@ -238,8 +214,8 @@ FormSheet findingSheet(
 }) {
   final (:offered, :subjects) = choices;
   final correcting = cell != null && isAnswered(cell);
-  final countries = _countries(strings, offered);
-  final currencies = _currencies(offered);
+  final countries = countriesOffered(strings, offered);
+  final currencies = currenciesOffered(offered);
 
   String subjectOf(Json answers) => '${cell?['dimension'] ?? answers['subject'] ?? ''}';
   bool isCost(Json answers) => mapOf(subjects[subjectOf(answers)])['shape'] == 'money';
@@ -312,7 +288,7 @@ FormSheet findingSheet(
             strings('legal.expansion.form.lookedUpFor'),
             _activities(offered),
             hint: strings('legal.expansion.form.lookedUpForHint'),
-            other: _orWritten(strings),
+            other: orWritten(strings),
             required: true,
           ),
         if (isCost(answers)) ...[

@@ -175,6 +175,8 @@ final class FactRegister
     public function withdraw(int $entityId, int $factId, string $reason, User $by): array
     {
         return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($reason, $by): array {
+            // Asked once it is known whose fact this is, or the answer would tell a fact that is not
+            // here from one that is.
             if (trim($reason) === '') {
                 return [null, ['missing:reason']];
             }

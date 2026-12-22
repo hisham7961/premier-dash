@@ -8,6 +8,8 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\Calendar\DayOff;
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Status\MissingFacts;
@@ -17,6 +19,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** What an entity owes, on the day the rule that dates it says. */
 final class DutyDates implements DatedRecords
 {
+    public function __construct(private readonly WorkingDays $days = new WorkingDays) {}
+
     public function kind(): string
     {
         return 'duty';
@@ -24,7 +28,8 @@ final class DutyDates implements DatedRecords
 
     public function between(CalendarSpan $span): iterable
     {
-        $duties = $span->on($this->live($span), 'due_on')->orderBy('due_on')->orderBy('id')->get();
+        $duties = $span->on($this->live($span), 'due_on')->with(['jurisdiction', 'dueByVersion'])
+            ->orderBy('due_on')->orderBy('id')->get();
         $trust = RuleProvenance::of($duties->pluck('due_rule_version_id'));
 
         foreach ($duties as $duty) {
@@ -36,7 +41,17 @@ final class DutyDates implements DatedRecords
                 ? [DateStanding::UNCERTAIN, 'nobody_knows_if_it_applies']
                 : DateStanding::underARule($dated === null ? null : ($trust[$dated] ?? null));
 
-            yield $this->entry($duty, $duty->due_on->toDateString(), $standing, $because, $dated);
+            $on = $duty->due_on->toDateString();
+            $dayOff = $dated === null || $duty->jurisdiction === null
+                ? null
+                : DayOff::says($duty, $this->days->dayIn($duty->jurisdiction, $on));
+
+            // Its rule moves it off a day off and nobody can say whether this is one.
+            if ($dayOff === DayOff::MAY_MOVE && $standing !== DateStanding::UNCERTAIN) {
+                [$standing, $because] = [DateStanding::UNCERTAIN, 'it_may_move_off_a_day_off'];
+            }
+
+            yield $this->entry($duty, $on, $standing, $because, $dated, $dayOff);
         }
     }
 
@@ -67,7 +82,7 @@ final class DutyDates implements DatedRecords
                 ->where('lifecycle_state', '!=', LegalObligation::CLOSED));
     }
 
-    private function entry(LegalObligation $duty, ?string $on, string $standing, string $because, ?int $dated): CalendarEntry
+    private function entry(LegalObligation $duty, ?string $on, string $standing, string $because, ?int $dated, ?string $dayOff = null): CalendarEntry
     {
         return new CalendarEntry(
             kind: $this->kind(),
@@ -85,6 +100,8 @@ final class DutyDates implements DatedRecords
             ruleVersionId: $dated,
             settled: $duty->compliance_status === LegalObligation::COMPLIANT || $duty->lifecycle_state === LegalObligation::CLOSED,
             handedIn: $duty->wasFiled(),
+            movedFrom: $duty->due_moved_from?->toDateString(),
+            dayOff: $dayOff,
         );
     }
 }

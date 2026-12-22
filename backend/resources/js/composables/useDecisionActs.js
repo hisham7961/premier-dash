@@ -7,12 +7,16 @@
 import { useRouter } from 'vue-router';
 import { entityRecord, legal as api } from '../api/endpoints.js';
 import { detailBoxes, detailsOpened, draftBody } from '../lib/decisionForms.js';
-import { nameOf, percentage } from '../lib/entityWords.js';
+import { formatDate } from '../lib/format.js';
 import { inLanguage } from '../lib/legalRisk.js';
+import { nameOf, percentage } from '../lib/entityWords.js';
 import { useEntityRecord } from './useEntityRecord.js';
 import { useI18n } from '../i18n/index.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { useUiStore } from '../stores/ui.js';
+
+/** The kind that ends an authority to sign or to act. It names the one it ends. */
+export const REVOCATION = 'authority_revocation';
 
 /** @param {object} [given] the record, for the page that provides it */
 export function useDecisionActs(given = null) {
@@ -36,25 +40,39 @@ export function useDecisionActs(given = null) {
 
     /* ── Writing one ───────────────────────────────────────────────────────────────────── */
 
-    const common = () => [
+    /** @param {(values: object) => boolean} ends whether what is written ends an authority, which has no term */
+    const common = (ends) => [
         { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: true },
         { key: 'decided_by_body', type: 'choice', label: t('legal.governance.decidedBy'), required: true, options: choices('governance.body', catalogue.decisionLists.bodies) },
         { key: 'decision_mode', type: 'choice', label: t('legal.decision.form.mode'), required: true, options: choices('decision.mode', catalogue.decisionLists.decision_modes) },
         { key: 'decided_on', type: 'date', label: t('legal.governance.decidedOn'), required: true },
         { key: 'minute_reference', type: 'text', label: t('legal.decision.form.minutes') },
-        { key: 'operative_from', type: 'date', label: t('legal.decision.form.from') },
-        { key: 'operative_to', type: 'date', label: t('legal.decision.form.to') },
+        { key: 'operative_from', type: 'date', label: t('legal.decision.form.from'), when: (values) => !ends(values) },
+        { key: 'operative_to', type: 'date', label: t('legal.decision.form.to'), when: (values) => !ends(values) },
+        { key: 'operative_from', type: 'date', label: t('legal.decision.form.endsFrom'), required: true, when: ends },
     ];
+
+    /** Which authority a decision ends, from those that still run. */
+    const authority = (rows) => ({
+        key: 'supersedes_act_id', type: 'choice', label: t('legal.decision.whichAuthority'), required: true, wide: true, when: ({ kind }) => kind === REVOCATION,
+        options: rows.map((one) => ({
+            value: String(one.act_id),
+            label: [one.masked ? t('legal.record.nameWithheld') : one.holder, t(`legal.decision.gives.${one.kind}`), one.from ? formatDate(one.from, locale.value) : null]
+                .filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+        })),
+    });
 
     /**
      * Write a decision down. It opens on its own page, as a draft that decides nothing yet.
      *
      * @param {string[]|null} kinds the kinds offered, or every one of them
-     * @param {object} held what is already known: a kind, a meeting it was taken at
+     * @param {object} held what is already known: a kind, a meeting it was taken at, an authority it ends
      */
     const draft = (kinds = null, held = {}) => dialog.ask(async () => {
-        await ready();
-        const offered = catalogue.decisionKinds.filter(({ key }) => kinds === null || kinds.includes(key));
+        const mayEnd = kinds === null || kinds.includes(REVOCATION);
+        const [given] = await Promise.all([mayEnd ? entityRecord.authorities(entityId.value) : null, ready()]);
+        const running = (given?.data ?? []).filter(({ state }) => ['in_force', 'not_yet'].includes(state));
+        const offered = catalogue.decisionKinds.filter(({ key }) => (kinds === null || kinds.includes(key)) && (key !== REVOCATION || running.length > 0));
         const lists = catalogue.decisionLists;
         const own = offered.flatMap((kind) => detailBoxes(kind, lists, known()).map((box) => ({
             ...box, when: (values) => values.kind === kind.key && (!box.when || box.when(values)),
@@ -64,10 +82,21 @@ export function useDecisionActs(given = null) {
             title: t('legal.decision.write'), body: t('legal.decision.writeBody'), action: t('legal.decision.saveDraft'), size: 'lg', said: t('legal.decision.saved'),
             fields: [
                 { key: 'kind', type: 'choice', label: t('legal.governance.kindFilter'), required: true, wide: true, options: choices('governance.kind', offered.map(({ key }) => key)).sort((a, b) => a.label.localeCompare(b.label, locale.value)) },
-                ...common().map((field) => ({ ...field, when: ({ kind }) => Boolean(kind) })), ...own,
+                authority(running),
+                ...common(({ kind }) => kind === REVOCATION).map((field) => ({ ...field, when: (values) => Boolean(values.kind) && (field.when?.(values) ?? true) })),
+                ...own,
             ],
-            held: { ...(offered.length === 1 ? { kind: offered[0].key } : {}), ...held },
-            send: ({ kind, ...sent }) => api.draftGovernanceAct(entityId.value, { ...draftBody(kindOf(kind), lists, sent), ...(held.authorising_act_id ? { authorising_act_id: held.authorising_act_id } : {}), ...(held.supersedes_act_id ? { supersedes_act_id: held.supersedes_act_id } : {}) }),
+            held: {
+                ...(offered.length === 1 ? { kind: offered[0].key } : {}),
+                // A planned company has no standing to change yet.
+                ...(record.company.value?.kind === 'registered' ? { from_status: record.company.value.status } : {}),
+                ...held,
+            },
+            send: ({ kind, ...sent }) => {
+                const named = Object.fromEntries(['authorising_act_id', 'supersedes_act_id'].map((key) => [key, Number(sent[key] ?? held[key])]).filter(([, id]) => id));
+
+                return api.draftGovernanceAct(entityId.value, { ...draftBody(kindOf(kind), lists, sent), ...named });
+            },
             after: ({ data }) => { record.changed(); router.push({ name: 'legal.decision', params: { act: data.id }, query: { entity: entityId.value } }); },
         };
     }, 'draft');
@@ -79,7 +108,7 @@ export function useDecisionActs(given = null) {
 
         return {
             title: t(`legal.governance.kind.${act.kind}`), action: t('app.save'), size: 'lg',
-            fields: [...common(), ...detailBoxes(kind, lists, known())],
+            fields: [...common(() => act.kind === REVOCATION), ...detailBoxes(kind, lists, known())],
             held: { ...act, ...detailsOpened(kind, lists, act.particulars) },
             send: (sent) => api.reviseGovernanceAct(entityId.value, act.id, {
                 ...draftBody(kind, lists, sent, act.particulars), authorising_act_id: act.authorised_by?.id ?? null, supersedes_act_id: act.supersedes?.id ?? null,
@@ -149,7 +178,7 @@ export function useDecisionActs(given = null) {
     };
     const carryOut = (act, request) => dialog.ask({
         title: t(`legal.decision.request.${request.does}`), body: t(`legal.decision.carryOut.${request.does}`), action: t(`legal.decision.request.${request.does}`), danger: request.does !== 'attest',
-        send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }),
+        send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }, request),
         after: (answer) => {
             const applied = answer?.meta?.applied;
             if (applied?.state === 'not_applied') useUiStore().toast(t('legal.decision.notApplied'), 'warning');

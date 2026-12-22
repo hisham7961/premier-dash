@@ -58,6 +58,11 @@ final class AuthorityRegisterTest extends TestCase
         $row = $this->authorities('2024-07-01')[0];
         $this->assertSame(['Signatory One', '2024-01-10', '2024-06-14', $ended->id], [$row['holder'], $row['from'], $row['to'], $row['ended_by']['id']]);
         $this->assertSame(trans('legal_governance.endings.revoked', [], 'ar'), $row['ended_because']['text_ar']);
+
+        // And whoever opens the decision that gave it is told there.
+        $read = fn (LegalGovernanceAct $act): array => $this->getJson("/api/v1/legal/entities/{$this->entity->id}/governance-acts/{$act->id}")->assertOk()->json('data');
+        $this->assertSame([$ended->id, null], [$read($given)['ended_by']['id'], $read($given)['superseded_by']]);
+        $this->assertSame([null, $given->id], [$read($ended)['ended_by'], $read($ended)['supersedes']['id']]);
     }
 
     #[Test]
@@ -189,7 +194,7 @@ final class AuthorityRegisterTest extends TestCase
             'fact_key' => LegalFactKey::SHARE_CAPITAL, 'value' => ['amount' => '1000', 'currency' => $currency], 'effective_from' => '2024-01-01',
         ]);
 
-        $record('AED')->assertStatus(422)->assertJsonPath('reasons.0.text', 'Record the currency of its books first. Its capital is held in that currency.');
+        $record('AED')->assertStatus(422)->assertJsonPath('details.0.en', 'Record the currency of its books first. Its capital is held in that currency.');
 
         $this->entity->forceFill(['functional_currency' => 'AED'])->save();
         $record('KWD')->assertStatus(422)->assertJsonPath('problems', ['not_the_functional_currency:currency']);

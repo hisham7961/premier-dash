@@ -136,7 +136,7 @@ async function generate() {
         await load();
         if (queued) watch();
     } catch (cause) {
-        ui.toast((locale.value === 'ar' ? cause.payload?.message_ar : null) ?? cause.message, 'danger');
+        ui.toast(cause.message, 'danger');
     } finally {
         busy.value = false;
     }

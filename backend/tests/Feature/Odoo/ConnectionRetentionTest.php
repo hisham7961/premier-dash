@@ -53,6 +53,8 @@ final class ConnectionRetentionTest extends TestCase
             ...ConnectionRetention::CONNECTION_RECORD_TABLES,
             ...ConnectionRetention::CONNECTION_FILTER_TABLES,
             ...ConnectionRetention::LEGAL_IDENTITY_TABLES,
+            // What the owner recorded about a law stops the removal, whichever of its keys is asked.
+            ...array_intersect(array_column(ConnectionRetention::LEGAL_RECORDS, 0), $inSchema),
         ])->sort()->values()->all();
 
         // A table added later must not escape the inventory: it would be counted as nothing
@@ -61,9 +63,9 @@ final class ConnectionRetentionTest extends TestCase
             $inSchema,
             $listed,
             'Every table keyed by odoo_connection_id must be named in one of ConnectionRetention\'s '
-                .'four lists: the mirror, the connection\'s own records, the tables that name a '
-                .'connection as a filter and survive its removal, or the owner\'s own legal work '
-                .'that cascades away with it.',
+                .'lists: the mirror, the connection\'s own records, the tables that name a '
+                .'connection as a filter and survive its removal, the owner\'s own legal work '
+                .'that cascades away with it, or the legal records that stop the removal.',
         );
     }
 

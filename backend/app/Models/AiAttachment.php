@@ -270,6 +270,33 @@ class AiAttachment extends Model
     }
 
     /**
+     * The file as it may be handed to a person: not set aside, and still the one that arrived.
+     *
+     * One read serves both the check and the copy, so what is handed over is what was checked and
+     * not what was on the disk a moment later.
+     *
+     * @return array{0: ?string, 1: ?string} the bytes, or null and `quarantined:file` or
+     *                                       `integrity:` with the reason
+     */
+    public function toHandOver(): array
+    {
+        if ($this->isQuarantined()) {
+            return [null, 'quarantined:file'];
+        }
+
+        [$bytes, $why] = $this->originalBytes();
+
+        return match (true) {
+            // `bytes_discarded` is retention having taken them, an honest state and not a tampering
+            // finding. The others are findings: a caller must be able to tell them apart.
+            $bytes === null => [null, 'integrity:'.$why],
+            // Timing-safe, like every other digest comparison in this codebase.
+            ! hash_equals((string) $this->sha256, hash('sha256', $bytes)) => [null, 'integrity:hash_mismatch'],
+            default => [$bytes, null],
+        };
+    }
+
+    /**
      * Remove the stored bytes, keeping the row's account of what was in them.
      *
      * Asks about a hold itself rather than trusting whoever called it, because the file goes from

@@ -91,6 +91,18 @@ final class LegalDemoWorld
     /** @var list<Closure(): void> what a section does once every section has written its rules */
     public array $afterwards = [];
 
+    /** @var array<string, true> the sections that have been run */
+    private array $written = [];
+
+    /** Runs a section, once. One that stands on what another writes asks for that one first. */
+    public function section(string $name): void
+    {
+        if (! isset($this->written[$name])) {
+            $this->written[$name] = true;
+            (require __DIR__.'/sections/'.$name.'.php')($this);
+        }
+    }
+
     public function build(): void
     {
         $this->owner = $this->person('Owner', 'owner@example.test', owner: true);
@@ -161,7 +173,7 @@ final class LegalDemoWorld
             $this->approvedRule($place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 30, 'recurs' => 'quarter'],
                 key: 'vat.return.due', packCode: $code.'.vat', publish: false);
             $this->approvedRule($place, RuleOutcome::FILING_REQUIREMENT,
-                ['form' => 'EXAMPLE-VAT-RETURN', 'frequency' => 'quarter', 'dated_by' => 'vat.return.due'],
+                ['form' => 'EXAMPLE-VAT-RETURN', 'frequency' => 'quarter', 'dated_by' => 'vat.return.due', 'tax' => 'vat'],
                 key: 'vat.return', packCode: $code.'.vat', publish: false);
             $this->approvedRule($place, RuleOutcome::REGISTRATION_THRESHOLD,
                 ['amount' => $limit, 'unit' => 'currency:'.$currency, 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TAXABLE_TURNOVER],
@@ -310,7 +322,7 @@ $world = new LegalDemoWorld;
 $world->build();
 
 foreach (glob(__DIR__.'/sections/*.php') ?: [] as $file) {
-    (require $file)($world);
+    $world->section(basename($file, '.php'));
 }
 
 foreach ($world->afterwards as $rest) {

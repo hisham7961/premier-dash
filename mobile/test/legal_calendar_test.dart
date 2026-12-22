@@ -203,6 +203,47 @@ void main() {
     expect(page.says('Why 2 dates are not certain: Nobody checked its text.'), isTrue);
   });
 
+  testWidgets('a date left on a day off asks for a look, and one its rule moved says from which', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _dates(
+        entries: [
+          _entry(2, '2026-12-31', {
+            'day': both('Official holiday', 'عطلة رسمية', 'holiday'),
+            'day_off': {
+              ...both('Its rule does not say.', 'لا تقول قاعدته.', 'stays'),
+              'needs_a_look': true,
+            },
+          }),
+          // A licence can run out on a weekend, and nothing has to be settled about it.
+          _entry(3, '2027-01-01', {'day': both('Weekend', 'عطلة أسبوعية', 'weekend')}),
+          _entry(4, '2027-01-04', {
+            'moved_from': '2027-01-02',
+            'day_off': both('Its rule moves it.', 'تنقله قاعدته.', 'moved_on'),
+          }),
+          _entry(5, '2027-01-05', {
+            ..._uncertain,
+            'day_off': both('Nobody recorded the days off.', 'لم تُسجَّل العطل.', 'may_move'),
+          }),
+        ],
+        uncertain: 1,
+      ),
+    );
+
+    // One date can be uncertain for two reasons, and neither hides the other.
+    expect(page.says('Why one date is not certain: Nobody checked its text.'), isTrue);
+    expect(page.says('Why one date is not certain: Nobody recorded the days off.'), isTrue);
+
+    expect(page.times('Needs a look'), 1);
+    expect(page.says('Moved from 2 Jan 2027, a day off there'), isTrue);
+    expect(
+      page.says('One date falls on a day off, and its rule does not say whether it moves.'),
+      isTrue,
+    );
+  });
+
   testWidgets('a title that can name somebody is withheld and says so', (tester) async {
     final page = await _open(
       tester,

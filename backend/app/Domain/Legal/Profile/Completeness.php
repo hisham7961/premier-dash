@@ -57,11 +57,15 @@ final class Completeness
 
     public const LINK_TO_CONFIRM = 'link_to_confirm';
 
+    /** The books are said to be in Odoo, and no company there is this one. */
+    public const NO_ODOO_COMPANY = 'no_odoo_company';
+
     /** Every reason a finding can give, each with a sentence in both languages. */
     public const REASONS = [
         self::NOTHING_RECORDED, self::ONLY_PROPOSED, self::NO_PAPER, self::NO_SOURCE, self::NOT_CHECKED,
         self::ON_RECORD, self::NOT_YOURS_TO_SEE, self::PART_UNKNOWN, self::OVER_THE_WHOLE, self::EXPIRED,
         self::NO_EXPIRY, self::NO_NUMBER, self::NO_START, self::NOT_LICENSED, self::NOT_MATCHED, self::LINK_TO_CONFIRM,
+        self::NO_ODOO_COMPANY,
     ];
 
     /** How many rows a finding names. A page links to them; it does not list a hundred. */
@@ -265,17 +269,20 @@ final class Completeness
     }
 
     /**
-     * Whose books the figures come from. A connected company answers it by itself.
+     * Whose books the figures come from. A connected company answers it by itself, and somebody
+     * writing down that the books are in Odoo connects nothing.
      *
      * @return list<Gap>
      */
     private static function books(EntityOnADay $day, string $section): array
     {
         $rows = $day->ofKind(MinimumEvidence::BOOKS);
+        $elsewhere = $rows->filter(static fn (LegalEntityFact $row): bool => ($row->value['kind'] ?? null) !== 'erp');
 
         return [match (true) {
-            $day->linkedCompanies > 0 || $rows->isNotEmpty() => new Gap($section, MinimumEvidence::BOOKS, Gap::HEALTHY, self::ON_RECORD, $day->linkedCompanies + $rows->count()),
+            $day->linkedCompanies > 0 || $elsewhere->isNotEmpty() => new Gap($section, MinimumEvidence::BOOKS, Gap::HEALTHY, self::ON_RECORD, $day->linkedCompanies + $rows->count()),
             $day->companiesToConfirm > 0 => new Gap($section, MinimumEvidence::BOOKS, Gap::WARNING, self::LINK_TO_CONFIRM, $day->companiesToConfirm),
+            $rows->isNotEmpty() => new Gap($section, MinimumEvidence::BOOKS, Gap::WARNING, self::NO_ODOO_COMPANY, $rows->count()),
             default => new Gap($section, MinimumEvidence::BOOKS, Gap::UNKNOWN, self::NOTHING_RECORDED),
         }];
     }

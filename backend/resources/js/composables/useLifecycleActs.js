@@ -59,33 +59,38 @@ export function useLifecycleActs() {
         };
     }, `assign-${stage.id}`);
 
-    /** What shows that a step was done, as the field that asks for it. */
+    /**
+     * What shows that a step was done, as the field that asks for it, and `lacks` where there is
+     * nothing on record that could.
+     */
     async function proofOf(stage) {
-        const done = (field) => ({ ...field, when: ({ outcome }) => outcome === 'done' });
+        const chosenFrom = (lacks, [field]) => ({
+            fields: field ? [{ ...field, when: ({ outcome }) => outcome === 'done' }] : [], lacks: field?.options.length > 0 ? null : lacks,
+        });
         const kinds = stage.needs.decisions;
 
         switch (stage.needs.key) {
             case 'decision':
             case 'registered_decision':
-                return decision(({ kind }) => kinds.length === 0 || kinds.includes(kind), { key: 'legal_governance_act_id', required: true }).map(done);
+                return chosenFrom('decision', decision(({ kind }) => kinds.length === 0 || kinds.includes(kind), { key: 'legal_governance_act_id', required: true }));
             case 'registration':
             case 'ended_registration': {
                 const { data } = await api.registrations(entityId.value, { history: 1 });
 
-                return [done({
+                return chosenFrom('registration', [{
                     key: 'legal_entity_registration_id', type: 'choice', label: t('legal.record.registration.title'), required: true, wide: true,
                     options: data.map((row) => ({ value: String(row.id), label: [nameOf(row.kind_name, locale.value), row.number].filter(Boolean).join(' ') })),
-                })];
+                }]);
             }
             case 'open_account': {
                 const { data } = await api.lifecycle(entityId.value);
 
-                return [done({
+                return chosenFrom('account', [{
                     key: 'legal_bank_opening_id', type: 'choice', label: t('legal.lifecycle.bankRequest'), required: true, wide: true,
                     options: data.bank_openings.filter(({ status }) => status === 'opened').map((row) => ({ value: String(row.id), label: `${row.bank_name} ${formatDate(row.decided_on, locale.value)}` })),
-                })];
+                }]);
             }
-            default: return [];
+            default: return { fields: [], lacks: null };
         }
     }
 
@@ -93,15 +98,16 @@ export function useLifecycleActs() {
         await ready();
         const proof = await proofOf(stage);
         const isPaper = stage.needs.key === 'paper';
-        const outcomes = ['done', ...(stage.may_be_left_out ? ['not_needed'] : []), 'refused', ...(stage.is_settled ? ['open'] : [])];
+        const outcomes = [...(proof.lacks === null ? ['done'] : []), ...(stage.may_be_left_out ? ['not_needed'] : []), 'refused', ...(stage.is_settled ? ['open'] : [])];
 
         return {
-            title: nameOf(stage, locale.value), body: `${t('legal.lifecycle.shownBy')}: ${inLanguage(locale.value, stage.needs.text, stage.needs.text_ar)}`, action: t('app.save'), size: 'lg',
+            title: nameOf(stage, locale.value), action: t('app.save'), size: 'lg',
+            body: [`${t('legal.lifecycle.shownBy')}: ${inLanguage(locale.value, stage.needs.text, stage.needs.text_ar)}.`, proof.lacks ? t(`legal.lifecycle.lacks.${proof.lacks}`) : null].filter(Boolean).join(' '),
             fields: [
                 { key: 'outcome', type: 'choice', label: t('legal.lifecycle.outcome'), required: true, wide: true, options: outcomes.map((value) => ({ value, label: t(`legal.lifecycle.outcomes.${value}`) })) },
                 { key: 'settled_on', type: 'date', label: t('legal.lifecycle.settledOn'), start: today(), required: true, when: ({ outcome }) => outcome !== 'open' },
-                ...proof,
-                { ...paper(), required: isPaper, when: ({ outcome }) => outcome === 'done' },
+                ...proof.fields,
+                { ...paper(isPaper ? { required: true, hint: t('legal.record.paperNeeded') } : {}), when: ({ outcome }) => outcome === 'done' },
                 // Changing what was said about a finished step is a correction, and says why.
                 { key: 'note', type: 'long', label: t(stage.is_settled ? 'legal.shared.why' : 'legal.shared.note'), required: stage.is_settled },
             ],
@@ -127,7 +133,7 @@ export function useLifecycleActs() {
                 { key: 'formation_date', type: 'date', label: t('legal.record.particulars.formation_date'), start: proof?.registered_on ?? '', required: true },
                 { key: 'tax_identification_number', type: 'text', label: t('legal.record.particulars.tax_identification_number') },
                 { key: 'entity_form', type: 'text', label: t('legal.record.particulars.entity_form'), start: company.entity_form ?? '' },
-                ...(company.jurisdiction_id === null ? [{ key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.jurisdiction_id'), options: places() }] : []),
+                ...(company.jurisdiction_id === null ? [{ key: 'jurisdiction_id', type: 'choice', label: t('legal.record.particulars.within'), options: places(company.country_code) }] : []),
                 { key: 'source_note', type: 'text', label: t('legal.record.source'), wide: true },
             ],
             send: (sent) => api.promote(entityId.value, plainBody(sent)),

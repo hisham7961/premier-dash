@@ -1,0 +1,268 @@
+/// What one entity files with each authority: the next one to hand in, then every filing with where
+/// it stands and what was heard back.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
+import '../../../models/filings.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../../state/app_state.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_pieces.dart' show DateDue, StateChip;
+import 'filing_acts.dart';
+import 'filing_adjustments_screen.dart';
+import 'filing_reports_screen.dart';
+import 'filing_screen.dart';
+import 'form_asks.dart' show sheetOf;
+import 'legal_modules.dart';
+import 'legal_page.dart';
+import 'market_pieces.dart' show RecordRow, Rights, WaysOn;
+import 'paper_pieces.dart';
+import 'searched_list.dart' show FoundList, PagedRows;
+import 'signing_pieces.dart' show daysAway;
+
+class FilingsScreen extends StatefulWidget {
+  const FilingsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  State<FilingsScreen> createState() => _FilingsScreenState();
+}
+
+class _FilingsScreenState extends State<FilingsScreen> {
+  final _register = GlobalKey<_RegisterState>();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final auth = widget.auth;
+
+    return LegalPage(
+      module: LegalModule.filings,
+      title: strings('legal.filing.title'),
+      auth: auth,
+      filters: widget.filters,
+      entity: true,
+      floatingAction: auth.may('legal.manage_obligations')
+          ? FloatingActionButton.extended(
+              onPressed: () => _register.currentState?.open(),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(strings('legal.filing.open.title')),
+            )
+          : null,
+      regions: (context, subject) {
+        final desk = Desk(auth: auth, filters: widget.filters, entity: subject.entity);
+
+        return [
+          AsyncSection<Json>(
+            load: () => desk.filings.list(desk.entityId, const {}),
+            panel: true,
+            rows: 5,
+            builder: (context, answer) => _Register(key: _register, desk: desk, first: answer),
+          ),
+          WaysOn([
+            if (auth.may('reports.view'))
+              (
+                title: strings('legal.filing.tabs.reports'),
+                figure: null,
+                signal: Signal.none,
+                page: () => FilingReportsScreen(auth: auth, filters: widget.filters),
+              ),
+            if (auth.may('legal.view_financial_exposure'))
+              (
+                title: strings('legal.filing.tabs.adjustments'),
+                figure: null,
+                signal: Signal.none,
+                page: () => FilingAdjustmentsScreen(auth: auth, filters: widget.filters),
+              ),
+          ]),
+          ProseText(strings('legal.filing.atDesk'), style: Theme.of(context).textTheme.bodySmall),
+          // The last line stays clear of the button that floats over the page.
+          if (auth.may('legal.manage_obligations')) const SizedBox(height: 50),
+        ];
+      },
+    );
+  }
+}
+
+class _Register extends StatefulWidget {
+  const _Register({super.key, required this.desk, required this.first});
+
+  final Desk desk;
+
+  /// The first page of every filing of the entity, the one due next on top.
+  final Json first;
+
+  @override
+  State<_Register> createState() => _RegisterState();
+}
+
+class _RegisterState extends State<_Register> with Acts {
+  String _stage = '';
+
+  Future<void> _read(Object? id) async {
+    await openPage<void>(context, FilingScreen(desk: widget.desk, id: idOf(id)));
+    if (mounted) await SectionedPage.refresh(context);
+  }
+
+  Future<void> open() async {
+    final (strings, formats) = (Strings.of(context), formatsOf(context));
+    Object? made;
+    final asked = await act(() async {
+      made = await sheetOf(
+        context,
+        () => widget.desk.filings.options(widget.desk.entityId),
+        (options) => openFilingSheet(strings, formats, widget.desk, options),
+      );
+    });
+    if (!mounted) return;
+    if (!asked) return sayDone(context, refusals.first);
+    if (made case {'id': final Object id}) await _read(id);
+  }
+
+  Future<Json> _ask(int page) => widget.desk.filings.list(widget.desk.entityId, {
+    if (_stage.isNotEmpty) 'status': _stage,
+    'page': page,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final meta = mapOf(widget.first['meta']);
+    final disclaimer = mapOf(meta['disclaimer']);
+    String said(String key, [Json? args]) => strings('legal.filing.$key', args);
+
+    if (listOf(widget.first['data']).isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28),
+        child: StateBlock(state: LoadState.empty, title: said('title'), body: said('none')),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        _lead(context, strings, mapOrNull(meta['next'])),
+        ChoiceMenu<String>(
+          value: _stage,
+          label: said('stage'),
+          choices: [
+            ('', said('anyStage')),
+            for (final row in rowsOf(meta['statuses']))
+              ('${row['key']}', inLanguage(strings, row['label'], row['label_ar']) ?? ''),
+          ],
+          onChanged: (stage) => setState(() => _stage = stage ?? ''),
+        ),
+        FoundList(
+          title: said('register'),
+          all: strings('legal.frame.clearFilters'),
+          onAll: null,
+          child: AsyncSection<Json>(
+            key: ValueKey(_stage),
+            initial: _stage.isEmpty ? widget.first : null,
+            load: () => _ask(1),
+            rows: 4,
+            builder: (context, answer) {
+              final several =
+                  {for (final row in rowsOf(answer['data'])) row['company_id']}.length > 1;
+
+              return PagedRows(
+                first: answer,
+                page: _ask,
+                row: (row) => _filing(context, strings, row, several),
+                empty: StateBlock(state: LoadState.empty, body: said('noneLike')),
+              );
+            },
+          ),
+        ),
+        if (listOf(meta['books_not_shown']) case final others when others.isNotEmpty)
+          ProseText(
+            said('notShown', {
+              'names': formatsOf(context).list([for (final name in others) isolated('$name')]),
+            }),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ProseText(
+          inLanguage(strings, disclaimer['en'], disclaimer['ar']) ?? '',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  /// The next one to hand in, whatever is chosen below.
+  Widget _lead(BuildContext context, Strings strings, Json? next) {
+    String said(String key) => strings('legal.filing.$key');
+
+    if (next == null) {
+      return LeadFigure(label: said('next'), statement: said('nothingNext'));
+    }
+
+    final due = dueOf(next);
+    final name = isolated(inLanguage(strings, next['obligation'], next['obligation_ar']) ?? '');
+
+    return LeadFigure(
+      label: said('next'),
+      day: due == null ? null : isolated(formatsOf(context).date(due)),
+      statement: due == null ? name : null,
+      answer: [
+        if (due == null)
+          Text(said('noDate'), style: Theme.of(context).textTheme.bodySmall)
+        else
+          SaidText(daysAway(strings, due)),
+        LinkText(due == null ? said('see') : name, onTap: () => _read(next['id'])),
+      ],
+      scope: [
+        Fact(
+          said('period'),
+          isolated(inLanguage(strings, next['period'], next['period_ar']) ?? ''),
+        ),
+        Fact(
+          said('authority'),
+          isolated(inLanguage(strings, next['authority'], next['authority_ar']) ?? ''),
+        ),
+        Fact(
+          said('stage'),
+          inLanguage(strings, next['status_label'], next['status_label_ar']) ?? '',
+        ),
+      ],
+    );
+  }
+
+  Widget _filing(BuildContext context, Strings strings, Json row, bool several) {
+    final due = dueOf(row);
+    final open = !const ['submitted', 'accepted', 'rejected'].contains(row['status']);
+    final version = (row['version'] as num?)?.toInt() ?? 1;
+
+    return RecordRow(
+      title: isolated(inLanguage(strings, row['obligation'], row['obligation_ar']) ?? ''),
+      end: StateChip(
+        inLanguage(strings, row['status_label'], row['status_label_ar']) ?? '',
+        statusSignal(row['status']),
+      ),
+      lines: [
+        together(strings, [
+          isolated(inLanguage(strings, row['period'], row['period_ar']) ?? ''),
+          if (version > 1) strings('legal.filing.versionOf', {'n': isolated('$version')}),
+        ]),
+        isolated(inLanguage(strings, row['authority'], row['authority_ar']) ?? ''),
+        if (several) isolated('${row['company']}'),
+        if (due == null) strings('legal.filing.${version > 1 ? 'amendmentUndated' : 'noDate'}'),
+      ],
+      children: [
+        if (due != null) DateDue(due, what: strings('legal.filing.dueOn'), settled: !open),
+      ],
+      onTap: () => _read(row['id']),
+    );
+  }
+}

@@ -24,10 +24,12 @@ final class CalendarView
     public const LIMIT = 500;
 
     /** The days that leave something undone once they are gone. */
-    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for'];
+    private const CAN_BE_MISSED = ['falls_due', 'act_by', 'answer_by', 'runs_out', 'aimed_for', 'review_by', 'test_by', 'put_right_by'];
 
     /** The records that have such a day. */
-    private const LEAVE_SOMETHING_UNDONE = ['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task'];
+    private const LEAVE_SOMETHING_UNDONE = [
+        'duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'task', 'register', 'requirement', 'control', 'workflow',
+    ];
 
     /** Before any record there is, so that nothing unmet falls off the end of the list by itself. */
     private const EVER = '1900-01-01';
@@ -154,9 +156,10 @@ final class CalendarView
                 : ['id' => $entry->companyId, 'name' => $companies[$entry->companyId]],
             'jurisdiction' => $place?->only(['id', 'code', 'name', 'name_ar']),
             'zone' => $entry->zone,
-            'day' => $day === null ? null : Worded::of('working_day', $day->state) + [
-                'holiday' => $day->holiday?->only(['name', 'name_ar']),
-            ],
+            'day' => $day === null ? null : DayOff::named($day),
+            // What its own rule makes of a day off: moved it, may still move it, or says nothing.
+            'day_off' => DayOff::worded($entry->dayOff),
+            'moved_from' => $entry->movedFrom,
             'link' => $entry->link,
             'holder' => $entry->holderId === null || ! isset($people[$entry->holderId])
                 ? null

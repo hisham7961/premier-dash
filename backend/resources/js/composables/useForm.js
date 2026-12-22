@@ -7,7 +7,7 @@
  */
 import { ref } from 'vue';
 import { formatList } from '../lib/format.js';
-import { openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
+import { notChosen, openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
 import { refusedFields } from '../lib/refusals.js';
 import { useAct } from './useAct.js';
 import { useI18n } from '../i18n/index.js';
@@ -29,10 +29,10 @@ export function useForm(form) {
     /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
     async function submit() {
         errors.value = {};
-        const needed = stillNeeded(form.fields, values.value);
+        const lacks = [['needed', stillNeeded(form.fields, values.value)], ['unchosen', notChosen(form.fields, values.value)]].filter(([, labels]) => labels.length > 0);
 
-        if (needed.length > 0) {
-            refusals.value = [t('legal.form.needed', { fields: formatList(needed, locale.value) })];
+        if (lacks.length > 0) {
+            refusals.value = lacks.map(([why, labels]) => t(`legal.form.${why}`, { fields: formatList(labels, locale.value) }));
 
             return null;
         }

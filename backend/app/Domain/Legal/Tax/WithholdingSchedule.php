@@ -402,13 +402,42 @@ final readonly class WithholdingSchedule
             'settled' => $settled,
             'domestic_rate' => $settled['rate'],
             'treaty' => $treaty,
-            'working' => $in instanceof Metric ? $in : TaxWorking::at(
-                [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $date, 'company_id' => (int) $row->company_id]],
-                ['kind' => 'supplier_documents', 'count' => 1, 'ids' => [(int) $row->id]],
-                $in,
+            'working' => $in instanceof Metric ? $in : self::workedAt(
+                $line, $in,
                 ($treaty['rate'] ?? null) === null ? $settled : [...$settled, 'rate' => $rate, 'relief' => self::asARelief($treaty, $settled)],
             ),
         ];
+    }
+
+    /**
+     * What one document comes to at a percentage other than the one it was given.
+     *
+     * @param  Line  $line
+     */
+    public function taxAt(array $line, string $rate): Metric
+    {
+        $worked = $this->currency instanceof TaxCurrency && $line['settled'] !== null
+            ? self::workedAt($line, $this->currency, [...$line['settled'], 'rate' => $rate]) : null;
+
+        return match (true) {
+            $worked instanceof TaxWorking => Metric::ok($worked->tax),
+            $worked instanceof Metric => $worked,
+            $this->currency instanceof Metric => $this->currency,
+            default => Metric::unavailable(Unavailable::RATE_NOT_SETTLED),
+        };
+    }
+
+    /**
+     * @param  Line  $line
+     * @param  array<string, mixed>  $settled
+     */
+    private static function workedAt(array $line, TaxCurrency $in, array $settled): TaxWorking|Metric
+    {
+        return TaxWorking::at(
+            [['amount' => $line['amount'], 'code' => $line['code'], 'date' => $line['document']['date'], 'company_id' => $line['company']]],
+            ['kind' => 'supplier_documents', 'count' => 1, 'ids' => [$line['document']['id']]],
+            $in, $settled,
+        );
     }
 
     /**
@@ -424,7 +453,7 @@ final readonly class WithholdingSchedule
             'rule_key' => 'treaty', 'rule_version_id' => $treaty['treaty_version_id'], 'pack_version' => null,
             'title' => implode(', ', array_filter([$treaty['title'], $treaty['article']])), 'title_ar' => implode('، ', array_filter([$treaty['title_ar'], $treaty['article']])),
             'scope' => 'treaty', 'treatment' => TaxRelief::REDUCED, 'rate' => $treaty['rate'],
-            'in_place_of' => ['rate' => $settled['rate'], 'rule_key' => $settled['rule_key'], 'rule_version_id' => $settled['rule_version_id']],
+            'in_place_of' => array_intersect_key($settled, array_flip(['rate', 'rule_key', 'rule_version_id', 'title', 'title_ar'])),
         ];
     }
 

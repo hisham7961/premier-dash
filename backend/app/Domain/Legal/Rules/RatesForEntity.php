@@ -10,6 +10,7 @@ use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
@@ -37,14 +38,17 @@ final readonly class RatesForEntity
     /**
      * Every such rule in force that day, with whether it covers the entity.
      *
+     * Asked of one place, or of a place and everything it is part of: {@see LawOfAPlace::reaching()}.
+     *
      * `verdict` is `yes`, `no` or `unknown`; `clash` names a rule two of whose versions start on one
      * day with nothing to say which governs.
      *
+     * @param  int|list<int>  $jurisdiction
      * @return list<array{key: string, title: string, title_ar: string, version_id: int|null, pack_version: string|null, rate: string|null, terms: RateTerms|null, verdict: string, missing: list<string>, clash: bool}>
      */
-    public function all(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis): array
+    public function all(LegalEntity $entity, int|array $jurisdiction, string $on, string $tax, ?string $basis): array
     {
-        $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::RATE], self::about($tax, $basis));
+        $found = $this->rules->governingOn($jurisdiction, $on, [RuleOutcome::RATE], self::about($tax, $basis));
         $rows = [];
 
         foreach ($found['ambiguous'] as $clash) {
@@ -71,18 +75,20 @@ final readonly class RatesForEntity
      * whatever the rate would have been. `rate` is then what it leaves, or null where it leaves the
      * entity out of the tax altogether.
      *
+     * @param  int|list<int>  $jurisdiction
      * @param  array{0: string, 1: string}  $none  what it means that no approved rule states one
+     * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
      * @return Settled|Metric
      */
-    public function one(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
+    public function one(LegalEntity $entity, int|array $jurisdiction, string $on, string $tax, ?string $basis, array $none, ?SupposedRelief $supposing = null): array|Metric
     {
-        $relief = $basis === null ? $this->reliefOn($entity, $jurisdictionId, $on, $tax) : null;
+        $relief = $basis === null ? $this->reliefOn($entity, $jurisdiction, $on, $tax, supposing: $supposing) : null;
 
         if ($relief instanceof Metric) {
             return $relief;
         }
 
-        $settled = $this->rate($entity, $jurisdictionId, $on, $tax, $basis, $none);
+        $settled = $this->rate($entity, $jurisdiction, $on, $tax, $basis, $none);
 
         if ($relief === null) {
             return $settled;
@@ -112,11 +118,12 @@ final readonly class RatesForEntity
      *
      * One that may cover it and could not be answered leaves the tax open: it might be nothing.
      *
+     * @param  int|list<int>  $jurisdiction
      * @param  array<string, mixed>  $record  of the payment asked about, keyed by {@see RecordAttribute}
      */
-    public function reliefOn(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, array $record = []): TaxRelief|Metric|null
+    public function reliefOn(LegalEntity $entity, int|array $jurisdiction, string $on, string $tax, array $record = [], ?SupposedRelief $supposing = null): TaxRelief|Metric|null
     {
-        $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::EXEMPTION], TaxRelief::from($tax));
+        $found = $this->rules->governingOn($jurisdiction, $on, [RuleOutcome::EXEMPTION], TaxRelief::from($tax));
         $covering = null;
         $doubt = null;
 
@@ -128,11 +135,17 @@ final readonly class RatesForEntity
             $relief = TaxRelief::of($rule, $version);
             $verdict = self::askedOf($version, $entity, $on, $record);
 
-            if ($relief === null || $verdict->isNo()) {
+            if ($relief === null) {
                 continue;
             }
 
-            if ($verdict->isUnknown()) {
+            $answer = $supposing?->read($relief->key, $verdict->answer) ?? $verdict->answer;
+
+            if ($answer === RuleEvaluator::NO) {
+                continue;
+            }
+
+            if ($answer === RuleEvaluator::UNKNOWN) {
                 $doubt ??= self::notSettled(self::row($rule, $relief->key, null, $tax, $verdict->answer, $verdict->missing));
 
                 continue;
@@ -170,14 +183,15 @@ final readonly class RatesForEntity
     }
 
     /**
+     * @param  int|list<int>  $jurisdiction
      * @param  array{0: string, 1: string}  $none
      * @return Settled|Metric
      */
-    private function rate(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
+    private function rate(LegalEntity $entity, int|array $jurisdiction, string $on, string $tax, ?string $basis, array $none): array|Metric
     {
         $settled = null;
 
-        foreach ($this->all($entity, $jurisdictionId, $on, $tax, $basis) as $row) {
+        foreach ($this->all($entity, $jurisdiction, $on, $tax, $basis) as $row) {
             if ($row['verdict'] === RuleEvaluator::NO) {
                 continue;
             }

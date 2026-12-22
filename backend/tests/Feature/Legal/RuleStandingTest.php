@@ -119,6 +119,42 @@ final class RuleStandingTest extends TestCase
         $this->actingAs($this->person())->getJson("/api/v1/legal/rules/in-force?jurisdiction_id={$this->place->id}&known_at=2030-01-01")->assertStatus(422);
     }
 
+    /** A law that changed did not change for the months before it did. */
+    #[Test]
+    public function a_period_worked_out_again_after_the_rate_changed_gives_the_answer_it_gave_before(): void
+    {
+        [, $company] = $this->seedCompanies();
+        $entity = $this->legalEntity($company, ['jurisdiction_id' => $this->place->id, 'country_code' => 'KW']);
+        $old = $this->rate('5');
+
+        foreach (['2026-02-15', '2026-08-15'] as $on) {
+            $this->aSale((int) $company->odoo_connection_id, (int) $company->id, 'out_invoice', '1000.000', '50.000', date: $on);
+        }
+
+        $reader = $this->person([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], $entity);
+        $reader->companies()->attach($company->id);
+        $position = function (string $from, string $to) use ($reader, $entity): array {
+            $data = $this->actingAs($reader)
+                ->getJson("/api/v1/legal/entities/{$entity->id}/tax-position?entities={$entity->id}&from={$from}&to={$to}")
+                ->assertOk()->json('data');
+
+            return [$data['figures']['tax_estimated'], array_column($data['basis']['rates_in_force'], 'rule_version_id')];
+        };
+
+        $before = $position('2026-01-01', '2026-03-31');
+        self::assertSame([(int) $old->id], $before[1]);
+        self::assertStringContainsString('50.000', json_encode($before[0], JSON_THROW_ON_ERROR));
+
+        $new = $this->supersedeApprovedRule($old, ['rate' => '9', 'unit' => 'percent', 'tax' => 'vat'], effectiveFrom: '2026-07-01');
+        self::assertSame(LegalRuleVersion::SUPERSEDED, $old->fresh()?->status);
+
+        self::assertSame($before, $position('2026-01-01', '2026-03-31'), 'the same figure, from the same version');
+
+        $after = $position('2026-07-01', '2026-09-30');
+        self::assertSame([(int) $new->id], $after[1]);
+        self::assertStringContainsString('90.000', json_encode($after[0], JSON_THROW_ON_ERROR));
+    }
+
     // ── what it rests on ─────────────────────────────────────────────────────────────────────────
 
     #[Test]

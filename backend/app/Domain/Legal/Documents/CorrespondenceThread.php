@@ -13,6 +13,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\Correspondence\NoticeReading;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\Correspondence\SeverityGrade;
+use App\Domain\Legal\Documents\Correspondence\StatementSupport;
 use App\Domain\Legal\EntityBooks;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
@@ -290,6 +291,7 @@ final class CorrespondenceThread
     public function payloadFor(LegalCorrespondence $thread): array
     {
         $draft = $thread->latestDraft()->first();
+        $paragraphs = StatementSupport::whileItIsHere((array) $draft?->paragraphs);
 
         return [
             'correspondence_id' => (int) $thread->id,
@@ -310,8 +312,8 @@ final class CorrespondenceThread
                     'ar' => $paragraph['text_ar'] ?? null,
                     // Shown to whoever approves, because it is what they are taking on trust.
                     'supported' => $paragraph['supported'] ?? null,
-                ], (array) $draft->paragraphs),
-                'unsupported' => (int) $draft->unsupported,
+                ], $paragraphs),
+                'unsupported' => StatementSupport::unsupportedAmong($paragraphs),
             ],
             'attachments' => array_map(static fn (LegalDocument $document): array => [
                 'document_id' => (int) $document->id,
@@ -338,12 +340,49 @@ final class CorrespondenceThread
             ->filter(static fn (LegalCorrespondenceRequirement $item): bool => $item->isAnswered())
             ->map(static fn (LegalCorrespondenceRequirement $item): LegalDocument => $item->document);
 
-        return collect([$thread->document()->with('attachment')->first(), ...$found])
+        return collect([$thread->document()->whereNull('privileged_at')->with('attachment')->first(), ...$found])
             ->filter()
             ->unique('id')
             ->sortBy('id')
             ->values()
             ->all();
+    }
+
+    /**
+     * What went with a letter that was sent, as it was approved, and what goes with one still here.
+     *
+     * A paper found for it, retired or removed after it left is no part of what left.
+     *
+     * @return list<LegalDocument>
+     */
+    public function papersWith(LegalCorrespondence $letter): array
+    {
+        $spent = ! $letter->isOutgoing() ? null : Approval::query()
+            ->forOperation(ApprovalOperation::CORRESPONDENCE_SEND)
+            ->forSubject(LegalCorrespondence::class, (int) $letter->id)
+            ->whereNotNull('consumed_at')
+            ->orderByDesc('id')
+            ->first();
+
+        return $spent === null ? $this->enclosures($letter) : LegalDocument::query()
+            ->whereKey(array_column((array) ($spent->payload['attachments'] ?? []), 'document_id'))
+            ->with('attachment')
+            ->orderBy('id')
+            ->get()
+            ->all();
+    }
+
+    /** Why the file this letter is written in may not go out, where it is a file and may not. */
+    private static function fileThatMayNotLeave(LegalCorrespondence $letter): ?string
+    {
+        $file = $letter->legal_document_id === null ? null : $letter->document()->first();
+
+        return match (true) {
+            $letter->legal_document_id === null => null,
+            // Privileged, and this person is not told that it exists.
+            $file === null => 'unknown:document',
+            default => $file->privileged_at === null ? null : 'privileged:document',
+        };
     }
 
     /**
@@ -377,6 +416,14 @@ final class CorrespondenceThread
 
             if (($draft?->gaps ?? 0) > 0) {
                 return [null, ['unfinished:text']];
+            }
+
+            if (($kept = self::fileThatMayNotLeave($held)) !== null) {
+                return [null, [$kept]];
+            }
+
+            if (StatementSupport::leansOnWhatMayNotGo(StatementSupport::whileItIsHere((array) $draft?->paragraphs))) {
+                return [null, ['not_for_sending:source']];
             }
 
             // Somebody is asked to let these papers go, so each is looked at and not taken on trust.
@@ -464,7 +511,7 @@ final class CorrespondenceThread
     {
         $replies = $letter->isOutgoing()
             ? [$letter]
-            : $letter->replies()->whereIn('state', [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED])->get();
+            : $letter->replies()->whereIn('state', CorrespondenceVocabulary::NOT_SENT)->get();
 
         foreach ($replies as $reply) {
             $this->endPending($reply, $by, 'the_letter_changed', ApprovalDigest::of($this->payloadFor($reply)));

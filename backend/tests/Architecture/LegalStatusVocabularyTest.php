@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\Calendar\DayOff;
 use App\Domain\Legal\Calendar\HolidayLists;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\Calendar\WorkingDay;
@@ -205,6 +206,7 @@ final class LegalStatusVocabularyTest extends TestCase
             'source_health' => SourceHealth::ALL,
             'source_health_name' => SourceHealth::ALL,
             'source_kind' => LegalSource::KINDS,
+            'source_access' => LegalSource::ACCESS,
             'trust_tier' => LegalSource::TRUST_TIERS,
             'review_state' => LegalSource::REVIEW_STATES,
             'text_from' => [LegalSourceText::FETCHED, LegalSourceText::UPLOADED, LegalSourceText::TYPED],
@@ -231,11 +233,12 @@ final class LegalStatusVocabularyTest extends TestCase
             'research' => LegalMonitoringRun::RESEARCH,
             'date_standing' => DateStanding::ALL,
             'working_day' => WorkingDay::ALL,
+            'day_off' => DayOff::ALL,
             'calendar_kind' => (new LegalCalendar(new LegalEntityContext(new CompanyContext)))->kinds(),
             'registration' => [...LegalEntityRegistration::COMMON_KINDS, 'other'],
             // The day a rule stops is named by the walk that finds it, and every other moment here.
             'calendar_moment' => ['ceases', ...self::writtenInTheCalendar(
-                "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to)' => '([a-z_]+)'/",
+                "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to|_date|clock|test|step)' => '([a-z_]+)'/",
             )],
             'inbox_kind' => Inbox::KINDS,
             'due_state' => Inbox::DUE,

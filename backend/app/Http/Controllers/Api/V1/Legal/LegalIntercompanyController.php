@@ -68,19 +68,23 @@ final class LegalIntercompanyController extends Controller
 
     public function approve(Request $request, int $relationship): JsonResponse
     {
-        $data = $request->validate(['approval_id' => ['required', 'integer']]);
-
-        return $this->after($relationship, fn (IntercompanyRelationship $row): array => $this->relationships->approve($row, (int) $data['approval_id'], $request->user()));
+        return $this->after($relationship, fn (IntercompanyRelationship $row): array => $this->relationships->approve(
+            $row, (int) $request->validate(['approval_id' => ['required', 'integer']])['approval_id'], $request->user(),
+        ));
     }
 
     public function revoke(Request $request, int $relationship): JsonResponse
     {
-        $data = $request->validate(['because' => ['required', 'string', 'max:500']]);
-
-        return $this->after($relationship, fn (IntercompanyRelationship $row): array => $this->relationships->revoke($row, $data['because'], $request->user()));
+        return $this->after($relationship, fn (IntercompanyRelationship $row): array => $this->relationships->revoke(
+            $row, $request->validate(['because' => ['required', 'string', 'max:500']])['because'], $request->user(),
+        ));
     }
 
-    /** @param  callable(IntercompanyRelationship): array{0: IntercompanyRelationship|null, 1: list<string>}  $write */
+    /**
+     * What was sent is read by the act, once it is known that the relationship is there.
+     *
+     * @param  callable(IntercompanyRelationship): array{0: IntercompanyRelationship|null, 1: list<string>}  $write
+     */
     private function after(int $id, callable $write): JsonResponse
     {
         $row = $this->sides->relationships()->firstWhere('id', $id);

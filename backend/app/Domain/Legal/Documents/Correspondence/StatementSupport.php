@@ -14,6 +14,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
+use App\Models\Scopes\PrivilegeScope;
 
 /**
  * Whether each paragraph of a reply rests on something, and whether that something says it.
@@ -63,10 +64,13 @@ final class StatementSupport
 
     public const DOCUMENT_NOT_CURRENT = 'document_not_current';
 
+    /** Marked privileged since. Said without that word, which some readers may not be told. */
+    public const DOCUMENT_NOT_FOR_SENDING = 'document_not_for_sending';
+
     /** @var list<string> */
     public const REASONS = [
         self::NO_SOURCE, self::PASSAGE_NOT_FOUND, self::FIGURE_NOT_IN_SOURCE,
-        self::SOURCE_NOT_READ, self::RULE_NOT_IN_FORCE, self::DOCUMENT_NOT_CURRENT,
+        self::SOURCE_NOT_READ, self::RULE_NOT_IN_FORCE, self::DOCUMENT_NOT_CURRENT, self::DOCUMENT_NOT_FOR_SENDING,
     ];
 
     public function __construct(
@@ -77,10 +81,13 @@ final class StatementSupport
     /**
      * The paragraphs as they are to be kept, each with what was found, and what refuses the saving.
      *
+     * A source that is not there to cite refuses the saving. Words carried over from an earlier letter
+     * keep their place without it, and are said to rest on nothing.
+     *
      * @param  list<array<string, mixed>>  $paragraphs
      * @return array{0: list<array<string, mixed>>, 1: list<string>}
      */
-    public function check(LegalCorrespondence $reply, array $paragraphs): array
+    public function check(LegalCorrespondence $reply, array $paragraphs, bool $carriedOver = false): array
     {
         $reply->loadMissing(['authority', 'legalEntity', 'events', 'repliesTo.authority', 'repliesTo.legalEntity', 'repliesTo.events']);
         $kept = [];
@@ -109,7 +116,7 @@ final class StatementSupport
             }
 
             [$sources, $corpus, $reasons, $refused] = $this->sources($reply, (array) ($paragraph['rests_on'] ?? []));
-            $problems = [...$problems, ...$refused];
+            $problems = [...$problems, ...($carriedOver ? [] : $refused)];
 
             if ($kind === self::WORDING) {
                 // It cites nothing, so its figures have to be the letter's own.
@@ -145,6 +152,49 @@ final class StatementSupport
         }
 
         return [$kept, array_values(array_unique($problems))];
+    }
+
+    /**
+     * Saved paragraphs, less the support of any paper that was marked privileged since.
+     *
+     * What such a paper says is not for sending, so a statement that leaned on it leans on nothing until
+     * somebody writes it again or lifts the marker. Every reader gets the same answer, because an
+     * approval is bound to it.
+     *
+     * @param  list<array<string, mixed>>  $paragraphs
+     * @return list<array<string, mixed>>
+     */
+    public static function whileItIsHere(array $paragraphs): array
+    {
+        $cited = collect($paragraphs)->flatMap(static fn (array $paragraph): array => $paragraph['rests_on'] ?? [])->pluck('document_id')->filter()->unique();
+        $kept = $cited->isEmpty() ? [] : LegalDocument::query()
+            ->withoutGlobalScope(PrivilegeScope::class)
+            ->whereKey($cited->all())
+            ->whereNotNull('privileged_at')
+            ->pluck('id')
+            ->all();
+
+        return $kept === [] ? $paragraphs : array_map(
+            static fn (array $paragraph): array => array_intersect(array_column($paragraph['rests_on'] ?? [], 'document_id'), $kept) === [] ? $paragraph : [
+                'supported' => false,
+                'unsupported_because' => [...($paragraph['unsupported_because'] ?? []), ['why' => self::DOCUMENT_NOT_FOR_SENDING]],
+            ] + $paragraph,
+            $paragraphs,
+        );
+    }
+
+    /** @param  list<array<string, mixed>>  $paragraphs  as {@see whileItIsHere()} gives them */
+    public static function leansOnWhatMayNotGo(array $paragraphs): bool
+    {
+        return collect($paragraphs)->contains(static fn (array $paragraph): bool => in_array(
+            self::DOCUMENT_NOT_FOR_SENDING, array_column($paragraph['unsupported_because'] ?? [], 'why'), true,
+        ));
+    }
+
+    /** @param  list<array<string, mixed>>  $paragraphs */
+    public static function unsupportedAmong(array $paragraphs): int
+    {
+        return count(array_filter($paragraphs, static fn (array $paragraph): bool => ($paragraph['supported'] ?? null) === false));
     }
 
     /**
@@ -199,6 +249,10 @@ final class StatementSupport
         // One the writer cannot open is not there for them to cite, and is not said to exist.
         if ($document === null || ($document->attachment !== null && ! $document->attachment->stillReadableBy($this->companies->grantedIds()))) {
             return 'unknown:document';
+        }
+
+        if ($document->privileged_at !== null) {
+            return 'privileged:document';
         }
 
         $reading = LegalDocumentExtraction::query()->where('legal_document_id', $document->id)->orderByDesc('version')->first();

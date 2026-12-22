@@ -86,7 +86,8 @@ void main() {
     expect(page.says('28 Dec 2026'), isTrue);
     expect(page.says('In 6 days'), isTrue);
     expect(page.reads(['Counted from', 'The end of the period, 30 Sep 2026']), isTrue);
-    expect(page.reads(['Dated by', 'Example date rule']), isTrue);
+    expect(page.reads(['Dated by', 'Example date rule, version 2026.2']), isTrue);
+    expect(page.says('Moved from'), isFalse);
     expect(page.says('Version 2026.1. It rests on Article 7 of Example law'), isTrue);
     expect(page.says('Approved, and in force. Compared with the official text.'), isTrue);
   });
@@ -119,6 +120,51 @@ void main() {
 
     final met = await _open(tester, dutyAnswer('compliant', over: late), permissions: _reads);
     expect(met.says('days ago'), isFalse);
+  });
+
+  testWidgets('a date its rule moved says from which day off, and one left there says so', (
+    tester,
+  ) async {
+    final holiday = {
+      ...both('Official holiday', 'عطلة رسمية', 'holiday'),
+      'holiday': {'name': 'Example holiday', 'name_ar': 'عطلة المثال'},
+    };
+    final moved = {
+      'due_day': {
+        'day': both('Working day', 'يوم عمل', 'working'),
+        'moved_from': {'on': '2026-12-27', 'day': holiday},
+        'says': both('Its rule moves it.', 'تنقله قاعدته.', 'moved_on'),
+      },
+    };
+
+    final page = await _open(tester, dutyAnswer('pending', over: moved), permissions: _reads);
+    expect(page.says('Its rule moves it.'), isTrue);
+    expect(page.reads(['Moved from', 'Example holiday, 27 Dec 2026']), isTrue);
+
+    final arabic = await _open(
+      tester,
+      dutyAnswer('pending', over: moved),
+      permissions: _reads,
+      locale: 'ar',
+    );
+    expect(arabic.reads(['نُقل من', 'عطلة المثال، 27 ديسمبر 2026']), isTrue);
+
+    final kept = await _open(
+      tester,
+      dutyAnswer(
+        'pending',
+        over: {
+          'due_day': {
+            'day': holiday,
+            'moved_from': null,
+            'says': both('Its rule does not say.', 'لا تقول قاعدته.', 'stays'),
+          },
+        },
+      ),
+      permissions: _reads,
+    );
+    expect(kept.says('Its rule does not say.'), isTrue);
+    expect(kept.says('Moved from'), isFalse);
   });
 
   testWidgets('a duty with no date says why it has none, and what is missing', (tester) async {
@@ -610,4 +656,55 @@ void main() {
       });
     }
   }
+
+  testWidgets('a duty recorded from a paper says which in the reader’s language, and leads to it', (
+    tester,
+  ) async {
+    Map<String, dynamic> byHand(Map<String, dynamic> over) => dutyAnswer(
+      'pending',
+      over: {
+        'origin': 'manual',
+        'recorded_by': 'Fixture Clerk',
+        'manual_provenance': 'Renewal of document 37, version 1.',
+        'contributions': <dynamic>[],
+        ...over,
+      },
+    );
+    final from = byHand({
+      'came_from': {
+        'en': 'It rests on document 37, which ends on 28 February 2027.',
+        'ar': 'يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.',
+        'link': '/legal/documents/37?entity=1',
+      },
+    });
+
+    final page = await _open(
+      tester,
+      from,
+      // Where the page leads. What is on the paper is the paper's own test.
+      more: {
+        for (final path in [
+          '/legal/entities/1/documents/37',
+          '/legal/document-vocabulary',
+          '/legal/authorities',
+          '/legal/jurisdictions',
+        ])
+          path: 404,
+      },
+    );
+    expect(page.says('Renewal of document 37'), isFalse, reason: 'the stored note repeats it');
+    await page.tap('It rests on document 37, which ends on 28 February 2027.');
+    expect(page.asked.any((one) => one.path == '/legal/entities/1/documents/37'), isTrue);
+
+    final arabic = await _open(tester, from, locale: 'ar');
+    expect(arabic.says('يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.'), isTrue);
+    expect(arabic.says('Renewal'), isFalse);
+
+    // What a person wrote about it is shown as they wrote it.
+    final said = await _open(
+      tester,
+      byHand({'came_from': null, 'manual_provenance': 'Asked for by the landlord.'}),
+    );
+    expect(said.says('Asked for by the landlord.'), isTrue);
+  });
 }

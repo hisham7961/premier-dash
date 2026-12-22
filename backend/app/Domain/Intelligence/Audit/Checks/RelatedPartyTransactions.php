@@ -43,8 +43,8 @@ final class RelatedPartyTransactions extends CompanyCheck
     public function method(): array
     {
         return self::said(
-            'Posted sales, purchases and payments of the period are listed where the customer or supplier is on the company\'s record of related parties on that date, matched by registration number alone. The relationship shown is the one recorded. Nobody is taken to be related because of a name, an address or a shared account.',
-            'تُسرَد المبيعات والمشتريات والمدفوعات المُرحَّلة في الفترة حيث يكون العميل أو المورّد مسجَّلاً طرفاً ذا علاقة بالشركة في ذلك التاريخ، والمطابقة برقم التسجيل وحده. والعلاقة المعروضة هي المسجَّلة. ولا يُعَدّ أحد ذا علاقة بسبب اسم أو عنوان أو حساب مشترك.',
+            'Posted sales, purchases and payments of the period are listed where the customer or supplier is on the company\'s record of related parties on that date, matched through the contact chosen there or by registration number. The relationship shown is the one recorded. Nobody is taken to be related because of a name, an address or a shared account.',
+            'تُسرَد المبيعات والمشتريات والمدفوعات المُرحَّلة في الفترة حيث يكون العميل أو المورّد مسجَّلاً طرفاً ذا علاقة بالشركة في ذلك التاريخ، والمطابقة بجهة الاتصال المختارة في السجل أو برقم التسجيل. والعلاقة المعروضة هي المسجَّلة. ولا يُعَدّ أحد ذا علاقة بسبب اسم أو عنوان أو حساب مشترك.',
         );
     }
 
@@ -92,14 +92,14 @@ final class RelatedPartyTransactions extends CompanyCheck
         $matched = array_values(array_filter($register, static fn (RelatedParty $party): bool => $party->partnerOdooIds !== []));
         $unmatched = self::unjudged(
             count($register) - count($matched),
-            'Related parties on record that no customer or supplier in Odoo shares a registration number with.',
-            'أطراف ذات علاقة مسجَّلة لا يطابق رقم تسجيلها أي عميل أو مورّد في أودو.',
+            'Related parties on record that name no contact in this company\'s Odoo and no registration number found there.',
+            'أطراف ذات علاقة مسجَّلة لم تُختَر لها جهة اتصال في أودو هذه الشركة، ولم يُعثَر فيه على رقم تسجيلها.',
         );
 
         if ($matched === []) {
             return CheckResult::notChecked(self::said(
-                'None of the related parties on record could be matched to a customer or supplier in Odoo by registration number.',
-                'لم يمكن مطابقة أي من الأطراف ذات العلاقة المسجَّلة بعميل أو مورّد في أودو برقم التسجيل.',
+                'None of the related parties on record names a contact in this company\'s Odoo, or a registration number found there.',
+                'لم تُختَر لأي من الأطراف ذات العلاقة المسجَّلة جهة اتصال في أودو هذه الشركة، ولم يُعثَر فيه على رقم تسجيل أي منها.',
             ), CheckResult::NOT_CLASSIFIED, ['related_parties_not_matched' => count($register)]);
         }
 
@@ -181,18 +181,30 @@ final class RelatedPartyTransactions extends CompanyCheck
      *
      * @param  list<RelatedParty>  $parties
      */
-    private static function relationship(array $parties, object $row): ?string
+    private static function standing(array $parties, object $row): ?RelatedParty
     {
         $contacts = [(int) $row->party_odoo_id, (int) $row->business_odoo_id];
         $day = substr((string) $row->on_date, 0, 10);
 
         foreach ($parties as $party) {
             if ($party->from <= $day && $day <= ($party->until ?? $day) && array_intersect($contacts, $party->partnerOdooIds) !== []) {
-                return $party->basis;
+                return $party;
             }
         }
 
         return null;
+    }
+
+    /** @return array<string, mixed> */
+    private static function relationship(?RelatedParty $party): array
+    {
+        $label = ['Relationship recorded', 'العلاقة المسجَّلة'];
+
+        return match (true) {
+            $party?->basis === null => Fact::words(...$label, value: 'Not stated', valueAr: 'غير مبيَّنة'),
+            $party->basisAr === null => Fact::text(...$label, value: $party->basis),
+            default => Fact::words(...$label, value: $party->basis, valueAr: $party->basisAr),
+        };
     }
 
     /** @param  list<RelatedParty>  $parties */
@@ -200,9 +212,7 @@ final class RelatedPartyTransactions extends CompanyCheck
     {
         return static fn (object $row): array => [
             'values' => array_values(array_filter([
-                ($basis = self::relationship($parties, $row)) === null
-                    ? Fact::words('Relationship recorded', 'العلاقة المسجَّلة', 'Not stated', 'غير مبيَّنة')
-                    : Fact::text('Relationship recorded', 'العلاقة المسجَّلة', $basis),
+                self::relationship(self::standing($parties, $row)),
                 match ($row->direction) {
                     'inbound' => Fact::words('Direction', 'الاتجاه', 'Received', 'مستلَمة'),
                     'outbound' => Fact::words('Direction', 'الاتجاه', 'Paid', 'مدفوعة'),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Models\Approval;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What a record is waiting on: a request nobody has decided, or an approval nobody has used.
@@ -15,16 +16,18 @@ use App\Models\Approval;
 final class OpenApprovals
 {
     /**
-     * @param  class-string  $type
+     * @param  class-string|string  $type
      * @param  iterable<int>  $ids
+     * @param  string|null  $operation  one of the things a record may wait for, where it has several
      * @return array<int, array{id: int, status: string}> by the record's id, the newest of each
      */
-    public static function of(string $type, iterable $ids): array
+    public static function of(string $type, iterable $ids, ?string $operation = null): array
     {
         $open = [];
 
         $rows = Approval::query()
             ->where('subject_type', $type)
+            ->when($operation !== null, static fn (Builder $q): Builder => $q->where('operation', $operation))
             ->whereIn('subject_id', collect($ids)->map(intval(...))->unique()->values()->all())
             ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
             ->whereNull('consumed_at')

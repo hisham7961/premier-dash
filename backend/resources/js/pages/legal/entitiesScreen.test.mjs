@@ -7,7 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
+import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 import { money, unavailable } from '../../testing/legal.mjs';
@@ -288,6 +288,22 @@ test('a part of the page that is refused, that fails, or that is on its way is n
 
 /* ── Money ───────────────────────────────────────────────────────────────────────────── */
 
+test('once its company in Odoo is confirmed, the record is read through that company', async () => {
+    const answers = {
+        ...recordOf({ company: { company_links: [{ id: 9, company_id: 2, company_name: 'Second Trading', link_state: 'proposed', verified_at: null }] } }),
+        'POST /legal/entities/1/companies/9/verify': { data: {} },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const shown = () => page.asked.findLast(({ path }) => path === '/legal/entities/1/facts').query.getAll('companies[]');
+        assert.deepEqual(shown(), ['1']);
+
+        await page.click('Confirm');
+        await press(page, 'Confirm');
+        assert.deepEqual(shown(), ['2'], 'the page would otherwise answer that this company is not among theirs');
+    });
+});
+
 test('books kept outside Odoo keep their own currency and what could not be read is said by line', async () => {
     const row = (over) => ({
         id: 1, file_name: 'example-q1.csv', currency: 'KWD', covers_from: '2026-01-31', covers_to: '2026-03-31', state: 'accepted', state_name: { name: 'Taken in', name_ar: 'أُضيف' },
@@ -381,6 +397,102 @@ test('a change keeps the earlier record, and a mistake says that it never held a
         assert.deepEqual(bodies[1], {
             fact_key: 'registered_address', value: { address: 'Example Street 11' }, effective_from: '2024-01-01', correction: true, reason: 'A digit was left out', supersedes: held.id,
         });
+    });
+});
+
+test('a company entered in the wrong country is put right, and a place it cannot be in goes with it', async () => {
+    const where = (id, code, name) => ({ id, code, level: code.includes('-') ? 'emirate' : 'country', country_code: code.slice(0, 2), name, name_ar: null, parent: null });
+    const answers = {
+        ...recordOf({ company: { country_code: 'KW', jurisdiction: where(1, 'KW', 'Kuwait'), formation_date: '2019-05-01' }, 'PATCH /legal/entities/1': { data: {} } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates'), where(3, 'AE-DU', 'Dubai')] },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const offered = () => {
+            const caption = page.all('label').find((label) => label.text().startsWith('Emirate, free zone or registry'));
+            const box = caption.all('select')[0] ?? page.all('select').find(({ props }) => props.id === caption.props.for);
+
+            return box.options.map((option) => option.text()).filter((text) => text !== 'Choose');
+        };
+        const change = async () => {
+            await page.click('Change');
+            await page.fill('What happened', 'wrong');
+            await page.fill('What was wrong', 'Another company of the group');
+        };
+
+        await change();
+        assert.deepEqual(offered(), ['Kuwait']);
+        await page.fill('Country', 'AE');
+        assert.deepEqual(offered(), ['Dubai', 'United Arab Emirates']);
+        await press(page, 'Save');
+
+        await change();
+        await page.fill('Country', 'AE');
+        await page.fill('Emirate, free zone or registry', '3');
+        await press(page, 'Save');
+
+        assert.deepEqual(written(page).map(([, { country_code: country, jurisdiction_id: place }]) => [country, place]), [['AE', null], ['AE', 3]]);
+    });
+});
+
+test('a registration that moves to another country leaves its authority behind', async () => {
+    const where = (id, code, name) => ({ id, code, level: 'country', country_code: code, name, name_ar: null, parent: null });
+    const authority = { id: 8, code: 'EXA', name: 'Example Tax Authority', name_ar: null };
+    const held = registration({ authority_id: 8, authority });
+    const answers = {
+        ...recordOf({ '/registrations': { data: [held] }, [`PATCH /legal/entities/1/registrations/${held.id}`]: { data: held } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates')] },
+        '/legal/jurisdictions/1': { data: { authorities: [authority] } },
+        '/legal/jurisdictions/2': { data: { authorities: [] } },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const change = async (place) => {
+            const within = page.all('details').find((piece) => piece.text().includes('Value added tax'));
+            await page.fire(within.all('button').find((button) => button.text() === 'Change'), 'click');
+            await page.fill('Changed on', '2026-08-01');
+            await page.fill('Place', place);
+            await press(page, 'Save');
+        };
+
+        await change('1');
+        await change('2');
+        assert.deepEqual(written(page).map(([, { jurisdiction_id: place, authority_id: whose }]) => [place, whose]), [[1, 8], [2, null]]);
+    });
+});
+
+test('a share passes on by a decision, and with the document that shows it', async () => {
+    const holder = fact('shareholder', { name: 'Example Holder', percentage: '60' });
+    const answers = recordOf({
+        facts: [holder],
+        '/governance-acts': { data: [act({ id: 9, kind: 'share_transfer', title: 'Transfer to a partner' })] },
+        '/documents': { data: [{ id: 4, title: 'Signed transfer', title_ar: null, issued_on: '2026-04-30' }] },
+        'POST /legal/entities/1/ownership/transfers': { data: {} },
+    });
+
+    await visit('/legal/entities/1/ownership', answers, {}, async (page) => {
+        await page.click('Transfer a share');
+        await page.fill('From', holder.id);
+        await page.fill('Share handed over (%)', '12.5');
+        await page.fill('Name', 'Example Partner');
+        await page.fill('On', '2026-05-01');
+        await page.fill('Decision behind it', '9');
+        await press(page, 'Transfer');
+        assert.match(page.text(), /Still needed: Document\./);
+
+        // Words in the box are not a document, and are not taken for one.
+        await page.fill('Document', 'signed');
+        await press(page, 'Transfer');
+        assert.match(page.text(), /Choose one from the list, or clear the box: Document\./);
+        assert.deepEqual(written(page), []);
+
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await page.settle();
+        await page.fire(page.all('button').find((piece) => piece.text().startsWith('Signed transfer')), 'click');
+        await press(page, 'Transfer');
+        assert.deepEqual(written(page), [['POST /legal/entities/1/ownership/transfers', {
+            from: holder.id, percentage: '12.5', to: { name: 'Example Partner' }, effective_on: '2026-05-01', caused_by_act_id: 9, evidence_document_id: 4,
+        }]]);
     });
 });
 

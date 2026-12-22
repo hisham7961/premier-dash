@@ -223,6 +223,18 @@ test('a period that moved since it was asked about can be sent back and not sign
     assert.ok(!other.includes('Send it back'), 'somebody else decides');
 });
 
+test('what a later change undid is named: a review, or the approval that came after it', async () => {
+    const fallen = (...chain) => whole(november, { readiness: { state: 'approval_invalidated', approval: { standing: null, invalidated: true, chain, reviewer: null } } });
+    const review = signature();
+    const approval = signature({ operation: 'legal.closing_period.approve', decided_by: 'Example owner' });
+
+    const reviewOnly = await visit('/legal/closing/11', { [at]: fallen(review) });
+    inOrder(reviewOnly, 'The review no longer stands', `Something changed after ${review.decided_by} reviewed it`);
+    assert.ok(!reviewOnly.includes('approval no longer stands'), 'nobody had approved it');
+
+    inOrder(await visit('/legal/closing/11', { [at]: fallen(approval, review) }), 'The approval no longer stands', 'Something changed after Example owner approved it');
+});
+
 test('a review is asked for once nothing holds the period, and not before', async () => {
     const ready = { readiness: { state: 'ready_for_review' }, may: { request_review: true } };
 
@@ -378,11 +390,13 @@ test('a document is attached to a step, and one this reader may not open keeps i
     const documents = [
         { id: 1, state: 'available', withheld: false, item_key: 'bank_and_cash_reconciled', name: 'statement.pdf', bytes: 1536000, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' },
         { id: 2, state: 'withheld', withheld: true, item_key: null, name: null, bytes: null, attached_by: null, attached_at: null },
+        { id: 3, state: 'available', withheld: false, set_aside: true, item_key: null, name: 'count.xlsx', bytes: 2048, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' },
     ];
 
     await visit('/legal/closing/11?view=documents', { [at]: whole(november), [`${at}/documents`]: { data: documents }, [`POST ${at}/documents`]: { data: {} } }, {}, async (page) => {
         inOrder(page.text(), 'statement.pdf', 'Bank and cash accounts are reconciled', '1.5 MB, attached by Example accountant, Dec 16, 2026', 'Withheld from your role', 'The period as a whole');
-        assert.equal(times(page.text(), 'Download'), 1);
+        inOrder(page.text(), 'count.xlsx', 'A malware scan set it aside');
+        assert.equal(times(page.text(), 'Download'), 1, 'neither the withheld one nor the one set aside');
 
         await page.click('Attach a document');
         const input = page.all('input').find((piece) => piece.props.type === 'file');

@@ -43,7 +43,7 @@ final class TaxCredits extends TaxLedger
 
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => (string) $entity->name],
-            'credits' => $entries->map(fn (LegalTaxCredit $credit): array => $this->publish($credit))->all(),
+            'credits' => $this->published($entries, fn (LegalTaxCredit $credit): array => $this->publish($credit)),
             'counts' => [
                 ...$this->counts($entries),
 
