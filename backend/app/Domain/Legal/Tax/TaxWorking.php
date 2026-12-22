@@ -10,6 +10,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\Figures;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use InvalidArgumentException;
@@ -158,45 +159,87 @@ final readonly class TaxWorking implements JsonSerializable
      */
     public function inWords(): array
     {
-        $price = $this->steps['price'].' '.$this->price->currency;
-        $rule = $this->steps['rule'];
+        $price = Figures::money($this->steps['price'], $this->price->currency);
         $relief = $this->steps['reliefs'][0] ?? null;
 
         if (($relief['scope'] ?? null) === 'treaty') {
-            $instead = $relief['in_place_of'];
+            [$instead, $insteadAr] = self::named($relief['in_place_of']);
 
             return [
-                $price.' at '.$this->steps['rate'].'%, the rate of "'.$relief['title'].'", in place of '.$instead['rate'].'% by rule '.$instead['rule_key'].', version '.$instead['rule_version_id'].'.',
-                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة «'.$relief['title_ar'].'»، بدلاً من '.$instead['rate'].'% وفق القاعدة '.$instead['rule_key'].'، الإصدار '.$instead['rule_version_id'].'.',
+                $price.' at '.$this->steps['rate'].'%, the rate of "'.$relief['title'].'", in place of '.$relief['in_place_of']['rate'].'% by '.$instead.'.',
+                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة «'.$relief['title_ar'].'»، بدلاً من '.$relief['in_place_of']['rate'].'% وفق '.$insteadAr.'.',
             ];
         }
 
         if ($relief !== null) {
-            $named = $relief['rule_key'].', version '.$relief['rule_version_id'];
-            $namedAr = $relief['rule_key'].'، الإصدار '.$relief['rule_version_id'];
+            [$named, $namedAr] = self::named($relief);
 
             return $this->steps['rate'] === null
                 ? [
-                    $price.', on which the approved relief "'.$relief['title'].'" ('.$named.') leaves no tax.',
-                    $price.'، ولا يترك عليه الإعفاء المعتمد «'.$relief['title_ar'].'» ('.$namedAr.') أي ضريبة.',
+                    $price.', on which the approved relief '.$named.', leaves no tax.',
+                    $price.'، ولا يترك عليه الإعفاء المعتمد '.$namedAr.' أي ضريبة.',
                 ]
                 : [
-                    $price.' at '.$this->steps['rate'].'%, the rate the approved relief "'.$relief['title'].'" ('.$named.') leaves.',
-                    $price.' بنسبة '.$this->steps['rate'].'%، وهي النسبة التي يتركها الإعفاء المعتمد «'.$relief['title_ar'].'» ('.$namedAr.').',
+                    $price.' at '.$this->steps['rate'].'%, the rate the approved relief '.$named.', leaves.',
+                    $price.' بنسبة '.$this->steps['rate'].'%، وهي النسبة التي يتركها الإعفاء المعتمد '.$namedAr.'.',
                 ];
         }
 
-        $rate = $this->steps['rate'];
+        [$rule, $ruleAr] = self::named($this->steps['rule']);
+        $holdsTheTax = $this->steps['price_treatment'] === RateTerms::INCLUSIVE;
 
-        return $this->steps['price_treatment'] === RateTerms::INCLUSIVE
-            ? [
-                $price.' with the tax in it, at '.$rate.'% by rule '.$rule['rule_key'].', version '.$rule['rule_version_id'].'.',
-                $price.' شاملاً الضريبة، بنسبة '.$rate.'% وفق القاعدة '.$rule['rule_key'].'، الإصدار '.$rule['rule_version_id'].'.',
-            ]
-            : [
-                $price.' at '.$rate.'% by rule '.$rule['rule_key'].', version '.$rule['rule_version_id'].'.',
-                $price.' بنسبة '.$rate.'% وفق القاعدة '.$rule['rule_key'].'، الإصدار '.$rule['rule_version_id'].'.',
-            ];
+        return [
+            $price.($holdsTheTax ? ' with the tax in it, at ' : ' at ').$this->steps['rate'].'% by '.$rule.'.',
+            $price.($holdsTheTax ? ' شاملاً الضريبة، بنسبة ' : ' بنسبة ').$this->steps['rate'].'% وفق '.$ruleAr.'.',
+        ];
+    }
+
+    /** Whether it is a rate on top of an amount and no more, so a table with both has said it all. */
+    public function isPlain(): bool
+    {
+        return $this->steps['reliefs'] === [] && $this->steps['price_treatment'] !== RateTerms::INCLUSIVE;
+    }
+
+    /**
+     * That some of the amount was recorded in another currency, and the day whose rate brought it
+     * in. Null where nothing had to be.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function broughtIn(): ?array
+    {
+        $foreign = array_filter($this->steps['amounts'], static fn (array $amount): bool => $amount['rates'] !== []);
+        $from = array_values(array_unique(array_column($foreign, 'currency')));
+
+        if ($from === []) {
+            return null;
+        }
+
+        sort($from);
+        $into = $this->price->currency;
+        $atTheEnd = $this->steps['currency']['conversion'] === RateTerms::AT_PERIOD_END;
+        $last = array_pop($from);
+
+        return [
+            'Amounts in '.($from === [] ? '' : implode(', ', $from).' and ').$last.' were brought into '.$into
+                .' at the exchange rate of '.($atTheEnd ? 'the last day of the period.' : 'their own day.'),
+            'حُوِّلت إلى '.$into.' المبالغ المسجَّلة بعملة '.implode(' و', [...$from, $last])
+                .' بسعر صرف '.($atTheEnd ? 'آخر يوم في الفترة.' : 'يوم كل منها.'),
+        ];
+    }
+
+    /**
+     * An approved rule by its title. A working kept before the title was written into it has the key.
+     *
+     * @param  array<string, mixed>  $rule
+     * @return array{0: string, 1: string}
+     */
+    private static function named(array $rule): array
+    {
+        return [
+            '"'.($rule['title'] ?? $rule['rule_key']).'", version '.$rule['rule_version_id'],
+            '«'.($rule['title_ar'] ?? $rule['title'] ?? $rule['rule_key']).'»، الإصدار '.$rule['rule_version_id'],
+        ];
     }
 
     /**

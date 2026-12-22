@@ -34,10 +34,21 @@ final class PeriodName
             return ($locale === 'ar' ? 'سنة ' : ($within ? 'the year ' : 'The year ')).$from->year;
         }
 
+        if ($first === $last) {
+            return self::day($first, $locale);
+        }
+
         [$short, $full] = $wholeMonths ? ['MMMM', 'MMMM YYYY'] : ['D MMMM', 'D MMMM YYYY'];
+        $short = $from->isSameMonth($to) ? 'D' : $short;
 
         return $say($from, $from->year === $to->year ? $short : $full)
             .($locale === 'ar' ? ' إلى ' : ' to ')
             .$say($to, $full);
+    }
+
+    /** One day, inside a sentence. */
+    public static function day(string $day, string $locale): string
+    {
+        return CarbonImmutable::parse($day)->locale($locale)->isoFormat('D MMMM YYYY');
     }
 }

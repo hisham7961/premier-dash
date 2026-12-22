@@ -13,6 +13,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
@@ -410,6 +411,8 @@ final class VatReturn
     /** @return array{0: string, 1: string} */
     private static function during(string $from, string $to, bool $cut): array
     {
-        return $cut ? [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to] : ['', ''];
+        return $cut
+            ? [', '.PeriodName::between($from, $to, 'en', within: true), '، '.PeriodName::between($from, $to, 'ar')]
+            : ['', ''];
     }
 }

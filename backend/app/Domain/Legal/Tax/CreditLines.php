@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 
 /**
@@ -73,8 +74,8 @@ final readonly class CreditLines
 
         return new TaxComputationLine(
             'credit:'.$credit['credit_id'], TaxComputationLine::MEMO,
-            'Credit '.$credit['credit_id'].', '.$credit['period']['from'].' to '.$credit['period']['to'],
-            'ائتمان '.$credit['credit_id'].'، من '.$credit['period']['from'].' إلى '.$credit['period']['to'],
+            'Credit '.$credit['credit_id'].', '.PeriodName::between($credit['period']['from'], $credit['period']['to'], 'en', within: true),
+            'ائتمان '.$credit['credit_id'].'، '.PeriodName::between($credit['period']['from'], $credit['period']['to'], 'ar'),
             $credit['amount'],
             how: $reasons === [] ? 'Counted.' : 'Not counted. '.implode(' ', array_column($reasons, 'reason')),
             howAr: $reasons === [] ? 'محتسَب.' : 'غير محتسَب. '.implode(' ', array_column($reasons, 'reason_ar')),
