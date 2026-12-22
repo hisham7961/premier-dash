@@ -328,7 +328,8 @@ final class PrivilegedPaperTest extends TestCase
         $this->actingAs($this->clerk())->patchJson('/api/v1/legal/tasks/'.$task, ['state' => 'done', 'completion_document_id' => $signed])->assertOk();
         $papers = [$notice['legal_document_id'], $proof, $licence, $signed];
         $answers = fn (User $reader): string => $this->onLetter($notice['id'], '', [], $reader, 'GET')->assertOk()->getContent()
-            .$this->actingAs($reader)->getJson($this->lettersUrl())->assertOk()->getContent();
+            .$this->actingAs($reader)->getJson($this->lettersUrl())->assertOk()->getContent()
+            .$this->actingAs($reader)->getJson('/api/v1/legal/tasks')->assertOk()->getContent();
 
         $before = $answers($this->clerk());
         foreach ($papers as $paper) {
@@ -341,6 +342,8 @@ final class PrivilegedPaperTest extends TestCase
             self::assertStringNotContainsString((string) $paper, $after);
         }
         self::assertStringContainsString((string) $licence, $answers($this->counsel()));
+        $onTheBoard = fn (User $reader): array => $this->actingAs($reader)->getJson('/api/v1/legal/tasks')->json('data.*.completion_document_id');
+        self::assertSame([[null], [$signed]], [$onTheBoard($this->clerk()), $onTheBoard($this->counsel())]);
     }
 
     #[Test]

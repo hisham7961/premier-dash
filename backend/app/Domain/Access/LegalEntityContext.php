@@ -422,15 +422,7 @@ final class LegalEntityContext
      */
     public function runOnly(int $legalEntityId, callable $callback): mixed
     {
-        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds];
-        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds]
-            = [null, [$legalEntityId], false, false, false, [$legalEntityId], null];
-
-        try {
-            return $callback();
-        } finally {
-            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds] = $before;
-        }
+        return $this->heldTo($legalEntityId, false, $callback);
     }
 
     /**
@@ -443,11 +435,20 @@ final class LegalEntityContext
      */
     public function runUpkeepOf(int $legalEntityId, callable $callback): mixed
     {
-        return $this->runOnly($legalEntityId, function () use ($callback): mixed {
-            $this->upkeep = true;
+        return $this->heldTo($legalEntityId, true, $callback);
+    }
 
+    private function heldTo(int $legalEntityId, bool $upkeep, callable $callback): mixed
+    {
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds]
+            = [null, [$legalEntityId], false, false, $upkeep, [$legalEntityId], null];
+
+        try {
             return $callback();
-        });
+        } finally {
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds] = $before;
+        }
     }
 
     /** Never while somebody is there: resolving a reader in the middle of it ends it. */
