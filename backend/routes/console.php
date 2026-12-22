@@ -180,6 +180,15 @@ Schedule::command('premier:prune-legal-documents')
     ->onOneServer()
     ->description('Remove the files of legal documents whose retention has ended, unless a legal hold keeps them');
 
+// Just after midnight, when the days left on every letter have gone down by one.
+Schedule::command('premier:grade-correspondence')
+    ->dailyAt('00:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('grade-correspondence')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Grade again the letters from authorities that still wait for an answer, now that a day has passed');
+
 Schedule::command('premier:prune-notifications')
     ->dailyAt('02:45')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

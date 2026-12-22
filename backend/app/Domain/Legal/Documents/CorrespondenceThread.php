@@ -477,16 +477,42 @@ final class CorrespondenceThread
      */
     public function grade(LegalCorrespondence $thread, ?User $by = null, ?CarbonImmutable $asOf = null): array
     {
-        if (! $this->entities->isGranted((int) $thread->legal_entity_id)) {
-            return [null, ['unknown:legal_entity']];
-        }
+        return $this->entities->isGranted((int) $thread->legal_entity_id)
+            ? [$this->graded($thread, $by, $asOf), []]
+            : [null, ['unknown:legal_entity']];
+    }
 
+    /**
+     * Grade every letter of one legal person that still waits for an answer.
+     *
+     * A day passes without anybody touching a letter, and the days left are part of its grade. For
+     * the nightly run, which is nobody and names the one legal person it was given.
+     *
+     * @return int how many changed grade
+     */
+    public function gradeWaiting(int $legalEntityId): int
+    {
+        return LegalCorrespondence::query()
+            ->where('legal_entity_id', $legalEntityId)
+            ->unanswered()
+            ->orderBy('id')
+            ->get()
+            ->filter(function (LegalCorrespondence $letter): bool {
+                $was = $letter->severity;
+
+                return (string) $this->graded($letter)->severity !== (string) $was;
+            })
+            ->count();
+    }
+
+    private function graded(LegalCorrespondence $thread, ?User $by = null, ?CarbonImmutable $asOf = null): LegalCorrespondence
+    {
         $before = $thread->severity;
         $graded = SeverityGrade::of($thread, $thread->isAnswered(), $asOf);
         $undated = static fn (?array $inputs): array => array_diff_key($inputs ?? [], ['as_of' => true]);
 
         if ($before === $graded['severity'] && $undated($thread->severity_inputs) == $undated($graded['severity_inputs'])) {
-            return [$thread, []];
+            return $thread;
         }
 
         $thread->forceFill($graded)->save();
@@ -501,7 +527,7 @@ final class CorrespondenceThread
             );
         }
 
-        return [$thread->fresh(), []];
+        return $thread->fresh() ?? $thread;
     }
 
     /**

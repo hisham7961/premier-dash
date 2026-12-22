@@ -152,6 +152,18 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'removes each file itself, with the row locked and the hold asked again, so what '
                 .'this lifts the scope for is reading that entity\'s rows and nothing wider.',
         ],
+        'Console/Commands/GradeCorrespondence.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The nightly schedule has to learn which entities have a letter waiting for an '
+                .'answer, and no caller exists to scope that to. It reads entity ids and hands each '
+                .'one to the method below.',
+        ],
+        'Console/Commands/GradeCorrespondence.php::grade' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One entity\'s waiting letters, by the id the schedule chose. The grade is worked '
+                .'out from three columns of each letter and written back to that letter, so nothing '
+                .'of one entity is read for another.',
+        ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '

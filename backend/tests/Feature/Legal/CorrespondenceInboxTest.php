@@ -8,8 +8,10 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Correspondence\ResponseDeadline;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
@@ -103,6 +105,33 @@ final class CorrespondenceInboxTest extends TestCase
             parse_str($unknown, $filters);
             $this->actingAs($this->clerk())->getJson($this->lettersUrl().'?'.http_build_query($filters))->assertStatus(422);
         }
+    }
+
+    #[Test]
+    public function a_grade_follows_the_calendar_with_nobody_touching_the_letter(): void
+    {
+        $letter = $this->letterRecorded(['classification' => 'tax_assessment'])['id'];
+        $this->deadlineConfirmed($letter, '2027-02-20');
+        $unsettled = $this->letterRecorded(['classification' => 'tax_assessment'])['id'];
+        self::assertSame('medium', $this->letter($letter)['severity']);
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-19 00:10', 'Asia/Kuwait'));
+        self::assertSame([], $this->inbox(['severity' => 'high'])->json('data'));
+
+        // As the schedule runs it: nobody is signed in, and nobody has been granted anything.
+        $this->app->forgetInstance(LegalEntityContext::class);
+        $this->app['auth']->forgetGuards();
+        $this->artisan('premier:grade-correspondence')->expectsOutput('1 letter(s) changed grade across 1 legal entities.')->assertSuccessful();
+        $this->artisan('premier:grade-correspondence')->expectsOutput('0 letter(s) changed grade across 1 legal entities.')->assertSuccessful();
+
+        $row = $this->inbox(['severity' => 'high'])->json('data.0');
+        self::assertSame($letter, $row['id']);
+        self::assertStringContainsString('1 day left', $row['severity_reason']);
+        self::assertStringContainsString('بقاء يوم واحد', $row['severity_reason_ar']);
+        self::assertSame('medium', $this->letter($unsettled)['severity'], 'nobody has confirmed a day, so none has come nearer');
+
+        $trail = AuditLog::query()->where('action', 'legal.correspondence.severity_changed')->sole();
+        self::assertSame([null, (int) $this->cedarBooks->id], [$trail->user_id, (int) $trail->company_id]);
     }
 
     #[Test]

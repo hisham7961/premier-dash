@@ -132,7 +132,7 @@ final class AttachmentTool implements AiTool
             );
         }
 
-        $parts = $this->parts((string) $attachment->text);
+        $parts = Text::parts((string) $attachment->text, Limits::modelCharacters());
         // Through the reader, so a `part` of the wrong JSON type is a refusal naming the shape
         // rather than a silent read of part one.
         $index = Argument::whole($arguments, 'part', 1, 1, PHP_INT_MAX);
@@ -174,38 +174,6 @@ final class AttachmentTool implements AiTool
         }
 
         return null;
-    }
-
-    /**
-     * Split long text into model-sized parts.
-     *
-     * @return list<string>
-     */
-    private function parts(string $text): array
-    {
-        $size = Limits::modelCharacters();
-
-        if (mb_strlen($text) <= $size) {
-            return [$text];
-        }
-
-        $parts = [];
-        $rest = $text;
-
-        // Six parts is seventy thousand characters, which is more of one file than any
-        // answer needs; past that the file is described as longer than was read.
-        while ($rest !== '' && count($parts) < 6) {
-            [$chunk, $cut] = Text::cap($rest, $size);
-            $parts[] = $chunk;
-
-            if (! $cut) {
-                break;
-            }
-
-            $rest = ltrim(mb_substr($rest, mb_strlen($chunk)));
-        }
-
-        return $parts;
     }
 
     /** One line saying what this file is, for the envelope's own header. */
