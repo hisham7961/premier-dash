@@ -6,8 +6,10 @@ namespace App\Http\Support;
 
 use App\Domain\Legal\DataRooms\RoomGuests;
 use App\Domain\Legal\DataRooms\RoomLog;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
+use App\Models\User;
 
 /**
  * What a room can show about what it shared, from digests and nothing else.
@@ -20,9 +22,11 @@ final class RoomProof
     public function __construct(private readonly RoomView $view) {}
 
     /** @return array{documents: list<array<string, mixed>>} */
-    public function of(LegalDataRoom $room): array
+    public function of(LegalDataRoom $room, User $reader): array
     {
-        return ['documents' => $this->view->papersIn($room, everything: true)->map(static function (LegalDataRoomDocument $kept): array {
+        $shown = DocumentDisclosure::visibleTo($reader);
+
+        return ['documents' => $this->view->papersIn($room, everything: true)->map(static function (LegalDataRoomDocument $kept) use ($shown): array {
             [$bytes, $why] = $kept->document?->attachment?->toHandOver() ?? [null, 'integrity:bytes_discarded'];
             $says = match (true) {
                 $bytes !== null && hash_equals((string) $kept->sha256, hash('sha256', $bytes)) => 'kept',
@@ -33,8 +37,7 @@ final class RoomProof
             return [
                 'id' => (int) $kept->id,
                 'document_id' => (int) $kept->legal_document_id,
-                'title' => $kept->document?->title,
-                'title_ar' => $kept->document?->title_ar,
+                ...RoomView::named($kept->document, $shown),
                 'version' => $kept->version,
                 'sha256' => $kept->sha256,
                 'released' => $kept->approval_id !== null,
@@ -45,8 +48,9 @@ final class RoomProof
     }
 
     /** @return array<string, mixed> */
-    public function about(LegalDataRoom $room, string $sha256): array
+    public function about(LegalDataRoom $room, string $sha256, User $reader): array
     {
+        $shown = DocumentDisclosure::visibleTo($reader);
         $left = RoomLog::copy($room, $sha256);
 
         if ($left !== null) {
@@ -57,14 +61,14 @@ final class RoomProof
                 'through' => $room->links()->whereKey($said['link_id'] ?? 0)->value('holder'),
                 'at' => $left->created_at?->toIso8601String(),
                 'taken_away' => $left->action === RoomGuests::DOWNLOADED,
-                'document' => ['title' => $paper?->document?->title, 'title_ar' => $paper?->document?->title_ar, 'version' => $said['version'] ?? null],
+                'document' => $paper === null ? null : RoomView::named($paper->document, $shown) + ['version' => $said['version'] ?? null],
             ];
         }
 
         $original = $this->view->papersIn($room, everything: true)->firstWhere('sha256', $sha256);
 
         return $original === null ? self::says('unknown', $sha256) : self::says('is_the_original', $sha256) + [
-            'document' => ['title' => $original->document?->title, 'title_ar' => $original->document?->title_ar, 'version' => $original->version],
+            'document' => RoomView::named($original->document, $shown) + ['version' => $original->version],
         ];
     }
 

@@ -8,6 +8,7 @@ use App\Domain\Legal\DataRooms\DataRooms;
 use App\Domain\Legal\DataRooms\PaperFitness;
 use App\Domain\Legal\DataRooms\RoomReleases;
 use App\Domain\Legal\DataRooms\RoomTerms;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Models\AuditLog;
 use App\Models\LegalDataRoom;
 use App\Models\LegalDataRoomDocument;
@@ -94,14 +95,15 @@ final class RoomView
     }
 
     /** @return array<string, mixed> one room with what is in it, who can open it and what is asked about it */
-    public function whole(LegalDataRoom $room): array
+    public function whole(LegalDataRoom $room, User $reader): array
     {
         $room->load(self::WITH);
         $papers = $this->papersIn($room);
         $newer = $this->newerThan($papers);
+        $shown = DocumentDisclosure::visibleTo($reader);
 
         return $this->row($room) + [
-            'documents' => $papers->map(fn (LegalDataRoomDocument $kept): array => $this->paper($room, $kept, $newer))->all(),
+            'documents' => $papers->map(fn (LegalDataRoomDocument $kept): array => $this->paper($room, $kept, $newer, $shown))->all(),
             'links' => $room->links->sortByDesc('id')->map(static fn (LegalDataRoomLink $link): array => self::link($room, $link))->values()->all(),
             'waiting' => $this->waiting($room),
         ];
@@ -135,16 +137,22 @@ final class RoomView
         ];
     }
 
-    /** What was done, by whom or through which link. @param  LengthAwarePaginator<int, AuditLog>  $entries */
-    public function log(LegalDataRoom $room, LengthAwarePaginator $entries): array
+    /**
+     * What was done, by whom or through which link.
+     *
+     * @param  LengthAwarePaginator<int, AuditLog>  $entries
+     * @return array{data: list<array<string, mixed>>, meta: array<string, mixed>}
+     */
+    public function log(LegalDataRoom $room, LengthAwarePaginator $entries, User $reader): array
     {
         $holders = $room->links()->pluck('holder', 'id');
         $papers = $this->papersIn($room, everything: true)->keyBy('legal_document_id');
+        $shown = DocumentDisclosure::visibleTo($reader);
 
         return [
-            'data' => collect($entries->items())->map(static function (AuditLog $entry) use ($holders, $papers): array {
+            'data' => collect($entries->items())->map(static function (AuditLog $entry) use ($holders, $papers, $shown): array {
                 $said = (array) $entry->context;
-                $paper = $papers[$said['document_id'] ?? 0] ?? null;
+                $paper = ($papers[$said['document_id'] ?? 0] ?? null)?->document;
                 $why = is_string($said['why'] ?? null) ? $said['why'] : null;
                 $through = $holders[$said['link_id'] ?? 0] ?? null;
 
@@ -154,7 +162,7 @@ final class RoomView
                     // A guest has no name here but the one their link was made out to.
                     'by' => $entry->user?->name ?? ($through === null ? $entry->actor_label : null),
                     'through' => $through,
-                    'document' => $paper === null ? null : ['title' => $paper->document?->title, 'title_ar' => $paper->document?->title_ar, 'version' => $said['version'] ?? null],
+                    'document' => $paper === null ? null : self::named($paper, $shown) + ['version' => $said['version'] ?? null],
                     'why' => $why === null ? null : ['key' => $why, ...Words::name(self::WORDS.'.refused_because.'.$why)],
                     'copy_sha256' => $said['copy_sha256'] ?? null,
                     'at' => $entry->created_at?->toIso8601String(),
@@ -187,16 +195,25 @@ final class RoomView
     }
 
     /**
+     * What a paper is called to somebody here, who may make a room and not be told whom a contract is with.
+     *
+     * @return array{title: string|null, title_ar: string|null, masked: bool}
+     */
+    public static function named(LegalDocument $paper, DocumentDisclosure $shown): array
+    {
+        return array_intersect_key($shown->mention($paper), ['title' => true, 'title_ar' => true, 'masked' => true]);
+    }
+
+    /**
      * @param  array<int, array{document_id: int, version: int}>  $newer
      * @return array<string, mixed>
      */
-    private function paper(LegalDataRoom $room, LegalDataRoomDocument $kept, array $newer): array
+    private function paper(LegalDataRoom $room, LegalDataRoomDocument $kept, array $newer, DocumentDisclosure $shown): array
     {
         return [
             'id' => (int) $kept->id,
             'document_id' => (int) $kept->legal_document_id,
-            'title' => $kept->document?->title,
-            'title_ar' => $kept->document?->title_ar,
+            ...self::named($kept->document, $shown),
             'version' => $kept->version,
             'sha256' => $kept->sha256,
             'allows' => $kept->allows,
