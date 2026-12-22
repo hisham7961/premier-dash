@@ -175,11 +175,13 @@ test('the list says what each scenario is about, where, and whether it became th
     const text = await read('/legal/simulator', answers({ '/legal/simulations': { data: [
         scenario(),
         scenario({ id: 8, name: 'Dividend of the year', scenario_type: 'dividends', scenario_type_label: 'Paying a dividend', legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', is_about_a_prospect: false, places: [places[KUWAIT]], adoption: { state: 'adopted', approval_id: 4, decided_by: 'Owner', decided_at: '2026-12-01T09:00:00Z' }, last_run_at: null }),
+        scenario({ id: 10, name: 'A strong year', scenario_type: 'sales_growth', scenario_type_label: 'Selling more', is_about_a_prospect: false, places: [places[KUWAIT]] }),
         scenario({ id: 9, name: 'Moving the order desk', scenario_type: 'relocation', scenario_type_label: 'Moving sales between companies', is_about_a_prospect: false, places: Object.values(places), runnable: false, is_mine: false, author: 'Mariam' }),
     ], meta: {} } }));
 
     assert.match(text, /Six people in Dubai ?Hiring people\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
     assert.match(text, /Dividend of the year ?Paying a dividend\n?First Trading Company W\.L\.L\. ?Kuwait\n?Adopted as the plan\n?Not yet/);
+    assert.match(text, /A strong year ?Selling more\n?The companies in view ?Kuwait/);
     assert.match(text, /Moving the order desk ?Moving sales between companies\n?Kuwait, United Arab Emirates\n?Cannot be worked out\n?Dec 21, 2026 ?Written by Mariam/);
 });
 
@@ -203,6 +205,11 @@ test('with nothing written yet the page says what one is for', async () => {
 
     assert.match(text, /No scenarios yet/);
     assert.match(text, /hiring in another country or opening a branch/);
+
+    // Whoever may not write one is not told to.
+    const reader = await read('/legal/simulator', answers({ '/legal/simulations': { data: [], meta: {} } }), { permissions: ['legal.view'] });
+    assert.match(reader, /Nobody has shared one with you yet\./);
+    assert.doesNotMatch(reader, /opening a branch/);
 });
 
 test('who may not write one is offered nothing to write, and is still shown the answer', async () => {
@@ -272,9 +279,9 @@ test('lower sales are sent as a negative change of what the books show for the t
         await page.fill('Up or down', 'down');
         await page.fill('By', '12.5');
         await page.fill('Kuwait', true);
-        await page.fill('Company it is about', '1');
         await page.click('Save and work it out');
 
+        // It starts from the company in view, whose own books are what changes.
         const { body } = sent(page);
         assert.deepEqual(body.assumptions, [{ lever: 'sales_volume', change_percent: '-12.5' }]);
         assert.equal(body.range, 'last_quarter');
@@ -423,6 +430,59 @@ test('what a different figure would do names the charge of this kind, and says i
     assert.match(text, /Employees: anywhere from 2 to 4, nothing on this page changes\./);
     assert.match(text, /Share: up to 10% either way, nothing on this page changes\./);
     assert.match(text, /Country, What is sold: This is one thing or another/);
+});
+
+test('a reader without the amounts is told once why, and never that they would stay the same', async () => {
+    const why = 'This amount needs permission to view legal and tax exposure.';
+    const hidden = unavailable('not_permitted', why, 'يتطلب هذا المبلغ صلاحية الاطلاع على التعرّض القانوني والضريبي.');
+    const { risks, employment, sensitivity } = answer();
+    const shared = outcome({
+        headline: { ...answer().headline, figure: hidden, beside: [] },
+        tax: { liability: hidden, trace: [] },
+        employment: employment.map((one) => ({ ...one, contributions: one.contributions.map((part) => ({ ...part, amount: hidden })) })),
+        risks: risks.map((risk) => ({ ...risk, potential_penalty: hidden })),
+        outflows: [],
+        sensitivity: sensitivity.map((one) => ({ ...one, points: one.points.map((point) => ({ ...point, liability: hidden })) })),
+    }, { is_mine: false, may_edit: false });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': shared }), { permissions: ['legal.view'] });
+
+    assert.equal(text.split(why).length - 1, 1);
+    assert.match(text, /Penalties are withheld\./);
+    assert.match(text, /is withheld, as the amounts are: People and salaries\./);
+    assert.doesNotMatch(text, /nothing on this page changes/);
+});
+
+test('a sales scenario says what would change and over which days, to whoever may read the question', async () => {
+    const changed = outcome({
+        scenario_type: 'sales_growth', employment: [], risks: [], sensitivity: [], outflows: [],
+        financial: { revenue: unavailable('not_permitted', 'The figures need permission to view simulations.') },
+        headline: { label: 'Change in profit', label_ar: 'التغيّر في الربح', figure: unavailable('not_permitted', 'The figures need permission to view simulations.'), statement: null, statement_ar: null, also: [], beside: [] },
+        assumptions: [
+            { input: 'sales_volume', label: 'Sales volume', label_ar: 'حجم المبيعات', kind: 'change', value: '-12.5', says: null, says_ar: null },
+            { input: 'period', label: 'From the figures of', label_ar: 'من أرقام المدة', kind: 'period', value: { from: '2026-07-01', to: '2026-09-30' }, says: null, says_ar: null },
+        ],
+    }, { is_about_a_prospect: false, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.' });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': changed }), { permissions: ['legal.view'] });
+
+    assert.match(text, /What would change\n?Sales volume down 12\.5%/);
+    assert.match(text, /From the figures of\n?Jul 1 – Sep 30, 2026/);
+    assert.equal(text.split('need permission to view simulations').length - 1, 1);
+});
+
+test('a relief stands among the rates as what it leaves, and a charge in money keeps its currency', async () => {
+    const rate = (id, title, over) => ({ ...duty(id, title, title, { kind: 'rate', category: 'tax' }), rate_percent: null, charged_on: null, amount: null, amount_currency: null, per: null, relief: null, tax_type: 'corporate_income', ...over });
+    const formed = outcome({
+        scenario_type: 'new_branch', employment: [], risks: [], sensitivity: [], outflows: [],
+        tax: { liability: unavailable('data_not_available'), trace: [], rates: [
+            rate(21, 'Tax on profit', { rate_percent: '9.00', charged_on: 'employer_salary' }),
+            rate(22, 'Relief for a small company', { relief: 'full' }),
+            rate(23, 'Yearly minimum', { amount: '1200', amount_currency: 'AED', per: 'year' }),
+        ] },
+    });
+    const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': formed }));
+
+    assert.match(text, /Tax on profit\n?9%/);
+    assert.match(text, /Relief for a small company\n?Exempt\n?Yearly minimum\n?1,200 AED for each year/);
 });
 
 test('an answer no rule asked about is said to change nothing', async () => {

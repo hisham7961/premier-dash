@@ -10,6 +10,7 @@ use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalCorrespondence;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -84,7 +85,7 @@ final class LetterDates implements DatedRecords
             companyId: $letter->company_id === null ? null : (int) $letter->company_id,
             jurisdictionId: $letter->jurisdiction_id === null ? null : (int) $letter->jurisdiction_id,
             zone: $letter->response_due_zone,
-            link: '/legal/correspondence/'.$letter->id,
+            link: RecordPage::about($letter),
             settled: $letter->isTerminal(),
             namesSomebody: true,
         );

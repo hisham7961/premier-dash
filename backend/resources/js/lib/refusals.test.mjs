@@ -41,3 +41,10 @@ test('a field, a missing permission and a lost connection each say so', () => {
     assert.deepEqual(refused(null, { status: 0 }), ['legal.frame.refusedOffline']);
     assert.deepEqual(refused(null, { status: 500 }), ['legal.frame.refusedUnknown']);
 });
+
+test('an act a policy stopped says which and why, in the language of the page', () => {
+    const payload = { error: 'guardrail_held', message: 'In whichever language was asked in.', guardrail: { reason_en: 'The policy holds this.', reason_ar: 'تعلّق السياسة هذه العملية.' } };
+
+    assert.deepEqual(refused(payload, { status: 409 }), ['The policy holds this.']);
+    assert.deepEqual(refused(payload, { status: 409 }, 'ar'), ['تعلّق السياسة هذه العملية.']);
+});

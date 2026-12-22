@@ -11,7 +11,10 @@ import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
     id: { type: String, required: true },
-    /** `[{ value, label }]`: everything there is, or only what is suggested when words are `free`. */
+    /**
+     * `[{ value, label, group? }]`: everything there is, or only what is suggested when words are
+     * `free`. Options with a `group` stand together under its name.
+     */
     options: { type: Array, default: () => [] },
     free: { type: Boolean, default: false },
 });
@@ -22,6 +25,8 @@ const list = useId();
 const typed = ref('');
 
 const left = computed(() => props.options.filter(({ value }) => !chosen.value.includes(value)));
+const groups = computed(() => [...new Set(left.value.map(({ group }) => group ?? null))]
+    .map((name) => ({ name, options: left.value.filter(({ group }) => (group ?? null) === name) })));
 const named = (value) => props.options.find((one) => one.value === value)?.label ?? value;
 
 function take(value) {
@@ -60,7 +65,10 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     </template>
     <select v-else :id="id" class="pick__box" @change="choose">
       <option value="">{{ t(chosen.length > 0 ? 'legal.form.addAnother' : 'legal.frame.choose') }}</option>
-      <option v-for="one in left" :key="one.value" :value="one.value">{{ one.label }}</option>
+      <template v-for="group in groups" :key="group.name ?? ''">
+        <optgroup v-if="group.name" :label="group.name"><option v-for="one in group.options" :key="one.value" :value="one.value">{{ one.label }}</option></optgroup>
+        <template v-else><option v-for="one in group.options" :key="one.value" :value="one.value">{{ one.label }}</option></template>
+      </template>
     </select>
   </div>
 </template>

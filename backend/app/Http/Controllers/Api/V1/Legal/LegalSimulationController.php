@@ -396,11 +396,13 @@ final class LegalSimulationController extends Controller
     }
 
     /**
+     * A scenario about an entity is found only by a reader who reaches the entity, so one that was
+     * found and names an entity that is not here is not worked out as if it named none.
+     *
      * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}
      */
     private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): array
     {
-        // A scenario about an entity out of this reader's reach is not found, so one that is here is in it.
         $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->findOrFail((int) $row->legal_entity_id);
 
         return $this->simulation->answer(

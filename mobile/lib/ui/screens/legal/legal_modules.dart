@@ -11,6 +11,7 @@ import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
+import 'cases_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
@@ -18,10 +19,13 @@ import 'cross_border_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'guardrails_screen.dart';
 import 'inbox_screen.dart';
 import 'industries_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
+import 'risks_screen.dart';
+import 'sources_screen.dart';
 import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
@@ -54,6 +58,8 @@ enum LegalModule {
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
 
+  sources(LegalGroup.rules, ['legal.view']),
+
   taxPosition(LegalGroup.tax, ['legal.view']),
   otherTaxes(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
@@ -66,6 +72,8 @@ enum LegalModule {
 
   crossBorder(LegalGroup.crossBorder, ['legal.view']),
 
+  risks(LegalGroup.risks, ['legal.view']),
+  cases(LegalGroup.risks, ['legal.view']),
   controls(LegalGroup.risks, ['legal.view']),
 
   documents(LegalGroup.documents, ['legal.view']),
@@ -73,7 +81,9 @@ enum LegalModule {
 
   calendar(LegalGroup.work, ['legal.view']),
   inbox(LegalGroup.work, ['legal.view']),
-  approvals(LegalGroup.work, ['legal.view']);
+  approvals(LegalGroup.work, ['legal.view']),
+
+  guardrails(LegalGroup.settings, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
 
@@ -86,20 +96,29 @@ enum LegalModule {
       ? '/legal'
       : '/legal/${name.replaceAllMapped(RegExp('[A-Z]'), (capital) => '-${capital[0]!.toLowerCase()}')}';
 
-  static LegalModule? at(String address) =>
-      values.where((module) => module.address == address).firstOrNull;
+  /// The page an address belongs to: its own, or the list the record it names is on.
+  static LegalModule? at(String address) => values
+      .where(
+        (module) =>
+            address == module.address ||
+            (module != overview && address.startsWith('${module.address}/')),
+      )
+      .lastOrNull;
 
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
     status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
+    sources => SourcesScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
     products => ProductsScreen(auth: auth, filters: filters),
+    risks => RisksScreen(auth: auth, filters: filters),
+    cases => CasesScreen(auth: auth, filters: filters),
     documents => DocumentsScreen(auth: auth, filters: filters),
     // One page over two lists of areas; the server says which areas those are.
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
@@ -108,6 +127,7 @@ enum LegalModule {
     calendar => CalendarScreen(auth: auth, filters: filters),
     inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
+    guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }
 

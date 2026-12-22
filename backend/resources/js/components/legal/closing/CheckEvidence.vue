@@ -1,0 +1,61 @@
+<script setup>
+/* The records behind one finding: documents in a table, and a setting in words. */
+import { computed } from 'vue';
+import DataTable from '../../DataTable.vue';
+import MoneyText from '../../MoneyText.vue';
+import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ finding: { type: Object, required: true } });
+
+const { t, locale } = useI18n();
+const words = (row, key) => inLocale(row, key, locale.value);
+
+const records = computed(() => props.finding.evidence.map((row, id) => ({
+    id,
+    name: words(row, 'title') ?? row.reference,
+    about: words(row, 'detail') ?? words(row, 'note'),
+    date: row.date ?? null,
+    amount: row.amount ?? row.total ?? row.residual ?? row.difference ?? null,
+    currency: row.currency,
+    decimals: row.decimals,
+})));
+/** A document has a day, and most an amount. A setting has neither. */
+const documents = computed(() => records.value.some(({ date }) => date !== null));
+const valued = computed(() => records.value.some(({ amount }) => amount !== null));
+
+const columns = computed(() => [
+    { key: 'name', label: t('legal.closing.checks.record'), primary: true },
+    { key: 'date', label: t('legal.closing.checks.date'), nowrap: true },
+    ...(valued.value ? [{ key: 'amount', label: t('legal.closing.checks.amount'), numeric: true }] : []),
+]);
+</script>
+
+<template>
+  <div v-if="records.length > 0" class="evidence">
+    <div v-if="documents" class="framed">
+      <DataTable :columns="columns" :rows="records">
+        <template #cell-name="{ row }"><bdi class="mono">{{ row.name }}</bdi><span v-if="row.about" class="about">{{ isolateFigures(row.about) }}</span></template>
+        <template #cell-date="{ value }"><bdi>{{ formatDate(value, locale) }}</bdi></template>
+        <template #cell-amount="{ row }"><MoneyText :value="row.amount" :currency="row.currency" :decimals="row.decimals" /></template>
+      </DataTable>
+    </div>
+    <div v-for="record in documents ? [] : records" :key="record.id">
+      <p class="name">{{ record.name }}</p>
+      <p v-if="record.about" class="about">{{ isolateFigures(record.about) }}</p>
+    </div>
+    <p v-if="finding.evidence_capped" class="about">{{ t('legal.closing.checks.capped') }}</p>
+  </div>
+</template>
+
+<style scoped>
+.evidence { display: grid; gap: 10px; margin-block-end: 12px; }
+.evidence p { margin: 0; line-height: 1.7; }
+.name { font-size: 14px; color: var(--text); }
+.about { display: block; max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+@media (min-width: 641px) {
+    .framed { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); }
+}
+</style>

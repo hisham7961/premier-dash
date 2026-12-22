@@ -9,6 +9,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalSourceChange;
 
@@ -51,7 +52,7 @@ final class ChangeDates implements DatedRecords
                 title: ['en' => $change->source?->name, 'ar' => $change->source?->name_ar ?? $change->source?->name],
                 legalEntityId: $span->entityId,
                 jurisdictionId: $change->source?->jurisdiction_id === null ? null : (int) $change->source->jurisdiction_id,
-                link: '/legal/sources/changes/'.$change->id,
+                link: RecordPage::about($change),
             );
         }
     }

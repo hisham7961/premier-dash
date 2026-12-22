@@ -36,8 +36,11 @@ final readonly class DueItem
      * @param  string  $event  What happens on the day: it expires, it is due, it is to be reviewed.
      * @param  int  $daysLeft  Below nought once the day has passed.
      * @param  bool  $setByLaw  An approved rule gave the date, rather than a person or a document.
+     * @param  int|null  $rowId  The row the date stands on. An entry has a clock in each country that asks, and a workflow its steps.
+     * @param  bool  $checked  Somebody confirmed the entry after it was written.
      */
     public function __construct(
+        public int $legalEntityId,
         public string $key,
         public string $subject,
         public int $subjectId,
@@ -55,7 +58,22 @@ final readonly class DueItem
         public ?string $ownerName = null,
         public ?string $kind = null,
         public ?string $reference = null,
+        public ?int $rowId = null,
+        public ?int $jurisdictionId = null,
+        public bool $checked = false,
     ) {}
+
+    /** The page something of these registers is read on, under the workspace its area stands in. */
+    public static function page(string $module, string $subject, int $id): string
+    {
+        $workspace = ComplianceModuleRegistry::get($module)->workspaces[0];
+
+        return "/legal/{$workspace}/{$module}".match ($subject) {
+            self::RECORD => "/records/{$id}",
+            self::REQUIREMENT => "/requirements/{$id}",
+            default => '',
+        };
+    }
 
     public function isOverdue(): bool
     {

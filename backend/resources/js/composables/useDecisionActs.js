@@ -1,0 +1,193 @@
+/*
+ * What a person may do with a decision, each as the form it opens: write it, ask a second person to
+ * put it on record, enter what an authority did about it, and take either back.
+ *
+ * Asking and carrying out are two acts by two people. Nothing here lets one stand for the other.
+ */
+import { useRouter } from 'vue-router';
+import { entityRecord, legal as api } from '../api/endpoints.js';
+import { detailBoxes, detailsOpened, draftBody } from '../lib/decisionForms.js';
+import { nameOf, percentage } from '../lib/entityWords.js';
+import { inLanguage } from '../lib/legalRisk.js';
+import { useEntityRecord } from './useEntityRecord.js';
+import { useI18n } from '../i18n/index.js';
+import { useLegalEntityStore } from '../stores/legalEntities.js';
+import { useUiStore } from '../stores/ui.js';
+
+/** @param {object} [given] the record, for the page that provides it */
+export function useDecisionActs(given = null) {
+    const record = given ?? useEntityRecord();
+    const directory = useLegalEntityStore();
+    const router = useRouter();
+    const { catalogue, dialog, entityId, facts } = record;
+    const { t, locale } = useI18n();
+
+    const choices = (group, keys) => (keys ?? []).map((value) => ({ value, label: t(`legal.${group}.${value}`) }));
+    const kindOf = (key) => catalogue.decisionKinds.find((kind) => kind.key === key);
+    const ready = () => Promise.all([record.ready(), catalogue.needDecisions()]);
+
+    const holders = () => (facts.data.value?.data ?? [])
+        .filter((fact) => fact.fact_key === 'shareholder' && fact.state === 'in_force' && !fact.masked)
+        .map((fact) => ({ value: String(fact.id), label: [fact.value.name, percentage(fact.value.percentage)].filter(Boolean).join(' ') }));
+    const known = () => ({
+        t, locale: locale.value, places: catalogue.placeRows, currencies: directory.rows.map((row) => row.functional_currency),
+        holders: holders(), paper: record.paper,
+    });
+
+    /* ── Writing one ───────────────────────────────────────────────────────────────────── */
+
+    const common = () => [
+        { key: 'title', type: 'both', label: t('legal.decision.form.title'), required: true },
+        { key: 'decided_by_body', type: 'choice', label: t('legal.governance.decidedBy'), required: true, options: choices('governance.body', catalogue.decisionLists.bodies) },
+        { key: 'decision_mode', type: 'choice', label: t('legal.decision.form.mode'), required: true, options: choices('decision.mode', catalogue.decisionLists.decision_modes) },
+        { key: 'decided_on', type: 'date', label: t('legal.governance.decidedOn'), required: true },
+        { key: 'minute_reference', type: 'text', label: t('legal.decision.form.minutes') },
+        { key: 'operative_from', type: 'date', label: t('legal.decision.form.from') },
+        { key: 'operative_to', type: 'date', label: t('legal.decision.form.to') },
+    ];
+
+    /**
+     * Write a decision down. It opens on its own page, as a draft that decides nothing yet.
+     *
+     * @param {string[]|null} kinds the kinds offered, or every one of them
+     * @param {object} held what is already known: a kind, a meeting it was taken at
+     */
+    const draft = (kinds = null, held = {}) => dialog.ask(async () => {
+        await ready();
+        const offered = catalogue.decisionKinds.filter(({ key }) => kinds === null || kinds.includes(key));
+        const lists = catalogue.decisionLists;
+        const own = offered.flatMap((kind) => detailBoxes(kind, lists, known()).map((box) => ({
+            ...box, when: (values) => values.kind === kind.key && (!box.when || box.when(values)),
+        })));
+
+        return {
+            title: t('legal.decision.write'), body: t('legal.decision.writeBody'), action: t('legal.decision.saveDraft'), size: 'lg', said: t('legal.decision.saved'),
+            fields: [
+                { key: 'kind', type: 'choice', label: t('legal.governance.kindFilter'), required: true, wide: true, options: choices('governance.kind', offered.map(({ key }) => key)).sort((a, b) => a.label.localeCompare(b.label, locale.value)) },
+                ...common().map((field) => ({ ...field, when: ({ kind }) => Boolean(kind) })), ...own,
+            ],
+            held: { ...(offered.length === 1 ? { kind: offered[0].key } : {}), ...held },
+            send: ({ kind, ...sent }) => api.draftGovernanceAct(entityId.value, { ...draftBody(kindOf(kind), lists, sent), ...(held.authorising_act_id ? { authorising_act_id: held.authorising_act_id } : {}), ...(held.supersedes_act_id ? { supersedes_act_id: held.supersedes_act_id } : {}) }),
+            after: ({ data }) => { record.changed(); router.push({ name: 'legal.decision', params: { act: data.id }, query: { entity: entityId.value } }); },
+        };
+    }, 'draft');
+
+    const revise = (act) => dialog.ask(async () => {
+        await ready();
+        const kind = kindOf(act.kind);
+        const lists = catalogue.decisionLists;
+
+        return {
+            title: t(`legal.governance.kind.${act.kind}`), action: t('app.save'), size: 'lg',
+            fields: [...common(), ...detailBoxes(kind, lists, known())],
+            held: { ...act, ...detailsOpened(kind, lists, act.particulars) },
+            send: (sent) => api.reviseGovernanceAct(entityId.value, act.id, {
+                ...draftBody(kind, lists, sent, act.particulars), authorising_act_id: act.authorised_by?.id ?? null, supersedes_act_id: act.supersedes?.id ?? null,
+            }),
+        };
+    }, 'revise');
+
+    const discard = (act) => dialog.ask({
+        title: t('legal.decision.discard'), body: t('legal.decision.discardBody'), action: t('legal.decision.discard'), danger: true, said: t('legal.decision.discarded'),
+        send: () => api.discardGovernanceAct(entityId.value, act.id),
+        after: () => router.push({ name: 'legal.governance', query: { entity: entityId.value } }),
+    });
+
+    /* ── Putting it on record ──────────────────────────────────────────────────────────── */
+
+    const askToRecord = (act) => dialog.ask({
+        title: t('legal.decision.askTitle'), body: t('legal.decision.askBody'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'),
+        send: () => api.requestGovernanceRecording(entityId.value, act.id),
+    });
+    const putOnRecord = (act) => dialog.ask({
+        title: t('legal.decision.recordTitle'), body: t('legal.decision.recordBody'), action: t('legal.decision.record'),
+        send: () => api.recordGovernanceAct(entityId.value, act.id, { approval_id: act.asked.approval_id }),
+    });
+
+    /* ── What an authority did ─────────────────────────────────────────────────────────── */
+
+    const HAPPENED = ['filed', 'registered', 'refused', 'withdrawn'];
+    const askToAttest = (act) => dialog.ask(async () => {
+        await ready();
+        const lists = catalogue.decisionLists;
+        const registered = ({ outcome }) => outcome === 'registered';
+
+        return {
+            title: t('legal.decision.proof.title'), body: t('legal.decision.proof.body'), action: t('legal.shared.askApproval'), size: 'lg', said: t('legal.shared.asked'),
+            fields: [
+                { key: 'outcome', type: 'choice', label: t('legal.decision.proof.outcome'), required: true, wide: true, options: choices('decision.outcome', HAPPENED) },
+                { key: 'external_party', type: 'text', label: t('legal.decision.proof.party'), required: true, wide: true },
+                { key: 'filed_on', type: 'date', label: t('legal.decision.proof.filed') },
+                { key: 'registered_on', type: 'date', label: t('legal.decision.proof.registered'), required: true, when: registered },
+                { key: 'authority_reference', type: 'text', label: t('legal.decision.proof.reference'), required: true, when: registered },
+                { key: 'instrument_kind', type: 'choice', label: t('legal.decision.proof.instrument'), required: true, options: choices('decision.instrument', lists.instruments), when: registered },
+                { key: 'requirement', type: 'choice', label: t('legal.decision.proof.requirement'), start: act.default_requirement, options: choices('governance.requirement', lists.requirements), wide: true },
+                { key: 'requirement_basis', type: 'text', label: t('legal.decision.proof.basis'), hint: t('legal.decision.proof.basisHint'), wide: true, when: ({ requirement }) => requirement === 'not_required' },
+                record.paper(),
+            ],
+            send: ({ evidence_document_id: paper, ...sent }) => api.requestGovernanceAttestation(entityId.value, act.id, { ...sent, ...(paper ? { evidence_document_id: Number(paper) } : {}) }),
+        };
+    }, 'attest');
+
+    /* ── Taking one back ───────────────────────────────────────────────────────────────── */
+
+    const why = () => [{ key: 'reason', type: 'long', label: t('legal.shared.why'), required: true }];
+    const askToWithdraw = (act) => dialog.ask({
+        title: t('legal.decision.back.title'), body: t('legal.decision.back.body'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'), fields: why(),
+        send: (sent) => api.requestGovernanceWithdrawal(entityId.value, act.id, sent),
+    });
+    const askToWithdrawProof = (act, proof) => dialog.ask({
+        title: t('legal.decision.back.proof'), body: t('legal.decision.back.proofBody'), action: t('legal.shared.askApproval'), said: t('legal.shared.asked'), fields: why(),
+        send: (sent) => api.requestGovernanceProofWithdrawal(entityId.value, act.id, proof.id, sent),
+    });
+
+    /** Do what a second person agreed to. The request holds the words, so nothing is typed again. */
+    const CARRY_OUT = {
+        attest: (act, asked) => api.attestGovernanceAct(entityId.value, act.id, asked),
+        withdraw: (act, asked) => api.withdrawGovernanceAct(entityId.value, act.id, asked),
+        withdraw_proof: (act, asked, request) => api.withdrawGovernanceProof(entityId.value, act.id, request.registration_id, asked),
+    };
+    const carryOut = (act, request) => dialog.ask({
+        title: t(`legal.decision.request.${request.does}`), body: t(`legal.decision.carryOut.${request.does}`), action: t(`legal.decision.request.${request.does}`), danger: request.does !== 'attest',
+        send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }),
+        after: (answer) => {
+            const applied = answer?.meta?.applied;
+            if (applied?.state === 'not_applied') useUiStore().toast(t('legal.decision.notApplied'), 'warning');
+            record.changed();
+        },
+    });
+
+    /** One decision takes the place of another once it is on record itself, and has to say so when it is written. */
+    const replace = (act) => draft([act.kind], { ...act, id: undefined, supersedes_act_id: act.id, ...detailsOpened(kindOf(act.kind) ?? { fields: [] }, catalogue.decisionLists, act.particulars) });
+    const markReplaced = (act) => dialog.ask({
+        title: t('legal.decision.replaced.title'), body: t('legal.decision.replaced.body'), action: t('legal.decision.replaced.action'), fields: why(),
+        send: ({ reason }) => api.supersedeGovernanceAct(entityId.value, act.supersedes.id, { successor_act_id: act.id, reason }),
+    });
+
+    /** Name the one thing a decision to expand led to: a planned company, a place or a registration. */
+    const ledTo = (act) => dialog.ask(async () => {
+        const [places, registrations] = await Promise.all([
+            entityRecord.establishments(entityId.value, { history: 1 }), entityRecord.registrations(entityId.value, { history: 1 }),
+        ]);
+        const of = (vehicle, rows) => rows.map(([id, label]) => ({ value: `${vehicle}:${id}`, label }));
+
+        return {
+            title: t('legal.decision.led.title'), body: t('legal.decision.led.body'), action: t('app.save'),
+            fields: [{
+                key: 'outcome', type: 'choice', label: t('legal.decision.led.what'), required: true, wide: true,
+                options: [
+                    ...of('planned_entity', directory.rows.filter(({ kind }) => kind === 'planned').map((row) => [row.id, nameOf(row, locale.value)])),
+                    ...of('establishment', places.data.map((row) => [row.id, inLanguage(locale.value, row.name, row.name_ar)])),
+                    ...of('registration', registrations.data.map((row) => [row.id, [nameOf(row.kind_name, locale.value), row.number].filter(Boolean).join(' ')])),
+                ],
+            }],
+            send: ({ outcome }) => {
+                const [vehicle, id] = outcome.split(':');
+
+                return entityRecord.ledTo(entityId.value, act.id, { vehicle, id: Number(id) });
+            },
+        };
+    }, 'led');
+
+    return { dialog, draft, revise, discard, askToRecord, putOnRecord, askToAttest, askToWithdraw, askToWithdrawProof, carryOut, replace, markReplaced, ledTo };
+}

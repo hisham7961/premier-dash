@@ -1391,6 +1391,28 @@ class LegalRepository {
   /// with no shareholders, which is a false fact about the company.
   Future<Map<String, dynamic>> entity(int entityId) => _api.get('/legal/entities/$entityId');
 
+  /// Who opens one entity's records, and how each of them got in. For whoever may let people in.
+  Future<Map<String, dynamic>> entityAccess(int entityId) =>
+      _api.get('/legal/entities/$entityId/access');
+
+  /// Lets one person in by name: this entity and no other, for a purpose, until a day.
+  Future<Map<String, dynamic>> giveEntityAccess(
+    int entityId, {
+    required String signInName,
+    required String kind,
+    required String purpose,
+    String? until,
+  }) => _api.post(
+    '/legal/entities/$entityId/access',
+    body: {'sign_in_name': signInName, 'kind': kind, 'purpose': purpose, 'until': until},
+  );
+
+  Future<Map<String, dynamic>> endEntityAccess(
+    int entityId,
+    int grantId, {
+    required String reason,
+  }) => _api.post('/legal/entities/$entityId/access/$grantId/revocation', body: {'reason': reason});
+
   /// One entity's tax position over one filing period.
   ///
   /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing
@@ -1678,14 +1700,19 @@ class ComplianceRepository {
 
   Future<Map<String, dynamic>> reports() => _api.get('$_entity/compliance-reports');
 
-  /// One report: [question] is `{columns, module, status, jurisdiction_id}`, null where it was not
-  /// narrowed.
+  /// One entity's reports are at its own address. Several are asked about together at another, by
+  /// name.
+  String _reportsOf(Map<String, dynamic> question) =>
+      question['entities'] == null ? '$_entity/compliance-reports' : '/legal/compliance-reports';
+
+  /// One report: [question] is `{columns, module, status, jurisdiction_id, entities}`, null where it
+  /// was not narrowed.
   Future<Map<String, dynamic>> report(
     String dataset,
     Map<String, dynamic> question, {
     int most = 25,
   }) => _api.get(
-    '$_entity/compliance-reports/$dataset',
+    '${_reportsOf(question)}/$dataset',
     query: {for (final MapEntry(:key, :value) in question.entries) key: ?value, 'per_page': most},
   );
 
@@ -1697,7 +1724,7 @@ class ComplianceRepository {
     Map<String, dynamic> question,
   ) async {
     final answer = await _api.post(
-      '$_entity/compliance-reports/exports',
+      '${_reportsOf(question)}/exports',
       body: {...question, 'dataset': dataset, 'format': format},
     );
     final file = ExportRecord.from(mapOf(answer['data']));

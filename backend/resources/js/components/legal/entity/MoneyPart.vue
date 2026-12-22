@@ -1,0 +1,41 @@
+<script setup>
+/* A company's financial year, how it is taxed, its accounts, and where its books are kept. */
+import { computed } from 'vue';
+import BankRequests from './BankRequests.vue';
+import BooksSection from './BooksSection.vue';
+import FactSection from './FactSection.vue';
+import { entityRecord as api } from '../../../api/endpoints.js';
+import { formatDateRange } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { textOf } from '../../../lib/entityWords.js';
+import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const { t, locale } = useI18n();
+const { may } = useEntityRecord();
+
+const calendar = useAbout((entity, signal) => api.calendar(entity, { grain: 'year' }, signal));
+/** The financial year today falls in, or why there is none to name. */
+const says = computed(() => {
+    const meta = calendar.data.value?.meta;
+    if (!meta) return null;
+
+    return meta.today
+        ? t('legal.record.yearNow', { name: meta.today.name, span: formatDateRange(meta.today.from, meta.today.to, locale.value) })
+        : textOf(meta, locale.value);
+});
+</script>
+
+<template>
+  <FactSection kind="fiscal_period"><p v-if="says" class="year">{{ isolateFigures(says) }}</p></FactSection>
+  <FactSection kind="tax_classification" />
+  <FactSection kind="tax_residency" />
+  <FactSection kind="bank_account" />
+  <BankRequests />
+  <FactSection kind="accounting_source" />
+  <BooksSection v-if="may.money" />
+</template>
+
+<style scoped>
+.year { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

@@ -25,10 +25,13 @@ import 'paper_pieces.dart';
 const _statuses = ['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
 
 class ApprovalsScreen extends StatefulWidget {
-  const ApprovalsScreen({super.key, required this.auth, required this.filters});
+  const ApprovalsScreen({super.key, required this.auth, required this.filters, this.request});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The one a link was about, opened over the list.
+  final int? request;
 
   @override
   State<ApprovalsScreen> createState() => _ApprovalsScreenState();
@@ -36,6 +39,24 @@ class ApprovalsScreen extends StatefulWidget {
 
 class _ApprovalsScreenState extends State<ApprovalsScreen> {
   String _status = 'pending';
+  int _asked = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.request case final id?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _open(id));
+    }
+  }
+
+  Future<void> _open(int id) async {
+    if (!mounted) return;
+    final decided = await showSheet<Json>(
+      context,
+      ApprovalSheet(auth: widget.auth, filters: widget.filters, id: id),
+    );
+    if (decided != null && mounted) setState(() => _asked += 1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +77,7 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           },
         ),
         AsyncSection<Json>(
-          key: ValueKey(_status),
+          key: ValueKey((_status, _asked)),
           rows: 4,
           load: () =>
               LegalRepository(widget.auth.api).approvals(status: _status == 'all' ? null : _status),

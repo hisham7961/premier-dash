@@ -584,6 +584,7 @@ void main() {
         'bytes_available': false,
         'may_download': false,
         'encrypted_at_rest': null,
+        'classification_is_suggested': true,
         'values': <Json>[],
         'clauses': [
           readClause({
@@ -616,6 +617,7 @@ void main() {
       'not scanned',
       'quoted from their place',
       'It does not',
+      'Confirm the kind',
       'null',
     ]) {
       expect(page.says(gone), isFalse, reason: gone);

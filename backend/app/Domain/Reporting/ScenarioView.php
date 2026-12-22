@@ -32,6 +32,8 @@ use Generator;
  */
 final class ScenarioView
 {
+    public const TITLE = ['en' => 'Simulated scenario comparison', 'ar' => 'مقارنة سيناريوهات المحاكاة'];
+
     /**
      * The columns, in the order somebody reads a comparison: which supposition, over what, then the
      * chain from revenue down to profit, then what it would take to break even.
@@ -92,7 +94,7 @@ final class ScenarioView
         $arabic = $locale === 'ar';
 
         return [
-            'title' => $arabic ? 'مقارنة سيناريوهات المحاكاة' : 'Simulated scenario comparison',
+            'title' => self::TITLE[$arabic ? 'ar' : 'en'],
             'columns' => array_map(static fn (array $c): string => $c['key'], self::COLUMNS),
             'types' => array_map(static fn (array $c): string => $c['type'], self::COLUMNS),
             'headers' => array_map(static fn (array $c): string => $arabic ? $c['ar'] : $c['en'], self::COLUMNS),

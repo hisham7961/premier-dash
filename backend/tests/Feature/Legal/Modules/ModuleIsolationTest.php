@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
+use App\Models\AiAttachment;
 use App\Models\AuditLog;
 use App\Models\LegalEntity;
 use App\Models\SanctionsListEntry;
@@ -14,6 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\WorksWithComplianceModules;
 use Tests\TestCase;
@@ -98,6 +100,12 @@ final class ModuleIsolationTest extends TestCase
             self::assertSame([[], 0, 0], [$theirs->json('data.rows'), $theirs->json('meta.total'), $theirs->json('meta.withheld')], $report);
         }
 
+        // Nor by naming the first entity where several can be asked about at once.
+        foreach ([[$this->entity()->id], [$this->entity()->id, $this->theirs->id]] as $named) {
+            $theirs = $this->getJson('/api/v1/legal/compliance-reports/registers?'.http_build_query(['entities' => $named]))->assertUnprocessable();
+            self::assertStringNotContainsString('Fixture secret', (string) $theirs->getContent());
+        }
+
         self::assertSame([], $this->getJson($this->url('compliance-reports', $this->theirs))->assertOk()->json('data.saved'));
         self::assertSame([], $this->getJson($this->url('legal-knowledge', $this->theirs).'?q=fixture')->assertOk()->json('data.documents'));
         self::assertSame([$this->neighbour->id], array_column($this->getJson($this->url('responsible-people', $this->theirs))->json('data'), 'id'));
@@ -139,6 +147,39 @@ final class ModuleIsolationTest extends TestCase
             'module_key' => 'privacy', 'title' => 'Ours', 'source_class' => 'internal_policy', 'approved_by_name' => 'A Director', 'approved_on' => '2026-01-01',
         ])->assertCreated()->json('data.id');
         $this->postJson($this->url("compliance-requirements/{$requirement}/evidence", $this->theirs), ['legal_document_id' => $paper->id])->assertUnprocessable();
+    }
+
+    #[Test]
+    public function a_file_relied_on_as_evidence_is_handed_over_by_its_own_entity_only(): void
+    {
+        Storage::fake('local');
+        $paper = $this->documentOnFile('Fixture secret paper');
+        Storage::disk('local')->put('legal-documents/fixture.pdf', 'fixture evidence');
+        $file = AiAttachment::query()->create([
+            'legal_entity_id' => $this->entity()->id, 'user_id' => $this->manager()->id, 'company_ids' => [], 'original_name' => 'fixture-secret.pdf',
+            'mime' => 'application/pdf', 'extension' => 'pdf', 'bytes' => 16, 'sha256' => hash('sha256', 'fixture evidence'),
+            'path' => 'legal-documents/fixture.pdf', 'kind' => 'pdf', 'state' => AiAttachment::EXTRACTED, 'created_at' => now(),
+        ]);
+        $paper->forceFill(['ai_attachment_id' => $file->id])->save();
+        $incident = $this->record('breach', 'Fixture secret incident', ['detected_at' => '2026-06-10T08:00:00+00:00']);
+        $this->postJson($this->url("compliance-records/{$incident}/evidence"), ['legal_document_id' => $paper->id])->assertCreated();
+        $given = static fn (): int => AuditLog::query()->where('action', 'legal.document.downloaded')->count();
+
+        // Under the first entity's address, and with the same number under their own.
+        foreach ([$this->entity(), $this->theirs] as $entity) {
+            $this->actingAs($this->neighbour)->get($this->url("documents/{$paper->id}/download", $entity))->assertNotFound();
+        }
+
+        // Nor may somebody let into both take it as the second one's.
+        $both = $this->person('both', array_keys(Permissions::catalogue()));
+        $this->grant($both, $this->theirs);
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($both)->get($this->url("documents/{$paper->id}/download", $this->theirs))->assertNotFound();
+        self::assertSame(0, $given());
+
+        $this->app['auth']->forgetGuards();
+        self::assertSame('fixture evidence', $this->actingAs($this->manager())->get($this->url("documents/{$paper->id}/download"))->assertOk()->streamedContent());
+        self::assertSame(1, $given());
     }
 
     #[Test]

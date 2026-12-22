@@ -264,13 +264,15 @@ final readonly class ProductFiles
 
         $record->save();
 
-        // Everything that changed except who holds it and what was written beside it: the holder's
-        // name costs its own permission, and the audit trail is read by people who may not have it.
+        // Who holds it costs a permission of its own and what was written beside it stays with the
+        // file. The trail has readers who may see neither, and is told only that they changed.
         $changes = [];
 
-        foreach (array_diff_key($record->getAttributes(), ['holder_name' => true, 'notes' => true]) as $field => $value) {
+        foreach ($record->getAttributes() as $field => $value) {
             if (($before[$field] ?? null) !== $value) {
-                $changes[$field] = ['from' => $before[$field] ?? null, 'to' => $value];
+                $changes[$field] = in_array($field, ['holder_name', 'notes'], true)
+                    ? ['rewritten' => true]
+                    : ['from' => $before[$field] ?? null, 'to' => $value];
             }
         }
 

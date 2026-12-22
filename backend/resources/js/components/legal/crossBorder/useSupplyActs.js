@@ -1,7 +1,7 @@
 /* What can be recorded about a supply, a transfer of data or a product's kind. */
 import { crossBorder as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
-import { useRecordActs } from '../../../composables/useRecordActs.js';
+import { useDatedRecordActs } from '../../../composables/useDatedRecordActs.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { refusalsOf } from '../../../lib/refusals.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
@@ -17,7 +17,7 @@ const COUNTRIES = ['supplier_country', 'customer_country', 'storage_country', 'd
 export function useSupplyActs(dialog, entity) {
     const { t, locale } = useI18n();
     const choices = useChoices();
-    const dated = useRecordActs(dialog);
+    const dated = useDatedRecordActs(dialog);
 
     const kind = (more = {}) => ({ key: 'supply_kind', type: 'choice', label: t('legal.crossBorder.field.supply_kind'), options: listed(SUPPLY_KINDS, t, 'legal.crossBorder.moves'), ...more });
     const country = (key, more = {}) => choices.country({ key, label: t(`legal.crossBorder.field.${key}`), ...more });

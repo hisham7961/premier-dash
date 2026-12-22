@@ -43,6 +43,7 @@ final class LegalEntityAccessController extends Controller
 
         return response()->json([
             'data' => [
+                'entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
                 'owners' => $this->desk->owners()->map(fn (User $owner): array => $this->person($owner, $reader))->all(),
                 'companies' => array_map(fn (int $id): array => [
                     'company' => ['id' => $id, 'name' => (string) $names[$id]?->displayName()],
@@ -55,7 +56,9 @@ final class LegalEntityAccessController extends Controller
             ],
             'meta' => [
                 'as_of' => CarbonImmutable::now()->toIso8601String(),
+                // What this reader may give, and a name for the other kind too: a list shows both.
                 'kinds' => array_map(static fn (string $kind): array => ['key' => $kind] + self::words('kind', $kind), $this->mayGive($reader)),
+                'words' => array_combine(UserLegalEntityAccess::KINDS, array_map(static fn (string $kind): array => self::words('kind', $kind), UserLegalEntityAccess::KINDS)),
                 'latest_end_for_an_advisor' => LegalEntityAccessDesk::longestForAnAdvisor()->setTimezone($this->zone())->toDateString(),
             ],
         ]);
@@ -128,7 +131,8 @@ final class LegalEntityAccessController extends Controller
 
         return [
             'id' => (int) $grant->id,
-            'person' => $grant->user === null ? null : $this->person($grant->user, $reader),
+            // A grant goes with the account it was given to, so there always is one.
+            'person' => $this->person($grant->user, $reader),
             'kind' => $grant->kind,
             'purpose' => $grant->purpose,
             'given_by' => $grant->grantedBy?->name,

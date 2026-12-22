@@ -48,6 +48,11 @@ final List<String> _openers = [lri, String.fromCharCode(_rliCode), String.fromCh
 /// those two suffixes, or the full stop that ends the sentence is read as part of the number.
 final RegExp _figure = RegExp(r'[+\-−]?\d(?:[\d.,:/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?');
 
+/// A word in Latin letters, or a figure. A word with a digit in it is a reference such as
+/// "CR-1001", whose hyphen is no minus sign, so it is kept whole.
+final RegExp _wordOrFigure = RegExp('[A-Za-z][A-Za-z\\d]*(?:[-/._][A-Za-z\\d]+)*|${_figure.pattern}');
+final RegExp _bareWord = RegExp(r'^[A-Za-z]\D*$');
+
 /// A figure, fenced off from the text around it.
 ///
 /// Idempotent: a figure the server already isolated is handed back untouched, so a value
@@ -86,7 +91,12 @@ String isolateFiguresInProse(String text) {
   var depth = 0;
 
   void flush() {
-    out.write(plain.toString().replaceAllMapped(_figure, (m) => '$lri${m[0]}$pdi'));
+    out.write(
+      plain.toString().replaceAllMapped(
+        _wordOrFigure,
+        (m) => _bareWord.hasMatch(m[0]!) ? m[0]! : '$lri${m[0]}$pdi',
+      ),
+    );
     plain.clear();
   }
 

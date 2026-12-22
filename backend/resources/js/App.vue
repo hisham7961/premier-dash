@@ -7,6 +7,7 @@ import TopBar from './components/TopBar.vue';
 import ToastHost from './components/ToastHost.vue';
 import ReauthDialog from './components/ReauthDialog.vue';
 import AlertBanner from './components/AlertBanner.vue';
+import { setAdviceHandler } from './api/client.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { useI18n, applyDocumentLocale } from './i18n/index.js';
@@ -38,6 +39,9 @@ watch(
         });
     },
 );
+
+/** What a policy said about something that went ahead, whichever page it was done from. */
+setAdviceHandler((message) => ui.toast(message, 'warning'));
 
 let stopSessionWatch = null;
 

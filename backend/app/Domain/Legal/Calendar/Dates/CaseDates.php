@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalCase;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -62,7 +63,7 @@ final class CaseDates implements DatedRecords
             title: ['en' => $case->title, 'ar' => $case->title_ar],
             legalEntityId: (int) $case->legal_entity_id,
             jurisdictionId: $case->jurisdiction_id === null ? null : (int) $case->jurisdiction_id,
-            link: '/legal/cases/'.$case->id,
+            link: RecordPage::about($case),
             holderId: $case->responsible_user_id === null ? null : (int) $case->responsible_user_id,
             settled: $case->isClosed(),
             namesSomebody: true,

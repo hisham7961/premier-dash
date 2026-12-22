@@ -586,7 +586,10 @@ final class EngineRows
                 'opening' => $this->amount($bucket['opening'] ?? null),
                 'inflow' => $this->amount($bucket['inflow'] ?? null),
                 'outflow' => $this->amount($bucket['outflow'] ?? null),
+                'tax_in_outflow' => $this->amount($bucket['tax_in_outflow'] ?? null),
                 'closing' => $this->amount($bucket['closing'] ?? null),
+                // Its column says that it is worked out, so an estimate is what belongs there.
+                'tax_worked_out' => $this->amount($bucket['tax_worked_out'] ?? null, ['ok', 'estimated']),
                 'closing_with_assumptions' => $this->amount($bucket['closing_with_assumptions'] ?? null),
                 'currency' => $context->reportingCurrency,
             ];
@@ -695,12 +698,14 @@ final class EngineRows
      *
      * A withheld or unavailable figure must arrive as null rather than as nought: a nought in a
      * variance column is a statement that the business is exactly on plan.
+     *
+     * @param  list<string>  $states  an estimate is left out unless the column says it holds one
      */
-    private function amount(mixed $metric): ?string
+    private function amount(mixed $metric, array $states = ['ok']): ?string
     {
         $payload = $metric instanceof \JsonSerializable ? $metric->jsonSerialize() : $metric;
 
-        if (! is_array($payload) || ($payload['state'] ?? '') !== 'ok') {
+        if (! is_array($payload) || ! in_array($payload['state'] ?? '', $states, true)) {
             return null;
         }
 

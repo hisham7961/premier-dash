@@ -36,6 +36,8 @@ use Generator;
  */
 final class BudgetView
 {
+    public const TITLE = ['en' => 'Budget against actual', 'ar' => 'الميزانية مقابل الفعلي'];
+
     /**
      * @var list<array{key: string, type: string, en: string, ar: string}>
      */
@@ -80,7 +82,7 @@ final class BudgetView
         $arabic = $locale === 'ar';
 
         return [
-            'title' => $arabic ? 'الميزانية مقابل الفعلي' : 'Budget against actual',
+            'title' => self::TITLE[$arabic ? 'ar' : 'en'],
             'columns' => array_map(static fn (array $c): string => $c['key'], self::COLUMNS),
             'types' => array_map(static fn (array $c): string => $c['type'], self::COLUMNS),
             'headers' => array_map(static fn (array $c): string => $arabic ? $c['ar'] : $c['en'], self::COLUMNS),

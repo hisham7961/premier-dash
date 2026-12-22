@@ -273,7 +273,7 @@ function limits({ scenario_type: kind, legal_impact: impact }, reader) {
             place: placeOf(one.jurisdiction_id),
             what: titled(one, reader),
             limit: supposed(one.limit, one.limit_currency),
-            against: one.supposed ?? one.measured,
+            against: one.supposed ?? one.unavailable ?? one.measured,
             room: one.headroom,
             standing: { tone: HOW_IT_STANDS[standing], label: t(`legal.scenario.table.limitIs.${standing}`) },
             month: one.crossing?.month ? formatBucket(`${one.crossing.month}-01`, 'month', locale, { long: true }) : null,
@@ -297,12 +297,23 @@ function limits({ scenario_type: kind, legal_impact: impact }, reader) {
     }];
 }
 
+/** "9%", "1,200 AED each year", or what a relief leaves of it. */
+function rateInWords(one, reader) {
+    const { t } = reader;
+    const amount = one.amount ? reader.money(supposed(one.amount, one.amount_currency)) : null;
+
+    if (one.relief === 'full') return t('legal.scenario.table.exempt');
+    if (amount) return one.per ? t(`legal.risk.terms.per.${one.per}`, { charge: amount }, amount) : amount;
+
+    return share(one.rate_percent, reader) ?? (one.relief ? t('legal.scenario.table.reduced') : null);
+}
+
 /** The rates a business of the supposed shape would fall under, where nothing says how much they come to. */
 function rates({ tax }, reader) {
     const { t, placeOf } = reader;
     const rows = (tax?.rates ?? []).map((one) => ({
         key: `${one.jurisdiction_id}-${one.rule_version_id}`, jurisdiction_id: one.jurisdiction_id, place: placeOf(one.jurisdiction_id),
-        what: titled(one, reader), rate: share(one.rate_percent, reader), on: reader.charged(one.charged_on),
+        what: titled(one, reader), rate: rateInWords(one, reader), on: one.relief ? '' : reader.charged(one.charged_on),
         applies: { tone: TONES[one.applies], label: t(`legal.scenario.applies.${one.applies}`) },
     }));
 
@@ -313,7 +324,7 @@ function rates({ tax }, reader) {
             { key: 'what', label: t('legal.scenario.table.rule'), primary: true },
             ...placeColumn(rows, reader),
             { key: 'rate', label: t('legal.scenario.table.rate') },
-            ...(rows.some(({ on }) => on) ? [{ key: 'on', label: t('legal.scenario.table.chargedOn') }] : []),
+            ...(rows.some(({ on }) => on) ? [{ key: 'on', label: t('legal.scenario.table.chargedOn'), none: t('legal.scenario.table.notStated') }] : []),
             ...((tax?.rates ?? []).some(({ applies }) => applies !== 'yes') ? [{ key: 'applies', label: t('legal.scenario.stands'), kind: 'answer' }] : []),
         ],
         rows,
@@ -369,12 +380,14 @@ const CHARGED = { hiring: 'hiring', dividends: 'dividends', import: 'import' };
 
 const varies = (points, read) => new Set(points.map((point) => JSON.stringify(read(point)))).size > 1;
 const amountOf = (metric) => (isAvailable(metric) ? metric.value : null);
+const isWithheld = ({ points }) => points.some(({ liability }) => liability.reason === 'not_permitted');
 
 /**
  * What moves with one figure, a row for each step either side of it.
  *
  * A column that is the same on every row says nothing a sentence does not, so it is left out. Where
- * none is left, `rows` is empty and the page says that nothing changes.
+ * none is left the page says that nothing changes, unless the amounts are withheld from this reader:
+ * they may well change, and that is what the page says.
  */
 export function ifDifferent({ scenario_type: kind, financial, sensitivity }, reader) {
     const { t, locale } = reader;
@@ -426,15 +439,18 @@ export function ifDifferent({ scenario_type: kind, financial, sensitivity }, rea
                 limits_crossed: { state: 'ok', value: point.limits_crossed },
                 would_apply: { state: 'ok', value: point.would_apply },
             })),
-            steady: columns.length > 0 ? null : t(...(one.points[0].change_percent === null
+            steady: columns.length > 0 || isWithheld(one) ? null : t(...(one.points[0].change_percent === null
                 ? ['legal.scenario.different.steadyBetween', { what: inLanguage(locale, one.label, one.label_ar), low: formatNumber(one.points[0].value, { locale }), high: formatNumber(one.points.at(-1).value, { locale }) }]
                 : ['legal.scenario.different.steady', { what: inLanguage(locale, one.label, one.label_ar), by: share(String(one.points[0].change_percent).replace('-', ''), reader) }])),
         };
     });
 
+    const hidden = sensitivity.filter(isWithheld).map((one) => inLanguage(locale, one.label, one.label_ar));
+
     return {
-        tables: [...levers, ...figures.filter(({ steady }) => steady === null)],
+        tables: [...levers, ...figures.filter(({ columns }) => columns.length > 1)],
         steady: figures.map(({ steady }) => steady).filter(Boolean),
+        withheld: hidden.length > 0 ? t('legal.scenario.different.withheld', { what: formatList(hidden, locale) }) : null,
         fixed: sayOnce(sensitivity.filter(({ points }) => points.length === 0).map((one) => ({
             what: inLanguage(locale, one.label, one.label_ar), why: inLanguage(locale, one.reason, one.reason_ar),
         })), locale),

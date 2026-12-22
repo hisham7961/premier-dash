@@ -230,8 +230,8 @@ final class RoleChecksTest extends AuditTestCase
 
         // Wrong in May and still wrong in June: the balance is a position, and it is read each month.
         self::assertSame(['released_beyond_what_was_put_aside' => 2, 'nothing_released' => 1], $this->conditions($result));
-        self::assertSame(['230100', '20.000000'], [$rows['released_beyond_what_was_put_aside']['reference'], $rows['released_beyond_what_was_put_aside']['amount']]);
-        self::assertSame(['230200', '900.000000'], [$rows['nothing_released']['reference'], $rows['nothing_released']['amount']]);
+        self::assertSame(['230100 Fixture deferred A', '20.000000'], [$rows['released_beyond_what_was_put_aside']['reference'], $rows['released_beyond_what_was_put_aside']['amount']]);
+        self::assertSame(['230200 Fixture deferred B', '900.000000'], [$rows['nothing_released']['reference'], $rows['nothing_released']['amount']]);
 
         // Put aside in January and asked about in March: three months have not passed.
         self::assertSame(CheckResult::CLEAN, $this->examine('deferred_revenue', from: '2026-03-01', to: '2026-03-31')->status);

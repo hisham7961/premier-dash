@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalDocument;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -67,7 +68,7 @@ final class DocumentDates implements DatedRecords
             title: ['en' => $document->title, 'ar' => $document->title_ar],
             legalEntityId: (int) $document->legal_entity_id,
             jurisdictionId: $document->jurisdiction_id === null ? null : (int) $document->jurisdiction_id,
-            link: '/legal/documents/'.$document->id,
+            link: RecordPage::about($document),
             settled: $document->state !== LegalDocument::ACTIVE,
             namesSomebody: $document->namesAParty(),
         );

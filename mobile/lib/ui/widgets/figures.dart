@@ -91,6 +91,7 @@ class LeadFigure extends StatelessWidget {
     required this.label,
     this.metric = Metric.missing,
     this.kind = MetricKind.money,
+    this.day,
     this.statement,
     this.answer = const [],
     this.scope = const [],
@@ -99,6 +100,9 @@ class LeadFigure extends StatelessWidget {
   final String label;
   final Metric metric;
   final MetricKind kind;
+
+  /// Where the answer is a day: by when something has to be done.
+  final String? day;
 
   /// Words where the answer is not a figure: that nobody has looked yet, or that nothing is waiting.
   final String? statement;
@@ -114,26 +118,22 @@ class LeadFigure extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final small = theme.textTheme.bodySmall;
+    final large = theme.textTheme.displaySmall?.copyWith(fontSize: 28, fontWeight: FontWeight.w700);
 
     return SectionCard(
       title: label,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (statement case final words?)
+          if (day case final date?)
+            Text(date, style: large)
+          else if (statement case final words?)
             Text(
               words,
               style: theme.textTheme.titleLarge?.copyWith(color: PremierColors.of(context).muted),
             )
           else ...[
-            MetricText(
-              metric,
-              kind: kind,
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            MetricText(metric, kind: kind, style: large),
             for (final note in figureNotes([(label, metric)], strings, basis: true)) ...[
               const SizedBox(height: 8),
               ProseText(note.text, style: small),

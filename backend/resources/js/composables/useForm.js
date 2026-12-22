@@ -1,0 +1,57 @@
+/*
+ * One form: what its boxes hold, sending them, and why each was not taken.
+ *
+ * A reason that names a box is said under it, and everything else at the foot of the form. What was
+ * typed stays on screen when the server refuses. `ActForm` draws it in a dialog and `PlainForm` on
+ * the page.
+ */
+import { ref } from 'vue';
+import { formatList } from '../lib/format.js';
+import { openWith, sendable, shownFields, stillNeeded } from '../lib/formFields.js';
+import { refusedFields } from '../lib/refusals.js';
+import { useAct } from './useAct.js';
+import { useI18n } from '../i18n/index.js';
+import { useUiStore } from '../stores/ui.js';
+
+/** @param {{fields: Array, held: object, send: Function, said: ?string}} form a component's props */
+export function useForm(form) {
+    const { t, locale } = useI18n();
+    const { busy, refusals, error, run, forget } = useAct();
+    const values = ref({});
+    const errors = ref({});
+
+    function open() {
+        forget();
+        errors.value = {};
+        values.value = openWith(form.fields, form.held);
+    }
+
+    /** @returns {Promise<{answer: unknown}|null>} null when it was not done */
+    async function submit() {
+        errors.value = {};
+        const needed = stillNeeded(form.fields, values.value);
+
+        if (needed.length > 0) {
+            refusals.value = [t('legal.form.needed', { fields: formatList(needed, locale.value) })];
+
+            return null;
+        }
+
+        let answer = null;
+        const done = await run(async () => { answer = await form.send(sendable(form.fields, values.value, form.held)); });
+
+        if (!done) {
+            const said = refusedFields(error.value, shownFields(form.fields, values.value), locale.value);
+            errors.value = said.fields;
+            if (Object.keys(said.fields).length > 0) refusals.value = said.rest;
+
+            return null;
+        }
+
+        if (form.said) useUiStore().toast(form.said, 'success');
+
+        return { answer };
+    }
+
+    return { values, errors, busy, refusals, open, submit };
+}

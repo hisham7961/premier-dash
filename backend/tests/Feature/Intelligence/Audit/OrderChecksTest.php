@@ -178,8 +178,7 @@ final class OrderChecksTest extends AuditTestCase
         $result = $this->examine('unclassified_expenses');
 
         self::assertSame(1, $result->affected, 'An account is one finding however often it was used.');
-        self::assertSame('520200', $result->evidence[0]['reference']);
-        self::assertSame('Fixture travel', $result->evidence[0]['values'][0]['value']);
+        self::assertSame('520200 Fixture travel', $result->evidence[0]['reference']);
         self::assertSame(100, (int) $result->amount);
         self::assertSame(['2026-02', '2026-04'], $result->affectedPeriods);
         self::assertSame(2, $result->examined, 'Two expense accounts beyond cost of sales and depreciation.');
@@ -199,7 +198,7 @@ final class OrderChecksTest extends AuditTestCase
 
         $this->books->entry('MISC/2026/00001', '2026-02-01', [[$ours, '50.000', '0'], [$this->books->account('asset_cash', 'Fixture bank'), '0', '50.000']]);
 
-        self::assertSame(['520200'], $this->references($this->examine('unclassified_expenses')));
+        self::assertSame(['520200 Fixture travel'], $this->references($this->examine('unclassified_expenses')));
     }
 
     #[Test]

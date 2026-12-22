@@ -276,6 +276,28 @@ final class DocumentCustodyTest extends TestCase
     }
 
     #[Test]
+    public function a_kind_that_was_only_suggested_is_not_asked_about_once_the_file_is_gone(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $waiting = fn (): array => array_map(
+            fn (string $path): mixed => $this->actingAs($this->clerk())->getJson($this->documentsUrl().'?awaiting_review=1')->assertOk()->json($path),
+            ['meta.total', 'meta.summary.awaiting_review'],
+        );
+        self::assertTrue($filed['classification_is_suggested']);
+        self::assertSame([1, 1], $waiting());
+
+        DB::table('legal_documents')->update(['retain_until' => now()->subDays(3)->toDateString()]);
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+
+        self::assertSame([0, 0], $waiting(), 'there is nothing left to check it against');
+
+        // What it was taken for stays on the record, still as a suggestion.
+        $gone = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$filed['id'])->assertOk()->json('data');
+        self::assertSame([DocumentCategory::COMMERCIAL_LICENCE, true], [$gone['classification'], $gone['classification_is_suggested']]);
+        self::assertSame(0, $this->actingAs($this->clerk())->getJson($this->documentsUrl())->json('data.0.to_check'));
+    }
+
+    #[Test]
     public function a_file_that_was_removed_is_said_to_be_gone_and_is_not_described_as_if_it_were_here(): void
     {
         [$expired, $held] = $this->threeWithRetention();

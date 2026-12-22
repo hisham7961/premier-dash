@@ -286,6 +286,10 @@ final class ReportCentreTest extends TestCase
 
         // A percentage is declared a ratio, which is what stops a total row adding them up.
         $this->assertSame('ratio', $columns['margin_percent']['aggregation']);
+
+        // Where there is room for one value, an entry is called by what it was for.
+        $ledger = collect($this->getJson('/api/v1/reports/general_ledger?'.http_build_query($this->window()))->assertOk()->json('data.columns'));
+        $this->assertSame(['description'], $ledger->where('leads', true)->pluck('id')->all());
     }
 
     #[Test]

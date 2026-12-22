@@ -338,7 +338,10 @@ class LegalEntityController extends Controller
                 'optional' => $optional,
                 'fields' => array_map(static fn (string $field): array => [
                     'key' => $field,
-                    ...Words::name('legal_entities.fields.'.$field),
+                    // One word may mean different things: an identifier is a person's, or an account's.
+                    ...Words::name(trans()->has("legal_entities.fields_of.{$key}.{$field}")
+                        ? "legal_entities.fields_of.{$key}.{$field}"
+                        : 'legal_entities.fields.'.$field),
                     'type' => FactField::typeOf($key, $field),
                     'required' => in_array($field, $required, true),
                     'choices' => array_map(static fn (string $choice): array => [
@@ -423,7 +426,8 @@ class LegalEntityController extends Controller
                 'link_state' => $link->link_state,
                 'verified_at' => $link->verified_at?->toIso8601String(),
                 'unlinked_at' => $link->unlinked_at?->toIso8601String(),
-                'reason' => $link->reason,
+                // Written about the company, and may say its name.
+                'reason' => $named($link) ? $link->reason : null,
             ], $links),
             // §5's four kinds of entity, said out loud rather than left for a client to infer from
             // an empty array — "no ERP" and "an ERP nobody has linked yet" are different states and

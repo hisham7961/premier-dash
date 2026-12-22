@@ -130,6 +130,13 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
 
 /* ── One case ─────────────────────────────────────────────────────────────────────────── */
 
+test('a case found by the search opens on its own page and not on the list', async () => {
+    const text = await read('/legal/cases?entity=1&record=3', answers());
+
+    assert.match(text, /The whole matter/);
+    assert.ok(!text.includes('The case file'));
+});
+
 test('the matter is whole from any step of it: what was found, the penalty, the objection, the appeal', async () => {
     const text = await read('/legal/cases/3', answers());
 
@@ -180,6 +187,28 @@ test('a stage asks for the day it needs, and what was decided in both languages'
         await page.fill('What was decided (In Arabic)', 'أُيِّدت.');
         await page.click('Record it');
         assert.deepEqual(sent(page).body, { stage: 'decided', decision_on: '2026-12-21', decision_summary: 'Upheld.', decision_summary_ar: 'أُيِّدت.' });
+    });
+});
+
+test('a draft that stops being an objection stops contesting, and one that left the court loses its name', async () => {
+    const draft = one({ type: 'objection', stage: 'draft', contests_case_id: 1 });
+
+    await read('/legal/cases/3', answers({
+        '/legal/entities/1/cases/3': draft,
+        '/legal/entities/1/risks': { data: [], meta: {} },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/jurisdictions': { data: [] },
+        'PATCH /legal/entities/1/cases/3': draft,
+    }), { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
+        await page.click('Correct the draft');
+        await page.fill('Kind of case', 'claim');
+        await page.fill('Where it is heard', 'between_the_parties');
+        await page.click('Save');
+
+        const { body } = sent(page);
+        assert.deepEqual([body.type, body.contests_case_id, body.forum_name], ['claim', null, null]);
+        // Everything else is sent as it stood: the server reads a draft whole.
+        assert.deepEqual([body.title, body.posture], ['Appeal against the refusal', 'brought_by_us']);
     });
 });
 

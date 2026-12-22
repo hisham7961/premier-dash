@@ -105,6 +105,7 @@ final class AuthorityRegisterTest extends TestCase
         $row = $this->authorities('2024-06-01')[0];
 
         $this->assertSame(['amount' => '250000.125', 'currency' => 'KWD'], $row['limit']);
+        $this->assertSame(['name' => 'Together with somebody else', 'name_ar' => 'بالاشتراك مع غيره'], $row['signs_name']);
         $this->assertSame(['jointly', 'Signatory Two', 'Safe 3, folder 12', 'General manager'], [$row['signs'], $row['jointly_with'], $row['specimen_reference'], $row['role']]);
     }
 

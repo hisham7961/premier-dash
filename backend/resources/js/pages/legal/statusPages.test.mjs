@@ -100,7 +100,7 @@ test('a piece nobody recorded is named once, with what it holds up and where to 
     const missing = { obligations_unknown: 2, obligations_undated: 0, pieces_missing: 1, items: [{ ...piece(), obligations: held }] };
 
     const text = await status(statusReport({ rows: [dutyRow({ status: 'unknown' })], missing }), {}, (page) => {
-        assert.ok(page.all('a').some((link) => link.props.href === '/legal/entities?entity=1'));
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/entities/1/who'));
     });
 
     assert.match(text, /Employees\nNobody has recorded this for the entity\. Record it on the entity, with where it came from\.\nHolds up Example duty 16, Example duty 17\./);

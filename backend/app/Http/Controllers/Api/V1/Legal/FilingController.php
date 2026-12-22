@@ -39,7 +39,7 @@ class FilingController extends Controller
         private readonly CompanyContext $companies,
     ) {}
 
-    /** The register, latest period first. The original and every amendment of it have a row each. */
+    /** The register, the next one to hand in first. The original and every amendment of it have a row each. */
     public function index(Request $request): JsonResponse
     {
         $asked = $request->validate([
@@ -48,13 +48,15 @@ class FilingController extends Controller
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
-        $rows = LegalFiling::query()
+        $register = LegalFiling::query()
             ->with(FilingPresenter::RELATIONS)
             ->when($asked['legal_entity_id'] ?? null, static fn ($query, $entity) => $query->where('legal_entity_id', '=', (int) $entity))
+            ->soonestFirst();
+
+        $rows = (clone $register)
             ->when($asked['status'] ?? null, static fn ($query, $status) => $query->where('status', '=', $status))
-            ->orderByDesc('period_to')
-            ->orderByDesc('id')
             ->paginate((int) ($asked['per_page'] ?? 50));
+        $next = $register->whereNotIn('status', LegalFiling::FILED)->first();
 
         return response()->json([
             'data' => array_map(FilingPresenter::summary(...), $rows->items()),
@@ -67,6 +69,8 @@ class FilingController extends Controller
                     static fn (string $status): array => ['key' => $status, 'label' => LegalFiling::describe($status)['en'], 'label_ar' => LegalFiling::describe($status)['ar']],
                     LegalFiling::STATUSES,
                 ),
+                // Whatever the list is narrowed to.
+                'next' => $next === null ? null : FilingPresenter::summary($next),
                 // The entity's books that are the reader's to see and are not among those chosen.
                 'books_not_shown' => isset($asked['legal_entity_id']) ? $this->booksNotShown((int) $asked['legal_entity_id']) : [],
                 'sending_is_open' => SubmissionGate::isOpen(),
@@ -115,6 +119,7 @@ class FilingController extends Controller
                 'applicability' => $obligation->applicability,
                 'period_from' => $obligation->period_start?->toDateString(),
                 'period_to' => $obligation->period_end?->toDateString(),
+                ...FilingPresenter::period($obligation->period_start, $obligation->period_end),
                 'due_on' => $obligation->due_on?->toDateString(),
                 // What the rule calls the form, whether or not anybody has described it here.
                 'form_code' => $obligation->determinedByVersion?->outcome['form'] ?? null,

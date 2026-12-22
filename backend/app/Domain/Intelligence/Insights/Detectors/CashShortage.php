@@ -190,18 +190,20 @@ final class CashShortage implements Detector
             method: [
                 'en' => 'Today\'s cash position walked forward through '.$statement->horizon->days
                     .' days of open receivables and payables, each moved to the date it is expected '
-                    .'to settle on from that customer\'s own measured payment behaviour'
+                    .'to settle on from that customer\'s own measured payment behaviour, and of tax '
+                    .'on the returns that were filed'
                     .($withAssumptions
-                        ? ', and then through the recurring costs and approved planning assumptions '
-                            .'that exist on no document.'
-                        : '. Recurring costs and planning assumptions are not in this figure.')
+                        ? ', and then through the recurring costs, the approved planning assumptions '
+                            .'and the tax worked out from approved rules, which are on no document.'
+                        : '. Recurring costs, planning assumptions and tax nobody has filed yet are not '
+                            .'in this figure.')
                     .' A bucket is reported only where the balance falls below nothing, not at it.',
                 'ar' => 'وضع النقد اليوم مسيَّراً عبر '.Figures::inline((string) $statement->horizon->days)
                     .' يوماً من الذمم المدينة والدائنة المفتوحة، كلٌّ منها منقول إلى التاريخ '
-                    .'المتوقع لسداده من سلوك سداد ذلك العميل نفسه'
+                    .'المتوقع لسداده من سلوك سداد ذلك العميل نفسه، ومن الضريبة في الإقرارات المُقدَّمة'
                     .($withAssumptions
-                        ? '، ثم عبر التكاليف المتكررة وافتراضات التخطيط المعتمدة التي لا يقوم عليها مستند.'
-                        : '. والتكاليف المتكررة وافتراضات التخطيط ليست في هذا الرقم.')
+                        ? '، ثم عبر التكاليف المتكررة وافتراضات التخطيط المعتمدة والضريبة المحتسبة من القواعد المعتمدة، ولا يقوم على أيٍّ منها مستند.'
+                        : '. والتكاليف المتكررة وافتراضات التخطيط والضريبة التي لم يُقدَّم إقرارها بعد ليست في هذا الرقم.')
                     .' ولا تُعرض الفترة إلا حين يهبط الرصيد دون الصفر، لا عنده.',
             ],
             direction: Insight::DOWN,

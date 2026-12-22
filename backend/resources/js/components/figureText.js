@@ -38,7 +38,11 @@ const OPENERS = ['\u2066', '\u2067', '\u2068'];
  * per-cent sign, and an optional ISO currency code. It has to end on a digit or on one of
  * those two suffixes, or the full stop that ends the sentence is read as part of the number.
  */
-const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/g;
+const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/;
+
+/* A word in Latin letters. With a digit in it, it is a reference such as "CR-1001", whose hyphen is no minus sign. */
+const WORD = /[A-Za-z][A-Za-z\d]*(?:[-\/._][A-Za-z\d]+)*/;
+const WORD_OR_FIGURE = new RegExp(`${WORD.source}|${FIGURE.source}`, 'g');
 
 /*
  * WORD JOINER, after a hyphen between two digits. A browser may end a line there, and it left
@@ -46,7 +50,11 @@ const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/g;
  */
 export const WJ = '\u2060';
 
-const fence = (figure) => LRI + figure.replace(/(\d)-(?=\d)/g, `$1-${WJ}`) + PDI;
+const fence = (piece) => {
+    if (/^[A-Za-z]/.test(piece)) return /\d/.test(piece) ? LRI + piece + PDI : piece;
+
+    return LRI + piece.replace(/(\d)-(?=\d)/g, `$1-${WJ}`) + PDI;
+};
 
 /**
  * A figure, fenced off from the sentence around it.
@@ -100,7 +108,7 @@ export function isolateFigures(text) {
     for (const character of text) {
         if (OPENERS.includes(character)) {
             if (depth === 0) {
-                out += plain.replace(FIGURE, fence);
+                out += plain.replace(WORD_OR_FIGURE, fence);
                 plain = '';
             }
             depth += 1;
@@ -118,5 +126,5 @@ export function isolateFigures(text) {
         else out += character;
     }
 
-    return out + plain.replace(FIGURE, fence);
+    return out + plain.replace(WORD_OR_FIGURE, fence);
 }

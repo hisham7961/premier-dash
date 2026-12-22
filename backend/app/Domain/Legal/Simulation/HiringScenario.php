@@ -30,9 +30,6 @@ final class HiringScenario implements ScenarioBlocks
         'month' => 12, 'quarter' => 4, 'half_year' => 2, 'year' => 1, 'calendar_year' => 1, 'fiscal_year' => 1,
     ];
 
-    /** Subjects that bear on an employer. */
-    private const EMPLOYING = ['payroll_and_social', 'employment', 'corporate_tax', 'licensing'];
-
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -43,7 +40,7 @@ final class HiringScenario implements ScenarioBlocks
 
         foreach ($run->places() as $place) {
             $employer = $this->employer($run, $currency);
-            $found = $this->duties->at($run, $place, $employer, topics: self::EMPLOYING);
+            $found = $this->duties->at($run, $place, $employer, topics: LegalScenarioType::subjects($run->definition->type));
 
             $answer['legal_impact'] = [
                 ...$answer['legal_impact'],

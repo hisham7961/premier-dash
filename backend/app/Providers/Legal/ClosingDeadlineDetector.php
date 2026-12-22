@@ -9,12 +9,13 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Closing\ClosingDeadlines;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingReadiness;
-use App\Domain\Legal\Closing\PeriodName;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\Detectors\Detector;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\ClosingPeriod;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +134,7 @@ final class ClosingDeadlineDetector implements Detector
                 'steps_open' => $steps,
                 'missing_open' => $missing,
             ],
-            deepLink: count($open) === 1 ? '/legal/closing/'.$open[0]['id'] : '/legal/closing',
+            deepLink: count($open) === 1 ? RecordPage::PAGES[ClosingPeriod::class].$open[0]['id'] : '/legal/closing',
             days: $days,
             daysComparison: 'at_most',
             ageExempt: true,

@@ -13,10 +13,12 @@ use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
+use App\Domain\Reporting\ExportNames;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportRunRequest;
@@ -79,6 +81,7 @@ final class ExportController extends Controller
                 'description_ar' => $report->descriptionAr,
                 'category' => $report->category,
                 'formats' => $report->formats,
+                'needs_period' => $report->needsPeriod,
                 'available' => $check['available'],
                 'unavailable_reason' => $check['reason'],
                 'unavailable_reason_ar' => $check['reason_ar'],
@@ -152,6 +155,14 @@ final class ExportController extends Controller
                 'error' => 'format_not_offered',
                 'message' => 'This report is not available in that format.',
                 'formats' => $report->formats,
+            ], 422);
+        }
+
+        if ($report->needsPeriod && ! isset($data['from'], $data['to'])) {
+            return response()->json([
+                'error' => 'period_required',
+                'message' => 'This report covers a period. Choose its first and last day.',
+                'message_ar' => 'هذا التقرير عن فترة محدَّدة. اختر أول يوم فيها وآخر يوم.',
             ], 422);
         }
 
@@ -538,10 +549,14 @@ final class ExportController extends Controller
     private function present(ReportExport $export, User $user): array
     {
         $revoked = $this->noLongerPermitted($export, $user);
+        $name = ExportNames::of($export);
+        $class = ArtifactClass::label((string) $export->artifact_class);
 
         return [
             'id' => $export->id,
             'report' => $export->report_key,
+            'name' => $name['en'],
+            'name_ar' => $name['ar'],
             'format' => $export->format,
             'status' => $export->status,
             'row_count' => $export->row_count,
@@ -560,6 +575,8 @@ final class ExportController extends Controller
             // Kept past the retention window because something rests on it.
             'held' => $export->held_for !== null,
             'artifact_class' => $export->artifact_class,
+            'artifact_class_label' => $class['en'] ?? null,
+            'artifact_class_label_ar' => $class['ar'] ?? null,
             'sha256' => $export->content_sha256,
             'created_at' => $export->created_at?->toIso8601String(),
             // No link for a file this reader may no longer have: the list is what the client

@@ -37,7 +37,8 @@ class _ReportsPanelState extends State<ReportsPanel> {
 
   late String _dataset = widget.only ?? 'requirements';
 
-  /// `{module, status, jurisdiction_id, documents, from, to, columns}`, as the server is asked.
+  /// `{module, status, jurisdiction_id, documents, from, to, columns}`, as the server is asked, and
+  /// the `others` this entity is asked about together with.
   Json _narrowed = const {};
   int _most = _step;
 
@@ -56,6 +57,9 @@ class _ReportsPanelState extends State<ReportsPanel> {
     'documents': _narrowed['documents'],
     'from': _narrowed['from'],
     'to': _narrowed['to'],
+    // Left out altogether where nobody added another: an empty list would name no entity at all.
+    if (listOf(_narrowed['others']) case final others when others.isNotEmpty)
+      'entities': [widget.desk.repository.entityId, for (final one in others) idOf(one)],
   };
 
   /// What can be asked, and what it can be narrowed by.
@@ -67,6 +71,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       ...mapOf(reports['data']),
       'formats': mapOf(reports['meta'])['formats'],
       'documents': mapOf(reports['meta'])['documents'],
+      'others': mapOf(reports['meta'])['entities'],
       'places': places['data'],
       'areas': await repository.openAreas(),
     };
@@ -106,10 +111,23 @@ class _ReportsPanelState extends State<ReportsPanel> {
 
     return RowTile(
       title: isolated('${one['name']}'),
-      lines: [if (one['saved_by'] case final String by) isolated(by)],
+      lines: [
+        if (one['saved_by'] case final String by) isolated(by),
+        if (countOf(one['entities_left_out']) case final closed when closed > 0)
+          strings.plural('legal.compliance.report.leftOut', closed),
+      ],
       onTap: () => _ask(() {
+        final filters = {...mapOf(one['filters'])};
+        final entities = listOf(filters.remove('entities'));
         _dataset = '${one['dataset']}';
-        _narrowed = {...mapOf(one['filters']), 'columns': listOf(one['columns'])};
+        _narrowed = {
+          ...filters,
+          'columns': listOf(one['columns']),
+          'others': [
+            for (final entity in entities)
+              if (idOf(entity) != widget.desk.repository.entityId) '$entity',
+          ],
+        };
         _most = _step;
       }),
       children: [
@@ -164,7 +182,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
               final next = reports.firstWhere((one) => one['key'] == _dataset);
               // Another question has other columns and states, and may know no country and no papers.
               _narrowed = {
-                for (final kept in ['module', 'from', 'to', ..._ofItsOwn(next)])
+                for (final kept in ['module', 'from', 'to', 'others', ..._ofItsOwn(next)])
                   kept: _narrowed[kept],
               };
               _most = _step;
@@ -220,6 +238,8 @@ class _ReportsPanelState extends State<ReportsPanel> {
         named(known['places'], 'id', place, 'name'),
       if (_narrowed['documents'] case final papers?) named(known['documents'], 'value', papers),
       ?_period(strings),
+      for (final other in listOf(_narrowed['others']))
+        isolated(named(known['others'], 'id', other)),
       if (columns.isNotEmpty)
         strings('legal.compliance.report.columns', {
           'shown': columns.length,
@@ -272,6 +292,15 @@ class _ReportsPanelState extends State<ReportsPanel> {
             Question('documents', 'choice', word('documents'), options: rowsOf(known['documents'])),
           Question('from', 'date', word('from'), help: said(strings, report, 'period')),
           Question('to', 'date', word('to')),
+          if (rowsOf(known['others']) case final others when others.isNotEmpty)
+            Question(
+              'others',
+              'choices',
+              word('others'),
+              options: [
+                for (final one in others) {...one, 'value': '${one['id']}'},
+              ],
+            ),
           Question(
             'columns',
             'choices',
@@ -363,6 +392,7 @@ class _ReportRow extends StatelessWidget {
 
   /// What is worth reading of a line before it is opened, likeliest first.
   static const _telling = [
+    'entity',
     'due_on',
     'event',
     'result',
@@ -382,7 +412,10 @@ class _ReportRow extends StatelessWidget {
             when words.isNotEmpty)
           '${column['key']}': (said(strings, column), words),
     };
-    final name = _names.where(facts.containsKey).firstOrNull ?? facts.keys.firstOrNull;
+    final name = [
+      ..._names,
+      ...facts.keys,
+    ].where((key) => key != 'entity' && facts.containsKey(key)).firstOrNull;
     final told = [
       for (final key in _telling)
         if (key != name) ?facts[key]?.$2,
