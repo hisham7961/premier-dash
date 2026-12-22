@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\InventoryThreshold;
 use App\Models\Scopes\CompanyScope;
 
@@ -66,9 +67,9 @@ final class ExpiringStockDetector implements Detector
                     title: $title,
                     titleAr: $titleAr,
                     body: 'Lot '.self::isolated($row['lot']).", {$quantity} on hand, expiry "
-                        .self::isolated($row['expiry_date']).'.',
+                        .PeriodName::day($row['expiry_date'], 'en').'.',
                     bodyAr: 'الدفعة '.self::isolated($row['lot'])."، {$quantity} متوفرة، تنتهي في "
-                        .self::isolated($row['expiry_date']).'.',
+                        .PeriodName::day($row['expiry_date'], 'ar').'.',
                     data: [
                         'lot_id' => $row['lot_id'],
                         'lot' => $row['lot'],

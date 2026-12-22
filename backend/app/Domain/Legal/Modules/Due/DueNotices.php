@@ -11,6 +11,7 @@ use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Support\Figures;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 
@@ -82,7 +83,6 @@ final readonly class DueNotices
     private function noticeOf(int $entityId, DueItem $item, string $step): DueNotice
     {
         [$what, $whatAr] = self::register($item);
-        $on = Figures::inline($item->dueOn);
         $module = ComplianceModuleRegistry::get($item->module);
 
         return new DueNotice(
@@ -91,8 +91,8 @@ final readonly class DueNotices
             item: $item,
             title: $what.': '.self::left($item->daysLeft),
             titleAr: $whatAr.': '.self::leftAr($item->daysLeft),
-            body: "{$item->event}: {$on}.",
-            bodyAr: "{$item->eventAr}: {$on}.",
+            body: $item->event.': '.PeriodName::day($item->dueOn, 'en').'.',
+            bodyAr: $item->eventAr.': '.PeriodName::day($item->dueOn, 'ar').'.',
             link: DueItem::page($item->module, $item->subject, $item->subjectId)."?entity={$entityId}",
             requires: $module->permission === Permissions::LEGAL_VIEW ? null : $module->permission,
         );
