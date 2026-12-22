@@ -29,6 +29,7 @@ use App\Models\User;
  * |---|---|
  * | the title and the reference number, on the kinds that name a party | `legal.view_sensitive_parties` |
  * | a name read off any document, and every quoted passage | `legal.view_sensitive_parties` |
+ * | the original file | `legal.manage_documents` and `legal.view_sensitive_parties` |
  * | the extracted text, ever, to anybody, through this payload | nothing — it is never here |
  *
  * ## Masked in place, never dropped
@@ -70,17 +71,27 @@ final readonly class DocumentDisclosure
      */
     public const MASK = LegalFactKey::MASK;
 
+    /** What a clause is drawn with beside the finding itself, for whoever loads a list of them. */
+    public const CLAUSE_WITH = ['reviewer:id,name', 'extraction:id,version', 'obligation:id,legal_entity_id,due_on'];
+
     public function __construct(
         /** The title and reference of a document whose kind names a party. */
         public bool $parties,
+        /** The original itself. */
+        public bool $files = false,
     ) {}
 
     public static function visibleTo(User $user): self
     {
         // `hasPermission`, which is how this platform asks; `can()` goes through a gate that
         // registers no such ability and would answer false for everybody.
+        $parties = $user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
         return new self(
-            parties: $user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES),
+            parties: $parties,
+            // Any line of a paper can carry a name, so somebody who is refused the lines is refused
+            // the file they are in. Filing papers is not a way round what may be read in them.
+            files: $parties && $user->hasPermission(Permissions::LEGAL_MANAGE_DOCUMENTS),
         );
     }
 
@@ -140,10 +151,12 @@ final readonly class DocumentDisclosure
             'legal_hold' => (bool) $document->legal_hold,
             // Why it is being kept, to a reader who may see parties: a hold usually names a dispute.
             'legal_hold_reason' => $this->parties ? $document->legal_hold_reason : ($document->legal_hold_reason === null ? null : self::MASK),
+            'legal_hold_reason_withheld' => ! $this->parties && $document->legal_hold_reason !== null,
             'legal_hold_at' => $document->legal_hold_at?->toIso8601String(),
             'retain_until' => $document->retain_until?->toDateString(),
             'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
+            'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),
 
             // R22.10: the hash is published so a holder of the original can check the platform's
             // copy against their own, which is the only form of byte verification a client can do.
@@ -214,6 +227,7 @@ final readonly class DocumentDisclosure
             'reviewed_at' => $finding->reviewed_at?->toIso8601String(),
             'extraction_version' => $finding->extraction?->version === null ? null : (int) $finding->extraction->version,
             'legal_obligation_id' => $finding->legal_obligation_id === null ? null : (int) $finding->legal_obligation_id,
+            'obligation_due_on' => $finding->obligation?->due_on?->toDateString(),
             ...$this->passage($finding->quote, $finding->cited_page, $finding->cited_line, $finding->cited_section),
         ];
     }

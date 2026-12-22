@@ -6,6 +6,7 @@ namespace App\Http\Support;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Attachments\AttachmentRefused;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Models\LegalDocument;
 use App\Models\User;
@@ -15,9 +16,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Handing over the original of a legal document, which happens nowhere else.
  *
- * The caller has let the reader through already. This opens the sealed file, compares it with the
- * hash it arrived with, writes one audit row and streams that same copy. In that order: a file that
- * is no longer the one that arrived is not evidence, and is not handed over with a note about it.
+ * The caller has let the reader through to the document already. What is asked here, because every
+ * route that serves one comes through here, is whether they may have the words in it. Then this opens
+ * the sealed file, compares it with the hash it arrived with, writes one audit row and streams that
+ * same copy. In that order: a file that is no longer the one that arrived is not evidence, and is
+ * not handed over with a note about it.
  */
 final class LegalDocumentDelivery
 {
@@ -35,6 +38,14 @@ final class LegalDocumentDelivery
         $attachment = $document->attachment;
 
         abort_if($attachment === null, 404);
+
+        if (! DocumentDisclosure::visibleTo($reader)->files) {
+            return response()->json([
+                'message' => 'The file can name people you may not see, so it is not handed over.',
+                'message_ar' => 'قد يذكر الملف أشخاصاً لا يحق لك الاطلاع عليهم، ولذلك لا يُسلَّم لك.',
+                'problems' => ['withheld:file'],
+            ], 403);
+        }
 
         [$bytes, $problems] = $this->register->openOriginal($document);
 

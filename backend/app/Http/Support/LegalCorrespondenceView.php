@@ -296,7 +296,7 @@ final class LegalCorrespondenceView
                 ->where('legal_document_extraction_id', $reading->id)
                 ->where('clause', Clause::DEMAND)
                 ->where('found', true)
-                ->with(['reviewer:id,name', 'extraction:id,version'])
+                ->with(DocumentDisclosure::CLAUSE_WITH)
                 ->orderBy('cited_page')
                 ->orderBy('cited_line')
                 ->get()

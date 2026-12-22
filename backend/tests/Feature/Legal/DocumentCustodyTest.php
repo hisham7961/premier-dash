@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
@@ -312,6 +313,43 @@ final class DocumentCustodyTest extends TestCase
         foreach (['hold' => ['legal_hold' => true, 'reason' => 'x'], 'retention' => ['retain_until' => '2030-01-01']] as $act => $body) {
             $this->actingAs($uploader)->postJson($this->documentsUrl().'/'.$filed['id'].'/'.$act, $body)->assertForbidden();
         }
+    }
+
+    #[Test]
+    public function somebody_refused_the_words_of_a_paper_is_refused_the_file_they_are_in(): void
+    {
+        $filed = $this->file($this->contractPaper(), 'agreement.pdf', ['classification' => DocumentCategory::CONTRACT]);
+        $url = $this->documentsUrl().'/'.$filed['id'];
+        self::assertTrue($filed['may_download']);
+
+        // They may file papers, and may not see who a paper names.
+        $files = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+        $shown = $this->actingAs($files)->getJson($url)->assertOk()->json('data');
+        self::assertSame([true, false], [$shown['masked'], $shown['may_download']]);
+
+        $answer = $this->actingAs($files)->getJson($url.'/download')->assertForbidden()->assertJsonPath('problems', ['withheld:file']);
+        self::assertStringNotContainsString('agreement', (string) $answer->getContent());
+        self::assertSame(0, AuditLog::query()->where('action', 'legal.document.downloaded')->count());
+
+        // Seeing the names without the authority to take papers out is not enough either.
+        $sees = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
+        self::assertFalse($this->actingAs($sees)->getJson($url)->assertOk()->json('data.may_download'));
+        $this->actingAs($sees)->getJson($url.'/download')->assertForbidden();
+    }
+
+    #[Test]
+    public function a_reader_who_may_not_see_parties_is_told_a_paper_is_held_and_not_why(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->hold($filed['id'], true);
+        $url = $this->documentsUrl().'/'.$filed['id'];
+
+        $shown = $this->actingAs($this->onlooker())->getJson($url)->assertOk()->json('data');
+        self::assertSame([true, true], [$shown['legal_hold'], $shown['legal_hold_reason_withheld']]);
+        self::assertStringNotContainsString('dispute', (string) json_encode($shown));
+
+        $clerk = $this->actingAs($this->clerk())->getJson($url)->assertOk()->json('data');
+        self::assertSame(['A dispute is open', false], [$clerk['legal_hold_reason'], $clerk['legal_hold_reason_withheld']]);
     }
 
     #[Test]

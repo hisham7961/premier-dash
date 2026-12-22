@@ -133,7 +133,8 @@ final class DocumentClauseTest extends TestCase
         self::assertSame(1, LegalObligation::query()->withoutLegalEntityScope()->count());
 
         $shown = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$contract['id'])->json('data.clauses');
-        self::assertSame($duty['id'], collect($shown)->firstWhere('id', $renewal['id'])['legal_obligation_id']);
+        $recorded = collect($shown)->firstWhere('id', $renewal['id']);
+        self::assertSame([$duty['id'], '2028-12-31'], [$recorded['legal_obligation_id'], $recorded['obligation_due_on']]);
         self::assertSame(1, AuditLog::query()->where('action', 'legal.obligation.recorded_from_document')->count());
     }
 
@@ -184,6 +185,13 @@ final class DocumentClauseTest extends TestCase
         $duty = $this->actingAs($this->clerk())->postJson($url.'/renewal-obligation', ['due_on' => '2027-01-01'])->assertCreated()->json('data');
         self::assertSame('Renew a document before it ends', $duty['title']);
         self::assertSame('2027-01-01', $duty['due_on']);
+
+        // The paper says so, so nobody records it twice. A renewal of a date since corrected is not a
+        // renewal of the date it ends on now.
+        $renewal = fn (): ?array => $this->actingAs($this->clerk())->getJson($url)->assertOk()->json('data.renewal');
+        self::assertSame(['obligation_id' => $duty['id'], 'due_on' => '2027-01-01'], $renewal());
+        $this->actingAs($this->clerk())->patchJson($url, ['expires_on' => '2027-06-30'])->assertOk();
+        self::assertNull($renewal());
 
         // It appears in the register of what the entity owes, called what it is.
         $listed = $this->actingAs($this->clerk())->getJson('/api/v1/legal/obligations?legal_entity_id='.$this->cedar->id)->assertOk()->json('data');

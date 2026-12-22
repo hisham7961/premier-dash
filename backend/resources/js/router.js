@@ -375,6 +375,35 @@ export const routes = [
                 component: () => import('./pages/legal/GovernancePage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * The papers the center keeps and the letters it answers, each as a list and a record.
+             * Reading costs `legal.view`. The server withholds what names a party this reader may not
+             * see and refuses the acts they may not take, so the guard asks for nothing further.
+             */
+            {
+                path: '/legal/documents',
+                name: 'legal.documents',
+                component: () => import('./pages/legal/DocumentsPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/documents/:document(\\d+)',
+                name: 'legal.document',
+                component: () => import('./pages/legal/DocumentPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/correspondence',
+                name: 'legal.correspondence',
+                component: () => import('./pages/legal/CorrespondencePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/correspondence/:letter(\\d+)',
+                name: 'legal.letter',
+                component: () => import('./pages/legal/LetterPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
         ],
     },
 

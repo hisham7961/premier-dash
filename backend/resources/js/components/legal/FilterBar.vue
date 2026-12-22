@@ -1,0 +1,64 @@
+<script setup>
+/*
+ * The filters of one list: the ones used every day in a row, and the rest behind a disclosure that
+ * says how many of them are set, so that a list narrowed out of sight never looks like all of it.
+ */
+import { formatNumber } from '../../lib/format.js';
+import { useI18n } from '../../i18n/index.js';
+
+defineProps({
+    /** How many of the filters in the disclosure narrow the list now. */
+    hidden: { type: Number, default: 0 },
+});
+
+const { t, locale } = useI18n();
+</script>
+
+<template>
+  <div class="filters">
+    <div class="filters__row"><slot /></div>
+    <details v-if="$slots.more" class="filters__more" :open="hidden > 0">
+      <summary>
+        {{ t('legal.document.more') }}
+        <span v-if="hidden > 0" class="filters__set num">{{ formatNumber(hidden, { locale }) }}</span>
+      </summary>
+      <div class="filters__row filters__row--more"><slot name="more" /></div>
+    </details>
+  </div>
+</template>
+
+<style scoped>
+.filters { display: grid; gap: 8px; }
+.filters__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 12px;
+}
+.filters__row > :first-child { grid-column: span 2; }
+.filters__row--more { padding-block: 4px 8px; }
+.filters__row--more > :first-child { grid-column: auto; }
+.filters__more { font-size: 13.5px; }
+.filters__more summary {
+    width: fit-content;
+    padding-block: 6px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.filters__more summary:hover { color: var(--text); }
+.filters__set {
+    display: inline-block;
+    min-width: 20px;
+    margin-inline-start: 4px;
+    padding: 0 6px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--brand-ink);
+    background: var(--brand-50);
+    border-radius: 999px;
+}
+@media (max-width: 480px) {
+    .filters__row { grid-template-columns: 1fr; }
+    .filters__row > :first-child { grid-column: auto; }
+}
+</style>

@@ -38,6 +38,9 @@ export const LEGAL_MODULES = [
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
+    { to: '/legal/documents', key: 'documents', group: 'documents', permission: ['legal.view'] },
+    { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
+
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

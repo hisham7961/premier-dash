@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Attachments\AttachmentView;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\DocumentExpiry;
 use App\Domain\Legal\Documents\DocumentLinks;
 use App\Domain\Legal\Documents\DocumentRegister;
@@ -44,6 +45,7 @@ final class LegalDocumentView
         private readonly CompanyContext $companies,
         private readonly DocumentRegister $register,
         private readonly DocumentLinks $links,
+        private readonly DocumentDuties $duties,
         private readonly DocumentExpiry $expiry = new DocumentExpiry,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
@@ -118,6 +120,10 @@ final class LegalDocumentView
             'clauses_looked_for' => $latest?->text === null && $latest?->text_discarded_at === null
                 ? []
                 : Clause::lookedForIn((string) $document->classification),
+            'renewal' => ($renewal = $this->duties->renewalOf($document)) === null ? null : [
+                'obligation_id' => (int) $renewal->id,
+                'due_on' => $renewal->due_on?->toDateString(),
+            ],
             'links' => $this->links->of($document, $disclosure),
             'same_file_as' => $this->mentions($this->register->sameFileAs($document), $reader),
             'access_history' => $this->history($document),
@@ -248,7 +254,7 @@ final class LegalDocumentView
             ->where(static fn ($either) => $either
                 ->where('legal_document_extraction_id', $latest->id)
                 ->orWhere('review_state', '<>', LegalDocumentFinding::PROPOSED))
-            ->with(['reviewer:id,name', 'extraction:id,version'])
+            ->with(DocumentDisclosure::CLAUSE_WITH)
             ->orderByDesc('found')
             ->orderBy('cited_page')
             ->orderBy('cited_line')

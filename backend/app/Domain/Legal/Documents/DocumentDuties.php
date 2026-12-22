@@ -111,13 +111,34 @@ final class DocumentDuties
         return DB::transaction(fn (): array => $this->record($document, [
             'obligation_key' => self::RENEWAL_KEY,
             'topic' => 'licensing',
-            'trigger_key' => 'document:'.$document->id.':expiry:'.$document->expires_on?->toDateString(),
+            'trigger_key' => self::expiryTrigger($document),
             'due_basis' => sprintf('Set by the person who recorded this duty. The document ends on %s.', $document->expires_on?->toDateString()),
             'manual_provenance' => sprintf(
                 'Renewal of document %d, version %d, which ends on %s. Recorded by %s.',
                 $document->id, $document->version, $document->expires_on?->toDateString(), $by->name,
             ),
         ], $dueOn, $by));
+    }
+
+    /**
+     * The duty somebody already recorded for the date this document ends on now.
+     *
+     * Tied to the date and not only to the document: one recorded for a date since corrected is not
+     * a renewal of what the paper says today.
+     */
+    public function renewalOf(LegalDocument $document): ?LegalObligation
+    {
+        return $document->expires_on === null ? null : LegalObligation::query()
+            ->where('legal_entity_id', $document->legal_entity_id)
+            ->where('due_document_id', $document->id)
+            ->where('trigger_key', self::expiryTrigger($document))
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    private static function expiryTrigger(LegalDocument $document): string
+    {
+        return 'document:'.$document->id.':expiry:'.$document->expires_on?->toDateString();
     }
 
     /** "clause 7.2", or the line where the paper numbers nothing. */

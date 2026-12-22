@@ -537,6 +537,51 @@ export const legal = {
             `/legal/entities/${entity}/governance-acts/${act}/registrations/${registration}/withdraw`,
             payload,
         ),
+    jurisdictions: (signal) => api.get('/legal/jurisdictions', { signal }),
+    authorities: (signal) => api.get('/legal/authorities', { signal }),
+
+    /*
+     * The papers. A file goes up as a form and everything else as JSON; `actOnDocument` is every
+     * act on one paper, each at its own address beneath it. The bytes come back through
+     * `downloadDocument` only, because a stored file has no address of its own.
+     */
+    documentVocabulary: (signal) => api.get('/legal/document-vocabulary', { signal }),
+    documents: (entity, params, signal) => api.get(`/legal/entities/${entity}/documents`, { params, signal }),
+    document: (entity, id, signal) => api.get(`/legal/entities/${entity}/documents/${id}`, { signal }),
+    addDocument: (entity, form) => api.post(`/legal/entities/${entity}/documents`, form),
+    editDocument: (entity, id, payload) => api.patch(`/legal/entities/${entity}/documents/${id}`, payload),
+    actOnDocument: (entity, id, act, payload = {}) => api.post(`/legal/entities/${entity}/documents/${id}/${act}`, payload),
+    unlinkDocument: (entity, id, link) => api.delete(`/legal/entities/${entity}/documents/${id}/links/${link}`),
+    documentLinkTargets: (entity, kind, signal) =>
+        api.get(`/legal/entities/${entity}/documents/link-targets`, { params: { kind }, signal }),
+    downloadDocument: (entity, id) => api.raw(`/legal/entities/${entity}/documents/${id}/download`),
+
+    /*
+     * The letters. Nothing here sends one: `moveLetter` records that a person did, with the proof.
+     * `actOnLetter` is every other act on one letter, each at its own address beneath it.
+     */
+    letterVocabulary: (signal) => api.get('/legal/correspondence-vocabulary', { signal }),
+    letters: (entity, params, signal) => api.get(`/legal/entities/${entity}/correspondence`, { params, signal }),
+    letter: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}`, { signal }),
+    openLetter: (entity, payload) => api.post(`/legal/entities/${entity}/correspondence`, payload),
+    editLetter: (entity, id, payload) => api.patch(`/legal/entities/${entity}/correspondence/${id}`, payload),
+    moveLetter: (entity, id, payload) => api.post(`/legal/entities/${entity}/correspondence/${id}/state`, payload),
+    actOnLetter: (entity, id, act, payload = {}) =>
+        api.post(`/legal/entities/${entity}/correspondence/${id}/${act}`, payload),
+    letterDraft: (entity, id, version, signal) =>
+        api.get(`/legal/entities/${entity}/correspondence/${id}/drafts/${version}`, { signal }),
+    letterSources: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}/sources`, { signal }),
+    letterPeople: (entity, id, signal) => api.get(`/legal/entities/${entity}/correspondence/${id}/people`, { signal }),
+    decideRequirement: (entity, id, item, payload) =>
+        api.patch(`/legal/entities/${entity}/correspondence/${id}/requirements/${item}`, payload),
+    removeRequirement: (entity, id, item) =>
+        api.delete(`/legal/entities/${entity}/correspondence/${id}/requirements/${item}`),
+    downloadEvidence: (entity, id, document) =>
+        api.raw(`/legal/entities/${entity}/correspondence/${id}/evidence/${document}/download`),
+    mailboxes: (signal) => api.get('/legal/mailboxes', { signal }),
+    authoriseMailbox: (payload) => api.post('/legal/mailboxes', payload),
+    withdrawMailbox: (mailbox) => api.post(`/legal/mailboxes/${mailbox}/withdrawal`, {}),
+
     tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),
