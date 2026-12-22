@@ -124,6 +124,61 @@ final class CorrespondenceThreadTest extends TestCase
     }
 
     #[Test]
+    public function a_letter_makes_every_declared_move_and_no_other(): void
+    {
+        // Written out here rather than read from the vocabulary, so that a move added there fails.
+        $declared = [
+            CorrespondenceVocabulary::INTERNAL_DRAFT => [CorrespondenceVocabulary::APPROVED, CorrespondenceVocabulary::WITHDRAWN],
+            CorrespondenceVocabulary::APPROVED => [CorrespondenceVocabulary::SENT, CorrespondenceVocabulary::WITHDRAWN],
+            CorrespondenceVocabulary::SENT => [
+                CorrespondenceVocabulary::RECEIVED, CorrespondenceVocabulary::REJECTED,
+                CorrespondenceVocabulary::ACCEPTED, CorrespondenceVocabulary::CLOSED,
+            ],
+            CorrespondenceVocabulary::RECEIVED => [
+                CorrespondenceVocabulary::REJECTED, CorrespondenceVocabulary::ACCEPTED, CorrespondenceVocabulary::CLOSED,
+            ],
+            CorrespondenceVocabulary::REJECTED => [CorrespondenceVocabulary::CLOSED],
+            CorrespondenceVocabulary::ACCEPTED => [CorrespondenceVocabulary::CLOSED],
+            CorrespondenceVocabulary::CLOSED => [],
+            CorrespondenceVocabulary::WITHDRAWN => [],
+        ];
+
+        self::assertEqualsCanonicalizing(CorrespondenceVocabulary::STATES, array_keys($declared));
+
+        foreach ($declared as $from => $allowed) {
+            [$still] = $this->letterThatIs($from);
+
+            foreach (array_diff(array_keys($declared), $allowed) as $to) {
+                [$row, $problems] = $this->threads()->move($still->fresh(), $to, $this->clerk(), $this->proof());
+
+                self::assertNull($row, $from.' -> '.$to.' was allowed');
+                self::assertSame(['illegal_transition:'.$from.'->'.$to], $problems);
+            }
+
+            self::assertSame($from, (string) $still->fresh()->state, 'a refused move leaves it where it was');
+
+            foreach ($allowed as $to) {
+                // The gate makes this one when somebody approves, and the helper goes through the gate.
+                if ($to === CorrespondenceVocabulary::APPROVED) {
+                    $this->approvedDraft();
+
+                    continue;
+                }
+
+                [$letter, $approval] = $this->letterThatIs($from);
+                [$moved, $problems] = $this->threads()->move(
+                    $letter->fresh(), $to, $this->clerk(), $this->proof(),
+                    $to === CorrespondenceVocabulary::SENT ? $approval : null,
+                );
+
+                self::assertSame([], $problems, $from.' -> '.$to);
+                self::assertSame($to, (string) $moved?->state);
+                self::assertSame(['from_state' => $from, 'to_state' => $to], $moved->events()->get()->last()?->only(['from_state', 'to_state']));
+            }
+        }
+    }
+
+    #[Test]
     public function a_terminal_state_is_terminal(): void
     {
         [$thread] = $this->threads()->open($this->notice($this->proof()), $this->clerk());
@@ -634,6 +689,28 @@ final class CorrespondenceThreadTest extends TestCase
         self::assertSame(CorrespondenceVocabulary::APPROVED, (string) $moved->state);
 
         return [$moved, (int) $approval->id];
+    }
+
+    /** @return array{0: LegalCorrespondence, 1: int|null} a letter in that state, and the approval it holds */
+    private function letterThatIs(string $state): array
+    {
+        [$letter, $approval] = match ($state) {
+            CorrespondenceVocabulary::APPROVED => $this->approvedDraft(),
+            CorrespondenceVocabulary::SENT => $this->sentThread(),
+            CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::WITHDRAWN => [
+                $this->threads()->open($this->reply(), $this->clerk())[0], null,
+            ],
+            default => [$this->threads()->open($this->notice($this->proof()), $this->clerk())[0], null],
+        };
+
+        if ((string) $letter->state !== $state) {
+            [$letter, $problems] = $this->threads()->move($letter, $state, $this->clerk(), $this->proof());
+            self::assertSame([], $problems);
+        }
+
+        self::assertSame($state, (string) $letter?->state);
+
+        return [$letter, $approval];
     }
 
     /** @return array{0: LegalCorrespondence, 1: int} */
