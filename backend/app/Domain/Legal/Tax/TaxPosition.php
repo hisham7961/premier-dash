@@ -106,26 +106,10 @@ final class TaxPosition
         return $metric->state === Metric::OK;
     }
 
-    /**
-     * A figure this reader may not see, named rather than dropped.
-     *
-     * §4's rule about coverage applies to money too: a figure absent from a payload reads as a
-     * figure that is nought, so every figure is returned and the ones that are withheld say which
-     * grant would open them.
-     */
-    private static function withheld(string $permission): Metric
-    {
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'This figure needs the '.$permission.' permission.',
-            ['permission' => $permission],
-            'يتطلب هذا الرقم صلاحية '.$permission.'.',
-        );
-    }
-
     public function __construct(
         private readonly RulesInForce $rules = new RulesInForce,
         private readonly RateDecision $decision = new RateDecision,
+        private readonly CreditsApplied $credits = new CreditsApplied,
     ) {}
 
     /**
@@ -168,16 +152,20 @@ final class TaxPosition
         $classified = $this->classified($decision, $currency);
         $estimated = $this->estimate($classified, $rates, $decision, $currency);
 
+        // Against the estimate itself, before it is withheld from anybody: what a reader may see of
+        // the credits is settled there, for the figures and the lists together.
+        $credits = $this->credits->against($entity, TaxType::VAT, $from, $to, $estimated, $currency, $disclosure);
+
         // Withheld at the end rather than skipped at the start, so that a reader holding one half
         // still gets the other's shape: the basis counts, the rules in force and the reasons a
         // shape was not settled are the same answer whoever is asking.
         if (! $disclosure->recorded) {
-            $collected = self::withheld('finance.view_tax');
-            $paid = self::withheld('finance.view_tax');
-            $base = self::withheld('finance.view_tax');
-            $classified['total'] = self::withheld('finance.view_tax');
-            $classified['covered'] = self::withheld('finance.view_tax');
-            $classified['uncovered'] = self::withheld('finance.view_tax');
+            $collected = TaxDisclosure::withheld('finance.view_tax');
+            $paid = TaxDisclosure::withheld('finance.view_tax');
+            $base = TaxDisclosure::withheld('finance.view_tax');
+            $classified['total'] = TaxDisclosure::withheld('finance.view_tax');
+            $classified['covered'] = TaxDisclosure::withheld('finance.view_tax');
+            $classified['uncovered'] = TaxDisclosure::withheld('finance.view_tax');
         }
 
         return [
@@ -193,21 +181,26 @@ final class TaxPosition
                 'tax_paid' => $paid,
                 'tax_net' => $disclosure->recorded
                     ? $this->net($collected, $paid, $currency)
-                    : self::withheld('finance.view_tax'),
+                    : TaxDisclosure::withheld('finance.view_tax'),
                 'taxable_base' => $base,
                 'sales_base' => $classified['total'],
                 'base_at_a_decided_rate' => $classified['covered'],
                 'base_without_a_decided_rate' => $classified['uncovered'],
-                'tax_estimated' => $disclosure->modelled ? $estimated : self::withheld('legal.view_financial_exposure'),
+                'tax_estimated' => $disclosure->modelled ? $estimated : TaxDisclosure::withheld('legal.view_financial_exposure'),
                 // The gap needs both halves. A reader allowed only one of them cannot be shown it,
                 // and the reason says which grant is missing rather than reporting the two figures
                 // as incomparable — which would be true of the figures and false of the reader.
                 'estimate_difference' => match (true) {
-                    ! $disclosure->modelled => self::withheld('legal.view_financial_exposure'),
-                    ! $disclosure->recorded => self::withheld('finance.view_tax'),
+                    ! $disclosure->modelled => TaxDisclosure::withheld('legal.view_financial_exposure'),
+                    ! $disclosure->recorded => TaxDisclosure::withheld('finance.view_tax'),
                     default => $this->difference($estimated, $collected, $classified, $currency),
                 },
             ],
+            // R10.16: the estimate again, what the credits on the register take from it, and what
+            // is left, as three figures. `tax_estimated` above stays the liability before any
+            // credit, so a credit approved this morning never moves the figure that is compared
+            // with what Odoo posted.
+            'credits' => $credits,
             // What the figures were computed over, so a reader can tell a complete answer from a
             // narrow one. §4's control tower publishes its denominator for the same reason.
             'basis' => [
@@ -396,6 +389,9 @@ final class TaxPosition
             return [
                 'versions' => [],
                 'rates' => [],
+                // Present in this shape too. `for()` publishes it whatever the answer was, and an
+                // entity nobody has placed yet used to come back as a server error for want of it.
+                'ambiguous' => [],
                 'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
                 'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
             ];

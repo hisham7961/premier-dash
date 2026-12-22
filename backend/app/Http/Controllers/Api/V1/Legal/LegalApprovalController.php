@@ -295,7 +295,7 @@ class LegalApprovalController extends Controller
         return [
             'id' => (int) $row->id,
             'operation' => $row->operation,
-            'operation_label' => __('legal.approval_operation.'.$row->operation),
+            'operation_label' => $this->labelOf((string) $row->operation),
             'subject_type' => $row->subject_type,
             'subject_id' => $row->subject_id === null ? null : (int) $row->subject_id,
             'subject_version' => $row->subject_version,
@@ -321,5 +321,19 @@ class LegalApprovalController extends Controller
                 && ! ($second && $mine),
             'is_mine' => $mine,
         ];
+    }
+
+    /**
+     * What an operation is called, in the reader's language.
+     *
+     * Looked up in the list rather than asked for by its path. An operation's key has dots in it
+     * and the translator reads every dot as a level down, so `legal.approval_operation.legal.…`
+     * was never found and the queue showed the key itself.
+     */
+    private function labelOf(string $operation): string
+    {
+        $labels = __('legal.approval_operation');
+
+        return is_array($labels) && is_string($labels[$operation] ?? null) ? $labels[$operation] : $operation;
     }
 }

@@ -132,7 +132,7 @@ final class ClosingReadiness
             // R12.14's artifact key, as far as this workstream can honestly produce one. See
             // `fingerprint()` for what it does and does not cover.
             'source_fingerprint' => $fingerprint,
-            'how_this_was_measured' => $this->methodology($holding, $checklist, $blockers, $ledger),
+            'how_this_was_measured' => $this->howMeasured($holding, $checklist, $blockers, $ledger),
             'disclaimer' => self::disclaimer(),
         ];
     }
@@ -511,7 +511,7 @@ final class ClosingReadiness
      * @param  array<string, mixed>  $ledger
      * @return array<string, mixed>
      */
-    private function methodology(array $holding, array $checklist, array $blockers, array $ledger): array
+    private function howMeasured(array $holding, array $checklist, array $blockers, array $ledger): array
     {
         /** @var list<array<string, mixed>> $items */
         $items = $checklist['items'];

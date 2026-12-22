@@ -51,15 +51,14 @@ final class DataQualityController extends Controller
             'data' => $report,
             'meta' => [
                 'conditions' => QualityRegistry::conditions(),
-                'note' => 'Every condition V3 §30 names is evaluated here against the mirror and '
-                    .'the records the synchronisation and the reconciliation wrote down. Odoo is '
-                    .'not contacted, and no quality percentage is published — see methodology.',
+                'note' => 'Every condition listed here is evaluated against the mirror and the '
+                    .'records the synchronisation and the reconciliation wrote down. Odoo is not '
+                    .'contacted, and no quality percentage is published — see methodology.',
                 // Both languages, like every other note this API returns. Without the Arabic the
                 // screen printed an English paragraph at the foot of an Arabic page, which is
                 // the one place on it a reader was told how the page works.
-                'note_ar' => 'تُقيَّم هنا كل حالة يسمّيها البند ٣٠ من الإصدار الثالث مقابل المرآة '
-                    .'والسجلات التي كتبتها المزامنة والمطابقة. ولا يُتصل بأودو، ولا تُنشر نسبة '
-                    .'جودة — انظر المنهجية.',
+                'note_ar' => 'تُقيَّم كل حالة مدرجة هنا مقابل المرآة والسجلات التي كتبتها '
+                    .'المزامنة والمطابقة. ولا يُتصل بأودو، ولا تُنشر نسبة جودة — انظر المنهجية.',
             ],
         ]);
     }

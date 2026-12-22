@@ -29,6 +29,23 @@ final class RuleOutcomeTest extends TestCase
             'basis' => 'Taxable supplies and imports',
         ]];
 
+        // R10.17's relief, once for each thing a law may say about carrying a loss forward. The
+        // numbers are fixtures and belong to no country.
+        yield 'a loss relief for a number of years' => [RuleOutcome::LOSS_RELIEF, self::relief()];
+
+        yield 'a loss relief with no end' => [RuleOutcome::LOSS_RELIEF, self::relief([
+            'carry_forward' => 'indefinite',
+            'carry_forward_years' => null,
+            'cap' => '100',
+        ])];
+
+        yield 'a loss relief that only reaches back' => [RuleOutcome::LOSS_RELIEF, self::relief([
+            'carry_forward' => 'none',
+            'carry_forward_years' => null,
+            'carry_back_years' => 1,
+            'cap' => 0,
+        ])];
+
         yield 'a rate' => [RuleOutcome::RATE, [
             'rate' => '5',
             'unit' => 'percent',
@@ -85,6 +102,25 @@ final class RuleOutcomeTest extends TestCase
             'from' => 'period_end',
             'scope' => 'Tax invoices and credit notes',
         ]];
+    }
+
+    /**
+     * A loss relief that says everything it has to, for a case to change one thing about.
+     *
+     * @param  array<string, mixed>  $with
+     * @return array<string, mixed>
+     */
+    private static function relief(array $with = []): array
+    {
+        return [
+            'tax' => 'corporate_income',
+            'carry_forward' => 'years',
+            'carry_forward_years' => 4,
+            'cap' => '60.5',
+            'unit' => 'percent',
+            'basis' => 'A fixture, and the law of nowhere',
+            ...$with,
+        ];
     }
 
     #[Test]
@@ -278,6 +314,55 @@ final class RuleOutcomeTest extends TestCase
                 'unit' => 'percent',
             ]),
         );
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function reliefsThatSayTooLittleOrTooMuch(): iterable
+    {
+        // The four things nothing may be assumed about. Read as silence, each would be a larger
+        // relief than anybody approved, and a smaller tax.
+        yield 'no tax' => [['tax' => null], ['missing:tax']];
+        yield 'no word on carrying forward' => [
+            ['carry_forward' => null, 'carry_forward_years' => null],
+            ['missing:carry_forward'],
+        ];
+        yield 'no ceiling' => [['cap' => null], ['missing:cap']];
+        yield 'a ceiling with no unit' => [['unit' => null], ['missing:unit', 'needs_a_unit:cap']];
+
+        // A tax with no losses to carry.
+        yield 'the sales tax' => [['tax' => 'vat'], ['this_tax_bears_no_losses:loss_relief']];
+        yield 'a tax nobody knows' => [['tax' => 'window_tax'], ['malformed:tax']];
+
+        // The word and the number are one answer.
+        yield 'years, and no number' => [['carry_forward_years' => null], ['needs_a_number_of_years:loss_relief']];
+        yield 'nought years' => [['carry_forward_years' => 0], ['needs_a_number_of_years:loss_relief']];
+        yield 'never, for four years' => [['carry_forward' => 'none'], ['years_are_for_a_term_in_years:loss_relief']];
+        yield 'for ever, for four years' => [['carry_forward' => 'indefinite'], ['years_are_for_a_term_in_years:loss_relief']];
+        yield 'a word nobody declared' => [
+            ['carry_forward' => 'unlimited', 'carry_forward_years' => null],
+            ['malformed:carry_forward'],
+        ];
+        yield 'years as text' => [['carry_forward_years' => '4'], ['malformed:carry_forward_years']];
+        yield 'fewer than nought' => [['carry_back_years' => -1], ['malformed:carry_back_years']];
+        yield 'a mistyped year' => [['carry_forward_years' => 2026], ['malformed:carry_forward_years']];
+
+        // A share of a profit, exactly.
+        yield 'an amount for a ceiling' => [['unit' => 'currency:AED'], ['a_ceiling_is_a_percentage:loss_relief']];
+        yield 'more than all of it' => [['cap' => '100.01'], ['a_ceiling_is_between_0_and_100:loss_relief']];
+        yield 'less than none of it' => [['cap' => '-1'], ['a_ceiling_is_between_0_and_100:loss_relief']];
+        yield 'a float' => [['cap' => 60.5], ['float_is_not_exact:cap']];
+        yield 'words' => [['cap' => 'most of it'], ['not_a_decimal:cap']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('reliefsThatSayTooLittleOrTooMuch')]
+    public function a_loss_relief_says_exactly_what_it_allows(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::LOSS_RELIEF, self::relief($with)));
     }
 
     #[Test]
