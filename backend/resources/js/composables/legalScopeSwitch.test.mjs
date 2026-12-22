@@ -11,7 +11,20 @@ import assert from 'node:assert/strict';
 import { openPage } from '../testing/openPage.mjs';
 import { legalEntities, money } from '../testing/legal.mjs';
 
-const after = (milliseconds, body) => () => new Promise((resolve) => setTimeout(() => resolve(body), milliseconds));
+/** An answer the test keeps in its hand until it chooses to give it. */
+function held() {
+    let give;
+    const answer = new Promise((resolve) => { give = resolve; });
+
+    return { answer: () => answer, give };
+}
+
+async function until(happened, what) {
+    for (let tries = 0; ! happened(); tries += 1) {
+        assert.ok(tries < 1000, `${what} never happened`);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+}
 
 const position = (net) => ({
     data: {
@@ -27,25 +40,43 @@ const position = (net) => ({
 });
 
 test('the late answer of the entity just left is dropped', async () => {
+    const late = held();
     const page = await openPage('/legal/tax-position?entity=2', {
         answers: {
             '/legal/entities': legalEntities({ name: 'Harbour Trading' }, { name: 'Saltmarsh Trading' }),
-            '/legal/entities/1/tax-position': after(60, position('111.111')),
-            '/legal/entities/2/tax-position': after(5, position('222.222')),
+            '/legal/entities/1/tax-position': late.answer,
+            '/legal/entities/2/tax-position': position('222.222'),
         },
     });
+    const asked = (entity) => page.asked.filter((request) => request.path === `/legal/entities/${entity}/tax-position`).length;
+    const shown = (figure) => page.text().includes(figure);
 
-    assert.match(page.text(), /222\.222/);
+    /** Chooses an entity and does not wait for what it brings, as a reader does not. */
+    const choose = (entity) => {
+        const chooser = page.all('select').find((field) => field.text().includes('Saltmarsh Trading'));
+        chooser.options.forEach((option) => { option.selected = String(option._value ?? option.props.value) === String(entity); });
+        Object.assign(chooser, { value: entity, _value: entity });
 
-    // The slow one is asked for first and answered last.
-    const left = page.fill('Legal entity', 1);
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    assert.doesNotMatch(page.text(), /222\.222/, 'the figures of one entity stood under the name of another while the new ones came');
-    await page.fill('Legal entity', 2);
-    await left;
+        return page.fire(chooser, 'change');
+    };
 
-    assert.equal(page.asked.filter((request) => request.path === '/legal/entities/1/tax-position').length, 1, 'the slow answer was never asked for, so nothing was tried');
-    assert.match(page.text(), /222\.222/);
-    assert.doesNotMatch(page.text(), /111\.111/);
+    try {
+        assert.ok(shown('222.222'));
+
+        const left = choose(1);
+        await until(() => asked(1) === 1, 'the question about the first entity');
+        await until(() => ! shown('222.222'), 'taking the figures of the second entity down');
+
+        // The reader goes back, and only then does the first answer come.
+        const back = choose(2);
+        await until(() => asked(2) === 2, 'the question about the second entity');
+        late.give(position('111.111'));
+        await Promise.all([left, back]);
+
+        assert.ok(shown('222.222'));
+        assert.ok(! shown('111.111'), 'the figures of the entity just left stand under the name of the other');
+    } finally {
+        late.give(position('111.111'));
+    }
     page.close();
 });
