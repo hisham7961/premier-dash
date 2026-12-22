@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Business\Subscriptions\SubscriptionAvailability;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -145,6 +148,101 @@ final class MirroredBooks
         return $odooId;
     }
 
+    /** A tax of one country, or of none that Odoo names. */
+    public function tax(string $name, ?string $country, string $use = 'sale', string $rate = '5'): int
+    {
+        $odooId = $this->odooId();
+
+        DB::table('taxes')->insert([
+            ...$this->owned($odooId),
+            'name' => $name,
+            'type_tax_use' => $use,
+            'amount_type' => 'percent',
+            'amount' => $rate,
+            'country_code' => $country,
+        ]);
+
+        return $odooId;
+    }
+
+    public function fiscalPosition(string $name, ?string $country): int
+    {
+        $odooId = $this->odooId();
+
+        DB::table('fiscal_positions')->insert([...$this->owned($odooId), 'name' => $name, 'country_code' => $country]);
+
+        return $odooId;
+    }
+
+    /** Units of the currency for one unit of the company's own, from this day on, as Odoo keeps it. */
+    public function rate(string $currency, string $date, string $rate): void
+    {
+        DB::table('currency_rates')->insert([
+            'odoo_connection_id' => $this->company->odoo_connection_id,
+            'odoo_id' => $this->odooId(),
+            'company_id' => $this->company->id,
+            'currency_code' => $currency,
+            'base_currency_code' => $this->company->currency_code,
+            'rate_date' => $date,
+            'rate' => $rate,
+            'inverse_rate' => (string) BigDecimal::one()->dividedBy($rate, 12, RoundingMode::HalfUp),
+            'source' => 'odoo',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * A subscription and what was observed of it, one row for every day something changed.
+     *
+     * @param  array<string, array{0: string, 1: string, 2?: string}>  $history  day => state, monthly amount, billing cycle
+     */
+    public function subscription(string $name, array $history, ?int $partner = null): object
+    {
+        $last = end($history);
+        $order = $this->order($name, (string) array_key_first($history), [['subtotal' => $last[1]]], [
+            'partner' => $partner, 'is_subscription' => true, 'subscription_state' => $last[0], 'recurring_monthly' => $last[1],
+        ]);
+
+        foreach ($history as $day => $row) {
+            DB::table('subscription_observations')->insert([
+                'odoo_connection_id' => $this->company->odoo_connection_id,
+                'company_id' => $this->company->id,
+                'sales_order_id' => $order->id,
+                'order_odoo_id' => $order->odoo_id,
+                'observed_on' => $day,
+                'subscription_state' => $row[0],
+                'recurring_monthly' => $row[1],
+                'currency_code' => $this->company->currency_code,
+                'billing_cycle_key' => $row[2] ?? 'month',
+                'first_sighting' => $day === array_key_first($history),
+            ]);
+        }
+
+        return $order;
+    }
+
+    /** The observer ran on every day from one to another, and this Odoo account does record subscriptions. */
+    public function watched(string $from, string $to): self
+    {
+        DB::table('odoo_connections')->where('id', $this->company->odoo_connection_id)->update([
+            'subscription_state' => SubscriptionAvailability::DISCOVERED, 'subscription_shape' => SubscriptionAvailability::ORDER_FLAG,
+        ]);
+
+        for ($day = CarbonImmutable::parse($from); $day->toDateString() <= $to; $day = $day->addDay()) {
+            DB::table('subscription_observation_runs')->insert([
+                'odoo_connection_id' => $this->company->odoo_connection_id,
+                'observed_on' => $day->toDateString(),
+                'subscriptions_seen' => 1,
+                'observations_written' => 0,
+                'ran_at' => $day->toDateString().' 03:00:00',
+            ]);
+        }
+
+        return $this;
+    }
+
     /**
      * One document with everything a posted one has.
      *
@@ -164,6 +262,8 @@ final class MirroredBooks
         $refund = str_ends_with($type, '_refund');
         $sale = str_starts_with($type, 'out_');
         $sign = $refund ? '-1' : '1';
+        // Odoo signs a total by which way the money goes: a bill is negative, and its refund positive.
+        $flow = $sale !== $refund ? '1' : '-1';
         $state = $with['state'] ?? 'posted';
         $odooId = $with['odoo_id'] ?? $this->odooId();
         $account = $with['account'] ?? ($sale
@@ -197,9 +297,9 @@ final class MirroredBooks
             'amount_tax' => $tax,
             'amount_total' => $total,
             'amount_residual' => $total,
-            'amount_untaxed_signed' => $inBooks((string) BigDecimal::of($untaxed)->multipliedBy($sign)),
-            'amount_total_signed' => $inBooks((string) BigDecimal::of($total)->multipliedBy($sign)),
-            'amount_residual_signed' => $inBooks((string) BigDecimal::of($total)->multipliedBy($sign)),
+            'amount_untaxed_signed' => $inBooks((string) BigDecimal::of($untaxed)->multipliedBy($flow)),
+            'amount_total_signed' => $inBooks((string) BigDecimal::of($total)->multipliedBy($flow)),
+            'amount_residual_signed' => $inBooks((string) BigDecimal::of($total)->multipliedBy($flow)),
             'company_currency_code' => $this->company->currency_code,
             'rate_to_company' => $rate,
             'journal_odoo_id' => $this->journal($sale ? 'sale' : 'purchase'),
@@ -554,6 +654,20 @@ final class MirroredBooks
         }
 
         return (object) ['id' => $id, 'odoo_id' => $odooId, 'name' => $name];
+    }
+
+    /** A quantity on a shelf, with the value Odoo gives it or none. */
+    public function stock(string $quantity, ?string $value, string $usage = 'internal'): void
+    {
+        DB::table('inventory_balances')->insert([
+            ...array_diff_key($this->owned($this->odooId()), ['created_at' => true, 'updated_at' => true]),
+            'product_odoo_id' => 900001,
+            'location_odoo_id' => 8,
+            'location_usage' => $usage,
+            'quantity' => $quantity,
+            'value' => $value,
+            'currency_code' => $this->company->currency_code,
+        ]);
     }
 
     /** @return array<string, mixed> */

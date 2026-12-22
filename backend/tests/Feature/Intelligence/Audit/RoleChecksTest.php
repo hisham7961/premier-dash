@@ -11,8 +11,6 @@ use App\Domain\Intelligence\Audit\CheckResult;
 use App\Models\AccountingAccount;
 use App\Models\AccountRole;
 use App\Models\Company;
-use Brick\Math\BigDecimal;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -286,9 +284,9 @@ final class RoleChecksTest extends AuditTestCase
     {
         $account = $this->books->account('asset_current', 'Fixture stock');
         $this->role($account, AccountRoles::STOCK_VALUATION);
-        $this->stock('10', '400.000');
-        $this->stock('5', '100.002');
-        $this->stock('3', '90.000', 'customer');
+        $this->books->stock('10', '400.000');
+        $this->books->stock('5', '100.002');
+        $this->books->stock('3', '90.000', 'customer');
         $this->books->entry('STK/1', '2026-05-05', [[$account, '500.000', '0'], [$this->books->account('liability_current', 'Fixture accrual'), '0', '500.000']]);
 
         self::assertSame(CheckResult::CLEAN, $this->examine('stock_against_books', to: '2026-07-31')->status, 'Two lines may each be a coin out.');
@@ -309,28 +307,14 @@ final class RoleChecksTest extends AuditTestCase
     {
         $account = $this->books->account('asset_current', 'Fixture stock');
         $this->role($account, AccountRoles::STOCK_VALUATION);
-        $this->stock('10', '400.000');
-        $this->stock('5', null);
+        $this->books->stock('10', '400.000');
+        $this->books->stock('5', null);
         $this->books->entry('STK/1', '2026-05-05', [[$account, '400.000', '0'], [$this->books->account('liability_current', 'Fixture accrual'), '0', '400.000']]);
 
         $result = $this->examine('stock_against_books', to: '2026-07-31');
 
         self::assertSame([CheckResult::NOT_CHECKED, CheckResult::SOURCE_NOT_HELD], [$result->status, $result->code]);
         self::assertSame(['stock_lines' => 2, 'stock_lines_without_a_value' => 1], $result->figures);
-    }
-
-    /**
-     * The rows of a table without its keys, each amount without its trailing noughts.
-     *
-     * @param  list<array<string, ?string>>  $rows
-     * @return list<list<?string>>
-     */
-    private static function plain(array $rows): array
-    {
-        return array_map(static fn (array $row): array => array_map(
-            static fn (?string $value): ?string => is_numeric($value) ? (string) BigDecimal::of($value)->strippedOfTrailingZeros() : $value,
-            array_values($row),
-        ), $rows);
     }
 
     private function role(object $account, string $role, ?Company $company = null): void
@@ -357,21 +341,5 @@ final class RoleChecksTest extends AuditTestCase
         $this->books->entry($name, $date, $put
             ? [[$this->books->account('asset_cash', 'Fixture bank'), $amount, '0'], [$account, '0', $amount]]
             : [[$account, $amount, '0'], [$this->books->account('income', 'Fixture sales'), '0', $amount]]);
-    }
-
-    private function stock(string $quantity, ?string $value, string $usage = 'internal'): void
-    {
-        DB::table('inventory_balances')->insert([
-            'odoo_connection_id' => $this->home->odoo_connection_id,
-            'odoo_id' => $this->books->odooId(),
-            'company_id' => $this->home->id,
-            'product_odoo_id' => 900001,
-            'location_odoo_id' => 8,
-            'location_usage' => $usage,
-            'quantity' => $quantity,
-            'value' => $value,
-            'currency_code' => 'KWD',
-            'synced_at' => now(),
-        ]);
     }
 }

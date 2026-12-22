@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Audit\CompanyCheck;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
 use App\Domain\Tax\TaxConsistency;
+use App\Models\CompanyTaxSetting;
 
 /**
  * Where the owner's statement about tax and Odoo's record of it disagree.
@@ -27,6 +28,11 @@ use App\Domain\Tax\TaxConsistency;
  */
 final class TaxSettingsAgreement extends CompanyCheck
 {
+    private const UNSTATED = [
+        'Nobody has said whether this company is registered for tax, so its recorded tax could not be compared with a registration.',
+        'لم يذكر أحد إن كانت هذه الشركة مسجَّلة ضريبياً، فتعذّرت مقارنة ضريبتها المسجَّلة بأي تسجيل.',
+    ];
+
     public function __construct(private readonly TaxConsistency $consistency) {}
 
     public function key(): string
@@ -88,6 +94,17 @@ final class TaxSettingsAgreement extends CompanyCheck
 
         $findings = $this->consistency->findingsFor($books->companyId, $books->range);
         $figures = ['tax_disagreements' => count($findings), 'companies_examined' => 1];
+        $unstated = CompanyTaxSetting::forCompany($books->companyId)->registration_state === CompanyTaxSetting::UNKNOWN;
+
+        // Two sides are compared here, and an owner who has said nothing has given only one.
+        if ($findings === [] && $unstated) {
+            return $books->during($books->table('invoice_taxes', 't'), 't.invoice_date')->where('t.move_state', 'posted')->exists()
+                ? CheckResult::notChecked(self::said(...self::UNSTATED), CheckResult::NOT_CLASSIFIED)
+                : self::nothing(
+                    'No tax was recorded in this period, and nobody has said whether the company is registered for tax, so there is nothing to compare.',
+                    'لم تُسجَّل ضريبة في هذه الفترة، ولم يذكر أحد إن كانت الشركة مسجَّلة ضريبياً، فلا شيء يُقارَن.',
+                );
+        }
 
         if ($findings === []) {
             return CheckResult::clean(1, $figures);
@@ -123,6 +140,7 @@ final class TaxSettingsAgreement extends CompanyCheck
             evidenceCapped: count($findings) > $books->evidenceLimit,
             figures: $figures,
             affectedPeriods: $books->months(),
+            unjudged: $unstated ? [self::leftOut(true, ...self::UNSTATED)] : [],
         );
     }
 }

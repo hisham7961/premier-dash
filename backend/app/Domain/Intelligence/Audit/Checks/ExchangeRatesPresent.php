@@ -68,15 +68,16 @@ final class ExchangeRatesPresent extends CompanyCheck
             'Both conversion legs are put to the application\'s own converter. First, every '
                 .'distinct currency and posting date on which a document was issued in a '
                 .'currency other than its company\'s; a day the converter would refuse is reported '
-                .'with the number of documents that fall on it. Second, each company\'s own book '
-                .'currency against each currency a reader reports in, at the end of every month of '
-                .'this period: the leg every ledger figure travels even when no document needed '
-                .'the first.',
+                .'with the number of documents that fall on it. Second, unless the books are being '
+                .'checked on their own, each company\'s own book currency against each currency a '
+                .'reader reports in, at the end of every month of this period: the leg every ledger '
+                .'figure travels even when no document needed the first.',
             'تُعرَض مرحلتا التحويل كلتاهما على محوِّل العملات في التطبيق. أولاً كل تركيب '
                 .'مختلف من عملة وتاريخ تُرحَّل فيه مستندات بعملة غير عملة شركتها، ويُذكَر كل '
-                .'يوم يرفضه المحوِّل مع عدد المستندات الواقعة فيه. وثانياً عملة دفاتر كل شركة في '
-                .'مقابل كل عملة يُبلَّغ بها، في نهاية كل شهر من هذه المدة: وهي المرحلة التي يمر '
-                .'بها كل رقم في دفتر الأستاذ ولو لم يحتج أي مستند إلى المرحلة الأولى.',
+                .'يوم يرفضه المحوِّل مع عدد المستندات الواقعة فيه. وثانياً، ما لم تكن الدفاتر تُفحص '
+                .'وحدها، عملة دفاتر كل شركة في مقابل كل عملة يُبلَّغ بها، في نهاية كل شهر من هذه '
+                .'المدة: وهي المرحلة التي يمر بها كل رقم في دفتر الأستاذ ولو لم يحتج أي مستند إلى '
+                .'المرحلة الأولى.',
         );
     }
 
@@ -137,8 +138,9 @@ final class ExchangeRatesPresent extends CompanyCheck
             );
         }
 
-        // Leg 2. Unconditional: a company needs it whether or not any document needed leg 1.
-        $reporting = $this->bookToReporting($books);
+        // Leg 2, whether or not any document needed leg 1. Skipped only where the question is about
+        // the books and not about reading them in another currency.
+        $reporting = $books->booksAlone ? ['missing' => [], 'examined' => 0] : $this->bookToReporting($books);
         $examined = $days->count() + $reporting['examined'];
 
         if ($examined === 0) {
@@ -175,7 +177,7 @@ final class ExchangeRatesPresent extends CompanyCheck
                 'days_examined' => $examined,
                 'book_to_reporting_without_a_rate' => count($reporting['missing']),
             ], $beyond ? [[
-                'count' => 1,
+                'count' => null,
                 'en' => 'This period has more currency days than one run examines. The earliest '.self::MAX_DAYS.' were examined; choose a shorter period to reach the rest.',
                 'ar' => 'في هذه المدة أيام عملات أكثر مما يفحصه تشغيل واحد. فُحِصت أول '.self::MAX_DAYS.' منها، فاختر فترة أقصر لبلوغ الباقي.',
             ]] : []);

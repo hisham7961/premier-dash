@@ -15,6 +15,7 @@ use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
+use App\Domain\Intelligence\Audit\CheckResult;
 
 /**
  * "Do the books hold together?" — answered by queries, not by a second opinion.
@@ -51,8 +52,10 @@ final class AuditTool implements AiTool
             .'journal entries balance, that settlement flags agree with remaining balances, that '
             .'each invoice\'s tax matches its own tax lines, that the tax settings agree with what '
             .'Odoo recorded, that an exchange rate governs every foreign-currency posting day, '
-            .'which documents are dated ahead of today, and how much is still in draft and so '
-            .'excluded from every figure. The application decides what is wrong; report what it '
+            .'which documents are dated ahead of today, how much is still in draft and so '
+            .'excluded from every figure, numbering, duplicates and credit notes, payments and '
+            .'orders against invoices, the ledger against the documents, and movements with owners, '
+            .'lenders and related parties. The application decides what is wrong; report what it '
             .'returns and do not add findings, judgements or causes of your own. A check that '
             .'could not run is listed separately and is not a clean result — say so rather than '
             .'implying everything was checked.';
@@ -196,7 +199,8 @@ final class AuditTool implements AiTool
      *
      * The method sentence travels with the finding on purpose: a reader who disagrees should
      * be able to disagree with the rule, not only with the number, and a model asked "why do
-     * you say that" has the rule in front of it rather than having to invent one.
+     * you say that" has the rule in front of it rather than having to invent one. A check that
+     * found nothing is a row in the table above and is only here for what it could not judge.
      *
      * @param  list<array<string, mixed>>  $findings
      * @return list<array<string, mixed>>
@@ -206,6 +210,27 @@ final class AuditTool implements AiTool
         $detail = [];
 
         foreach ($findings as $finding) {
+            $open = array_map(static fn (array $note): array => [
+                'records' => $note['count'],
+                'why' => $arabic ? $note['ar'] : $note['en'],
+            ], $finding['unjudged']);
+
+            if ($finding['status'] !== CheckResult::FOUND) {
+                if ($open !== []) {
+                    $detail[] = [
+                        'check' => $finding['check'],
+                        'title' => $arabic ? $finding['title_ar'] : $finding['title'],
+                        'status' => $finding['status'],
+                        'examined' => $finding['examined'],
+                        'could_not_judge' => $open,
+                    ];
+                }
+
+                continue;
+            }
+
+            $aboutPeople = $this->audit->check($finding['check'])?->permission() === Permissions::LEGAL_VIEW_SENSITIVE_PARTIES;
+
             $detail[] = [
                 'check' => $finding['check'],
                 'title' => $arabic ? $finding['title_ar'] : $finding['title'],
@@ -214,17 +239,16 @@ final class AuditTool implements AiTool
                 'severity' => $finding['severity'],
                 'examined' => $finding['examined'],
                 'affected' => $finding['affected'],
-                'amount' => $finding['amount'],
-                'currency' => $finding['currency'],
+                'amount' => $aboutPeople ? null : $finding['amount'],
+                'currency' => $aboutPeople ? null : $finding['currency'],
                 'confidence' => $finding['confidence'],
                 'affected_periods' => $finding['affected_periods'],
                 'what_to_do' => $arabic ? $finding['remediation_ar'] : $finding['remediation'],
-                'examples' => array_map(static fn (array $row): array => self::example($row, $arabic), $finding['evidence']),
+                // What passed between a company and its owners is counted here and read there.
+                'examples' => $aboutPeople ? [] : array_map(static fn (array $row): array => self::example($row, $arabic), $finding['evidence']),
+                'examples_are_in_the_audit_page_only' => $aboutPeople,
                 'more_exist' => $finding['evidence_capped'],
-                'could_not_judge' => array_map(static fn (array $note): array => [
-                    'records' => $note['count'],
-                    'why' => $arabic ? $note['ar'] : $note['en'],
-                ], $finding['unjudged']),
+                'could_not_judge' => $open,
             ];
         }
 
@@ -245,8 +269,13 @@ final class AuditTool implements AiTool
         $values = [];
 
         foreach ($row['values'] ?? [] as $value) {
-            $label = (string) ($arabic ? $value['label_ar'] : $value['label']);
-            $values[$label] = $value['withheld'] ?? false ? null : trim($value['value'].' '.($value['currency'] ?? ''));
+            // A value that asks for a permission of its own was opened for this reader, not for a model.
+            if ($value['restricted'] ?? false) {
+                continue;
+            }
+
+            $said = $arabic ? ($value['value_ar'] ?? $value['value']) : $value['value'];
+            $values[(string) ($arabic ? $value['label_ar'] : $value['label'])] = trim($said.' '.($value['currency'] ?? ''));
         }
 
         return array_filter([

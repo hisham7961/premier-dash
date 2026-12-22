@@ -21,11 +21,22 @@ use App\Domain\Analytics\Support\DateRange;
  */
 final class AuditScope
 {
-    /** @param  list<int>  $companyIds */
+    /**
+     * @param  list<int>  $companyIds  whose books are examined
+     * @param  bool  $booksAlone  only what the books need to agree with themselves: whether some
+     *                            reader could have them converted is not a question about them
+     * @param  list<int>  $besideIds  companies whose records may be read as the other side of a
+     *                                transaction and are not themselves examined. A scheduled run
+     *                                looks at one company at a time and would otherwise never see
+     *                                both sides; what it finds names the other company, and is shown
+     *                                only to somebody who may open both
+     */
     public function __construct(
         public readonly array $companyIds,
         public readonly DateRange $range,
         public readonly int $evidenceLimit = 5,
+        public readonly bool $booksAlone = false,
+        public readonly array $besideIds = [],
     ) {}
 
     public function isEmpty(): bool
@@ -44,6 +55,8 @@ final class AuditScope
             array_values(array_intersect($this->companyIds, $companyIds)),
             $this->range,
             $this->evidenceLimit,
+            $this->booksAlone,
+            $this->besideIds,
         );
     }
 }

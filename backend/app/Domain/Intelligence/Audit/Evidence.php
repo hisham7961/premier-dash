@@ -28,20 +28,18 @@ final class Evidence
      */
     public static function shownTo(User $reader, array $row): array
     {
-        $row['values'] = array_map(static function (array $fact) use ($reader): array {
-            $needs = (array) ($fact['needs'] ?? []);
-            unset($fact['needs']);
+        return self::opened($row, static fn (string $permission): bool => $reader->hasPermission($permission));
+    }
 
-            foreach ($needs as $permission) {
-                if (! $reader->hasPermission($permission)) {
-                    return [...$fact, 'value' => null, 'withheld' => true];
-                }
-            }
-
-            return [...$fact, 'withheld' => false];
-        }, $row['values'] ?? []);
-
-        return $row;
+    /**
+     * For an answer that is nobody's in particular: whatever needs a permission stays shut.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function allShownToNobody(array $rows): array
+    {
+        return array_map(static fn (array $row): array => self::opened($row, static fn (): bool => false), $rows);
     }
 
     /**
@@ -51,5 +49,32 @@ final class Evidence
     public static function allShownTo(User $reader, array $rows): array
     {
         return array_map(static fn (array $row): array => self::shownTo($reader, $row), $rows);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  callable(string): bool  $holds
+     * @return array<string, mixed>
+     */
+    private static function opened(array $row, callable $holds): array
+    {
+        $row['values'] = array_map(static function (array $fact) use ($holds): array {
+            $needs = (array) ($fact['needs'] ?? []);
+            unset($fact['needs']);
+            // Still marked for a reader who may see it, so that whoever writes it somewhere else (a
+            // file, a model's prompt) knows it was opened for them and not for whoever reads that.
+            $fact['restricted'] = $needs !== [];
+
+            foreach ($needs as $permission) {
+                if (! $holds($permission)) {
+                    // Both languages of it: a value in words is written twice.
+                    return [...array_diff_key($fact, ['value_ar' => true]), 'value' => null, 'withheld' => true];
+                }
+            }
+
+            return [...$fact, 'withheld' => false];
+        }, $row['values'] ?? []);
+
+        return $row;
     }
 }

@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\DB;
 final readonly class CompanyBooks
 {
     /**
-     * @param  list<int>  $sisterIds  the other companies in scope that live in the same Odoo account
+     * @param  list<int>  $sisterIds  the other companies that may be read and live in the same Odoo account
      */
     private function __construct(
         public int $companyId,
@@ -36,6 +36,7 @@ final readonly class CompanyBooks
         public DateRange $range,
         public int $evidenceLimit,
         public array $sisterIds,
+        public bool $booksAlone,
     ) {}
 
     /** @return list<self> in the owner's order */
@@ -46,12 +47,12 @@ final readonly class CompanyBooks
         }
 
         $companies = Company::query()
-            ->whereIn('id', $scope->companyIds)
+            ->whereIn('id', array_unique([...$scope->companyIds, ...$scope->besideIds]))
             ->orderBy('sequence')
             ->orderBy('id')
             ->get(['id', 'odoo_connection_id', 'currency_code', 'country_code']);
 
-        return $companies->map(static fn (Company $company): self => new self(
+        return $companies->whereIn('id', $scope->companyIds)->map(static fn (Company $company): self => new self(
             (int) $company->id,
             (int) $company->odoo_connection_id,
             strtoupper((string) $company->currency_code),
@@ -62,6 +63,7 @@ final readonly class CompanyBooks
                 ->where('odoo_connection_id', $company->odoo_connection_id)
                 ->where('id', '!=', $company->id)
                 ->pluck('id')->map(intval(...))->values()->all(),
+            $scope->booksAlone,
         ))->values()->all();
     }
 

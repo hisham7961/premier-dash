@@ -11,6 +11,7 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Models\Company;
 use App\Models\OdooConnection;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\MirroredBooks;
@@ -93,6 +94,33 @@ abstract class AuditTestCase extends TestCase
     protected function conditions(CheckResult $result): array
     {
         return array_column($result->figures['conditions'] ?? [], 'affected', 'condition');
+    }
+
+    /**
+     * The rows of a table without its keys, each amount without its trailing noughts.
+     *
+     * @param  list<array<string, ?string>>  $rows
+     * @return list<list<?string>>
+     */
+    protected static function plain(array $rows): array
+    {
+        return array_map(static fn (array $row): array => array_map(self::bare(...), array_values($row)), $rows);
+    }
+
+    protected static function bare(?string $value): ?string
+    {
+        return is_numeric($value) ? (string) BigDecimal::of($value)->strippedOfTrailingZeros() : $value;
+    }
+
+    /**
+     * What stands behind one piece of evidence, without its labels.
+     *
+     * @param  array<string, mixed>  $row
+     * @return list<?string>
+     */
+    protected static function values(array $row): array
+    {
+        return array_column($row['values'], 'value');
     }
 
     /** @return list<string> every permission a check of this engine asks for, and the ones those refine */

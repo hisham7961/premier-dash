@@ -7,14 +7,19 @@ namespace App\Domain\Intelligence\Audit;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\Audit\Checks\BankStatementAgreement;
 use App\Domain\Intelligence\Audit\Checks\CreditNoteOrigins;
+use App\Domain\Intelligence\Audit\Checks\CrossBorderTreatment;
+use App\Domain\Intelligence\Audit\Checks\DeductionCandidates;
 use App\Domain\Intelligence\Audit\Checks\DeferredRevenue;
 use App\Domain\Intelligence\Audit\Checks\DeliveredNotInvoiced;
 use App\Domain\Intelligence\Audit\Checks\DocumentNumbering;
 use App\Domain\Intelligence\Audit\Checks\DocumentReferences;
 use App\Domain\Intelligence\Audit\Checks\DocumentTotalsAgreement;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
+use App\Domain\Intelligence\Audit\Checks\EvidenceCoverage;
 use App\Domain\Intelligence\Audit\Checks\ExchangeRatesPresent;
 use App\Domain\Intelligence\Audit\Checks\FixedAssets;
+use App\Domain\Intelligence\Audit\Checks\ForeignExchange;
+use App\Domain\Intelligence\Audit\Checks\IntercompanyMirrors;
 use App\Domain\Intelligence\Audit\Checks\InvoicedBeyondOrdered;
 use App\Domain\Intelligence\Audit\Checks\InvoiceTaxAgreement;
 use App\Domain\Intelligence\Audit\Checks\LedgerRevenueAgreement;
@@ -27,7 +32,10 @@ use App\Domain\Intelligence\Audit\Checks\PostingDates;
 use App\Domain\Intelligence\Audit\Checks\PurchaseAgreement;
 use App\Domain\Intelligence\Audit\Checks\ReceivedNotBilled;
 use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
+use App\Domain\Intelligence\Audit\Checks\RelatedPartyTransactions;
 use App\Domain\Intelligence\Audit\Checks\StockAgainstBooks;
+use App\Domain\Intelligence\Audit\Checks\SubscriptionRevenue;
+use App\Domain\Intelligence\Audit\Checks\TaxCollectedAndPaid;
 use App\Domain\Intelligence\Audit\Checks\TaxSettingsAgreement;
 use App\Domain\Intelligence\Audit\Checks\UnclassifiedExpenses;
 use App\Domain\Intelligence\Audit\Checks\UnmatchedPayments;
@@ -116,6 +124,35 @@ final class BooksAudit
         DeferredRevenue::class,
         FixedAssets::class,
         StockAgainstBooks::class,
+
+        // Tax, borders and currencies.
+        TaxCollectedAndPaid::class,
+        DeductionCandidates::class,
+        CrossBorderTreatment::class,
+        ForeignExchange::class,
+
+        // Two parties the business knows, and the income that repeats.
+        RelatedPartyTransactions::class,
+        IntercompanyMirrors::class,
+        SubscriptionRevenue::class,
+
+        // The paper behind all of it.
+        EvidenceCoverage::class,
+    ];
+
+    /**
+     * Whether the books agree with themselves: what a period is held against before it is closed.
+     *
+     * @var list<class-string<LedgerCheck>>
+     */
+    public const FOR_A_CLOSE = [
+        EntriesBalance::class,
+        ReconciliationConsistency::class,
+        InvoiceTaxAgreement::class,
+        TaxSettingsAgreement::class,
+        ExchangeRatesPresent::class,
+        PostingDates::class,
+        UnpostedDocuments::class,
     ];
 
     /** @var list<LedgerCheck> */
@@ -172,18 +209,57 @@ final class BooksAudit
         app(CompanyContext::class)->resolve($reader, $scope->companyIds);
 
         // And the checks are handed that intersection, not what the caller asked for.
-        $scope = $scope->within(app(CompanyContext::class)->ids());
+        return $this->report(
+            $scope->within(app(CompanyContext::class)->ids()),
+            $this->checks,
+            static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
+            static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
+        );
+    }
 
+    /**
+     * The checks a close is held against, run for no reader in particular.
+     *
+     * A signature binds to the state of the books, which is one thing, and not to what the person
+     * asking happened to be allowed to see of it. The caller has authorised the companies already
+     * and withholds from its own answer what a reader may not read.
+     *
+     * Only the checks that ask whether the books agree with themselves. The rest look for things
+     * worth asking about, and several of them say "not checked" for as long as the copy holds no
+     * bank statement or a company has not named its accounts: a period held open by one of those
+     * would never close.
+     *
+     * @return array{clean: bool, checks_run: int, findings: list<array<string, mixed>>, not_checked: list<array<string, mixed>>, withheld: list<string>, companies: list<int>, period: array<string, mixed>, coverage: list<array<string, mixed>>}
+     */
+    public function runForTheBooks(AuditScope $scope): array
+    {
+        return $this->report(
+            $scope,
+            array_values(array_filter(
+                $this->checks,
+                static fn (LedgerCheck $check): bool => in_array($check::class, self::FOR_A_CLOSE, true),
+            )),
+            static fn (): bool => true,
+            Evidence::allShownToNobody(...),
+        );
+    }
+
+    /**
+     * @param  list<LedgerCheck>  $checks
+     * @param  callable(?string): bool  $permits
+     * @param  callable(list<array<string, mixed>>): list<array<string, mixed>>  $shown
+     * @return array<string, mixed>
+     */
+    private function report(AuditScope $scope, array $checks, callable $permits, callable $shown): array
+    {
         $coverage = AuditCoverage::of($scope);
         $findings = [];
         $notChecked = [];
         $withheld = [];
         $ran = 0;
 
-        foreach ($this->checks as $check) {
-            $permission = $check->permission();
-
-            if ($permission !== null && ! $reader->hasPermission($permission)) {
+        foreach ($checks as $check) {
+            if (! $permits($check->permission())) {
                 $withheld[] = $check->key();
 
                 continue;
@@ -213,7 +289,7 @@ final class BooksAudit
                 'affected' => $result->affected,
                 'amount' => $result->amount,
                 'currency' => $result->currency,
-                'evidence' => Evidence::allShownTo($reader, $result->evidence),
+                'evidence' => $shown($result->evidence),
                 'evidence_capped' => $result->evidenceCapped,
                 'figures' => $result->figures,
                 'finding_type' => $check->key(),
@@ -314,6 +390,9 @@ final class BooksAudit
             'reason' => $row['said']['en'] ?? '',
             'reason_ar' => $row['said']['ar'] ?? '',
             'code' => $row['code'],
+            // It looked and the period holds nothing of the kind. Not a clean result either, and
+            // not the same as a check that could not look.
+            'nothing_to_check' => $row['code'] === CheckResult::NOTHING_TO_EXAMINE,
             'companies' => $row['companies'],
             'figures' => $result->ran() ? [] : $result->figures,
         ], array_values($rows));
