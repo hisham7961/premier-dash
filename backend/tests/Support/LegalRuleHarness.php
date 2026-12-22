@@ -165,6 +165,19 @@ trait LegalRuleHarness
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
             ],
+            // The same question of everything the business does, and of every country it sells into.
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+            'markets' => [
+                'type' => RuleInputs::COUNTRY_CODE,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::MARKET,
+                'reads' => RuleInputs::READS_SET,
+            ],
         ];
 
         return array_filter(

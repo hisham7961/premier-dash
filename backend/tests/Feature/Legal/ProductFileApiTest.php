@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalSourceVersion;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\ProductComplianceProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -235,7 +236,21 @@ final class ProductFileApiTest extends TestCase
         self::assertSame('Fixture authority publication', $saved->json('data.classification.source'));
 
         // How the books group it is shown on the product and never in place of the class above.
-        self::assertArrayHasKey('category', $this->ask($this->reader, 'GET', "products/{$this->product->id}")->json('data'));
+        $elsewhere = $this->connection->replicate();
+        $elsewhere->forceFill(['name' => 'Another account', 'base_url' => 'https://other.odoo.example', 'is_active' => false])->save();
+
+        foreach ([$elsewhere->id => 'Another account\'s group', $this->connection->id => 'Synthetic care'] as $connection => $name) {
+            ProductCategory::query()->create([
+                'odoo_connection_id' => $connection, 'odoo_id' => 77, 'name' => $name, 'complete_name' => 'All / '.$name,
+            ]);
+        }
+
+        $this->product->forceFill(['category_odoo_id' => 77])->save();
+
+        self::assertSame(
+            'All / Synthetic care',
+            $this->ask($this->reader, 'GET', "products/{$this->product->id}")->json('data.category'),
+        );
         self::assertArrayNotHasKey('category', $saved->json('data'));
     }
 

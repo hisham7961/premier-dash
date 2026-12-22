@@ -186,7 +186,11 @@ final class LegalProductController extends Controller
     {
         $asOf = self::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]));
         $reader = $request->user();
-        $product->loadMissing(['brand:id,name', 'category']);
+        $product->loadMissing(['brand:id,name']);
+
+        // Asked of this row and not eager loaded: a category is found by its Odoo id within the
+        // product's own account, and an eager load has no product to take the account from.
+        $category = $product->category()->first();
 
         $files = ProductComplianceProfile::query()
             ->where('product_id', $product->id)
@@ -214,7 +218,7 @@ final class LegalProductController extends Controller
                 'brand' => $product->brand?->name,
                 // How the books group it. It says nothing about how a regulator classifies it, and
                 // each file carries that beside its own source.
-                'category' => $product->category?->complete_name ?? $product->category?->name,
+                'category' => $category?->complete_name ?? $category?->name,
                 'files' => $files->map(fn (ProductComplianceProfile $file): array => $view->brief($file, $asOf, $reader))->all(),
                 'formulations' => $formulations->map(static fn (ProductFormulation $row): array => [
                     ...ProductFileView::formulation($row),

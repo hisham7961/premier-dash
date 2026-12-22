@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Obligations;
+
+use App\Domain\Legal\Rules\RuleReach;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
+use Carbon\CarbonImmutable;
+
+/**
+ * Whose law may reach a legal entity on a date: where it is, and where it only deals.
+ *
+ * One answer for the scan that works obligations out and for the screens that explain it, so that a
+ * page cannot name a country the scan never asked.
+ */
+final class EntityJurisdictions
+{
+    /**
+     * Every jurisdiction this entity answers to on a date, and their ancestors.
+     *
+     * An entity registered in an emirate answers to the emirate and to the country above it, so each
+     * jurisdiction brings its lineage. Establishments count while they are open and registrations
+     * while they are in force: a branch closed last year does not create this year's obligations, and
+     * §9's dates are what decide, not the row's presence.
+     *
+     * @return list<int>
+     */
+    public static function places(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        $date = $asOf->toDateString();
+        $direct = [];
+
+        if ($entity->jurisdiction_id !== null) {
+            $direct[] = (int) $entity->jurisdiction_id;
+        }
+
+        $establishments = $entity->establishments()
+            ->whereNotNull('jurisdiction_id')
+            ->where(fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $date))
+            ->where(fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $date))
+            ->pluck('jurisdiction_id');
+
+        $registrations = $entity->registrations()
+            ->whereNotNull('jurisdiction_id')
+            ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
+            ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
+            ->pluck('jurisdiction_id');
+
+        foreach ([$establishments, $registrations] as $set) {
+            foreach ($set as $id) {
+                $direct[] = (int) $id;
+            }
+        }
+
+        $withAncestors = [];
+
+        foreach (array_values(array_unique($direct)) as $id) {
+            $jurisdiction = Jurisdiction::query()->find($id);
+
+            if (! $jurisdiction instanceof Jurisdiction) {
+                continue;
+            }
+
+            foreach ($jurisdiction->lineage() as $node) {
+                $withAncestors[] = (int) $node->id;
+            }
+        }
+
+        return array_values(array_unique($withAncestors));
+    }
+
+    /**
+     * The jurisdictions this entity is not in and is recorded as dealing with, and the facts that
+     * say so.
+     *
+     * An asserted market makes the question askable and never answerable: the rule is put, and
+     * answers `unknown` until somebody has verified the fact. What a model proposed is not read.
+     *
+     * @param  list<int>  $present  the jurisdictions {@see self::places()} answered with
+     * @return array<int, list<string>>
+     */
+    public static function markets(LegalEntity $entity, CarbonImmutable $asOf, array $present): array
+    {
+        $facts = LegalEntityFact::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereIn('fact_key', RuleReach::MARKET_FACTS)
+            ->authoritative()
+            ->effectiveOn($asOf)
+            ->orderBy('id')
+            ->get(['id', 'legal_entity_id', 'fact_key', 'value']);
+
+        $found = [];
+
+        foreach ($facts as $fact) {
+            $value = is_array($fact->value) ? $fact->value : [];
+            $within = fn () => Jurisdiction::query()->where('country_code', (string) ($value['country'] ?? ''));
+
+            // A region the registry does not hold in that country falls back to the country, which
+            // is what the fact says for certain.
+            $jurisdiction = $within()->where('code', (string) ($value['jurisdiction_code'] ?? ''))->first()
+                ?? $within()->where('level', 'country')->first();
+
+            foreach ($jurisdiction?->lineage() ?? [] as $node) {
+                if (! in_array((int) $node->id, $present, true)) {
+                    $found[(int) $node->id][] = (string) $fact->fact_key;
+                }
+            }
+        }
+
+        return array_map(static fn (array $keys): array => array_values(array_unique($keys)), $found);
+    }
+}

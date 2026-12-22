@@ -163,9 +163,11 @@ final class LegalFactKey
             // for masking.
             self::LICENSED_ACTIVITY => [false, ['label'], ['code', 'classification', 'authority']],
             self::ACTUAL_ACTIVITY => [false, ['label'], ['code', 'classification', 'evidence']],
-            self::MARKET => [false, ['country'], ['channel', 'since']],
-            self::CUSTOMER_COUNTRY => [false, ['country'], ['share_note']],
-            self::SUPPLIER_COUNTRY => [false, ['country'], ['share_note']],
+            // A region inside the country, by the code the jurisdiction registry gives it: an
+            // emirate or a free zone can ask for what the country above it does not.
+            self::MARKET => [false, ['country'], ['jurisdiction_code', 'channel', 'since']],
+            self::CUSTOMER_COUNTRY => [false, ['country'], ['jurisdiction_code', 'share_note']],
+            self::SUPPLIER_COUNTRY => [false, ['country'], ['jurisdiction_code', 'share_note']],
             self::EMPLOYEE_COUNT => [false, ['count'], ['basis', 'jurisdiction_code']],
             self::TAX_CLASSIFICATION => [false, ['classification'], ['authority', 'basis', 'jurisdiction_code']],
             self::FISCAL_PERIOD => [false, ['start_month', 'start_day'], ['basis']],

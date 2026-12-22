@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -2221,7 +2222,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('products', [LegalProductController::class, 'index'])->name('products.index');
                 Route::get('products/{product}', [LegalProductController::class, 'show'])->whereNumber('product')->name('products.show');
                 Route::get('products/{product}/batches', [LegalProductController::class, 'batches'])->whereNumber('product')->name('products.batches');
-                Route::get('product-files/{profile}', [LegalProductFileController::class, 'show'])->whereNumber('file')->name('product-files.show');
+                Route::get('product-files/{profile}', [LegalProductFileController::class, 'show'])->whereNumber('profile')->name('product-files.show');
                 Route::get('product-parties', [LegalProductPartyController::class, 'index'])->name('product-parties.index');
                 Route::get('product-adverse-events', [LegalProductSafetyController::class, 'index'])->name('product-adverse-events.index');
                 Route::get('product-adverse-events/{event}', [LegalProductSafetyController::class, 'show'])->whereNumber('event')->name('product-adverse-events.show');
@@ -2229,7 +2230,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('product-recalls/{recall}', [LegalProductRecallController::class, 'show'])->whereNumber('recall')->name('product-recalls.show');
 
                 Route::middleware('permission:legal.manage_documents')
-                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'file', 'record', 'held'])
+                    ->whereNumber(['product', 'entity', 'party', 'site', 'certificate', 'claim', 'profile', 'record', 'held'])
                     ->group(function (): void {
                         Route::post('products/{product}/files', [LegalProductFileController::class, 'store'])->name('products.files.store');
                         Route::post('products/{product}/formulations', [LegalProductController::class, 'storeFormulation'])->name('products.formulations.store');
@@ -2272,7 +2273,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                 Route::middleware(['permission:legal.approve_actions', 'reauth'])
-                    ->whereNumber(['file', 'verdict', 'recall', 'text'])
+                    ->whereNumber(['profile', 'verdict', 'recall', 'text'])
                     ->group(function (): void {
                         Route::prefix('product-files/{profile}/verdicts/{verdict}')->name('product-files.verdicts.')->group(function (): void {
                             Route::post('decision-request', [LegalProductFileController::class, 'requestVerdictDecision'])->name('decision-request');
@@ -2282,6 +2283,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::prefix('product-recalls/{recall}/texts/{text}')->name('product-recalls.texts.')->group(function (): void {
                             Route::post('approval-request', [LegalProductRecallController::class, 'requestTextApproval'])->name('approval-request');
                             Route::post('approve', [LegalProductRecallController::class, 'approveText'])->name('approve');
+                        });
+                    });
+
+                /*
+                 * What a business does, where it deals, and what that brings with it.
+                 *
+                 *   `legal.view`              one entity's activities, markets and requirements, and
+                 *                             what is held about each activity in each country.
+                 *   `legal.manage_entities`   record an activity or a market, confirm it against a
+                 *                             document, and say when it stopped.
+                 */
+                Route::get('activity-coverage', [LegalIndustryController::class, 'coverage'])->name('activity-coverage');
+                Route::prefix('entities/{entity}/activities')->name('entities.activities.')
+                    ->whereNumber(['entity', 'fact'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalIndustryController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                            Route::post('/', [LegalIndustryController::class, 'store'])->name('store');
+                            Route::post('{fact}/confirmation', [LegalIndustryController::class, 'confirm'])->name('confirm');
+                            Route::post('{fact}/end', [LegalIndustryController::class, 'end'])->name('end');
                         });
                     });
             });

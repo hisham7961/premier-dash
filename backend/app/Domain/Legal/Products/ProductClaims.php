@@ -7,7 +7,6 @@ namespace App\Domain\Legal\Products;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -302,11 +301,5 @@ final readonly class ProductClaims
             'rule_title_ar' => $verdict->ruleVersion?->rule?->title_ar,
             'decided_at' => $verdict->decided_at?->toIso8601String(),
         ];
-    }
-
-    /** The kind of rule a verdict may cite, for the form that offers them. */
-    public static function ruleKind(): string
-    {
-        return RuleOutcome::PRODUCT_REQUIREMENT;
     }
 }
