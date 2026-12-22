@@ -199,6 +199,39 @@ final class DocumentSearchTest extends TestCase
     }
 
     #[Test]
+    public function each_figure_above_the_list_opens_exactly_the_papers_it_counted(): void
+    {
+        $licence = ['classification' => DocumentCategory::COMMERCIAL_LICENCE];
+        $dated = fn (string $ends): int => $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl(), $licence + ['title' => 'Ends '.$ends, 'expires_on' => $ends, 'expiry_provenance' => 'asserted'])
+            ->assertCreated()->json('data.id');
+
+        $dated(now()->subDays(3)->toDateString());
+        $dated(now()->addDays(20)->toDateString());
+        $held = $dated(now()->addYears(2)->toDateString());
+        $this->actingAs($this->clerk())->postJson($this->documentsUrl().'/'.$held.'/hold', ['legal_hold' => true, 'reason' => 'A synthetic question'])->assertOk();
+        // Read off the paper and confirmed by nobody: in the queue, and in no count of days.
+        $this->file($this->pdf(["TRADE LICENCE\nExpiry Date: 31/01/2027"]), 'licence.pdf', $licence);
+
+        $summary = $this->search([])['meta']['summary'];
+        $opens = [
+            'total' => [],
+            'current' => ['state' => 'active'],
+            'lapsed' => ['state' => 'active', 'expiry' => 'lapsed', 'authoritative_expiry' => 1],
+            'lapsing' => ['state' => 'active', 'expiry' => 'lapsing', 'authoritative_expiry' => 1],
+            'awaiting_review' => ['state' => 'active', 'awaiting_review' => 1],
+            'on_hold' => ['held' => 1],
+        ];
+
+        self::assertSame(array_keys($opens), array_keys($summary), 'a new figure needs the rows it opens');
+
+        foreach ($opens as $figure => $filter) {
+            self::assertSame($summary[$figure], $this->search($filter)['meta']['total'], $figure);
+            self::assertGreaterThan(0, $summary[$figure], $figure.' has to count something here');
+        }
+    }
+
+    #[Test]
     public function what_nobody_has_looked_at_can_be_asked_for_and_leaves_the_queue_when_somebody_has(): void
     {
         $filed = $this->file($this->pdf(["TRADE LICENCE\nExpiry Date: 31/01/2027"]), 'licence.pdf', ['classification' => DocumentCategory::COMMERCIAL_LICENCE]);

@@ -188,6 +188,40 @@ final class CorrespondenceInboxTest extends TestCase
     }
 
     #[Test]
+    public function each_figure_above_the_list_opens_exactly_the_letters_it_counted(): void
+    {
+        foreach (['2027-01-10', '2027-01-22', '2027-02-04'] as $day) {
+            $this->deadlineConfirmed($this->letterRecorded()['id'], $day);
+        }
+
+        $this->letterRecorded();
+        // Its day is settled and what it asks for is not, so it waits for a person and is not
+        // among the letters whose day is open.
+        $arrived = $this->letterArrives()['id'];
+        $this->deadlineConfirmed($arrived, '2027-03-01');
+        $this->onLetter($arrived, 'reply')->assertCreated();
+
+        $summary = $this->inbox([])->json('meta.summary');
+        $opens = [
+            'total' => [],
+            'unanswered' => ['unanswered' => 1],
+            'overdue' => ['deadline' => 'overdue'],
+            'due_soon' => ['deadline' => 'due', 'due_within_days' => 14],
+            'deadline_not_settled' => ['deadline_open' => 1],
+            'replies_in_preparation' => ['in_preparation' => 1],
+        ];
+
+        self::assertSame(array_keys($opens), array_keys($summary), 'a new figure needs the rows it opens');
+
+        foreach ($opens as $figure => $filter) {
+            self::assertSame($summary[$figure], $this->inbox($filter)->json('meta.total'), $figure);
+            self::assertGreaterThan(0, $summary[$figure], $figure.' has to count something here');
+        }
+
+        self::assertNotSame($summary['deadline_not_settled'], $this->inbox(['awaiting_review' => 1])->json('meta.total'));
+    }
+
+    #[Test]
     public function a_word_in_the_paper_finds_the_letter_and_the_answer_does_not_repeat_the_paper(): void
     {
         $letter = $this->letterArrives()['id'];

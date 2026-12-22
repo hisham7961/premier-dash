@@ -260,11 +260,15 @@ final class LegalCorrespondenceController extends Controller
             'live' => ['sometimes', 'boolean'],
             'unanswered' => ['sometimes', 'boolean'],
             'awaiting_review' => ['sometimes', 'boolean'],
+            // Nobody has settled the day; a reply of ours that has not left. Each is one of the
+            // counts above the list, and a count has to open the rows it counted.
+            'deadline_open' => ['sometimes', 'boolean'],
+            'in_preparation' => ['sometimes', 'boolean'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.CorrespondenceSearch::MAX_PER_PAGE],
         ]);
 
-        foreach (['live', 'unanswered', 'awaiting_review'] as $flag) {
+        foreach (['live', 'unanswered', 'awaiting_review', 'deadline_open', 'in_preparation'] as $flag) {
             if (array_key_exists($flag, $filters)) {
                 // A box that is not ticked asks nothing, so it narrows nothing.
                 $filters[$flag] = $request->boolean($flag) ?: null;
