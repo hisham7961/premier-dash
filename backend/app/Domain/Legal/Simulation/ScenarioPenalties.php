@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Risk\PenaltySchedule;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
@@ -18,11 +19,16 @@ use App\Domain\Money\Money;
  * alternatives, and nothing in a rule says otherwise. Where several are priced in one currency, the
  * lowest and the highest single one bound the answer.
  *
+ * A penalty filed under no subject is not put against one. "Late return: 100 a month" beside the
+ * risk of trading without a licence would be a price nobody has stated. Those are listed apart, in
+ * the rule's own words ({@see ScenarioPenalties::namingNoDuty()}).
+ *
  * The words around them are §21's, read and not restated: `assumed` is the weakest claim a penalty
  * can rest on, and nothing here is ever `actual` or `confirmed`, which mean an authority has acted.
  */
 final class ScenarioPenalties
 {
+    /** The heading for penalties whose pack does not say which subject they belong to. */
     private const GENERAL = 'penalties';
 
     /**
@@ -43,13 +49,9 @@ final class ScenarioPenalties
         $penalties = [];
 
         foreach ($run->read($jurisdictionId, [RuleOutcome::PENALTY], $supposition, asks: false) as $reading) {
-            // A penalty for another tax is not this risk's. One filed under the general heading is
-            // everybody's until its own condition says otherwise.
-            if ($reading->verdict->isNo() || ! in_array($reading->topic(), [$topic, self::GENERAL], true)) {
-                continue;
+            if (! $reading->verdict->isNo() && $reading->topic() === $topic) {
+                $penalties[] = $this->penalty($run, $reading);
             }
-
-            $penalties[] = $this->penalty($run, $reading);
         }
 
         return [
@@ -68,6 +70,32 @@ final class ScenarioPenalties
                 $penalties,
             ),
         ];
+    }
+
+    /**
+     * The penalties approved rules of these places state without saying which duty they are for.
+     *
+     * @param  list<int>  $places
+     * @return list<array<string, mixed>>
+     */
+    public function namingNoDuty(ScenarioRun $run, array $places): array
+    {
+        $stated = [];
+
+        foreach (array_unique($places) as $place) {
+            foreach ($run->read($place, [RuleOutcome::PENALTY], new Supposition, asks: false) as $reading) {
+                if (! $reading->verdict->isNo() && $reading->topic() === self::GENERAL) {
+                    // One entry for a country's rule, however many of its cities were asked about.
+                    $stated[(int) $reading->version->id] ??= [
+                        ...ScenarioEntries::cite($reading),
+                        'applies' => $reading->answer(),
+                        'terms' => PenaltySchedule::read($reading->outcome())[0]?->terms(),
+                    ];
+                }
+            }
+        }
+
+        return array_values($stated);
     }
 
     /**
@@ -137,10 +165,7 @@ final class ScenarioPenalties
                     $meta,
                 )),
             // The rule's own words, which are public law and withheld from nobody.
-            'rate_percent' => $unit === 'percent' && isset($outcome['rate']) ? (string) $outcome['rate'] : null,
-            'per' => $outcome['per'] ?? null,
-            'cap' => isset($outcome['cap']) ? (string) $outcome['cap'] : null,
-            'charged_for' => $outcome['basis'] ?? null,
+            'terms' => PenaltySchedule::read($outcome)[0]?->terms(),
             'priced' => $priced,
         ];
     }

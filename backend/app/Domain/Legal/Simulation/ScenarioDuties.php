@@ -161,7 +161,7 @@ final class ScenarioDuties
                 $topic,
                 [
                     'en' => 'Missing a duty about '.$label['en'],
-                    'ar' => 'الإخلال بواجب يتعلق بـ'.$label['ar'],
+                    'ar' => 'الإخلال بواجب في باب '.$label['ar'],
                 ],
                 self::gravestOf($duties),
                 $side,

@@ -105,6 +105,7 @@ final class ScenarioOutcome
             'ruled_out' => [],
             'comparisons' => [],
             ...$blocks,
+            'penalties_naming_no_duty' => $this->penalties->namingNoDuty($run, array_values(array_filter(array_column($blocks['risks'], 'jurisdiction_id')))),
             'counts' => ScenarioEntries::counts($blocks['legal_impact']),
             'costs' => $this->costs->for($run, $form),
             'researched' => $this->costs->worthReading($run),
