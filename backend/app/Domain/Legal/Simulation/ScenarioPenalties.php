@@ -7,7 +7,6 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Risk\RiskVocabulary;
-use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
 
@@ -194,17 +193,5 @@ final class ScenarioPenalties
             'reading' => 'The lowest and the highest single penalty. They are not added together.',
             'reading_ar' => 'أدنى غرامة منفردة وأعلاها. ولا تُجمع معاً.',
         ]);
-    }
-
-    /** Whether any of these lines is a duty worth asking what it costs to miss. */
-    public static function hasSomethingToMiss(array $entries, string $topic): bool
-    {
-        foreach ($entries as $entry) {
-            if (($entry['topic'] ?? null) === $topic && ($entry['applies'] ?? null) === RuleEvaluator::YES) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

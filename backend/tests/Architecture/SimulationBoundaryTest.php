@@ -7,6 +7,8 @@ namespace Tests\Architecture;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\SimulatedBasis;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -32,6 +34,8 @@ use Tests\TestCase;
  */
 final class SimulationBoundaryTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * Models whose tables a simulation may never write.
      *
@@ -147,6 +151,92 @@ final class SimulationBoundaryTest extends TestCase
     }
 
     #[Test]
+    public function only_the_scenario_and_its_run_are_ever_written(): void
+    {
+        /*
+         * The list above names what may not be written, and a list like that is what somebody
+         * forgets to add the next table to. So the other way round as well: these two files write,
+         * and nothing else that takes part in a simulation contains a write at all.
+         */
+        $may = ['LegalScenarioLibrary.php', 'ScenarioRuns.php'];
+        $taking = [
+            ...$this->sources(),
+            ...$this->files('Http/Support/LegalSimulation.php', 'Http/Support/ScenarioCash.php', 'Http/Controllers/Api/V1/Legal/LegalSimulationController.php'),
+            ...$this->files('Domain/Intelligence/WhatIf/SimulationEngine.php', 'Domain/Intelligence/CashFlow/SupposedCashSchedule.php'),
+        ];
+        $writes = '/(?:->|::)(?:create|insert|insertGetId|insertOrIgnore|update|updateOrCreate|updateOrInsert|firstOrCreate|save|saveQuietly|push|delete|forceDelete|forceFill|upsert|increment|decrement|sync|attach|detach|statement|unprepared)\s*\(/';
+
+        foreach ($taking as $path => $code) {
+            if (in_array(basename($path), $may, true)) {
+                continue;
+            }
+
+            // The library's own `save` is what the controller calls; it is one of the two files.
+            $code = str_replace('$this->library->save(', '', $this->withoutComments($code));
+
+            $this->assertSame(0, preg_match($writes, $code, $found), basename($path).' writes: '.($found[0] ?? ''));
+        }
+
+        // And those two write through the two models they are about, by name.
+        foreach ($may as $file) {
+            $code = $this->withoutComments((string) file_get_contents(app_path('Domain/Legal/Simulation/'.$file)));
+            $this->assertStringNotContainsString('DB::table', $code, $file.' writes past the models');
+            preg_match_all('/\b([A-Z]\w+)::query\(\)->(?:create|updateOrCreate|firstOrCreate)\(/', $code, $found);
+            $this->assertSame([], array_values(array_diff($found[1], ['WhatIfScenario', 'WhatIfScenarioRun'])));
+        }
+    }
+
+    #[Test]
+    public function there_is_one_place_a_baseline_is_measured_and_one_table_a_question_is_kept_in(): void
+    {
+        /*
+         * A second simulator would start as a small one: somebody reads the revenue for a period
+         * here, multiplies it there, and the two screens disagree by the rounding. So the legal half
+         * reads no measured figure and multiplies none, and the class that joins the two does no
+         * arithmetic of its own.
+         */
+        foreach ($this->sources() as $path => $code) {
+            $code = $this->withoutComments($code);
+
+            foreach (['Analytics\\Kpi', 'FinanceMetrics', 'SalesMetrics', 'Domain\\Intelligence', 'DB::table', 'DB::select'] as $reader) {
+                $this->assertStringNotContainsString($reader, $code, basename($path).' reads '.$reader);
+            }
+        }
+
+        foreach ($this->files('Http/Support/LegalSimulation.php', 'Http/Support/ScenarioCash.php') as $path => $code) {
+            $this->assertSame(
+                0,
+                preg_match('/->(?:plus|minus|multipliedBy|dividedBy)\s*\(/', $this->withoutComments($code), $found),
+                basename($path).' works a figure out: '.($found[0] ?? ''),
+            );
+        }
+
+        $asking = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php' || str_contains($file->getPathname(), '/Intelligence/WhatIf/')) {
+                continue;
+            }
+
+            if (preg_match('/\bSimulationEngine\s+\$|\bSimulationEngine::class/', $this->withoutComments((string) file_get_contents($file->getPathname()))) === 1) {
+                $asking[] = basename($file->getPathname());
+            }
+        }
+
+        sort($asking);
+        $this->assertSame(['LegalSimulation.php', 'ScenarioTool.php', 'WhatIfController.php'], $asking, 'another class asks the engine directly');
+
+        // The question lives where every other scenario does, and beside it only what a run read.
+        $tables = array_column(DB::select(
+            "select tablename from pg_tables where schemaname = 'public' and (tablename like '%scenario%' or tablename like '%simulat%') order by tablename",
+        ), 'tablename');
+        $this->assertSame(['what_if_scenario_runs', 'what_if_scenarios'], $tables);
+    }
+
+    #[Test]
     public function the_simulation_module_imports_no_module_the_boundary_map_withholds(): void
     {
         /*
@@ -211,6 +301,15 @@ final class SimulationBoundaryTest extends TestCase
         }
 
         return $kept;
+    }
+
+    /** @return array<string, string> */
+    private function files(string ...$paths): array
+    {
+        return array_combine(
+            array_map(app_path(...), $paths),
+            array_map(static fn (string $path): string => (string) file_get_contents(app_path($path)), $paths),
+        );
     }
 
     /**

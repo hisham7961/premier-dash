@@ -487,16 +487,9 @@ final class LegalSimulationController extends Controller
      */
     private function readable(Request $request, int $id): WhatIfScenario
     {
-        $scenario = WhatIfScenario::query()
-            ->with(['user:id,name', 'planningApproval.decider:id,name'])
-            ->whereNotNull('legal_scenario_type')
-            ->whereKey($id)
-            ->first();
+        $scenario = $this->library->readableBy($this->user($request), $id);
 
-        abort_unless(
-            $scenario instanceof WhatIfScenario && $scenario->isVisibleTo($this->user($request)),
-            404,
-        );
+        abort_if($scenario === null, 404);
 
         return $scenario;
     }

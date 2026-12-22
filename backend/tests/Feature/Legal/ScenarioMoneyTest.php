@@ -301,9 +301,7 @@ final class ScenarioMoneyTest extends TestCase
             3,
         ));
 
-        [$left, $right] = array_column($answer['comparisons'], null, 'side') === []
-            ? [[], []]
-            : [$answer['comparisons'][0], $answer['comparisons'][1]];
+        [$left, $right] = $answer['comparisons'];
 
         // 100,000 falls to 75,000 and out of the larger limit; 40,000 rises to 65,000 and into the
         // smaller one.
@@ -321,7 +319,7 @@ final class ScenarioMoneyTest extends TestCase
     #[Test]
     public function a_reader_of_one_company_is_shown_nothing_of_the_other(): void
     {
-        $this->limit('60000');
+        $limit = $this->limit('60000');
 
         $author = $this->planner([$this->companyId, $this->secondId]);
         $id = $this->saved($author, LegalScenarioType::RELOCATION, $this->moving('25'), [...self::YEAR, 'shared' => true], '?companies=all');
@@ -338,6 +336,12 @@ final class ScenarioMoneyTest extends TestCase
         foreach (['First Entity', '100000', '75000', '25000.000', '65000'] as $given) {
             self::assertStringNotContainsString($given, $said, $given.' reached somebody who may not see the first company');
         }
+
+        // What would arrive is not known to them, so neither is whether their own limit is passed.
+        // It is not answered as though nothing would arrive.
+        $line = $this->lineOf($answer['legal_impact'], $limit, 'to');
+        self::assertSame('40000.000', $line['measured']['value']);
+        self::assertNull($line['crossed']);
 
         self::assertNull($answer['financial']['revenue']['value']);
         self::assertSame('from', $answer['financial']['side']);

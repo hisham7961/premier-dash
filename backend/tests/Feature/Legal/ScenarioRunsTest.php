@@ -292,6 +292,16 @@ final class ScenarioRunsTest extends TestCase
         $this->saved($author, LegalScenarioType::DIVIDENDS, [...$question, 'distribution_amount' => '9'], ['name' => 'The plan']);
         self::assertSame(Approval::SUPERSEDED, Approval::query()->findOrFail($first)->status);
 
+        // One already granted is for the wording it was granted for, and adopts no other.
+        $granted = $ask();
+        $this->actingAs($this->planner([$this->companyId]))
+            ->postJson('/api/v1/legal/approvals/'.$granted.'/approval', ['seen_digest' => Approval::query()->findOrFail($granted)->payload_digest])
+            ->assertOk();
+        $this->saved($author, LegalScenarioType::DIVIDENDS, [...$question, 'distribution_amount' => '8'], ['name' => 'The plan']);
+        self::assertSame('not_asked', $this->actingAs($author)->getJson('/api/v1/legal/simulations/'.$id)->json('data.adoption.state'));
+        $this->actingAs($author)->postJson('/api/v1/legal/simulations/'.$id.'/adoption', ['approval_id' => $granted])
+            ->assertStatus(422)->assertJsonPath('problems.0', 'digest_mismatch');
+
         $second = $ask();
 
         // Only its author removes it.

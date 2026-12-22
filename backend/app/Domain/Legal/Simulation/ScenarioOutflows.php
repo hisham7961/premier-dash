@@ -37,6 +37,21 @@ final class ScenarioOutflows
             ] : null);
         }
 
+        if ($definition->type === LegalScenarioType::SALES_GROWTH) {
+            // The date an author gives says when sales would grow, which is not when a tax on the
+            // profit of a whole period is paid.
+            $flows[] = self::flow(
+                'tax_on_profit',
+                'Tax on the profit of the period',
+                'الضريبة على ربح المدة',
+                $answer['tax']['liability'],
+                null,
+                null,
+                null,
+                ['It falls due after the period it is charged on, and nothing here says on which day.', 'تُستحق بعد المدة التي تُفرض عليها، ولا شيء هنا يحدّد في أي يوم.'],
+            );
+        }
+
         foreach ($answer['costs']['items'] ?? [] as $item) {
             $once = $item['paid'] === ScenarioCosts::ONE_OFF;
 

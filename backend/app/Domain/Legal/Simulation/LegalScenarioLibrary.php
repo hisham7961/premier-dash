@@ -287,6 +287,18 @@ final class LegalScenarioLibrary
         return [$scenario->fresh(['user:id,name', 'planningApproval.decider:id,name']), []];
     }
 
+    /** A legal scenario this reader wrote or was shown, or nothing. */
+    public function readableBy(User $reader, int $id): ?WhatIfScenario
+    {
+        $scenario = WhatIfScenario::query()
+            ->with(['user:id,name', 'planningApproval.decider:id,name'])
+            ->whereNotNull('legal_scenario_type')
+            ->whereKey($id)
+            ->first();
+
+        return $scenario instanceof WhatIfScenario && $scenario->isVisibleTo($reader) ? $scenario : null;
+    }
+
     /** Remove a question. Only its author may, and its runs go with it. */
     public function forget(WhatIfScenario $scenario, User $author): bool
     {
