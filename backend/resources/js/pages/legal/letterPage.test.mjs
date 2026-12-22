@@ -121,6 +121,19 @@ test('an item is found only with a document, and a list with nothing on it claim
     }, { [`${ENTITY}/documents`]: papers([paperRow({ id: 4, title: 'Audit report' })]), [`PATCH ${THEIRS}/requirements/7`]: letter() });
 });
 
+test('an item whose document cannot go with the letter is still to be found, and says why where it may', async () => {
+    const found = (document) => letter({ requirements: [item({ state: 'satisfied', document })], checklist: { required: 1, satisfied: 0, missing: 0, outstanding: 1, complete: false } });
+
+    const counsel = await theirs(found({ id: 4, title: 'Advice of counsel', title_ar: 'رأي المستشار', is_privileged: true }));
+    assert.match(counsel, /0 of 1 required items found/);
+    assert.match(counsel, /The document chosen for it is privileged, so it does not go with the letter\./);
+
+    // Somebody who is not told about the paper is not told that it is privileged either.
+    const clerk = await theirs(found(null));
+    assert.match(clerk, /The document chosen for it can no longer go with the letter\./);
+    assert.ok(!clerk.includes('privileged'));
+});
+
 test('preparing an answer goes to the answer that was opened', async () => {
     await theirs(letter(), {}, async (page) => {
         await page.click('Prepare an answer');
@@ -253,9 +266,9 @@ test('an answer shows what each statement rests on, and which rest on nothing', 
         }),
     }));
 
-    assert.match(text, /1 statement rests on nothing on file/);
+    assert.match(text, /1 statement has no valid source/);
     assert.match(text, /Our licence is enclosed\.\nTrade licence, version 1\nLicence No: EX-1234567\nPage 1, line 2/);
-    assert.match(text, /Revenue was 900\.\nNothing on file supports this\nIt names no source\./);
+    assert.match(text, /Revenue was 900\.\nNo valid source\nIt names no source\./);
     assert.match(text, /It is not legal advice\./);
 });
 
@@ -381,7 +394,9 @@ test('an approval that no longer covers the letter does not let it go', async ()
     const strayed = ourLetter({ state: 'approved', available_transitions: ['sent', 'withdrawn'], approval: askedApproval({ status: 'approved', covers_this_letter: false, decided_by: 'Owner', decided_at: '2026-12-22T09:00:00+00:00' }) });
 
     await ours(strayed, {}, async (page) => {
+        assert.match(page.text(), /Approved\s+Do not send it\. The approval no longer covers it\./);
         assert.match(page.text(), /The letter is not what was approved\./);
+        assert.ok(!page.text().includes('Send it yourself'));
         assert.ok(!page.text().includes('Record that it was sent'));
         await page.click('Change the approved words');
         await press(page, 'Change the approved words');
@@ -389,6 +404,7 @@ test('an approval that no longer covers the letter does not let it go', async ()
     }, { [`POST ${OURS}/revision`]: ourLetter() });
 
     const lapsed = await ours(ourLetter({ state: 'approved', approval: askedApproval({ status: 'approved', has_lapsed: true, expires_at: '2026-12-21T09:00:00+00:00', decided_by: 'Owner' }) }));
+    assert.match(lapsed, /Do not send it\./);
     assert.match(lapsed, /The approval ran out on Dec 21, 2026/);
     assert.match(lapsed, /Ask for approval/);
 });

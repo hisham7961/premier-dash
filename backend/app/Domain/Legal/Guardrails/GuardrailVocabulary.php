@@ -36,6 +36,8 @@ final class GuardrailVocabulary
                 LegalGuardrailDecision::HELD, LegalGuardrailDecision::BLOCKED,
             ],
             'finding' => [...FindingKind::DECIDED, FindingKind::PROPOSED],
+            // As true of an answer read a month later as on the day.
+            'what_to_do' => FindingKind::ACTIONABLE,
             'trigger' => LegalGuardrailPolicyVersion::TRIGGERS,
             'behaviour' => Degradation::BEHAVIOURS,
             'situation' => Degradation::SITUATIONS,

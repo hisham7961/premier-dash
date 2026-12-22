@@ -47,6 +47,7 @@ const catalogue = useEntityResource((entity, signal) => Promise.all([
     formats: reports.meta.formats,
     documents: reports.meta.documents,
     others: (reports.meta.entities ?? []).map((one) => ({ ...one, value: String(one.id) })),
+    mayPackage: reports.meta.may_package === true,
     // A module of both workspaces is one module.
     modules: [...new Map([...controls.data.modules, ...technology.data.modules].map((one) => [one.key, one])).values()]
         .filter((one) => one.permitted).map((one) => ({ ...one, value: one.key })),
@@ -103,19 +104,22 @@ const keep = () => props.actions.ask({
 const forget = (saved) => props.actions.act(`forget-${saved.id}`, () => api.forgetReport(props.entity, saved.id), 'legal.compliance.report.forgotten');
 
 const taking = ref(null);
-async function take(format) {
+async function fetched(format, name, make) {
     taking.value = format;
     try {
-        const made = await api.exportReport(props.entity, { ...question.value, dataset: asked.dataset, format });
+        const made = await make();
         const file = await exportsApi.download(tokenOf(made.data.download_url));
         // The server names every table taken from a screen alike, so the name is given here.
-        await saveResponse({ blob: () => file.blob() }, `compliance-${asked.dataset}-${toApiDate(new Date())}.${format}`);
+        await saveResponse({ blob: () => file.blob() }, `compliance-${name}-${toApiDate(new Date())}.${format}`);
     } catch (error) {
         ui.toast(refusalsOf(error, t, locale.value).join(' '), 'danger');
     } finally {
         taking.value = null;
     }
 }
+const take = (format) => fetched(format, asked.dataset, () => api.exportReport(props.entity, { ...question.value, dataset: asked.dataset, format }));
+/** Everything behind the registers, whatever the choices above are. */
+const takeAll = () => fetched('zip', 'evidence-package', () => api.evidencePackage(props.entity));
 </script>
 
 <template>
@@ -178,6 +182,12 @@ async function take(format) {
         <ReportTable :answer="answer.data.value" @page="page = $event" @per-page="perPage = $event" />
       </ResourceState>
     </PageSection>
+
+    <PageSection v-if="asked.dataset === 'evidence' && known.mayPackage" :title="t('legal.compliance.report.package')" :subtitle="t('legal.compliance.report.packageNote')" class="package">
+      <template #actions>
+        <UiButton size="sm" :loading="taking === 'zip'" @click="takeAll">{{ t('legal.compliance.report.packageTake') }}</UiButton>
+      </template>
+    </PageSection>
   </ResourceState>
 </template>
 
@@ -191,6 +201,7 @@ async function take(format) {
 .total { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--text-muted); }
 .saved { margin-block-end: 24px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.package { margin-block-start: 28px; padding-block-start: 20px; border-block-start: 1px solid var(--border); }
 .kept { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
 .kept li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 2px; }
 .kept li + li { border-block-start: 1px solid var(--border); }

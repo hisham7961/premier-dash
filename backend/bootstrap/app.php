@@ -12,6 +12,7 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\ResolveLegalEntityContext;
@@ -96,6 +97,13 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ResolveLegalEntityContext::class,
         );
 
+        // Behind binding, which has found every record of the address by then, and ahead of
+        // everything that reads what was sent.
+        $middleware->appendToPriorityList(
+            after: SubstituteBindings::class,
+            append: RecordsStandUnderTheirAddress::class,
+        );
+
         // Locale and company scope are resolved for every API request, before any
         // controller runs, so no endpoint can forget to scope itself.
         $middleware->api(append: [
@@ -104,6 +112,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureAccountActive::class,
             ResolveCompanyContext::class,
             ResolveLegalEntityContext::class,
+            RecordsStandUnderTheirAddress::class,
             RequirePasswordChange::class,
         ]);
 

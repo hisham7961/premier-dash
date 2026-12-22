@@ -173,7 +173,7 @@ final class LegalDemoWorld
             $this->approvedRule($place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 30, 'recurs' => 'quarter'],
                 key: 'vat.return.due', packCode: $code.'.vat', publish: false);
             $this->approvedRule($place, RuleOutcome::FILING_REQUIREMENT,
-                ['form' => 'EXAMPLE-VAT-RETURN', 'frequency' => 'quarter', 'dated_by' => 'vat.return.due'],
+                ['form' => 'EXAMPLE-VAT-RETURN', 'frequency' => 'quarter', 'dated_by' => 'vat.return.due', 'tax' => 'vat'],
                 key: 'vat.return', packCode: $code.'.vat', publish: false);
             $this->approvedRule($place, RuleOutcome::REGISTRATION_THRESHOLD,
                 ['amount' => $limit, 'unit' => 'currency:'.$currency, 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TAXABLE_TURNOVER],

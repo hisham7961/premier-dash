@@ -140,6 +140,12 @@ final class DocumentPrivilege
         return DB::transaction(function () use ($document, $columns, $act, $said, $by): LegalDocument {
             $versions = $this->versionsOf($document);
             LegalDocument::query()->whereKey($versions)->update($columns);
+
+            // Its lines on a letter are read by people who are no longer told that the paper exists.
+            if ($act === self::MARKED) {
+                DocumentReadings::takeLinesBack($versions);
+            }
+
             $this->audit->log($act, $document, [], [
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'versions' => $versions,

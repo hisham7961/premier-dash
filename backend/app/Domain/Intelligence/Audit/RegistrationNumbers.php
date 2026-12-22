@@ -23,14 +23,16 @@ final class RegistrationNumbers
     }
 
     /**
-     * The number each of these companies is recorded under, where it has one of its own.
+     * The number each company of one Odoo account is recorded under, where it has one of its own.
      *
-     * @param  list<int>  $companyIds
+     * All of them are read, whichever the caller asks about: a number is shared whether or not
+     * whoever is looking may open the other company that has it.
+     *
      * @return array<int, string>
      */
-    public static function ofCompanies(array $companyIds): array
+    public static function ofCompanies(int $connectionId): array
     {
-        $numbers = DB::table('companies')->whereIn('id', $companyIds)->orderBy('id')->pluck('vat', 'id')
+        $numbers = DB::table('companies')->where('odoo_connection_id', $connectionId)->orderBy('id')->pluck('vat', 'id')
             ->map(static fn (?string $vat): ?string => self::plain($vat))
             ->filter()->all();
         $times = array_count_values($numbers);

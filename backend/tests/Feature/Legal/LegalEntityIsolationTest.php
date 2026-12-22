@@ -151,6 +151,7 @@ use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\LegalTaxRefundStep;
+use App\Models\Partner;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductClaim;
@@ -190,6 +191,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -966,6 +968,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->withoutMiddleware(ThrottleRequests::class);
         $reader = $this->userWithEverything([$first->id]);
         $walked = 0;
+        $told = [];
 
         foreach ($this->routesByNumber($record) as [$route, $private, $said]) {
             foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
@@ -982,13 +985,18 @@ final class LegalEntityIsolationTest extends TestCase
                     $answer = $this->actingAs($reader)->json($verb, $address, []);
                     $blank = $this->actingAs($reader)->json($verb, self::address($route, $nobodys + $said), []);
 
-                    self::assertSame(404, $answer->status(), $verb.' '.$address.' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200));
-                    self::assertSame($blank->json(), $answer->json(), $verb.' '.$route->uri().' tells somebody else\'s record from one that is not there');
+                    if ($answer->status() !== 404) {
+                        $told[] = $verb.' '.$address.' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200);
+                    } elseif ($blank->json() !== $answer->json()) {
+                        $told[] = $verb.' '.$route->uri().' tells somebody else\'s record from one that is not there';
+                    }
+
                     $walked++;
                 }
             }
         }
 
+        self::assertSame([], $told);
         self::assertGreaterThan(120, $walked);
     }
 
@@ -1012,6 +1020,7 @@ final class LegalEntityIsolationTest extends TestCase
         $reader = $this->userWithEverything([$first->id, $second->id]);
         $this->actingAs($reader)->getJson('/api/v1/legal/entities/'.$other->id.'?companies=all')->assertOk();
         $walked = 0;
+        $opened = [];
 
         foreach ($this->routesByNumber($record) as [$route, $private, $said]) {
             if (! isset($private['entity']) || count($private) < 2) {
@@ -1021,11 +1030,15 @@ final class LegalEntityIsolationTest extends TestCase
             foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
                 $answer = $this->actingAs($reader)->json($verb, self::address($route, ['entity' => (int) $one->id] + $private + $said).'?companies=all', []);
 
-                self::assertSame(404, $answer->status(), $verb.' '.$route->uri().' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200));
+                if ($answer->status() !== 404) {
+                    $opened[] = $verb.' '.$route->uri().' answered '.$answer->status().' '.mb_substr((string) $answer->getContent(), 0, 200);
+                }
+
                 $walked++;
             }
         }
 
+        self::assertSame([], $opened);
         self::assertGreaterThan(25, $walked);
     }
 
@@ -1049,6 +1062,20 @@ final class LegalEntityIsolationTest extends TestCase
         'tasks' => ['title', 'detail', 'progress_note'],
         'sanctions_screening_runs' => ['subject_label'],
     ];
+
+    /**
+     * Which rows of a table are withheld, where the others are told or are frozen by the table.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const WITHHELD_ONLY = [
+        'legal_entity_facts' => ['fact_key' => LegalFactKey::SHAREHOLDER],
+        'legal_documents' => ['classification' => DocumentCategory::NAMES_A_PARTY[0]],
+        'legal_governance_acts' => ['record_state' => 'drafted'],
+    ];
+
+    /** What a page says of those who opened it, which grows with every look, this file's own included. */
+    private const GROWS_WITH_EVERY_LOOK = ['access_history' => true];
 
     /**
      * Two readings of everything a reader can open, with every withheld value replaced in between.
@@ -1109,23 +1136,31 @@ final class LegalEntityIsolationTest extends TestCase
      * The numbers a legal page can be narrowed by, and whose number is tried there. A page that
      * learns to take another one is asked about until it is here.
      *
-     * @var array<string, class-string|null> null for what belongs to nobody
+     * @var array<string, class-string|list<class-string>|null> null for what belongs to nobody
      */
     private const NARROWED_BY = [
         'entities' => LegalEntity::class,
         'entity' => LegalEntity::class,
         'legal_entity_id' => LegalEntity::class,
         'companies' => Company::class,
+        'company' => Company::class,
+        'company_id' => Company::class,
+        'product_id' => Product::class,
+        // A related party on one page and a contact of the books on another.
+        'party' => [RelatedParty::class, Partner::class],
         'closing_period_id' => ClosingPeriod::class,
         'policy' => LegalGuardrailPolicy::class,
         'jurisdiction_id' => null,
         'authority_id' => null,
+        'source_id' => null,
         'parent_id' => null,
+        'record_id' => ComplianceRecord::class,
+        'parent_record_id' => ComplianceRecord::class,
         'assigned_to' => null,
     ];
 
     /** Numbers that name nothing. */
-    private const HOW_MUCH = ['per_page', 'limit', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
+    private const HOW_MUCH = ['per_page', 'page', 'limit', 'year', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
 
     /**
      * An address is not the only place to put somebody else's number. Asked of a page as something
@@ -1135,7 +1170,7 @@ final class LegalEntityIsolationTest extends TestCase
     public function a_number_in_a_question_opens_no_more_than_one_in_an_address(): void
     {
         // Numbers that cannot be taken for a count of something.
-        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies'] as $place => $table) {
+        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies', 'compliance_records', 'products', 'partners', 'related_parties'] as $place => $table) {
             DB::select("select setval(pg_get_serial_sequence('{$table}', 'id'), ?)", [7_700_000 + 10_000 * $place]);
         }
 
@@ -1145,7 +1180,13 @@ final class LegalEntityIsolationTest extends TestCase
         $mine = $this->entityLinkedTo($first);
         $record = $this->strangersRecords($mine, $first);
         $theirs = $this->entityLinkedTo($second, 'Zumurrud Holding');
-        $strangers = $this->strangersRecords($theirs, $second) + [LegalEntity::class => $theirs->id, Company::class => $second->id];
+        $strangers = $this->strangersRecords($theirs, $second) + [LegalEntity::class => $theirs->id, Company::class => $second->id] + $this->onlyInTheBooksOf($second);
+
+        // Two entities of one account can keep files about the same product. This one is theirs alone.
+        foreach (['product_adverse_events', 'product_recalls'] as $table) {
+            self::assertGreaterThan(0, DB::table($table)->where('legal_entity_id', $theirs->id)->update(['product_id' => $strangers[Product::class]]));
+        }
+
         $this->withoutMiddleware(ThrottleRequests::class);
         $reader = $this->userWithEverything([$first->id]);
         $tried = [];
@@ -1158,11 +1199,6 @@ final class LegalEntityIsolationTest extends TestCase
             foreach (['entities', 'companies', ...$this->numbersAskedFor($route)] as $name) {
                 self::assertArrayHasKey($name, self::NARROWED_BY, $route->uri()." is narrowed by {$name}: say in NARROWED_BY whose number that is");
 
-                if (self::NARROWED_BY[$name] === null) {
-                    continue;
-                }
-
-                $number = $strangers[self::NARROWED_BY[$name]];
                 $said = function (int $with) use ($reader, $record, $route, $name): string {
                     [$answer] = array_values($this->everyAnswer($reader, $record, "?from=2026-01-01&to=2026-06-30&tax=vat&{$name}={$with}", $route->uri()));
                     self::assertLessThan(500, $answer[0], "{$route->uri()} breaks when it is narrowed by {$name}");
@@ -1170,18 +1206,31 @@ final class LegalEntityIsolationTest extends TestCase
                     return str_replace((string) $with, 'the number asked for', json_encode($answer, JSON_THROW_ON_ERROR));
                 };
 
-                self::assertSame($said(987654321), $said($number), "{$route->uri()} says something of somebody else's {$name}");
-                $tried[$name] = ($tried[$name] ?? 0) + 1;
+                foreach (Arr::wrap(self::NARROWED_BY[$name]) as $kind) {
+                    self::assertSame($said(987654321), $said($strangers[$kind]), "{$route->uri()} says something of somebody else's {$name}");
+                    $tried[$name] = true;
+                }
             }
         }
 
         self::assertEqualsCanonicalizing(array_keys(array_filter(self::NARROWED_BY)), array_keys($tried));
     }
 
+    /** @return array<class-string, int> what is on file in that company's books and in nobody else's */
+    private function onlyInTheBooksOf(Company $company): array
+    {
+        $its = ['odoo_connection_id' => $company->odoo_connection_id, 'company_id' => $company->id, 'odoo_id' => 8800, 'name' => 'In one set of books', 'active' => true];
+
+        return [
+            Product::class => (int) Product::query()->withoutCompanyScope()->create($its)->id,
+            Partner::class => (int) Partner::query()->withoutCompanyScope()->create($its)->id,
+        ];
+    }
+
     /** @return list<string> the names a page looks for a number under */
     private function numbersAskedFor(RoutingRoute $route): array
     {
-        $action = new \ReflectionMethod(...explode('@', $route->getActionName()));
+        $action = new \ReflectionMethod(...array_slice([...explode('@', $route->getActionName()), '__invoke'], 0, 2));
         $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
         preg_match_all("/'([a-z_]+)'\s*=>\s*\[[^\]]*'(?:integer|exists)/", $source, $checked);
         preg_match_all("/->(?:query|integer|input)\('([a-z_]+)'/", $source, $read);
@@ -1246,7 +1295,6 @@ final class LegalEntityIsolationTest extends TestCase
 
         foreach ([[$lost, $its], [$other, $theirs]] as [$entity, $company]) {
             $record = $this->strangersRecords($entity, $company);
-            $this->alsoOf($entity, $company, $record);
             Storage::disk('local')->put($path = "legal-documents/{$entity->id}/licence.pdf", 'The licence of '.$entity->name);
             DB::table('legal_documents')->where('id', $record[LegalDocument::class])->update(['ai_attachment_id' => DB::table('ai_attachments')->insertGetId([
                 'legal_entity_id' => $entity->id, 'user_id' => $owner->id, 'company_ids' => '[]', 'original_name' => 'licence.pdf', 'mime' => 'application/pdf', 'extension' => 'pdf',
@@ -1304,13 +1352,21 @@ final class LegalEntityIsolationTest extends TestCase
     /**
      * @param  array<string, mixed>  $before
      * @param  array<string, mixed>  $after
-     * @return list<string>
+     * @return array<string, list<string>> what moved in each answer that is not what it was
      */
     private static function moved(array $before, array $after): array
     {
         self::assertGreaterThan(60, count(array_filter($before, static fn (array $answer): bool => $answer[0] === 200)));
+        $moved = [];
 
-        return array_keys(array_filter($before, static fn (array $answer, string $address): bool => $answer !== $after[$address], ARRAY_FILTER_USE_BOTH));
+        foreach ($before as $address => $answer) {
+            if ($answer !== $after[$address]) {
+                [$was, $is] = [Arr::dot($answer), Arr::dot($after[$address])];
+                $moved[$address] = array_slice(array_keys(array_filter($was + $is, static fn (mixed $_, string|int $place): bool => ($was[$place] ?? null) !== ($is[$place] ?? null), ARRAY_FILTER_USE_BOTH)), 0, 4);
+            }
+        }
+
+        return $moved;
     }
 
     /** @param  array<string, int>  $record
@@ -1334,7 +1390,13 @@ final class LegalEntityIsolationTest extends TestCase
 
             $address = self::address($route, ($private[$route->uri()] ?? []) + $public).$asked;
             $answer = $this->actingAs($reader)->getJson($address);
-            $answers[$address] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+            $said = str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null;
+
+            if (is_array($said['data'] ?? null)) {
+                $said['data'] = array_diff_key($said['data'], self::GROWS_WITH_EVERY_LOOK);
+            }
+
+            $answers[$address] = [$answer->status(), $said];
         }
 
         return $answers;
@@ -1344,18 +1406,16 @@ final class LegalEntityIsolationTest extends TestCase
     {
         foreach (self::WITHHELD as $table => $columns) {
             $kinds = collect(DB::select('select column_name, data_type from information_schema.columns where table_schema = current_schema() and table_name = ?', [$table]))->pluck('data_type', 'column_name');
-            $rows = DB::table($table)->where($kinds->has('legal_entity_id') ? 'legal_entity_id' : 'id', $kinds->has('legal_entity_id') ? $entity->id : 0);
+            $rows = DB::table($table)->where($kinds->has('legal_entity_id') ? 'legal_entity_id' : 'id', $kinds->has('legal_entity_id') ? $entity->id : 0)
+                ->where(self::WITHHELD_ONLY[$table] ?? []);
             $values = [];
-
-            if ($table === 'legal_governance_acts') {
-                $rows->where('record_state', 'drafted');
-            }
 
             foreach ($columns as $column) {
                 $values[$column] = match ($kinds[$column]) {
                     'numeric' => $figure,
                     'jsonb', 'json' => json_encode(['name' => $word]),
-                    default => $word,
+                    // One decision of an entity has one number in its minutes.
+                    default => $column === 'minute_reference' ? DB::raw("'{$word} ' || id") : $word,
                 };
             }
 
@@ -1457,14 +1517,18 @@ final class LegalEntityIsolationTest extends TestCase
     private function columnNaming(string $child, string $parent): ?string
     {
         static $known = [];
+        $columns = [];
 
         foreach ($known[$child] ??= Schema::getForeignKeys((new $child)->getTable()) as $key) {
             if ($key['foreign_table'] === (new $parent)->getTable()) {
-                return $key['columns'][array_search('id', $key['foreign_columns'], true)] ?? null;
+                $columns[] = $key['columns'][array_search('id', $key['foreign_columns'], true)] ?? null;
             }
         }
 
-        return null;
+        // A record can name two of a kind, itself and the other side. Whose it is has the plain name.
+        $plain = Str::snake(class_basename($parent)).'_id';
+
+        return in_array($plain, $columns, true) ? $plain : ($columns[0] ?? null);
     }
 
     /** @param  array<string, int|string>  $parts  what is public and named by number stands as the first there is */
@@ -2056,27 +2120,48 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
-    /** A changed text that concerns the entity, a pass over what it owes, and a question about it. */
-    private function monitoringFor(LegalObligation $obligation): void
+    /**
+     * A rule that was written anew and the change in a text behind it. The law is everybody's, so it
+     * is there once, whoever it concerns.
+     *
+     * @return array{0: LegalRuleVersion, 1: LegalSourceChange}
+     */
+    private function changedLawForIsolation(LegalRuleVersion $was): array
     {
-        $was = $this->ruleVersionForIsolation();
+        $source = LegalSource::query()->firstWhere('name', 'Isolation source');
+
+        if ($source !== null) {
+            return [
+                LegalRuleVersion::query()->where('version_label', 'iso-later')->sole(),
+                LegalSourceChange::query()->where('legal_source_id', $source->id)->sole(),
+            ];
+        }
+
         $now = $was->replicate();
-        $now->forceFill(['version_label' => 'later-'.bin2hex(random_bytes(3))])->save();
+        $now->forceFill(['version_label' => 'iso-later'])->save();
 
         $source = LegalSource::query()->create([
             'country_code' => 'KW', 'kind' => 'tax_authority', 'name' => 'Isolation source', 'original_language' => 'en',
-            'url' => 'https://tax.example.gov/'.bin2hex(random_bytes(4)), 'trust_tier' => 'official',
+            'url' => 'https://tax.example.gov/isolation', 'trust_tier' => 'official',
         ]);
         $texts = array_map(static fn (string $body): LegalSourceText => LegalSourceText::query()->create([
             'legal_source_id' => $source->id, 'came_from' => LegalSourceText::TYPED, 'obtained_at' => now(), 'bytes' => strlen($body),
             'file_digest' => hash('sha256', $body), 'state' => LegalSourceText::READ, 'body' => $body,
             'body_digest' => hash('sha256', $body), 'normalised_digest' => hash('sha256', $body), 'created_at' => now(),
         ]), ['before', 'after']);
-        $change = LegalSourceChange::query()->create([
+
+        return [$now, LegalSourceChange::query()->create([
             'legal_source_id' => $source->id, 'detected_at' => now(), 'found_by' => LegalSourceChange::BY_TYPING,
             'before_text_id' => $texts[0]->id, 'after_text_id' => $texts[1]->id, 'after_digest' => $texts[1]->normalised_digest,
             'comparison' => ['unit' => 'lines', 'passages' => []],
-        ]);
+        ])];
+    }
+
+    /** A changed text that concerns the entity, a pass over what it owes, and a question about it. */
+    private function monitoringFor(LegalObligation $obligation): void
+    {
+        $was = $this->ruleVersionForIsolation();
+        [$now, $change] = $this->changedLawForIsolation($was);
         $entity = ['legal_entity_id' => $obligation->legal_entity_id];
 
         LegalChangeImpact::query()->withoutLegalEntityScope()->create($entity + [
@@ -2327,13 +2412,13 @@ final class LegalEntityIsolationTest extends TestCase
      * The mirrored product deliberately carries a NULL `company_id`: that is how Odoo leaves a
      * product shared between the companies of one account, and a profile that inherited the
      * product's scope rather than carrying its own would be visible to every reader of that
-     * account. `ProductComplianceProfile` is the first model in this codebase carrying both
+     * account. So two entities of one account keep their files about the same products here.
+     * `ProductComplianceProfile` is the first model in this codebase carrying both
      * `LegalEntityScoped` and `CompanyScoped`, so writing one here needs both opt-outs.
      */
     private function productComplianceFileFor(LegalEntity $entity, Company $company): ProductComplianceProfile
     {
-        static $sequence = 0;
-        $sequence++;
+        $sequence = 1 + ProductComplianceProfile::query()->withoutLegalEntityScope()->withoutCompanyScope()->where('legal_entity_id', $entity->id)->count();
 
         $jurisdiction = Jurisdiction::query()->firstOrCreate(
             ['code' => 'KW'],
@@ -2346,9 +2431,10 @@ final class LegalEntityIsolationTest extends TestCase
             ],
         );
 
-        $mirrored = Product::query()->withoutCompanyScope()->create([
+        $mirrored = Product::query()->withoutCompanyScope()->firstOrCreate([
             'odoo_connection_id' => $company->odoo_connection_id,
             'odoo_id' => 9000 + $sequence,
+        ], [
             'name' => 'Isolation fixture product '.$sequence,
             'active' => true,
         ]);
@@ -2489,28 +2575,6 @@ final class LegalEntityIsolationTest extends TestCase
         $write(ProductRecallText::class, $ofTheRecall + ['audience' => 'customers', 'language' => 'en', 'body' => 'A fixture draft']);
     }
 
-    /**
-     * What no address opens by its own number, and is this entity's all the same.
-     *
-     * @param  array<string, int>  $record
-     */
-    private function alsoOf(LegalEntity $entity, Company $company, array $record): void
-    {
-        $risk = LegalRisk::query()->withoutLegalEntityScope()->findOrFail($record[LegalRisk::class]);
-        $duty = LegalObligation::query()->withoutLegalEntityScope()->findOrFail($record[LegalObligation::class]);
-        $this->factFor($entity);
-        $this->legalCostFor($entity);
-        $this->productComplianceFileFor($entity, $company);
-        $this->riskEvidenceFor($risk);
-        $this->caseRiskFor(LegalCase::query()->withoutLegalEntityScope()->findOrFail($record[LegalCase::class]), $risk);
-        $this->correspondenceEventFor(LegalCorrespondence::query()->withoutLegalEntityScope()->findOrFail($record[LegalCorrespondence::class]));
-        $this->obligationEvidenceFor($duty);
-        $this->obligationContributionFor($duty);
-        $this->obligationExceptionFor($duty);
-        $this->potentialMatchFor($this->screeningRunFor($entity));
-        $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
-    }
-
     private function caseFor(LegalEntity $entity): LegalCase
     {
         return LegalCase::query()->withoutLegalEntityScope()->create([
@@ -2530,13 +2594,12 @@ final class LegalEntityIsolationTest extends TestCase
     /** What that case concerns. The entity is copied from the case, as every child here copies its parent's. */
     private function caseRiskFor(LegalCase $case, LegalRisk $risk): LegalCaseRisk
     {
-        return LegalCaseRisk::query()->withoutLegalEntityScope()->create([
+        return LegalCaseRisk::query()->withoutLegalEntityScope()->firstOrCreate([
             'legal_entity_id' => $case->legal_entity_id,
             'legal_case_id' => $case->id,
             'legal_risk_id' => $risk->id,
             'link' => CaseVocabulary::CONTESTS_PENALTY,
-            'recorded_at' => now(),
-        ]);
+        ], ['recorded_at' => now()]);
     }
 
     /** The first thing that happened to that letter. */

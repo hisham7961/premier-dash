@@ -17,7 +17,7 @@ import { nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
-    /** `{ columns, rows, total?, notes? }` */
+    /** `{ columns, rows, total?, notes? }`. `named` on a row says which one it is where `what` alone would not. */
     table: { type: Object, required: true },
 });
 
@@ -35,7 +35,7 @@ const notes = computed(() => {
     const missing = lines.flatMap((row) => {
         const metric = measured.value.map(({ key }) => row[key]).find((one) => one?.state === 'unavailable');
 
-        return metric ? [{ label: row.what, metric }] : [];
+        return metric ? [{ label: row.named ?? row.what, metric }] : [];
     });
 
     return [

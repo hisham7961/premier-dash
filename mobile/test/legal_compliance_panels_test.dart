@@ -825,6 +825,58 @@ void main() {
       expect(page.asked.last.query, isNot(contains('entities[]')));
     });
 
+    testWidgets('on the papers relied on says what each was relied on for', (tester) async {
+      const mandate = {'en': 'Bank mandate', 'ar': 'تفويض البنك'};
+      const payment = {'en': 'Two people release a payment', 'ar': 'شخصان لإطلاق كل دفعة'};
+      const area = {'en': 'Internal controls', 'ar': 'الضوابط الداخلية'};
+      Json column(String key, String label) => {
+        'key': key,
+        'type': 'text',
+        'label': label,
+        'label_ar': label,
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, {
+          ..._reportAnswers,
+          '$of/compliance-reports/requirements': {
+            'data': {
+              'dataset': 'requirements',
+              'columns': [
+                column('document', 'Document'),
+                column('supports', 'What it supports'),
+                column('supports_a', 'Relied on for'),
+                column('module', 'Area'),
+              ],
+              'rows': [
+                [
+                  mandate,
+                  payment,
+                  {'en': 'A test of a control', 'ar': 'اختبار ضابط'},
+                  area,
+                ],
+                [
+                  mandate,
+                  payment,
+                  {'en': 'A failure put right', 'ar': 'معالجة إخفاق'},
+                  area,
+                ],
+              ],
+            },
+            'meta': {'total': 2, 'withheld': 0, 'undated': 0},
+          },
+        }),
+      );
+
+      // The same paper about the same control: only this tells one line from the other.
+      const about = 'Two people release a payment';
+      expect(page.says('$about, A test of a control, Internal controls'), isTrue);
+      expect(page.says('$about, A failure put right, Internal controls'), isTrue);
+    });
+
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {
       final page = await openLegalScreen(
         tester,
@@ -845,6 +897,68 @@ void main() {
       await page.tap('Save');
       expect(mapOf(writesOf(page).single.body), containsPair('name', 'Every requirement'));
       expect(mapOf(writesOf(page).single.body), isNot(contains('rows')));
+    });
+  });
+
+  group('what the registers rest on', () {
+    final evidence = tool('compliance_evidence', 'Evidence', 'الأدلة', const ['evidence']);
+    Map<String, Object> answers({required bool mayPackage}) => panelOf(evidence, {
+      '/legal/compliance-modules': areas([area()]),
+      '$of/compliance-reports': {
+        'data': {
+          'reports': [
+            {
+              'key': 'evidence',
+              'label': 'Evidence',
+              'label_ar': 'الأدلة',
+              'about': 'The documents relied on.',
+              'about_ar': 'المستندات التي جرى الاستناد إليها.',
+              'columns': _reportColumns,
+              'statuses': <Json>[],
+              'counts_documents': false,
+            },
+          ],
+          'saved': <Json>[],
+        },
+        'meta': {
+          'formats': ['csv'],
+          'documents': <Json>[],
+          'may_package': mayPackage,
+        },
+      },
+      '$of/compliance-reports/evidence': {
+        'data': {'dataset': 'evidence', 'columns': _reportColumns, 'rows': <Json>[]},
+        'meta': {'total': 0, 'withheld': 0, 'undated': 0},
+      },
+      'POST $of/compliance-reports/evidence-package': {
+        'data': {'id': 7, 'status': 'completed'},
+      },
+    });
+
+    testWidgets('is taken as one package by whoever may see all of it', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_evidence'),
+        permissions: const ['legal.view', 'reports.export'],
+        answers: answers(mayPackage: true),
+      );
+
+      expect(page.says('The originals stay here.'), isTrue);
+      await page.tap('Download the package');
+      expect(writesOf(page).single.path, '$of/compliance-reports/evidence-package');
+    });
+
+    testWidgets('is offered to nobody who could only be given a part', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_evidence'),
+        permissions: const ['legal.view', 'reports.export'],
+        answers: answers(mayPackage: false),
+      );
+
+      expect(page.lines, isNot(contains('Evidence package')));
     });
   });
 

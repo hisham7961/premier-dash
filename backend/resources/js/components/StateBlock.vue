@@ -5,6 +5,8 @@
  * explains the missing permission instead of pretending the page is missing.
  *
  * Unknown is not empty. Empty says there is nothing; unknown says that nobody can tell yet.
+ *
+ * What the reader can do about it instead goes into the slot.
  */
 import { useI18n } from '../i18n/index.js';
 import UiButton from './UiButton.vue';
@@ -43,6 +45,7 @@ const { t } = useI18n();
         <UiButton v-if="retryable && (state === 'error' || state === 'offline')" variant="secondary" size="sm" @click="$emit('retry')">
             {{ t('app.retry') }}
         </UiButton>
+        <slot />
     </div>
 </template>
 

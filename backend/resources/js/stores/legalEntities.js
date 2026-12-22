@@ -16,8 +16,9 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
     const filters = useFilterStore();
     const directory = useResource((signal) => api.entities({}, signal));
 
-    /** The selection of companies the list on hand was asked for. */
+    /** The selection of companies the list on hand was asked for, and the list on its way for it. */
     let askedFor = null;
+    let coming = null;
 
     const rows = computed(() => directory.data.value?.data ?? []);
 
@@ -29,20 +30,23 @@ export const useLegalEntityStore = defineStore('legalEntities', () => {
     /** Asks again: a company was linked, an entity was recorded, or the last attempt failed. */
     function load() {
         askedFor = scope();
+        coming = directory.load();
 
-        return directory.load();
+        return coming;
     }
 
     /** Asks once per selection of companies, and drops the last selection's entities first. */
     function ensure() {
-        if (askedFor === scope()) return;
+        if (askedFor === scope()) return coming;
 
         directory.clear();
-        load();
+
+        return load();
     }
 
     function reset() {
         askedFor = null;
+        coming = null;
         directory.clear();
     }
 

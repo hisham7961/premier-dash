@@ -20,6 +20,20 @@ import 'primitives.dart';
 /// What a metric counts, which decides how it is written.
 enum MetricKind { money, count, percent }
 
+/// A page whose every figure is supposed, which says so once at its head.
+///
+/// Its figures then go without the mark of an estimate: on every line it is a word a reader learns
+/// to skip, and the one page where it matters most would be the one that taught them to.
+class SupposedFigures extends InheritedWidget {
+  const SupposedFigures({super.key, required super.child});
+
+  static bool areOver(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SupposedFigures>() != null;
+
+  @override
+  bool updateShouldNotify(SupposedFigures old) => false;
+}
+
 /// One metric as a figure: a list row's, a pair's, or the one a page leads with.
 ///
 /// An estimate carries its mark, a figure known only between two bounds shows both, and one there
@@ -100,7 +114,7 @@ class MetricText extends StatelessWidget {
       ),
     );
 
-    if (!metric.isEstimate) return figure;
+    if (!metric.isEstimate || SupposedFigures.areOver(context)) return figure;
 
     return Wrap(
       spacing: 8,
@@ -608,11 +622,17 @@ class TrendChart extends StatelessWidget {
                   showTitles: true,
                   reservedSize: 26,
                   interval: (points.length / 4).ceilToDouble(),
+                  // The last point only where the steps reach it: one step short, its label is drawn
+                  // over its neighbour's.
+                  maxIncluded: (points.length - 1) % (points.length / 4).ceil() == 0,
                   getTitlesWidget: (value, meta) {
                     final index = value.round();
                     if (index < 0 || index >= points.length) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                    return SideTitleWidget(
+                      meta: meta,
+                      space: 6,
+                      // The first and the last label stay inside the card.
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
                       child: Text(
                         grain == null
                             ? formats.dateShort('${points[index]['bucket']}'.replaceAll(' ', 'T'))

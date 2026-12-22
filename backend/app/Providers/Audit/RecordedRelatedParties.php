@@ -57,7 +57,7 @@ final class RecordedRelatedParties implements RelatedParties
             ->leftJoin('partners as chosen', static fn (JoinClause $join): JoinClause => $join
                 ->on('chosen.id', '=', 'r.partner_id')
                 ->where('chosen.odoo_connection_id', $connectionId))
-            ->selectRaw('r.basis, r.effective_from, r.effective_to, chosen.odoo_id as contact')
+            ->selectRaw('r.basis, r.effective_from, r.effective_to, r.counterparty_legal_entity_id as entity, chosen.odoo_id as contact')
             ->get();
 
         // Whoever answers for the business is the business: its people and its addresses. One that Odoo
@@ -69,6 +69,14 @@ final class RecordedRelatedParties implements RelatedParties
             ->get(['odoo_id', 'commercial_partner_odoo_id'])
             ->groupBy('commercial_partner_odoo_id');
 
+        $companies = DB::table('legal_entity_companies')
+            ->where('odoo_connection_id', $connectionId)
+            ->where('link_state', 'verified')
+            ->whereIn('legal_entity_id', $rows->pluck('entity')->filter()->unique()->values()->all())
+            ->orderBy('company_id')
+            ->get(['legal_entity_id', 'company_id'])
+            ->groupBy('legal_entity_id');
+
         return $rows->map(static fn (object $row): RelatedParty => new RelatedParty(
             $row->contact === null ? [] : array_values(array_unique([
                 (int) $row->contact, ...$under->get($row->contact, collect())->map(static fn (object $contact): int => (int) $contact->odoo_id)->all(),
@@ -77,6 +85,7 @@ final class RecordedRelatedParties implements RelatedParties
             substr((string) $row->effective_from, 0, 10),
             $row->effective_to === null ? null : substr((string) $row->effective_to, 0, 10),
             self::BASES[$row->basis][1] ?? null,
+            $companies->get((int) $row->entity, collect())->map(static fn (object $company): int => (int) $company->company_id)->all(),
         ))->all();
     }
 

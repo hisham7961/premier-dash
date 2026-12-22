@@ -73,6 +73,10 @@ const retired = computed(() => {
         who: named(told.by), date: formatDate(told.at, locale.value), reason: named(told.reason),
     });
 });
+/** Who hid it from everybody else, and why. Only ever answered to somebody who may read it. */
+const hidden = computed(() => t('legal.document.privileged.by', {
+    who: named(paper.value.privilege.by), date: formatDate(paper.value.privilege.at, locale.value), reason: named(paper.value.privilege.reason),
+}));
 const maySave = computed(() => auth.can('legal.manage_documents'));
 
 const fetching = useAct();
@@ -108,6 +112,12 @@ function replaced(document) {
         </template>
       </AlertBanner>
       <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" :body="retired" />
+
+      <AlertBanner v-if="paper.privilege" tone="info" icon="i" :title="t('legal.document.privileged.title')" :body="hidden">
+        <template v-if="paper.privilege.legal_case_id" #actions>
+          <router-link class="newest" :to="{ name: 'legal.case', params: { case: paper.privilege.legal_case_id }, query: { entity: paper.legal_entity_id } }">{{ t('legal.document.privileged.openCase') }}</router-link>
+        </template>
+      </AlertBanner>
 
       <AlertBanner v-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />

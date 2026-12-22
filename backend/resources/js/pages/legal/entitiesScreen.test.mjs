@@ -93,7 +93,8 @@ test('an old address still opens the company it named, and one out of reach says
     });
 
     const text = await visit('/legal/entities/9/who', { ...recordOf(), '/legal/entities/9/facts': { data: [] } }, {}, (page) => {
-        assert.equal(page.asked.filter(({ path }) => path === '/legal/entities').length, 2, 'somebody may have added it since the list was read');
+        const asked = page.asked.filter(({ path }) => path === '/legal/entities');
+        assert.deepEqual(asked.map(({ query }) => query.getAll('entities[]')), [[], ['9']], 'it is asked for by name before it is not there');
     });
     assert.match(text, /This company is not among yours/);
 });
@@ -397,6 +398,67 @@ test('a change keeps the earlier record, and a mistake says that it never held a
         assert.deepEqual(bodies[1], {
             fact_key: 'registered_address', value: { address: 'Example Street 11' }, effective_from: '2024-01-01', correction: true, reason: 'A digit was left out', supersedes: held.id,
         });
+    });
+});
+
+test('a company entered in the wrong country is put right, and a place it cannot be in goes with it', async () => {
+    const where = (id, code, name) => ({ id, code, level: code.includes('-') ? 'emirate' : 'country', country_code: code.slice(0, 2), name, name_ar: null, parent: null });
+    const answers = {
+        ...recordOf({ company: { country_code: 'KW', jurisdiction: where(1, 'KW', 'Kuwait'), formation_date: '2019-05-01' }, 'PATCH /legal/entities/1': { data: {} } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates'), where(3, 'AE-DU', 'Dubai')] },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const offered = () => {
+            const caption = page.all('label').find((label) => label.text().startsWith('Emirate, free zone or registry'));
+            const box = caption.all('select')[0] ?? page.all('select').find(({ props }) => props.id === caption.props.for);
+
+            return box.options.map((option) => option.text()).filter((text) => text !== 'Choose');
+        };
+        const change = async () => {
+            await page.click('Change');
+            await page.fill('What happened', 'wrong');
+            await page.fill('What was wrong', 'Another company of the group');
+        };
+
+        await change();
+        assert.deepEqual(offered(), ['Kuwait']);
+        await page.fill('Country', 'AE');
+        assert.deepEqual(offered(), ['Dubai', 'United Arab Emirates']);
+        await press(page, 'Save');
+
+        await change();
+        await page.fill('Country', 'AE');
+        await page.fill('Emirate, free zone or registry', '3');
+        await press(page, 'Save');
+
+        assert.deepEqual(written(page).map(([, { country_code: country, jurisdiction_id: place }]) => [country, place]), [['AE', null], ['AE', 3]]);
+    });
+});
+
+test('a registration that moves to another country leaves its authority behind', async () => {
+    const where = (id, code, name) => ({ id, code, level: 'country', country_code: code, name, name_ar: null, parent: null });
+    const authority = { id: 8, code: 'EXA', name: 'Example Tax Authority', name_ar: null };
+    const held = registration({ authority_id: 8, authority });
+    const answers = {
+        ...recordOf({ '/registrations': { data: [held] }, [`PATCH /legal/entities/1/registrations/${held.id}`]: { data: held } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates')] },
+        '/legal/jurisdictions/1': { data: { authorities: [authority] } },
+        '/legal/jurisdictions/2': { data: { authorities: [] } },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const change = async (place) => {
+            const within = page.all('details').find((piece) => piece.text().includes('Value added tax'));
+            await page.fire(within.all('button').find((button) => button.text() === 'Change'), 'click');
+            await page.fill('Changed on', '2026-08-01');
+            await page.fill('Place', place);
+            await press(page, 'Save');
+        };
+
+        await change('1');
+        await change('2');
+        assert.deepEqual(written(page).map(([, { jurisdiction_id: place, authority_id: whose }]) => [place, whose]), [[1, 8], [2, null]]);
     });
 });
 

@@ -196,7 +196,7 @@ class LegalCorrespondence extends Model
     {
         return $query
             ->where($this->qualifyColumn('direction'), CorrespondenceVocabulary::OUTGOING)
-            ->whereIn($this->qualifyColumn('state'), [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED]);
+            ->whereIn($this->qualifyColumn('state'), CorrespondenceVocabulary::NOT_SENT);
     }
 
     /** Letters this paper is the text of, is the proof for, has to go with, or is cited in. */

@@ -31,8 +31,8 @@ final readonly class RecordDisclosure
     public const WITH = [
         'jurisdiction', 'authority', 'owner:id,name', 'amounts', 'links.linked.approval', 'links.linked.amounts',
         'links.linked.links', 'approval.decider:id,name', 'approval.requester:id,name', 'confirmer:id,name',
-        'document', 'ruleVersion.rule', 'deadlines.jurisdiction',
-        'deadlines.ruleVersion.rule', 'recorder:id,name', 'evidence.document',
+        'document.attachment', 'ruleVersion.rule', 'deadlines.jurisdiction',
+        'deadlines.ruleVersion.rule', 'recorder:id,name', 'evidence.document.attachment',
     ];
 
     public function __construct(
@@ -134,7 +134,9 @@ final readonly class RecordDisclosure
                 'name_ar' => $record->authority->name_ar ?? $record->authority->name,
             ],
             'document' => $this->evidence->document($record->document),
+            // Its own paper is said once, above. What else was relied on follows.
             'evidence' => $record->evidence
+                ->reject(static fn (ComplianceEvidence $row): bool => $row->legal_document_id === $record->legal_document_id)
                 ->map(fn (ComplianceEvidence $row): array => $this->evidence->line($row))->values()->all(),
             'provenance' => $record->provenance,
             'citation' => $record->citation,

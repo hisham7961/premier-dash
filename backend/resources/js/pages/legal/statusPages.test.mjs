@@ -313,3 +313,27 @@ test('in Arabic a duty reads in Arabic and no figure drifts', async () => {
     assert.match(text, /تُحسب المهلة من\nنهاية الفترة، /);
     assert.match(text, /مقبول، وما زال يُثبت الوفاء\./);
 });
+
+/* ── Where a duty no rule produced came from ───────────────────────────────────────────── */
+
+test('a duty recorded from a paper says which in the reader\'s language, and leads to it', async () => {
+    const byHand = (over) => wholeDuty({
+        origin: 'manual', recorded_by: 'Example officer', manual_provenance: 'Renewal of document 37, version 1.', contributions: [], ...over,
+    });
+    const from = {
+        en: 'It rests on document 37, which ends on 28 February 2027.', ar: 'يستند إلى المستند رقم 37، وآخر يوم فيه 28 فبراير 2027.',
+        link: '/legal/documents/37?entity=1',
+    };
+    const leads = (page, words) => page.all('a').find((link) => link.text().includes(words))?.props.href;
+
+    const english = await duty(byHand({ came_from: from }), {}, (page) => assert.equal(leads(page, 'It rests on document 37'), from.link));
+    assert.match(english, /Recorded by Example officer, and not worked out from a rule\.\s+It rests on document 37, which ends on 28 February 2027\./);
+    assert.ok(!english.includes('Renewal of document 37'), 'the stored note repeats it');
+
+    const arabic = await duty(byHand({ came_from: from }), { locale: 'ar' }, (page) => assert.equal(leads(page, 'يستند إلى المستند'), from.link));
+    assert.ok(!arabic.includes('Renewal'));
+
+    // What a person wrote about it is shown as they wrote it, and a paper nobody may be told about is not hinted at.
+    assert.match(await duty(byHand({ came_from: null, manual_provenance: 'Asked for by the landlord.' })), /Asked for by the landlord\./);
+    assert.match(await duty(byHand({ came_from: null, manual_provenance: null })), /not worked out from a rule\.\n/);
+});

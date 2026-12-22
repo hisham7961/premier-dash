@@ -491,6 +491,40 @@ final class CorrespondenceReplyTest extends TestCase
             ->assertStatus(422)->assertJsonPath('problems', ['illegal_transition:sent->sent']);
     }
 
+    /** A list goes on changing after the letter it was for has left, and what left does not. */
+    #[Test]
+    public function a_letter_that_was_sent_lists_what_was_approved_with_it_and_nothing_found_or_retired_since(): void
+    {
+        $notice = $this->letterArrives()['id'];
+        $finds = function (string $title, int $document) use ($notice): void {
+            $list = $this->onLetter($notice, 'requirements', ['title' => $title, 'title_ar' => $title])->assertCreated()->json('data.requirements');
+            $item = collect($list)->firstWhere('title', $title)['id'];
+            $this->onLetter($notice, 'requirements/'.$item, ['state' => 'satisfied', 'legal_document_id' => $document], method: 'PATCH')->assertOk();
+        };
+        $licence = $this->file($this->licencePaper(), 'licence.pdf')['id'];
+        $lease = $this->file($this->pdf(['Lease of the shop']), 'lease.pdf')['id'];
+        $finds('Trade licence', $licence);
+        $finds('Lease', $lease);
+
+        $reply = $this->onLetter($notice, 'reply')->assertCreated()->json('data.id');
+        $this->writes($reply)->assertCreated();
+        $asked = $this->putUp($reply);
+        $this->decide($asked)->assertOk();
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $asked['id']] + self::RECEIPT)->assertOk();
+
+        $accounts = $this->file($this->pdf(['Audited accounts']), 'accounts.pdf')['id'];
+        $finds('Accounts', $accounts);
+        $this->actingAs($this->clerk())->postJson($this->documentsUrl().'/'.$licence.'/retirement', ['reason' => 'A new one came'])->assertOk();
+
+        $sent = $this->letter($reply);
+        self::assertSame([$licence, $lease], array_column($sent['enclosures'], 'id'));
+        self::assertSame([[$licence, ['enclosure']], [$lease, ['enclosure']]], array_map(static fn (array $paper): array => [$paper['id'], $paper['held_as']], $sent['evidence']));
+        // The letter it answers has all three on its own list.
+        self::assertEqualsCanonicalizing([$licence, $lease, $accounts], array_column(
+            array_filter($this->letter($notice)['evidence'], static fn (array $paper): bool => in_array('enclosure', $paper['held_as'], true)), 'id',
+        ));
+    }
+
     /** The notices read the calendar, so a letter still on it after its answer went out is told of as missed. */
     #[Test]
     public function a_letter_is_on_the_calendar_until_its_answer_was_sent_and_a_reply_never_is(): void

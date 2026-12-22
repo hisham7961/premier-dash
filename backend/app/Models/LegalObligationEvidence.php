@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -138,6 +139,19 @@ class LegalObligationEvidence extends Model
     public function document(): BelongsTo
     {
         return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
+
+    /**
+     * The same paper, to be weighed and not shown: its file, and nothing that names it.
+     *
+     * What a duty's status rests on does not depend on who is looking, so a privileged paper is weighed
+     * like any other. Seen through {@see document()}, it would read as a file that is gone.
+     */
+    public function file(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id')
+            ->withoutGlobalScope(PrivilegeScope::class)
+            ->select(['id', 'legal_entity_id', 'ai_attachment_id', 'bytes_discarded_at']);
     }
 
     public function approval(): BelongsTo

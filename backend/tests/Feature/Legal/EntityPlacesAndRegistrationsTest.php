@@ -223,12 +223,21 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         $federal = $this->authorityIn($this->country);
         $zone = $this->placeOnTheMap('AE-DU-Z1', 'AE', 'free_zone', $this->emirate);
         $local = $this->authorityIn($zone, 'ZONE');
-        $foreign = $this->authorityIn($this->placeOnTheMap('KW', 'KW'), 'KWT');
+        $foreign = $this->authorityIn($kuwait = $this->placeOnTheMap('KW', 'KW'), 'KWT');
 
-        $this->register(['number' => '1', 'jurisdiction_id' => $this->emirate->id, 'authority_id' => $federal->id])->assertCreated();
+        $id = $this->register(['number' => '1', 'jurisdiction_id' => $this->emirate->id, 'authority_id' => $federal->id])->assertCreated()->json('data.id');
         $this->register(['number' => '2', 'kind' => 'commercial_licence', 'jurisdiction_id' => $this->country->id, 'authority_id' => $local->id])->assertCreated();
         $this->register(['number' => '3', 'jurisdiction_id' => $this->country->id, 'authority_id' => $foreign->id])
             ->assertStatus(422)->assertJsonPath('problems', ['not_an_authority_there:authority_id']);
+
+        // Written under the wrong country: the authority it had does not come along unnoticed.
+        $move = fn (array $given): TestResponse => $this->actingAs($this->clerk)->patchJson(
+            $this->entityUrl($this->entity, 'registrations/'.$id),
+            ['jurisdiction_id' => $kuwait->id, 'correction' => true, 'reason' => 'It is in Kuwait', 'effective_on' => '2024-01-01', ...$given],
+        );
+        $move([])->assertStatus(422)->assertJsonPath('problems', ['not_an_authority_there:authority_id']);
+        $move(['authority_id' => null])->assertOk()->assertJsonPath('data.jurisdiction_id', $kuwait->id)->assertJsonPath('data.authority_id', null);
+        $move(['authority_id' => $foreign->id])->assertOk()->assertJsonPath('data.authority_id', $foreign->id);
     }
 
     #[Test]

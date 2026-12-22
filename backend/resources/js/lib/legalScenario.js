@@ -7,6 +7,7 @@
 import { figure } from '../components/figureText.js';
 import { formatDate, formatDateRange, formatList, formatNumber } from './format.js';
 import { inLanguage, nameIn, today } from './legalRisk.js';
+import { windowText } from './measuredOver.js';
 import { decimalsOf, formatDecimal, formatPercent } from './money.js';
 
 /* ── The kinds, and where one stands ───────────────────────────────────────────────────── */
@@ -110,6 +111,9 @@ export const isFromTheBooks = (kind) => FROM_THE_BOOKS.includes(kind);
 const RANGES = ['last_month', 'last_quarter', 'year_to_date', 'last_year', 'last_365_days', 'custom'];
 const AMOUNTS = ['decimal', 'amounts_by_jurisdiction', 'bands'];
 
+/** The input whose codes in the rules another one takes. */
+const CODES_OF = { from_form: 'entity_form', to_form: 'entity_form' };
+
 /** The inputs of a kind, `[name, { kind, required }]`, in the order the server asks for them. */
 const inputsOf = (kind, { meta }) => Object.entries(meta.fields[kind])
     .map(([name, [of, required]]) => [name, { kind: of, required }])
@@ -129,7 +133,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
 
         return { label: inLanguage(locale, en, ar), hint: inLanguage(locale, help, helpAr) };
     };
-    const named = (name) => (offered.codes?.[name] ?? []).map(({ code }) => ({ value: code, label: code }));
+    const named = (name) => (offered.codes?.[CODES_OF[name] ?? name] ?? []).map(({ code }) => ({ value: code, label: code }));
     const own = {
         code: (name) => ({ type: 'text', options: named(name) }),
         codes: (name) => ({ type: 'words', options: named(name) }),
@@ -318,12 +322,12 @@ export function questionInWords(one, { t, locale }) {
 const FIELD_OF = { boolean: 'yes_no', decimal: 'number', integer: 'number', date: 'date' };
 
 /** The fields of the answers: what has been said already first, then what is still open. */
-export function answerFields(questions, { countries, t, locale }) {
+export function answerFields(questions, { countries, t, tn, locale }) {
     return questions.map((one) => {
         const several = one.reads !== 'one';
         const listed = one.type === 'country_code' ? countries : one.values.map(({ value, en, ar }) => ({ value, label: inLanguage(locale, en, ar) }));
         const rules = formatList(one.asked_by.map((rule) => nameIn(inLanguage(locale, rule.title, rule.title_ar) ?? rule.rule_key)), locale);
-        const over = one.period ? t('legal.scenario.askedOver', { window: t(`legal.threshold.window.${one.period}`) }) : null;
+        const over = one.period ? t('legal.scenario.askedOver', { window: windowText(one.period, { t, tn }) }) : null;
 
         return {
             key: one.input,

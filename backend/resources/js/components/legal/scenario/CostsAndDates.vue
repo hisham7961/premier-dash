@@ -22,6 +22,8 @@ const props = defineProps({
     answer: { type: Object, required: true },
     scenario: { type: Object, required: true },
     reader: { type: Object, required: true },
+    /** An earlier answer: the cash flow works the scenario out as it stands, which this one may not be. */
+    isPast: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -80,7 +82,7 @@ const dated = computed(() => known.value.some(({ on, amount }) => on !== null &&
   <PageSection v-if="drawn.length > 0 || notes.length > 0" :title="t('legal.scenario.costs')">
     <FigureTable v-if="drawn.length > 0" :table="table" />
     <ListNotes :notes="notes" />
-    <p v-if="dated && auth.can('finance.view')" class="cash">
+    <p v-if="dated && !isPast && auth.can('finance.view')" class="cash">
       <router-link :to="{ path: '/cash-flow', query: { scenario: scenario.id } }">{{ t('legal.scenario.onCashFlow') }}</router-link>
     </p>
   </PageSection>

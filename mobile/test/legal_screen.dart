@@ -223,12 +223,14 @@ class LegalScreen {
     return found;
   }
 
-  /// Presses what says exactly this, but for the invisible marks [lines] leaves out as well.
+  /// What says exactly this, but for the invisible marks [lines] leaves out as well.
+  Finder _saying(String label) => find.byWidgetPredicate(
+    (widget) => widget is Text && _plain(widget) == label,
+    description: 'text "$label"',
+  );
+
   Future<void> tap(String label) async {
-    final found = find.byWidgetPredicate(
-      (widget) => widget is Text && _plain(widget) == label,
-      description: 'text "$label"',
-    );
+    final found = _saying(label);
     expect(found, findsWidgets, reason: 'nothing to press says "$label"');
     await tester.ensureVisible(found.last);
     await tester.tap(found.last);
@@ -246,7 +248,7 @@ class LegalScreen {
 
   /// Fills in the field with this label.
   Future<void> enter(String label, String value) async {
-    final field = find.widgetWithText(TextField, label);
+    final field = find.ancestor(of: _saying(label), matching: find.byType(TextField));
     expect(field, findsOneWidget, reason: 'there is no field labelled "$label"');
     await tester.enterText(field, value);
     await settle();

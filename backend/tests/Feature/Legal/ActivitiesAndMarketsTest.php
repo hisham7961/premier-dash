@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Profile\FactRegister;
+use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Domain\Legal\Status\EvaluationReplay;
@@ -146,6 +149,56 @@ final class ActivitiesAndMarketsTest extends TestCase
         self::assertSame(['no', 'cosmetics'], [$line->applicability, $line->activity_code]);
         self::assertSame('no', $this->only()->applicability);
         self::assertSame(LegalObligation::NOT_APPLICABLE, $this->only()->compliance_status);
+    }
+
+    #[Test]
+    public function a_business_that_changed_in_the_middle_of_the_year_answers_for_each_half_as_it_was(): void
+    {
+        $this->activeFilingRules([
+            $this->filing('cosmetics', ['in' => ['input' => 'activity', 'values' => ['cosmetics']]]),
+            $this->filing('trading', ['in' => ['input' => 'activity', 'values' => ['trading']]]),
+        ]);
+        $cosmetics = $this->does('cosmetics');
+        $third = CarbonImmutable::parse('2026-08-15');
+        $this->engine()->evaluateEntity($this->entity(), $third);
+
+        // One return of the third quarter was sent in before anybody reclassified the business.
+        $filed = $this->obligations()->where('obligation_key', 'value_added_tax:filing.cosmetics')->sole();
+        $filed->forceFill(['lifecycle_state' => LegalObligation::SUBMITTED])->save();
+
+        [$trading, $problems] = app(LegalEntityContext::class)->runOnly((int) $this->entity()->id, fn (): array => app(FactRegister::class)->record(
+            (int) $this->entity()->id, LegalFactKey::ACTUAL_ACTIVITY, ['label' => 'Trading', 'code' => 'trading'],
+            new Statement('2026-10-01', LegalFactKey::VERIFIED, 'An example inspection report.'), $this->curator(), replaces: (int) $cosmetics->id,
+        ));
+        self::assertSame([], $problems);
+
+        // What it was is not written over: it ends the day before, and names what took its place.
+        self::assertSame(
+            [['cosmetics', '2026-01-01', '2026-09-30', (int) $trading->id], ['trading', '2026-10-01', null, null]],
+            LegalEntityFact::query()->withoutLegalEntityScope()->ofKind(LegalFactKey::ACTUAL_ACTIVITY)->orderBy('effective_from')->get()
+                ->map(static fn (LegalEntityFact $fact): array => [
+                    $fact->value['code'], $fact->effective_from->toDateString(), $fact->effective_to?->toDateString(), $fact->superseded_by_id,
+                ])->all(),
+        );
+
+        // The fourth quarter is asked with the new one, and the third again with the old one.
+        $this->scan();
+        $this->engine()->evaluateEntity($this->entity(), $third);
+
+        self::assertSame([
+            '2026-Q3 filing.cosmetics' => 'yes',
+            '2026-Q3 filing.trading' => 'no',
+            '2026-Q4 filing.cosmetics' => 'no',
+            '2026-Q4 filing.trading' => 'yes',
+        ], $this->obligations()->get()->mapWithKeys(static fn (LegalObligation $duty): array => [
+            $duty->period_key.' '.str_replace('value_added_tax:', '', $duty->obligation_key) => $duty->applicability,
+        ])->sortKeys()->all());
+
+        // What was sent in keeps the activity it was sent in for, and its answer can still be worked out.
+        $filed->refresh();
+        self::assertSame([LegalObligation::SUBMITTED, ['cosmetics']], [$filed->lifecycle_state, $filed->contributions()->pluck('activity_code')->all()]);
+        $kept = LegalObligationEvaluation::query()->withoutLegalEntityScope()->where('legal_obligation_id', $filed->id)->orderBy('sequence')->get();
+        self::assertSame(EvaluationReplay::SAME, app(EvaluationReplay::class)->replay($kept->last())['verdict']);
     }
 
     /** @return iterable<string, array{0: string, 1: string}> */

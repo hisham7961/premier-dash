@@ -158,6 +158,31 @@ final class HistoricalAuditTest extends TestCase
     }
 
     /**
+     * A company in an emirate answers to the law of its country, which is where the rate is approved.
+     * Read by the emirate alone, its whole history would come back as having no rule to judge it by.
+     */
+    #[Test]
+    public function a_company_in_a_part_of_a_country_is_judged_by_the_law_the_country_had_then(): void
+    {
+        $part = Jurisdiction::query()->create([
+            'code' => 'AE-DU', 'level' => 'emirate', 'country_code' => 'AE', 'parent_id' => $this->jurisdiction->id,
+            'name' => 'Fixture part', 'name_ar' => 'جزء اختباري', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+        $entity = $this->entity();
+        $entity->forceFill(['jurisdiction_id' => $part->id])->save();
+        $this->link($entity, 'verified');
+        [$old, $new] = $this->twoDatedRates();
+        $this->sale(base: '1000.000', tax: '50.000', date: '2024-06-15');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-06-15');
+
+        $run = $this->sweep($entity, AuditPeriod::YEAR, '2024-01-01', '2025-12-31');
+
+        self::assertSame([[(int) $old->id], 0], [$this->period($run, '2024')->ruleVersionIds(), (int) $this->period($run, '2024')->findings_count]);
+        self::assertSame([(int) $new->id], $this->period($run, '2025')->ruleVersionIds());
+        self::assertSame('50.000', $this->onlyFindingOf($run, '2025')->figures['difference']);
+    }
+
+    /**
      * The same fixture read the other way: the 2024 version is superseded, and it still answers for
      * 2024.
      *

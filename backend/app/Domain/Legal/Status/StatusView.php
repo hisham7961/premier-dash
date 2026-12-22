@@ -23,7 +23,7 @@ final class StatusView
 
     /** Relations {@see self::evidence()} reads. */
     public const EVIDENCE_LOADS = [
-        'evidence.acceptedRuleVersion', 'evidence.document.attachment', 'evidence.recorder:id,name',
+        'evidence.acceptedRuleVersion', 'evidence.file.attachment', 'evidence.document:id,legal_entity_id', 'evidence.recorder:id,name',
         'evidence.reviewer:id,name', 'evidence.holder:id,name', 'evidence.sourceVersion:id,legal_source_id,version_label,status',
     ];
 
@@ -92,7 +92,8 @@ final class StatusView
                 'version' => (int) $record->version,
                 'replaces_id' => $record->replaces_id === null ? null : (int) $record->replaces_id,
                 'accepted_rule_version_id' => $record->accepted_rule_version_id === null ? null : (int) $record->accepted_rule_version_id,
-                'legal_document_id' => $record->legal_document_id === null ? null : (int) $record->legal_document_id,
+                // Not for a reader who is not told that this paper exists.
+                'legal_document_id' => $record->document === null ? null : (int) $record->document->id,
                 'sha256' => $record->sha256,
                 'source_version' => $record->sourceVersion === null ? null : [
                     'id' => (int) $record->sourceVersion->id,

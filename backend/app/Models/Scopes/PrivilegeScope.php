@@ -23,7 +23,7 @@ final class PrivilegeScope implements Scope
     {
         $context = app(LegalEntityContext::class);
 
-        if ($context->isUnscoped() || $context->user()?->hasPermission(Permissions::LEGAL_VIEW_PRIVILEGED) === true) {
+        if ($context->isUnscoped() || $context->isUpkeep() || $context->user()?->hasPermission(Permissions::LEGAL_VIEW_PRIVILEGED) === true) {
             return;
         }
 

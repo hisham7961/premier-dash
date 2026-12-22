@@ -49,6 +49,13 @@ export function outcomeText({ question, outcome, jurisdiction }, { t, locale }) 
     return t(`legal.crossBorder.answer.outcome.${outcome}`);
 }
 
+/** What an adviser concluded, in the words of the question it answers. */
+export function conclusionText(question, says, { t }) {
+    return t(question === 'permanent_establishment'
+        ? `legal.crossBorder.presence.conclusion.${says}`
+        : `legal.crossBorder.answer.conclusion.${question}.${says}`);
+}
+
 /** An answer is never green: a rule that applies is information, and one that does not is not a clearance. */
 export function answerTone({ status, outcome }) {
     if (status === 'determined') return WANTS_CARE.includes(outcome) ? 'danger' : 'info';

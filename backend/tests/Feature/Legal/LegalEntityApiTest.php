@@ -427,7 +427,38 @@ final class LegalEntityApiTest extends TestCase
         // And verifying twice is a conflict, not a silent success.
         $this->asToken(
             $token, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies/'.$link['id'].'/verify',
-        )->assertStatus(409)->assertJsonPath('reasons.0.text', trans('legal_entities.problems.not_proposed', [], 'en'));
+        )->assertStatus(409)->assertJsonPath('details.0.en', trans('legal_entities.problems.not_proposed', [], 'en'));
+    }
+
+    /**
+     * Taking a company off the dashboard says which books somebody wants to look at. What its legal
+     * entity owes stands in law all the same, and no other choice of companies would show it.
+     */
+    #[Test]
+    public function an_entity_whose_every_company_was_taken_off_the_dashboard_stays_in_the_list(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $shown = $this->linkedEntity($first, 'Company On The Dashboard');
+        $hidden = $this->linkedEntity($second, 'Company Taken Off It');
+
+        $owner = $this->userWith([], isOwner: true);
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW], [$first->id, $second->id]);
+        $outsider = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+        $sees = fn (User $reader, string $query = ''): array => $this->actingAs($reader)
+            ->getJson('/api/v1/legal/entities?'.$query)->assertOk()->json('data.*.id');
+
+        // While both can be chosen, the one that is not chosen is one choice away.
+        self::assertSame([$shown->id], $sees($owner, 'companies[]='.$first->id));
+        self::assertSame([$hidden->id], $sees($clerk, 'companies[]='.$second->id));
+
+        $second->forceFill(['is_selected' => false, 'deselected_at' => now()])->save();
+
+        self::assertSame([$shown->id, $hidden->id], $sees($owner));
+        self::assertSame([$shown->id, $hidden->id], $sees($clerk, 'companies[]='.$first->id));
+        self::assertSame([$shown->id], $sees($outsider));
+        $this->actingAs($clerk)->getJson('/api/v1/legal/entities/'.$hidden->id)->assertOk();
+        $this->actingAs($outsider)->getJson('/api/v1/legal/entities/'.$hidden->id)->assertNotFound();
     }
 
     #[Test]
@@ -449,8 +480,8 @@ final class LegalEntityApiTest extends TestCase
             ['company_id' => $first->id],
         )->assertStatus(409)
             ->assertJsonPath('problems', ['company_belongs_to_another_legal_entity'])
-            ->assertJsonPath('reasons.0.text', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'en'))
-            ->assertJsonPath('reasons.0.text_ar', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'ar'));
+            ->assertJsonPath('details.0.en', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'en'))
+            ->assertJsonPath('details.0.ar', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'ar'));
 
         $this->assertSame($taken->id, (int) LegalEntityCompany::query()
             ->withoutLegalEntityScope()->live()->first()?->legal_entity_id);
@@ -613,7 +644,7 @@ final class LegalEntityApiTest extends TestCase
         // A word is not a number that is too large, and neither is half a person.
         $said = fn (string $key, array $value): string => (string) $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
             'fact_key' => $key, 'value' => $value, 'effective_from' => '2026-01-01',
-        ])->assertStatus(422)->json('reasons.0.text');
+        ])->assertStatus(422)->json('details.0.en');
 
         $this->assertSame('This is not a number.', $said(LegalFactKey::SHAREHOLDER, ['name' => 'Somebody', 'percentage' => 'a third']));
         $this->assertSame('This has to be a whole number.', $said(LegalFactKey::EMPLOYEE_COUNT, ['count' => 'about ten']));

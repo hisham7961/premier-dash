@@ -63,7 +63,7 @@ String whereAndWhen(Strings strings, Json risk) {
 
 /// A figure inside a sentence of ours. One known only between two bounds shows both.
 String amountIn(Strings strings, Object? metric) {
-  final figure = Metric.from(metric);
+  final figure = metric is Metric ? metric : Metric.from(metric);
   final formats = Formats(strings.locale.languageCode);
   String written(Object? value) => figureRun(
     formats.money(Decimal.tryParse(value), decimals: figure.displayDecimals ?? 3),

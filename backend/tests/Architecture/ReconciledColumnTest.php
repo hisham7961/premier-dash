@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reconciliation\FinancialMeasure;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -32,6 +33,8 @@ use Tests\TestCase;
  */
 final class ReconciledColumnTest extends TestCase
 {
+    use RefreshDatabase;
+
     #[Test]
     public function a_measure_and_the_metrics_it_names_share_one_sign_convention(): void
     {

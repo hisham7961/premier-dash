@@ -72,6 +72,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
       'formats': mapOf(reports['meta'])['formats'],
       'documents': mapOf(reports['meta'])['documents'],
       'others': mapOf(reports['meta'])['entities'],
+      'may_package': mapOf(reports['meta'])['may_package'],
       'places': places['data'],
       'areas': await repository.openAreas(),
     };
@@ -100,6 +101,24 @@ class _ReportsPanelState extends State<ReportsPanel> {
             rows: 5,
             builder: (context, answer) => _report(context, known, answer),
           ),
+          if (_dataset == 'evidence' && known['may_package'] == true)
+            RowsCard(
+              title: strings('legal.compliance.report.package'),
+              note: strings('legal.compliance.report.packageNote'),
+              head: [
+                ActBar(
+                  widget.desk,
+                  others: [
+                    PageAct.taking(strings('legal.compliance.report.packageTake'), (context) async {
+                      final file = await widget.desk.repository.takeEvidencePackage();
+                      if (context.mounted) await widget.desk.share(context, file.path, file.name);
+
+                      return null;
+                    }),
+                  ],
+                ),
+              ],
+            ),
         ],
       );
     },
@@ -399,6 +418,7 @@ class _ReportRow extends StatelessWidget {
     'status',
     'standing',
     'supports',
+    'supports_a',
     'kind',
     'module',
   ];

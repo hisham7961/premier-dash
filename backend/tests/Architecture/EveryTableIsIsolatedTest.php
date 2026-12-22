@@ -331,7 +331,6 @@ final class EveryTableIsIsolatedTest extends TestCase
      * @var array<string, string> file::table => why
      */
     private const READ_AROUND_THE_SCOPE = [
-        'app/Domain/Access/LegalEntityContext.php::legal_entities' => 'Works out the scope. It starts from the entities already granted.',
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Intelligence\ValueType;
+use Brick\Math\BigDecimal;
 use Generator;
 
 /**
@@ -33,7 +34,7 @@ final class TransferPricingView
         $say = static fn (string $key, array $with = []): string => (string) __('legal_cross_border.workpaper.'.$key, $with, $locale);
 
         return [
-            'title' => $say('title', ['entity' => $entity, 'from' => $paper['period_from'], 'to' => $paper['period_to']]),
+            'title' => $say('title', ['entity' => $entity]),
             'columns' => array_column(self::COLUMNS, 'key'),
             'types' => array_column(self::COLUMNS, 'type'),
             'headers' => array_map(static fn (array $column): string => $say('columns.'.$column['key']), self::COLUMNS),
@@ -58,7 +59,7 @@ final class TransferPricingView
     private static function rows(array $paper, callable $say, bool $arabic): Generator
     {
         $word = static fn (string $group, ?string $key): ?string => $key === null ? null : $say($group.'.'.$key);
-        $range = $paper['range_low'] === null ? null : $paper['range_low'].' - '.$paper['range_high'].' '.$paper['range_unit'];
+        $measured = static fn (?string $value): ?string => self::measured($value, $paper['range_unit']);
         $benchmark = $paper['benchmark_document'];
 
         $argument = [
@@ -69,8 +70,8 @@ final class TransferPricingView
             'method_reason' => $paper['method_reason'],
             'tested_party' => $word('tested', $paper['tested_party']),
             'benchmark' => implode("\n", array_filter([$paper['benchmark_source'], $benchmark === null ? null : ($arabic ? $benchmark['title_ar'] : $benchmark['title'])])),
-            'range' => $range,
-            'tested_result' => $paper['tested_result'],
+            'range' => $paper['range_low'] === null ? null : $say('range', ['low' => $measured($paper['range_low']), 'high' => $measured($paper['range_high'])]),
+            'tested_result' => $measured($paper['tested_result']),
             'conclusion' => $paper['conclusion'],
         ];
 
@@ -89,5 +90,17 @@ final class TransferPricingView
                 $one['amount']['amount'] ?? null, $one['currency'],
             ];
         }
+    }
+
+    /** A figure in the unit it was measured in and without the noughts its column adds: `22%`, `1.5 KWD`. */
+    private static function measured(?string $value, ?string $unit): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $plain = (string) BigDecimal::of($value)->strippedOfTrailingZeros();
+
+        return in_array(strtolower(trim((string) $unit)), ['%', 'percent'], true) ? $plain.'%' : trim($plain.' '.$unit);
     }
 }

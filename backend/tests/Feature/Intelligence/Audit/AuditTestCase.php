@@ -12,10 +12,12 @@ use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Models\AccountingAccount;
 use App\Models\Company;
+use App\Models\LegalEntity;
 use App\Models\OdooConnection;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\MirroredBooks;
 use Tests\TestCase;
 
@@ -134,6 +136,23 @@ abstract class AuditTestCase extends TestCase
     protected static function written(mixed $answer): string
     {
         return (string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
+    /** Somebody verified that these companies keep the books of this entity, and so may be set side by side. */
+    protected function ofOneEntity(LegalEntity $entity, Company ...$companies): LegalEntity
+    {
+        foreach ($companies as $company) {
+            DB::table('legal_entity_companies')->insert([
+                'legal_entity_id' => $entity->id,
+                'company_id' => $company->id,
+                'odoo_connection_id' => $company->odoo_connection_id,
+                'link_state' => 'verified',
+                'verified_by' => $this->userWith([])->id,
+                'verified_at' => now(),
+            ]);
+        }
+
+        return $entity;
     }
 
     /** Somebody said what kind of cost is posted to an account. */

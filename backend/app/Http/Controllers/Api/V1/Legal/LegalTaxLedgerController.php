@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Http\Controllers\Controller;
 use App\Models\Approval;
@@ -49,6 +50,60 @@ abstract class LegalTaxLedgerController extends Controller
 {
     /** The widest figure `numeric(20,6)` holds. Past it the database answers with an error. */
     private const WIDEST = '99999999999999.999999';
+
+    /** What a register refuses for, as whoever is recording reads it. */
+    private const PROBLEMS = [
+        TaxLedger::ALREADY_SETTLED => ['This entry has already been decided or taken back.', 'سبق البتّ في هذا القيد أو سحبه.'],
+        TaxLedger::PERIOD_ALREADY_CARRIED => [
+            'An approved figure already covers some of these days for the same tax and place. Revise that one, or take it off first.',
+            'يغطي رقم معتمد بعض هذه الأيام للضريبة والمكان أنفسهما. عدّل ذلك الرقم أو أزله أولًا.',
+        ],
+        TaxLedger::ORIGINAL_NO_LONGER_CARRIED => ['The figure this one revises is no longer in force.', 'الرقم الذي يعدّله هذا القيد لم يعد ساريًا.'],
+        TaxLedger::CHANGED_WHILE_APPROVING => ['It changed while it was being approved. Look at it again.', 'تغيّر القيد أثناء اعتماده. راجعه من جديد.'],
+        TaxLedger::ONLY_CARRIED_IS_SUPERSEDED => ['Only an approved figure in force can be revised.', 'لا يُعدَّل إلا رقم معتمد وسارٍ.'],
+        TaxLedger::ONLY_CARRIED_IS_RELEASED => ['Only an approved figure in force can be taken off.', 'لا يُزال إلا رقم معتمد وسارٍ.'],
+        'a_revision_keeps' => ['A revision keeps {of} of the figure it revises.', 'يُبقي التعديل على {of} كما في الرقم الذي يعدّله.'],
+        'missing' => ['Fill in {of}.', 'املأ {of}.'],
+        'unknown' => ['Choose {of} from the list.', 'اختر {of} من القائمة.'],
+        'unknown:approval' => ['That approval is not one for this entry.', 'هذه الموافقة ليست لهذا القيد.'],
+        'too_short' => ['Say more about {of}: somebody else has to be able to judge by it.', 'وضّح {of} أكثر، فسيحكم به شخص آخر.'],
+        'too_long' => ['Shorten {of}.', 'اختصر {of}.'],
+        'negative' => ['Write {of} without a minus sign.', 'اكتب {of} من دون إشارة سالبة.'],
+        'too_large' => ['There are too many digits in {of}.', 'عدد خانات {of} أكبر مما يُحفظ.'],
+        'too_precise' => ['There are too many decimal places in {of}.', 'منازل {of} العشرية أكثر مما يُحفظ.'],
+        'unreadable' => ['Write {of} again: it cannot be read.', 'أعد كتابة {of}، فقد تعذّرت قراءته.'],
+        'period_ends_before_it_begins' => ['The period ends before it begins.', 'تنتهي الفترة قبل أن تبدأ.'],
+        'the_period_has_not_ended' => ['This period has not ended yet.', 'لم تنتهِ هذه الفترة بعد.'],
+        'not_permitted' => ['Your permissions do not cover this decision.', 'صلاحياتك لا تشمل هذا القرار.'],
+        'not_approved' => ['Nobody has approved this yet.', 'لم يوافق أحد على هذا بعد.'],
+        'expired' => ['That approval has run out. Ask for a new one.', 'انتهت مدة هذه الموافقة. اطلب موافقة جديدة.'],
+        'already_consumed' => ['That approval has already been used.', 'استُخدمت هذه الموافقة من قبل.'],
+    ];
+
+    private const OTHERWISE = [
+        'The approval does not cover this entry as it stands now. Ask for a new one.',
+        'لا تغطي الموافقة هذا القيد بصورته الحالية. اطلب موافقة جديدة.',
+    ];
+
+    /** What each part of an entry is called inside those sentences. */
+    private const WORDS = [
+        'jurisdiction_id' => ['the country or state', 'الدولة أو الولاية'],
+        'tax_type' => ['the tax', 'الضريبة'],
+        'period_from' => ['the first day of the period', 'أول يوم من الفترة'],
+        'period_to' => ['the last day of the period', 'آخر يوم من الفترة'],
+        'amount' => ['the amount', 'المبلغ'],
+        'result' => ['the result', 'النتيجة'],
+        'currency_code' => ['the currency', 'العملة'],
+        'basis' => ['what it rests on, in English', 'الأساس بالإنجليزية'],
+        'basis_ar' => ['what it rests on, in Arabic', 'الأساس بالعربية'],
+        'eligibility' => ['whether the credit may be taken', 'استحقاق الائتمان'],
+        'eligibility_basis' => ['what it rests on, in English', 'الأساس بالإنجليزية'],
+        'eligibility_basis_ar' => ['what it rests on, in Arabic', 'الأساس بالعربية'],
+        'evidence_kind' => ['the kind of evidence', 'نوع الدليل'],
+        'evidence_reference' => ['the reference of the evidence', 'مرجع الدليل'],
+        'reason' => ['the reason', 'السبب'],
+        'note' => ['the reason', 'السبب'],
+    ];
 
     /** The sentence that opens a refusal from this register. */
     abstract protected function refusal(): string;
@@ -181,6 +236,10 @@ abstract class LegalTaxLedgerController extends Controller
     /** @param  list<string>  $problems */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['message' => $this->refusal(), 'problems' => $problems], 422);
+        return response()->json([
+            'message' => $this->refusal(),
+            'problems' => $problems,
+            'details' => ProblemSentences::explain(self::PROBLEMS, self::OTHERWISE, $problems, self::WORDS),
+        ], 422);
     }
 }
