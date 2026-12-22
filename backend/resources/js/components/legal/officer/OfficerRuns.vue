@@ -1,10 +1,9 @@
 <script setup>
-/* Every time it worked for this entity, the latest first, with what each run left behind. */
+/* Every time it worked for this entity, the latest first, with what each run left behind. Shown once it has. */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
-import StateBlock from '../../StateBlock.vue';
 import StatusChip from '../../StatusChip.vue';
 import TablePager from '../../TablePager.vue';
 import { legalOfficer as api } from '../../../api/endpoints.js';
@@ -32,20 +31,17 @@ defineExpose({ load: () => resource.load() });
 <template>
   <PageSection :title="t('legal.officer.runs.title')" framed>
     <ResourceState :resource="resource" :rows="4">
-      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.officer.runs.none')" :retryable="false" />
-      <template v-else>
-        <DataTable :columns="columns" :rows="rows" :row-to="(row) => row.to">
-          <template #cell-started_at="{ row }">
-            <router-link :to="row.to" class="when" @click.stop><bdi>{{ formatDateTime(row.started_at, locale) }}</bdi></router-link>
-          </template>
-          <template #cell-cause="{ row }">{{ said(row.cause, locale) }}</template>
-          <template #cell-state="{ row }"><StatusChip :tone="RUN_TONES[row.state.code]" :label="said(row.state, locale)" /></template>
-          <template #cell-read="{ value }">{{ count(value) }}</template>
-          <template #cell-made="{ value }">{{ count(value) }}</template>
-          <template #cell-moved="{ value }">{{ count(value) }}</template>
-        </DataTable>
-        <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
-      </template>
+      <DataTable :columns="columns" :rows="rows" :row-to="(row) => row.to">
+        <template #cell-started_at="{ row }">
+          <router-link :to="row.to" class="when" @click.stop><bdi>{{ formatDateTime(row.started_at, locale) }}</bdi></router-link>
+        </template>
+        <template #cell-cause="{ row }">{{ said(row.cause, locale) }}</template>
+        <template #cell-state="{ row }"><StatusChip :tone="RUN_TONES[row.state.code]" :label="said(row.state, locale)" /></template>
+        <template #cell-read="{ value }">{{ count(value) }}</template>
+        <template #cell-made="{ value }">{{ count(value) }}</template>
+        <template #cell-moved="{ value }">{{ count(value) }}</template>
+      </DataTable>
+      <TablePager v-if="meta && meta.last_page > 1" :meta="meta" @page="list.set({ page: $event })" @per-page="list.set({ per_page: $event })" />
     </ResourceState>
   </PageSection>
 </template>

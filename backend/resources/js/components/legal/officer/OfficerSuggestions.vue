@@ -8,7 +8,6 @@ import { useRoute } from 'vue-router';
 import ActForm from '../ActForm.vue';
 import PageSection from '../../PageSection.vue';
 import ResourceState from '../../ResourceState.vue';
-import StateBlock from '../../StateBlock.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
 import UiField from '../../UiField.vue';
@@ -74,13 +73,7 @@ function settled() {
 
     <p v-if="isGone" class="gone" role="status">{{ t('legal.officer.suggestions.gone') }}</p>
     <ResourceState :resource="list" :rows="3">
-      <StateBlock
-        v-if="rows.length === 0"
-        state="empty"
-        :title="t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese')"
-        :body="view === 'proposed' ? t('legal.officer.suggestions.noneBody') : null"
-        :retryable="false"
-      />
+      <p v-if="rows.length === 0" class="quiet">{{ t(view === 'proposed' ? 'legal.officer.suggestions.none' : 'legal.officer.suggestions.noneOfThese') }}</p>
       <ul v-else class="put">
         <li v-for="row in rows" :id="`suggestion:${row.id}`" :key="row.id" :class="{ 'put__named': named === `suggestion:${row.id}` }">
           <div class="put__what">
@@ -138,6 +131,7 @@ function settled() {
 
 <style scoped>
 .view { min-width: 14rem; }
+.quiet { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .gone { margin: 0 0 12px; font-size: 14px; line-height: 1.7; color: var(--text); }
 .subject { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .put { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
