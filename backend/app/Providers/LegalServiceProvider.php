@@ -30,6 +30,7 @@ use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
+use App\Domain\Notifications\LegalNotices;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -37,6 +38,7 @@ use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
+use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\RuleReportRows;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -123,6 +125,9 @@ class LegalServiceProvider extends ServiceProvider
         // Both live in modules `Domain\Legal` does not import.
         $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
         $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
+
+        // What the centre has to tell anybody, for the one place that tells people.
+        $this->app->bind(LegalNotices::class, CentreNotices::class);
     }
 
     public function boot(): void

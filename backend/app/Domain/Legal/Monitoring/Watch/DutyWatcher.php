@@ -37,12 +37,12 @@ final class DutyWatcher implements Watcher
             ->saw(new Sighting(
                 self::STILL_PENDING,
                 $of([LegalObligation::PENDING, LegalObligation::UNDER_REVIEW, LegalObligation::AT_RISK]),
-                link: $at->page('/legal/status'),
+                link: '/legal/status',
             ))
             ->saw(new Sighting(
                 self::NO_ANSWER,
                 $of([LegalObligation::UNKNOWN]),
-                link: $at->page('/legal/status'),
+                link: '/legal/status',
             ));
     }
 }

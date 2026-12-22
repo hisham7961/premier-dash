@@ -27,7 +27,6 @@ use App\Domain\Notifications\Detectors\ExpiringStockDetector;
 use App\Domain\Notifications\Detectors\GuardrailDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
-use App\Domain\Notifications\Detectors\LegalDeadlineDetector;
 use App\Domain\Notifications\Detectors\LegalNoticeDetector;
 use App\Domain\Notifications\Detectors\LowStockDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
@@ -52,6 +51,7 @@ class NotificationServiceProvider extends ServiceProvider
 {
     /** @var list<string> the alert types the compliance centre answers for */
     private const LEGAL_TYPES = [
+        NotificationTypes::LEGAL_DEADLINE_APPROACHING,
         NotificationTypes::LEGAL_OBLIGATION_OVERDUE,
         NotificationTypes::LEGAL_RENEWAL_DUE,
         NotificationTypes::LEGAL_REGULATION_CHANGED,
@@ -88,7 +88,6 @@ class NotificationServiceProvider extends ServiceProvider
                 new OverdueInvoiceDetector,
                 new LowStockDetector($app->make(InventoryMetrics::class)),
                 new ExpiringStockDetector($app->make(InventoryMetrics::class)),
-                new LegalDeadlineDetector,
                 ...array_map(
                     static fn (string $type): LegalNoticeDetector => new LegalNoticeDetector(
                         $type,

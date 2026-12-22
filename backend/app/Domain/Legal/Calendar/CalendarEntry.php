@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Calendar;
 
+use App\Domain\Legal\RecordPage;
+
 /**
  * One date that already stands on a record, or the place where one should be.
  *
@@ -12,6 +14,9 @@ namespace App\Domain\Legal\Calendar;
  */
 final readonly class CalendarEntry
 {
+    /** Where the record is read. */
+    public ?string $link;
+
     /**
      * @param  string  $kind  what sort of record it is
      * @param  string  $moment  what the day is for that record
@@ -19,6 +24,7 @@ final readonly class CalendarEntry
      * @param  string|null  $because  why it stands as it does
      * @param  array{en: ?string, ar: ?string}  $title
      * @param  bool  $namesSomebody  its title can name a person or another company
+     * @param  bool  $handedIn  somebody recorded it as done, and nothing accepted shows it yet
      */
     public function __construct(
         public string $kind,
@@ -32,12 +38,15 @@ final readonly class CalendarEntry
         public ?int $companyId = null,
         public ?int $jurisdictionId = null,
         public ?string $zone = null,
-        public ?string $link = null,
+        ?string $link = null,
         public ?int $holderId = null,
         public ?int $ruleVersionId = null,
         public bool $settled = false,
         public bool $namesSomebody = false,
-    ) {}
+        public bool $handedIn = false,
+    ) {
+        $this->link = RecordPage::of($link, $legalEntityId);
+    }
 
     /** What tells this day from every other, across records and across one record's several days. */
     public function key(): string

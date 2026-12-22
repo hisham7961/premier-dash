@@ -26,6 +26,9 @@ use App\Domain\Legal\Monitoring\Watch\SettlementWatcher;
 use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Legal\Monitoring\Watch\Watchers;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Notifications\DetectionWindow;
+use App\Domain\Notifications\LegalNotices;
+use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\WatchLegalEntity;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -33,6 +36,7 @@ use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringFinding;
 use App\Models\LegalMonitoringRun;
+use App\Models\Notification;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use App\Models\SyncCheckpoint;
@@ -247,6 +251,8 @@ final class LegalMonitoringTest extends TestCase
         $this->limit('100000', from: '2026-12-20', publish: true);
         $this->look(Recurrence::DAILY, setAt: '2026-12-19T09:00:00+03:00');
         self::assertSame(1, $this->seen(MonitoringSubjects::REGULATORY_CHANGES)[LawWatcher::IN_FORCE]['all'] ?? 0);
+        $ours = (int) $this->ours->id;
+        self::assertSame([[MonitoringSubjects::REGULATORY_CHANGES, $ours]], $this->toTell());
 
         $this->travelTo('2026-12-21 09:00:00');
         $sold = fn (string $amount) => $this->aSale((int) $this->ours->odoo_connection_id, (int) $this->ours->id, 'out_invoice', $amount, '0', date: '2026-12-20');
@@ -261,11 +267,13 @@ final class LegalMonitoringTest extends TestCase
         $sold('15000.000');
         $this->look(Recurrence::DAILY);
         self::assertSame([LimitWatcher::PASSED => ['company' => null, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::TAX_THRESHOLDS));
+        self::assertSame([[MonitoringSubjects::TAX_THRESHOLDS, $ours]], $this->toTell());
 
         // Still over the limit tomorrow, which is found again and is nothing new.
         $this->travelTo('2026-12-23 09:00:00');
         $this->look(Recurrence::DAILY);
         self::assertSame([LimitWatcher::PASSED => ['company' => null, 'all' => 1, 'new' => 0]], $this->seen(MonitoringSubjects::TAX_THRESHOLDS));
+        self::assertSame([], $this->toTell());
 
         // And the entity beside it, under the same law with no sales, has passed nothing.
         $this->look(Recurrence::DAILY, $this->neighbour);
@@ -318,8 +326,11 @@ final class LegalMonitoringTest extends TestCase
         // The week that closed, by the week the owner keeps.
         self::assertSame('week-2026-12-19', $this->lastLook(MonitoringSubjects::MISSING_INVOICES)->slot);
         self::assertSame([(int) $this->ours->id], $this->lastLook(MonitoringSubjects::MISSING_INVOICES)->company_ids);
+        $this->assertToldOnceEach([[MonitoringSubjects::MISSING_DOCUMENTS, (int) $this->ours->id], [MonitoringSubjects::MISSING_INVOICES, (int) $this->ours->id]]);
 
         $this->look(Recurrence::WEEKLY, $this->neighbour);
+        $this->assertToldOnceEach([[MonitoringSubjects::MISSING_INVOICES, (int) $this->theirs->id]], $this->neighbour);
+        self::assertNotContains(MonitoringSubjects::MISSING_DOCUMENTS, array_column($this->toTell($this->neighbour), 0));
         self::assertSame([InvoiceWatcher::NOT_INVOICED => ['company' => (int) $this->theirs->id, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::MISSING_INVOICES, $this->neighbour));
         self::assertSame([], $this->seen(MonitoringSubjects::MISSING_DOCUMENTS, $this->neighbour));
     }
@@ -338,6 +349,8 @@ final class LegalMonitoringTest extends TestCase
         self::assertSame(1, $this->seen(MonitoringSubjects::RECONCILIATIONS)[SettlementWatcher::NOT_RECONCILED]['all'] ?? 0);
         self::assertSame((int) $this->ours->id, $this->seen(MonitoringSubjects::RECONCILIATIONS)[SettlementWatcher::NOT_RECONCILED]['company']);
         self::assertSame([DutyWatcher::STILL_PENDING => ['company' => null, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::OBLIGATIONS));
+        $this->assertToldOnceEach([[MonitoringSubjects::RECONCILIATIONS, (int) $this->ours->id], [MonitoringSubjects::OBLIGATIONS, (int) $this->ours->id]]);
+        self::assertSame([], $this->toTell($this->neighbour));
 
         foreach ([MonitoringSubjects::RECONCILIATIONS, MonitoringSubjects::OBLIGATIONS, MonitoringSubjects::FINANCIAL_READINESS] as $subject) {
             self::assertSame([], $this->seen($subject, $this->neighbour), $subject);
@@ -361,6 +374,7 @@ final class LegalMonitoringTest extends TestCase
         self::assertSame([RiskWatcher::OPEN => ['company' => null, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::RISK));
         self::assertSame([BorderWatcher::ACROSS => ['company' => (int) $this->ours->id, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::INTERNATIONAL_TRANSACTIONS));
         self::assertSame([], $this->lastLook(MonitoringSubjects::INTERNATIONAL_TRANSACTIONS)->not_looked);
+        $this->assertToldOnceEach([[MonitoringSubjects::INTERNATIONAL_TRANSACTIONS, (int) $this->ours->id], [MonitoringSubjects::RISK, (int) $this->ours->id]]);
 
         $runs = LegalMonitoringRun::query()->withoutLegalEntityScope()->count();
         $this->travelTo('2026-12-23 09:00:00');
@@ -387,11 +401,61 @@ final class LegalMonitoringTest extends TestCase
         self::assertSame([FilingWatcher::AHEAD => ['company' => null, 'all' => 1, 'new' => 1]], $this->seen(MonitoringSubjects::FILINGS));
         self::assertArrayHasKey(AuditWatcher::NOT_AUDITED, $this->seen(MonitoringSubjects::ANNUAL_AUDIT));
         self::assertArrayHasKey(AuditWatcher::UNFINISHED, $this->seen(MonitoringSubjects::ANNUAL_AUDIT, $this->neighbour));
+        $this->assertToldOnceEach([
+            [MonitoringSubjects::ANNUAL_AUDIT, (int) $this->ours->id],
+            [MonitoringSubjects::FILINGS, (int) $this->ours->id],
+            [MonitoringSubjects::RENEWALS, (int) $this->ours->id],
+        ]);
 
         $rows = LegalMonitoringFinding::query()->withoutLegalEntityScope()->count();
         $this->look(Recurrence::ANNUAL);
         $this->look(Recurrence::ANNUAL, $this->neighbour);
         self::assertSame($rows, LegalMonitoringFinding::query()->withoutLegalEntityScope()->count());
+
+        // The same matter is told once in the year, however often the scheduler offers the turn.
+        $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->ours->id]);
+        $this->artisan('notifications:evaluate --type=legal_monitoring')->assertSuccessful();
+        $written = Notification::query()->count();
+        self::assertSame(3, $written);
+        $this->travelTo('2026-12-23 09:00:00');
+        $this->look(Recurrence::ANNUAL);
+        $this->artisan('notifications:evaluate --type=legal_monitoring')->assertSuccessful();
+        self::assertSame($written, Notification::query()->count());
+    }
+
+    /**
+     * Which notices the looks taken today lead to: one for each subject and each company it was found in.
+     *
+     * @return list<array{0: string, 1: int|null}>
+     */
+    private function toTell(?LegalEntity $entity = null): array
+    {
+        $now = CarbonImmutable::now();
+        $told = [];
+
+        foreach ([NotificationTypes::LEGAL_MONITORING, NotificationTypes::LEGAL_REGULATION_CHANGED] as $type) {
+            foreach (app(LegalNotices::class)->candidates($type, new DetectionWindow($now->subDay(), $now)) as $candidate) {
+                if ($candidate->legalEntityId === (int) ($entity ?? $this->entity)->id && $candidate->occurredAt?->isSameDay($now)) {
+                    $told[] = [$candidate->data['subject'], $candidate->companyId];
+                }
+            }
+        }
+
+        sort($told);
+
+        return $told;
+    }
+
+    /** @param  list<array{0: string, 1: int}>  $expected  subject and company */
+    private function assertToldOnceEach(array $expected, ?LegalEntity $entity = null): void
+    {
+        $told = array_map(static fn (array $one): string => implode(' ', $one), $this->toTell($entity));
+
+        self::assertSame(array_values(array_unique($told)), $told, 'one subject of one company is one notice');
+
+        foreach ($expected as $one) {
+            self::assertContains(implode(' ', $one), $told);
+        }
     }
 
     // ── whose books it may open ───────────────────────────────────────────────────────────────

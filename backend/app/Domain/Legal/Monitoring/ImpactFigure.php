@@ -72,7 +72,7 @@ final readonly class ImpactFigure
         foreach ($rates as [$version, $new, $recommendation]) {
             $old = (string) $version->outcome['rate'];
             $base = Money::zero($currency);
-            $whole = true;
+            $missing = null;
 
             foreach ($position['classification']['shapes'] as $shape) {
                 if ((int) ($shape['rule_version_id'] ?? 0) !== (int) $version->id) {
@@ -80,7 +80,8 @@ final readonly class ImpactFigure
                 }
 
                 if (! $shape['base']->isAvailable()) {
-                    $whole = false;
+                    // It already says what is missing, and for which days.
+                    $missing ??= $shape['base'];
 
                     continue;
                 }
@@ -98,13 +99,13 @@ final readonly class ImpactFigure
                 'rate_now' => $old,
                 'rate_proposed' => $new,
                 'base' => Metric::ok($base),
-                'difference' => $whole ? $this->estimate($difference) : $this->partial(),
-                'whole' => $whole,
+                'difference' => $missing ?? $this->estimate($difference),
+                'whole' => $missing === null,
             ];
         }
 
         return $answer(
-            collect($rules)->every('whole', true) ? $this->estimate($total) : $this->partial(),
+            collect($rules)->firstWhere('whole', false)['difference'] ?? $this->estimate($total),
             $currency,
             $rules,
         );
@@ -146,16 +147,6 @@ final readonly class ImpactFigure
             'The sales an approved rule places under the old rate, at the difference between the two rates. Nothing here is posted or owed.',
             [],
             'المبيعات التي تضعها قاعدة معتمدة تحت النسبة القديمة، بفرق النسبتين. لا شيء هنا مُرحَّل أو مستحق.',
-        );
-    }
-
-    private function partial(): Metric
-    {
-        return Metric::unavailable(
-            Unavailable::MISSING_EXCHANGE_RATE,
-            'Part of the sales under the old rate could not be stated in one currency.',
-            [],
-            'تعذّر بيان جزء من المبيعات الخاضعة للنسبة القديمة بعملة واحدة.',
         );
     }
 }

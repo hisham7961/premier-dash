@@ -170,7 +170,8 @@ final class ControlTowerTest extends TestCase
         self::assertSame(Metric::ESTIMATED, $score->state);
         self::assertSame(1, $score->meta['jurisdictions_without_a_pack']);
         self::assertSame(1, $score->meta['jurisdictions_covered']);
-        self::assertStringContainsString('no published pack', (string) $score->basis);
+        self::assertSame('One place in scope has no approved rules, so nothing owed there is counted.', $score->basis);
+        self::assertSame('مكان واحد ضمن النطاق بلا قواعد معتمدة، فلا يُحسب شيء مما قد يستحق فيه.', $score->basisAr);
     }
 
     #[Test]
@@ -278,15 +279,20 @@ final class ControlTowerTest extends TestCase
         $entity = $this->entityIn($this->jurisdiction('AE', covered: true));
         $this->obligation($entity, ['compliance_status' => LegalObligation::COMPLIANT], 0);
         $this->obligation($entity, ['applicability' => 'unknown', 'compliance_status' => LegalObligation::UNKNOWN], 1);
+        $this->obligation($entity, ['applicability' => 'no', 'compliance_status' => LegalObligation::NOT_APPLICABLE], 2);
         $this->scopeWith($entity);
 
-        $meta = $this->figures()['compliance_score']->meta;
+        $figures = $this->figures();
+        $meta = $figures['compliance_score']->meta;
 
         foreach (['numerator', 'denominator', 'numerator_is', 'numerator_is_ar', 'denominator_is', 'denominator_is_ar', 'compliance_unknown', 'uncovered'] as $key) {
             self::assertArrayHasKey($key, $meta);
         }
 
         self::assertSame(1, $meta['compliance_unknown']);
+        // One duty that does not apply is one, although both of its columns say so.
+        self::assertSame(1, $meta['excluded_not_applicable']);
+        self::assertSame(1, $figures['obligations_not_applicable']->value);
 
         // Everything a reader needs to judge the share, in one block and in both languages. No weights,
         // and that is said rather than left out.

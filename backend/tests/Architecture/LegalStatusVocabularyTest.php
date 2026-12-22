@@ -30,6 +30,7 @@ use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\EvidenceStanding;
@@ -37,6 +38,7 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\RuleStanding;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Status\StatusOverrides;
+use App\Domain\Legal\Status\StatusView;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\StandingTasks;
 use App\Domain\Legal\Work\WorkHolder;
@@ -53,6 +55,7 @@ use App\Models\LegalSourceText;
 use App\Models\LegalStandingTask;
 use App\Models\Task;
 use App\Providers\Legal\BooksForMonitoring;
+use Illuminate\Support\Arr;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -112,6 +115,8 @@ final class LegalStatusVocabularyTest extends TestCase
             self::assertEqualsCanonicalizing(array_keys(MissingFacts::GAPS), array_keys($said['gap']), $locale);
             self::assertEqualsCanonicalizing(array_keys(MissingFacts::NO_DATE), array_keys($said['no_date']), $locale);
             self::assertEqualsCanonicalizing(MissingFacts::REMEDIES, array_keys($said['remedy']), $locale);
+            self::assertEqualsCanonicalizing(RuleOutcome::ANCHORS, array_keys($said['anchor']), $locale);
+            self::assertEqualsCanonicalizing(StatusView::APPLIES_BECAUSE, array_keys($said['applies_because']), $locale);
         }
     }
 
@@ -285,6 +290,34 @@ final class LegalStatusVocabularyTest extends TestCase
                 self::assertMatchesRegularExpression('/\p{Arabic}/u', $words, "{$group}.{$code}");
                 self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $words, "{$group}.{$code}");
             }
+        }
+    }
+
+    /** Both files say the same things, about the same names, and neither says one of them in the other's words. */
+    #[Test]
+    public function every_sentence_is_written_once_in_each_language(): void
+    {
+        $en = Arr::dot(self::said('en'));
+        $ar = Arr::dot(self::said('ar'));
+        self::assertGreaterThan(300, count($en));
+        self::assertSame([], array_values(array_diff(array_keys($en), array_keys($ar))), 'said in English only');
+        self::assertSame([], array_values(array_diff(array_keys($ar), array_keys($en))), 'said in Arabic only');
+
+        $names = static function (string $sentence): array {
+            preg_match_all('/:([a-z_]+)/', $sentence, $found);
+            sort($found[1]);
+
+            return array_values(array_unique($found[1]));
+        };
+
+        foreach ($en as $key => $sentence) {
+            self::assertSame($names($sentence), $names($ar[$key]), $key);
+            self::assertDoesNotMatchRegularExpression('/\p{Arabic}/u', $sentence, $key);
+            // A sentence made of nothing but names has no words of its own to be in either language.
+            if (preg_match('/[A-Za-z]/', (string) preg_replace('/:[a-z_]+/', '', $sentence)) === 1) {
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $ar[$key], $key);
+            }
+            self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $ar[$key], $key);
         }
     }
 

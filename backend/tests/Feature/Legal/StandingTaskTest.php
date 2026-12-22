@@ -232,7 +232,7 @@ final class StandingTaskTest extends TestCase
 
         $stranger = $this->userWith([Permissions::LEGAL_VIEW], [$this->other->id]);
         $this->actingAs($this->manager)->putJson('/api/v1/legal/standing-tasks/'.$id, [...$whole, 'assigned_to' => $stranger->id])
-            ->assertUnprocessable()->assertJsonPath('reasons.0.code', WorkHolder::NOT_THIS_ENTITY);
+            ->assertUnprocessable()->assertJsonPath('refusals.0.code', WorkHolder::NOT_THIS_ENTITY);
         self::assertSame([(int) $this->manager->id, (int) $this->holder->id], collect($this->actingAs($this->manager)
             ->getJson('/api/v1/legal/standing-tasks/people?entity='.$this->entity->id)->assertOk()->json('data'))->pluck('id')->sort()->values()->all());
 

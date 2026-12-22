@@ -127,7 +127,7 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
 */
 Schedule::command('notifications:evaluate --type=legal_deadline_approaching '
     .'--type=legal_obligation_overdue --type=legal_renewal_due '
-    .'--type=legal_regulation_changed --type=legal_approval_pending '
+    .'--type=legal_regulation_changed '
     .'--type=legal_monitoring --type=legal_source_unreachable')
     ->dailyAt('07:05')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
@@ -152,6 +152,15 @@ Schedule::command('premier:escalate-guardrail-holds')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Put a held operation nobody has answered in front of more people');
+
+// Somebody is waiting for the answer, so this one does not wait for the morning.
+Schedule::command('notifications:evaluate --type=legal_approval_pending')
+    ->hourlyAt(25)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-legal-approvals')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Tell whoever can decide that a decision is waiting for them');
 
 // Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
 // written when everything has been answered.

@@ -169,6 +169,9 @@ final class StandingTaskController extends Controller
 
     private function notThere(): JsonResponse
     {
-        return response()->json(['message' => __('monitoring.standing_task_not_found')], 404);
+        return response()->json([
+            'message' => __('monitoring.standing_task_not_found', [], 'en'),
+            'message_ar' => __('monitoring.standing_task_not_found', [], 'ar'),
+        ], 404);
     }
 }

@@ -101,6 +101,9 @@ final class NoticeEscalation
             announceOnFirstRun: true,
             legalEntityId: $notice->legal_entity_id === null ? null : (int) $notice->legal_entity_id,
             level: 2,
+            alsoRequires: $notice->also_requires,
+            companyDecides: (bool) $notice->company_decides,
+            matter: $notice->matter,
         );
     }
 }

@@ -189,7 +189,7 @@ final class NoticeAudienceTest extends TestCase
         $this->userWith([Permissions::LEGAL_VIEW], [$this->kuwait->id]);
 
         app(NotificationDispatcher::class)->dispatch(
-            $this->candidate(alsoRequires: Permissions::LEGAL_APPROVE_ACTIONS),
+            $this->candidate(alsoRequires: [Permissions::LEGAL_APPROVE_ACTIONS]),
             $this->window(),
         );
 
@@ -209,7 +209,7 @@ final class NoticeAudienceTest extends TestCase
         ?int $entityId = 0,
         ?int $companyId = null,
         string $key = 'a',
-        ?string $alsoRequires = null,
+        array $alsoRequires = [],
     ): Candidate {
         return new Candidate(
             type: $type,

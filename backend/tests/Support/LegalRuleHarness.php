@@ -158,6 +158,8 @@ trait LegalRuleHarness
                 'type' => RuleInputs::INTEGER,
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+                'label' => 'Staff',
+                'label_ar' => 'الموظفون',
             ],
             // §15's activity question. Read through `code` rather than `label`, the same field the
             // registry's own keys use: comparing a free-text label is the assumed classification

@@ -13,6 +13,7 @@ use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
 use App\Domain\Legal\Monitoring\Watch\PaidResearch;
 use App\Domain\Legal\Monitoring\Watch\WatchTurn;
 use App\Domain\Legal\Worded;
+use App\Domain\Notifications\Channels\DeliveryLog;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -34,7 +35,7 @@ final class MonitoringRunController extends Controller
 {
     use SaysWhyRefused;
 
-    public function index(Request $request, CompanyContext $companies): JsonResponse
+    public function index(Request $request, CompanyContext $companies, DeliveryLog $deliveries): JsonResponse
     {
         $only = $request->validate([
             'entity' => ['sometimes', 'nullable', 'integer'],
@@ -51,15 +52,18 @@ final class MonitoringRunController extends Controller
             ->orderByDesc('id')
             ->paginate(50);
         $view = RunView::forReader($request->user(), $companies, collect($rows->items()));
+        $told = $deliveries->aboutLooks(array_column($rows->items(), 'id'));
 
         return response()->json([
-            'data' => array_map($view->whole(...), $rows->items()),
+            // What was found and what became of telling people are two accounts. A notice written is
+            // not one that arrived, and neither is counted into the other.
+            'data' => array_map(static fn (LegalMonitoringRun $run): array => $view->whole($run) + ['told' => $told[$run->id]], $rows->items()),
             'meta' => ['total' => $rows->total(), 'current_page' => $rows->currentPage(), 'last_page' => $rows->lastPage()],
         ]);
     }
 
     /** What is looked at for one entity without anybody asking, how often, and what the last look saw. */
-    public function subjects(Request $request, CompanyContext $companies): JsonResponse
+    public function subjects(Request $request, CompanyContext $companies, DeliveryLog $deliveries): JsonResponse
     {
         $entity = LegalEntity::query()->findOrFail((int) $request->validate(['entity' => ['required', 'integer']])['entity']);
         $now = CarbonImmutable::now()->setTimezone(BusinessTime::zone());
@@ -75,10 +79,11 @@ final class MonitoringRunController extends Controller
             ->get()
             ->keyBy('subject');
         $view = RunView::forReader($request->user(), $companies, $latest->values());
+        $told = $deliveries->aboutLooks($latest->pluck('id')->map(intval(...))->values()->all());
         $watched = $entity->isRegisteredAndLive();
 
         return response()->json([
-            'data' => array_map(static function (string $subject) use ($latest, $view, $now, $watched): array {
+            'data' => array_map(static function (string $subject) use ($latest, $view, $told, $now, $watched): array {
                 $cadence = MonitoringSubjects::cadenceOf($subject);
                 $turn = WatchTurn::at($cadence, $now);
                 $run = $latest->get($subject);
@@ -87,7 +92,7 @@ final class MonitoringRunController extends Controller
                     'subject' => Worded::of('subject', $subject),
                     'cadence' => Worded::of('cadence', $cadence),
                     'next_on' => $watched ? $turn->nextOn($now, $run?->slot === $turn->slot) : null,
-                    'last' => $run === null ? null : $view->whole($run),
+                    'last' => $run === null ? null : $view->whole($run) + ['told' => $told[$run->id]],
                 ];
             }, MonitoringSubjects::all()),
             'meta' => [

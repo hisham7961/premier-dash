@@ -39,7 +39,7 @@ final class EvidenceDates implements DatedRecords
                 title: $evidence->obligation?->called() ?? ['en' => null, 'ar' => null],
                 legalEntityId: (int) $evidence->legal_entity_id,
                 jurisdictionId: $evidence->obligation?->jurisdiction_id === null ? null : (int) $evidence->obligation->jurisdiction_id,
-                link: '/legal/status?duty='.$evidence->legal_obligation_id,
+                link: '/legal/status/'.$evidence->legal_obligation_id,
             );
         }
     }

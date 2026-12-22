@@ -43,10 +43,13 @@ final readonly class StatusReport
      */
     public function overview(): array
     {
+        $confirmed = $this->critical->perEntity();
+
         return [
             'confirmed_critical' => $this->critical->findings(),
             'entities' => LegalEntity::query()
                 ->live()
+                ->with('jurisdiction')
                 ->orderBy('name')
                 ->get()
                 ->map(fn (LegalEntity $entity): array => [
@@ -54,6 +57,7 @@ final readonly class StatusReport
                     'name' => $entity->displayName('en'),
                     'name_ar' => $entity->displayName('ar'),
                     'planned' => $entity->isPlanned(),
+                    'confirmed' => $confirmed[(int) $entity->id] ?? 0,
                     ...$this->rollUp($entity),
                 ])
                 ->all(),
@@ -86,6 +90,8 @@ final readonly class StatusReport
             'today' => $today,
             'timezone' => $zone,
             ...$this->rollUp($entity),
+            // The subjects this entity has a duty in, whatever the rows were narrowed to.
+            'topics' => $this->live($entity)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
             'rows' => $rows
                 ->with([

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Worded;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
@@ -356,6 +357,22 @@ final readonly class DeadlineResolver
         }
 
         return null;
+    }
+
+    /**
+     * What a deadline was counted from, read back out of the sentence stored with it.
+     *
+     * The sentence is the trace and stays as it was written. A reader is told the two things in it
+     * that are about the business: what the count began at, and which day that was. A fixed day of the
+     * year is counted from nothing, so it names no day.
+     *
+     * @return array{anchor: array{code: string, en: string, ar: string}, on: ?string}|null
+     */
+    public static function countedFrom(?string $basis): ?array
+    {
+        return preg_match('/ from ([a-z_]+) \((\d{4}-\d{2}-\d{2})\), in /', (string) $basis, $found) === 1
+            ? ['anchor' => Worded::of('anchor', $found[1]), 'on' => $found[1] === 'fixed_date' ? null : $found[2]]
+            : null;
     }
 
     /**

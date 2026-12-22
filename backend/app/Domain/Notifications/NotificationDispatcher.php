@@ -117,9 +117,10 @@ final class NotificationDispatcher
         }
 
         $told = 0;
+        $takenOn = $this->whoTookOn($candidate);
 
         foreach ($this->recipientsFor($candidate) as $user) {
-            $told += $this->deliver($candidate, $user, $now) ? 1 : 0;
+            $told += $this->deliver($candidate, $user, $now, $takenOn) ? 1 : 0;
         }
 
         if ($told > 0) {
@@ -153,6 +154,31 @@ final class NotificationDispatcher
     }
 
     /**
+     * Whether somebody already has the matter this is another reminder of.
+     *
+     * The reminder is still sent, because the date is still coming. It says who has it, and is not
+     * raised a level for want of an answer that was given two weeks ago.
+     *
+     * @return array{acknowledged_at?: mixed, acknowledged_by?: mixed}
+     */
+    private function whoTookOn(Candidate $candidate): array
+    {
+        if ($candidate->matter === null) {
+            return [];
+        }
+
+        $answered = Notification::query()
+            ->where('matter', $candidate->matter)
+            ->whereNotNull('acknowledged_at')
+            ->orderByDesc('acknowledged_at')
+            ->first(['id', 'acknowledged_at', 'acknowledged_by']);
+
+        return $answered === null
+            ? []
+            : ['acknowledged_at' => $answered->acknowledged_at, 'acknowledged_by' => $answered->acknowledged_by];
+    }
+
+    /**
      * An event the owner would have to scroll past a day of history to reach is not news.
      * Digests — a stock position, a target's progress — describe now, so they never age out.
      */
@@ -174,7 +200,7 @@ final class NotificationDispatcher
     {
         $needed = array_values(array_filter([
             NotificationTypes::permissionFor($candidate->type),
-            $candidate->alsoRequires,
+            ...$candidate->alsoRequires,
             // An unanswered notice goes to the people who can act on the matter, and the owner
             // holds every permission, so they are always among them.
             $candidate->level > 1 ? NotificationTypes::escalatesTo($candidate->type) : null,
@@ -184,6 +210,10 @@ final class NotificationDispatcher
             ->when(
                 $candidate->onlyForUserId !== null,
                 fn (Collection $users): Collection => $users->where('id', $candidate->onlyForUserId),
+            )
+            ->when(
+                $candidate->notForUserId !== null,
+                fn (Collection $users): Collection => $users->where('id', '!=', $candidate->notForUserId),
             )
             ->filter(function (User $user) use ($candidate, $needed): bool {
                 if (! $this->mayHear($candidate, $user, $needed)) {
@@ -208,8 +238,10 @@ final class NotificationDispatcher
 
         // A legal entity's own grant decides, and not the company beside it: a reader who holds
         // the second of an entity's two companies is as entitled to its deadline as the first.
+        // Unless what it says came out of one company's books, which costs that company as well.
         if ($candidate->legalEntityId !== null) {
-            return in_array($candidate->legalEntityId, $this->entitiesFor($user), true);
+            return in_array($candidate->legalEntityId, $this->entitiesFor($user), true)
+                && (! $candidate->companyDecides || ($candidate->companyId !== null && $user->canAccessCompany($candidate->companyId)));
         }
 
         // A company-less alert (an expiring API key, say) is about the platform and
@@ -235,8 +267,11 @@ final class NotificationDispatcher
             ->get();
     }
 
-    /** @return bool whether this person was told, which a duplicate or a silenced type is not */
-    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now): bool
+    /**
+     * @param  array{acknowledged_at?: mixed, acknowledged_by?: mixed}  $takenOn
+     * @return bool whether this person was told, which a duplicate or a silenced type is not
+     */
+    private function deliver(Candidate $candidate, User $user, CarbonImmutable $now, array $takenOn): bool
     {
         $rule = $this->rules->for((int) $user->id, $candidate->companyId, $candidate->type);
 
@@ -296,6 +331,10 @@ final class NotificationDispatcher
                     'data' => $data,
                     'deep_link' => $candidate->deepLink,
                     'push_result' => $quiet ? 'quiet_hours' : null,
+                    'also_requires' => $candidate->alsoRequires,
+                    'company_decides' => $candidate->companyDecides,
+                    'matter' => $candidate->matter,
+                    ...$takenOn,
                 ],
             );
         } catch (QueryException $e) {

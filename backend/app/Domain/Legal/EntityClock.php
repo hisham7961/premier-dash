@@ -29,7 +29,8 @@ final class EntityClock
     /** @return array{zone: string, from: string} */
     public function zoneOf(LegalEntity $entity): array
     {
-        return $this->zoneIn($entity->jurisdiction);
+        // The entity may come from a list that did not bring its place along.
+        return $this->zoneIn($entity->loadMissing('jurisdiction')->jurisdiction);
     }
 
     /** @return array{zone: string, from: string} */
@@ -52,6 +53,16 @@ final class EntityClock
         return BusinessTime::today($this->zoneOf($entity)['zone']);
     }
 
+    /**
+     * The day it is where a date falls: by the clock the date names, or by that place's own.
+     *
+     * It is already tomorrow somewhere, and a date is late by the day it is there and not by ours.
+     */
+    public function todayWhere(?string $zone, ?Jurisdiction $place): CarbonImmutable
+    {
+        return BusinessTime::today($zone === null || trim($zone) === '' ? $this->zoneIn($place)['zone'] : $zone);
+    }
+
     /** The zone this duty is due in: the one its deadline names, or its jurisdiction's. */
     public function zoneFor(LegalObligation $obligation): string
     {
@@ -59,7 +70,7 @@ final class EntityClock
 
         return $stated !== ''
             ? BusinessTime::zone($stated)
-            : $this->zoneIn($obligation->jurisdiction)['zone'];
+            : $this->zoneIn($obligation->loadMissing('jurisdiction')->jurisdiction)['zone'];
     }
 
     /** The calendar day it is now where this duty is owed. */

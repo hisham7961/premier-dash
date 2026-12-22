@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\Worded;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
@@ -28,6 +29,27 @@ final class StatusView
 
     /** Nearer than this to its end, evidence is said to be running out. Chosen here, not by any law. */
     public const RUNNING_OUT_DAYS = 30;
+
+    /** Why a rule's answer is what it is, in one sentence. The trace beside it holds every step. */
+    public const APPLIES_BECAUSE = [
+        'the_rule_names_everybody', 'its_conditions_are_met', 'its_conditions_are_not_met',
+        'something_it_reads_is_missing', 'an_exemption_lets_it_go', 'recorded_by_hand',
+    ];
+
+    /**
+     * @param  array<string, mixed>|null  $trace  the stored reason: which step answered what
+     * @return array{code: string, en: string, ar: string}
+     */
+    public static function appliesBecause(?string $applicability, ?array $trace, bool $byHand = false): array
+    {
+        return Worded::of('applies_because', match (true) {
+            $byHand => 'recorded_by_hand',
+            $applicability === 'yes' => ($trace['trace']['reason'] ?? null) === 'always' ? 'the_rule_names_everybody' : 'its_conditions_are_met',
+            $applicability === 'no' => 'its_conditions_are_not_met',
+            $applicability === 'exempt' => 'an_exemption_lets_it_go',
+            default => 'something_it_reads_is_missing',
+        });
+    }
 
     /** @return array<string, mixed> */
     public static function summary(LegalObligation $obligation): array

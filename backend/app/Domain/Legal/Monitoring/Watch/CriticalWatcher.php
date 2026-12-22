@@ -42,7 +42,7 @@ final class CriticalWatcher implements Watcher
                     static fn (array $item): array => ['kind' => 'legal_'.$item['kind'], 'id' => $item['id']],
                     $confirmed['items'],
                 ),
-                link: $at->page('/legal/status'),
+                link: '/legal/status',
                 howMany: $confirmed['count'],
             ))
             ->saw(new Sighting(self::POSSIBLE, Sighting::records('legal_risk', $possible), link: '/legal/risks'));

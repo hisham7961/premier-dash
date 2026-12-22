@@ -126,7 +126,7 @@ final class LegalInboxTest extends TestCase
         self::assertSame(['2026-12-22', 2, '2026-12-22', '2027-01-10'], [
             $answer['data'][1]['on'], $answer['data'][1]['days_left'], $answer['data'][1]['target_on'], $answer['data'][1]['statutory_due_on'],
         ]);
-        self::assertSame('/legal/status?duty='.$late->id, $answer['data'][0]['link']);
+        self::assertSame('/legal/status/'.$late->id.'?entity='.$late->legal_entity_id, $answer['data'][0]['link']);
         self::assertSame($waiting, $answer['data'][2]['id']);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $answer['data'][2]['title']['ar']);
         self::assertSame(['total' => 3, 'task' => 1, 'decision' => 1, 'step_in' => 1, 'overdue' => 1, 'next_7_days' => 1, 'next_30_days' => 0, 'later' => 0, 'no_date' => 1], $answer['meta']['counts']);
@@ -187,6 +187,27 @@ final class LegalInboxTest extends TestCase
     }
 
     #[Test]
+    public function two_entities_are_read_together_and_each_day_is_counted_by_the_clock_of_its_own(): void
+    {
+        $this->travelTo('2026-12-20 20:30:00 UTC');
+        $dubai = Jurisdiction::query()->create([
+            'level' => 'country', 'code' => 'AE', 'country_code' => 'AE', 'name' => 'United Arab Emirates', 'timezone' => 'Asia/Dubai',
+        ]);
+        $second = $this->legalEntity($this->other, ['jurisdiction_id' => $dubai->id, 'name' => 'Second Fixture Ltd']);
+        $manager = $this->userWithEverything();
+        $me = $this->userWith([Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED], [$this->company->id, $this->other->id]);
+
+        $this->given($this->owedOn('2026-12-25'), $me, $manager, 'In Kuwait');
+        $this->given($this->duty($second, $this->place, $this->filingRule(), '2026-12-25'), $me, $manager, 'In Dubai');
+
+        // Half past eleven at night in Kuwait, and already the next day in Dubai.
+        self::assertSame(
+            ['In Kuwait' => 5, 'In Dubai' => 4],
+            collect($this->inbox($me, '?companies=all')['data'])->mapWithKeys(fn (array $row): array => [$row['title']['en'] => $row['days_left']])->sortDesc()->all(),
+        );
+    }
+
+    #[Test]
     public function whoever_holds_a_task_says_how_far_along_it_is_and_nobody_else_does(): void
     {
         $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
@@ -197,10 +218,10 @@ final class LegalInboxTest extends TestCase
 
         $say($colleague, ['state' => 'done'])->assertNotFound();
         $say($me, ['state' => 'cancelled'])->assertUnprocessable();
-        $say($me, ['state' => 'blocked'])->assertUnprocessable()->assertJsonPath('reasons.0.code', 'blocked_states_no_reason');
+        $say($me, ['state' => 'blocked'])->assertUnprocessable()->assertJsonPath('refusals.0.code', 'blocked_states_no_reason');
         $say($me, ['state' => 'blocked', 'reason' => 'Waiting for the bank letter.'])->assertOk();
         $say($me, ['state' => 'done'])->assertOk()->assertJsonPath('data.state.code', 'done');
-        $say($me, ['state' => 'in_progress'])->assertUnprocessable()->assertJsonPath('reasons.0.code', 'already_done');
+        $say($me, ['state' => 'in_progress'])->assertUnprocessable()->assertJsonPath('refusals.0.code', 'already_done');
 
         self::assertSame(0, $this->inbox($me)['meta']['counts']['total']);
         self::assertNotSame(LegalObligation::COMPLIANT, LegalObligation::query()->withoutLegalEntityScope()->sole()->compliance_status);

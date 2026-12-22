@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Work\WorkHolder;
@@ -17,6 +18,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalSource;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -114,7 +116,12 @@ final class ObligationStatusApiTest extends TestCase
             ->assertJsonPath('meta.boundary.en', LegalObligation::BOUNDARY['en'])
             ->assertJsonPath('meta.boundary.ar', LegalObligation::BOUNDARY['ar'])
             ->assertJsonPath('data.evidence', [])
-            ->assertJsonPath('data.escalations', []);
+            ->assertJsonPath('data.escalations', [])
+            // The rule can be followed to the text it quotes and to how far that text was checked.
+            ->assertJsonPath('data.contributions.0.sources.0.source_version.source.name', LegalSource::query()->firstOrFail()->name)
+            ->assertJsonPath('meta.rule_trust.is_stale', false)
+            ->assertJsonPath('data.applies_because.code', 'its_conditions_are_met')
+            ->assertJsonPath('data.contributions.0.applies_because.code', 'its_conditions_are_met');
     }
 
     #[Test]
@@ -134,6 +141,21 @@ final class ObligationStatusApiTest extends TestCase
         $kept = LegalObligationEvaluation::query()->withoutLegalEntityScope()->firstOrFail();
         $this->actingAs($stranger)->getJson(self::on($row, '/evaluations'))->assertNotFound();
         $this->actingAs($stranger)->getJson(self::on($row, '/evaluations/'.$kept->id.'/replay'))->assertNotFound();
+    }
+
+    #[Test]
+    public function every_entity_in_reach_has_a_line_of_its_own(): void
+    {
+        $row = $this->owed();
+        $other = $this->secondEntity();
+        $reader = $this->person();
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $other->id]);
+
+        $lines = collect($this->actingAs($reader)->getJson('/api/v1/legal/status')->assertOk()->json('data.entities'))->keyBy('id');
+
+        self::assertSame(1, $lines[$row->legal_entity_id]['counts']['applicable']);
+        self::assertSame(0, $lines[$other->id]['counts']['total']);
+        self::assertSame(Metric::UNAVAILABLE, $lines[$other->id]['score']['state'], 'nothing owed on record is not a share of nought');
     }
 
     #[Test]
@@ -169,6 +191,7 @@ final class ObligationStatusApiTest extends TestCase
         self::assertSame('confirmed_critical', array_key_first($body));
         self::assertSame((int) $row->id, $body['confirmed_critical']['items'][0]['id']);
         self::assertSame(1, $body['counts'][LegalObligation::NON_COMPLIANT]);
+        self::assertSame(1, $this->actingAs($this->person())->getJson('/api/v1/legal/status')->json('data.entities.0.confirmed'));
 
         $line = $body['rows'][0];
         self::assertSame((int) $evidence->id, $line['rests_on']['id']);
@@ -205,8 +228,12 @@ final class ObligationStatusApiTest extends TestCase
             self::assertSame((int) $row->id, $item['obligations'][0]['id']);
         }
 
+        // Named as the rule names it, so that nobody is sent to look for an input's code.
+        self::assertSame(['en' => 'Staff', 'ar' => 'الموظفون'], collect($register['items'])->firstWhere('input', 'staff')['called']);
+
         $report = $this->actingAs($reader)->getJson('/api/v1/legal/status/'.$row->legal_entity_id)->assertOk()->json('data');
         self::assertSame(1, $report['counts'][LegalObligation::UNKNOWN]);
+        self::assertSame([$row->topic], $report['topics']);
         self::assertCount(2, $report['rows'][0]['missing']);
     }
 
@@ -309,8 +336,8 @@ final class ObligationStatusApiTest extends TestCase
         $again = $this->actingAs($manager)->postJson(self::on($row, '/evidence/'.$evidence->id.'/accept'))->assertStatus(422)->json();
 
         self::assertSame(['evidence_is_rejected'], $again['problems']);
-        self::assertSame('This evidence was already refused.', $again['reasons'][0]['en']);
-        self::assertNotSame($again['reasons'][0]['en'], $again['reasons'][0]['ar']);
+        self::assertSame('This evidence was already refused.', $again['refusals'][0]['en']);
+        self::assertNotSame($again['refusals'][0]['en'], $again['refusals'][0]['ar']);
     }
 
     #[Test]
