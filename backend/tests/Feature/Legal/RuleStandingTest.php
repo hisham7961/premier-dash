@@ -210,7 +210,7 @@ final class RuleStandingTest extends TestCase
 
         // And there is nothing to sign for until a text was accepted.
         $signer = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
-        $this->certify($signer)->assertStatus(422)->assertJsonPath('reasons.0.code', 'no_accepted_text_to_sign_for');
+        $this->certify($signer)->assertStatus(422)->assertJsonPath('refusals.0.code', 'no_accepted_text_to_sign_for');
 
         $this->textInForce($source, 'Article 1');
         self::assertSame(1, $row()['texts']['human_verified']);

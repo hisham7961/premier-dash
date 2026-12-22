@@ -30,6 +30,8 @@ class Notification extends Model
             'acknowledged_at' => 'datetime',
             'push_sent_at' => 'datetime',
             'level' => 'integer',
+            'also_requires' => 'array',
+            'company_decides' => 'boolean',
         ];
     }
 
@@ -77,12 +79,16 @@ class Notification extends Model
      * and a standalone entity has no company at all, which would otherwise read as "the platform"
      * and be shown to every holder of the permission.
      *
+     * A row can ask for more than its type does: a permission of its own, or the one company whose
+     * books it speaks of. Both were asked when it was written, and are asked again here.
+     *
      * Every argument is required. Leaving one out would answer with rows the caller never checked,
      * so the callers that have nothing to compute go through `NoticeAccess::readableBy()`.
      *
      * @param  list<int>  $companies  the companies the reader may see right now
      * @param  list<string>  $withheldTypes  the types whose permission they do not hold right now
      * @param  list<int>  $legalEntities  the legal entities they may reach right now
+     * @param  list<string>  $permissions  every permission they hold right now
      */
     public function scopeVisibleTo(
         Builder $query,
@@ -90,10 +96,15 @@ class Notification extends Model
         array $companies,
         array $withheldTypes,
         array $legalEntities,
+        array $permissions,
     ): Builder {
         return $query
             ->where('user_id', $user->id)
             ->whereNotIn('type', $withheldTypes)
+            ->whereRaw('also_requires <@ ?::jsonb', [json_encode(array_values($permissions), JSON_THROW_ON_ERROR)])
+            ->where(static fn (Builder $decided): Builder => $decided
+                ->where('company_decides', false)
+                ->orWhereIn('company_id', $companies))
             ->where(static fn (Builder $scoped): Builder => $scoped
                 ->whereIn('legal_entity_id', $legalEntities)
                 ->orWhere(static fn (Builder $business): Builder => $business

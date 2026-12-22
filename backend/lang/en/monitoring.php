@@ -12,6 +12,72 @@ return [
     'standing_task_not_found' => 'That recurring work is not on record.',
     'company_out_of_reach' => 'That company was not found.',
 
+    // Days ahead, inside a sentence.
+    'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
+
+    /*
+     * The title of a notice about a day, ahead of it and once it has passed. It names nobody: a
+     * notice is kept, and the record's own title stays behind the permission that guards it.
+     */
+    'notice' => [
+        'duty' => ['falls_due' => [
+            'ahead' => 'A duty falls due :when',
+            'passed' => 'A duty passed its due date with no filing on record',
+        ]],
+        'risk' => ['act_by' => [
+            'ahead' => 'A compliance deadline falls :when',
+            'passed' => 'A compliance deadline has passed',
+        ]],
+        'case' => [
+            'act_by' => [
+                'ahead' => 'The last day to act in a case falls :when',
+                'passed' => 'The last day to act in a case has passed',
+            ],
+            'hearing' => ['ahead' => 'A hearing takes place :when'],
+        ],
+        'letter' => ['answer_by' => [
+            'ahead' => 'The last day to answer a letter falls :when',
+            'passed' => 'The last day to answer a letter has passed',
+        ]],
+        'task' => ['aimed_for' => [
+            'ahead' => 'A task reaches its target date :when',
+            'passed' => 'A task has passed its target date',
+        ]],
+        'registration' => ['runs_out' => [
+            'ahead' => 'A licence or registration runs out :when',
+            'passed' => 'A licence or registration has run out',
+        ]],
+        'document' => ['runs_out' => [
+            'ahead' => 'A document on file runs out :when',
+            'passed' => 'A document on file has run out',
+        ]],
+        'evidence' => ['runs_out' => [
+            'ahead' => 'The evidence for a duty runs out :when',
+            'passed' => 'The evidence for a duty has run out',
+        ]],
+        'act' => ['ends' => ['ahead' => 'A company decision or authority ends :when']],
+        'change' => ['takes_effect' => ['ahead' => 'An announced change in the law takes effect :when']],
+    ],
+
+    'notice_about' => [
+        'named' => ':entity: :title. Date: :on.',
+        'unnamed' => ':entity. Date: :on.',
+    ],
+    'notice_found' => ':whose. :what.',
+    'new_among' => ':all, of which new: :new',
+    'notice_decision' => [
+        'title' => 'A decision is waiting',
+        'whose' => ':what, for :whose. Asked for on :on.',
+        'law' => ':what. Asked for on :on.',
+    ],
+    'notice_source' => [
+        'overdue' => 'An official source was not read in time',
+        'out_of_reach' => 'An official source cannot be read',
+        'withdrawn' => 'An official source is no longer published',
+        'since' => ':source was last read on :on. A change in it could go unseen.',
+        'never' => ':source has never been read. A change in it could go unseen.',
+    ],
+
     // What working an old answer out again came to.
     'replay' => [
         'same' => 'Worked out again from what was kept, it comes to the same answer.',

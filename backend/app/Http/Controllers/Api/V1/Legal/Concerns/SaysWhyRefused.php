@@ -16,7 +16,7 @@ trait SaysWhyRefused
         return response()->json([
             'message' => __('monitoring.it_was_refused'),
             'problems' => $problems,
-            'reasons' => Refusal::explain($problems),
+            'refusals' => Refusal::explain($problems),
         ], in_array('not_permitted', $problems, true) ? 403 : 422);
     }
 }

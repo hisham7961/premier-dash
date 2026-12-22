@@ -151,6 +151,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'scoped by. It reads ids and the companies linked to each, and queues a job for each; the '
                 .'job is held to its one entity and to the companies that are still authorised when it runs.',
         ],
+        'Providers/Legal/CentreNotices.php::enumerate' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The scheduler works out what there is to tell for every entity, and no reader is signed '
+                .'in to be scoped by. This lists the entities and nothing about them; what each has to say '
+                .'is then read held to that one entity, and who may hear it is asked of every recipient.',
+        ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
             'kinds' => ['enumerates'],
             'why' => 'A rule put in force applies to every entity in its jurisdiction, whoever approved '

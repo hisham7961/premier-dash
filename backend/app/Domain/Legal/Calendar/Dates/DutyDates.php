@@ -83,6 +83,7 @@ final class DutyDates implements DatedRecords
             holderId: $duty->owner_id === null ? null : (int) $duty->owner_id,
             ruleVersionId: $dated,
             settled: $duty->compliance_status === LegalObligation::COMPLIANT || $duty->lifecycle_state === LegalObligation::CLOSED,
+            handedIn: $duty->wasFiled(),
         );
     }
 }

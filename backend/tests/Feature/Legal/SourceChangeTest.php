@@ -168,7 +168,7 @@ final class SourceChangeTest extends TestCase
         $this->actingAs($this->watcher())
             ->postJson("/api/v1/legal/changes/{$change->id}/version", ['version_label' => '2027.01'])
             ->assertStatus(422)
-            ->assertJsonPath('reasons.0.code', 'the_kept_text_has_been_altered');
+            ->assertJsonPath('refusals.0.code', 'the_kept_text_has_been_altered');
     }
 
     #[Test]
@@ -246,7 +246,7 @@ final class SourceChangeTest extends TestCase
         $this->actingAs($this->watcher())
             ->post("/api/v1/legal/sources/{$source->id}/texts", ['file' => UploadedFile::fake()->createWithContent('a.txt', 'Article 1')], ['Accept' => 'application/json'])
             ->assertStatus(422)
-            ->assertJsonPath('reasons.0.code', 'text_not_permitted_for_this_source');
+            ->assertJsonPath('refusals.0.code', 'text_not_permitted_for_this_source');
         self::assertSame(0, DB::table('ai_attachments')->whereNotNull('legal_source_id')->count());
     }
 
@@ -281,7 +281,7 @@ final class SourceChangeTest extends TestCase
         $source = $this->watchedSource();
         $named = "/api/v1/legal/sources/{$source->id}/reader";
         $this->actingAs($this->watcher())->putJson($named, ['user_id' => $this->person()->id])
-            ->assertStatus(422)->assertJsonPath('reasons.0.code', 'the_person_may_not_decide_a_change');
+            ->assertStatus(422)->assertJsonPath('refusals.0.code', 'the_person_may_not_decide_a_change');
         $this->actingAs($this->watcher())->putJson($named, ['user_id' => $decider->id])
             ->assertOk()->assertJsonPath('data.reader.id', $decider->id);
         $change = $this->changed($source->fresh());
@@ -295,7 +295,7 @@ final class SourceChangeTest extends TestCase
         // Nobody can decide what nobody has read.
         $this->asJustSignedIn($decider)->postJson("/api/v1/legal/changes/{$change->id}/accept")
             ->assertStatus(422)
-            ->assertJsonPath('reasons.0.code', 'nobody_has_said_what_kind_of_change_it_is');
+            ->assertJsonPath('refusals.0.code', 'nobody_has_said_what_kind_of_change_it_is');
 
         $this->read($change, 'amendment', '2026-12-01');
 

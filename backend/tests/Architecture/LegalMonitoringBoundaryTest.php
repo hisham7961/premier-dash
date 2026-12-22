@@ -120,10 +120,15 @@ final class LegalMonitoringBoundaryTest extends TestCase
         }
 
         // Being held to an entity on nobody's behalf is for work with no reader. A page that did it
-        // would show an entity to somebody who was never given it.
+        // would show an entity to somebody who was never given it. The notices are worked out by the
+        // scheduler, and who may read each is asked one person at a time after that.
         foreach (self::code('') as $path => $code) {
-            if (str_contains($code, '->runOnly(')) {
+            if (str_contains($code, '->runOnly(') && $path !== 'Providers/Legal/CentreNotices.php') {
                 self::assertStringStartsWith('Jobs/', $path);
+            }
+
+            if (str_starts_with($path, 'Http/')) {
+                self::assertDoesNotMatchRegularExpression('/\bLegalNotices\b|\bCentreNotices\b/', $code, $path);
             }
         }
     }

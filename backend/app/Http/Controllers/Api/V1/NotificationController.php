@@ -143,7 +143,8 @@ final class NotificationController extends Controller
         if (NotificationTypes::escalatesTo((string) $notice->type) === null) {
             return response()->json([
                 'error' => 'nothing_to_answer',
-                'message' => __('monitoring.notice_needs_no_answer'),
+                'message' => __('monitoring.notice_needs_no_answer', [], 'en'),
+                'message_ar' => __('monitoring.notice_needs_no_answer', [], 'ar'),
             ], 422);
         }
 
@@ -151,7 +152,10 @@ final class NotificationController extends Controller
         $now = CarbonImmutable::now();
 
         $answered = Notification::query()
-            ->whereIn('dedupe_key', [$event, $event.NoticeEscalation::SUFFIX])
+            ->where(static fn ($same) => $same
+                ->whereIn('dedupe_key', [$event, $event.NoticeEscalation::SUFFIX])
+                // The earlier reminders of the same matter. A later one asks whether it was taken on.
+                ->when($notice->matter !== null, static fn ($q) => $q->orWhere('matter', $notice->matter)))
             ->whereNull('acknowledged_at')
             ->update(['acknowledged_at' => $now, 'acknowledged_by' => $user->id]);
 

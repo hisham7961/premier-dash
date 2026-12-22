@@ -309,8 +309,8 @@ final class ObligationStatusApiTest extends TestCase
         $again = $this->actingAs($manager)->postJson(self::on($row, '/evidence/'.$evidence->id.'/accept'))->assertStatus(422)->json();
 
         self::assertSame(['evidence_is_rejected'], $again['problems']);
-        self::assertSame('This evidence was already refused.', $again['reasons'][0]['en']);
-        self::assertNotSame($again['reasons'][0]['en'], $again['reasons'][0]['ar']);
+        self::assertSame('This evidence was already refused.', $again['refusals'][0]['en']);
+        self::assertNotSame($again['refusals'][0]['en'], $again['refusals'][0]['ar']);
     }
 
     #[Test]

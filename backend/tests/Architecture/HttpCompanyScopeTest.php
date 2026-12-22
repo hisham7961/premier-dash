@@ -188,6 +188,9 @@ final class HttpCompanyScopeTest extends TestCase
             // it costs, and is told and shown only to whoever holds that.
             'Jobs/WatchLegalEntity.php',
             'Providers/Legal/BooksForMonitoring.php',
+            // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
+            // recipient and the notification centre asks again of whoever opens it.
+            'Providers/Legal/CentreNotices.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

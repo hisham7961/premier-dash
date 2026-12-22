@@ -30,6 +30,7 @@ final class NoticeAccess
             $companies,
             self::typesWithheldFrom($user),
             LegalEntityContext::grantedTo($user),
+            $user->grantedPermissionKeys(),
         );
     }
 

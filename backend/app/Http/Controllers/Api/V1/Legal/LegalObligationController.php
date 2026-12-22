@@ -384,7 +384,7 @@ class LegalObligationController extends Controller
             return response()->json([
                 'message' => __('legal.obligation_evidence_rejected'),
                 'problems' => $problems,
-                'reasons' => Refusal::explain($problems),
+                'refusals' => Refusal::explain($problems),
             ], 422);
         }
 
@@ -416,7 +416,7 @@ class LegalObligationController extends Controller
             return response()->json([
                 'message' => __('legal.obligation_recorded_but_status_unchanged'),
                 'problems' => $statusProblems,
-                'reasons' => Refusal::explain($statusProblems),
+                'refusals' => Refusal::explain($statusProblems),
                 'data' => $this->present($row->fresh() ?? $row),
             ], 422);
         }
@@ -458,7 +458,7 @@ class LegalObligationController extends Controller
             return response()->json([
                 'message' => __('legal.obligation_closure_rejected'),
                 'problems' => $problems,
-                'reasons' => Refusal::explain($problems),
+                'refusals' => Refusal::explain($problems),
             ], 422);
         }
 

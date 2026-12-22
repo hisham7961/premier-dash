@@ -163,6 +163,7 @@ final class CalendarView
                 : ['id' => $entry->holderId, 'name' => $people[$entry->holderId]],
             'rule_version_id' => $entry->ruleVersionId,
             'is_settled' => $entry->settled,
+            'is_handed_in' => $entry->handedIn,
         ];
     }
 
@@ -172,14 +173,9 @@ final class CalendarView
         return Worded::of(array_key_exists($code, MissingFacts::NO_DATE) ? 'no_date' : 'date_because', $code);
     }
 
-    /** It is already tomorrow somewhere: a date is late by the day it is where it falls. */
     private function todayFor(CalendarEntry $entry): string
     {
-        if ($entry->zone !== null) {
-            return BusinessTime::today($entry->zone)->toDateString();
-        }
-
-        return BusinessTime::today($this->clock->zoneIn($this->placeOf($entry))['zone'])->toDateString();
+        return $this->clock->todayWhere($entry->zone, $this->placeOf($entry))->toDateString();
     }
 
     private function placeOf(CalendarEntry $entry): ?Jurisdiction

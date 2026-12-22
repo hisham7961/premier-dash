@@ -197,10 +197,10 @@ final class LegalInboxTest extends TestCase
 
         $say($colleague, ['state' => 'done'])->assertNotFound();
         $say($me, ['state' => 'cancelled'])->assertUnprocessable();
-        $say($me, ['state' => 'blocked'])->assertUnprocessable()->assertJsonPath('reasons.0.code', 'blocked_states_no_reason');
+        $say($me, ['state' => 'blocked'])->assertUnprocessable()->assertJsonPath('refusals.0.code', 'blocked_states_no_reason');
         $say($me, ['state' => 'blocked', 'reason' => 'Waiting for the bank letter.'])->assertOk();
         $say($me, ['state' => 'done'])->assertOk()->assertJsonPath('data.state.code', 'done');
-        $say($me, ['state' => 'in_progress'])->assertUnprocessable()->assertJsonPath('reasons.0.code', 'already_done');
+        $say($me, ['state' => 'in_progress'])->assertUnprocessable()->assertJsonPath('refusals.0.code', 'already_done');
 
         self::assertSame(0, $this->inbox($me)['meta']['counts']['total']);
         self::assertNotSame(LegalObligation::COMPLIANT, LegalObligation::query()->withoutLegalEntityScope()->sole()->compliance_status);
