@@ -133,6 +133,7 @@ class CashStatement {
     this.shortfallOnlyWithAssumptions = false,
     this.legalScenario,
     this.taxes,
+    this.legalCosts,
     this.buckets = const [],
     this.warnings = const [],
     this.currency,
@@ -191,6 +192,10 @@ class CashStatement {
   /// return says is among the commitments and what the rules work out among the assumptions. Null
   /// where there is none.
   final Map<String, dynamic>? taxes;
+
+  /// The legal costs that are agreed and still to pay: `{in_window, items, …}`. They are on no bill,
+  /// so they are among the assumptions. Null where there is none.
+  final Map<String, dynamic>? legalCosts;
 
   final List<CashBucket> buckets;
   final List<PlanWarning> warnings;
@@ -267,6 +272,10 @@ class CashStatement {
       legalScenario: mapOrNull(mapOf(data['inputs'])['legal_scenario']),
       taxes: switch (mapOrNull(mapOf(data['inputs'])['taxes'])) {
         final taxes? when listOf(taxes['items']).isNotEmpty => taxes,
+        _ => null,
+      },
+      legalCosts: switch (mapOrNull(mapOf(data['inputs'])['legal_costs'])) {
+        final costs? when listOf(costs['items']).isNotEmpty => costs,
         _ => null,
       },
       buckets: listOf(data['buckets']).map((raw) => CashBucket.from(mapOf(raw))).toList(),

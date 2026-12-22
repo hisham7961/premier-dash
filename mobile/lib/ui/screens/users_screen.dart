@@ -333,10 +333,10 @@ class _UserRow extends StatelessWidget {
               textDirection: TextDirection.ltr,
             ),
             const SizedBox(height: 2),
-            Text(
-              '${user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole')} · $companies',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+            FactsLine([
+              user.role?.label(arabic: strings.isArabic) ?? strings('users.noRole'),
+              companies,
+            ], style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
             if (user.mustChangePassword || user.twoFactorEnabled) ...[
               const SizedBox(height: 4),
               Wrap(

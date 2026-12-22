@@ -2,6 +2,9 @@
 /*
  * One request for approval, read in full and decided.
  *
+ * What it is about is said in words, and the request itself, letter by letter, is under its history
+ * beside the fingerprint of it.
+ *
  * A decision is recorded against the fingerprint of what was decided, and it holds for nothing
  * else. So the fingerprint sent back is the one this screen was drawn from, and what it stands for
  * is on the same screen. If it changed meanwhile the server refuses, which is the point.
@@ -12,6 +15,7 @@
 import { computed, ref, watch } from 'vue';
 import LetterRequest from './letters/LetterRequest.vue';
 import RefusalNote from './RefusalNote.vue';
+import RequestSummary from './RequestSummary.vue';
 import ResourceState from '../ResourceState.vue';
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
@@ -83,7 +87,7 @@ async function decide(how) {
         <LetterRequest v-if="isLetter" :payload="request.payload" />
         <template v-else-if="payload">
           <h3>{{ t('legal.approval.payload') }}</h3>
-          <pre dir="ltr">{{ payload }}</pre>
+          <RequestSummary :lines="request.summary ?? []" />
         </template>
         <!-- Withheld and said to be, so that nobody reads a request about nothing. -->
         <p v-else class="ask__held">{{ t(`legal.approval.withheld.${request.payload_withheld_because ?? 'unknown'}`) }}</p>
@@ -100,6 +104,10 @@ async function decide(how) {
           </ul>
           <p>{{ t('legal.letter.approval.digest') }}: <bdi class="mono">{{ request.payload_digest }}</bdi></p>
           <p>{{ t('legal.letter.approval.digestNote') }}</p>
+          <template v-if="payload">
+            <h3>{{ t('legal.approval.asSigned') }}</h3>
+            <pre dir="ltr">{{ payload }}</pre>
+          </template>
         </details>
 
         <template v-if="waits && (request.may_decide || request.is_mine)">
@@ -139,7 +147,7 @@ async function decide(how) {
 /* A broken edge: there is something here, and it is not shown. */
 .ask__held { padding: 12px 14px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
 .ask pre {
-    margin: -8px 0 0;
+    margin: 8px 0 0;
     padding: 12px 14px;
     max-height: 22rem;
     overflow: auto;
@@ -154,7 +162,7 @@ async function decide(how) {
 .ask summary { font-weight: 600; cursor: pointer; }
 .ask summary:hover { color: var(--text); }
 .ask details { display: grid; gap: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
-.ask details p { margin-block-start: 8px; }
+.ask details p, .ask details h3 { margin-block-start: 8px; }
 .ask ul { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .ask li { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .ask__event { font-weight: 600; color: var(--text); }

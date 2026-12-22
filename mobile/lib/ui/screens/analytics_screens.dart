@@ -672,7 +672,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
               for (final row in lots.whereType<Map>().take(12))
                 _AttentionRow(
                   title: '${row['product']}',
-                  subtitle: '${row['lot']} · ${formats.date('${row['expiry_date']}')}',
+                  subtitle: formats.facts(['${row['lot']}', formats.date('${row['expiry_date']}')]),
                   value: '${row['days_remaining']}',
                   tone: (row['days_remaining'] as int? ?? 0) < 0
                       ? PremierColors.of(context).negative

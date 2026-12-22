@@ -145,12 +145,13 @@ class AnalysisRanking extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 Text(
-                  [
-                    result.definition(lead)?.name(arabic) ?? lead,
-                    if ((result.definition(lead)?.isMoney ?? false) &&
-                        result.conditions.currency != null)
-                      result.conditions.currency!,
-                  ].join(' · '),
+                  switch ((result.definition(lead), result.conditions.currency)) {
+                    (final money?, final currency?) when money.isMoney => strings(
+                      'app.inCurrency',
+                      {'label': money.name(arabic), 'currency': currency},
+                    ),
+                    (final figure, _) => figure?.name(arabic) ?? lead,
+                  },
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontSize: 10.5, color: colors.subtle, fontWeight: FontWeight.w600),
                 ),
@@ -618,7 +619,7 @@ class AnalysisConditionsNote extends StatelessWidget {
             style: style,
           ),
         ],
-        if (facts.isNotEmpty) ...[const SizedBox(height: 8), Text(facts.join(' · '), style: style)],
+        if (facts.isNotEmpty) ...[const SizedBox(height: 8), FactsLine(facts, style: style)],
       ],
     );
   }

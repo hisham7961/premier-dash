@@ -355,6 +355,7 @@ return [
         'refusing_needs_a_rule_version' => 'A refusal has to rest on a named version of a rule.',
         'rule_version_is_the_assistants_reading' => 'That rule version is the assistant’s own reading. Nothing may be refused over it.',
         'rule_version_is_not_approved' => 'That rule version has not been approved, or is no longer in force.',
+        'rule_version_is_invented' => 'That rule was invented to try the software. Nothing may be refused over it.',
         'rule_version_cites_no_official_source' => 'That rule version cites no official source.',
         'rule_version_no_longer_active' => 'That rule version is no longer in force.',
         'rule_version_not_in_force_on_this_date' => 'That rule version is not in force today.',

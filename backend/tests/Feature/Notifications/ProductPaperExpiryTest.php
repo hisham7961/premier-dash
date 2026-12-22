@@ -94,7 +94,7 @@ final class ProductPaperExpiryTest extends TestCase
         self::assertSame('/legal/products/files/'.$file, $alert->deep_link);
         self::assertSame('danger', $alert->severity);
         self::assertStringContainsString('10 days', (string) $alert->title);
-        self::assertStringContainsString('2026-06-25', (string) $alert->body_ar);
+        self::assertStringContainsString('25 يونيو 2026', (string) $alert->body_ar);
     }
 
     #[Test]

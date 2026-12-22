@@ -290,7 +290,7 @@ onBeforeUnmount(() => {
                         <li v-for="chip in statusChips" :key="chip.key">
                             <StatusChip
                                 :tone="chip.tone"
-                                :label="`${t(`reconciliation.status.${chip.key}`)} · ${formatNumber(chip.count, { locale })}`"
+                                :label="`${t(`reconciliation.status.${chip.key}`)}: ${formatNumber(chip.count, { locale })}`"
                             />
                         </li>
                     </ul>

@@ -7,6 +7,7 @@ namespace App\Domain\Notifications\Detectors;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\ProductComplianceRecord;
 use App\Models\ProductMarketParty;
 use App\Models\ProductSafetyDocument;
@@ -73,11 +74,11 @@ final class ProductPaperExpiryDetector implements Detector
                     ? 'انتهت صلاحية وثيقة تخص منتجاً'
                     : ($days === 0 ? 'تنتهي اليوم صلاحية وثيقة تخص منتجاً' : "تنتهي صلاحية وثيقة تخص منتجاً خلال {$days} يوماً"),
                 body: $days < 0
-                    ? 'A document kept for a product ran out on '.self::isolated($paper['on']).' and no renewal is recorded.'
-                    : 'A document kept for a product runs out on '.self::isolated($paper['on']).'.',
+                    ? 'A document kept for a product ran out on '.PeriodName::day($paper['on'], 'en').' and no renewal is recorded.'
+                    : 'A document kept for a product runs out on '.PeriodName::day($paper['on'], 'en').'.',
                 bodyAr: $days < 0
-                    ? 'انتهت صلاحية وثيقة محفوظة لمنتج في '.self::isolated($paper['on']).' ولم يُسجل تجديد لها.'
-                    : 'تنتهي صلاحية وثيقة محفوظة لمنتج في '.self::isolated($paper['on']).'.',
+                    ? 'انتهت صلاحية وثيقة محفوظة لمنتج في '.PeriodName::day($paper['on'], 'ar').' ولم يُسجل تجديد لها.'
+                    : 'تنتهي صلاحية وثيقة محفوظة لمنتج في '.PeriodName::day($paper['on'], 'ar').'.',
                 data: [
                     'paper' => $paper['what'],
                     'paper_id' => $paper['id'],

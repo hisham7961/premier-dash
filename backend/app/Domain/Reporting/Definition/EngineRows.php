@@ -590,6 +590,7 @@ final class EngineRows
                 'closing' => $this->amount($bucket['closing'] ?? null),
                 // Its column says that it is worked out, so an estimate is what belongs there.
                 'tax_worked_out' => $this->amount($bucket['tax_worked_out'] ?? null, ['ok', 'estimated']),
+                'legal_costs_agreed' => $this->amount($bucket['legal_costs_agreed'] ?? null, ['ok', 'estimated']),
                 'closing_with_assumptions' => $this->amount($bucket['closing_with_assumptions'] ?? null),
                 'currency' => $context->reportingCurrency,
             ];

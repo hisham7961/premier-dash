@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/ask_about.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
@@ -17,6 +18,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../ask_sheet.dart';
 import 'act_sheet.dart';
 import 'company_life_screen.dart';
 import 'company_part_screen.dart';
@@ -46,7 +48,21 @@ class EntitiesScreen extends StatelessWidget {
       final desk = CompanyDesk.of(auth, filters, subject);
 
       return [
-        CompanyLine(desk.company),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CompanyLine(desk.company),
+            AskAboutButton(
+              auth: auth,
+              filters: filters,
+              subject: AskSubject(
+                kind: AskSubject.legalEntity,
+                id: '${subject.entityId}',
+                label: nameOf(Strings.of(context), desk.company) ?? '',
+              ),
+            ),
+          ],
+        ),
         AsyncSection<(Json, Json)>(
           rows: 6,
           panel: true,

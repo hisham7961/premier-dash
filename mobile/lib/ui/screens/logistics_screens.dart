@@ -827,11 +827,7 @@ class _StockScreenState extends State<StockScreen> {
                       ...companyRowChip(controller, row.companyId),
                     Expanded(
                       child: Text(
-                        [
-                          row.sku,
-                          row.warehouse,
-                          row.lot,
-                        ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
+                        formats.facts([row.sku, row.warehouse, row.lot]),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall,
@@ -939,7 +935,7 @@ class _StockScreenState extends State<StockScreen> {
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
-                      [row.lot, row.sku].where((part) => part?.isNotEmpty ?? false).join(' · '),
+                      formats.facts([row.lot, row.sku]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),

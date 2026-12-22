@@ -128,6 +128,12 @@ test('the page is offered to whoever may change it, and refused to everybody els
     }
 });
 
+test('the companies the center is read for are chosen on its settings page like on any other', async () => {
+    const text = await read(centre(), { companies: [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }], selected: [2] });
+
+    assert.match(text, /Companies shown: ?Second Trading/);
+});
+
 test('every part says whether it is on and for whom, and what the center waits for from outside is named', async () => {
     const rule = {
         key: 'approved_rules', name: { en: 'An approved rule', ar: 'قاعدة معتمدة' }, kind: { code: 'law', en: 'The law of the place', ar: 'قانون المكان' },

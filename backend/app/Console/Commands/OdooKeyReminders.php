@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationDispatcher;
+use App\Domain\Support\PeriodName;
 use App\Models\OdooConnection;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -58,6 +59,8 @@ class OdooKeyReminders extends Command
             }
 
             $days = $connection->keyDaysRemaining();
+            $on = $connection->api_key_expires_at->toDateString();
+            $expires = ['en' => PeriodName::day($on, 'en'), 'ar' => PeriodName::day($on, 'ar')];
 
             if ($connection->keyIsExpired()) {
                 $sent += $this->raise(
@@ -66,8 +69,8 @@ class OdooKeyReminders extends Command
                     'danger',
                     "Odoo API key has expired — {$connection->name}",
                     'انتهت صلاحية مفتاح أودو — '.$connection->name,
-                    "Synchronisation has stopped. Generate a new API key for the integration user in Odoo and install it under Admin → Odoo connection. The key ending …{$connection->api_key_last_four} expired on {$connection->api_key_expires_at->toDateString()}.",
-                    'توقفت المزامنة. أنشئ مفتاح API جديدًا لمستخدم التكامل في أودو وثبّته من الإدارة ← اتصال أودو.',
+                    "Synchronisation has stopped. Generate a new API key for the integration user in Odoo and install it on the Odoo connection page. The key ending {$connection->api_key_last_four} expired on {$expires['en']}.",
+                    "توقفت المزامنة. أنشئ مفتاح API جديدًا لمستخدم التكامل في أودو وثبّته في صفحة الاتصال بأودو. انتهى المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}.",
                     "expired:{$connection->api_key_expires_at->toDateString()}",
                 );
 
@@ -94,9 +97,9 @@ class OdooKeyReminders extends Command
                 $threshold <= 7 ? 'danger' : 'warning',
                 "Odoo API key for {$connection->name} expires in {$days} day(s)",
                 "ينتهي مفتاح أودو لحساب {$connection->name} خلال {$days} يوم",
-                "The key ending …{$connection->api_key_last_four} expires on {$connection->api_key_expires_at->toDateString()}. "
+                "The key ending {$connection->api_key_last_four} expires on {$expires['en']}. "
                     .'Generate a replacement for the integration user in Odoo and install it before that date, or synchronisation will stop.',
-                "ينتهي المفتاح المنتهي بـ …{$connection->api_key_last_four} بتاريخ {$connection->api_key_expires_at->toDateString()}. أنشئ مفتاحًا بديلًا قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
+                "ينتهي المفتاح المنتهي بـ {$connection->api_key_last_four} في {$expires['ar']}. أنشئ مفتاحًا بديلًا قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
                 "t{$threshold}:{$connection->api_key_expires_at->toDateString()}",
             );
         }

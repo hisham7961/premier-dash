@@ -223,22 +223,20 @@ final class LegalDocumentView
 
         return [
             'redacted_from' => $document->redacted_from_id === null ? null : [
-                'document' => $source === null || ! $this->reaches($source) ? null : [
-                    'id' => (int) $source->id, 'title' => $source->title, 'title_ar' => $source->title_ar, 'version' => (int) $source->version,
-                ],
+                'document' => $source === null || ! $this->reaches($source) ? null : $disclosure->mention($source),
                 'sha256' => $document->redacted_from_sha256,
                 'passages' => (int) ($what['passages'] ?? 0),
                 'places' => (int) ($what['places'] ?? 0),
                 'kinds' => array_map(static fn (string $kind, int $count): array => [
                     'key' => $kind, 'count' => $count, ...Words::name(RoomView::WORDS.'.redacted.kinds.'.$kind),
                 ], array_keys((array) ($what['kinds'] ?? [])), array_values((array) ($what['kinds'] ?? []))),
-                'reason' => $what['reason'] ?? null,
+                // Why something was taken out says who or what it was about.
+                'reason' => $disclosure->parties || ($what['reason'] ?? null) === null ? $what['reason'] ?? null : DocumentDisclosure::MASK,
             ],
             'redacted_copies' => $document->redactedCopies()->with('attachment')->orderByDesc('id')->get()
                 ->filter(fn (LegalDocument $copy): bool => $this->reaches($copy))
-                ->map(static fn (LegalDocument $copy): array => [
-                    'id' => (int) $copy->id, 'title' => $copy->title, 'title_ar' => $copy->title_ar, 'made_at' => $copy->created_at?->toIso8601String(),
-                ])->values()->all(),
+                ->map(static fn (LegalDocument $copy): array => $disclosure->mention($copy) + ['made_at' => $copy->created_at?->toIso8601String()])
+                ->values()->all(),
             'may_be_redacted' => $disclosure->files && ! $document->bytesAreGone(),
         ];
     }

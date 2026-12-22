@@ -331,28 +331,26 @@ final class RiskRegister
             $problems[] = 'a_penalty_basis_has_an_amount';
         }
 
-        if ($basis === RiskVocabulary::ESTIMATED_FROM_A_RULE && $this->citesAnUnapprovedRule($attributes, $existing)) {
-            // "Estimated from a rule" is a claim about the law. A draft is what somebody has written
-            // down so far, and a figure resting on it would be read as resting on the law.
+        // "Estimated from a rule" is a claim about the law. A draft is what somebody has written down
+        // so far and an invented rule is nobody's law, and a figure resting on either would be read
+        // as resting on the law.
+        $cited = $basis === RiskVocabulary::ESTIMATED_FROM_A_RULE ? $this->ruleCitedBy($attributes, $existing) : null;
+
+        if ($cited !== null && ! $cited->isReadable()) {
             $problems[] = 'a_draft_rule_prices_nothing';
+        } elseif ($cited?->rule?->pack?->isSynthetic() === true) {
+            $problems[] = 'an_invented_rule_prices_nothing';
         }
 
         return $problems;
     }
 
     /** @param  array<string, mixed>  $attributes */
-    private function citesAnUnapprovedRule(array $attributes, ?LegalRisk $existing): bool
+    private function ruleCitedBy(array $attributes, ?LegalRisk $existing): ?LegalRuleVersion
     {
         $versionId = $attributes['legal_rule_version_id'] ?? $existing?->legal_rule_version_id;
 
-        if (! is_numeric($versionId)) {
-            return false;
-        }
-
-        return LegalRuleVersion::query()
-            ->whereKey((int) $versionId)
-            ->whereNotIn('status', [LegalRuleVersion::ACTIVE, LegalRuleVersion::SUPERSEDED])
-            ->exists();
+        return is_numeric($versionId) ? LegalRuleVersion::query()->with('rule.pack')->find((int) $versionId) : null;
     }
 
     /**

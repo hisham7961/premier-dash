@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -20,6 +21,8 @@ import 'approval_sheet.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'market_pieces.dart' show WaysOn;
+import 'outside_screen.dart';
 import 'paper_pieces.dart';
 
 const _statuses = ['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
@@ -77,6 +80,14 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
           },
         ),
         AsyncSection<Json>(key: ValueKey((_status, _asked)), rows: 4, load: _read, builder: _queue),
+        WaysOn([
+          (
+            title: strings('legal.outside.title'),
+            figure: null,
+            signal: Signal.none,
+            page: () => OutsideScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ]),
       ],
     );
   }

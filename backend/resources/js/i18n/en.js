@@ -3756,6 +3756,9 @@ export default {
             noneBody: 'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
             look: 'Open',
             payload: 'What is being decided',
+            withNoEnd: 'From {from}, with no last day',
+            andMore: 'and {n} more',
+            asSigned: 'The request as it was signed',
             // Withheld by name. The payload goes to whoever may act on it — the operation's own
             // decider, and the requester who wrote it — and not to everybody who may open the
             // centre, because reading what a decision is about is not the same as seeing that one
@@ -5350,6 +5353,7 @@ export default {
             subjects: 'Its law here',
             inForce: { one: '1 subject in force', other: '{n} subjects in force' },
             inPreparation: { one: '1 being prepared', other: '{n} being prepared' },
+            invented: { one: '1 subject invented, for trying the software', other: '{n} subjects invented, for trying the software' },
             nothingHeld: 'Nothing on record',
             unsigned: 'Not signed',
             partOf: 'Part of {place}',
@@ -9437,7 +9441,7 @@ export default {
         dueDate: 'Due',
         total: 'Total',
         taxByOdooId: 'Tax {id}',
-        taxNamedAtRate: '{name} · {rate}',
+        taxNamedAtRate: '{name}, {rate}',
         taxWithheld: {
             line_total_is_below_its_subtotal: 'The total Odoo recorded on this line is below its own subtotal, so the difference between them is not the tax charged.',
         },
@@ -10098,6 +10102,17 @@ export default {
                 no_source: 'What it is charged on is not recorded here.',
             },
             named: '{what} ({period})',
+        },
+        legal: {
+            title: 'Legal costs still to pay',
+            subtitle: 'What the legal register says is agreed, on the day it falls due',
+            total: 'Counted with the assumptions',
+            cost: 'Cost',
+            item: '{cost}, {entity}',
+            standing: {
+                payment_not_recorded: 'Nobody recorded whether it was paid.',
+                not_all_books_here: 'Not all the books of this company are in this statement.',
+            },
         },
     },
     whatIf: {
@@ -11091,7 +11106,7 @@ export default {
             regressedTotal: 'Declared fixed, came back',
             fault: 'Fault',
             surface: 'Where',
-            occurrences: 'Times · people',
+            occurrences: 'Times and people',
             people: '{count} people',
             state: 'State',
             lastSeen: 'Last seen',
@@ -12423,7 +12438,7 @@ export default {
         stopped: 'Stopping',
         noRunsTitle: 'Nothing has been benchmarked',
         noRunsBody: 'A finished run shows its score for every measure here, with the sample it rests on.',
-        progress: '{run} of {total} questions · {passed} passed · {failed} failed',
+        progress: '{run} of {total} questions: {passed} passed, {failed} failed',
         spent: 'Spent {spent} of {budget}',
         showScores: 'Show scores',
         hideScores: 'Hide scores',

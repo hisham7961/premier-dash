@@ -542,12 +542,12 @@ class _TargetSheetState extends State<_TargetSheet> {
               ),
               _Readback(
                 label: strings('targets.period'),
-                value:
-                    '${strings.or('targets.${widget.editing!.periodType}', widget.editing!.periodType)}'
-                    ' · '
-                    '${isolated(formats.dateShort(widget.editing!.periodStart.toIso8601String()))}'
-                    ' – '
-                    '${isolated(formats.date(widget.editing!.periodEnd.toIso8601String()))}',
+                value: formats.facts([
+                  strings.or('targets.${widget.editing!.periodType}', widget.editing!.periodType),
+                  '${isolated(formats.dateShort(widget.editing!.periodStart.toIso8601String()))}'
+                      ' – '
+                      '${isolated(formats.date(widget.editing!.periodEnd.toIso8601String()))}',
+                ]),
               ),
             ] else ...[
               if (widget.companies.length > 1)

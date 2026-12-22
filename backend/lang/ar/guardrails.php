@@ -343,6 +343,7 @@ return [
         'refusing_needs_a_rule_version' => 'لا بد أن يستند الرفض إلى نسخة محددة من قاعدة.',
         'rule_version_is_the_assistants_reading' => 'هذه النسخة من القاعدة قراءة المساعد وحده، فلا يُرفض شيء استناداً إليها.',
         'rule_version_is_not_approved' => 'لم تُعتمد هذه النسخة من القاعدة، أو لم تعد سارية.',
+        'rule_version_is_invented' => 'هذه القاعدة مخترعة لتجربة البرنامج، فلا يُرفض شيء استناداً إليها.',
         'rule_version_cites_no_official_source' => 'لا تستشهد هذه النسخة من القاعدة بأي مصدر رسمي.',
         'rule_version_no_longer_active' => 'لم تعد هذه النسخة من القاعدة سارية.',
         'rule_version_not_in_force_on_this_date' => 'هذه النسخة من القاعدة غير سارية اليوم.',

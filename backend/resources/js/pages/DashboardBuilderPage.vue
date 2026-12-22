@@ -42,6 +42,7 @@ import { useFilterStore, RANGE_PRESETS, TAX_PRESENTATIONS } from '../stores/filt
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { metricLabel } from '../lib/analysis.js';
+import { formatFacts } from '../lib/format.js';
 import { spanOf } from '../lib/widgets.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -184,7 +185,7 @@ const grainOptions = computed(() =>
 const dashboardOptions = computed(() =>
     all.value.map((row) => ({
         value: String(row.id),
-        label: row.is_default ? `${nameOf(row)} · ${t('builder.isDefault')}` : nameOf(row),
+        label: row.is_default ? `${nameOf(row)} (${t('builder.isDefault')})` : nameOf(row),
     })),
 );
 
@@ -196,7 +197,7 @@ const subtitle = computed(() => {
     if (selected.value.company) parts.push(selected.value.company.name);
     parts.push(tn('builder.widgets', selected.value.widget_count ?? 0, { n: selected.value.widget_count ?? 0 }));
 
-    return parts.join(locale.value === 'ar' ? ' · ' : ' · ');
+    return formatFacts(parts, locale.value);
 });
 
 /* ---------------------------------------------------------------- loading */

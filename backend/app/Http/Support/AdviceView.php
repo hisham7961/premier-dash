@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Reporting\ExportNames;
 use App\Models\LegalAdviceNote;
 use App\Models\LegalAdviceRequest;
@@ -26,7 +27,7 @@ final class AdviceView
 
     public const REQUEST_WITH = ['askedBy:id,name,deleted_at', 'askedOf:id,name,deleted_at', 'answeredBy:id,name,deleted_at', 'answerDocument'];
 
-    public const NOTE_WITH = ['writtenBy:id,name,role_id,deleted_at', 'writtenBy.role'];
+    public const NOTE_WITH = ['writtenBy:id,name,role_id,is_owner,deleted_at', 'writtenBy.role'];
 
     /** @return array<string, mixed> */
     public static function review(LegalAdviceReview $review, ?User $reader = null): array
@@ -96,7 +97,13 @@ final class AdviceView
             'answer' => $request->answer,
             'answered_by' => $request->answeredBy?->name,
             'answered_at' => $request->answered_at?->toIso8601String(),
-            'document' => $paper === null ? null : ['id' => (int) $paper->id, 'title' => $paper->title, 'title_ar' => $paper->title_ar],
+            // Handed to the adviser, so theirs to read by name; anybody else is told what they may be.
+            'document' => match (true) {
+                $paper === null => null,
+                $mine => ['id' => (int) $paper->id, 'title' => $paper->title, 'title_ar' => $paper->title_ar, 'masked' => false],
+                $reader === null => ['id' => (int) $paper->id, 'title' => null, 'title_ar' => null, 'masked' => true],
+                default => ['id' => (int) $paper->id] + RoomView::named($paper, DocumentDisclosure::visibleTo($reader)),
+            },
             'closed_at' => $request->closed_at?->toIso8601String(),
             'may_close' => $mine && in_array($request->state, LegalAdviceRequest::LIVE, true),
         ];
