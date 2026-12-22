@@ -329,7 +329,13 @@ class LetterChecklist extends LetterPart {
       more: [
         if (paper != null) paperLink(context, paper),
         if (state == 'satisfied' && item['is_answered'] != true)
-          SaidText((text: w(context, 'checklist.stale'), tone: Urgency.warning)),
+          SaidText((
+            text: w(
+              context,
+              paper?['is_privileged'] == true ? 'checklist.privileged' : 'checklist.stale',
+            ),
+            tone: Urgency.warning,
+          )),
       ],
       lines: [
         if (item['note'] != null && !open.masked) named(item['note']),

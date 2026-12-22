@@ -8,6 +8,7 @@ use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
+use App\Domain\Legal\RecordPage;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -254,6 +255,12 @@ class LegalObligation extends Model
         return $this->belongsTo(User::class, 'owner_id');
     }
 
+    /** The paper that states the date. Nobody who may not open it is told that there is one. */
+    public function dueDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'due_document_id');
+    }
+
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
@@ -301,6 +308,31 @@ class LegalObligation extends Model
             LicenceRenewals::DUTY => ['en' => 'Renew a licence or a certificate before it ends', 'ar' => 'تجديد ترخيص أو شهادة قبل انتهاء المدة'],
             default => ['en' => 'A duty recorded by hand', 'ar' => 'التزام مسجَّل يدوياً'],
         };
+    }
+
+    /**
+     * Where a duty no rule produced came from, as a sentence with the record it speaks of, or null
+     * where nothing but a person's word is behind it.
+     *
+     * A paper is told by its number, for the reason {@see manualTitle()} gives. Whoever may open it
+     * reads its name there.
+     *
+     * @return array{en: string, ar: string, link: string|null}|null
+     */
+    public function cameFrom(): ?array
+    {
+        if ($this->due_document_id !== null) {
+            return [
+                ...DocumentDuties::source((string) $this->trigger_key, (int) $this->due_document_id),
+                'link' => RecordPage::of(RecordPage::PAGES[LegalDocument::class].$this->due_document_id, (int) $this->legal_entity_id),
+            ];
+        }
+
+        return $this->obligation_key !== LicenceRenewals::DUTY ? null : [
+            'en' => 'It rests on a licence or a certificate on the company\'s own record.',
+            'ar' => 'يستند إلى ترخيص أو شهادة في سجل الشركة.',
+            'link' => RecordPage::PAGES[LegalEntity::class].$this->legal_entity_id,
+        ];
     }
 
     /** The law reaches this entity. */

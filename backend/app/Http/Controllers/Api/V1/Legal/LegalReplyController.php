@@ -108,6 +108,6 @@ final class LegalReplyController extends Controller
 
         $draft = $correspondence->drafts()->with('author:id,name')->where('version', $version)->firstOrFail();
 
-        return response()->json(['data' => $this->view->version($draft, $request->user())]);
+        return response()->json(['data' => $this->view->version($correspondence, $draft, $request->user())]);
     }
 }

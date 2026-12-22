@@ -286,6 +286,17 @@ class LegalDocument extends Model
         return $this->classifiedByMachine() && $this->bytes_discarded_at === null;
     }
 
+    /**
+     * Whether it may go out with a letter: in use, with its file here, and not privileged.
+     *
+     * An authority that is sent a privileged paper has been given the privilege with it. Somebody lifts
+     * the marker first and says why, and until then the letter is the same letter for every reader.
+     */
+    public function mayLeaveWithALetter(): bool
+    {
+        return ! $this->bytesAreGone() && $this->state !== self::RETIRED && $this->privileged_at === null;
+    }
+
     /** The bytes are gone — retention took them — but the account of them is still here. */
     public function bytesAreGone(): bool
     {

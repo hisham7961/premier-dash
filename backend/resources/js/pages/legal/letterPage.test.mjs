@@ -121,6 +121,19 @@ test('an item is found only with a document, and a list with nothing on it claim
     }, { [`${ENTITY}/documents`]: papers([paperRow({ id: 4, title: 'Audit report' })]), [`PATCH ${THEIRS}/requirements/7`]: letter() });
 });
 
+test('an item whose document cannot go with the letter is still to be found, and says why where it may', async () => {
+    const found = (document) => letter({ requirements: [item({ state: 'satisfied', document })], checklist: { required: 1, satisfied: 0, missing: 0, outstanding: 1, complete: false } });
+
+    const counsel = await theirs(found({ id: 4, title: 'Advice of counsel', title_ar: 'رأي المستشار', is_privileged: true }));
+    assert.match(counsel, /0 of 1 required items found/);
+    assert.match(counsel, /The document chosen for it is privileged, so it does not go with the letter\./);
+
+    // Somebody who is not told about the paper is not told that it is privileged either.
+    const clerk = await theirs(found(null));
+    assert.match(clerk, /The document chosen for it can no longer go with the letter\./);
+    assert.ok(!clerk.includes('privileged'));
+});
+
 test('preparing an answer goes to the answer that was opened', async () => {
     await theirs(letter(), {}, async (page) => {
         await page.click('Prepare an answer');

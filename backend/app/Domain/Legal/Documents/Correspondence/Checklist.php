@@ -115,6 +115,10 @@ final class Checklist
                 return [null, ['not_active:document']];
             }
 
+            if ($document->privileged_at !== null) {
+                return [null, ['privileged:document']];
+            }
+
             // It is going to an authority, so the file is looked at and not taken on trust.
             [$intact, $problems] = $this->documents->verifyBytes($document);
 
