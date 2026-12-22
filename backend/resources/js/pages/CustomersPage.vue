@@ -192,7 +192,7 @@ watch(() => filters.query, () => load(), { deep: true });
             <p v-if="rankingRefused" class="note note--caution">{{ rankingRefused }}</p>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <!--
                 The sort arrow follows the order the rows are actually in, not the one asked
                 for: a refused ranking that still points at the column it could not sort tells

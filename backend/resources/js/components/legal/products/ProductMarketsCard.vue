@@ -37,7 +37,7 @@ const columns = computed(() => [
     </template>
     <ResourceState :resource="product" :rows="2">
       <p v-if="files.length === 0" class="t-body-sm none">{{ t('legal.products.card.none') }}</p>
-      <DataTable v-else class="markets" :columns="columns" :rows="files" :row-to="(row) => `/legal/products/files/${row.id}`">
+      <DataTable v-else :columns="columns" :rows="files" :row-to="(row) => `/legal/products/files/${row.id}`">
         <template #cell-market="{ row }">
           <router-link :to="`/legal/products/files/${row.id}`" class="market" @click.stop>{{ inLocale(row.market, 'name', locale) }}</router-link>
         </template>
@@ -58,11 +58,9 @@ const columns = computed(() => [
 <style scoped>
 .all { color: var(--brand-ink); font-weight: 600; font-size: 13.5px; text-decoration: none; }
 .all:hover { text-decoration: underline; }
-/* The card's own heading sits close above a table that begins with a band. */
-.markets { margin-block-start: 14px; }
 .market { color: var(--text); font-weight: 600; text-decoration: none; }
 .market:hover { text-decoration: underline; }
-.none { margin: 0; padding: 12px 20px 18px; color: var(--text-muted); max-width: 65ch; }
+.none { margin: 0; padding: 0 20px 18px; color: var(--text-muted); max-width: 65ch; }
 .quiet { color: var(--text-muted); }
 .next { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-muted); font-size: 13px; }
 </style>
