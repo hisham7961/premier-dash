@@ -260,6 +260,19 @@ test('reading over the network is opened by hand, and is not offered for a sourc
     });
 });
 
+test('a government service says what it needs, and reading it is not offered', async () => {
+    const access = { code: 'credentials', en: 'It answers only with credentials, and there are none here.', ar: 'لا تجيب إلا ببيانات دخول، ولا توجد هنا.' };
+    const service = wholeSource({ fetch_allowed: false, access });
+    const may = { permissions: ['legal.view', 'legal.manage_settings', 'legal.manage_jurisdictions'] };
+
+    await one(service, {}, may, (page) => {
+        assert.match(page.text(), /Over the network\nIt answers only with credentials, and there are none here\./);
+        assert.doesNotMatch(page.text(), /Allow reading|Nobody has allowed/);
+        assert.match(page.text(), /Bring the text/, 'a person can still bring it');
+    });
+    assert.match(await one(service, {}, { ...may, locale: 'ar' }), /لا تجيب إلا ببيانات دخول/);
+});
+
 test('a source whose terms allow no copy is recorded by where its text is found', async () => {
     await one(wholeSource({ text_is_permitted: false, versions: [] }), { '/legal/sources/21/texts': copyList(copy({ state: 'not_kept' })) }, { permissions: ['legal.view', 'legal.manage_jurisdictions'] }, async (page) => {
         assert.match(page.text(), /The terms of this source do not allow a copy of its text/);

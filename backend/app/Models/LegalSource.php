@@ -26,11 +26,28 @@ class LegalSource extends Model
 {
     use HasFactory;
 
-    /** The eight kinds §8 names, and no ninth. */
+    /** The nine kinds §8 names, and no tenth. */
     public const KINDS = [
         'official_website', 'tax_authority', 'ministry', 'official_gazette',
-        'government_api', 'legal_pdf', 'user_supplied', 'expert_rule',
+        self::GOVERNMENT_API, 'legal_pdf', 'other_official', 'user_supplied', 'expert_rule',
     ];
+
+    /** A service that answers whoever holds its credentials, which is not a page anybody may read. */
+    public const GOVERNMENT_API = 'government_api';
+
+    /** Kinds that are published at an address, so a source of that kind names one. */
+    public const PUBLISHED_ONLINE = [
+        'official_website', 'tax_authority', 'ministry', 'official_gazette', self::GOVERNMENT_API, 'other_official',
+    ];
+
+    public const BY_HAND = 'by_hand';
+
+    public const OVER_THE_NETWORK = 'network';
+
+    public const WITH_CREDENTIALS = 'credentials';
+
+    /** How the text of a source gets here. */
+    public const ACCESS = [self::BY_HAND, self::OVER_THE_NETWORK, self::WITH_CREDENTIALS];
 
     /**
      * What weight a citation from here carries, per §7's hybrid intelligence.
@@ -118,6 +135,19 @@ class LegalSource extends Model
     public function isCitable(): bool
     {
         return $this->review_state === self::ACCEPTED;
+    }
+
+    /**
+     * How its text gets here: brought by a person, read at its address, or not until somebody has
+     * credentials for the service that holds it.
+     */
+    public function access(): string
+    {
+        return match (true) {
+            $this->kind === self::GOVERNMENT_API => self::WITH_CREDENTIALS,
+            (bool) $this->fetch_allowed => self::OVER_THE_NETWORK,
+            default => self::BY_HAND,
+        };
     }
 
     /**

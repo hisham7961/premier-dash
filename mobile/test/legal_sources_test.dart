@@ -714,6 +714,26 @@ void main() {
     expect(_sent(page).body, {'fetch_allowed': true});
   });
 
+  testWidgets('a government service says what it needs, and reading it is not offered', (
+    tester,
+  ) async {
+    const needs = 'It answers only with credentials, and there are none here.';
+    final page = await _one(
+      tester,
+      permissions: [..._keeps, 'legal.manage_settings'],
+      answer: wholeSource(
+        over: {
+          'fetch_allowed': false,
+          'access': both(needs, 'لا تجيب إلا ببيانات دخول، ولا توجد هنا.', 'credentials'),
+        },
+      ),
+    );
+
+    expect(page.reads(['Over the network', needs]), isTrue);
+    expect(page.lines, isNot(contains('Allow reading')));
+    expect(page.lines, contains('Bring the text'), reason: 'a person can still bring it');
+  });
+
   testWidgets('a source whose terms allow no copy is recorded by where its text is found', (
     tester,
   ) async {

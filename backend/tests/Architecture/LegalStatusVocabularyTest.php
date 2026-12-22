@@ -205,6 +205,7 @@ final class LegalStatusVocabularyTest extends TestCase
             'source_health' => SourceHealth::ALL,
             'source_health_name' => SourceHealth::ALL,
             'source_kind' => LegalSource::KINDS,
+            'source_access' => LegalSource::ACCESS,
             'trust_tier' => LegalSource::TRUST_TIERS,
             'review_state' => LegalSource::REVIEW_STATES,
             'text_from' => [LegalSourceText::FETCHED, LegalSourceText::UPLOADED, LegalSourceText::TYPED],

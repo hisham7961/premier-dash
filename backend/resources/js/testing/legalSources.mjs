@@ -31,6 +31,7 @@ const all = (table) => Object.keys(table).map((code) => words(table, code));
 export const source = ({ kind = 'tax_authority', trust_tier = 'official', review_state = 'accepted', health = 'current', ...over } = {}) => ({
     id: 21, country_code: 'KW', kind, name: 'Example Revenue Office: sales tax law', name_ar: 'مكتب الإيرادات التجريبي: قانون ضريبة المبيعات',
     url: 'https://tax.example.gov/kw/sales-tax', fetch_host: 'tax.example.gov', fetch_allowed: true, document_identifier: null,
+    access: worded('network', 'It is read at its own address.', 'يُقرأ في عنوانه.'),
     original_language: 'en', trust_tier, text_is_permitted: true, terms_note: null,
     monitoring_state: 'healthy', staleness_days: 30, last_checked_at: '2026-12-22T08:00:00+00:00', last_succeeded_at: '2026-12-22T08:00:00+00:00',
     consecutive_failures: 0, last_failure_reason: null, is_stale: health === 'overdue',

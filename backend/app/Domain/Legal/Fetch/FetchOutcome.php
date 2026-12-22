@@ -17,6 +17,8 @@ use InvalidArgumentException;
  *
  * - `not_authorised` — the source's `fetch_allowed` is false. Nobody decided this publication may be
  *   read, and a scheduled job is not where that decision gets made.
+ * - `needs_credentials` — a government's data service, which answers whoever holds its credentials.
+ *   This platform holds none, and asking without them would only record the service saying no.
  * - `host_not_allowed` — the host is not on this installation's allowlist. The operator's half.
  * - `host_moved` — the URL's host no longer matches the `fetch_host` that was authorised. The URL was
  *   edited after permission was granted, so the permission is for a different place.
@@ -55,6 +57,7 @@ final readonly class FetchOutcome
      */
     public const REASONS = [
         'not_authorised',
+        'needs_credentials',
         'host_not_allowed',
         'host_moved',
         'not_encrypted',
@@ -89,7 +92,7 @@ final readonly class FetchOutcome
         string $finalUrl,
         int $hops,
     ): self {
-        return new self(true, null, null, $status, $body, $contentType, $finalUrl, $hops, strlen($body));
+        return new self(true, null, null, $status, $body, $contentType, self::named($finalUrl), $hops, strlen($body));
     }
 
     /**
@@ -112,7 +115,13 @@ final readonly class FetchOutcome
             throw new InvalidArgumentException('Unknown fetch refusal reason: '.$reason);
         }
 
-        return new self(false, $reason, $detail, $status, null, null, $finalUrl, $hops, 0);
+        return new self(false, $reason, $detail, $status, null, null, self::named($finalUrl), $hops, 0);
+    }
+
+    /** The address a check ended at, which everybody reads, without a password a redirect put in it. */
+    private static function named(?string $url): ?string
+    {
+        return $url === null ? null : preg_replace('~^([a-z][a-z0-9+.-]*://)[^/?#]*@~i', '$1', $url);
     }
 
     /** Whether the refusal was this platform's own, before anything left the building. */
@@ -120,6 +129,7 @@ final readonly class FetchOutcome
     {
         return in_array($this->reason, [
             'not_authorised',
+            'needs_credentials',
             'host_not_allowed',
             'host_moved',
             'not_encrypted',

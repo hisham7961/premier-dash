@@ -238,8 +238,16 @@ return [
         'official_gazette' => 'جريدة رسمية',
         'government_api' => 'خدمة بيانات حكومية',
         'legal_pdf' => 'نص قانوني في ملف',
+        'other_official' => 'موقع رسمي آخر',
         'user_supplied' => 'نص أحضره شخص',
         'expert_rule' => 'رأي خبير',
+    ],
+
+    // How the text of a source gets here.
+    'source_access' => [
+        'by_hand' => 'يُحضر نصَّه شخص.',
+        'network' => 'يُقرأ في عنوانه.',
+        'credentials' => 'هذه خدمة بيانات حكومية لا تجيب إلا ببيانات دخول، ولا توجد هنا، فيُحضر نصَّها شخص.',
     ],
 
     'trust_tier' => [
@@ -337,6 +345,7 @@ return [
     // Why somebody is asked to bring a text themselves.
     'why_asked' => [
         'not_authorised' => 'لم يسمح أحد بقراءة هذا المصدر آليًا.',
+        'needs_credentials' => 'هذه خدمة بيانات حكومية، ولا توجد هنا بيانات دخول لقراءتها.',
         'host_not_allowed' => 'عنوان هذا المصدر ليس في قائمة العناوين المسموح بقراءتها.',
         'host_moved' => 'انتقل المصدر إلى عنوان لم يسمح به أحد.',
         'not_encrypted' => 'العنوان غير آمن، فلا يُقرأ.',
@@ -785,6 +794,7 @@ return [
         'supersedes_another_source' => 'يحلّ محل نسخة من مصدر آخر.',
         'the_person_may_not_decide_a_change' => 'لا يملك هذا الشخص صلاحية البتّ في تغيير نص رسمي، فلا يُسند إليه.',
         'no_host_to_fetch' => 'لا عنوان لهذا المصدر، فلا يمكن قراءته تلقائيًا.',
+        'needs_credentials' => 'هذه خدمة بيانات حكومية لا تجيب إلا ببيانات دخول، ولا توجد هنا، فلا تُقرأ تلقائيًا.',
         'source_not_accepted' => 'لم يعتمد أحد هذا المصدر بعد، فلا يُقرأ منه شيء.',
         'not_a_draft' => 'لم يعد هذا الإصدار مسودة، فلا يمكن تغييره. سجّل إصدارًا جديدًا.',
         'not_awaiting_acceptance' => 'هذا الإصدار لا ينتظر اعتمادًا.',

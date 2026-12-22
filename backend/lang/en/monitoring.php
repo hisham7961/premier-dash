@@ -247,8 +247,16 @@ return [
         'official_gazette' => 'Official gazette',
         'government_api' => 'Government data service',
         'legal_pdf' => 'Legal text in a file',
+        'other_official' => 'Another official website',
         'user_supplied' => 'Text a person brought',
         'expert_rule' => 'Opinion of an expert',
+    ],
+
+    // How the text of a source gets here.
+    'source_access' => [
+        'by_hand' => 'A person brings its text.',
+        'network' => 'It is read at its own address.',
+        'credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so a person brings its text.',
     ],
 
     'trust_tier' => [
@@ -346,6 +354,7 @@ return [
     // Why somebody is asked to bring a text themselves.
     'why_asked' => [
         'not_authorised' => 'Nobody has allowed this source to be read automatically.',
+        'needs_credentials' => 'This is a government data service, and there are no credentials here to read it with.',
         'host_not_allowed' => 'The address of this source is not on the list that may be read.',
         'host_moved' => 'The source moved to an address nobody has allowed.',
         'not_encrypted' => 'The address is not a secure one, so it is not read.',
@@ -795,6 +804,7 @@ return [
         'supersedes_another_source' => 'It replaces a version of a different source.',
         'the_person_may_not_decide_a_change' => 'That person may not decide a change in an official text, so it cannot be left with them.',
         'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
+        'needs_credentials' => 'This is a government data service. It answers only with credentials, and there are none here, so it cannot be read automatically.',
         'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
         'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
         'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',

@@ -18,6 +18,7 @@ use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
@@ -241,6 +242,62 @@ final class LegalSourceApiTest extends TestCase
             array_column($answer->json('refusals'), 'en'),
         );
         self::assertSame('هذا النوع من المصادر يحتاج إلى عنوانه على الشبكة.', $answer->json('refusals.1.ar'));
+    }
+
+    #[Test]
+    public function every_one_of_the_nine_kinds_of_source_can_be_put_on_record(): void
+    {
+        $token = $this->tokenFor($this->curator());
+
+        foreach (LegalSource::KINDS as $kind) {
+            $this->asToken($token, 'POST', '/api/v1/legal/sources', $this->sourcePayload(['kind' => $kind]))
+                ->assertCreated()
+                ->assertJsonPath('data.kind', $kind)
+                ->assertJsonPath('data.worded.kind.en', __('monitoring.source_kind.'.$kind, locale: 'en'));
+        }
+
+        self::assertCount(9, LegalSource::KINDS);
+
+        // What is published at an address says at which one.
+        $this->asToken($token, 'POST', '/api/v1/legal/sources', $this->sourcePayload(['kind' => 'other_official', 'url' => null]))
+            ->assertUnprocessable()->assertJsonPath('problems.0', 'missing:url');
+    }
+
+    #[Test]
+    public function a_government_service_says_what_it_needs_and_stays_unread_until_then(): void
+    {
+        Queue::fake();
+        $service = $this->source(['kind' => LegalSource::GOVERNMENT_API]);
+        $this->acceptSource($service);
+
+        $this->asToken($this->tokenFor($this->userWithEverything()), 'PUT', "/api/v1/legal/sources/{$service->id}/fetch-permission", ['fetch_allowed' => true])
+            ->assertUnprocessable()
+            ->assertJsonPath('refusals.0.code', 'needs_credentials')
+            ->assertJsonPath('refusals.0.ar', __('monitoring.refusal.needs_credentials', locale: 'ar'));
+
+        $this->asToken($this->tokenFor($this->curator()), 'GET', "/api/v1/legal/sources/{$service->id}")->assertOk()
+            ->assertJsonPath('data.access.code', LegalSource::WITH_CREDENTIALS)
+            ->assertJsonPath('data.fetch_allowed', false)
+            ->assertJsonPath('data.last_succeeded_at', null)
+            // Not read is not the same as unchanged.
+            ->assertJsonPath('data.health.code', 'not_watched');
+
+        // It is on nobody's round, so a night without an answer is not put down to the service.
+        $this->artisan('premier:check-legal-sources')->assertExitCode(0);
+        Queue::assertNothingPushed();
+        self::assertSame(0, LegalSourceCheck::query()->count());
+    }
+
+    #[Test]
+    public function a_page_that_turns_out_to_be_a_service_is_no_longer_read(): void
+    {
+        $source = $this->source();
+        $source->forceFill(['fetch_allowed' => true])->save();
+
+        $this->asToken($this->tokenFor($this->curator()), 'PATCH', "/api/v1/legal/sources/{$source->id}", ['kind' => LegalSource::GOVERNMENT_API])
+            ->assertOk()
+            ->assertJsonPath('data.fetch_allowed', false)
+            ->assertJsonPath('meta.note', __('monitoring.refusal.needs_credentials'));
     }
 
     #[Test]
