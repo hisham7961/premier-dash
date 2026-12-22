@@ -64,7 +64,7 @@ final class FilingContents
 
         $worked = $asked === []
             ? ['figures' => [], 'currency' => strtoupper((string) $filing->company->currency_code), 'rule_version_ids' => []]
-            : $this->figures->of($asked, $filing->company, $filing->period_from->toDateString(), $filing->period_to->toDateString());
+            : $this->figures->of($asked, $filing->company, $filing->period_from->toDateString(), $filing->period_to->toDateString(), $filing->jurisdiction);
 
         return new FilingContent(
             kind: LegalFilingArtifact::FORM,

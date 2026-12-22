@@ -134,6 +134,9 @@ final class TaxDomain
         self::PAYROLL, self::CUSTOMS, self::DIGITAL_SERVICES,
     ];
 
+    /** The taxes themselves, which are what can be owed, paid and given back. */
+    public const CHARGED = self::REGISTRABLE;
+
     /** What the register of registrations calls each. A licence or a chamber membership is no tax. */
     private const KINDS = [
         'vat' => self::VAT,

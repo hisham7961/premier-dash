@@ -14,8 +14,10 @@ use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
+use App\Models\LegalTaxRefundClaim;
 use Carbon\CarbonImmutable;
 
 /**
@@ -150,6 +152,8 @@ final readonly class DomainCoverage
             TaxDomain::CREDITS => LegalTaxCredit::query()->where('legal_entity_id', $entity->id)->current()->count(),
             TaxDomain::PROVISIONS => LegalTaxProvision::query()->where('legal_entity_id', $entity->id)->current()->count(),
             TaxDomain::LOSSES => LegalTaxPeriodResult::query()->where('legal_entity_id', $entity->id)->current()->count(),
+            TaxDomain::PAYMENTS => LegalTaxPayment::query()->where('legal_entity_id', $entity->id)->standing()->count(),
+            TaxDomain::REFUNDS => LegalTaxRefundClaim::query()->where('legal_entity_id', $entity->id)->count(),
         ];
 
         foreach (TaxDomain::QUESTION_OF as $domain => $question) {

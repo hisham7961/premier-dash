@@ -43,7 +43,7 @@ final readonly class RuleWorkings
         $books = StatementBooks::of($book, $from, $to, balances: false);
 
         if ($books->problem !== null) {
-            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar']);
+            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', $books->problem['en'], $books->problem['ar'], $books->problem['reason']);
         }
 
         // The ledger and the documents are read apart, and a return is worked out from the documents.
@@ -56,7 +56,7 @@ final readonly class RuleWorkings
         $entity = EntityBooks::entityOf($book);
 
         if (! $entity instanceof LegalEntity) {
-            return TaxComputation::refused($kind, $from, $to, $books->currency, 'no_legal_entity', (string) $entity->detail, (string) $entity->detailAr);
+            return TaxComputation::refused($kind, $from, $to, $books->currency, 'no_legal_entity', (string) $entity->detail, (string) $entity->detailAr, (string) $entity->reason);
         }
 
         return match ($kind) {

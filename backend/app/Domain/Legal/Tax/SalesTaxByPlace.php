@@ -77,13 +77,13 @@ final class SalesTaxByPlace
         )), $currency, $to);
 
         if ($in instanceof Metric) {
-            return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $in->detail, (string) $in->detailAr);
+            return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $in->detail, (string) $in->detailAr, (string) $in->reason);
         }
 
         $lines = [];
 
         foreach ($places as $place) {
-            $lines = [...$lines, ...$this->chargedBy($place, $book, $entity, $country, $in, $naming)];
+            $lines = [...$lines, ...$this->linesOf($place, $book, $entity, $country, $in, $naming)];
         }
 
         $lines = [...$lines, ...$this->elsewhere($places, $book, $country, $from, $to, $in)];
@@ -96,6 +96,35 @@ final class SalesTaxByPlace
                 'نسبة كل مكان على ما بيع لعملائه.',
             ), madeOf: TaxComputation::adding($lines)),
         ]);
+    }
+
+    /**
+     * One place's own tax out of the whole, which is what a return handed to that place states.
+     */
+    public static function chargedBy(TaxComputation $whole, Jurisdiction $place): Metric
+    {
+        if ($whole->refused !== null || $whole->notApplicable !== null) {
+            return $whole->figure(self::TOTAL);
+        }
+
+        $own = array_values(array_filter(
+            $whole->lines,
+            static fn (TaxComputationLine $line): bool => str_starts_with($line->key, $place->code.':'),
+        ));
+
+        return $own !== []
+            ? TaxComputation::total($own, $whole->currency, 'Its rate on what was sold to customers there.', 'نسبتها على ما بيع لعملائها.')
+            : Metric::unavailable(
+                Unavailable::NO_RATE_RULE_IN_FORCE,
+                'No approved rule states a sales tax charged by '.$place->name.' in this period.', [],
+                'لا توجد قاعدة معتمدة تنصّ على ضريبة مبيعات تفرضها '.($place->name_ar ?? $place->name).' في هذه الفترة.',
+            );
+    }
+
+    /** @return list<Jurisdiction> the places in the same country that charge one in these days */
+    public function placesCharging(Jurisdiction $home, string $from, string $to): array
+    {
+        return array_column($this->chargingPlaces(strtoupper((string) $home->country_code), $from, $to), 'place');
     }
 
     /**
@@ -143,7 +172,7 @@ final class SalesTaxByPlace
      * @param  array{place: Jurisdiction, rates: RatesInForce}  $charging
      * @return list<TaxComputationLine>
      */
-    private function chargedBy(array $charging, Company $book, LegalEntity $entity, string $country, TaxCurrency $in, bool $naming): array
+    private function linesOf(array $charging, Company $book, LegalEntity $entity, string $country, TaxCurrency $in, bool $naming): array
     {
         $place = $charging['place'];
         $stretches = $charging['rates']->stretches;
