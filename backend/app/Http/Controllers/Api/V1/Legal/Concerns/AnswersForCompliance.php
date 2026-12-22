@@ -115,14 +115,14 @@ trait AnswersForCompliance
     /** @param  list<string>  $problems */
     private function refused(array $problems, ?RecordKind $kind = null): JsonResponse
     {
-        $explained = ProblemWords::explain($problems, $kind);
+        $details = ProblemWords::explain($problems, $kind);
 
         return response()->json([
             'error' => 'unprocessable',
-            'message' => implode(' ', array_unique(array_column($explained, 'message'))),
-            'message_ar' => implode(' ', array_unique(array_column($explained, 'message_ar'))),
+            'message' => implode(' ', array_unique(array_column($details, 'en'))),
+            'message_ar' => implode(' ', array_unique(array_column($details, 'ar'))),
             'problems' => $problems,
-            'explained' => $explained,
+            'details' => $details,
         ], 422);
     }
 }

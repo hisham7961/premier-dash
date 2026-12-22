@@ -478,7 +478,7 @@ final class RequirementsTest extends TestCase
         $this->actingAs($this->manager())->postJson($this->url('compliance-requirements/derivation', $planned))
             ->assertUnprocessable()
             ->assertJsonPath('problems', ['entity_not_formed_yet'])
-            ->assertJsonPath('explained.0.message', 'This company does not exist yet, so no law asks anything of it.');
+            ->assertJsonPath('details.0.en', 'This company does not exist yet, so no law asks anything of it.');
         self::assertSame([], $this->column('id'));
 
         // The same rule and the same country, for a company that does exist.

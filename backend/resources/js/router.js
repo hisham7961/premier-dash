@@ -444,6 +444,36 @@ export const routes = [
                 component: () => import('./pages/legal/AuditComparisonPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * The registers and what is asked of the business, in two workspaces over one set of
+             * pages: the server says which modules each holds. `legal.view` opens them, and a module
+             * that needs more is refused by the server, which the page then says.
+             */
+            {
+                path: '/legal/controls',
+                name: 'legal.controls',
+                component: () => import('./pages/legal/ComplianceWorkspacePage.vue'),
+                props: { workspace: 'controls' },
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/technology',
+                name: 'legal.technology',
+                component: () => import('./pages/legal/ComplianceWorkspacePage.vue'),
+                props: { workspace: 'technology' },
+                meta: { permission: 'legal.view' },
+            },
+            ...['controls', 'technology'].flatMap((workspace) => [
+                [':module', 'module', () => import('./pages/legal/ComplianceModulePage.vue')],
+                [':module/records/:record(\\d+)', 'record', () => import('./pages/legal/ComplianceRecordPage.vue')],
+                [':module/requirements/:requirement(\\d+)', 'requirement', () => import('./pages/legal/ComplianceRequirementPage.vue')],
+            ].map(([within, name, component]) => ({
+                path: `/legal/${workspace}/${within}`,
+                name: `legal.${workspace}.${name}`,
+                component,
+                props: { workspace },
+                meta: { permission: 'legal.view' },
+            }))),
         ],
     },
 
