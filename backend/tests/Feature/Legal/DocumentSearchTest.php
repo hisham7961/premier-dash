@@ -55,7 +55,7 @@ final class DocumentSearchTest extends TestCase
             'reference' => 'KW.55/2027',
         ])->assertCreated()->json('data');
 
-        foreach (['رخصه اداره الاغذيه', 'رقم 2027/55', 'kw.55/2027', 'LICENCE  2027'] as $typed) {
+        foreach (['رخصه اداره الاغذيه', 'رقم 2027/55', 'kw.55/2027', 'kw.٥٥/٢٠٢٧', 'LICENCE  2027', 'LICENCE ۲۰۲۷'] as $typed) {
             self::assertSame([$filed['id']], array_column($this->search(['q' => $typed])['data'], 'id'), $typed);
         }
 

@@ -36,6 +36,8 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalCorrespondenceDraft;
+use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentExtraction;
@@ -130,6 +132,8 @@ final class LegalEntityIsolationTest extends TestCase
         // scoping it would add a second filter over rows the first one already decided.
         yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
         yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
+        yield 'words of a reply' => [LegalCorrespondenceDraft::class, 'legal_entity_id'];
+        yield 'item a letter asks for' => [LegalCorrespondenceRequirement::class, 'legal_entity_id'];
         yield 'document reading' => [LegalDocumentExtraction::class, 'legal_entity_id'];
         yield 'document clause' => [LegalDocumentFinding::class, 'legal_entity_id'];
         yield 'document link' => [LegalDocumentLink::class, 'legal_entity_id'];
@@ -866,6 +870,22 @@ final class LegalEntityIsolationTest extends TestCase
             'received_on' => '2026-12-01',
             'state' => CorrespondenceVocabulary::RECEIVED,
             'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
+        ]);
+
+        LegalCorrespondenceDraft::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'legal_correspondence_id' => $thread->id,
+            'version' => 1,
+            'method' => LegalCorrespondenceDraft::WRITTEN,
+            'paragraphs' => [['kind' => 'wording', 'text' => 'Synthetic words '.$thread->id, 'text_ar' => null]],
+            'text_sha256' => hash('sha256', 'synthetic '.$thread->id),
+            'authored_at' => now(),
+        ]);
+
+        LegalCorrespondenceRequirement::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'legal_correspondence_id' => $thread->id,
+            'title' => 'Records '.$entity->id,
         ]);
 
         return $thread;

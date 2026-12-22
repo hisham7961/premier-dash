@@ -139,6 +139,15 @@ final class LegalCorrespondenceWorkController extends Controller
     {
         $this->view->admit($entity, $correspondence);
 
-        return response()->json(['data' => WorkHolder::forEntity((int) $entity->id)]);
+        $people = collect(WorkHolder::forEntity((int) $entity->id));
+
+        if ($correspondence->company_id !== null) {
+            $reaching = User::query()->whereKey($people->pluck('id')->all())->get()
+                ->filter(static fn (User $person): bool => $person->canAccessCompany((int) $correspondence->company_id))
+                ->modelKeys();
+            $people = $people->whereIn('id', $reaching);
+        }
+
+        return response()->json(['data' => $people->values()->all()]);
     }
 }

@@ -58,6 +58,7 @@ final class CorrespondenceThread
         private readonly LegalEntityContext $entities,
         private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
+        private readonly DocumentRegister $documents,
         private readonly NoticeReading $reading = new NoticeReading,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
@@ -76,14 +77,12 @@ final class CorrespondenceThread
     {
         $entityId = (int) ($attributes['legal_entity_id'] ?? 0);
         $incoming = ($attributes['direction'] ?? null) === CorrespondenceVocabulary::INCOMING;
-        $problems = $this->problemsWith($attributes, $entityId);
-        $proof = $this->proofFrom($attributes, $entityId);
-
-        if ($proof === false) {
-            $problems[] = 'unknown:proof_document';
-        } elseif ($incoming && $proof === null) {
-            $problems[] = 'required:proof';
-        }
+        [$proof, $unproved] = $this->proofFrom($attributes, $entityId);
+        // A draft of ours claims nothing, so it needs no proof. One named all the same has to be real.
+        $problems = [
+            ...$this->problemsWith($attributes, $entityId),
+            ...array_diff($unproved, $incoming ? [] : ['required:proof']),
+        ];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -220,12 +219,11 @@ final class CorrespondenceThread
                 return [null, ['illegal_transition:'.$from.'->'.$to]];
             }
 
-            $given = CorrespondenceVocabulary::isExternal($to) ? $this->proofFrom($proof, (int) $held->legal_entity_id) : [];
+            [$given, $unproved] = CorrespondenceVocabulary::isExternal($to) ? $this->proofFrom($proof, (int) $held->legal_entity_id) : [[], []];
             $sending = $to === CorrespondenceVocabulary::SENT;
 
             $problems = array_values(array_filter([
-                $given === null ? 'required:proof' : null,
-                $given === false ? 'unknown:proof_document' : null,
+                ...$unproved,
                 $sending && $approvalId === null ? 'required:approval' : null,
                 ! $sending && $approvalId !== null ? 'not_applicable:approval' : null,
             ]));
@@ -251,7 +249,7 @@ final class CorrespondenceThread
             }
 
             $held->forceFill(['state' => $to])->save();
-            $this->event($held, $from, $to, $by, is_array($given) ? $given : [], $approval === null ? null : (int) $approval->id, $note);
+            $this->event($held, $from, $to, $by, $given, $approval === null ? null : (int) $approval->id, $note);
 
             $this->audit->log(
                 'legal.correspondence.state_changed',
@@ -261,7 +259,7 @@ final class CorrespondenceThread
                     'legal_entity_id' => (int) $held->legal_entity_id,
                     'approval_id' => $approval?->id,
                     'payload_digest' => $approval?->payload_digest,
-                    'proof' => is_array($given) ? array_keys($given) : [],
+                    'proof' => array_keys($given),
                 ],
                 $by,
             );
@@ -379,6 +377,13 @@ final class CorrespondenceThread
 
             if (($draft?->gaps ?? 0) > 0) {
                 return [null, ['unfinished:text']];
+            }
+
+            // Somebody is asked to let these papers go, so each is looked at and not taken on trust.
+            $unfit = collect($this->enclosures($held))->flatMap(fn (LegalDocument $paper): array => $this->documents->verifyBytes($paper)[1])->unique();
+
+            if ($unfit->isNotEmpty()) {
+                return [null, $unfit->values()->all()];
             }
 
             $payload = $this->payloadFor($held);
@@ -777,8 +782,11 @@ final class CorrespondenceThread
             $problems[] = 'unknown:document';
         }
 
-        if ($id('replies_to_id') !== null
-            && ! LegalCorrespondence::query()->whereKey($id('replies_to_id'))->where('legal_entity_id', $entityId)->exists()) {
+        $answered = $id('replies_to_id') === null
+            ? null
+            : LegalCorrespondence::query()->whereKey($id('replies_to_id'))->where('legal_entity_id', $entityId)->first();
+
+        if ($id('replies_to_id') !== null && ($answered === null || ! $this->reaches($answered))) {
             $problems[] = 'unknown:replies_to';
         }
 
@@ -822,30 +830,36 @@ final class CorrespondenceThread
     }
 
     /**
-     * What proves that something was sent, received, refused or accepted.
+     * What proves that something was sent, received, refused or accepted, and what is wrong with it.
      *
-     * Null when nothing was given, and false when a document was named that is not there to name.
+     * A document proves nothing without its file, so the file is looked at here.
      *
      * @param  array<string, mixed>  $input
-     * @return array<string, mixed>|false|null
+     * @return array{0: array<string, mixed>, 1: list<string>}
      */
-    private function proofFrom(array $input, int $entityId): array|false|null
+    private function proofFrom(array $input, int $entityId): array
     {
         $documentId = (int) ($input['proof_document_id'] ?? 0);
 
         if ($documentId > 0) {
-            return $this->reachesDocument($documentId, $entityId) ? ['proof_document_id' => $documentId] : false;
+            if (! $this->reachesDocument($documentId, $entityId)) {
+                return [[], ['unknown:proof_document']];
+            }
+
+            [, $problems] = $this->documents->verifyBytes(LegalDocument::query()->with('attachment')->findOrFail($documentId));
+
+            return $problems === [] ? [['proof_document_id' => $documentId], []] : [[], $problems];
         }
 
         $reference = trim((string) ($input['proof_reference'] ?? ''));
         $party = trim((string) ($input['proof_party'] ?? ''));
         $receivedOn = $input['proof_received_on'] ?? null;
 
-        return $reference === '' || $party === '' || $receivedOn === null ? null : [
+        return $reference === '' || $party === '' || $receivedOn === null ? [[], ['required:proof']] : [[
             'proof_reference' => $reference,
             'proof_party' => $party,
             'proof_received_on' => $receivedOn,
-        ];
+        ], []];
     }
 
     /** A document of this legal person, whose file the person asking still reaches. */
@@ -857,13 +871,13 @@ final class CorrespondenceThread
             && ($document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds()));
     }
 
-    /** @param  array<string, mixed>|null  $proof */
+    /** @param  array<string, mixed>  $proof */
     private function event(
         LegalCorrespondence $letter,
         ?string $from,
         string $to,
         ?User $by,
-        ?array $proof,
+        array $proof,
         ?int $approvalId,
         ?string $note,
     ): void {
@@ -876,7 +890,7 @@ final class CorrespondenceThread
             'acted_at' => CarbonImmutable::now(),
             'note' => trim((string) $note) === '' ? null : mb_substr(trim((string) $note), 0, 2000),
             'approval_id' => $approvalId,
-            ...($proof ?? []),
+            ...$proof,
         ]);
     }
 

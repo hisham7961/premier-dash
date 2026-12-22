@@ -31,12 +31,13 @@ final class DocumentSearch
 
     public const MAX_PER_PAGE = 100;
 
-    /** Letters Arabic writes more than one way, and digits it writes two ways. */
+    /**
+     * Letters Arabic writes more than one way, and digits written in three sets. Any one of a group
+     * finds the others, whichever of them was typed.
+     */
     private const SAME = [
-        'ا' => 'اأإآٱ', 'أ' => 'اأإآٱ', 'إ' => 'اأإآٱ', 'آ' => 'اأإآٱ',
-        'ي' => 'يىئ', 'ى' => 'يىئ', 'ه' => 'هة', 'ة' => 'هة', 'و' => 'وؤ',
-        '0' => '0٠۰', '1' => '1١۱', '2' => '2٢۲', '3' => '3٣۳', '4' => '4٤۴',
-        '5' => '5٥۵', '6' => '6٦۶', '7' => '7٧۷', '8' => '8٨۸', '9' => '9٩۹',
+        'اأإآٱ', 'يىئ', 'هة', 'وؤ',
+        '0٠۰', '1١۱', '2٢۲', '3٣۳', '4٤۴', '5٥۵', '6٦۶', '7٧۷', '8٨۸', '9٩۹',
     ];
 
     public function __construct(private readonly DocumentExpiry $expiry = new DocumentExpiry) {}
@@ -218,8 +219,11 @@ final class DocumentSearch
         $pattern = '';
 
         foreach (mb_str_split(trim(preg_replace('/\s+/u', ' ', $term) ?? $term)) as $letter) {
+            // Whole characters, so looking for one's bytes in a group finds only that character.
+            $same = array_values(array_filter(self::SAME, static fn (string $group): bool => str_contains($group, $letter)))[0] ?? null;
+
             $pattern .= match (true) {
-                isset(self::SAME[$letter]) => '['.self::SAME[$letter].']',
+                $same !== null => '['.$same.']',
                 // Lines break where the page did, so a space matches any run of white space.
                 $letter === ' ' => '\s+',
                 preg_match('/[\p{L}\p{N}]/u', $letter) === 1 => $letter,
