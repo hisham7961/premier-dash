@@ -420,6 +420,8 @@ final class TaskClassifier
         AskedAbout::REPORT => 'report',
         AskedAbout::DASHBOARD => 'overview',
         AskedAbout::METRIC => 'overview',
+        AskedAbout::LEGAL_ENTITY => 'legal_standing',
+        AskedAbout::AGREEMENT => 'legal_contract',
     ];
 
     /**
