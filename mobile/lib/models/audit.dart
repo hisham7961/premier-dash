@@ -53,18 +53,17 @@ class Outcomes {
 
 /// Things that share a reason, under it once. The reason most of them share comes first.
 class ReasonGroup {
-  ReasonGroup(this.reason, this.code);
+  ReasonGroup(this.reason);
 
   final String reason;
-  final String? code;
   final List<AuditRow> rows = [];
 
-  static List<ReasonGroup> of(Strings strings, List<AuditRow> rows, {String code = 'code'}) {
+  static List<ReasonGroup> of(Strings strings, List<AuditRow> rows) {
     final groups = <String, ReasonGroup>{};
 
     for (final row in rows) {
       final reason = wordsOf(strings, row, 'reason') ?? '';
-      groups.putIfAbsent(reason, () => ReasonGroup(reason, row[code] as String?)).rows.add(row);
+      groups.putIfAbsent(reason, () => ReasonGroup(reason)).rows.add(row);
     }
 
     return groups.values.toList()..sort((a, b) => b.rows.length.compareTo(a.rows.length));
@@ -140,7 +139,7 @@ String periodLabel(Strings strings, Formats formats, String key) {
 
   if (part == null) return year;
   if (part.startsWith('Q')) {
-    return strings('legal.audit.law.period.quarter', {'quarter': part.substring(1), 'year': year});
+    return strings('legal.tax.periodQuarter', {'quarter': part.substring(1), 'year': year});
   }
 
   return monthLabel(formats, key);

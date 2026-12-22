@@ -556,22 +556,36 @@ void main() {
         ),
       });
 
-      expect(
-        reader.lines,
-        contains(
-          'Your role does not open these checks: What moved between the company and its owners.',
-        ),
-      );
       for (final act in ['Run the checks now', 'Download']) {
         expect(reader.lines, isNot(contains(act)));
       }
       expect(reader.says('under Account categories'), isFalse);
+      await reader.tap('1 check is not open to your role');
+      expect(reader.lines, contains('What moved between the company and its owners'));
 
+      const hint =
+          'What each account is for is recorded on the web dashboard, under Account categories.';
       final owner = await open(tester, {
         _books: _now(
           over: {
             'checks': [
               ..._checks,
+              _unread('stock', (
+                'No account is named as one for stock.',
+                'لم يُسمَّ أي حساب على أنه للمخزون.',
+              ), 'accounts_not_named'),
+            ],
+          },
+        ),
+      });
+      expect(owner.lines, contains('Download'));
+      expect(owner.times(hint), 1, reason: 'said to somebody who can settle it, once for them all');
+
+      final elsewhere = await open(tester, {
+        _books: _now(
+          over: {
+            'checks': [
+              _check('entries_balance'),
               _unread('related_parties', (
                 'No related party is on record.',
                 'لا طرف ذا علاقة مسجَّلاً.',
@@ -580,14 +594,11 @@ void main() {
           },
         ),
       });
-      expect(owner.lines, contains('Download'));
-      final hint = [
-        for (final (at, line) in owner.lines.indexed)
-          if (line.contains('under Account categories')) owner.lines[at - 1],
-      ];
-      expect(hint, [
-        'Nobody has said which accounts are whose.',
-      ], reason: 'said to somebody who can settle it, and only of the check that waits for it');
+      expect(
+        elsewhere.says('under Account categories'),
+        isFalse,
+        reason: 'naming accounts settles nothing for a check another thing is missing for',
+      );
     });
 
     testWidgets('one company is read at a time, and the entity’s others are chosen', (

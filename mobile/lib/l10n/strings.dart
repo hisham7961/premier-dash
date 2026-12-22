@@ -360,7 +360,8 @@ const Map<String, String> _en = {
   'legal.audit.nothingOfTheKindOne': '1 check had nothing of its kind to look at',
   'legal.audit.notReached': '{n} checks were not reached',
   'legal.audit.notReachedOne': '1 check was not reached',
-  'legal.audit.withheld': 'Your role does not open these checks: {checks}.',
+  'legal.audit.withheld': '{n} checks are not open to your role',
+  'legal.audit.withheldOne': '1 check is not open to your role',
   'legal.audit.examined': '{n} records looked at',
   'legal.audit.examinedOne': '1 record looked at',
   'legal.audit.atLeast': '{n} or more',
@@ -528,7 +529,6 @@ const Map<String, String> _en = {
   'legal.audit.law.sales': 'Sales of the period',
   'legal.audit.law.salesAtARate': 'Sales under an approved rate',
   'legal.audit.law.salesWithoutARate': 'Sales under no approved rate',
-  'legal.audit.law.period.quarter': 'Q{quarter} {year}',
   'legal.audit.law.type.recorded_tax_differs_from_rule_in_force':
       'The tax on record differs from the rule in force then.',
   'legal.audit.law.type.several_rule_versions_cover_the_period':
@@ -550,7 +550,7 @@ const Map<String, String> _en = {
   'legal.audit.file.failed': 'The file could not be made. Try again in a moment.',
   'legal.audit.finding.one': 'Finding',
   'legal.audit.classifyOnTheWeb':
-      'This is recorded on the web dashboard, under Account categories.',
+      'What each account is for is recorded on the web dashboard, under Account categories.',
   'legal.tax.title': 'Tax position',
   'legal.tax.periodQuarter': 'Q{quarter} {year}',
   'legal.tax.periodYear': 'Year {year}',
@@ -3694,7 +3694,10 @@ const Map<String, String> _ar = {
   'legal.audit.notReachedOne': 'فحص واحد لم يحن دوره',
   'legal.audit.notReachedTwo': 'فحصان لم يحن دورهما',
   'legal.audit.notReachedFew': '{n} فحوص لم يحن دورها',
-  'legal.audit.withheld': 'دورك لا يفتح هذه الفحوص: {checks}.',
+  'legal.audit.withheld': '{n} فحصاً لا يفتحها دورك',
+  'legal.audit.withheldOne': 'فحص واحد لا يفتحه دورك',
+  'legal.audit.withheldTwo': 'فحصان لا يفتحهما دورك',
+  'legal.audit.withheldFew': '{n} فحوص لا يفتحها دورك',
   'legal.audit.examined': 'فُحص {n} سجلاً',
   'legal.audit.examinedZero': 'لم يُفحص أي سجل',
   'legal.audit.examinedOne': 'فُحص سجل واحد',
@@ -3865,7 +3868,6 @@ const Map<String, String> _ar = {
   'legal.audit.law.sales': 'مبيعات الفترة',
   'legal.audit.law.salesAtARate': 'مبيعات لها نسبة معتمَدة',
   'legal.audit.law.salesWithoutARate': 'مبيعات لا نسبة معتمَدة لها',
-  'legal.audit.law.period.quarter': 'الربع {quarter}، {year}',
   'legal.audit.law.type.recorded_tax_differs_from_rule_in_force':
       'تختلف الضريبة المسجَّلة عن القاعدة النافذة حينها.',
   'legal.audit.law.type.several_rule_versions_cover_the_period':
@@ -3886,7 +3888,7 @@ const Map<String, String> _ar = {
   'legal.audit.file.noPdf': 'لا يستطيع هذا الخادم إنشاء ملف PDF. اختر Excel أو CSV.',
   'legal.audit.file.failed': 'تعذّر إنشاء الملف. حاول مرة أخرى بعد قليل.',
   'legal.audit.finding.one': 'نتيجة',
-  'legal.audit.classifyOnTheWeb': 'يُسجَّل هذا في لوحة الويب، ضمن «تصنيف الحسابات».',
+  'legal.audit.classifyOnTheWeb': 'يُسجَّل غرض كل حساب في لوحة الويب، ضمن «تصنيف الحسابات».',
   'legal.tax.title': 'الموقف الضريبي',
   'legal.tax.periodQuarter': 'الربع {quarter} {year}',
   'legal.tax.periodYear': 'سنة {year}',

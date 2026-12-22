@@ -69,9 +69,9 @@ class LegalScope extends ChangeNotifier {
   /// The company whose books the audit reads, while [entity] answers for it with a verified link.
   /// Null leaves it to the server, which answers for the entity's first.
   int? booksCompanyIn(Map<String, dynamic> entity) =>
-      listOf(entity['company_links']).whereType<Map<dynamic, dynamic>>().any(
-        (link) => link['link_state'] == 'verified' && link['company_id'] == _booksOf,
-      )
+      listOf(entity['company_links'])
+          .whereType<Map<dynamic, dynamic>>()
+          .any((link) => link['link_state'] == 'verified' && link['company_id'] == _booksOf)
       ? _booksOf
       : null;
 

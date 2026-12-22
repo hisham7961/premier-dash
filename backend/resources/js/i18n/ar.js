@@ -293,7 +293,13 @@ export default {
                 many: '{n} فحصاً لم يحن دوره',
                 other: '{n} فحص لم يحن دوره',
             },
-            withheld: 'دورك لا يفتح هذه الفحوص: {checks}.',
+            withheld: {
+                one: 'فحص واحد لا يفتحه دورك',
+                two: 'فحصان لا يفتحهما دورك',
+                few: '{n} فحوص لا يفتحها دورك',
+                many: '{n} فحصاً لا يفتحها دورك',
+                other: '{n} فحص لا يفتحها دورك',
+            },
             examined: {
                 zero: 'لم يُفحص أي سجل',
                 one: 'فُحص سجل واحد',
@@ -477,7 +483,6 @@ export default {
                 sales: 'مبيعات الفترة',
                 salesAtARate: 'مبيعات لها نسبة معتمَدة',
                 salesWithoutARate: 'مبيعات لا نسبة معتمَدة لها',
-                period: { quarter: 'الربع {quarter}، {year}' },
                 type: {
                     recorded_tax_differs_from_rule_in_force: 'تختلف الضريبة المسجَّلة عن القاعدة النافذة حينها.',
                     several_rule_versions_cover_the_period: 'تغطي نسختان من قاعدة واحدة التواريخ نفسها.',

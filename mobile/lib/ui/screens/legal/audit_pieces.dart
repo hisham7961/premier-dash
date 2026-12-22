@@ -685,13 +685,10 @@ class SeverityChip extends StatelessWidget {
 
 /// What could not be judged, under the reason it shares with the others.
 class ReasonRow extends StatelessWidget {
-  const ReasonRow({super.key, required this.names, required this.reason, this.more});
+  const ReasonRow({super.key, required this.names, required this.reason});
 
   final List<String> names;
   final String reason;
-
-  /// Where the reader can do something about it.
-  final String? more;
 
   @override
   Widget build(BuildContext context) {
@@ -705,13 +702,6 @@ class ReasonRow extends StatelessWidget {
           ProseText(formatsOf(context).list(names), style: theme.textTheme.labelLarge),
           const SizedBox(height: 2),
           ProseText(reason, style: theme.textTheme.bodyMedium),
-          if (more case final words?) ...[
-            const SizedBox(height: 2),
-            Text(
-              words,
-              style: theme.textTheme.bodyMedium?.copyWith(color: PremierColors.of(context).text),
-            ),
-          ],
         ],
       ),
     );
@@ -721,8 +711,8 @@ class ReasonRow extends StatelessWidget {
 /// What each check said about one stretch of a company's books.
 ///
 /// What was found leads, what could not be looked at follows with its reasons, and the checks that
-/// found nothing are named only when asked for. The three are never folded together: a check that
-/// could not be made has not found nothing.
+/// found nothing, or that this reader may not open, are counted and named only when asked for. They
+/// are never folded together: a check that could not be made has not found nothing.
 class AuditOutcomes extends StatelessWidget {
   const AuditOutcomes({
     super.key,
@@ -768,6 +758,7 @@ class AuditOutcomes extends StatelessWidget {
       ('nothingFound', outcomes.clean),
       ('nothingOfTheKind', outcomes.nothingOfTheKind),
       ('notReached', outcomes.notReached),
+      ('withheld', withheld),
     ];
 
     final notes = [
@@ -839,20 +830,20 @@ class AuditOutcomes extends StatelessWidget {
                 ReasonRow(
                   names: [for (final check in group.rows) titled(check)],
                   reason: group.reason,
-                  more: mayClassify && group.code == 'accounts_not_named'
-                      ? strings('legal.audit.classifyOnTheWeb')
-                      : null,
+                ),
+              // How to settle what some of them wait for, once under them all.
+              if (mayClassify &&
+                  outcomes.notMade.any((check) => check['code'] == 'accounts_not_named'))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: ProseText(
+                    strings('legal.audit.classifyOnTheWeb'),
+                    style: small?.copyWith(color: PremierColors.of(context).text),
+                  ),
                 ),
             ],
           ),
         if (notes.isNotEmpty) AuditNotes(notes),
-        if (withheld.isNotEmpty)
-          Text(
-            strings('legal.audit.withheld', {
-              'checks': formats.list([for (final check in withheld) titled(check)]),
-            }),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
       ],
     );
   }

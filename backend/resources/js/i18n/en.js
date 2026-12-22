@@ -228,7 +228,7 @@ export default {
                 other: '{n} checks had nothing of their kind to look at',
             },
             notReached: { one: '1 check was not reached', other: '{n} checks were not reached' },
-            withheld: 'Your role does not open these checks: {checks}.',
+            withheld: { one: '1 check is not open to your role', other: '{n} checks are not open to your role' },
             examined: { one: '1 record looked at', other: '{n} records looked at' },
             atLeast: '{n} or more',
             about: 'About these findings',
@@ -387,7 +387,6 @@ export default {
                 sales: 'Sales of the period',
                 salesAtARate: 'Sales under an approved rate',
                 salesWithoutARate: 'Sales under no approved rate',
-                period: { quarter: 'Q{quarter} {year}' },
                 type: {
                     recorded_tax_differs_from_rule_in_force: 'The tax on record differs from the rule in force then.',
                     several_rule_versions_cover_the_period: 'Two versions of a rule cover the same dates.',

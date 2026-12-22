@@ -105,7 +105,7 @@ const columns = computed(() => [
         : []),
 ]);
 
-const notCompared = computed(() => byReason((run.value?.not_checked ?? []).map((row) => ({ ...row, code: row.unavailable_reason })), locale.value)
+const notCompared = computed(() => byReason(run.value?.not_checked ?? [], locale.value)
     .map((group) => ({ ...group, names: group.rows.map((row) => period(row.period_key)) })));
 
 const short = computed(() => (counts.value === null ? null : notComparedLine(counts.value, { tn, locale: locale.value })));

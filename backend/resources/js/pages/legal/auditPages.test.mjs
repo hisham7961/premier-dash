@@ -121,14 +121,18 @@ test('a reader is offered what they may do and told what their role leaves out',
     );
     const text = await audit(answer, { permissions: ['legal.view'] });
 
-    assert.match(text, /Your role does not open these checks: What moved between the company and its owners\./);
+    assert.match(text, /1 check is not open to your role\nWhat moved between the company and its owners/);
     assert.doesNotMatch(text, /Run the checks now|Download|Say what each account is for/);
 
-    const other = ['No related party is on record.', 'لا طرف ذا علاقة مسجَّلاً.'];
-    const settling = await audit(books({ checks: [...checks, unread('related_parties', other, 'not_classified')] }));
+    const stock = unread('stock', ['No account is named as one for stock.', 'لم يُسمَّ أي حساب على أنه للمخزون.'], 'accounts_not_named');
+    const settling = await audit(books({ checks: [...checks, stock] }));
 
-    assert.match(settling, /Nobody has said which accounts are whose\. Say what each account is for/, 'somebody who can settle it is taken there');
-    assert.equal(times(settling, 'Say what each account is for'), 1, 'and not from a check another thing is missing for');
+    assert.equal(times(settling, 'Say what each account is for'), 1, 'somebody who can settle it is taken there, from one place for them all');
+
+    const other = unread('related_parties', ['No related party is on record.', 'لا طرف ذا علاقة مسجَّلاً.'], 'not_classified');
+    const elsewhere = await audit(books({ checks: [check('entries_balance'), other] }));
+
+    assert.doesNotMatch(elsewhere, /Say what each account is for/, 'naming accounts settles nothing for a check another thing is missing for');
 });
 
 test('one company is read at a time, and the entity\'s others are chosen and never added up', async () => {
