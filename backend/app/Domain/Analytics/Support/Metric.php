@@ -6,6 +6,7 @@ namespace App\Domain\Analytics\Support;
 
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
+use App\Domain\Money\MoneySum;
 use Brick\Math\BigDecimal;
 use JsonSerializable;
 
@@ -83,6 +84,14 @@ final class Metric implements JsonSerializable
     public static function ok(Money|BigDecimal|int $value, array $meta = []): self
     {
         return new self(self::OK, $value, meta: $meta);
+    }
+
+    /** A sum as a figure: whole, or withheld and naming the rates it waits for. */
+    public static function summed(MoneySum $sum): self
+    {
+        return $sum->isComplete()
+            ? self::ok($sum->total(), ['contributions' => $sum->contributions()])
+            : self::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
     }
 
     /**

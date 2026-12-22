@@ -135,7 +135,7 @@ class Piece {
 
     /** What it says, a line to each block of it, without the marks that isolate a figure. */
     text() {
-        return this.raw().replace(/[\u2066-\u2069]/g, '').split('\n')
+        return this.raw().replace(/[\u2060\u2066-\u2069]/g, '').split('\n')
             .map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
     }
 }

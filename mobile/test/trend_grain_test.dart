@@ -83,6 +83,9 @@ void main() {
     test('a monthly bucket carries its year, so two Decembers differ', () {
       expect(formats.bucketShort('2025-12-01T00:00:00', 'month'), 'Dec 25');
       expect(formats.bucketShort('2026-12-01T00:00:00', 'month'), 'Dec 26');
+      // A forecast names a month and no day of it.
+      expect(formats.bucketShort('2027-03', 'month'), 'Mar 27');
+      expect(formats.bucket('2027-03', 'month'), 'March 2027');
     });
 
     test('a daily bucket stays a day', () {

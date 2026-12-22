@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { OTHER_TAXES, excludedSuppliers, leadRow, taxRows } from './otherTaxes.js';
+import { OTHER_TAXES, leadRow, taxRows } from './otherTaxes.js';
 import { estimate, unavailable } from '../testing/legal.mjs';
 
 const rule = (key, rate) => ({ key, rule_version_id: Number(rate), rate, applies: 'yes' });
@@ -64,12 +64,11 @@ test('two bounds are not a figure', () => {
     assert.equal(rowOf(payload({ withholding: tax({ base: range, estimated: range }) }), 'withholding').state, 'nothing');
 });
 
-test('the suppliers left out carry the currency their block does not name', () => {
-    const block = { documents: 3, amount: '400.000', reason: 'Their country is not recorded.', reason_ar: 'دولتهم غير مسجَّلة.' };
+test('the suppliers left out are counted beside a figure of their own', () => {
+    const block = { documents: 3, amount: unavailable('missing_exchange_rate'), reason: 'Their country is not recorded.', reason_ar: 'دولتهم غير مسجَّلة.' };
     const { excluded } = rowOf(payload({ withholding: tax({ excluded_for_unknown_residence: block }) }), 'withholding');
 
-    assert.deepEqual(excluded, { documents: 3, amount: '400.000', currency: 'KWD', reason: block.reason, reasonAr: block.reason_ar });
-    assert.equal(excludedSuppliers({ excluded_for_unknown_residence: { documents: 2, amount: null } }, 'KWD').amount, null);
+    assert.deepEqual(excluded, { documents: 3, amount: block.amount, reason: block.reason, reasonAr: block.reason_ar });
     assert.equal(rowOf(payload(), 'withholding').excluded, null, 'nobody left out is not an exclusion of nought');
 });
 
