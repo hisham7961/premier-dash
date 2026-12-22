@@ -121,6 +121,51 @@ final class OrderChecksTest extends AuditTestCase
         self::assertSame(CheckResult::CLEAN, $this->examine('delivered_not_invoiced')->status);
     }
 
+    #[Test]
+    public function goods_invoiced_and_not_delivered_are_found_and_what_may_be_on_its_way_is_counted(): void
+    {
+        $goods = $this->books->product('Fixture goods');
+        $line = static fn (string $ordered, string $moved, string $invoiced, int $product): array => [
+            'ordered' => $ordered, 'moved' => $moved, 'invoiced' => $invoiced, 'subtotal' => '40.000', 'product' => $product,
+        ];
+        // 15 July less thirty days.
+        $this->books->order('S00001', '2026-06-15', [$line('4', '1', '3', $goods), $line('4', '4', '4', $goods)]);
+        $this->books->order('S00002', '2026-06-16', [$line('4', '0', '4', $goods)]);
+        // Two of the six were never ordered. That is the other check's to say.
+        $this->books->order('S00003', '2026-03-05', [$line('4', '0', '6', $goods)]);
+        $this->books->order('S00004', '2026-03-05', [$line('4', '0', '4', $this->books->product('Fixture work', 'service'))]);
+        $this->books->order('S00005', '2026-03-05', [$line('4', '0', '4', 900001)]);
+        $this->books->order('S00006', '2026-03-05', [$line('4', '0', '4', $goods)], ['is_subscription' => true]);
+        $this->books->order('S00007', '2026-03-05', [$line('4', '0', '0', $goods), $line('0', '0', '1', $goods)]);
+
+        $result = $this->examine('invoiced_not_delivered', to: '2026-07-15');
+        $rows = array_column($result->evidence, null, 'reference');
+
+        self::assertEqualsCanonicalizing(['S00001', 'S00003'], array_keys($rows));
+        self::assertSame(['20.000000', '40.000000'], [$rows['S00001']['amount'], $rows['S00003']['amount']]);
+        self::assertSame([1, 2, 20], array_map(static fn (array $fact): int => (int) $fact['value'], $rows['S00001']['values']));
+        self::assertSame(4, $result->examined, 'Orders with goods on them, and no recurring one.');
+        self::assertSame([1, 1], array_column($result->unjudged, 'count'), 'One may be on its way, and one is of a product nobody can name.');
+    }
+
+    /** A company that ships without telling Odoo has not failed to ship. */
+    #[Test]
+    public function where_no_delivery_was_ever_recorded_nothing_is_concluded_from_its_absence(): void
+    {
+        $goods = $this->books->product('Fixture goods');
+        self::assertSame(CheckResult::NOTHING_TO_EXAMINE, $this->examine('invoiced_not_delivered')->code);
+
+        $this->books->order('S00001', '2026-03-05', [['ordered' => '4', 'invoiced' => '4', 'product' => $goods]]);
+        self::assertSame(CheckResult::SOURCE_NOT_HELD, $this->examine('invoiced_not_delivered')->code);
+
+        // One delivery, years ago, says that deliveries are kept here.
+        $this->books->order('S00002', '2024-03-05', [['ordered' => '1', 'moved' => '1', 'invoiced' => '1', 'product' => $goods]]);
+        self::assertSame(['S00001'], $this->references($this->examine('invoiced_not_delivered')));
+
+        DB::table('sync_checkpoints')->where('step_key', 'products')->delete();
+        self::assertSame(CheckResult::NEVER_SYNCHRONISED, $this->examine('invoiced_not_delivered')->code);
+    }
+
     // ─── Purchases ───
 
     #[Test]
@@ -225,6 +270,7 @@ final class OrderChecksTest extends AuditTestCase
 
         self::assertSame(Permissions::SALES_VIEW, $asked['invoiced_beyond_ordered']);
         self::assertSame(Permissions::SALES_VIEW, $asked['delivered_not_invoiced']);
+        self::assertSame(Permissions::SALES_VIEW, $asked['invoiced_not_delivered']);
         self::assertSame(Permissions::PURCHASES_VIEW, $asked['purchase_agreement']);
         self::assertSame(Permissions::PURCHASES_VIEW, $asked['received_not_billed']);
         self::assertSame(Permissions::FINANCE_VIEW_EXPENSES, $asked['unclassified_expenses']);

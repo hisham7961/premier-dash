@@ -81,8 +81,8 @@ final class EvidenceCoverage extends CompanyCheck
         }
 
         return CheckResult::notChecked(self::said(
-            'The list of attachments is not copied from Odoo, so it is not known which documents have their evidence.',
-            'لا تُنسَخ قائمة المرفقات من أودو، فلا يُعرَف أي المستندات لها دليل.',
+            'Documents posted in this period: '.number_format($documents).'. The list of attachments is not copied from Odoo, so it is not known which of them have their evidence.',
+            'المستندات المُرحَّلة في هذه الفترة: '.number_format($documents).'. ولا تُنسَخ قائمة المرفقات من أودو، فلا يُعرَف أيها له دليل.',
         ), CheckResult::SOURCE_NOT_HELD, [
             'documents_examined' => $documents,
             'documents_with_evidence' => null,
