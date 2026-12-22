@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -175,6 +176,20 @@ class AiAttachment extends Model
     public function stillReadableBy(array $allowed): bool
     {
         return array_diff($this->companyIds(), $allowed) === [];
+    }
+
+    /**
+     * The same rule, asked of the database, so that a search never fetches what it may not show.
+     *
+     * @param  list<int>  $allowed
+     */
+    public function scopeStillReadableWith(Builder $query, array $allowed): Builder
+    {
+        return $query->whereRaw(
+            'NOT EXISTS (SELECT 1 FROM json_array_elements_text('.$this->getTable().'.company_ids) AS held (id)'
+            .' WHERE held.id::bigint <> ALL (?::bigint[]))',
+            ['{'.implode(',', array_map(intval(...), $allowed)).'}'],
+        );
     }
 
     /** Text actually came out of it, so there is something to quote. */

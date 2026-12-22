@@ -57,6 +57,8 @@ use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -1113,6 +1115,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
                     ->name('correspondence-vocabulary');
 
+                // Every document the reader reaches, across entities. The register of one entity is
+                // under that entity, and this is where somebody looks who does not know which.
+                Route::get('documents', [LegalDocumentController::class, 'search'])->name('documents.search');
+
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
@@ -1384,12 +1390,55 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')
                         ->group(function (): void {
                             Route::post('/', [LegalDocumentController::class, 'store'])->name('store');
+                            Route::patch('{document}', [LegalDocumentController::class, 'update'])
+                                ->whereNumber('document')->name('update');
                             Route::get('{document}/download', [LegalDocumentController::class, 'download'])
                                 ->whereNumber('document')->name('download');
                             Route::post('{document}/expiry-verification', [LegalDocumentController::class, 'verifyExpiry'])
                                 ->whereNumber('document')->name('expiry-verification');
+                            Route::post('{document}/retirement', [LegalDocumentController::class, 'retire'])
+                                ->whereNumber('document')->name('retirement');
+
+                            // What was read out of it, and what a person says about that.
+                            Route::post('{document}/readings', [LegalDocumentReadingController::class, 'again'])
+                                ->whereNumber('document')->name('readings.store');
+                            Route::post('{document}/values/{fact}/confirmation', [LegalDocumentReadingController::class, 'confirmValue'])
+                                ->whereNumber('document')->whereNumber('fact')->name('values.confirm');
+                            Route::post('{document}/values/{fact}/rejection', [LegalDocumentReadingController::class, 'rejectValue'])
+                                ->whereNumber('document')->whereNumber('fact')->name('values.reject');
+                            Route::post('{document}/clauses/{finding}/review', [LegalDocumentReadingController::class, 'reviewClause'])
+                                ->whereNumber('document')->whereNumber('finding')->name('clauses.review');
+
+                            Route::get('link-targets', [LegalDocumentLinkController::class, 'targets'])->name('link-targets');
+                            Route::post('{document}/links', [LegalDocumentLinkController::class, 'store'])
+                                ->whereNumber('document')->name('links.store');
+                            Route::delete('{document}/links/{link}', [LegalDocumentLinkController::class, 'destroy'])
+                                ->whereNumber('document')->whereNumber('link')->name('links.destroy');
+                        });
+
+                    // The grants screen files "retention and legal holds" under settings, so that is
+                    // what they cost. Whoever may upload a contract is not, by that, the person who
+                    // decides when the file may be destroyed.
+                    Route::middleware('permission:legal.manage_settings')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
                             Route::post('{document}/hold', [LegalDocumentController::class, 'hold'])
                                 ->whereNumber('document')->name('hold');
+                            Route::post('{document}/retention', [LegalDocumentController::class, 'retention'])
+                                ->whereNumber('document')->name('retention');
+                        });
+
+                    // Turning a clause or an end date into a duty writes to the register of what the
+                    // entity owes, and costs what every other write to it costs.
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('{document}/clauses/{finding}/obligation', [LegalDocumentReadingController::class, 'clauseObligation'])
+                                ->whereNumber('document')->whereNumber('finding')->name('clauses.obligation');
+                            Route::post('{document}/renewal-obligation', [LegalDocumentReadingController::class, 'renewalObligation'])
+                                ->whereNumber('document')->name('renewal-obligation');
                         });
 
                     /*

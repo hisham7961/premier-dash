@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\LegalDocument;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Where a document stands against its own end date — V4 §22, R22.21.
@@ -41,9 +42,9 @@ use Carbon\CarbonImmutable;
  * ## The day boundary is in the business's zone
  *
  * "Expires today" is a question about a calendar, and the calendar is the owner's, not the
- * server's. The comparison is therefore made on dates in `BusinessTime::zone()`. Kuwait and the UAE
- * are both +04:00 today, which is precisely why this is cheap to omit and expensive to have
- * omitted: the bug does not appear until the server or the business moves.
+ * server's. The comparison is therefore made on dates in `BusinessTime::zone()`. A server on
+ * Greenwich time is three hours behind Kuwait and four behind Dubai, so for those hours of every
+ * night it would call a licence that ended yesterday one that ends today.
  */
 final class DocumentExpiry
 {
@@ -172,6 +173,37 @@ final class DocumentExpiry
             'note' => $this->note($position, $days),
             'note_ar' => $this->noteAr($position, $days),
         ];
+    }
+
+    /**
+     * The documents standing in one of these positions, asked of the database.
+     *
+     * The same three comparisons as {@see of()}, on the same day in the same zone, so that a filter
+     * and the row it returns never disagree. `DocumentSearchTest` holds the two together.
+     *
+     * @param  Builder<LegalDocument>  $query
+     * @return Builder<LegalDocument>
+     */
+    public function standing(Builder $query, string $position, int $windowDays = self::DEFAULT_WINDOW_DAYS): Builder
+    {
+        $today = BusinessTime::today()->toDateString();
+        $edge = BusinessTime::today()->addDays($windowDays)->toDateString();
+        $dated = $query->getModel()->qualifyColumn('expires_on');
+        $kind = $query->getModel()->qualifyColumn('classification');
+
+        if ($position === self::UNKNOWN) {
+            return $query->where(static fn (Builder $either): Builder => $either
+                ->whereNull($dated)
+                ->orWhereNotIn($kind, DocumentCategory::EXPIRABLE));
+        }
+
+        $query->whereNotNull($dated)->whereIn($kind, DocumentCategory::EXPIRABLE);
+
+        return match ($position) {
+            self::LAPSED => $query->where($dated, '<', $today),
+            self::LAPSING => $query->whereBetween($dated, [$today, $edge]),
+            default => $query->where($dated, '>', $edge),
+        };
     }
 
     /**

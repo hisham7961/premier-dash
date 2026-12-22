@@ -415,6 +415,7 @@ final class PdfReader implements Reader
         }
 
         foreach ($objects as [, $number, $dictionary, $stream]) {
+            [$number, $dictionary] = self::nearestObject((int) $number, $dictionary);
             $content = $this->decode($dictionary, $stream);
 
             if ($content === null || ! str_contains($content, 'BT')) {
@@ -428,7 +429,7 @@ final class PdfReader implements Reader
                 continue;
             }
 
-            $found[] = [(int) $number, $text];
+            $found[] = [$number, $text];
             $length += mb_strlen($text);
 
             if ($length > Limits::storedCharacters()) {
@@ -459,6 +460,26 @@ final class PdfReader implements Reader
             (int) $images,
             true,
         ];
+    }
+
+    /**
+     * The object a stream belongs to, out of everything between the last stream and this one.
+     *
+     * Fonts, pages and other objects with no stream of their own lie in between, and the match
+     * opens at the first of them. The stream is the last one's, and so is the dictionary that says
+     * how it was compressed.
+     *
+     * @return array{0: int, 1: string}
+     */
+    private static function nearestObject(int $number, string $between): array
+    {
+        if (preg_match_all('/(\d+)\s+\d+\s+obj\b/', $between, $opened, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) < 1) {
+            return [$number, $between];
+        }
+
+        $last = $opened[count($opened) - 1];
+
+        return [(int) $last[1][0], substr($between, $last[0][1] + strlen($last[0][0]))];
     }
 
     /**

@@ -311,9 +311,6 @@ final class DocumentRegister
     /**
      * Other documents of the same legal person holding exactly these bytes.
      *
-     * By hash, so a scan made twice is two files and a file sent twice is one. The caller decides
-     * what the reader may be told about each: this returns rows and not words.
-     *
      * @return Collection<int, LegalDocument>
      */
     public function sameFileAs(LegalDocument $document): Collection
@@ -322,15 +319,27 @@ final class DocumentRegister
 
         return $hash === null
             ? new Collection
-            : LegalDocument::query()
-                ->where('legal_entity_id', $document->legal_entity_id)
-                ->whereKeyNot($document->id)
-                ->whereHas('attachment', static fn ($files) => $files
-                    ->where('legal_entity_id', $document->legal_entity_id)
-                    ->where('sha256', $hash))
-                ->with('attachment')
-                ->orderBy('id')
-                ->get();
+            : $this->holding((int) $document->legal_entity_id, (string) $hash)->except([$document->id]);
+    }
+
+    /**
+     * The documents of a legal person that hold a file with this hash.
+     *
+     * By hash, so a scan made twice is two files and a file sent twice is one. The caller decides
+     * what the reader may be told about each: this returns rows and not words.
+     *
+     * @return Collection<int, LegalDocument>
+     */
+    public function holding(int $entityId, string $sha256): Collection
+    {
+        return LegalDocument::query()
+            ->where('legal_entity_id', $entityId)
+            ->whereHas('attachment', static fn ($files) => $files
+                ->where('legal_entity_id', $entityId)
+                ->where('sha256', $sha256))
+            ->with('attachment')
+            ->orderBy('id')
+            ->get();
     }
 
     /**
@@ -540,7 +549,8 @@ final class DocumentRegister
         return match (true) {
             $document->legal_hold === true => ['hold:set'],
             $document->retain_until === null => ['retention:not_set'],
-            $document->retain_until->endOfDay()->greaterThan($asOf) => ['retention:not_reached'],
+            // Kept through the whole of that day, and the day is the business's and not the server's.
+            $document->retain_until->toDateString() >= $asOf->setTimezone(BusinessTime::zone())->toDateString() => ['retention:not_reached'],
             default => [],
         };
     }

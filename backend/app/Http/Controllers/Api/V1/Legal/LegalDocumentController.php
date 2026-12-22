@@ -6,20 +6,25 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentExpiry;
 use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Legal\Documents\DocumentSearch;
+use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\EntityBooks;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
+use App\Http\Support\LegalDocumentView;
+use App\Jobs\ReadLegalDocument;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentLink;
 use App\Models\LegalEntity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -34,30 +39,28 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * belongs to the HTTP layer, which is where it is allowed to be — the same arrangement the risk
  * forecast uses for the two domains it joins.
  *
- * ## Two gates on every read, both re-evaluated every time
+ * ## Two gates on every route, both re-evaluated every time
  *
  * `legal.view` plus the resolved legal-entity scope reaches the row; the reader must *also* still
- * hold every company the file was scoped to when it arrived. R22.15 asks for a revoked grant to
- * withhold the document "from listings, old conversations, links, exports and any index", and the
- * second gate is what makes revocation retroactive. A document a reader may no longer open is
- * withheld in place, not dropped: a row that vanished would read as a business with no contracts.
+ * hold every company the file was scoped to when it arrived. {@see LegalDocumentView::admit()} asks
+ * the second, and it is what makes a revocation reach a file that was stored before it. A list
+ * withholds such a document in place, because a row that vanished would read as a business with no
+ * contracts. A search leaves it out, because a row that came back would say the word was in it.
  *
  * ## There is no link, and no public path
  *
- * R22.19. {@see download()} is the only way to the bytes, it authenticates, it re-checks the hash
- * before it streams, and it writes exactly one audit row. No `Storage::url()`, no
+ * R22.19. {@see download()} is the only way to the bytes, it authenticates, it re-checks the hash of
+ * what it is about to hand over, and it writes exactly one audit row. No `Storage::url()`, no
  * `temporaryUrl()`, no disk with public visibility.
  */
 final class LegalDocumentController extends Controller
 {
-    /** Everything the presenter reads; it queries for nothing itself. */
-    private const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
-
     public function __construct(
         private readonly DocumentRegister $register,
         private readonly Attachments $attachments,
         private readonly CompanyContext $companies,
-        private readonly DocumentExpiry $expiry = new DocumentExpiry,
+        private readonly LegalDocumentView $view,
+        private readonly DocumentSearch $search = new DocumentSearch,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -75,6 +78,11 @@ final class LegalDocumentController extends Controller
                 'authoritative_provenances' => LegalDocument::AUTHORITATIVE,
                 'expiry_positions' => DocumentExpiry::POSITIONS,
                 'default_expiry_window_days' => DocumentExpiry::DEFAULT_WINDOW_DAYS,
+                'clause_labels' => Clause::labels(),
+                'risky_clauses' => Clause::RISKY,
+                'link_kinds' => array_keys(LegalDocumentLink::KINDS),
+                'accepted_extensions' => AcceptedTypes::extensions(asRecord: true),
+                'max_bytes' => Limits::bytes(),
             ],
             'meta' => [
                 'note' => 'An expiry date is what the document says. Whether a lapse creates a duty is the obligation engine\'s answer, not this one.',
@@ -83,88 +91,24 @@ final class LegalDocumentController extends Controller
         ]);
     }
 
+    /** Every document this reader reaches, whichever entity it belongs to. */
+    public function search(Request $request): JsonResponse
+    {
+        return $this->listing($request, null);
+    }
+
     /** 404 for an entity out of scope, never 403: a 403 would confirm the entity exists. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $filters = $request->validate([
-            'classification' => ['sometimes', 'string', 'in:'.implode(',', DocumentCategory::CATEGORIES)],
-            'state' => ['sometimes', 'string', 'in:'.implode(',', LegalDocument::STATES)],
-            'expiring_within_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
-            'authoritative_expiry' => ['sometimes', 'boolean'],
-        ]);
-
-        $disclosure = DocumentDisclosure::visibleTo($request->user());
-        $allowed = $this->companyScope($request);
-
-        $query = LegalDocument::query()
-            ->where('legal_entity_id', $entity->id)
-            ->with(self::RELATIONS)
-            ->orderByDesc('id');
-
-        if (isset($filters['classification'])) {
-            $query->ofCategory($filters['classification']);
-        }
-
-        if (isset($filters['state'])) {
-            $query->where('state', $filters['state']);
-        }
-
-        if (($filters['authoritative_expiry'] ?? false) === true) {
-            $query->withAuthoritativeExpiry();
-        }
-
-        $window = isset($filters['expiring_within_days']) ? (int) $filters['expiring_within_days'] : null;
-
-        $rows = [];
-        $withheld = 0;
-
-        foreach ($query->get() as $document) {
-            if (! $this->readerStillReaches($document, $allowed)) {
-                $withheld++;
-                $rows[] = $this->withheldPayload($document);
-
-                continue;
-            }
-
-            $expiry = $this->expiry->of($document, null, $window ?? DocumentExpiry::DEFAULT_WINDOW_DAYS);
-
-            if ($window !== null && ! in_array($expiry['position'], [DocumentExpiry::LAPSED, DocumentExpiry::LAPSING], true)) {
-                continue;
-            }
-
-            $rows[] = $disclosure->payload($document) + ['expiry' => $expiry];
-        }
-
-        return response()->json([
-            'data' => $rows,
-            'meta' => [
-                'legal_entity_id' => (int) $entity->id,
-                'withheld_count' => $withheld,
-                'parties_visible' => $disclosure->parties,
-            ],
-        ]);
+        return $this->listing($request, $entity);
     }
 
     public function show(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
     {
-        $this->sameEntity($entity, $document);
+        $this->view->admit($entity, $document);
+        $this->view->viewed($document, $request->user());
 
-        $disclosure = DocumentDisclosure::visibleTo($request->user());
-
-        if (! $this->readerStillReaches($document, $this->companyScope($request))) {
-            return response()->json(['data' => $this->withheldPayload($document)], 403);
-        }
-
-        $document->load(self::RELATIONS);
-
-        return response()->json([
-            'data' => $disclosure->payload($document) + [
-                'expiry' => $this->expiry->of($document),
-                'version_chain' => $this->chain($document),
-                // R22.16: the history, on the document, for a reader who may see the document.
-                'access_history' => $this->history($document),
-            ],
-        ]);
+        return response()->json(['data' => $this->view->detail($document, $request->user())]);
     }
 
     /**
@@ -174,13 +118,16 @@ final class LegalDocumentController extends Controller
      * licence and has not scanned it still needs its expiry on a screen, and refusing the record
      * would mean the platform's answer to "when does the trade licence end" is silence. What is not
      * optional is that a recorded original can only arrive through the one pipeline.
+     *
+     * Nothing but the file has to be given. Its name stands until somebody writes a better one, and
+     * the kind of paper is suggested from what it says and marked as a suggestion.
      */
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
         $data = $request->validate([
-            'classification' => ['required', 'string', 'in:'.implode(',', DocumentCategory::CATEGORIES)],
-            'title' => ['required', 'string', 'max:255'],
-            'title_ar' => ['required', 'string', 'max:255'],
+            'classification' => ['required_without:file', 'string', 'in:'.implode(',', DocumentCategory::CATEGORIES)],
+            'title' => ['required_without_all:title_ar,file', 'nullable', 'string', 'max:255'],
+            'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
             'reference' => ['sometimes', 'nullable', 'string', 'max:128'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
             'authority_id' => ['sometimes', 'nullable', 'integer'],
@@ -192,8 +139,12 @@ final class LegalDocumentController extends Controller
             'classification_method' => ['sometimes', 'nullable', 'string', 'max:32'],
             'classification_version' => ['sometimes', 'nullable', 'string', 'max:32'],
             'classification_confidence' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
-            'retain_until' => ['sometimes', 'nullable', 'date'],
             'supersedes_id' => ['sometimes', 'integer'],
+            // How long a file is kept is a separate authority with its own route. Refused here, and
+            // not ignored, so nobody believes they set it.
+            'retain_until' => ['prohibited'],
+            // Filing the same file a second time is allowed and is never an accident.
+            'allow_duplicate' => ['sometimes', 'boolean'],
 
             /*
              * No `mimes:` or `mimetypes:` rule, deliberately. `AcceptedTypes` is this application's
@@ -205,26 +156,53 @@ final class LegalDocumentController extends Controller
         ]);
 
         $attachment = null;
+        $file = $request->file('file');
 
-        if ($request->hasFile('file')) {
+        if ($file !== null) {
+            $already = $file->isValid()
+                ? $this->view->mentions($this->register->holding((int) $entity->id, (string) hash_file('sha256', (string) $file->getRealPath())), $request->user())
+                : [];
+
+            // The version being replaced holding this same file is refused by the register, which
+            // can say so more exactly.
+            $already = array_values(array_filter($already, static fn (array $other): bool => $other['id'] !== (int) ($data['supersedes_id'] ?? 0)));
+
+            if ($already !== [] && ! $request->boolean('allow_duplicate')) {
+                return response()->json([
+                    'message' => 'This file is already on record.',
+                    'message_ar' => 'هذا الملف مسجَّل من قبل.',
+                    'problems' => ['duplicate:file'],
+                    'same_file_as' => $already,
+                ], 409);
+            }
+
             try {
                 $attachment = $this->attachments->storeForLegalEntity(
                     (int) $entity->id,
                     $request->user(),
                     EntityBooks::verifiedCompanies($entity),
-                    $request->file('file'),
+                    $file,
                 );
             } catch (AttachmentRefused $refused) {
                 // The refusal already carries its bilingual reason; `asValidation()` puts it where
                 // a client reads every other field error.
-                throw $refused->asValidation();
+                throw $refused->asValidation(app()->getLocale());
             }
         }
 
+        // A paper called one thing is called that in both languages until somebody says otherwise.
+        $name = $data['title'] ?? $data['title_ar'] ?? pathinfo((string) $attachment?->original_name, PATHINFO_FILENAME);
+
         [$document, $problems] = $this->register->record(
-            [...$data, 'legal_entity_id' => (int) $entity->id],
+            [
+                ...$data,
+                'title' => $data['title'] ?? $name,
+                'title_ar' => $data['title_ar'] ?? $name,
+                'legal_entity_id' => (int) $entity->id,
+            ],
             $request->user(),
             $attachment,
+            $attachment === null || $attachment->isQuarantined() ? null : ReadLegalDocument::readingOf($attachment),
         );
 
         if ($document === null) {
@@ -232,42 +210,49 @@ final class LegalDocumentController extends Controller
             // put a file on the disk that nothing points at and no retention rule reaches.
             $attachment?->delete();
 
-            return $this->refused($problems);
+            return self::refused($problems);
         }
 
-        $document->load(self::RELATIONS);
+        return response()->json(['data' => $this->view->detail($document, $request->user())], 201);
+    }
 
-        return response()->json([
-            'data' => DocumentDisclosure::visibleTo($request->user())->payload($document)
-                + ['expiry' => $this->expiry->of($document)],
-        ], 201);
+    /** Correct what the register says, or settle what kind of paper this is. */
+    public function update(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
+    {
+        $this->view->admit($entity, $document);
+
+        $data = $request->validate([
+            'classification' => ['sometimes', 'string', 'in:'.implode(',', DocumentCategory::CATEGORIES)],
+            'title' => ['sometimes', 'string', 'max:255'],
+            'title_ar' => ['sometimes', 'string', 'max:255'],
+            'reference' => ['sometimes', 'nullable', 'string', 'max:128'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'authority_id' => ['sometimes', 'nullable', 'integer'],
+            'issued_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'expires_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+        ]);
+
+        [$updated, $problems] = $this->register->amend($document, $data, $request->user());
+
+        return $this->answered($updated, $problems, $request);
     }
 
     /** A person stands behind an extracted expiry date — R22.8. */
     public function verifyExpiry(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
     {
-        $this->sameEntity($entity, $document);
+        $this->view->admit($entity, $document);
 
         $data = $request->validate(['expires_on' => ['required', 'date_format:Y-m-d']]);
 
         [$updated, $problems] = $this->register->verifyExpiry($document, $data['expires_on'], $request->user());
 
-        if ($updated === null) {
-            return $this->refused($problems);
-        }
-
-        $updated->load(self::RELATIONS);
-
-        return response()->json([
-            'data' => DocumentDisclosure::visibleTo($request->user())->payload($updated)
-                + ['expiry' => $this->expiry->of($updated)],
-        ]);
+        return $this->answered($updated, $problems, $request);
     }
 
     /** Place or lift a legal hold — R22.17. */
     public function hold(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
     {
-        $this->sameEntity($entity, $document);
+        $this->view->admit($entity, $document);
 
         $data = $request->validate([
             'legal_hold' => ['required', 'boolean'],
@@ -281,48 +266,79 @@ final class LegalDocumentController extends Controller
             $request->user(),
         );
 
-        if ($updated === null) {
-            return $this->refused($problems);
-        }
+        return $this->answered($updated, $problems, $request);
+    }
 
-        $updated->load(self::RELATIONS);
+    /** Say how long the file is kept, or that nothing has decided it. */
+    public function retention(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
+    {
+        $this->view->admit($entity, $document);
 
-        return response()->json(['data' => DocumentDisclosure::visibleTo($request->user())->payload($updated)]);
+        $data = $request->validate(['retain_until' => ['present', 'nullable', 'date_format:Y-m-d']]);
+
+        [$updated, $problems] = $this->register->setRetention($document, $data['retain_until'], $request->user());
+
+        return $this->answered($updated, $problems, $request);
+    }
+
+    /** Take a document out of use without replacing it. The file and its history stay. */
+    public function retire(Request $request, LegalEntity $entity, LegalDocument $document): JsonResponse
+    {
+        $this->view->admit($entity, $document);
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:2000']]);
+
+        [$updated, $problems] = $this->register->retire($document, $data['reason'], $request->user());
+
+        return $this->answered($updated, $problems, $request);
     }
 
     /**
      * The only way to the bytes — R22.10, R22.19, R22.16.
      *
-     * Checks the scope, re-reads the hash, writes one audit row, streams with the disposition and
-     * the nosniff header the existing attachment download already sets. The hash check is before
-     * the stream and not after: a file whose bytes no longer match what arrived is not evidence,
-     * and handing it over while recording a mismatch would be the wrong order of operations.
+     * Checks the scope, opens the sealed original, compares it with the hash recorded when it
+     * arrived, writes one audit row and streams that same copy. The check is before the stream and
+     * not after: a file whose bytes no longer match what arrived is not evidence, and handing it
+     * over while recording a mismatch would be the wrong order of operations.
      */
-    public function download(Request $request, LegalEntity $entity, LegalDocument $document): StreamedResponse
+    public function download(Request $request, LegalEntity $entity, LegalDocument $document): StreamedResponse|JsonResponse
     {
-        $this->sameEntity($entity, $document);
-
-        abort_unless($this->readerStillReaches($document, $this->companyScope($request)), 403);
+        $this->view->admit($entity, $document);
 
         $attachment = $document->attachment;
 
-        abort_if($attachment === null || $attachment->path === null, 404);
+        abort_if($attachment === null, 404);
 
-        [$intact, $problems] = $this->register->verifyBytes($document);
+        [$bytes, $problems] = $this->register->openOriginal($document);
 
-        if (! $intact) {
-            $this->audit->log(
-                'legal.document.integrity_failed',
-                $document,
-                [],
-                ['legal_entity_id' => (int) $document->legal_entity_id, 'problems' => $problems],
-                $request->user(),
-            );
+        if ($bytes === null) {
+            $why = match ($problems) {
+                ['quarantined:file'] => AttachmentRefused::quarantined()->said,
+                ['integrity:bytes_discarded'] => [
+                    'en' => 'The file was removed when the period it had to be kept for ended. What was recorded about it stays.',
+                    'ar' => 'أُزيل الملف بانتهاء المدة المقرَّرة لحفظه، وبقي ما سُجِّل عنه.',
+                ],
+                default => [
+                    'en' => 'The stored copy is not the file that arrived, so it is not handed over.',
+                    'ar' => 'النسخة المحفوظة ليست الملف الذي وصل، ولذلك لا تُسلَّم.',
+                ],
+            };
 
-            // 409, not 404 and not 500: the document exists and the reader may have it, but what is
-            // on the disk is not what this platform recorded. A named conflict is the honest answer
-            // and the only one a screen can explain.
-            abort(409, implode(' ', $problems));
+            // A file set aside or removed on schedule is not a finding. One that changed, or went
+            // missing, is.
+            if (! in_array($problems, [['quarantined:file'], ['integrity:bytes_discarded']], true)) {
+                $this->audit->log(
+                    'legal.document.integrity_failed',
+                    $document,
+                    [],
+                    ['legal_entity_id' => (int) $document->legal_entity_id, 'problems' => $problems],
+                    $request->user(),
+                );
+            }
+
+            // 409, not 404 and not 500: the document exists and the reader may have it, but there is
+            // no copy this platform can stand behind. A named conflict is what a screen can explain.
+            return response()->json(['message' => $why['en'], 'message_ar' => $why['ar'], 'problems' => $problems], 409);
         }
 
         $this->audit->log(
@@ -337,119 +353,100 @@ final class LegalDocumentController extends Controller
             $request->user(),
         );
 
-        return Storage::disk($attachment->disk())->download($attachment->path, $attachment->original_name, [
+        return response()->streamDownload(static function () use ($bytes): void {
+            echo $bytes;
+        }, (string) $attachment->original_name, [
+            'Content-Type' => (string) $attachment->mime,
+            'Content-Length' => (string) strlen($bytes),
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
         ]);
     }
 
-    /** A document of another legal person is a 404: its existence is not this reader's to learn. */
-    private function sameEntity(LegalEntity $entity, LegalDocument $document): void
+    private function listing(Request $request, ?LegalEntity $entity): JsonResponse
     {
-        abort_unless((int) $document->legal_entity_id === (int) $entity->id, 404);
+        $filters = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'min:2', 'max:100'],
+            'classification' => ['sometimes', 'string', 'in:'.implode(',', DocumentCategory::CATEGORIES)],
+            'state' => ['sometimes', 'string', 'in:'.implode(',', LegalDocument::STATES)],
+            'authority_id' => ['sometimes', 'integer'],
+            'jurisdiction_id' => ['sometimes', 'integer'],
+            'expiry' => ['sometimes', 'string', 'in:'.implode(',', DocumentExpiry::POSITIONS)],
+            'expiring_within_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
+            'authoritative_expiry' => ['sometimes', 'boolean'],
+            'awaiting_review' => ['sometimes', 'boolean'],
+            'held' => ['sometimes', 'boolean'],
+            'issued_from' => ['sometimes', 'date'],
+            'issued_to' => ['sometimes', 'date'],
+            'expires_from' => ['sometimes', 'date'],
+            'expires_to' => ['sometimes', 'date'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.DocumentSearch::MAX_PER_PAGE],
+        ]);
+
+        foreach (['authoritative_expiry', 'awaiting_review', 'held'] as $flag) {
+            if (array_key_exists($flag, $filters)) {
+                $filters[$flag] = $request->boolean($flag);
+            }
+        }
+
+        $page = (int) ($filters['page'] ?? 1);
+        $perPage = (int) ($filters['per_page'] ?? DocumentSearch::PER_PAGE);
+        unset($filters['page'], $filters['per_page']);
+
+        $reader = $request->user();
+        $disclosure = DocumentDisclosure::visibleTo($reader);
+        $companies = $this->companies->ids();
+        $found = $this->search->page($filters, $disclosure, $companies, $entity === null ? null : (int) $entity->id, $page, $perPage);
+        $window = isset($filters['expiring_within_days']) ? (int) $filters['expiring_within_days'] : null;
+
+        return response()->json([
+            'data' => $found['rows']
+                ->load(LegalDocumentView::RELATIONS)
+                ->map(function (LegalDocument $document) use ($reader, $window, $filters): array {
+                    $row = $this->view->row($document, $reader, $window);
+
+                    return isset($filters['q']) && ! isset($row['withheld'])
+                        ? $row + ['matched_in' => self::matchedIn($document)]
+                        : $row;
+                })
+                ->all(),
+            'meta' => [
+                'legal_entity_id' => $entity === null ? null : (int) $entity->id,
+                'total' => $found['total'],
+                'per_page' => $perPage,
+                'current_page' => $page,
+                'last_page' => max(1, (int) ceil($found['total'] / $perPage)),
+                // Documents of companies the reader no longer reaches. Counted whatever the filters,
+                // because a count that moved with them would say which kind each one is.
+                'withheld_count' => $found['withheld'],
+                // Documents whose words this reader may not see, and which a search therefore skipped.
+                'not_searched_count' => $found['not_searched'],
+                'parties_visible' => $disclosure->parties,
+                'summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id),
+            ],
+        ]);
     }
 
-    /**
-     * The already-resolved scope, not a fresh resolution.
-     *
-     * `ResolveCompanyContext` has run by the time a route reaches here, and resolving again would
-     * answer a different question from the one the middleware answered.
-     *
-     * @return list<int>
-     */
-    private function companyScope(Request $request): array
+    /** @return list<string> */
+    private static function matchedIn(LegalDocument $document): array
     {
-        return $this->companies->ids();
+        return array_values(array_filter(
+            ['title', 'reference', 'text', 'value'],
+            static fn (string $place): bool => (bool) $document->getAttribute('matched_'.$place),
+        ));
     }
 
-    /** @param list<int> $allowed */
-    private function readerStillReaches(LegalDocument $document, array $allowed): bool
+    /** @param  list<string>  $problems */
+    private function answered(?LegalDocument $document, array $problems, Request $request): JsonResponse
     {
-        $attachment = $document->attachment;
-
-        // A document with no stored original carries no company scope of its own, so the legal
-        // entity grant is the whole gate — which is what §29 requires for an entity with no Odoo
-        // company at all: the same fail-closed authorisation, not an unscoped exception.
-        return $attachment === null || $attachment->stillReadableBy($allowed);
-    }
-
-    /**
-     * What a reader who has lost the scope sees. An allowlist of the fields that are safe to keep.
-     *
-     * Built by naming what may go out rather than by removing what may not. `Attachments::listFor()`
-     * records why in a comment worth repeating: a denylist there once returned `original_name`
-     * verbatim in the very response meant to withhold the file.
-     *
-     * @return array<string, mixed>
-     */
-    private function withheldPayload(LegalDocument $document): array
-    {
-        return [
-            'id' => (int) $document->id,
-            'legal_entity_id' => (int) $document->legal_entity_id,
-            'state' => LegalDocument::WITHHELD_STATE,
-            'withheld' => true,
-            'reason' => 'This document belongs to a company you no longer reach.',
-            'reason_ar' => 'ينتمي هذا المستند إلى شركة لم تعد تصل إليها.',
-        ];
-    }
-
-    /**
-     * The version chain, oldest first, as ids and versions only.
-     *
-     * Titles are not repeated here: they are masked per document by the disclosure, and a chain
-     * that carried them would publish the words a masked row exists to withhold.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function chain(LegalDocument $document): array
-    {
-        $chain = LegalDocument::query()
-            ->where('legal_entity_id', $document->legal_entity_id)
-            ->where(function ($query) use ($document): void {
-                $query->whereKey($document->id)
-                    ->orWhere('supersedes_id', $document->id)
-                    ->orWhereKey($document->supersedes_id ?? 0);
-            })
-            ->orderBy('version')
-            ->get(['id', 'version', 'state', 'superseded_at', 'supersedes_id']);
-
-        return $chain->map(static fn (LegalDocument $row): array => [
-            'id' => (int) $row->id,
-            'version' => (int) $row->version,
-            'state' => (string) $row->state,
-            'superseded_at' => $row->superseded_at?->toIso8601String(),
-        ])->values()->all();
-    }
-
-    /**
-     * R22.16's access history.
-     *
-     * Four fields: what happened, who did it, when, and nothing else. The audit row's `context`
-     * carries hashes and classifications and is not republished here — a history panel is a list of
-     * acts, and widening it into a second read of the audit log would put the trail's own payloads
-     * on a screen gated only by `legal.view`.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function history(LegalDocument $document): array
-    {
-        return AuditLog::query()
-            ->where('subject_type', LegalDocument::class)
-            ->where('subject_id', (string) $document->id)
-            ->orderByDesc('id')
-            ->limit(50)
-            ->get(['id', 'action', 'actor_label', 'created_at'])
-            ->map(static fn (AuditLog $row): array => [
-                'action' => (string) $row->action,
-                'actor' => $row->actor_label,
-                'at' => $row->created_at?->toIso8601String(),
-            ])
-            ->values()
-            ->all();
+        return $document === null
+            ? self::refused($problems)
+            : response()->json(['data' => $this->view->detail($document, $request->user())]);
     }
 
     /** @param list<string> $problems */
-    private function refused(array $problems): JsonResponse
+    private static function refused(array $problems): JsonResponse
     {
         return response()->json([
             'message' => 'This document could not be recorded as described.',

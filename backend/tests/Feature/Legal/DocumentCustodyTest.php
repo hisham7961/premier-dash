@@ -1,0 +1,429 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\DocumentRegister;
+use App\Models\AiAttachment;
+use App\Models\AuditLog;
+use App\Models\LegalDocument;
+use App\Models\LegalDocumentExtraction;
+use App\Models\LegalEntityFact;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\KeepsLegalDocuments;
+use Tests\TestCase;
+
+/**
+ * What happens to the file itself: how it is kept, who may have it, and when it goes.
+ */
+final class DocumentCustodyTest extends TestCase
+{
+    use KeepsLegalDocuments;
+    use RefreshDatabase;
+
+    /** The harmless string every malware scanner agrees to report, split so no scanner reports this file. */
+    private const EICAR = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$'.'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->keepLegalDocuments();
+    }
+
+    #[Test]
+    public function the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived(): void
+    {
+        $arrived = $this->licencePaper();
+        $filed = $this->file($arrived, 'licence.pdf');
+        $stored = AiAttachment::query()->sole();
+        $onDisk = (string) Storage::disk('local')->get((string) $stored->path);
+
+        self::assertStringContainsString('CN-1234567', $arrived);
+        self::assertStringNotContainsString('CN-1234567', $onDisk);
+        self::assertStringNotContainsString('%PDF', $onDisk);
+        self::assertTrue($filed['encrypted_at_rest']);
+
+        $response = $this->actingAs($this->clerk())->get($this->documentsUrl().'/'.$filed['id'].'/download')->assertOk();
+
+        self::assertSame($arrived, $response->streamedContent());
+        self::assertSame(hash('sha256', $arrived), $filed['sha256']);
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        self::assertStringStartsWith('attachment;', (string) $response->headers->get('Content-Disposition'));
+    }
+
+    #[Test]
+    public function a_sealed_file_that_was_tampered_with_is_refused_by_name_and_reported_once(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $path = (string) AiAttachment::query()->sole()->path;
+
+        Storage::disk('local')->put($path, substr_replace((string) Storage::disk('local')->get($path), 'AAAA', 40, 4));
+
+        $this->actingAs($this->clerk())
+            ->getJson($this->documentsUrl().'/'.$filed['id'].'/download')
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['integrity:seal_broken']);
+
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.document.integrity_failed')->count());
+        self::assertSame(0, AuditLog::query()->where('action', 'legal.document.downloaded')->count());
+    }
+
+    #[Test]
+    public function a_file_nobody_scanned_is_never_called_safe(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+
+        self::assertSame('not_scanned', $filed['scan_state']);
+        self::assertSame('not_scanned', $filed['file']['scan']['state']);
+        self::assertStringContainsString('was not scanned', $filed['file']['scan']['sentence']);
+        self::assertNull($filed['file']['scan']['engine']);
+    }
+
+    #[Test]
+    public function a_file_a_scanner_objects_to_is_kept_aside_unread_and_undeliverable(): void
+    {
+        $this->connectAScanner();
+
+        $filed = $this->file(self::EICAR, 'invoice.txt', ['classification' => 'contract', 'title' => 'Supply terms']);
+        $stored = AiAttachment::query()->sole();
+
+        self::assertSame('quarantined', $filed['scan_state']);
+        self::assertSame('test-scanner', $filed['file']['scan']['engine']);
+        self::assertStringContainsString('cannot be opened or downloaded', $filed['file']['sentence']);
+        self::assertNull($stored->text);
+        self::assertSame(0, LegalDocumentExtraction::query()->count(), 'nothing was read out of it');
+        self::assertSame(0, LegalEntityFact::query()->whereNotNull('legal_document_id')->count());
+
+        $this->actingAs($this->clerk())
+            ->getJson($this->documentsUrl().'/'.$filed['id'].'/download')
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['quarantined:file']);
+
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl().'/'.$filed['id'].'/readings')
+            ->assertStatus(422)
+            ->assertJsonPath('problems', ['quarantined:file']);
+
+        // Said in Arabic as well, by the same class.
+        $arabic = $this->actingAs($this->clerk())
+            ->withHeader('X-Locale', 'ar')
+            ->getJson($this->documentsUrl().'/'.$filed['id'])
+            ->json('data.file.sentence');
+        self::assertStringContainsString('البرمجيات الخبيثة', (string) $arabic);
+    }
+
+    #[Test]
+    public function a_file_a_scanner_passed_says_which_scanner_and_when(): void
+    {
+        $this->connectAScanner();
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+
+        self::assertSame('clean', $filed['scan_state']);
+        self::assertStringContainsString('test-scanner found nothing', $filed['file']['scan']['sentence']);
+        self::assertNotNull($filed['file']['scan']['at']);
+    }
+
+    #[Test]
+    public function the_same_file_sent_twice_is_pointed_out_before_it_is_filed_again(): void
+    {
+        $first = $this->file($this->licencePaper(), 'licence.pdf', ['title' => 'Trade licence']);
+
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl(), ['file' => $this->paper($this->licencePaper(), 'copy of licence.pdf')])
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['duplicate:file'])
+            ->assertJsonPath('same_file_as.0.id', $first['id']);
+
+        self::assertSame(1, AiAttachment::query()->count(), 'and nothing was stored');
+
+        $second = $this->file($this->licencePaper(), 'copy.pdf', ['allow_duplicate' => true]);
+
+        self::assertSame([$first['id']], array_column($second['same_file_as'], 'id'));
+    }
+
+    #[Test]
+    public function a_duplicate_the_reader_cannot_reach_is_not_mentioned(): void
+    {
+        $first = $this->file($this->licencePaper(), 'licence.pdf');
+
+        // The file came in under a company this reader does not hold, on an entity they do.
+        DB::table('ai_attachments')->update(['company_ids' => json_encode([(int) $this->harbourBooks->id])]);
+
+        $second = $this->file($this->licencePaper(), 'licence.pdf');
+
+        self::assertNotSame($first['id'], $second['id']);
+        self::assertSame([], $second['same_file_as']);
+    }
+
+    #[Test]
+    public function a_new_version_that_is_the_same_file_is_refused(): void
+    {
+        $first = $this->file($this->licencePaper(), 'licence.pdf');
+
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl(), ['file' => $this->paper($this->licencePaper(), 'licence.pdf'), 'supersedes_id' => $first['id']])
+            ->assertStatus(422)
+            ->assertJsonPath('problems', ['duplicate:same_file_as_current']);
+
+        self::assertSame(1, AiAttachment::query()->count());
+        self::assertSame(1, count(Storage::disk('local')->allFiles()), 'the refused copy left no file behind');
+    }
+
+    #[Test]
+    public function every_version_is_listed_from_whichever_one_was_opened_and_each_still_downloads(): void
+    {
+        $one = $this->file($this->licencePaper('31/01/2027'), 'a.pdf');
+        $two = $this->file($this->licencePaper('31/01/2028'), 'b.pdf', ['supersedes_id' => $one['id']]);
+        $three = $this->file($this->licencePaper('31/01/2029'), 'c.pdf', ['supersedes_id' => $two['id']]);
+
+        foreach ([$one, $two, $three] as $opened) {
+            $chain = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$opened['id'])->json('data.version_chain');
+            self::assertSame([$one['id'], $two['id'], $three['id']], array_column($chain, 'id'));
+            self::assertSame([1, 2, 3], array_column($chain, 'version'));
+        }
+
+        $old = $this->actingAs($this->clerk())->get($this->documentsUrl().'/'.$one['id'].'/download')->assertOk();
+        self::assertSame($this->licencePaper('31/01/2027'), $old->streamedContent());
+    }
+
+    #[Test]
+    public function an_original_cannot_be_repointed_even_by_a_bare_update(): void
+    {
+        $this->file($this->licencePaper(), 'licence.pdf');
+
+        foreach (['sha256' => str_repeat('0', 64), 'path' => 'legal-documents/elsewhere.pdf'] as $column => $value) {
+            try {
+                DB::transaction(static fn () => DB::table('ai_attachments')->update([$column => $value]));
+                self::fail($column.' was rewritten');
+            } catch (QueryException $e) {
+                self::assertStringContainsString('immutable', $e->getMessage());
+            }
+        }
+    }
+
+    #[Test]
+    public function the_nightly_purge_removes_the_file_and_the_words_and_keeps_the_record(): void
+    {
+        [$expired, $held, $kept] = $this->threeWithRetention();
+
+        $this->artisan('premier:prune-legal-documents')
+            ->expectsOutputToContain('1 file(s) past their retention removed; 1 kept by a legal hold.')
+            ->assertSuccessful();
+
+        $gone = $this->reload($expired);
+        self::assertNotNull($gone->bytes_discarded_at);
+        self::assertNull($gone->attachment->path);
+        self::assertSame(64, strlen((string) $gone->attachment->sha256), 'what the file hashed to is still on record');
+        self::assertNull($gone->latestExtraction->text);
+        self::assertNotNull($gone->latestExtraction->text_discarded_at);
+        self::assertSame(0, $gone->values->where('provenance', 'ai_proposed')->count(), 'copies of its lines went with it');
+        self::assertSame(1, $gone->values->where('provenance', 'verified')->count(), 'what a person confirmed stays');
+        self::assertNull($gone->values->first()->quote);
+
+        foreach ([$held, $kept] as $survivor) {
+            self::assertTrue(Storage::disk('local')->exists((string) $this->reload($survivor)->attachment->path));
+            self::assertNotNull($this->reload($survivor)->latestExtraction->text);
+        }
+
+        $this->actingAs($this->clerk())
+            ->getJson($this->documentsUrl().'/'.$expired.'/download')
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['integrity:bytes_discarded']);
+
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.document.bytes_discarded')->count());
+        self::assertSame(0, AuditLog::query()->where('action', 'legal.document.integrity_failed')->count(), 'retention is not a finding');
+    }
+
+    #[Test]
+    public function a_dry_run_says_what_would_go_and_removes_nothing(): void
+    {
+        [$expired] = $this->threeWithRetention();
+
+        $this->artisan('premier:prune-legal-documents', ['--dry-run' => true])
+            ->expectsOutputToContain('[dry-run] 1 file(s) past their retention would be removed; 1 kept by a legal hold.')
+            ->assertSuccessful();
+
+        self::assertNotNull($this->reload($expired)->attachment->path);
+    }
+
+    #[Test]
+    public function a_file_is_kept_through_the_whole_of_its_last_day_where_the_business_is(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        DB::table('legal_documents')->update(['retain_until' => '2026-12-31']);
+
+        // Midnight has passed in London. In Kuwait it is three in the morning of the next day.
+        $this->travelTo('2026-12-31T20:59:00Z');
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+        self::assertNull($this->reload($filed['id'])->bytes_discarded_at);
+
+        $this->travelTo('2026-12-31T21:00:00Z');
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+        self::assertNotNull($this->reload($filed['id'])->bytes_discarded_at);
+    }
+
+    #[Test]
+    public function a_hold_is_kept_by_the_database_and_by_the_file_itself(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->hold($filed['id'], true);
+
+        $document = $this->reload($filed['id']);
+        $path = (string) $document->attachment->path;
+
+        $refusals = [
+            'delete the document' => static fn () => DB::table('legal_documents')->where('id', $document->id)->delete(),
+            'delete the file row' => static fn () => DB::table('ai_attachments')->where('id', $document->ai_attachment_id)->delete(),
+            'forget the path' => static fn () => DB::table('ai_attachments')->where('id', $document->ai_attachment_id)->update(['path' => null]),
+            'take the words' => static fn () => DB::table('legal_document_extractions')->update(['text' => null, 'text_discarded_at' => now()]),
+        ];
+
+        foreach ($refusals as $what => $act) {
+            try {
+                DB::transaction($act);
+                self::fail('a held document let somebody '.$what);
+            } catch (QueryException $e) {
+                self::assertStringContainsString('hold', $e->getMessage(), $what);
+            }
+        }
+
+        try {
+            $document->attachment->discard();
+            self::fail('the model removed a held file');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('legal hold', $e->getMessage());
+        }
+
+        self::assertTrue(Storage::disk('local')->exists($path));
+    }
+
+    #[Test]
+    public function a_hold_costs_the_authority_the_grants_screen_says_it_does(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $uploader = $this->person([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_DOCUMENTS]);
+
+        foreach (['hold' => ['legal_hold' => true, 'reason' => 'x'], 'retention' => ['retain_until' => '2030-01-01']] as $act => $body) {
+            $this->actingAs($uploader)->postJson($this->documentsUrl().'/'.$filed['id'].'/'.$act, $body)->assertForbidden();
+        }
+    }
+
+    #[Test]
+    public function a_retention_date_has_to_be_ahead_and_a_retired_document_keeps_its_file(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $url = $this->documentsUrl().'/'.$filed['id'];
+
+        $this->actingAs($this->clerk())->postJson($url.'/retention', ['retain_until' => '1927-01-01'])
+            ->assertStatus(422)->assertJsonPath('problems', ['not_ahead:retain_until']);
+
+        $this->actingAs($this->clerk())->postJson($url.'/retention', ['retain_until' => now()->addYears(5)->toDateString()])
+            ->assertOk()->assertJsonPath('data.retain_until', now()->addYears(5)->toDateString());
+
+        $this->actingAs($this->clerk())->postJson($url.'/retirement', ['reason' => 'Replaced by the new branch licence'])
+            ->assertOk()->assertJsonPath('data.state', LegalDocument::RETIRED);
+
+        $this->actingAs($this->clerk())->get($url.'/download')->assertOk();
+    }
+
+    #[Test]
+    public function a_file_from_a_company_since_lost_is_withheld_on_every_route_and_says_so(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf', ['title' => 'Named after somebody']);
+        DB::table('ai_attachments')->update(['company_ids' => json_encode([(int) $this->cedarBooks->id, (int) $this->harbourBooks->id])]);
+        $url = $this->documentsUrl().'/'.$filed['id'];
+
+        foreach ([['get', $url, []], ['get', $url.'/download', []], ['patch', $url, ['title' => 'x']],
+            ['post', $url.'/readings', []], ['post', $url.'/hold', ['legal_hold' => true, 'reason' => 'x']]] as [$verb, $to, $body]) {
+            $answer = $this->actingAs($this->clerk())->json(strtoupper($verb), $to, $body)->assertForbidden();
+            $answer->assertJsonPath('data.withheld', true)->assertJsonPath('data.reason', 'This document belongs to a company you no longer reach.');
+            self::assertStringNotContainsString('Named after somebody', (string) $answer->getContent());
+        }
+    }
+
+    #[Test]
+    public function opening_a_document_twice_in_a_row_is_one_viewing_and_everything_done_to_it_is_listed(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $url = $this->documentsUrl().'/'.$filed['id'];
+
+        $this->actingAs($this->clerk())->getJson($url)->assertOk();
+        $this->actingAs($this->clerk())->getJson($url)->assertOk();
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.document.viewed')->count());
+
+        $this->travel(11)->minutes();
+        $this->actingAs($this->clerk())->patchJson($url, ['classification' => 'contract'])->assertOk();
+        $this->hold($filed['id'], true);
+        $this->hold($filed['id'], false);
+        $this->actingAs($this->clerk())->postJson($url.'/retirement', ['reason' => 'x'])->assertOk();
+
+        $acts = array_column($this->actingAs($this->clerk())->getJson($url)->json('data.access_history'), 'action');
+
+        self::assertEqualsCanonicalizing([
+            'legal.document.recorded', 'legal.document.read', 'legal.document.viewed', 'legal.document.viewed',
+            'legal.document.classified', 'legal.document.hold_placed', 'legal.document.hold_lifted', 'legal.document.retired',
+        ], $acts);
+
+        // Every one of them names the company the entity's books are in.
+        self::assertSame(
+            [(int) $this->cedarBooks->id],
+            AuditLog::query()->where('subject_type', LegalDocument::class)->distinct()->pluck('company_id')->map(intval(...))->all(),
+        );
+    }
+
+    /** @return array{0: int, 1: int, 2: int} an expired one, an expired one on hold, and one still to be kept */
+    private function threeWithRetention(): array
+    {
+        $expired = $this->file($this->licencePaper('31/01/2027'), 'a.pdf');
+        $held = $this->file($this->licencePaper('31/01/2028'), 'b.pdf');
+        $kept = $this->file($this->licencePaper('31/01/2029'), 'c.pdf');
+
+        $number = collect($expired['values'])->firstWhere('kind', 'licence');
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl().'/'.$expired['id'].'/values/'.$number['id'].'/confirmation', ['value_sha256' => $number['value_sha256']])
+            ->assertOk();
+
+        $this->hold($held['id'], true);
+        DB::table('legal_documents')->whereIn('id', [$expired['id'], $held['id']])->update(['retain_until' => now()->subDays(3)->toDateString()]);
+        DB::table('legal_documents')->where('id', $kept['id'])->update(['retain_until' => now()->addDays(3)->toDateString()]);
+
+        return [$expired['id'], $held['id'], $kept['id']];
+    }
+
+    private function hold(int $id, bool $on): void
+    {
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl().'/'.$id.'/hold', ['legal_hold' => $on, 'reason' => 'A dispute is open'])
+            ->assertOk();
+    }
+
+    private function reload(int $id): LegalDocument
+    {
+        return LegalDocument::query()->withoutLegalEntityScope()->with(['attachment', 'latestExtraction', 'values'])->findOrFail($id);
+    }
+
+    #[Test]
+    public function the_register_asks_about_the_hold_with_the_row_locked(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->clerk();
+        $stale = LegalDocument::query()->findOrFail($filed['id']);
+        DB::table('legal_documents')->update(['retain_until' => now()->subDay()->toDateString()]);
+        $stale->refresh();
+
+        // Placed after this copy of the row was read, as it would be while a purge works its way down.
+        $this->hold($filed['id'], true);
+        self::assertFalse((bool) $stale->legal_hold, 'the copy in hand does not know');
+
+        [$pruned, $problems] = app(DocumentRegister::class)->discardBytes($stale);
+
+        self::assertNull($pruned);
+        self::assertSame(['hold:set'], $problems);
+    }
+}

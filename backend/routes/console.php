@@ -170,6 +170,16 @@ Schedule::command('premier:prune-exports')
     ->onOneServer()
     ->description('Delete generated report files past their retention window');
 
+// Legal documents beside it, on the same shape: the file goes and the record of it stays. A legal
+// hold keeps the file whatever day it was to be kept until.
+Schedule::command('premier:prune-legal-documents')
+    ->dailyAt('02:35')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-legal-documents')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Remove the files of legal documents whose retention has ended, unless a legal hold keeps them');
+
 Schedule::command('premier:prune-notifications')
     ->dailyAt('02:45')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
