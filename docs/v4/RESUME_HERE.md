@@ -16,7 +16,7 @@ The scope is `docs/specifications/MASTER_V4.md`; every requirement with its stat
 3. Merging into `main` is authorized for a verified checkpoint, so it waits for the full test round. No force-push. **No deployment** without the owner's word.
 4. Odoo is read-only, always. The repository stays public: no real names, hosts, prices, quantities or credentials in it.
 5. "Never fabricate legal obligations, regulations, deadlines, or financial figures." "Never represent unavailable information as zero or incomplete evidence as confirmed compliance."
-6. Companies and Odoo connections stay strictly apart; figures are never added up across connections, and no accounting policy is invented for it.
+6. Companies and Odoo connections stay strictly apart; figures are added up across connections only in the approved consolidation (§36), and no accounting policy is invented for it.
 7. No bypass of password confirmation, MFA, approvals, the host allowlist or the SSRF protection. No raw sensitive evidence in traces, answers, logs, exports or anything an AI model reads.
 8. Tests are never weakened, skipped or deleted to get on, and never reported as passed when they were not run.
 9. Several engineers at once, each in a worktree of its own, who write code and not reports; the lead merges, keeps the contracts and the documents.
@@ -62,9 +62,9 @@ To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALID
 - Arabic: one spelling of the tanwin throughout ("اً"; about 700 words are written "ًا"). By a script, when nobody has files open.
 - Only the pages named here were looked at in English and at phone width; the others were last seen in Arabic.
 
-## Decisions that wait for the owner
+## The owner's decisions
 
-`handoff/briefs/w1-decisions.md`. They stop nothing.
+The five open ones were taken on 22 December: `OWNER_DECISIONS.md`, rows §36 to §40 (57 rows, so 935 in all), briefs `handoff/briefs/d1.md` to `d4.md`. They are to be built and not to be asked again.
 
 ## How to work here
 

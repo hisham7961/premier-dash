@@ -1,6 +1,7 @@
 # V4 requirement completion matrix
 
-One entry for every sub-capability in every one of the owner's thirty-five sections of
+One entry for every sub-capability in every one of the owner's thirty-five sections, and of the five
+decisions the owner took on 22 December 2026 (§36 to §40, `docs/v4/OWNER_DECISIONS.md`), of
 [`docs/specifications/MASTER_V4.md`](../specifications/MASTER_V4.md), as §34 of that file
 requires: the requirement itself, the milestone that owns it, what would show it done, its
 state, and the evidence behind that state.
@@ -35,18 +36,18 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 ## Totals
 
-- Owner sections: **35** of 35
-- Sub-capabilities: **878**
+- Owner sections: **40** (35 of the specification, five of decisions)
+- Sub-capabilities: **935**
 
 | State | Count |
 |---|---:|
-| `planned` | 18 |
+| `planned` | 75 |
 | `partial` | 76 |
 | `implemented` | 210 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
-| **total** | **878** |
+| **total** | **935** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -59,7 +60,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M7 | — | 26 | 7 | 2 | 43 | 4 | 82 |
 | M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
 | M9 | 7 | 2 | 17 | 2 | 31 | — | 59 |
-| M10 | — | 6 | 4 | 2 | — | 1 | 13 |
+| M10 | 57 | 6 | 4 | 2 | — | 1 | 70 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -128,7 +129,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**39** now `partial`, **204** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 811 of 878 sub-capabilities.
+**39** now `partial`, **204** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 811 of 935 sub-capabilities.
 
 ## Index
 
@@ -169,6 +170,11 @@ The two passes above ran against the repository as it stood before M1 was built,
 | [§33](#33) | Reliability, Testing and Observability | 32 | yes |
 | [§34](#34) | Implementation Requirements | 17 | yes |
 | [§35](#35) | Unified Legal Center — UI/UX & Navigation Architecture | 25 | yes |
+| [§36](#36) | Decision 1: controlled financial consolidation across Odoo connections | 18 | no |
+| [§37](#37) | Decision 2: owner-assisted account recovery | 12 | no |
+| [§38](#38) | Decision 3: granular tax permissions | 10 | no |
+| [§39](#39) | Decision 4: delegated period-closing authority | 10 | no |
+| [§40](#40) | Decision 5: preservation of historical tax liabilities | 7 | no |
 
 ---
 
@@ -13107,6 +13113,391 @@ milestones.
 - Do not omit end-user legal capabilities on mobile; only sensitive source/credential administration may be web-only, and only as an explicit documented parity exception.
 - Build real API-backed screens with loading/empty/error/unknown/blocked states, not mock-only dashboards; unknown is not compliant and missing is not zero.
 - Do not weaken earlier release gates to accelerate V4, and do not represent an externally dependent capability as completed because an interface exists.
+
+---
+
+<a id="36"></a>
+
+## §36 — Decision 1: controlled financial consolidation across Odoo connections
+
+The owner approved, on 22 December 2026, group-level consolidation as an explicitly chosen, permission-controlled reporting operation. Isolation of companies and connections stays the default. Nothing is written to Odoo and no policy, rate, ownership or match is invented.
+
+| `planned` |
+|---|
+| 18 |
+
+| ID | Milestone | State | Requirement |
+|---|---|---|---|
+| `R36.1` | M10 | `planned` | A reader chooses what is reported: one company, selected companies, one Odoo connection, selected connections, or the whole group; the choice is explicit and recorded. |
+| `R36.2` | M10 | `planned` | A configurable group reporting currency, changed by approval and dated. |
+| `R36.3` | M10 | `planned` | Approved historical exchange-rate methods: closing rate for balances, average or transaction-date rate for flows, historical rate for equity, each chosen in an approved policy; translation difference shown. |
+| `R36.4` | M10 | `planned` | Company-specific currencies and accounting periods: different fiscal years are aligned by the approved policy or the result says they are not. |
+| `R36.5` | M10 | `planned` | Mapping of each connection's chart of accounts to group accounts, local to this platform, versioned and approved. |
+| `R36.6` | M10 | `planned` | Identification of intercompany transactions: candidates proposed from recorded data with their basis, verified or refused by a person. |
+| `R36.7` | M10 | `planned` | Elimination of verified intercompany sales, purchases, receivables and payables, with unmatched differences shown. |
+| `R36.8` | M10 | `planned` | Prevention of duplicate revenue, expenses and balances, including one company mirrored through two connections. |
+| `R36.9` | M10 | `planned` | Consolidation adjustments: balanced, reasoned, evidenced, approved by a second person, reversible and local. |
+| `R36.10` | M10 | `planned` | Traceability from each consolidated amount to companies, accounts, entries, rates, eliminations and adjustments. |
+| `R36.11` | M10 | `planned` | Consolidation reconciliation: sum of the companies, less eliminations, plus adjustments and translation, equals the consolidated total, and assets equal liabilities plus equity. |
+| `R36.12` | M10 | `planned` | Completeness and coverage: for every company the freshness, the periods read, unmapped accounts, missing rates and unverified matches. |
+| `R36.13` | M10 | `planned` | Dedicated consolidation permissions for viewing, preparing and approving, separate from `reports.view_combined`. |
+| `R36.14` | M10 | `planned` | Simple combined management reporting is distinguished from formal accounting consolidation; the formal one needs approved policies, ownership and control, and minority interest. |
+| `R36.15` | M10 | `planned` | Accounting policies for consolidation are configurable, versioned, dated and approved by an authorized second person through the one approval gate. |
+| `R36.16` | M10 | `planned` | Isolation stays the default: no other screen, tool, export or AI answer adds figures across connections because consolidation exists. |
+| `R36.17` | M10 | `planned` | All consolidation work stays inside this platform: nothing is written to Odoo. |
+| `R36.18` | M10 | `planned` | Consolidation pages on web and phone in Arabic and English: set-up, matches, adjustments, report, reconciliation, coverage, export. |
+
+<details>
+<summary>Acceptance and evidence for §36</summary>
+
+**`R36.1` — M10 · `planned`**
+
+*Acceptance.* Each of the five scopes answers through the API for a reader who holds every company named; a company the reader does not hold is refused with 404 and not silently dropped.
+
+**`R36.2` — M10 · `planned`**
+
+*Acceptance.* The report states its currency and the policy version it came from; without an approved one no consolidated amount is given.
+
+**`R36.3` — M10 · `planned`**
+
+*Acceptance.* A hand-computed three-currency example agrees to the last decimal; a missing rate withholds the affected figure and names currency and date.
+
+**`R36.4` — M10 · `planned`**
+
+*Acceptance.* Two companies with different year ends are reported over the same dates, or withheld with the reason.
+
+**`R36.5` — M10 · `planned`**
+
+*Acceptance.* An account without a mapping is listed with its amount and is never dropped silently; the coverage of the mapping is a figure of the report.
+
+**`R36.6` — M10 · `planned`**
+
+*Acceptance.* A candidate is never eliminated before it is verified; both sides, amounts, dates and the difference are shown.
+
+**`R36.7` — M10 · `planned`**
+
+*Acceptance.* A hand-computed example eliminates both sides once; a difference between the sides stays visible and is not forced to nought.
+
+**`R36.8` — M10 · `planned`**
+
+*Acceptance.* Two connections holding the same company are detected and block the consolidated figure until a person states which one counts.
+
+**`R36.9` — M10 · `planned`**
+
+*Acceptance.* An unbalanced adjustment is refused; an adjustment does not count before approval; reversing one keeps both.
+
+**`R36.10` — M10 · `planned`**
+
+*Acceptance.* Every line drills down to its parts, and the parts add up to the line exactly.
+
+**`R36.11` — M10 · `planned`**
+
+*Acceptance.* The reconciliation is computed, stored with the run and shown; a residue makes the report unreconciled, never hidden.
+
+**`R36.12` — M10 · `planned`**
+
+*Acceptance.* A report with an incomplete member is labelled incomplete with the reasons in both languages.
+
+**`R36.13` — M10 · `planned`**
+
+*Acceptance.* Each door is refused without its key, and a consolidation key never opens another company's records.
+
+**`R36.14` — M10 · `planned`**
+
+*Acceptance.* The two are named differently everywhere; the formal one is withheld until each prerequisite is approved, and says which is missing.
+
+**`R36.15` — M10 · `planned`**
+
+*Acceptance.* A policy that is not approved governs nothing; a report names the versions it used; a later change does not alter a stored run.
+
+**`R36.16` — M10 · `planned`**
+
+*Acceptance.* The isolation gate and the existing refusals across connections stay as they are.
+
+**`R36.17` — M10 · `planned`**
+
+*Acceptance.* The read-only test of the Odoo clients holds and no consolidation class reaches a client.
+
+**`R36.18` — M10 · `planned`**
+
+*Acceptance.* Both clients carry the same capabilities with real states; exports go through the one report pipeline and need the consolidation and export keys.
+
+</details>
+
+---
+
+<a id="37"></a>
+
+## §37 — Decision 2: owner-assisted account recovery
+
+For an employee who lost both the MFA device and the recovery codes. No permanent bypass, no universal password, no impersonation.
+
+| `planned` |
+|---|
+| 12 |
+
+| ID | Milestone | State | Requirement |
+|---|---|---|---|
+| `R37.1` | M10 | `planned` | The owner, or somebody explicitly given a security-administration permission, opens a recovery for a named employee. |
+| `R37.2` | M10 | `planned` | Strong reauthentication of the administrator: password and a current second factor, at the moment of the act. |
+| `R37.3` | M10 | `planned` | Documented verification of the employee's identity through an independent channel, and a mandatory reason. |
+| `R37.4` | M10 | `planned` | A complete audit trail of every step, refused attempts included. |
+| `R37.5` | M10 | `planned` | Existing sessions, API tokens, remembered devices and pending challenges of the employee are revoked. |
+| `R37.6` | M10 | `planned` | A short-lived, single-use recovery authorization, stored only as a digest and said once. |
+| `R37.7` | M10 | `planned` | Mandatory new MFA enrolment before anything else can be opened, and new recovery codes; the old ones are void. |
+| `R37.8` | M10 | `planned` | Notices to the employee and to the owner through the trusted channels already set up. |
+| `R37.9` | M10 | `planned` | Rate limits on opening, on use and by employee, and protection from takeover: waiting time, cancellation by the employee or the owner. |
+| `R37.10` | M10 | `planned` | Stronger control for privileged accounts: a second authorized person approves, and nobody recovers their own account. |
+| `R37.11` | M10 | `planned` | Recovery screens on web and phone, for the administrator and for the employee, in both languages. |
+| `R37.12` | M10 | `planned` | No bypass: no permanent exception from MFA, no recovery password, no impersonation. |
+
+<details>
+<summary>Acceptance and evidence for §37</summary>
+
+**`R37.1` — M10 · `planned`**
+
+*Acceptance.* A dedicated permission guards it; nobody holds it by role except the owner.
+
+**`R37.2` — M10 · `planned`**
+
+*Acceptance.* A session with an old reauthentication or without a second factor is refused.
+
+**`R37.3` — M10 · `planned`**
+
+*Acceptance.* Method, channel, what was checked and the reason are required and stored; the evidence is not shown in ordinary logs.
+
+**`R37.4` — M10 · `planned`**
+
+*Acceptance.* Each step writes one entry naming actor, subject and step, with no secret in it.
+
+**`R37.5` — M10 · `planned`**
+
+*Acceptance.* After the recovery begins no earlier session or token answers.
+
+**`R37.6` — M10 · `planned`**
+
+*Acceptance.* It fails after its time, after its use and after withdrawal, with one answer for each.
+
+**`R37.7` — M10 · `planned`**
+
+*Acceptance.* The recovered session reaches only the enrolment until it is done.
+
+**`R37.8` — M10 · `planned`**
+
+*Acceptance.* A notice is sent at opening, at use and at the end, through the one dispatcher.
+
+**`R37.9` — M10 · `planned`**
+
+*Acceptance.* Limits hold under repeated attempts; a recovery that was contested is stopped.
+
+**`R37.10` — M10 · `planned`**
+
+*Acceptance.* A privileged subject needs a second approver who is neither the initiator nor the subject; self-recovery is refused for all.
+
+**`R37.11` — M10 · `planned`**
+
+*Acceptance.* Both clients carry the whole way with real states.
+
+**`R37.12` — M10 · `planned`**
+
+*Acceptance.* A test reads the code paths: every sign-in still ends in a second factor where the policy asks for one.
+
+</details>
+
+---
+
+<a id="38"></a>
+
+## §38 — Decision 3: granular tax permissions
+
+Company-scoped permissions for tax settings and tax information. A hidden control is not a boundary, and `legal.view` alone opens no sensitive tax figure.
+
+| `planned` |
+|---|
+| 10 |
+
+| ID | Milestone | State | Requirement |
+|---|---|---|---|
+| `R38.1` | M10 | `planned` | Separate permissions for viewing tax registrations and settings, and for viewing financial and tax exposure. |
+| `R38.2` | M10 | `planned` | Separate permissions for creating and editing tax settings, and for managing tax registrations. |
+| `R38.3` | M10 | `planned` | Separate permissions for preparing and for reviewing tax calculations. |
+| `R38.4` | M10 | `planned` | Separate permissions for preparing and for approving tax returns. |
+| `R38.5` | M10 | `planned` | A permission of its own for exporting sensitive tax information. |
+| `R38.6` | M10 | `planned` | A permission of its own for approving sensitive tax configuration changes, and those changes wait for approval. |
+| `R38.7` | M10 | `planned` | The owner decides who holds each permission and for which companies. |
+| `R38.8` | M10 | `planned` | Enforcement at the backend, API, reporting, export, AI tools and both clients. |
+| `R38.9` | M10 | `planned` | Existing holders keep what the owner had already given them for the screens they use, without widening; the change is explained in the upgrade notes. |
+| `R38.10` | M10 | `planned` | Both clients show what the reader may do and why something is withheld, in both languages. |
+
+<details>
+<summary>Acceptance and evidence for §38</summary>
+
+**`R38.1` — M10 · `planned`**
+
+*Acceptance.* `legal.view` alone is refused both; each key opens only its own.
+
+**`R38.2` — M10 · `planned`**
+
+*Acceptance.* Reading does not write; each write is refused without its key.
+
+**`R38.3` — M10 · `planned`**
+
+*Acceptance.* Whoever prepared a calculation cannot review it.
+
+**`R38.4` — M10 · `planned`**
+
+*Acceptance.* A return cannot be approved by whoever prepared it, nor with the preparing key.
+
+**`R38.5` — M10 · `planned`**
+
+*Acceptance.* Every export, report and package that holds tax figures is refused without it.
+
+**`R38.6` — M10 · `planned`**
+
+*Acceptance.* A change to a sensitive setting takes effect only when somebody else who holds the key approves it.
+
+**`R38.7` — M10 · `planned`**
+
+*Acceptance.* A grant for one company opens nothing in another, on every door.
+
+**`R38.8` — M10 · `planned`**
+
+*Acceptance.* A matrix of every tax door against every key holds in a test that fails on a door without a key.
+
+**`R38.9` — M10 · `planned`**
+
+*Acceptance.* The migration maps today's grants one for one and adds no sensitive access to a holder of `legal.view` alone.
+
+**`R38.10` — M10 · `planned`**
+
+*Acceptance.* The administration of roles lists the keys with descriptions; a refused figure says which key is missing.
+
+</details>
+
+---
+
+<a id="39"></a>
+
+## §39 — Decision 4: delegated period-closing authority
+
+The owner stays the default approver and may delegate `legal.approve_closing` for named companies. Separation of duties holds for the owner too. Nothing is closed or posted in Odoo.
+
+| `planned` |
+|---|
+| 10 |
+
+| ID | Milestone | State | Requirement |
+|---|---|---|---|
+| `R39.1` | M10 | `planned` | The owner delegates the approval of a close to a named person for named companies, with a start, an end and a reason. |
+| `R39.2` | M10 | `planned` | Preparation, review and approval of a close are done by different persons. |
+| `R39.3` | M10 | `planned` | Dual control for sensitive closing decisions (year end, reopening, a documented exception). |
+| `R39.4` | M10 | `planned` | Nobody approves their own work, the owner included. |
+| `R39.5` | M10 | `planned` | Approval and delegation can be revoked, with effect at once. |
+| `R39.6` | M10 | `planned` | A complete history of delegation, preparation, review, approval, revocation and reopening. |
+| `R39.7` | M10 | `planned` | Checks of readiness and reconciliation before approval, and blocking where evidence is incomplete. |
+| `R39.8` | M10 | `planned` | Documented exceptions and a reopening workflow with reason, approval and a new close after it. |
+| `R39.9` | M10 | `planned` | Both clients show delegation, steps, who may act next and why somebody may not. |
+| `R39.10` | M10 | `planned` | Everything stays local to this platform. |
+
+<details>
+<summary>Acceptance and evidence for §39</summary>
+
+**`R39.1` — M10 · `planned`**
+
+*Acceptance.* The delegate approves only for those companies and within those dates.
+
+**`R39.2` — M10 · `planned`**
+
+*Acceptance.* One person cannot hold two of the three steps for one period.
+
+**`R39.3` — M10 · `planned`**
+
+*Acceptance.* These need two approvers who are not the preparer.
+
+**`R39.4` — M10 · `planned`**
+
+*Acceptance.* The owner who prepared a close is refused its approval with the reason said.
+
+**`R39.5` — M10 · `planned`**
+
+*Acceptance.* A revoked delegate is refused on the next request; an approval taken back reopens the decision and keeps its history.
+
+**`R39.6` — M10 · `planned`**
+
+*Acceptance.* Each act is one audit entry and is shown with the close.
+
+**`R39.7` — M10 · `planned`**
+
+*Acceptance.* A close with a blocking check cannot be approved except through a documented exception with its own approval.
+
+**`R39.8` — M10 · `planned`**
+
+*Acceptance.* An exception names what was missing, who accepted it and until when; a reopened period keeps its earlier versions.
+
+**`R39.9` — M10 · `planned`**
+
+*Acceptance.* Web and phone, both languages, real states.
+
+**`R39.10` — M10 · `planned`**
+
+*Acceptance.* No closing class reaches an Odoo client.
+
+</details>
+
+---
+
+<a id="40"></a>
+
+## §40 — Decision 5: preservation of historical tax liabilities
+
+Turning a company's tax register off removes nothing that was already owed or recorded.
+
+| `planned` |
+|---|
+| 7 |
+
+| ID | Milestone | State | Requirement |
+|---|---|---|---|
+| `R40.1` | M10 | `planned` | Turning a tax register off keeps its outstanding balances and obligations in the statements and in the cash-flow forecast. |
+| `R40.2` | M10 | `planned` | Registrations, filed returns, payments, penalties, adjustments, evidence and audit records of an inactive register stay readable. |
+| `R40.3` | M10 | `planned` | A liability leaves only by a recorded event: settled, reversed, cancelled or otherwise resolved, with its document, person and date. |
+| `R40.4` | M10 | `planned` | Active registration, inactive registration, recorded liability, estimated future obligation and settled liability are told apart everywhere they appear. |
+| `R40.5` | M10 | `planned` | A recorded liability and a forecast tax payment for the same tax and period are never counted twice. |
+| `R40.6` | M10 | `planned` | Turning a register off asks for a reason, says what stays owed, and stops only future estimates where that is justified. |
+| `R40.7` | M10 | `planned` | Figures of an earlier date stay what they were on that date, with their source. |
+
+<details>
+<summary>Acceptance and evidence for §40</summary>
+
+**`R40.1` — M10 · `planned`**
+
+*Acceptance.* The same figures stand before and after the register is turned off.
+
+**`R40.2` — M10 · `planned`**
+
+*Acceptance.* Each is reachable and marked as belonging to an inactive register.
+
+**`R40.3` — M10 · `planned`**
+
+*Acceptance.* No other way removes one; each event is on the trail.
+
+**`R40.4` — M10 · `planned`**
+
+*Acceptance.* Each figure carries its kind in the API and in the words of both clients.
+
+**`R40.5` — M10 · `planned`**
+
+*Acceptance.* A hand-computed forecast holds one of the two, and says which and why.
+
+**`R40.6` — M10 · `planned`**
+
+*Acceptance.* The confirmation lists the outstanding balances; nothing is concluded about the law.
+
+**`R40.7` — M10 · `planned`**
+
+*Acceptance.* The statement as of a date before the change is unchanged.
+
+</details>
 
 ---
 

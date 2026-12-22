@@ -157,7 +157,8 @@ def main():
 
     w('# V4 requirement completion matrix')
     w('')
-    w('One entry for every sub-capability in every one of the owner\'s thirty-five sections of')
+    w('One entry for every sub-capability in every one of the owner\'s thirty-five sections, and of the five')
+    w('decisions the owner took on 22 December 2026 (§36 to §40, `docs/v4/OWNER_DECISIONS.md`), of')
     w('[`docs/specifications/MASTER_V4.md`](../specifications/MASTER_V4.md), as §34 of that file')
     w('requires: the requirement itself, the milestone that owns it, what would show it done, its')
     w('state, and the evidence behind that state.')
@@ -192,7 +193,7 @@ def main():
     w('')
     w('## Totals')
     w('')
-    w(f'- Owner sections: **{len(sections)}** of 35')
+    w(f'- Owner sections: **{len(sections)}** (35 of the specification, five of decisions)')
     w(f'- Sub-capabilities: **{len(rows)}**')
     w('')
     w('| State | Count |')

@@ -39,7 +39,7 @@ Where a requirement cannot be met without breaking one of these, build the hones
 - Never fabricate a legal obligation, a rate, a deadline, a source or a figure. The platform ships no real law: rules come from
   reviewed, approved packs. Invented examples are plainly invented.
 - Unavailable is not zero, unknown is not compliant, incomplete evidence is not confirmation.
-- Strict isolation between companies and between Odoo connections. Never add figures across connections. Never invent a consolidation.
+- Strict isolation between companies and between Odoo connections. Never add figures across connections, except in the one approved consolidation (§36), which is asked for, permitted and approved on its own. Never invent a policy, a rate, an ownership or a match for it.
 - Odoo is read-only. Nothing is sent, filed, paid or signed by this platform.
 - No raw sensitive evidence in rule traces, ordinary answers, logs, exports or anything given to an AI model.
 - The repository is **public**: no real names, hostnames, prices, quantities or credentials.
@@ -136,10 +136,7 @@ recorded `externally blocked`.
 When you finish, leave:
 
 1. Commits on your branch, each message ending with
-```
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01Wr2B4gtgoMb6SqdATv4FrV
-```
+the two lines in `$S/attribution.txt`.
 2. `$S/rows/<name>.json` with an entry for **every** row you were given (format at the top of `tools/v4/record.py`), passing
    `python3 tools/v4/record.py --check`.
 3. `$S/reports/<name>.md`, at most 50 lines: what was built, what was not and why, which test files wait unrun, shared files the lead
