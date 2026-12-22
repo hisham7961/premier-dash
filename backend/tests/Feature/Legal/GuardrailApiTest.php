@@ -204,6 +204,8 @@ final class GuardrailApiTest extends TestCase
         $page = $this->actingAs($this->officer())->getJson(self::API.'guardrails/decisions/'.$first['decision_id'])->assertOk();
         self::assertSame($list->json('data.0.asked'), $page->json('data.asked'));
         self::assertSame($list->json('data.0.may'), $page->json('data.may'));
+        self::assertSame($list->json('data.0.escalates_at'), $page->json('data.escalates_at'));
+        self::assertFalse($page->json('data.escalated'));
 
         // The person who is waiting sees it too, and may not let themselves through.
         $own = $this->actingAs($clerk)->getJson(self::API.'guardrails/holds')->assertOk();
@@ -218,6 +220,7 @@ final class GuardrailApiTest extends TestCase
         $answered = $this->actingAs($this->officer())->getJson(self::API.'guardrails/decisions/'.$first['decision_id'])->assertOk();
         self::assertNull($answered->json('data.asked'), 'and nobody is asked to answer it twice');
         self::assertFalse($answered->json('data.may.release'));
+        self::assertNull($answered->json('data.escalates_at'), 'nor is it on its way to anybody else');
     }
 
     /**
@@ -510,6 +513,7 @@ final class GuardrailApiTest extends TestCase
         $first = $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id');
         self::assertSame($first, $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id'));
         self::assertTrue($this->actingAs($keeper)->getJson(self::API.'guardrails/holds')->json('data.0.escalated'));
+        self::assertTrue($this->actingAs($keeper)->getJson(self::API.'guardrails/decisions/'.$id)->json('data.escalated'));
     }
 
     /**

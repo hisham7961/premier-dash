@@ -13,7 +13,6 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\Company;
-use App\Models\CountryPack;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -53,12 +52,14 @@ return static function (LegalDemoWorld $world): void {
         $first = Company::query()->orderBy('id')->firstOrFail();
 
         // ── A rule nobody wrote, and a breach of it somebody established ─────────────────────
-        $topic = collect(CountryPack::TOPICS)->first(fn (string $topic): bool => ! CountryPack::query()
-            ->where('jurisdiction_id', $this->kuwait->id)->where('topic', $topic)->exists());
-        /** @var LegalRuleVersion $rule */
-        $rule = $this->approvedRule($this->kuwait, RuleOutcome::RECORD_KEEPING, ['years' => 5, 'scope' => 'the example papers'],
-            key: 'records.example', packCode: 'KW.records.example', topic: $topic);
-        LegalRule::query()->whereKey($rule->legal_rule_id)->update(['title' => 'Keep the books for five years (example)', 'title_ar' => 'الاحتفاظ بالدفاتر خمس سنوات (مثال)']);
+        // The same one the expansion pages quote, where their section has already written it.
+        $rule = LegalRule::query()->where('key', 'formation.records')
+            ->whereRelation('pack', 'jurisdiction_id', $this->kuwait->id)->first()?->activeVersion();
+        if (! $rule instanceof LegalRuleVersion) {
+            $rule = $this->approvedRule($this->kuwait, RuleOutcome::RECORD_KEEPING, ['years' => 5],
+                key: 'formation.records', packCode: 'KW.company_formation', topic: 'company_formation');
+            LegalRule::query()->whereKey($rule->legal_rule_id)->update(['title' => 'Keep the books for five years (example)', 'title_ar' => 'الاحتفاظ بالدفاتر خمس سنوات (مثال)']);
+        }
 
         $breach = (int) $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/risks", [
             'title' => 'The purchase ledger for 2024 is missing two months', 'title_ar' => 'دفتر المشتريات لعام 2024 ينقصه شهران',

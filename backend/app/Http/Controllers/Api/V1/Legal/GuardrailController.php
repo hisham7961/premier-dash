@@ -26,6 +26,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -127,24 +128,17 @@ final class GuardrailController extends Controller
             ->get()
             ->keyBy('subject_id');
 
-        $escalated = Task::query()
-            ->where('kind', Task::GUARDRAIL_ESCALATION)
-            ->where('subject_type', '=', (new LegalGuardrailDecision)->getMorphClass())
-            ->whereIn('subject_id', $ids)
-            ->pluck('id', 'subject_id');
-
+        $escalated = $this->putInFrontOfMore($ids);
         $mayDecide = $gate->mayDecide($user, ApprovalOperation::GUARDRAIL_RELEASE);
 
         return response()->json([
             'data' => $held->map(function (LegalGuardrailDecision $decision) use ($approvals, $escalated, $mayDecide, $user): array {
                 /** @var Approval|null $approval */
                 $approval = $approvals->get($decision->id);
-                $hours = $decision->policyVersion?->escalate_after_hours;
 
-                return $this->present->decision($decision) + self::answerable($decision, $approval, $mayDecide, $user) + [
-                    'escalates_at' => $hours === null ? null : $decision->decided_at?->addHours($hours)->toIso8601String(),
-                    'escalated' => $escalated->has($decision->id),
-                ];
+                return $this->present->decision($decision)
+                    + self::answerable($decision, $approval, $mayDecide, $user)
+                    + self::nextStep($decision, $escalated);
             })->values()->all(),
             'meta' => [
                 'as_of' => now()->toIso8601String(),
@@ -209,6 +203,7 @@ final class GuardrailController extends Controller
             ->with(['requester:id,name', 'decider:id,name'])
             ->orderBy('id')
             ->get();
+        $waiting = $decision->releases->isEmpty() ? $approvals->firstWhere('status', Approval::PENDING) : null;
 
         return response()->json([
             'data' => $this->present->decision($decision) + [
@@ -219,7 +214,9 @@ final class GuardrailController extends Controller
                 $approvals->firstWhere('status', Approval::PENDING),
                 $gate->mayDecide($user, ApprovalOperation::GUARDRAIL_RELEASE) && $decision->stoppedTheOperation(),
                 $user,
-            ),
+            ) + ($waiting === null
+                ? ['escalates_at' => null, 'escalated' => false]
+                : self::nextStep($decision, $this->putInFrontOfMore([(int) $decision->id]))),
             'meta' => ['as_of' => now()->toIso8601String()],
         ]);
     }
@@ -252,6 +249,37 @@ final class GuardrailController extends Controller
                     && in_array($decision->finding, [FindingKind::ENGINE_UNAVAILABLE, FindingKind::RULE_STALE, FindingKind::INTEGRATION_UNAVAILABLE], true),
                 'own' => $own,
             ],
+        ];
+    }
+
+    /**
+     * The task that put each of these in front of more people, by decision.
+     *
+     * @param  list<int>  $decisionIds
+     * @return Collection<int, int>
+     */
+    private function putInFrontOfMore(array $decisionIds): Collection
+    {
+        return Task::query()
+            ->where('kind', Task::GUARDRAIL_ESCALATION)
+            ->where('subject_type', '=', (new LegalGuardrailDecision)->getMorphClass())
+            ->whereIn('subject_id', $decisionIds)
+            ->pluck('id', 'subject_id');
+    }
+
+    /**
+     * What becomes of an operation that waits if nobody answers it.
+     *
+     * @param  Collection<int, int>  $escalated
+     * @return array{escalates_at: string|null, escalated: bool}
+     */
+    private static function nextStep(LegalGuardrailDecision $decision, Collection $escalated): array
+    {
+        $hours = $decision->policyVersion?->escalate_after_hours;
+
+        return [
+            'escalates_at' => $hours === null ? null : $decision->decided_at?->addHours($hours)->toIso8601String(),
+            'escalated' => $escalated->has($decision->id),
         ];
     }
 
