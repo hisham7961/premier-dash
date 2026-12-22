@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\LegalEntityContext;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -183,11 +184,18 @@ class AiAttachment extends Model
      * in the revocation rule, so the conservative reading is the one implemented: lose a
      * company, lose the files uploaded while it was in scope.
      *
+     * A paper in the file of a legal person is also open to whoever was given that file as a whole
+     * ({@see LegalEntityContext::givenWhole()}), as far as it was filed under companies of that
+     * same legal person.
+     *
      * @param  list<int>  $allowed  the companies the reader may see right now
      */
     public function stillReadableBy(array $allowed): bool
     {
-        return array_diff($this->companyIds(), $allowed) === [];
+        $missing = array_diff($this->companyIds(), $allowed);
+
+        return $missing === [] || ($this->legal_entity_id !== null
+            && array_diff($missing, app(LegalEntityContext::class)->givenWhole()[(int) $this->legal_entity_id] ?? []) === []);
     }
 
     /**
@@ -197,10 +205,15 @@ class AiAttachment extends Model
      */
     public function scopeStillReadableWith(Builder $query, array $allowed): Builder
     {
+        $table = $this->getTable();
+        $given = array_keys(app(LegalEntityContext::class)->givenWhole());
+
         return $query->whereRaw(
-            'NOT EXISTS (SELECT 1 FROM json_array_elements_text('.$this->getTable().'.company_ids) AS held (id)'
-            .' WHERE held.id::bigint <> ALL (?::bigint[]))',
-            ['{'.implode(',', array_map(intval(...), $allowed)).'}'],
+            "NOT EXISTS (SELECT 1 FROM json_array_elements_text({$table}.company_ids) AS held (id)"
+            .' WHERE held.id::bigint <> ALL (?::bigint[])'
+            ." AND NOT EXISTS (SELECT 1 FROM legal_entity_companies AS own WHERE own.legal_entity_id = {$table}.legal_entity_id"
+            ." AND own.company_id = held.id::bigint AND own.link_state = 'verified' AND own.legal_entity_id = ANY (?::bigint[])))",
+            array_map(static fn (array $ids): string => '{'.implode(',', array_map(intval(...), $ids)).'}', [$allowed, $given]),
         );
     }
 

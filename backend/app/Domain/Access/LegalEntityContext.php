@@ -60,11 +60,12 @@ use Illuminate\Support\Facades\DB;
  * derived from the resolved company scope: narrow the dashboard to one company and the Legal Center
  * narrows with it.
  *
- * Plus every entity the user holds a direct grant for that is linked to no company at all. Those
- * are not an exception to the company-specific default — they are outside its reach entirely. No
- * company selection can include a standalone entity, so a strictly company-derived default would
- * make one permanently unreachable, which is §5's standalone case not working. And including it is
- * not a group view across companies, because it belongs to no company's books.
+ * Plus every entity the user was given that no company they could choose is linked to. Those are
+ * not an exception to the company-specific default — they are outside its reach entirely. No company
+ * selection can include a standalone entity, or one whose company was left out of the dashboards,
+ * so a strictly company-derived default would make it permanently unreachable, which is §5's
+ * standalone case not working. And including it is not a group view across companies, because no
+ * company's books come with it.
  *
  * Naming several entities, or all of them, overrides this default and is a group view: `isCombined()`
  * says that it was asked for, {@see GroupView} says who may, and `ResolveLegalEntityContext` asks.
@@ -100,6 +101,9 @@ final class LegalEntityContext
     /** @var list<int>|null */
     private ?array $connectionIds = null;
 
+    /** @var array<int, list<int>>|null each entity reached as a whole, with its own companies */
+    private ?array $whole = null;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /**
@@ -118,6 +122,7 @@ final class LegalEntityContext
         $this->unscoped = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
+        $this->whole = null;
 
         $allowed = $this->grantedIds();
 
@@ -151,6 +156,7 @@ final class LegalEntityContext
         $this->unscoped = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
+        $this->whole = null;
 
         $this->entityIds = $this->grantedIds();
         $this->combined = count($this->entityIds) > 1;
@@ -230,12 +236,7 @@ final class LegalEntityContext
             ->distinct()
             ->pluck('l.legal_entity_id');
 
-        $direct = StandingGrant::only(DB::table(StandingGrant::TABLE))
-            ->where('user_id', $this->user->id)
-            ->distinct()
-            ->pluck('legal_entity_id');
-
-        $ids = $throughCompanies->concat($direct)
+        $ids = $throughCompanies->concat($this->letIntoByName($this->user))
             ->map(intval(...))
             ->unique()
             ->sort()
@@ -248,6 +249,55 @@ final class LegalEntityContext
     public function isGranted(int $entityId): bool
     {
         return in_array($entityId, $this->grantedIds(), true);
+    }
+
+    /**
+     * The entities this person was given as a whole, each with its own companies.
+     *
+     * Whoever comes to an entity through a company loses with that company what was filed under
+     * it. Somebody let in by name holds none of them and was given the file of the legal person
+     * itself, and an owner has every one: for them a paper or a letter is not kept back because it
+     * was filed under a company of this same entity. Filed under anybody else's, it still is.
+     *
+     * It opens no books. Those belong to the company and are read through {@see CompanyContext}.
+     *
+     * @return array<int, list<int>> by entity, and empty for one with no company
+     */
+    public function givenWhole(): array
+    {
+        if ($this->whole !== null) {
+            return $this->whole;
+        }
+
+        if ($this->user === null) {
+            return $this->whole = [];
+        }
+
+        $entities = $this->user->is_owner ? $this->grantedIds() : $this->letIntoByName($this->user);
+        $links = DB::table('legal_entity_companies')
+            ->whereIn('legal_entity_id', $entities)
+            ->where('link_state', 'verified')
+            ->get(['legal_entity_id', 'company_id'])
+            ->groupBy('legal_entity_id');
+        $whole = [];
+
+        foreach ($entities as $id) {
+            $whole[$id] = ($links->get($id) ?? collect())->pluck('company_id')->map(intval(...))->unique()->values()->all();
+        }
+
+        return $this->whole = $whole;
+    }
+
+    /** @return list<int> */
+    private function letIntoByName(User $user): array
+    {
+        return StandingGrant::only(DB::table(StandingGrant::TABLE))
+            ->where('user_id', $user->id)
+            ->distinct()
+            ->pluck('legal_entity_id')
+            ->map(intval(...))
+            ->values()
+            ->all();
     }
 
     /**
@@ -417,14 +467,14 @@ final class LegalEntityContext
      */
     public function runOnly(int $legalEntityId, callable $callback): mixed
     {
-        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds];
-        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds]
-            = [null, [$legalEntityId], false, false, [$legalEntityId], null];
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds, $this->whole];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds, $this->whole]
+            = [null, [$legalEntityId], false, false, [$legalEntityId], null, null];
 
         try {
             return $callback();
         } finally {
-            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds] = $before;
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds, $this->whole] = $before;
         }
     }
 
@@ -469,20 +519,21 @@ final class LegalEntityContext
         // standing on, mid-way through the two-step flow §5 asks for. The entity was still theirs,
         // still granted, and invisible.
         //
-        // And by the companies **this reader holds**. Somebody let into one legal person directly,
-        // and into none of its companies, has no selection that would show it: it was granted, it
-        // was theirs, and every page answered that it did not exist.
-        $holder = $this->user?->is_owner === true ? null : $this->user?->id;
+        // And by the companies **this reader could choose**. Somebody let into one legal person
+        // directly, and into none of its companies, has no selection that would show it: it was
+        // granted, it was theirs, and every page answered that it did not exist. The same went for
+        // everybody once its company was left out of the dashboards or archived in Odoo, and the
+        // deadlines went with it.
+        $choosable = $this->user?->is_owner === true
+            ? DB::table('companies')->where('is_active', true)->where('is_selected', true)->select('id')
+            : DB::table('user_company_access as a')->join('companies as c', 'c.id', '=', 'a.company_id')
+                ->where('a.user_id', $this->user?->id)->where('c.is_selected', true)->select('a.company_id');
 
         $unattached = DB::table('legal_entities as e')
-            ->leftJoin('legal_entity_companies as l', function ($join) use ($holder): void {
-                $join->on('l.legal_entity_id', '=', 'e.id')
-                    ->where('l.link_state', '=', 'verified');
-
-                if ($holder !== null) {
-                    $join->whereIn('l.company_id', DB::table('user_company_access')->where('user_id', $holder)->select('company_id'));
-                }
-            })
+            ->leftJoin('legal_entity_companies as l', fn ($join) => $join
+                ->on('l.legal_entity_id', '=', 'e.id')
+                ->where('l.link_state', '=', 'verified')
+                ->whereIn('l.company_id', $choosable))
             ->whereIn('e.id', $allowed)
             ->whereNull('l.id')
             ->distinct()
