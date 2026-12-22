@@ -7,7 +7,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /**
  * A file the reader attached to a conversation, and what could be read out of it.
@@ -72,6 +74,20 @@ class AiAttachment extends Model
         // attachment rows with it, and this takes the files off the disk, so "delete the
         // conversation" does not leave the uploaded spreadsheet sitting in storage.
         static::deleting(function (self $attachment): void {
+            /*
+             * Unless a legal hold says otherwise — V4 §22 R22.17. A legal document's bytes live in
+             * this table, and `legal_documents.ai_attachment_id` is `nullOnDelete`, so without this
+             * guard deleting the attachment would take the file off the disk and quietly null the
+             * document's reference to it. The hold would then have protected a row describing bytes
+             * that are gone. The refusal throws rather than returning false, because a cancelled
+             * delete that reports success is how a prune command comes to believe it pruned.
+             */
+            if ($attachment->legalDocument()->where('legal_hold', true)->exists()) {
+                throw new RuntimeException(
+                    'This file belongs to a legal document under a legal hold and cannot be deleted.',
+                );
+            }
+
             $attachment->discard();
         });
     }
@@ -79,6 +95,31 @@ class AiAttachment extends Model
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(AiConversation::class, 'ai_conversation_id');
+    }
+
+    /**
+     * The legal person this file belongs to, where no conversation does.
+     *
+     * Exactly one of these two is set; see the CHECK in the migration that made
+     * `ai_conversation_id` nullable for why that is a constraint rather than a convention.
+     */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    /**
+     * The legal identity recorded for these bytes, if any.
+     *
+     * `withoutGlobalScopes()` because this is asked inside the `deleting` hook, where the question
+     * is "does a hold exist anywhere on this file" rather than "does this reader see one". A hold
+     * placed by a company the deleter cannot reach is still a hold; resolving the reader's scope
+     * here would make the protection depend on who happened to trigger the delete, and a console
+     * prune has no reader at all.
+     */
+    public function legalDocument(): HasOne
+    {
+        return $this->hasOne(LegalDocument::class, 'ai_attachment_id')->withoutGlobalScopes();
     }
 
     public function messages(): BelongsToMany

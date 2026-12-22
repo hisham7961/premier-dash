@@ -59,8 +59,8 @@ return [
         .'compliance pack moves it.',
     'authority_not_found' => 'That authority does not exist in this jurisdiction.',
     'authority_rejected' => 'The authority was not saved.',
-    'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
-        .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
+    'authority_is_in_use' => 'This authority cannot be removed while other records name it. '
+        .'Each of them would be left with no issuing body at all. Reassign them first.',
     // --- §6 compliance packs -------------------------------------------------------------------
     'rule_merge_review_not_found' => 'No such merge review in this pack.',
     'rule_merge_review_rejected' => 'This merge review was refused.',

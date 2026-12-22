@@ -11,6 +11,8 @@ use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
@@ -26,6 +28,8 @@ use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -101,6 +105,13 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+
+        // §22 and §23. `LegalCorrespondenceEvent` is deliberately absent: it carries a
+        // `legal_entity_id` for the composite foreign key that pins each event to its own thread's
+        // entity, but it is not itself scoped — it is reached only through the scoped relation, so
+        // scoping it would add a second filter over rows the first one already decided.
+        yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
+        yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -160,6 +171,8 @@ final class LegalEntityIsolationTest extends TestCase
         $this->provisionFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $first);
+        $this->documentFor($entity);
+        $this->correspondenceFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -194,6 +207,8 @@ final class LegalEntityIsolationTest extends TestCase
             $this->provisionFor($entity);
             $this->auditSweepFor($entity);
             $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
+            $this->documentFor($entity);
+            $this->correspondenceFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -740,6 +755,50 @@ final class LegalEntityIsolationTest extends TestCase
         }
 
         return $act;
+    }
+
+    /**
+     * Â§22's document, written straight through the scope.
+     *
+     * Deliberately not through `DocumentRegister`: this test is about whether the *global scope*
+     * fails closed, and routing it through a writer with its own validation would make a scope
+     * failure and a validation failure look the same from here. The register's own suite covers
+     * the gates.
+     */
+    private function documentFor(LegalEntity $entity): LegalDocument
+    {
+        /** @var LegalDocument $document */
+        $document = LegalDocument::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'classification' => DocumentCategory::COMMERCIAL_LICENCE,
+            'title' => 'Commercial licence '.$entity->id,
+            'title_ar' => 'رخصة تجارية '.$entity->id,
+            'reference' => 'CL-ISO-'.$entity->id,
+            'issued_on' => '2026-01-04',
+            'expires_on' => '2027-01-03',
+            'expiry_provenance' => LegalDocument::ASSERTED,
+            'state' => LegalDocument::ACTIVE,
+        ]);
+
+        return $document;
+    }
+
+    /** Â§23's exchange, written the same way and for the same reason. */
+    private function correspondenceFor(LegalEntity $entity): LegalCorrespondence
+    {
+        /** @var LegalCorrespondence $thread */
+        $thread = LegalCorrespondence::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'direction' => CorrespondenceVocabulary::INCOMING,
+            'classification' => CorrespondenceVocabulary::INFORMATION_REQUEST,
+            'subject' => 'Request for records '.$entity->id,
+            'subject_ar' => 'طلب سجلات '.$entity->id,
+            'received_on' => '2026-12-01',
+            'state' => CorrespondenceVocabulary::RECEIVED,
+            'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
+        ]);
+
+        return $thread;
     }
 
     private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration

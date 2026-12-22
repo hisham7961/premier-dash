@@ -114,6 +114,19 @@ final class JurisdictionRetention
          */
         'product_compliance_profiles',
 
+        /*
+         * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
+         * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
+         * about a jurisdiction, it is a paper that jurisdiction issued to this business, and a
+         * penalty notice is a letter one of its authorities sent. Both refuse the delete rather
+         * than detaching, like `legal_cases` beside them — a licence belonging to no country is a
+         * document nobody can say which law it was issued under, and an owner tidying a country out
+         * of the list is exactly the person who should be told the filing cabinet still points at
+         * it.
+         */
+        'legal_documents',
+        'legal_correspondence',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
@@ -144,22 +157,36 @@ final class JurisdictionRetention
     public const AUTHORISATION_TABLES = ['approvals'];
 
     /**
-     * Tables keyed by `authority_id`.
+     * Tables keyed by `authority_id`: the inventory key each is counted under, and what it is called
+     * in the refusal.
      *
-     * @var list<string>
+     * A map and not a list, so that a table cannot be counted without being named. The breakdown used
+     * to be written out by hand beside a list, and every table added to the list alone produced a
+     * refusal whose total was larger than the sum of its parts — "you cannot delete this", and
+     * nowhere to look.
+     *
+     * @var array<string, array{0: string, 1: string}>
      */
     public const AUTHORITY_TABLES = [
+        'legal_entity_registrations' => ['registrations', 'entity registrations'],
+        'legal_governance_act_registrations' => ['governance_proofs', 'governance proofs'],
+
         // §21's case file: a matter before an authority names that authority, and removing it would
         // leave a case whose forum nobody can identify. Counted here beside the registrations for
         // the same reason — all three are records of what a named outside body did or is doing.
-        'legal_cases',
-        'legal_entity_registrations',
-        'legal_governance_act_registrations',
-        'legal_sources',
+        'legal_cases' => ['cases', 'cases'],
 
         // §16's registrations, licences and certificates. Each names the regulator that decided it,
         // and a decision whose decider nobody can identify is a decision a reader cannot check.
-        'product_compliance_records',
+        'product_compliance_records' => ['product_documents', 'product documents'],
+
+        // §22 and §23. A licence names the ministry that issued it and a notice names the one
+        // that sent it; an authority removed from under either leaves a document whose issuer
+        // nobody can identify, which is the same hole a registration without its registrar is.
+        'legal_documents' => ['documents', 'legal documents'],
+        'legal_correspondence' => ['correspondence', 'letters'],
+
+        'legal_sources' => ['sources', 'legal sources'],
     ];
 
     /**
@@ -197,34 +224,21 @@ final class JurisdictionRetention
     }
 
     /**
-     * What this authority is holding up.
+     * What this authority is holding up: every kind by its own key, noughts included, and the total.
      *
-     * `total` sums the tables, so it counts every kind whether or not the breakdown below names it.
-     * The named keys therefore have to keep up: a total larger than the sum of its parts tells the
-     * owner their delete was refused and gives them nowhere to look.
-     *
-     * @return array{
-     *     registrations: int,
-     *     governance_proofs: int,
-     *     cases: int,
-     *     product_documents: int,
-     *     sources: int,
-     *     total: int,
-     * }
+     * @return array<string, int>
      */
     public static function authorityInventory(LegalAuthority $authority): array
     {
-        $counts = self::countsFor(self::AUTHORITY_TABLES, 'authority_id', (int) $authority->id);
+        $counts = self::countsFor(array_keys(self::AUTHORITY_TABLES), 'authority_id', (int) $authority->id);
 
-        return [
-            'registrations' => $counts['legal_entity_registrations'] ?? 0,
-            'governance_proofs' => $counts['legal_governance_act_registrations'] ?? 0,
-            'cases' => $counts['legal_cases'] ?? 0,
-            // §16's registrations, licences and certificates.
-            'product_documents' => $counts['product_compliance_records'] ?? 0,
-            'sources' => $counts['legal_sources'] ?? 0,
-            'total' => array_sum($counts),
-        ];
+        $inventory = [];
+
+        foreach (self::AUTHORITY_TABLES as $table => [$key]) {
+            $inventory[$key] = $counts[$table] ?? 0;
+        }
+
+        return [...$inventory, 'total' => array_sum($inventory)];
     }
 
     /** Whether anything at all would be changed or lost by removing this jurisdiction. */
@@ -287,18 +301,20 @@ final class JurisdictionRetention
         }
 
         $inventory = self::authorityInventory($authority);
+        $named = [];
+
+        foreach (self::AUTHORITY_TABLES as [$key, $words]) {
+            if ($inventory[$key] > 0) {
+                $named[] = $inventory[$key].' '.$words;
+            }
+        }
 
         throw new RuntimeException(sprintf(
-            'Refusing to delete legal authority %d (%s): %d entity registrations, %d governance '
-            .'proofs, %d cases, %d product documents and %d legal sources name it. Deleting this '
-            .'row would leave each of them with no issuing authority at all.',
+            'Refusing to delete legal authority %d (%s). Still naming it: %s. Deleting this row would '
+            .'leave each of them with no issuing authority at all.',
             $authority->id,
             (string) $authority->code,
-            $inventory['registrations'],
-            $inventory['governance_proofs'],
-            $inventory['cases'],
-            $inventory['product_documents'],
-            $inventory['sources'],
+            implode(', ', $named),
         ));
     }
 

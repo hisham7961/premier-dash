@@ -102,7 +102,7 @@ final class JurisdictionRetentionTest extends TestCase
     #[Test]
     public function the_authority_list_covers_every_table_keyed_by_an_authority(): void
     {
-        $listed = collect(JurisdictionRetention::AUTHORITY_TABLES)->unique()->sort()->values()->all();
+        $listed = collect(array_keys(JurisdictionRetention::AUTHORITY_TABLES))->sort()->values()->all();
 
         self::assertSame(
             $this->tablesPointingAt(['legal_authorities']),
@@ -189,6 +189,28 @@ final class JurisdictionRetentionTest extends TestCase
              */
             'legal_cases.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_cases.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            /*
+             * §23's government exchange, restricted on both for §21's reason one step on. The
+             * jurisdiction is the law the letter is under and the authority is the body that sent
+             * or will receive it; a penalty notice detached from either is a demand from nobody,
+             * and a severity chip still on the screen above it would be a severity about nothing.
+             * Both are nullable — an internal draft addressed to no one yet names neither.
+             */
+            'legal_correspondence.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_correspondence.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            /*
+             * §22's cabinet, restricted for the same pair of reasons. A commercial licence's
+             * jurisdiction is the law it was issued under and its authority is the ministry that
+             * issued it: nulling the first leaves a licence valid nowhere, and nulling the second
+             * leaves one nobody can identify the issuer of — and a renewal is filed with an issuer.
+             * Not SET NULL, which `legal_entity_registrations` uses, because a registration's own
+             * number survives detachment and a document's claim to be *this authority's* licence
+             * does not.
+             */
+            'legal_documents.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_documents.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             'legal_entities.jurisdiction_id -> jurisdictions' => 'SET NULL',
             'legal_entity_establishments.jurisdiction_id -> jurisdictions' => 'SET NULL',
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
@@ -283,11 +305,10 @@ final class JurisdictionRetentionTest extends TestCase
             [
                 'registrations' => 0,
                 'governance_proofs' => 0,
-                // `cases` and `product_documents` were counted in `total` and missing from the
-                // breakdown, so an authority held up only by a case or by a §16 product document
-                // was refused with a message that named nothing at all.
                 'cases' => 0,
                 'product_documents' => 0,
+                'documents' => 0,
+                'correspondence' => 0,
                 'sources' => 0,
                 'total' => 0,
             ],
