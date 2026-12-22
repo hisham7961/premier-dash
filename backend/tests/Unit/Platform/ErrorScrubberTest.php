@@ -26,9 +26,9 @@ final class ErrorScrubberTest extends TestCase
     public function a_document_reference_never_travels(): void
     {
         // The reference is how somebody outside correlates a report with a real transaction.
-        $out = $this->scrubber()->text('No line found for invoice INV/2026/00517 on move BILL/2026/0012');
+        $out = $this->scrubber()->text('No line found for invoice INV/2099/00017 on move BILL/2026/0012');
 
-        self::assertStringNotContainsString('INV/2026/00517', $out);
+        self::assertStringNotContainsString('INV/2099/00017', $out);
         self::assertStringNotContainsString('BILL/2026/0012', $out);
 
         // And the fault is still readable, which is the point of scrubbing rather than dropping.
@@ -115,7 +115,7 @@ final class ErrorScrubberTest extends TestCase
          * because the answer is the owner's. The rest are not switches at all.
          */
         $out = $this->scrubber()->text(
-            'Totals disagree: 12,000.00 at erp.synthetic-example.test for INV/2026/00517 by somebody@synthetic-example.test',
+            'Totals disagree: 12,000.00 at erp.synthetic-example.test for INV/2099/00017 by somebody@synthetic-example.test',
             scrubMoney: false,
             scrubHostnames: false,
         );
@@ -124,7 +124,7 @@ final class ErrorScrubberTest extends TestCase
         self::assertStringContainsString('erp.synthetic-example.test', $out);
 
         // Still gone, with the switches off: the reference and the address have no switch.
-        self::assertStringNotContainsString('INV/2026/00517', $out);
+        self::assertStringNotContainsString('INV/2099/00017', $out);
         self::assertStringNotContainsString('somebody@', $out);
     }
 

@@ -187,6 +187,22 @@ final class NoLiveOdooHostTest extends TestCase
             'premier-vital.invalid',
             // The production API host the mobile app had compiled in.
             'premiercare.work',
+
+            /*
+             * A document reference the owner sent in a screenshot during the P1 investigation.
+             *
+             * It was left in fourteen places across `ErrorScrubber` and four test files while the
+             * hostname and the e-mail address beside it had both been anonymised to the
+             * `synthetic-example.test` convention — the sweep that produced this list was looking
+             * for hosts and company names, and a document reference is neither.
+             *
+             * The owner's instruction names it in as many words: *"Do not commit real customer
+             * names, actual invoice numbers, confidential invoices..."* So the shape is now
+             * forbidden here too, and the fixtures use `INV/2099/...`, which keeps the shape the
+             * scrubber's own regex must match while being unmistakably not a real document.
+             */
+            'INV/2026/00517',
+            'INV/2026/00518',
         ];
 
         $offenders = [];

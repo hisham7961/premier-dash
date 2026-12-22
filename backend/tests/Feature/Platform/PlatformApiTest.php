@@ -282,7 +282,7 @@ final class PlatformApiTest extends TestCase
             ->postJson('/api/v1/client-errors', [
                 'surface' => 'mobile',
                 'kind' => 'StateError',
-                'message' => 'No element for invoice INV/2026/00517 of 12,000.00',
+                'message' => 'No element for invoice INV/2099/00017 of 12,000.00',
                 'trace' => ['lib/screens/finance.dart:88 FinanceScreen.build'],
                 'release' => 'build-137',
             ])
@@ -292,7 +292,7 @@ final class PlatformApiTest extends TestCase
         $group = PlatformErrorGroup::query()->firstOrFail();
 
         // Scrubbed server-side, whatever the client sent.
-        self::assertStringNotContainsString('INV/2026/00517', (string) $group->title);
+        self::assertStringNotContainsString('INV/2099/00017', (string) $group->title);
         self::assertStringNotContainsString('12,000.00', (string) $group->title);
         self::assertSame('mobile', $group->surface);
         self::assertSame('build-137', $group->last_seen_release);

@@ -152,7 +152,7 @@ final class ErrorCaptureTest extends TestCase
         $this->capture()->fromClient(
             surface: 'mobile',
             kind: 'StateError',
-            message: 'No element for invoice INV/2026/00517 of 12,000.00 at erp.synthetic-example.test',
+            message: 'No element for invoice INV/2099/00017 of 12,000.00 at erp.synthetic-example.test',
             trace: ['lib/screens/finance.dart:88 FinanceScreen.build with somebody@synthetic-example.test'],
         );
 
@@ -160,7 +160,7 @@ final class ErrorCaptureTest extends TestCase
         $event = PlatformErrorEvent::query()->firstOrFail();
         $everything = json_encode([$group->toArray(), $event->toArray()], JSON_UNESCAPED_UNICODE) ?: '';
 
-        self::assertStringNotContainsString('INV/2026/00517', $everything);
+        self::assertStringNotContainsString('INV/2099/00017', $everything);
         self::assertStringNotContainsString('12,000.00', $everything);
         self::assertStringNotContainsString('synthetic-example', $everything);
         self::assertStringNotContainsString('somebody@', $everything);
@@ -190,7 +190,7 @@ final class ErrorCaptureTest extends TestCase
          */
         $this->capture()->exception(
             new RuntimeException(
-                'Odoo call failed for invoice INV/2026/00517 of 12,000.00 at erp.synthetic-example.test '
+                'Odoo call failed for invoice INV/2099/00017 of 12,000.00 at erp.synthetic-example.test '
                 .'for somebody@synthetic-example.test',
             ),
             surface: 'api',
@@ -200,7 +200,7 @@ final class ErrorCaptureTest extends TestCase
         $event = PlatformErrorEvent::query()->firstOrFail();
         $everything = json_encode([$group->toArray(), $event->toArray()], JSON_UNESCAPED_UNICODE) ?: '';
 
-        self::assertStringNotContainsString('INV/2026/00517', $everything);
+        self::assertStringNotContainsString('INV/2099/00017', $everything);
         self::assertStringNotContainsString('12,000.00', $everything);
         self::assertStringNotContainsString('synthetic-example', $everything);
         self::assertStringNotContainsString('somebody@', $everything);

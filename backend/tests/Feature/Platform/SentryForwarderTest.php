@@ -77,7 +77,7 @@ final class SentryForwarderTest extends TestCase
         $this->capture()->fromClient(
             surface: 'web',
             kind: 'TypeError',
-            message: 'Cannot read total 665,756.004 of INV/2026/00517 from erp.synthetic-example.test for somebody@synthetic-example.test',
+            message: 'Cannot read total 665,756.004 of INV/2099/00017 from erp.synthetic-example.test for somebody@synthetic-example.test',
             trace: ['resources/js/screens/Finance.vue:42 renderTotals'],
             user: $this->someone(),
         );
@@ -90,7 +90,7 @@ final class SentryForwarderTest extends TestCase
             $body = json_encode($request->data(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
 
             self::assertStringNotContainsString('665,756.004', $body);
-            self::assertStringNotContainsString('INV/2026/00517', $body);
+            self::assertStringNotContainsString('INV/2099/00017', $body);
             self::assertStringNotContainsString('synthetic-example', $body);
             self::assertStringNotContainsString('somebody@', $body);
 

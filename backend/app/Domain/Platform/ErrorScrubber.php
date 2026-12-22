@@ -15,7 +15,7 @@ namespace App\Domain\Platform;
  *
  * So nothing is forwarded as written. The message is normalised before it is grouped and before it
  * is sent, and the same normalisation does double duty: it makes a fault that mentions invoice
- * `INV/2026/00517` group with the same fault mentioning `INV/2026/00518`, which is what makes a
+ * `INV/2099/00017` group with the same fault mentioning `INV/2099/00018`, which is what makes a
  * group a group.
  *
  * ## It scrubs patterns, not a blocklist
@@ -94,7 +94,7 @@ final class ErrorScrubber
 
         /*
          * A document reference: two or more segments separated by slashes where at least one is a
-         * digit run. Catches `INV/2026/00517`, `BILL/2026/0012`, `WH/OUT/00031` without needing to
+         * digit run. Catches `INV/2099/00017`, `BILL/2026/0012`, `WH/OUT/00031` without needing to
          * know any of those prefixes — a platform mirroring somebody else's ERP cannot enumerate
          * the reference formats it will meet.
          */

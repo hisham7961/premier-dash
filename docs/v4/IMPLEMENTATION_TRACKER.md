@@ -3771,6 +3771,39 @@ forty fixtures and every golden screenshot, for nothing. The generator's author 
 in the ways that matter: `.invalid` email domains, `KW-DEMO-100001` tax numbers, sequential phone
 numbers. The company **names** were the one thing left, and they are the ones replaced above.
 
+**A fifteenth identifier was found after that sweep, and the sweep is why it was found late.**
+
+The table above was produced by looking for hosts, database names and company names. A **document
+reference** is none of those, so an invoice reference the owner had sent in a screenshot during the
+P1 investigation survived in fourteen places across `ErrorScrubber.php` and four of its test
+files. The irony is exact: those are the privacy tests, and the hostname and
+e-mail address sitting beside it in the same fixture strings had both been anonymised to
+`synthetic-example.test`. Whoever anonymised the line anonymised two of its three identifiers.
+
+Both it and the neighbouring reference used in one docblock to show two faults grouping together
+are now `INV/2099/...` values, which keep the shape the scrubber's own regex must match — a
+prefix, slashes and a digit run — while being unmistakably not real documents. **The old values
+are not written here, for the reason given above:** this file is public and in scope, and
+`NoLiveOdooHostTest` refused this very paragraph until they came out of it, which is the guard
+working twice in one change.
+
+**And the guard was widened rather than the strings merely changed**, because fixing fourteen
+occurrences and leaving the hole open means the next screenshot's reference lands in the next
+fixture. `NoLiveOdooHostTest::no_file_names_the_owners_own_business()` now forbids both references
+over the whole tree — named in that file, which is the one place they belong, exactly as the
+hosts and company names above are. Negative check 233: putting one back fails that test.
+
+**Historical exposure, stated plainly.** This was published. It went out with OPS2 (`2712dac`) and
+stayed through OPS3, OPS4 and OPS5 — roughly a day of this session's work — in a repository that
+is public by the owner's own instruction. Anyone who cloned or browsed it in that window could
+have read it, and **GitHub keeps the old commits**: the reference is still reachable in this
+branch's history and in the two merged into `main`. It is **not** removed from history, because
+the owner's instruction on that is explicit — *"Do not rewrite Git history or force-push"* — and
+because rewriting a public branch's history does not retract what has already been fetched. What
+is exposed is one invoice reference: a prefix, a year and a sequence number, with no customer, no
+amount, no product and no company attached to it in any of the fourteen places it appeared. That
+is the honest assessment of the harm, not a dismissal of it.
+
 **Two identifiers were kept deliberately**, and the reasons are written into `docs/RELEASE.md` where
 somebody preparing a build will read them:
 
