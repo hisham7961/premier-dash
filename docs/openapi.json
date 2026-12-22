@@ -14026,54 +14026,6 @@
                 "x-rate-limit": "api"
             }
         },
-        "/api/v1/legal/choices/people": {
-            "get": {
-                "operationId": "legalChoicesPeople",
-                "summary": "The people a task about a company may be given to: those who hold the company and may open the legal center.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
-                ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/choices/view": {
             "get": {
                 "operationId": "legalChoicesView",
@@ -24286,73 +24238,6 @@
                 }
             }
         },
-        "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/people": {
-            "get": {
-                "operationId": "legalEntitiesCorrespondencePeople",
-                "summary": "Who a task about this letter could be given to: people with an active account who can open it.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "entity",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "correspondence",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
-                ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/reply": {
             "post": {
                 "operationId": "legalEntitiesCorrespondenceReply",
@@ -32257,65 +32142,6 @@
                 }
             }
         },
-        "/api/v1/legal/entities/{entity}/lifecycle/people": {
-            "get": {
-                "operationId": "legalEntitiesLifecyclePeople",
-                "summary": "Who can be given a step: people with an active account who may open legal records and this company.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "entity",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_entities"
-                ],
-                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/entities/{entity}/lifecycle/stages/{stage}": {
             "patch": {
                 "operationId": "legalEntitiesLifecycleAssign",
@@ -35351,64 +35177,6 @@
                 "x-rate-limit": "api"
             }
         },
-        "/api/v1/legal/entities/{entity}/responsible-people": {
-            "get": {
-                "operationId": "legalEntitiesResponsiblePeopleIndex",
-                "summary": "The people who may open this entity's pages, by id and name, for choosing an owner or giving somebody a review.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "entity",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view"
-                ],
-                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/entities/{entity}/risk-heatmap": {
             "get": {
                 "operationId": "legalEntitiesRiskHeatmap",
@@ -35583,65 +35351,6 @@
                         }
                     }
                 }
-            }
-        },
-        "/api/v1/legal/entities/{entity}/risks/people": {
-            "get": {
-                "operationId": "legalEntitiesRisksPeople",
-                "summary": "Who can be made responsible for a corrective action or a case of this entity: people with an active account who may open the Legal Center and who reach this entity. Nobody else is listed, because work given to somebody who cannot open it is work nobody is doing.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "entity",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
-                ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/risks/{risk}": {
@@ -45648,65 +45357,6 @@
                 }
             }
         },
-        "/api/v1/legal/obligations/{obligation}/people": {
-            "get": {
-                "operationId": "legalObligationsPeople",
-                "summary": "Who this duty could be given to: active people who may open the legal centre and have been granted this entity.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "obligation",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
-                ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/obligations/{obligation}/progress": {
             "post": {
                 "operationId": "legalObligationsProgress",
@@ -55029,54 +54679,6 @@
                 }
             }
         },
-        "/api/v1/legal/standing-tasks/people": {
-            "get": {
-                "operationId": "legalStandingTasksPeople",
-                "summary": "Who recurring work of one entity could be given to: active people who may read the legal centre and were granted that entity.",
-                "tags": [
-                    "Analytics"
-                ],
-                "parameters": [
-                    {
-                        "name": "companies",
-                        "in": "query",
-                        "required": false,
-                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
-                        "schema": {
-                            "type": "string",
-                            "example": "1,2"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Envelope"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "429": {
-                        "$ref": "#/components/responses/TooManyRequests"
-                    }
-                },
-                "x-required-permissions": [
-                    "legal.view",
-                    "legal.manage_obligations"
-                ],
-                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
-                "x-rate-limit": "api"
-            }
-        },
         "/api/v1/legal/standing-tasks/{standing}": {
             "put": {
                 "operationId": "legalStandingTasksUpdate",
@@ -55451,6 +55053,56 @@
                     "legal.view"
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/tasks/people": {
+            "get": {
+                "operationId": "legalTasksPeople",
+                "summary": "Who a piece of work could be given to: people with an active account who can open it, by id and name. `kind` is the kind of work, as the board names it, and `entity`, `company` or both say whose it is; a changed official text (`source_review`) belongs to nobody and takes neither. Advisers from outside are never listed. Whoever would be refused the work is not here, because both are answered by one definition. Costs what giving that kind of work out costs: legal.manage_entities for a step of forming or closing a company, legal.manage_jurisdictions for a changed text, legal.manage_obligations for the rest.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations",
+                    "legal.manage_entities",
+                    "legal.manage_jurisdictions"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations, legal.manage_entities, legal.manage_jurisdictions. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
