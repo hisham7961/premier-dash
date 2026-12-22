@@ -19,7 +19,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { compliance as api } from '../../api/endpoints.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { modulePlace, said, whyNothingAsked } from '../../lib/compliance.js';
+import { isTool, modulePlace, said, whyNothingAsked } from '../../lib/compliance.js';
 import { formatNumber } from '../../lib/format.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
@@ -34,8 +34,6 @@ const due = useEntityResource((entity, signal) => api.due(entity, { within_days:
 const requirements = useEntityResource((entity, signal) => api.requirements(entity, { workspace: props.workspace }, signal));
 
 const all = computed(() => modules.data.value?.data.modules ?? []);
-/** Something every entity uses and that keeps no entries of its own: a way to work, and not a duty. */
-const isTool = (module) => module.serves_every_entity && module.record_kinds.length === 0;
 const duties = computed(() => all.value.filter((module) => !isTool(module)));
 const tools = computed(() => all.value.filter(isTool));
 const names = computed(() => Object.fromEntries(all.value.map((module) => [module.key, said(module, locale.value)])));

@@ -119,7 +119,7 @@ const close = (fault) => props.actions.ask({
               <strong v-if="fault.overdue" class="bad">{{ t('legal.compliance.control.late') }}</strong>
             </p>
             <p class="fault__what">{{ isolateFigures(said(fault, locale, 'description')) }}</p>
-            <p v-if="fault.remediation_plan" class="fault__plan" dir="auto">{{ fault.remediation_plan }}</p>
+            <p v-if="fault.remediation_plan" class="fault__plan"><bdi>{{ fault.remediation_plan }}</bdi></p>
             <p v-if="fault.closed_at" class="quiet">{{ t('legal.compliance.control.closedBy', { name: quoted(fault.closed_by), date: formatDate(fault.closed_at, locale) }) }}</p>
             <p v-else-if="actions.mayWrite.value" class="do">
               <UiButton size="sm" @click="plan(fault)">{{ t('legal.compliance.control.planRemedy') }}</UiButton>
@@ -135,7 +135,7 @@ const close = (fault) => props.actions.ask({
                 {{ wordFor(meta.words.results, one.result, locale) }}
                 <span v-if="one.tested_by" class="quiet block">{{ t('legal.compliance.control.testedBy', { name: quoted(one.tested_by) }) }}</span>
                 <span v-if="looked(one).length > 0" class="quiet block">{{ t('legal.compliance.control.lookedAt', { what: listed(looked(one), locale) }) }}</span>
-                <span v-if="one.note" class="quiet block" dir="auto">{{ one.note }}</span>
+                <span v-if="one.note" class="quiet block"><bdi>{{ one.note }}</bdi></span>
               </span>
             </li>
           </ul>

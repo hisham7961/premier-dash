@@ -44,8 +44,9 @@ const rows = computed(() => props.module.required_and_held.map((row, index) => (
       </template>
       <template #cell-records="{ row }">
         <span v-for="record in row.records" :key="record.id" class="record">
+          <span v-if="row.lacking.includes(record.id)" class="record__not">{{ t('legal.compliance.held.notIn') }}</span>
           <router-link :to="recordPlace(workspace, record.module, record.id, entity)" class="record__name"><bdi>{{ said(record, locale) }}</bdi></router-link>
-          <DateDue v-if="record.ends_on" :on="record.ends_on" />
+          <DateDue v-if="record.ends_on && !row.lacking.includes(record.id)" :on="record.ends_on" />
         </span>
         <span v-if="row.records.length === 0" class="where">{{ t('legal.compliance.held.nothing') }}</span>
       </template>
@@ -58,5 +59,6 @@ const rows = computed(() => props.module.required_and_held.map((row, index) => (
 a.what:hover, .record__name:hover { text-decoration: underline; }
 .where { display: block; max-width: 28rem; font-size: 13px; font-weight: 450; line-height: 1.7; color: var(--text-muted); }
 .record { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.record__not { font-size: 13px; color: var(--text-muted); }
 .record__name { color: var(--text); text-decoration: none; }
 </style>

@@ -320,7 +320,7 @@ final class RequirementsTest extends TestCase
     {
         $id = (int) $this->enter('internal_policy')->json('data.id');
 
-        $this->assess($id, 'met', [])->assertUnprocessable()->assertJsonPath('problems.0', 'required:evidence');
+        $this->assess($id, 'met', [])->assertUnprocessable()->assertJsonPath('problems.0', 'required:document_ids');
         $this->assess($id, 'met', [$this->documentOnFile(entity: $this->entityIn($this->country(), 'Another'))->id])
             ->assertUnprocessable()->assertJsonPath('problems.0', 'unknown:legal_document');
         $this->assess($id, 'met', [$this->documentOnFile()->id], ['assessed_on' => now()->addDay()->toDateString()])

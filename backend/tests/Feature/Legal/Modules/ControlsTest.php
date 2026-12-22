@@ -49,7 +49,7 @@ final class ControlsTest extends TestCase
     {
         $control = $this->define()->json('data.id');
 
-        $this->tested($control, ['result' => 'effective'])->assertUnprocessable()->assertJsonPath('problems.0', 'required:evidence_examined');
+        $this->tested($control, ['result' => 'effective'])->assertUnprocessable()->assertJsonPath('problems.0', 'required:examined');
         $this->tested($control, ['result' => 'effective', 'examined' => ['Bank letters'], 'period_end' => '2026-06-30'])
             ->assertUnprocessable()->assertJsonPath('problems.0', 'in_the_future:period_end');
         $this->tested($control, ['result' => 'ineffective', 'examined' => ['Bank letters']])->assertUnprocessable()->assertJsonPath('problems.0', 'required:severity');

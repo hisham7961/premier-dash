@@ -25,7 +25,7 @@ import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { entryName, quoted, recordPlace, said, toneOf, wordFor } from '../../lib/compliance.js';
+import { entryName, quoted, recordPlace, referenceOf, said, toneOf, wordFor } from '../../lib/compliance.js';
 import { decisionFields, entryFields, entryHeld, entryPayload, evidenceFields, reviewFields } from '../../lib/complianceForms.js';
 import { formatDate, formatDateTime, formatList, formatNumber } from '../../lib/format.js';
 
@@ -134,7 +134,7 @@ const addUnder = (child) => actions.ask({
         <p class="stands__line">
           <StatusChip :tone="toneOf(record.standing)" :label="said(record, locale, 'standing_label')" />
           <span>{{ said(record, locale, 'status_label') }}</span>
-          <span v-if="record.reference" class="mono"><bdi>{{ record.reference }}</bdi></span>
+          <span v-if="record.reference">{{ referenceOf(kind, record, locale).label }} <bdi class="mono">{{ record.reference }}</bdi></span>
           <span v-if="kind.versioned">{{ t('legal.compliance.evidence.version', { n: formatNumber(record.version, { locale }) }) }}</span>
           <router-link v-if="record.superseded_by_id" :to="recordPlace(workspace, moduleKey, record.superseded_by_id, entityId)" class="link">{{ t('legal.compliance.entry.newerVersion') }}</router-link>
           <router-link v-if="record.supersedes_id" :to="recordPlace(workspace, moduleKey, record.supersedes_id, entityId)" class="link">{{ t('legal.compliance.entry.olderVersion') }}</router-link>
@@ -162,7 +162,7 @@ const addUnder = (child) => actions.ask({
           <StatusChip :tone="toneOf(record.decided.state)" :label="said(record.decided, locale)" />
           <p v-if="record.decided.requested_at" class="quiet">{{ t('legal.compliance.decision.requested', { name: quoted(record.decided.requested_by), moment: formatDateTime(record.decided.requested_at, locale) }) }}</p>
           <p v-if="record.decided.decided_at" class="quiet">{{ t('legal.compliance.decision.decided', { name: quoted(record.decided.decided_by), moment: formatDateTime(record.decided.decided_at, locale) }) }}</p>
-          <p v-if="record.decided.reason" class="quiet" dir="auto">{{ record.decided.reason }}</p>
+          <p v-if="record.decided.reason" class="quiet"><bdi>{{ record.decided.reason }}</bdi></p>
           <p v-if="record.decided.changed_since" class="warn">{{ t('legal.compliance.decision.changedSince') }}</p>
           <router-link v-if="record.decided.state === 'pending'" to="/legal/approvals" class="link">{{ t('legal.compliance.decision.where') }}</router-link>
         </div>

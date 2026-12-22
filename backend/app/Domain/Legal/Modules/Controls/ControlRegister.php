@@ -169,7 +169,7 @@ final readonly class ControlRegister
         }
 
         if ($result !== ControlVocabulary::NOT_EVALUATED && $examined === []) {
-            $problems[] = 'required:evidence_examined';
+            $problems[] = 'required:examined';
         }
 
         if ($result === ControlVocabulary::INEFFECTIVE && blank($input['severity'] ?? null)) {

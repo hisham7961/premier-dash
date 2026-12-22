@@ -47,7 +47,7 @@ function lift(index) {
 </template>
 
 <style scoped>
-.steps { display: grid; gap: 12px; margin: 0 0 12px; padding-inline-start: 1.5rem; }
+.steps { display: grid; gap: 12px; margin: 0 0 12px; padding-inline-start: 1.5rem; list-style: decimal; }
 .step { padding-inline-start: 4px; }
 .step::marker { font-weight: 600; color: var(--text-muted); }
 .step__names { display: grid; gap: 8px; }

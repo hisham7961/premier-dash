@@ -17,7 +17,7 @@ import UiInput from '../../UiInput.vue';
 import { compliance as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
 import { useI18n } from '../../../i18n/index.js';
-import { entryName, entrySummary, pagerOf, recordPlace, said, toneOf } from '../../../lib/compliance.js';
+import { entryName, entrySummary, pagerOf, recordPlace, referenceOf, said, toneOf } from '../../../lib/compliance.js';
 import { formatList, formatNumber } from '../../../lib/format.js';
 
 const props = defineProps({
@@ -90,7 +90,7 @@ function wrong(record) {
         <template #cell-label="{ row }">
           <router-link :to="recordPlace(workspace, row.module, row.id, entity)" class="name">{{ entryName(kind, row, words) }}</router-link>
           <span v-if="!row.names_people && entrySummary(kind, row, words)" class="summary">{{ entrySummary(kind, row, words) }}</span>
-          <span v-if="row.reference" class="summary mono"><bdi>{{ row.reference }}</bdi></span>
+          <span v-if="row.reference" class="summary">{{ referenceOf(kind, row, locale).label }} <bdi class="mono">{{ row.reference }}</bdi></span>
           <span v-for="line in wrong(row)" :key="line" class="wrong">{{ line }}</span>
         </template>
         <template #cell-standing="{ row }">

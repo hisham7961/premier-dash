@@ -5,12 +5,13 @@
  * Nothing here is cleared: no invoice goes to a tax authority from this platform, and a complete one
  * is only complete.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import DataTable from '../../../DataTable.vue';
 import LeadFigure from '../../../LeadFigure.vue';
 import PageSection from '../../../PageSection.vue';
 import ResourceState from '../../../ResourceState.vue';
 import StatusChip from '../../../StatusChip.vue';
+import UiButton from '../../../UiButton.vue';
 import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource, useFilingPeriod } from '../../../../composables/useLegalScope.js';
@@ -50,6 +51,9 @@ const invoiceColumns = computed(() => [
     { key: 'missing', label: t('legal.compliance.invoice.missing') },
 ]);
 const fields = computed(() => (data.value.fields ?? []).map((field) => ({ ...field, id: field.field })));
+const every = ref(false);
+const FEW = 8;
+const short = computed(() => (every.value ? data.value.invoices.data : data.value.invoices.data.slice(0, FEW)));
 const lacking = (row) => formatList([...row.blank, ...row.not_known].map((key) => names.value[key] ?? key), locale.value);
 </script>
 
@@ -86,15 +90,17 @@ const lacking = (row) => formatList([...row.blank, ...row.not_known].map((key) =
     </PageSection>
 
     <PageSection v-if="data.invoices.total > 0" :title="t('legal.compliance.invoice.short')" framed>
-      <DataTable :columns="invoiceColumns" :rows="data.invoices.data">
+      <DataTable :columns="invoiceColumns" :rows="short">
         <template #cell-number="{ value }"><bdi>{{ value }}</bdi></template>
         <template #cell-date="{ value }">{{ formatDate(value, locale) }}</template>
         <template #cell-company="{ row }"><bdi>{{ row.company?.name }}</bdi></template>
         <template #cell-missing="{ row }">{{ lacking(row) }}</template>
       </DataTable>
-      <p v-if="data.invoices.total > data.invoices.data.length" class="more">{{ isolateFigures(t('legal.compliance.invoice.firstOf', { shown: count(data.invoices.data.length), n: count(data.invoices.total) })) }}</p>
+      <div v-if="data.invoices.data.length > FEW" class="more">
+        <UiButton size="sm" variant="ghost" @click="every = !every">{{ every ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: count(data.invoices.data.length) }) }}</UiButton>
+        <span v-if="data.invoices.total > data.invoices.data.length">{{ isolateFigures(t('legal.compliance.invoice.firstOf', { shown: count(data.invoices.data.length), n: count(data.invoices.total) })) }}</span>
+      </div>
     </PageSection>
-
   </ResourceState>
 </template>
 
@@ -109,5 +115,5 @@ const lacking = (row) => formatList([...row.blank, ...row.not_known].map((key) =
 .mandates li + li { border-block-start: 1px solid var(--border); }
 .name { font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
 .name:hover { text-decoration: underline; }
-.more { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--text-muted); border-block-start: 1px solid var(--border); }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 12px; font-size: 13px; color: var(--text-muted); border-block-start: 1px solid var(--border); }
 </style>

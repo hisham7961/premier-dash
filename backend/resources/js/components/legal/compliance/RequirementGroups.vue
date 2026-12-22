@@ -31,6 +31,10 @@ const props = defineProps({
 const { t, tn, locale } = useI18n();
 const count = (n) => formatNumber(n, { locale: locale.value });
 
+/* A column no row fills is room the titles can have. */
+const dated = computed(() => props.requirements.some((row) => row.due_on && row.retired_at === null));
+const owned = computed(() => props.requirements.some((row) => row.owner));
+
 const groups = computed(() => props.words.source_classes
     .map((one) => ({ ...one, rows: props.requirements.filter((row) => row.source_class === one.value) }))
     .filter((group) => group.rows.length > 0)
@@ -72,7 +76,7 @@ function origin(row) {
 </script>
 
 <template>
-  <div class="groups">
+  <div class="groups" :class="{ 'groups--dated': dated, 'groups--owned': owned }">
     <details v-for="group in groups" :key="group.value" class="group" :open="open">
       <summary class="group__head">
         <span class="group__name">{{ said(group, locale) }}</span>
@@ -134,7 +138,13 @@ function origin(row) {
 .group__ended { margin: 0; padding: 8px 16px 12px; font-size: 13px; color: var(--text-muted); }
 /* The same three columns in every group, so that a status is found under the one above it. */
 @media (min-width: 900px) {
-  .row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem 11.5rem 7.5rem; }
+  .groups {
+    --due: 0rem;
+    --owner: 0rem;
+  }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem var(--due) var(--owner); }
+  .groups--dated { --due: 11.5rem; }
+  .groups--owned { --owner: 7.5rem; }
   .row__status { grid-column: 2; }
   .row__due { grid-column: 3; }
   .row__owner { grid-column: 4; }

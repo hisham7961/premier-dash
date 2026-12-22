@@ -15,7 +15,7 @@ import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
 import { choicesFrom, said } from '../../../../lib/compliance.js';
 import { saveResponse, tokenOf } from '../../../../lib/download.js';
-import { formatNumber } from '../../../../lib/format.js';
+import { formatNumber, toApiDate } from '../../../../lib/format.js';
 import { isolateFigures } from '../../../figureText.js';
 import { refusalsOf } from '../../../../lib/refusals.js';
 import { useAuthStore } from '../../../../stores/auth.js';
@@ -89,7 +89,9 @@ async function take(format) {
     taking.value = format;
     try {
         const made = await api.exportReport(props.entity, { ...question.value, dataset: asked.dataset, format });
-        await saveResponse(await exportsApi.download(tokenOf(made.data.download_url)), `${asked.dataset}.${format}`);
+        const file = await exportsApi.download(tokenOf(made.data.download_url));
+        // The server names every table taken from a screen alike, so the name is given here.
+        await saveResponse({ blob: () => file.blob() }, `compliance-${asked.dataset}-${toApiDate(new Date())}.${format}`);
     } catch (error) {
         ui.toast(refusalsOf(error, t, locale.value).join(' '), 'danger');
     } finally {

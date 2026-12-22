@@ -275,18 +275,17 @@ export function workflowFields(t, words, modules) {
     return [
         { key: 'title', type: 'text', label: word('titleEn'), required: true },
         { key: 'title_ar', type: 'text', label: word('titleAr') },
-        { key: 'module_key', type: 'choice', label: word('module'), options: modules },
+        { key: 'module_key', type: 'choice', label: word('module'), options: modules, required: true },
         { key: 'recurrence', type: 'choice', label: word('recurrence'), options: words.recurrences },
         { key: 'starts_on', type: 'date', label: word('startsOn'), when: (values) => values.recurrence !== '' },
         { key: 'owner_user_id', type: 'person', label: t('legal.compliance.form.owner') },
-        { key: 'steps', type: 'steps', label: word('steps') },
+        { key: 'steps', type: 'steps', label: word('steps'), required: true },
     ];
 }
 
 /** What a step says, as the server keeps it. A step nobody named is one nobody meant to add. */
-export const workflowPayload = ({ module_key: module, ...values }) => ({
+export const workflowPayload = (values) => ({
     ...values,
-    ...(module ? { module_key: module } : {}),
     steps: (values.steps ?? []).filter((step) => step.title.trim() !== '').map((step) => ({
         title: step.title.trim(),
         title_ar: step.title_ar?.trim() || null,
@@ -338,7 +337,7 @@ export function costFields(t, words) {
     return [
         { key: 'category', type: 'choice', label: word('category'), required: true, options: words.categories },
         { key: 'state', type: 'choice', label: word('state'), required: true, options: words.states },
-        { key: 'money', type: 'amount', label: word('amount'), required: true },
+        { key: 'amount', type: 'amount', label: word('amount'), required: true },
         { key: 'on_date', type: 'date', label: word('onDate'), required: true },
         { key: 'reference', type: 'text', label: word('reference') },
         { key: 'description', type: 'note', rows: 2, label: word('descriptionEn') },
@@ -349,7 +348,7 @@ export function costFields(t, words) {
 export const costHeld = (entry) => starting({
     category: entry.category,
     state: entry.state,
-    money: { amount: entry.amount, currency: entry.currency },
+    amount: { amount: entry.amount, currency: entry.currency },
     on_date: entry.on_date,
     reference: entry.reference,
     description: entry.description,
@@ -357,6 +356,6 @@ export const costHeld = (entry) => starting({
 });
 
 /** The amount and its currency are two columns there and one thing to a person. */
-export const costPayload = ({ money, ...values }) => ({ ...values, amount: money?.amount ?? null, currency: money?.currency ?? null });
+export const costPayload = ({ amount: written, ...values }) => ({ ...values, amount: written?.amount ?? null, currency: written?.currency ?? null });
 
 export { starting };
