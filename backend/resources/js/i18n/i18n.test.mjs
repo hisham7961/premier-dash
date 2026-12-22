@@ -164,6 +164,7 @@ test('every unavailable reason the server can send has a sentence in both langua
         'rate_not_settled',
         'base_not_mirrored',
         'tax_lines_not_mirrored',
+        'financial_year_not_recorded',
         'recurring_amount_not_recorded',
         'units_do_not_convert',
     ];

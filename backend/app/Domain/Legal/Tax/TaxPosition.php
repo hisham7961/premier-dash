@@ -239,6 +239,29 @@ final class TaxPosition
         return [self::total($rows, 'tax', (string) $currency), self::total($rows, 'base', (string) $currency)];
     }
 
+    /**
+     * The recorded half by itself, for a page that says where an entity stands and judges no sale
+     * against a rule.
+     *
+     * @return array{currency: ?string, collected: Metric, paid: Metric, net: Metric}
+     */
+    public function recorded(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+
+        if (! $disclosure->recorded) {
+            $withheld = TaxDisclosure::withheld('finance.view_tax');
+
+            return ['currency' => $currency, 'collected' => $withheld, 'paid' => $withheld, 'net' => $withheld];
+        }
+
+        [$collected] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
+        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
+
+        return ['currency' => $currency, 'collected' => $collected, 'paid' => $paid, 'net' => $this->net($collected, $paid, $currency)];
+    }
+
     /** @param Collection<int, \stdClass> $rows */
     private static function total(Collection $rows, string $column, string $currency): Metric
     {

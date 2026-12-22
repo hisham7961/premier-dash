@@ -68,7 +68,7 @@ final class EngineReading
         'delivery_status', 'document_type', 'expense_category', 'expiry_window',
         'fiscal_position', 'invoice_status', 'order_status', 'payment_journal',
         'payment_status', 'product_type', 'revenue_category', 'sales_channel', 'stock_location',
-        'subscription_plan', 'subscription_state', 'tax', 'tax_category', 'tax_classification',
+        'subscription_plan', 'subscription_state', 'supplier_country', 'tax', 'tax_category', 'tax_classification',
         'tax_direction', 'tax_group', 'transfer_status', 'warehouse',
     ];
 

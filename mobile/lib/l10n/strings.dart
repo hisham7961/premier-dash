@@ -1102,6 +1102,7 @@ const Map<String, String> _en = {
   'dimension.salesperson': 'Salesperson',
   'dimension.sales_team': 'Sales team',
   'dimension.country': 'Country',
+  'dimension.supplier_country': 'Supplier country',
   'dimension.city': 'City',
   'dimension.currency': 'Currency',
   'dimension.invoice_status': 'Invoicing status',
@@ -1323,6 +1324,8 @@ const Map<String, String> _en = {
       'Some documents of this period charged tax in Odoo and their tax lines have not been copied '
       'here, so the tax posted is not known in full and no part of it is shown as the whole. '
       'Synchronising the invoice taxes again settles it.',
+  'metric.reason.financial_year_not_recorded':
+      'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -4157,6 +4160,7 @@ const Map<String, String> _ar = {
   'dimension.salesperson': 'المندوب',
   'dimension.sales_team': 'فريق المبيعات',
   'dimension.country': 'الدولة',
+  'dimension.supplier_country': 'دولة المورّد',
   'dimension.city': 'المدينة',
   'dimension.currency': 'العملة',
   'dimension.invoice_status': 'حالة الفوترة',
@@ -4364,6 +4368,8 @@ const Map<String, String> _ar = {
       'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة '
       'المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير '
       'من جديد.',
+  'metric.reason.financial_year_not_recorded':
+      'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

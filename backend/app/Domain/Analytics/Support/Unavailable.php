@@ -269,6 +269,13 @@ final class Unavailable
     public const TAX_LINES_NOT_MIRRORED = 'tax_lines_not_mirrored';
 
     /**
+     * A figure for the company's own year, where nobody has said when that year opens.
+     *
+     * Not a gap in Odoo, which has no such field here: a person records it once on the company.
+     */
+    public const FINANCIAL_YEAR_NOT_RECORDED = 'financial_year_not_recorded';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -428,6 +435,10 @@ final class Unavailable
             self::TAX_LINES_NOT_MIRRORED => [
                 'en' => 'Some documents of this period charged tax in Odoo and their tax lines have not been copied here, so the tax posted is not known in full and no part of it is shown as the whole. Synchronising the invoice taxes again settles it.',
                 'ar' => 'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير من جديد.',
+            ],
+            self::FINANCIAL_YEAR_NOT_RECORDED => [
+                'en' => 'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
+                'ar' => 'لم يدوّن أحد متى تبدأ السنة المالية لهذه الشركة، فلا أول يوم لأي رقم عن السنة. دوّنه في صفحة الشركة ليظهر الرقم.',
             ],
             default => [
                 'en' => 'This figure is not available.',

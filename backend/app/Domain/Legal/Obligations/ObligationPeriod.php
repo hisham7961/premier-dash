@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
-use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Profile\FiscalCalendar;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
 use Carbon\CarbonImmutable;
 
@@ -124,71 +123,17 @@ final readonly class ObligationPeriod
     }
 
     /**
-     * The entity's own fiscal year containing this date, labelled by the year it opens in.
-     *
-     * A fiscal year starting 1 April and containing 20 December 2026 runs from 2026-04-01 to
-     * 2027-03-31 and is keyed `FY2026`. Labelling by the opening year rather than the closing one is
-     * a choice, not a standard — jurisdictions differ — so it is written down here and nowhere else,
-     * and the period's own start and end carry the fact of the matter.
-     */
-    /**
      * The entity's own financial year containing this date, or null where none is recorded.
      *
-     * Public because a `financial_year_end` deadline anchor needs the same window this places around
-     * a `fiscal_year` obligation, and two implementations of "when does this company's year end"
-     * would eventually disagree — with a filing deadline hanging off whichever one the caller
-     * happened to use.
+     * Public because a `financial_year_end` deadline is counted from the same window a `fiscal_year`
+     * obligation covers. {@see FiscalCalendar} is the one place that says when a company's year opens
+     * and closes, so the two cannot come to disagree.
      */
     public static function financialYearOf(CarbonImmutable $day, LegalEntity $entity): ?self
     {
-        $fact = LegalEntityFact::query()
-            ->where('legal_entity_id', $entity->id)
-            ->ofKind(LegalFactKey::FISCAL_PERIOD)
-            ->authoritative()
-            ->effectiveOn($day)
-            ->orderByDesc('effective_from')
-            ->orderByDesc('id')
-            ->first();
+        $year = FiscalCalendar::of($entity)->yearOf($day);
 
-        if (! $fact instanceof LegalEntityFact) {
-            return null;
-        }
-
-        /** @var array<string, mixed> $value */
-        $value = is_array($fact->value) ? $fact->value : [];
-        $month = $value['start_month'] ?? null;
-        $dayOfMonth = $value['start_day'] ?? null;
-
-        if (! self::isWholeNumber($month) || ! self::isWholeNumber($dayOfMonth)) {
-            return null;
-        }
-
-        $month = (int) $month;
-        $dayOfMonth = (int) $dayOfMonth;
-
-        if ($month < 1 || $month > 12 || $dayOfMonth < 1 || $dayOfMonth > 31) {
-            return null;
-        }
-
-        $opensThisYear = $day->setDate($day->year, $month, 1)->startOfDay();
-
-        // A fiscal year opening on the 31st of a 30-day month: the recorded day does not exist in
-        // that month. Clamping to the month's last day is what every calendar does with it, and it
-        // is stated here rather than left to the date library to decide silently.
-        $opensThisYear = $opensThisYear->setDay(min($dayOfMonth, $opensThisYear->daysInMonth));
-
-        $opens = $day->lessThan($opensThisYear) ? $opensThisYear->subYear() : $opensThisYear;
-
-        return new self(
-            'FY'.$opens->format('Y'),
-            $opens,
-            $opens->addYear()->subDay()->endOfDay(),
-        );
-    }
-
-    private static function isWholeNumber(mixed $value): bool
-    {
-        return is_int($value) || (is_string($value) && preg_match('/^\d{1,2}$/', trim($value)) === 1);
+        return $year === null ? null : new self($year->name, $year->from, $year->to->endOfDay());
     }
 
     /**
