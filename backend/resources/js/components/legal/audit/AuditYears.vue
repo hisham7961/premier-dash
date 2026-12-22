@@ -2,8 +2,9 @@
 /*
  * The same checks over every year back to the beginning, and what became of each.
  *
- * A year the books do not reach is in the table with the others, because leaving it out would let
- * the first year held pass for the first year there was.
+ * The years nothing is held for are named in one sentence beside the count. A row of noughts for each
+ * would read as years with nothing wrong, and leaving them out would let the first year held pass for
+ * the first year there was.
  */
 import { computed, ref, watch } from 'vue';
 import AuditBar from './AuditBar.vue';
@@ -22,7 +23,7 @@ import { useHistoryRun } from '../../../composables/useBooks.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
-import { booksQuery, counted, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
+import { booksQuery, counted, holdsNothing, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
 import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ answer: { type: Object, required: true } });
@@ -41,7 +42,20 @@ const run = computed(() => history.data.value?.run ?? null);
 const running = computed(() => (run.value?.state === 'open' ? run.value : null));
 const number = (value) => formatNumber(value, { locale: locale.value });
 
-const years = computed(() => (run.value?.stretches ?? []).map((stretch) => {
+const stretches = computed(() => run.value?.stretches ?? []);
+
+/** From the first of them to the last: `Mar 1, 2015 – Dec 31, 2023`. */
+const unheld = computed(() => {
+    const days = stretches.value.filter(holdsNothing);
+
+    return days.length === 0 ? null : formatDateRange(
+        days.map(({ from }) => from).sort()[0],
+        days.map(({ to }) => to).sort().at(-1),
+        locale.value,
+    );
+});
+
+const years = computed(() => stretches.value.filter((stretch) => !holdsNothing(stretch)).map((stretch) => {
     const outcomes = outcomesOf(stretch.checks);
 
     return {
@@ -107,7 +121,10 @@ watch(() => company.value.id, act.forget);
       kind="count"
       :statement="run === null ? t('legal.audit.years.never') : null"
     >
-      <template v-if="run === null" #answer><p class="said">{{ t('legal.audit.years.neverBody') }}</p></template>
+      <template #answer>
+        <p v-if="run === null" class="said">{{ t('legal.audit.years.neverBody') }}</p>
+        <p v-else-if="unheld" class="said">{{ isolateFigures(t('legal.audit.years.unheld', { days: unheld })) }}</p>
+      </template>
       <template v-if="run !== null" #default>
         <p class="days figures">{{ isolateFigures(formatDateRange(run.from, run.to, locale)) }}</p>
         <ul class="lines figures">
@@ -119,9 +136,9 @@ watch(() => company.value.id, act.forget);
     <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
     <PageSection
-      v-if="run !== null"
+      v-if="years.length > 0"
       :title="t('legal.audit.years.table')"
-      :subtitle="isolateFigures(t('legal.audit.years.tableNote', { total: number(run.stretches[0]?.checks.length ?? 0) }))"
+      :subtitle="isolateFigures(t('legal.audit.years.tableNote', { total: number(stretches[0].checks.length) }))"
       framed
     >
       <DataTable :columns="columns" :rows="years" row-key="year" :row-to="yearPage">

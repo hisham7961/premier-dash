@@ -38,5 +38,5 @@ const { locale } = useI18n();
 .reasons p { margin: 0; line-height: 1.7; }
 .reasons__names { font-size: 14px; font-weight: 600; color: var(--text); }
 .reasons__why { max-width: 76ch; font-size: 13.5px; color: var(--text-muted); }
-.reasons__act { margin-inline-start: 4px; font-weight: 600; color: var(--brand-ink); }
+.reasons__act { font-weight: 600; color: var(--brand-ink); }
 </style>

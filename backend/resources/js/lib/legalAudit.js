@@ -2,7 +2,7 @@
  * Reading what the audit answers: the words written for this reader, each reason once, and what
  * became of each check.
  */
-import { formatDateRange } from './format.js';
+import { formatDateRange, formatNumber } from './format.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
 
@@ -29,6 +29,9 @@ export function outcomesOf(checks) {
         notReached: of('not_attempted'),
     };
 }
+
+/** A stretch no record is held for: every check says so of itself, and there is one thing to tell. */
+export const holdsNothing = ({ checks }) => checks.length > 0 && checks.every(({ state, code }) => state === 'not_checked' && code === 'outside_coverage');
 
 /** How many of the checks looked at these books, whatever they found there. */
 export const madeCount = (checks) => checks.filter((check) => check.state === 'found' || check.state === 'clean').length;
@@ -70,10 +73,22 @@ export function periodLabel(key, { t, locale }) {
     return monthLabel(key, locale);
 }
 
+/** How many periods could not be compared, or that none could, where there is anything to say of it. */
+export function notComparedLine({ total, examined, not_checked: notCompared }, { tn, locale }) {
+    if (notCompared === 0) return null;
+
+    return tn(`legal.audit.law.${examined === 0 && notCompared === total ? 'noneCompared' : 'someNotCompared'}`, notCompared, {
+        n: formatNumber(notCompared, { locale }),
+    });
+}
+
 /** `2026-03` as "Mar 2026". */
 export function monthLabel(key, locale) {
     return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
 }
+
+/** What the books call the record: a month in words, and nothing where a finding is about no record. */
+export const recordName = ({ kind, reference }, locale) => (kind === 'month' && reference ? monthLabel(reference, locale) : reference) || null;
 
 export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informational: 'neutral' };
 

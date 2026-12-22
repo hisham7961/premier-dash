@@ -22,13 +22,11 @@ const history = useHistoryRun(() => companyId.value);
 const run = computed(() => history.data.value?.run ?? null);
 const stretch = computed(() => run.value?.stretches.find(({ from }) => from.startsWith(year.value)) ?? null);
 
-const subtitle = computed(() => (stretch.value === null ? null : isolateFigures([
-    run.value.company.name,
-    t('legal.audit.made', {
-        done: formatNumber(madeCount(stretch.value.checks), { locale: locale.value }),
-        total: formatNumber(stretch.value.checks.length, { locale: locale.value }),
-    }),
-].join(locale.value === 'ar' ? '، ' : ', '))));
+const subtitle = computed(() => (stretch.value === null ? null : isolateFigures(t('legal.audit.years.madeIn', {
+    done: formatNumber(madeCount(stretch.value.checks), { locale: locale.value }),
+    total: formatNumber(stretch.value.checks.length, { locale: locale.value }),
+    company: run.value.company.name,
+}))));
 
 const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: booksQuery(run.value.company.id, { year: year.value }) });
 </script>

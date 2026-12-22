@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
+import NothingFound from './NothingFound.vue';
 import PageSection from '../../PageSection.vue';
 import ReasonList from './ReasonList.vue';
 import StatusChip from '../../StatusChip.vue';
@@ -48,10 +49,16 @@ const rows = computed(() => (props.counts === 'standing'
 const columns = computed(() => [
     { key: 'check', label: t('legal.audit.col.check'), primary: true, prose: true },
     { key: 'severity', label: t('legal.audit.col.severity') },
-    ...(props.counts === 'standing'
-        ? ['open', 'fresh', 'explained'].map((key) => ({ key, label: t(`legal.audit.col.${key}`), numeric: true }))
-        : [{ key: 'affected', label: t('legal.audit.col.records'), numeric: true, sentence: true }]),
+    props.counts === 'standing'
+        ? { key: 'open', label: t('legal.audit.col.open'), numeric: true }
+        // The cells are sentences, `300 or more`, and stand under their heading all the same.
+        : { key: 'affected', label: t('legal.audit.col.records'), numeric: true, sentence: true, align: 'end' },
 ]);
+
+const many = (key, count) => count > 0 && tn(`legal.audit.${key}`, count, { n: number(count) });
+
+/** What is new among them and what has been explained, where there is any of either. */
+const beside = (check) => formatList([many('freshHere', check.new), many('explainedHere', check.explained)].filter(Boolean), locale.value);
 
 /** `300 or more`: a check stops naming records at a limit, and the count is then the least there are. */
 const affected = (check) => (check.capped ? t('legal.audit.atLeast', { n: number(check.affected) }) : number(check.affected));
@@ -59,7 +66,7 @@ const affected = (check) => (check.capped ? t('legal.audit.atLeast', { n: number
 const unread = computed(() => byReason(outcomes.value.notMade, locale.value).map((group) => ({
     ...group,
     names: group.rows.map(titled),
-    ...(group.code === 'not_classified' && props.mayClassify
+    ...(group.code === 'accounts_not_named' && props.mayClassify
         ? { to: { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }, action: t('legal.audit.classify') }
         : {}),
 })));
@@ -73,16 +80,16 @@ const quiet = computed(() => [
 
 <template>
   <PageSection :title="title" framed>
-    <DataTable :columns="columns" :rows="rows" row-key="check" :row-to="to" :empty-text="t('legal.audit.foundNone')">
+    <NothingFound v-if="rows.length === 0" :text="t('legal.audit.foundNone')" />
+    <DataTable v-else :columns="columns" :rows="rows" row-key="check" :row-to="to">
       <template #cell-check="{ row }">
         <router-link :to="to(row)" class="name" @click.stop>{{ titled(row) }}</router-link>
+        <span v-if="counts === 'standing' && beside(row)" class="beside">{{ isolateFigures(beside(row)) }}</span>
       </template>
       <template #cell-severity="{ row }">
         <StatusChip :tone="SEVERITY_TONES[row.severity]" :label="t(`legal.audit.severity.${row.severity}`)" />
       </template>
       <template #cell-open="{ row }">{{ number(row.open) }}</template>
-      <template #cell-fresh="{ row }">{{ number(row.new) }}</template>
-      <template #cell-explained="{ row }">{{ number(row.explained) }}</template>
       <template #cell-affected="{ row }">{{ isolateFigures(affected(row)) }}</template>
     </DataTable>
   </PageSection>
@@ -108,6 +115,7 @@ const quiet = computed(() => [
 <style scoped>
 .name { font-weight: 600; color: var(--text); }
 .name:hover { color: var(--brand-ink); }
+.beside { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .quiet > :deep(* + *) { border-block-start: 0; }
 .quiet__names { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .quiet__names span { margin-inline-start: 6px; color: var(--text-subtle); }

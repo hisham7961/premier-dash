@@ -8,6 +8,7 @@ import CheckAgain from '../../components/legal/audit/CheckAgain.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
+import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import MoneyText from '../../components/MoneyText.vue';
 import PageSection from '../../components/PageSection.vue';
 import RecordState from '../../components/legal/RecordState.vue';
@@ -22,7 +23,7 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
-import { booksQuery, inLanguage, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { booksQuery, inLanguage, recordName, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
 
@@ -46,7 +47,8 @@ const options = computed(() => STATES.map((value) => ({ value, label: t(`legal.a
 const words = (of, key) => inLanguage(locale.value, of?.[key], of?.[`${key}_ar`]);
 
 /** What was found, in the check's own words, or the record's own name where it has none. */
-const said = (row) => words(row, 'note') ?? row.reference;
+const called = (row) => recordName(row, locale.value);
+const said = (row) => words(row, 'note') ?? called(row);
 
 const columns = computed(() => [
     { key: 'note', label: t('legal.audit.col.note'), primary: true, prose: true },
@@ -82,11 +84,12 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
           {{ isolateFigures(t('legal.audit.check.year', { year: filters.year })) }}
           <button type="button" class="link" @click="set({ year: null })">{{ t('legal.audit.check.everyYear') }}</button>
         </p>
-        <DataTable :columns="columns" :rows="rows" :row-to="findingPage" :empty-text="t(`legal.audit.check.empty.${state}`)">
+        <NothingFound v-if="rows.length === 0" :text="t(`legal.audit.check.empty.${state}`)" />
+        <DataTable v-else :columns="columns" :rows="rows" :row-to="findingPage">
           <template #cell-note="{ row }">
             <router-link :to="findingPage(row)" class="note" @click.stop>{{ isolateFigures(said(row)) }}</router-link>
             <span class="note__more">
-              <bdi v-if="said(row) !== row.reference" class="mono">{{ row.reference }}</bdi>
+              <bdi v-if="called(row) !== null && said(row) !== called(row)" :class="{ mono: row.kind !== 'month' }">{{ called(row) }}</bdi>
               <StatusChip v-if="row.new" tone="info" :label="t('legal.audit.state.new')" />
             </span>
           </template>
@@ -106,9 +109,9 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 
 <style scoped>
 .about { max-width: 76ch; }
-.about__whose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; font-weight: 600; color: var(--text); }
-.about h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .about p { margin: 0; line-height: 1.75; }
+.about .about__whose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-block-end: 16px; font-weight: 600; color: var(--text); }
+.about h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .narrowed { margin: 0; padding: 10px 14px; font-size: 13.5px; color: var(--text-muted); background: var(--surface-sunken); }
 .link { padding: 0; font: inherit; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }

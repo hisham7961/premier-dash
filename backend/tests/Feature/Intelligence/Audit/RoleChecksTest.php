@@ -89,7 +89,7 @@ final class RoleChecksTest extends AuditTestCase
 
         $result = $this->examine($key);
 
-        self::assertSame([CheckResult::NOT_CHECKED, CheckResult::NOT_CLASSIFIED], [$result->status, $result->code]);
+        self::assertSame([CheckResult::NOT_CHECKED, CheckResult::ACCOUNTS_NOT_NAMED], [$result->status, $result->code]);
     }
 
     /** The other company has named its accounts. That is about its books. */
@@ -99,7 +99,7 @@ final class RoleChecksTest extends AuditTestCase
         $sister = (new MirroredBooks($this->sister, 5000))->readEverything();
         $this->role($sister->account('equity', 'Sister capital'), AccountRoles::OWNER_CAPITAL, $this->sister);
 
-        self::assertSame(CheckResult::NOT_CLASSIFIED, $this->examine('owner_movements')->code);
+        self::assertSame(CheckResult::ACCOUNTS_NOT_NAMED, $this->examine('owner_movements')->code);
         self::assertSame(CheckResult::NOTHING_TO_EXAMINE, $this->examine('owner_movements', [$this->sister])->code);
     }
 

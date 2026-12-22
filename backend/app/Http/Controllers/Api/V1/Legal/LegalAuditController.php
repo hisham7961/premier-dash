@@ -302,7 +302,8 @@ class LegalAuditController extends Controller
             // used — and a reader is never left to infer that an empty early year means a clean one.
             'formation_on_record' => $run->formation_on_record?->toDateString(),
             'earliest_mirrored_document' => $run->earliest_mirrored_document?->toDateString(),
-            'periods' => [
+            // Under a name of its own. The periods themselves, on the answer about one run, are a list.
+            'period_counts' => [
                 'total' => (int) $run->periods_total,
                 'examined' => (int) $run->periods_examined,
                 'not_checked' => (int) $run->periods_not_checked,

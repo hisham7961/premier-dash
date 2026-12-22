@@ -82,7 +82,7 @@ final class DeferredRevenue extends CompanyCheck
             return CheckResult::notChecked(self::said(
                 'No account has been named as deferred revenue, so what was put aside for later cannot be told from any other liability.',
                 'لم يُسمَّ أي حساب على أنه للإيرادات المؤجلة، فلا يمكن تمييز ما أُجِّل من أي التزام آخر.',
-            ), CheckResult::NOT_CLASSIFIED);
+            ), CheckResult::ACCOUNTS_NOT_NAMED);
         }
 
         $accounts = $this->accounts($books);

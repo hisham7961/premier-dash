@@ -114,7 +114,7 @@ final class HistoricalAuditApiTest extends TestCase
             ->assertCreated()
             ->json();
 
-        self::assertSame(2, $created['data']['periods']['total']);
+        self::assertSame(2, $created['data']['period_counts']['total']);
         self::assertSame('2024-01-01', $created['data']['scope']['from']);
         self::assertSame('2025-12-31', $created['data']['scope']['to']);
         self::assertSame('2025-06-15', $created['data']['earliest_mirrored_document']);
@@ -129,6 +129,11 @@ final class HistoricalAuditApiTest extends TestCase
             ->json();
 
         self::assertSame(['2024', '2025'], array_column($body['data']['periods'], 'key'));
+        // How many, beside which, and under the same name wherever a run is told about.
+        $counts = ['total' => 2, 'examined' => 1, 'not_checked' => 1, 'not_attempted' => 0];
+        self::assertEquals($counts, $body['data']['period_counts']);
+        self::assertEquals($counts, $created['data']['period_counts']);
+        self::assertArrayNotHasKey('periods', $created['data']);
         self::assertSame([], $body['data']['not_attempted']);
         self::assertSame([], $body['data']['withheld']);
 
@@ -345,8 +350,8 @@ final class HistoricalAuditApiTest extends TestCase
                 'frequency' => AuditPeriod::MONTH, 'from' => '2025-01-01', 'to' => '2026-06-30',
             ])->assertCreated()->json();
 
-        self::assertSame(18, $created['data']['periods']['total']);
-        self::assertSame(6, $created['data']['periods']['not_attempted']);
+        self::assertSame(18, $created['data']['period_counts']['total']);
+        self::assertSame(6, $created['data']['period_counts']['not_attempted']);
         self::assertSame(LegalAuditRun::OPEN, $created['data']['state']);
         self::assertSame(12, $created['meta']['pass']['periods_settled']);
 
@@ -356,7 +361,7 @@ final class HistoricalAuditApiTest extends TestCase
             ->json();
 
         self::assertSame(6, $advanced['meta']['pass']['periods_settled']);
-        self::assertSame(0, $advanced['data']['periods']['not_attempted']);
+        self::assertSame(0, $advanced['data']['period_counts']['not_attempted']);
         self::assertSame(LegalAuditRun::COMPLETE, $advanced['data']['state']);
         self::assertSame(2, $advanced['data']['passes_run']);
     }

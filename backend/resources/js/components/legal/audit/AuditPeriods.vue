@@ -19,9 +19,9 @@ import { isolateFigures } from '../../figureText.js';
 import { useEntityResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
-import { counted, inLanguage } from '../../../lib/legalAudit.js';
+import { counted, inLanguage, notComparedLine } from '../../../lib/legalAudit.js';
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const router = useRouter();
 const comparisons = useEntityResource((entity, signal) => api.comparisons(entity, signal));
 
@@ -31,9 +31,9 @@ const range = ({ scope }) => isolateFigures(formatDateRange(scope.from, scope.to
 
 const rows = computed(() => (comparisons.data.value?.data ?? []).map((run) => ({
     ...run,
-    compared: run.periods.examined,
-    notCompared: run.periods.not_checked,
-    notReached: run.periods.not_attempted,
+    compared: run.period_counts.examined,
+    notCompared: run.period_counts.not_checked,
+    notReached: run.period_counts.not_attempted,
 })));
 const latest = computed(() => rows.value[0] ?? null);
 
@@ -56,6 +56,8 @@ const scope = computed(() => (latest.value === null ? [] : [
         : t('legal.audit.years.earliest', { date: formatDate(latest.value.earliest_mirrored_document, locale.value) }),
 ].map(isolateFigures)));
 
+const short = computed(() => (latest.value === null ? null : notComparedLine(latest.value.period_counts, { tn, locale: locale.value })));
+
 const page = (run, query = {}) => ({ name: 'legal.audit.comparison', params: { run: run.id }, query });
 
 const asking = ref(false);
@@ -70,6 +72,7 @@ const asking = ref(false);
       :statement="latest === null ? t('legal.audit.law.never') : null"
     >
       <template #answer>
+        <p v-if="short" class="said">{{ isolateFigures(short) }}</p>
         <p class="said">{{ t(latest === null ? 'legal.audit.law.neverBody' : 'legal.audit.law.leadNote') }}</p>
         <UiButton v-if="meta.may?.run" class="act" :variant="latest === null ? 'primary' : 'secondary'" @click="asking = true">
           {{ t('legal.audit.law.compare') }}

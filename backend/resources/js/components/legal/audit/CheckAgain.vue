@@ -19,7 +19,7 @@ import { useAct } from '../../../composables/useAct.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber, toApiDate } from '../../../lib/format.js';
-import { inLanguage } from '../../../lib/legalAudit.js';
+import { inLanguage, recordName } from '../../../lib/legalAudit.js';
 
 const props = defineProps({
     check: { type: String, required: true },
@@ -82,7 +82,7 @@ const verdict = computed(() => {
       <FigureRows v-if="table" :table="table" />
       <ul v-if="result?.evidence.length > 0" class="records">
         <li v-for="(row, index) in result.evidence" :key="index">
-          <RecordLink :reference="row.reference" :link="row.link" :company-id="companyId" />
+          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :link="row.link" :company-id="companyId" />
           <span>{{ isolateFigures([words(row, 'note'), row.date && formatDate(row.date, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')) }}</span>
         </li>
       </ul>

@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\CompanyBooks;
 use App\Domain\Intelligence\Audit\CompanyCheck;
+use App\Domain\Intelligence\Audit\Fact;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
 use App\Domain\Tax\TaxConsistency;
@@ -92,13 +93,18 @@ final class TaxSettingsAgreement extends CompanyCheck
             ), CheckResult::NEVER_SYNCHRONISED);
         }
 
+        $settings = CompanyTaxSetting::forCompany($books->companyId);
+        $unstated = $settings->registration_state === CompanyTaxSetting::UNKNOWN;
         $findings = $this->consistency->findingsFor($books->companyId, $books->range);
-        $figures = ['tax_disagreements' => count($findings), 'companies_examined' => 1];
-        $unstated = CompanyTaxSetting::forCompany($books->companyId)->registration_state === CompanyTaxSetting::UNKNOWN;
+        $lines = $books->during($books->table('invoice_taxes', 't'), 't.invoice_date')->where('t.move_state', 'posted')->count();
+        $taxes = $books->table('taxes', 't')->where('t.active', true)->count();
+        // The settings themselves are one of the records read.
+        $examined = 1 + $lines + $taxes;
+        $figures = ['tax_disagreements' => count($findings), 'tax_lines_examined' => $lines, 'taxes_examined' => $taxes];
 
         // Two sides are compared here, and an owner who has said nothing has given only one.
         if ($findings === [] && $unstated) {
-            return $books->during($books->table('invoice_taxes', 't'), 't.invoice_date')->where('t.move_state', 'posted')->exists()
+            return $lines > 0
                 ? CheckResult::notChecked(self::said(...self::UNSTATED), CheckResult::NOT_CLASSIFIED)
                 : self::nothing(
                     'No tax was recorded in this period, and nobody has said whether the company is registered for tax, so there is nothing to compare.',
@@ -107,13 +113,14 @@ final class TaxSettingsAgreement extends CompanyCheck
         }
 
         if ($findings === []) {
-            return CheckResult::clean(1, $figures);
+            return CheckResult::clean($examined, $figures);
         }
 
         $evidence = array_map(static fn (array $finding): array => [
             'kind' => 'tax_setting',
             'condition' => (string) $finding['code'],
-            'reference' => (string) $finding['code'],
+            // No document stands behind a setting, so there is no reference to give.
+            'reference' => '',
             'company_id' => $books->companyId,
             'title' => (string) $finding['title'],
             'title_ar' => (string) $finding['title_ar'],
@@ -124,7 +131,7 @@ final class TaxSettingsAgreement extends CompanyCheck
             'currency' => null,
             'note' => (string) $finding['title'],
             'note_ar' => (string) $finding['title_ar'],
-            'values' => [],
+            'values' => self::facts($finding, $settings),
             'record_id' => null,
             'odoo_id' => null,
             // A setting is one fact about a company, not one a month.
@@ -134,7 +141,7 @@ final class TaxSettingsAgreement extends CompanyCheck
         ], array_slice($findings, 0, $books->evidenceLimit));
 
         return CheckResult::found(
-            examined: 1,
+            examined: $examined,
             affected: count($findings),
             evidence: $evidence,
             evidenceCapped: count($findings) > $books->evidenceLimit,
@@ -142,5 +149,31 @@ final class TaxSettingsAgreement extends CompanyCheck
             affectedPeriods: $books->months(),
             unjudged: $unstated ? [self::leftOut(true, ...self::UNSTATED)] : [],
         );
+    }
+
+    /**
+     * What the tax engine counted, and the day it counted from where there is one.
+     *
+     * @param  array<string, mixed>  $finding
+     * @return list<array<string, mixed>>
+     */
+    private static function facts(array $finding, CompanyTaxSetting $settings): array
+    {
+        $counted = $finding['evidence'];
+        $examples = $counted['examples'] ?? [];
+
+        return Fact::held([
+            Fact::count('Tax lines recorded', 'السطور الضريبية المسجَّلة', $counted['lines'] ?? null),
+            Fact::money('Tax recorded', 'الضريبة المسجَّلة', $counted['amount'] ?? null, $counted['currency'] ?? null),
+            Fact::date('Registered from', 'مسجَّلة منذ', $finding['code'] === TaxConsistency::RECORDED_BEFORE_REGISTRATION ? $settings->registered_from?->toDateString() : null),
+            Fact::date('Registered until', 'مسجَّلة حتى', $finding['code'] === TaxConsistency::RECORDED_AFTER_REGISTRATION_LAPSED ? $settings->registered_until?->toDateString() : null),
+            Fact::count('Taxes concerned', 'الضرائب المعنيّة', $counted['count'] ?? null),
+            Fact::text(
+                count($examples) < ($counted['count'] ?? 0) ? 'Some of them' : 'Which ones',
+                count($examples) < ($counted['count'] ?? 0) ? 'بعضها' : 'أسماؤها',
+                $examples === [] ? null : implode(', ', $examples),
+            ),
+            Fact::count('Registration numbers Odoo holds', 'أرقام التسجيل الموجودة في أودو', $counted['known_to_odoo'] ?? null),
+        ]);
     }
 }
