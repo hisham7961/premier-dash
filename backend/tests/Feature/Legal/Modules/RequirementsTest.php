@@ -483,14 +483,21 @@ final class RequirementsTest extends TestCase
     public function the_review_of_a_requirement_is_somebodys_task(): void
     {
         $id = (int) $this->enter('contract')->json('data.id');
-
-        $this->actingAs($this->manager())->postJson($this->url("compliance-requirements/{$id}/review-task"), [
+        $ask = fn () => $this->actingAs($this->manager())->postJson($this->url("compliance-requirements/{$id}/review-task"), [
             'assigned_to' => $this->reader()->id, 'target_on' => now()->addWeek()->toDateString(),
         ])->assertCreated();
+        $ask();
 
         $this->assertDatabaseHas('tasks', [
             'kind' => 'compliance_review', 'subject_id' => $id, 'assigned_to' => $this->reader()->id,
             'legal_entity_id' => $this->entity()->id,
+        ]);
+
+        // Asked for twice it is still one review, and one line on the trail.
+        $ask();
+        $line = DB::table('audit_logs')->where('action', 'legal.task.opened')->sole();
+        self::assertSame([$this->manager()->id, $this->entity()->id, $this->reader()->id], [
+            $line->user_id, json_decode($line->context, true)['legal_entity_id'], json_decode($line->context, true)['assigned_to'],
         ]);
     }
 
