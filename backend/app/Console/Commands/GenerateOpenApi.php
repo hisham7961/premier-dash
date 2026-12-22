@@ -1473,6 +1473,8 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.brands.mappings.store' => 'Add a rule that claims products by SKU prefix, category or name.',
         'api.v1.admin.brands.mappings.destroy' => 'Remove a rule.',
         'api.v1.admin.brands.products.assign' => 'Assign products by hand. This wins over every rule, now and later.',
+        'api.v1.admin.account-roles.index' => 'One company\'s accounts that could belong to owners, lenders, later income, stock or depreciation, with the role somebody gave each.',
+        'api.v1.admin.account-roles.update' => 'Give one account a role, or take it back with null.',
         'api.v1.admin.expense-categories.index' => "One company's expense accounts, the category each carries and which categories nobody has assigned.",
         'api.v1.admin.expense-categories.discover' => "Classify the accounts Odoo's own account types already identify: cost of revenue and depreciation, and nothing else.",
         'api.v1.admin.expense-categories.update' => 'Assign an expense category to one account.',

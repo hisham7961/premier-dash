@@ -60,6 +60,10 @@ final class HttpCompanyScopeTest extends TestCase
             'kind' => 'rechecks',
             'why' => 'Same shape as the revenue categories.',
         ],
+        'Controllers/Api/V1/Admin/AccountRoleController.php::update' => [
+            'kind' => 'rechecks',
+            'why' => 'Same shape again: one account, and `isGranted` on its company.',
+        ],
         'Controllers/Api/V1/TaxController.php::settings' => [
             'kind' => 'narrowed',
             'why' => 'The loop runs over `grantedCompanies()` and filters each company\'s taxes '

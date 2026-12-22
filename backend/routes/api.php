@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
@@ -2447,6 +2448,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [ExpenseCategoryController::class, 'index'])->name('index');
                         Route::post('discover', [ExpenseCategoryController::class, 'discover'])->name('discover');
                         Route::patch('{account}', [ExpenseCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
+                    });
+
+                // The accounts no type of Odoo's describes: owners, lenders, later income, stock.
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('account-roles')->name('account-roles.')->group(function (): void {
+                        Route::get('/', [AccountRoleController::class, 'index'])->name('index');
+                        Route::patch('{account}', [AccountRoleController::class, 'update'])
                             ->whereNumber('account')->name('update');
                     });
 

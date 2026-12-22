@@ -47,6 +47,9 @@ final class AccountRoles
     /** @var list<string> */
     public const OF_LOANS_AND_DISTRIBUTIONS = [self::LOAN_RECEIVED, self::LOAN_GIVEN, self::LOAN_INTEREST, self::DIVIDENDS];
 
+    /** What Odoo's own type already names: trade debtors, trade creditors, cash. No role is any of them. */
+    private const ALREADY_SAID = ['asset_receivable', 'asset_cash', 'liability_payable'];
+
     /**
      * `groups` are the parts of the chart the role can sit in, in Odoo's own words. A loan received
      * on an income account is a slip of the hand, and it is refused instead of recorded.
@@ -148,7 +151,7 @@ final class AccountRoles
             return null;
         }
 
-        if (! in_array($account->internal_group, self::catalogue()[$role]['groups'] ?? [], true)) {
+        if (! self::fits($role, $account)) {
             throw new InvalidArgumentException("An account in the group `{$account->internal_group}` cannot be `{$role}`.");
         }
 
@@ -158,11 +161,21 @@ final class AccountRoles
         );
     }
 
+    /** Can this role sit in the part of the chart where Odoo keeps this account? */
+    public static function fits(string $role, AccountingAccount $account): bool
+    {
+        return in_array($account->internal_group, self::catalogue()[$role]['groups'] ?? [], true)
+            && ! in_array($account->account_type, self::ALREADY_SAID, true);
+    }
+
+    /** The role an account has, or null while nobody has given it one. */
+    public static function of(AccountingAccount $account): ?string
+    {
+        return AccountRole::query()->withoutGlobalScopes()->where('accounting_account_id', $account->id)->value('role');
+    }
+
     /**
      * The accounts of a company that some role could sit on, with the one each has.
-     *
-     * Trade receivables, trade payables, bank and cash are left out: Odoo's type already says what
-     * those are, and none of these roles is any of them.
      *
      * @return array<int, array{role: ?string, code: ?string, name: ?string, group: string, note: ?string}>
      */
@@ -176,7 +189,7 @@ final class AccountRoles
             ->where('odoo_connection_id', $company->odoo_connection_id)
             ->where('company_id', $company->id)
             ->whereIn('internal_group', array_values(array_unique(array_merge(...array_column(self::catalogue(), 'groups')))))
-            ->whereNotIn('account_type', ['asset_receivable', 'asset_cash', 'liability_payable'])
+            ->whereNotIn('account_type', self::ALREADY_SAID)
             ->orderBy('code')->orderBy('id')
             ->get()
             ->mapWithKeys(static fn (AccountingAccount $account): array => [(int) $account->id => [
