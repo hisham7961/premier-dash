@@ -14,15 +14,15 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Withholding, payroll and customs over one period — V4 §10's other tax types.
+ * Withholding, payroll, customs and corporate income over one period — V4 §10's other tax types.
  *
  * The engine is {@see OtherTaxPosition}; this is the period, the permission and the sentences.
  * The sales tax has its own route, because it has a recorded figure to compare its estimate
- * against and these three have nothing of the kind.
+ * against and none of these has anything of the kind.
  *
  * ## Most of this endpoint's job is to say no clearly
  *
- * Two of the three taxes cannot be measured from this platform's records at all, and the payload
+ * Three of the four taxes cannot be measured from this platform's records at all, and the payload
  * says so by name rather than returning nought or omitting them. The second would be worse: a
  * tax absent from a payload reads as a tax with nothing owed, and §10 asks for the other tax
  * types precisely so that somebody can see where they stand on each.
@@ -57,8 +57,8 @@ class LegalOtherTaxesController extends Controller
             'data' => $this->position->for($entity, $period['from'], $period['to'], $disclosure),
             'meta' => [
                 'estimate_note' => __('legal.tax_position_estimate_is_not_a_filing'),
-                // The sentence this endpoint exists to carry. Without it a reader sees two taxes
-                // reported as unavailable and concludes the sync is broken, which it is not.
+                // The sentence this endpoint exists to carry. Without it a reader sees most of
+                // these reported as unavailable and concludes the sync is broken, which it is not.
                 'unmeasured_note' => __('legal.other_taxes_some_bases_are_not_mirrored'),
                 'withholding_note' => __('legal.other_taxes_residence_is_approximated_by_country'),
                 'may_read_recorded' => $disclosure->recorded,

@@ -69,16 +69,18 @@ final class OtherTaxesApiTest extends TestCase
 
         self::assertSame(self::PERIOD, $body['data']['period']);
 
-        foreach ([TaxType::WITHHOLDING, TaxType::PAYROLL, TaxType::CUSTOMS] as $tax) {
-            self::assertArrayHasKey($tax, $body['data']['taxes'], $tax.' must be present even when it cannot be measured');
-        }
+        self::assertSame(
+            [TaxType::WITHHOLDING, TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME],
+            array_keys($body['data']['taxes']),
+            'every tax must be present even when it cannot be measured',
+        );
 
         self::assertArrayNotHasKey(TaxType::VAT, $body['data']['taxes']);
         self::assertSame(TaxType::VAT, $body['data']['sales_tax_is_elsewhere']['tax']);
     }
 
     #[Test]
-    public function payroll_and_customs_say_the_base_is_not_mirrored(): void
+    public function payroll_customs_and_corporate_income_say_the_base_is_not_mirrored(): void
     {
         $entity = $this->linkedEntity();
 
@@ -89,7 +91,7 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
-        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS] as $tax) {
+        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME] as $tax) {
             $row = $body['data']['taxes'][$tax];
             self::assertSame('unavailable', $row['base']['state'], $tax);
             self::assertSame(Unavailable::BASE_NOT_MIRRORED, $row['base']['reason'], $tax);

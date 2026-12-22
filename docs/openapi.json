@@ -16416,7 +16416,7 @@
         "/api/v1/legal/entities/{entity}/other-taxes": {
             "get": {
                 "operationId": "legalEntitiesOtherTaxes",
-                "summary": "§10's other tax types — withholding, payroll and customs — over one filing period, for one legal entity. The sales tax is a separate route because it has a recorded figure to compare an estimate against and these three have none. Most of this payload is an honest unavailable with the reason named, which is the requirement rather than a shortfall: payroll and customs answer base_not_mirrored because this platform mirrors no employee records, no payroll runs, no customs values and no tariff codes, and inferring a payroll base from a wage expense account would be reading an accounting entry as a payroll fact while inferring a customs value from an inventory movement would be inventing a figure. The approved rules in force are listed for every tax whether or not its base can be measured, because a jurisdiction that states a payroll rate this platform cannot apply is a different answer from a jurisdiction that states none. Withholding is measurable in part: the base is supplier documents whose partner's recorded country differs from the entity's, returned estimated and never ok because country is a proxy for tax residence and not the legal test — a permanent establishment is invisible here. Suppliers whose country is not recorded are excluded from the base and counted separately rather than assumed resident or foreign. Where several approved rules state a rate for one tax and nothing in the records decides between them, the estimate is rate_not_settled: a supplier payment carries no product, category or fiscal position to decide on, and a guessed tax liability is the most dangerous figure this product could print. The base needs finance.view_tax and the estimate legal.view_financial_exposure; from and to are required and are not defaulted.",
+                "summary": "§10's other tax types — withholding, payroll, customs and corporate_income — over one filing period, for one legal entity. The sales tax is a separate route because it has a recorded figure to compare an estimate against and none of these has one. Most of this payload is an honest unavailable with the reason named, which is the requirement rather than a shortfall: payroll, customs and corporate income answer base_not_mirrored because this platform mirrors no employee records, no payroll runs, no customs values, no tariff codes and no taxable profit. Inferring a payroll base from a wage expense account would be reading an accounting entry as a payroll fact, inferring a customs value from an inventory movement would be inventing a figure, and accounting profit is not taxable profit until adjustments no approved rule here states have been made to it. The approved rules in force are listed for every tax whether or not its base can be measured, because a jurisdiction that states a payroll rate this platform cannot apply is a different answer from a jurisdiction that states none. Withholding is measurable in part: the base is supplier documents whose partner's recorded country differs from the entity's, returned estimated and never ok because country is a proxy for tax residence and not the legal test — a permanent establishment is invisible here. Suppliers whose country is not recorded are excluded from the base and counted separately rather than assumed resident or foreign. Where several approved rules state a rate for one tax and nothing in the records decides between them, the estimate is rate_not_settled: a supplier payment carries no product, category or fiscal position to decide on, and a guessed tax liability is the most dangerous figure this product could print. Each tax carries a credits block, the same one the tax position publishes for the sales tax: the estimate before credits, the credit applied, what is left, and every credit that did not count with its reasons. A credit against a tax this platform cannot estimate has nothing to be taken from, and is listed all the same. The base needs finance.view_tax, and the estimate and the credits legal.view_financial_exposure; from and to are required and are not defaulted.",
                 "tags": [
                     "Analytics"
                 ],
@@ -17253,10 +17253,307 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-credits": {
+            "get": {
+                "operationId": "legalEntitiesTaxCreditsIndex",
+                "summary": "R10.16's tax credits for one legal entity: what this business claims against a tax, with what it rests on. A credit has two independent answers. status says whether somebody approved putting it on the register; eligibility says whether the business is entitled to it, and uncertain is a complete answer — such a credit stays on the register, reduces nothing and is counted in counts.to_review until somebody settles it. Every amount is an estimate with its eligibility basis in both languages. What a credit does to a liability is on the tax position, beside the figure it reduces, and not here. evidence_kind says what sort of document supports the claim and evidence_is_referenced whether anybody wrote down where it is; the reference itself is never served, because it is usually the number on an authority's letter. Several credits may cover one period. legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesTaxCreditsStore",
+                "summary": "Propose a tax credit. Required: jurisdiction, tax type, period, amount, currency, whether the business is entitled to it (eligible, uncertain or ineligible) and the basis for that answer in both languages. The kind of evidence and a reference to it are optional, and the document itself is never sent here. The same limits apply as to a provision: six decimal places, fourteen digits, a known currency, no amount below nought. A second credit for a period that already has one is accepted, because credits come from different sources and add up. Answers with the new row's id and status and no figure. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-loss-schedule": {
+            "get": {
+                "operationId": "legalEntitiesTaxLossSchedule",
+                "summary": "R10.17's loss schedule for one legal entity and one tax. For every recorded period in order: the unused losses carried in, the movement — arising, utilised and expired — and what is carried out, with the losses that make it up, the period each arose in and the last day it may be used. Nothing is stored. The balances are worked out on each read from the approved results and from the approved loss_relief rule that governed each period's last day, replaced versions included, so asking up_to an earlier year answers with the same rows the longer schedule begins with, and goes on doing so after the rule changes. ceiling is the most of the period's profit the rule lets losses absorb, rounded down. relief names the rule versions that said so, and is null where nothing was carried in and nothing arose, because no rule could change that. The schedule stops at the first period it cannot work out, and closing_balance is then unavailable with the reason: taxable_result_not_recorded where a period is missing from the register, no_loss_relief_rule_in_force, loss_relief_not_settled where approved rules disagree or one turns on a fact nobody recorded, and missing_exchange_rate where a result is in another currency. The rows before that point are returned, and stopped says where it was and how many recorded periods have no balance. begins says what the first opening balance leaves out, set against the day the business was formed. A carry-back the rule allows is named, with the profit that losses had not already absorbed in each period within reach, and never applied: doing it means amending both results on the register. closing_as_at is the day the balance is of, which is the end of the last recorded period and not up_to. tax_type is required and has to bear losses, which today is corporate_income; jurisdiction_id is the entity's own unless another is asked for, and required where it has none. legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-period-results": {
+            "get": {
+                "operationId": "legalEntitiesTaxPeriodResultsIndex",
+                "summary": "R10.17's recorded taxable results for one legal entity: what each period came to for a tax that bears losses. Negative is a loss arising, positive a profit that earlier losses may be set against, and is_loss says which without anybody reading a sign. Each is an estimate with its basis in both languages. None of it is taken from the books: taxable profit is accounting profit after adjustments a tax law makes, and no approved rule here states them. What the losses add up to is the loss schedule's, on its own route. legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesTaxPeriodResultsStore",
+                "summary": "Propose the taxable result of a period that has ended. Signed: a loss is sent below nought. Only a tax that bears losses is accepted, which today is corporate_income — a quarter with little output tax is not a loss a later quarter may absorb. The result is the period's own, before any loss brought forward is taken off it: the loss schedule does that, and one recorded after it would have the same loss taken twice. A period that has not ended is refused, because what a year is expected to come to is a forecast. A period sharing a day with a result already recorded for the same tax and jurisdiction is refused; correcting one is a revision. Answers with the new row's id and status and no figure. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/tax-position": {
             "get": {
                 "operationId": "legalEntitiesTaxPosition",
-                "summary": "§§10 and 12's tax position for one legal entity over one filing period. Recorded tax is what Odoo posted on documents in the period, from invoice_taxes, over the entity's verified company links only; the count of links excluded as merely proposed travels in the basis. The estimate is each shape of sale at the rate an approved rule version states for it, decided by evaluating that rule's own applicability expression against what the mirror records about the goods — never by choosing between several rates. Sales no rule covers, sales several disagreeing rules cover and sales a rule could not be answered about are each left out of the estimate with rate_not_settled and published as base it does not cover, and the estimate says how much of the period it covers. The difference between estimate and record is returned estimated and never ok, and is withheld entirely while any shape of sale is unsettled, because an estimate over part of a period set against tax recorded on all of it is arithmetic about coverage. There are two bases and they are not the same figure: taxable_base is what Odoo's tax rows were computed on and exists only where a tax applied, sales_base is read from the sale lines and covers the sale either way. Recorded figures and the classification need finance.view_tax, the modelled ones legal.view_financial_exposure, and a reader holding one of the two gets the other's figures named as not_permitted rather than absent. from and to are required and are not defaulted: a figure under a period nobody chose is the first thing anyone copies onto a return.",
+                "summary": "§§10 and 12's tax position for one legal entity over one filing period. Recorded tax is what Odoo posted on documents in the period, from invoice_taxes, over the entity's verified company links only; the count of links excluded as merely proposed travels in the basis. The estimate is each shape of sale at the rate an approved rule version states for it, decided by evaluating that rule's own applicability expression against what the mirror records about the goods — never by choosing between several rates. Sales no rule covers, sales several disagreeing rules cover and sales a rule could not be answered about are each left out of the estimate with rate_not_settled and published as base it does not cover, and the estimate says how much of the period it covers. The difference between estimate and record is returned estimated and never ok, and is withheld entirely while any shape of sale is unsettled, because an estimate over part of a period set against tax recorded on all of it is arithmetic about coverage. There are two bases and they are not the same figure: taxable_base is what Odoo's tax rows were computed on and exists only where a tax applied, sales_base is read from the sale lines and covers the sale either way. credits is what the register does to that estimate, as separate figures: liability_before_credits, credits_applied, liability_after_credits and credit_unused. Only an approved credit counts, and only where its eligibility is settled, its jurisdiction and currency are the estimate's and its whole period is inside the one asked about. One that is not is listed with every reason it was left out: in review_required where nobody has settled whether the business is entitled to it, and in excluded otherwise, so that a credit covering only part of the period is named and neither dropped nor divided. With nothing on the register credits_applied is no_credit_on_register and not a nought. tax_estimated itself is never reduced. The figure left after credits is not the amount payable, because the estimate is tax on sales and does not hold the tax paid on purchases; note says so. The whole block, its lists included, needs legal.view_financial_exposure, and without it the lists are null and not empty. Recorded figures and the classification need finance.view_tax, the modelled ones legal.view_financial_exposure, and a reader holding one of the two gets the other's figures named as not_permitted rather than absent. from and to are required and are not defaulted: a figure under a period nobody chose is the first thing anyone copies onto a return.",
                 "tags": [
                     "Analytics"
                 ],
@@ -17314,7 +17611,7 @@
         "/api/v1/legal/entities/{entity}/tax-provisions": {
             "get": {
                 "operationId": "legalEntitiesTaxProvisionsIndex",
-                "summary": "R10.18's tax provisions for one legal entity: what this business expects to owe for periods no authority has settled. Every figure is published as an estimate and never as a measurement, because nothing derives it — the accounting mirror does not hold it, no approved rule computes it and no authority has agreed it — and each carries in both languages the basis somebody wrote for it, which is the only thing that makes the number readable. A provision is never added to tax actually recorded: the tax position keeps collected and estimated apart for the same reason, and summing a provision into either would make a recorded figure unrecorded or an estimate look posted. carried_total counts only what the accounts currently carry — approved and not superseded — so a proposal nobody has decided and a figure that has been replaced are both excluded, the second because adding an estimate to its own replacement doubles it. The total is refused rather than converted where the provisions are not all in the entity's own currency. legal.view_financial_exposure, the same grant the tax position charges for its estimated figure.",
+                "summary": "R10.18's tax provisions for one legal entity: what this business expects to owe for periods no authority has settled. Every figure is published as an estimate and never as a measurement, because nothing derives it — the accounting mirror does not hold it, no approved rule computes it and no authority has agreed it — and each carries in both languages the basis somebody wrote for it, which is the only thing that makes the number readable. A provision is never added to tax actually recorded: the tax position keeps collected and estimated apart for the same reason. carried_total counts only what the accounts currently carry, approved and not replaced, so a proposal nobody has decided is not in it and a figure is never added to its own replacement; it is an estimated nought when nothing is carried, and unavailable where the entity's books have no one currency or a provision is stated in another. supersedes_id on an entry still waiting for a decision is what it asks to replace, and that entry is still carried; superseded_by_id is a replacement that has happened. legal.view_financial_exposure, the same grant the tax position charges for its estimated figure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -17371,7 +17668,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesTaxProvisionsStore",
-                "summary": "Propose a tax provision. It carries nothing: a proposal states a figure and waits for a decision, and until one is made it appears in no total. Amount, currency, period, tax type and a basis in both languages are all required, and the basis has a minimum length in each — a provision whose stated reason is blank is a number somebody typed. A negative amount is refused rather than stored, because a negative provision is a refund position and belongs to R10.29 under its own name. legal.manage_obligations.",
+                "summary": "Propose a tax provision. It carries nothing: a proposal states a figure and waits for a decision, and until one is made it appears in no total. Amount, currency, period, jurisdiction, tax type and a basis in both languages are all required, and the basis has a minimum length in each — a provision whose stated reason is blank is a number somebody typed. A figure is accepted to six decimal places and fourteen digits, because that is what is kept, and a currency only if this installation knows it. A negative amount is refused: a negative provision is a refund position and belongs under its own name. A period that shares a day with a provision already carried for the same tax and jurisdiction is refused, since a second figure for it can only arrive as a revision. Answers with the new row's id and status and no figure, because the grant to propose is not the grant to read. legal.manage_obligations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -17433,7 +17730,7 @@
         "/api/v1/legal/entities/{entity}/thresholds": {
             "get": {
                 "operationId": "legalEntitiesThresholds",
-                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. No forecast of when a limit will be reached is given. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character.",
+                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. These figures are measured, never projected: a projection of when a limit would be reached is served by the separate forecast route, so a screen cannot render a measured figure and an extrapolated date in the same row in the same weight. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character.",
                 "tags": [
                     "Analytics"
                 ],
@@ -20903,7 +21200,7 @@
         "/api/v1/legal/rule-grammar": {
             "get": {
                 "operationId": "legalRuleGrammar",
-                "summary": "The closed grammar a rule may be written in: the operators, the comparison symbols, the input types and which of them can be ordered, the rule kinds and the outcome fields each may state with the type of every field, the measurement periods and the date anchors. Two of the operators are ordered quantifiers — the first or largest N of a set — and are published separately with the ends an order may be read from and the greatest number of places a rule may ask for, because they are the only ones that need a stated ordering, and they answer unknown where the order is tied at the cut rather than choosing between the tied members. Deliberately small — no arithmetic, no loops, no way to call anything — because a rule is a statement that has to be readable by a reviewer who does not write software and checkable by one who does. A catalogue of what a rule may say, not of anybody's data, and the same for every country, which is why a client can fetch it before choosing one.",
+                "summary": "The closed grammar a rule may be written in: the operators, the comparison symbols, the input types and which of them can be ordered, the rule kinds and the outcome fields each may state with the type of every field, the measurement periods and the date anchors, and for a loss relief how a loss may be carried forward and which taxes bear one. Two of the operators are ordered quantifiers — the first or largest N of a set — and are published separately with the ends an order may be read from and the greatest number of places a rule may ask for, because they are the only ones that need a stated ordering, and they answer unknown where the order is tied at the cut rather than choosing between the tied members. Deliberately small — no arithmetic, no loops, no way to call anything — because a rule is a statement that has to be readable by a reviewer who does not write software and checkable by one who does. A catalogue of what a rule may say, not of anybody's data, and the same for every country, which is why a client can fetch it before choosing one.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22356,10 +22653,630 @@
                 }
             }
         },
+        "/api/v1/legal/tax-credits/{credit}/approval": {
+            "post": {
+                "operationId": "legalTaxCreditsApproval",
+                "summary": "Ask for the approval that would put a credit on the register. This only requests it; a second call spends it. The approval is bound to the amount, the period, the tax, the eligibility stated for it, both bases and the evidence it names, so a credit approved as uncertain cannot become eligible under the same approval. The decider is shown the eligibility along with the figure. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "credit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-credits/{credit}/approve": {
+            "post": {
+                "operationId": "legalTaxCreditsApprove",
+                "summary": "Spend a granted approval and put the credit on the register. The entry is locked and compared with what was signed before anything is written, exactly as for a provision, and a revision retires what it replaces in the same transaction. Approving an uncertain credit approves the statement that it exists and that nobody is sure of it: it still reduces nothing. legal.approve_actions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "credit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-credits/{credit}/reject": {
+            "post": {
+                "operationId": "legalTaxCreditsReject",
+                "summary": "Decline a proposed credit, with a note. A declined revision leaves the credit it would have replaced exactly where it was. legal.approve_actions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "credit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-credits/{credit}/supersede": {
+            "post": {
+                "operationId": "legalTaxCreditsSupersede",
+                "summary": "Propose a revision of a credit on the register, which is how a doubt about one is settled: the eligibility is signed with the amount, so moving a credit from uncertain to eligible costs an approval of its own. The original stays as it is until the revision is approved. The jurisdiction, the tax and the period are the original's and cannot be changed; the evidence it names is kept unless the revision says something about it. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "credit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-credits/{credit}/withdraw": {
+            "post": {
+                "operationId": "legalTaxCreditsWithdraw",
+                "summary": "Take back a proposed credit before it is decided, with a note. Any approval request still waiting on it is closed with it. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "credit",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-period-results/{result}/approval": {
+            "post": {
+                "operationId": "legalTaxPeriodResultsApproval",
+                "summary": "Ask for the approval that would make a proposed result the one the loss schedule reads. This only requests it; a second call spends it. The approval is bound to the figure, the period, the tax and both bases. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "result",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-period-results/{result}/approve": {
+            "post": {
+                "operationId": "legalTaxPeriodResultsApprove",
+                "summary": "Spend a granted approval and accept the result. Every later balance of losses is worked out from it, and none is stored, so approving a revision corrects all of them at once and leaves no stale total behind. The entry is locked and compared with what was signed before anything is written, and what a revision replaces is retired in the same transaction. legal.approve_actions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "result",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-period-results/{result}/reject": {
+            "post": {
+                "operationId": "legalTaxPeriodResultsReject",
+                "summary": "Decline a proposed result, with a note. A declined revision leaves the result it would have replaced, and every balance worked out from it, exactly where they were. legal.approve_actions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "result",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-period-results/{result}/supersede": {
+            "post": {
+                "operationId": "legalTaxPeriodResultsSupersede",
+                "summary": "Propose a correction to a recorded result. The original goes on being the one the loss schedule reads until the correction is approved. The jurisdiction, the tax and the period are the original's and cannot be changed. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "result",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-period-results/{result}/withdraw": {
+            "post": {
+                "operationId": "legalTaxPeriodResultsWithdraw",
+                "summary": "Take back a proposed result before it is decided, with a note. Any approval request still waiting on it is closed with it. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "result",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/tax-provisions/{provision}/approval": {
             "post": {
                 "operationId": "legalTaxProvisionsApproval",
-                "summary": "Ask for the approval that would let a provision be carried. This only requests it; a second call spends it. That separation is the approval gate's contract across this platform and not this route's invention: the gate is the only writer of the approvals table and the only thing that leaves an audit row, and an endpoint that requested and consumed in one breath would be an approval nobody could have refused. The approval is bound to a digest of the amount, currency, period, tax type and basis, so it cannot later be spent on a different figure. legal.manage_obligations.",
+                "summary": "Ask for the approval that would let a provision be carried. This only requests it; a second call spends it. The approval gate is the only writer of the approvals table and the only thing that leaves an audit row, and an endpoint that requested and consumed in one breath would be an approval nobody could have refused. The approval is bound to everything the entry says — amount, currency, period, jurisdiction, tax type, both bases and what it revises — so it cannot later be spent on a different claim. Refused where the approval could not be used: the entry is already settled, its period is already carried, or what it revises has been replaced. legal.manage_obligations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22421,7 +23338,7 @@
         "/api/v1/legal/tax-provisions/{provision}/approve": {
             "post": {
                 "operationId": "legalTaxProvisionsApprove",
-                "summary": "Spend a granted approval and carry the provision. The write is a conditional update pinned to the digest the approval was granted on: if the figure moved in between, nothing is written and the refusal says so, which is correct — the approval was granted for an estimate that no longer exists. An approved provision is thereafter immutable; a revised estimate is a new row. A second approved provision for the same entity, jurisdiction, tax type and period is refused by a partial unique index rather than by a service check, because two figures for one period is an unanswerable question about which the accounts carry and the place to refuse it is the place nothing bypasses. legal.approve_actions, which is the permission the operation's own catalogue entry names, so a proposer cannot approve their own figure.",
+                "summary": "Spend a granted approval and carry the provision. Whatever would refuse it is looked for first, so an approval is not used up finding out. Then the entry is locked and compared with what was signed, and if anything in it moved — the figure, the period or the sentence it rests on — nothing is written and the problem says so. Where the entry is a revision, what it replaces is retired in the same transaction and at no other moment. An approved provision is immutable from then on, in the database as well as here. Two carried provisions for one entity, jurisdiction and tax may not share a day; the database holds that, and a clash comes back as a named problem. legal.approve_actions, the permission the operation's own catalogue entry names. It is a different grant from proposing, so a business can give the two to different people; somebody holding both may approve what they proposed.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22483,7 +23400,7 @@
         "/api/v1/legal/tax-provisions/{provision}/reject": {
             "post": {
                 "operationId": "legalTaxProvisionsReject",
-                "summary": "Decline a proposed provision, with a note. No approval is needed to decline one, because declining carries nothing. legal.approve_actions.",
+                "summary": "Decline a proposed provision, with a note. No approval is needed to decline one, because declining carries nothing. A declined revision leaves the provision it would have replaced exactly where it was, and any approval request still waiting on the entry is closed with it. legal.approve_actions.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22545,7 +23462,7 @@
         "/api/v1/legal/tax-provisions/{provision}/supersede": {
             "post": {
                 "operationId": "legalTaxProvisionsSupersede",
-                "summary": "Replace a carried provision with a revised estimate. The old row is neither edited nor deleted — it is pointed at its replacement, because editing it would make every past citation of the old figure unverifiable and deleting it would make that figure unfindable. The replacement arrives as a proposal and is approved the same way as the first, since a revised estimate is as much a claim. Only a provision that is currently carried can be superseded. legal.manage_obligations.",
+                "summary": "Propose a revision of a carried provision. The one being revised stays carried, and in the total, until the revision is approved: this grant alone never takes an approved figure out of the accounts, and a revision that is declined or withdrawn changes nothing. When it is approved the old entry is pointed at it and otherwise left alone, because a past set of accounts may cite it. The revision answers the same question as the original, so it states an amount, a currency and a basis; the jurisdiction, the tax and the period may be left out, and sending a different one is refused by name. Only a provision that is currently carried can be revised. legal.manage_obligations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22607,7 +23524,7 @@
         "/api/v1/legal/tax-provisions/{provision}/withdraw": {
             "post": {
                 "operationId": "legalTaxProvisionsWithdraw",
-                "summary": "Take back a proposed provision before it is decided, with a note. Only a proposal can be withdrawn: once a figure is carried it is superseded rather than retracted, so that a past set of accounts citing it stays verifiable. legal.manage_obligations.",
+                "summary": "Take back a proposed provision before it is decided, with a note. Only a proposal can be withdrawn: once a figure is carried it is superseded and not retracted, so that a past set of accounts citing it stays verifiable. Any approval request still waiting on the entry is closed with it. legal.manage_obligations.",
                 "tags": [
                     "Analytics"
                 ],

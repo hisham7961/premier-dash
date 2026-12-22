@@ -19,6 +19,7 @@ import '../data/downloads.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
 import '../ui/screens/reauth_sheet.dart';
+import 'legal_scope.dart';
 import 'terminology.dart';
 
 enum AuthStage {
@@ -764,6 +765,9 @@ class FiltersController extends ChangeNotifier {
 
   List<Company> available = const [];
 
+  /// The legal entity and the filing period the Legal Center is looking at.
+  final LegalScope legal = LegalScope();
+
   /// The windows the filter sheet offers. The engine resolves nineteen; these are the ones
   /// worth a chip on a phone, and the rest are reachable as a custom range.
   static const presets = [
@@ -935,6 +939,7 @@ class FiltersController extends ChangeNotifier {
     tax = 'excluding';
     available = const [];
     canCombine = false;
+    legal.reset();
     notifyListeners();
   }
 

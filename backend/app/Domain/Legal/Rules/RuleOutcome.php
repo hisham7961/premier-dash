@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Tax\TaxType;
+use Brick\Math\BigDecimal;
 
 /**
  * What follows when a rule holds, and the shape each kind of rule may say it in.
@@ -62,10 +63,21 @@ final class RuleOutcome
 
     public const RECORD_KEEPING = 'record_keeping';
 
+    /**
+     * How long a loss may be carried, and how much of a later profit it may absorb — V4 §10, R10.17.
+     *
+     * Both are a law's to state and laws differ on both, so the loss schedule has no default for
+     * either. "No expiry, no ceiling" assumed where no rule said so would carry a relief past the
+     * year it lapsed and claim it in full, which understates the tax owed. Where no approved rule of
+     * this kind is in force the schedule stops and says that.
+     */
+    public const LOSS_RELIEF = 'loss_relief';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
+        self::LOSS_RELIEF,
     ];
 
     /**
@@ -95,12 +107,38 @@ final class RuleOutcome
         'registration_date', 'notice_date', 'invoice_date', 'incorporation_date', 'fixed_date',
     ];
 
+    /** A loss is good for the period it arose in and no other. */
+    public const CARRY_NONE = 'none';
+
+    /** A loss may be used for a stated number of years after the one it arose in. */
+    public const CARRY_YEARS = 'years';
+
+    /** A loss may be used until there is nothing left of it. */
+    public const CARRY_INDEFINITE = 'indefinite';
+
+    /**
+     * How a law limits carrying a loss forward.
+     *
+     * A word and not a number, because "for ever" is an answer some laws give and no number of
+     * years says it. A field that could hold only years would be left empty for those, and an empty
+     * field is also what a curator who did not know leaves.
+     *
+     * @var list<string>
+     */
+    public const CARRY_TERMS = [self::CARRY_NONE, self::CARRY_YEARS, self::CARRY_INDEFINITE];
+
+    /**
+     * The most years a rule may state. Past a century the word is `indefinite`, and a mistyped
+     * year is refused here instead of becoming a date nothing can compute.
+     */
+    private const MOST_YEARS = 100;
+
     /**
      * kind => field => [type, required]
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
-     * `period`, `anchor`, `boolean`,
+     * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
      * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
@@ -128,6 +166,30 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+        ],
+
+        self::LOSS_RELIEF => [
+            // Required, where a rate's is optional. No rule of this kind was written before the
+            // field existed, and a relief that does not say which tax it relieves could be read as
+            // relieving any of them.
+            'tax' => ['tax_type', true],
+
+            // How long it may be carried forward, and for how many years where the answer is years.
+            // The two are held together by `problemsWithCombination()`.
+            'carry_forward' => ['carry_term', true],
+            'carry_forward_years' => ['years', false],
+
+            // Against an *earlier* period's profit. Absent means the law does not allow it.
+            'carry_back_years' => ['years', false],
+
+            // The most of a period's profit a carried loss may absorb, as a percentage of it, where
+            // 100 is a law that sets no ceiling. Required, and that is the point of the 100: a rule
+            // that said nothing would have to be read as unlimited relief, which is the reading
+            // that lowers the tax.
+            'cap' => ['decimal', true],
+            'unit' => ['unit', true],
+
+            'basis' => ['text', false],
         ],
 
         self::RATE => [
@@ -266,6 +328,8 @@ final class RuleOutcome
             // A tax this platform knows. An unknown name is refused rather than stored: a rate
             // filed under a tax nobody reads is a rate that silently applies to nothing.
             'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
+            'carry_term' => is_string($value) && in_array($value, self::CARRY_TERMS, true) ? [] : $wrong,
+            'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
@@ -311,6 +375,34 @@ final class RuleOutcome
             $problems[] = 'a_cap_needs_a_period:penalty';
         }
 
+        if ($kind === self::LOSS_RELIEF) {
+            $tax = $outcome['tax'] ?? null;
+
+            if (is_string($tax) && in_array($tax, TaxType::ALL, true) && ! TaxType::bearsLosses($tax)) {
+                $problems[] = 'this_tax_bears_no_losses:loss_relief';
+            }
+
+            // Years where the term is years, and nowhere else. `none` beside a five would be two
+            // answers to one question, and whichever was read would be a relief nobody approved.
+            $inYears = ($outcome['carry_forward'] ?? null) === self::CARRY_YEARS;
+
+            if ($inYears && (! $has('carry_forward_years') || $outcome['carry_forward_years'] === 0)) {
+                $problems[] = 'needs_a_number_of_years:loss_relief';
+            }
+
+            if (! $inYears && $has('carry_forward_years')) {
+                $problems[] = 'years_are_for_a_term_in_years:loss_relief';
+            }
+
+            if ($has('unit') && $outcome['unit'] !== 'percent') {
+                $problems[] = 'a_ceiling_is_a_percentage:loss_relief';
+            }
+
+            if ($has('cap') && ! self::isAShareOfAWhole($outcome['cap'])) {
+                $problems[] = 'a_ceiling_is_between_0_and_100:loss_relief';
+            }
+        }
+
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {
             $problems[] = 'a_full_exemption_has_no_rate:exemption';
         }
@@ -341,6 +433,21 @@ final class RuleOutcome
         }
 
         return $problems;
+    }
+
+    /**
+     * Whether a percentage is one a part of something can be. A value that is no decimal at all is
+     * already reported as that, so it is not reported a second time as being out of range.
+     */
+    private static function isAShareOfAWhole(mixed $value): bool
+    {
+        if (RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, 'share') !== []) {
+            return true;
+        }
+
+        $share = BigDecimal::of($value);
+
+        return $share->isGreaterThanOrEqualTo(0) && $share->isLessThanOrEqualTo(100);
     }
 
     /**

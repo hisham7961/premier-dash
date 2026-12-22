@@ -34,6 +34,7 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
 const _statuses = <String>['pending', 'approved', 'rejected', 'withdrawn', 'superseded', 'all'];
 
@@ -48,70 +49,46 @@ class ApprovalsScreen extends StatefulWidget {
 }
 
 class _ApprovalsScreenState extends State<ApprovalsScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
   String _status = 'pending';
-
-  @override
-  void initState() {
-    super.initState();
-    widget.filters.addListener(_reload);
-  }
-
-  @override
-  void dispose() {
-    widget.filters.removeListener(_reload);
-    super.dispose();
-  }
-
-  /// A company-scoped request is in the queue only while its company is in the selection, so a
-  /// scope change genuinely changes the answer and the list has to be asked again.
-  void _reload() => _view.currentState?.refresh();
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.approval.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () =>
-            LegalRepository(widget.auth.api).approvals(status: _status == 'all' ? null : _status),
-        builder: (context, payload, state) => _Body(
-          auth: widget.auth,
-          filters: widget.filters,
-          status: _status,
-          onStatus: (value) {
-            setState(() => _status = value);
-            _reload();
+    return LegalPage(
+      module: LegalModule.approvals,
+      title: strings('legal.approval.title'),
+      auth: widget.auth,
+      filters: widget.filters,
+      regions: (context, _) => [
+        ChoiceMenu<String>(
+          value: _status,
+          label: strings('legal.approval.status'),
+          choices: [for (final value in _statuses) (value, strings('legal.approval.state.$value'))],
+          onChanged: (value) {
+            if (value != null) setState(() => _status = value);
           },
-          onDecided: _reload,
-          rows: listOf(payload['data']),
-          meta: mapOf(payload['meta']),
         ),
-      ),
+        AsyncSection<Map<String, dynamic>>(
+          key: ValueKey(_status),
+          rows: 4,
+          load: () =>
+              LegalRepository(widget.auth.api).approvals(status: _status == 'all' ? null : _status),
+          builder: (context, payload) => _Queue(
+            auth: widget.auth,
+            rows: listOf(payload['data']),
+            meta: mapOf(payload['meta']),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.status,
-    required this.onStatus,
-    required this.onDecided,
-    required this.rows,
-    required this.meta,
-  });
+class _Queue extends StatelessWidget {
+  const _Queue({required this.auth, required this.rows, required this.meta});
 
   final AuthController auth;
-  final FiltersController filters;
-  final String status;
-  final ValueChanged<String> onStatus;
-  final VoidCallback onDecided;
   final List<dynamic> rows;
   final Map<String, dynamic> meta;
 
@@ -119,53 +96,25 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
       children: [
-        LegalModuleStrip(current: LegalModule.approvals, auth: auth, filters: filters),
-
-        SectionCard(
-          title: strings('legal.approval.status'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (meta['note'] != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    '${meta['note']}',
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                ),
-              ChoiceMenu<String>(
-                value: status,
-                label: strings('legal.approval.status'),
-                choices: [
-                  for (final value in _statuses) (value, strings('legal.approval.state.$value')),
-                ],
-                onChanged: (value) {
-                  if (value != null) onStatus(value);
-                },
-              ),
-              const SizedBox(height: 8),
-              Text(
-                // One key with its figure in it, never two fragments the layout puts in order.
-                isolateFiguresInProse(
-                  strings('legal.approval.waiting', {
-                    'n': '${(meta['pending'] as num?)?.toInt() ?? 0}',
-                  }),
-                ),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-              ),
-            ],
+        Text(
+          // One key with its figure in it, never two fragments the layout puts in order.
+          isolateFiguresInProse(
+            strings('legal.approval.waiting', {'n': '${(meta['pending'] as num?)?.toInt() ?? 0}'}),
           ),
+          style: small?.copyWith(color: colors.muted),
         ),
+        if (meta['note'] != null)
+          Text('${meta['note']}', style: small?.copyWith(color: colors.muted)),
 
         if (rows.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 24),
+            padding: const EdgeInsets.symmetric(vertical: 20),
             child: StateBlock(
               state: LoadState.empty,
               title: strings('legal.approval.none'),
@@ -173,10 +122,11 @@ class _Body extends StatelessWidget {
             ),
           )
         else
-          for (final row in rows.whereType<Map>())
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: _Request(auth: auth, row: row.cast<String, dynamic>(), onDecided: onDecided),
+          for (final row in rows.whereType<Map<dynamic, dynamic>>())
+            _Request(
+              auth: auth,
+              row: row.cast<String, dynamic>(),
+              onDecided: () => SectionedPage.refresh(context),
             ),
       ],
     );
