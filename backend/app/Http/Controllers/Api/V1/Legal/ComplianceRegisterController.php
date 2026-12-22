@@ -1,0 +1,320 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
+use App\Domain\Legal\Modules\Notices\NoticeDisclosure;
+use App\Domain\Legal\Modules\Records\ComplianceRecords;
+use App\Domain\Legal\Modules\Records\RecordDecision;
+use App\Domain\Legal\Modules\Records\RecordDisclosure;
+use App\Domain\Legal\Modules\Records\RecordKindRegistry;
+use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
+use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
+use App\Http\Controllers\Controller;
+use App\Models\ComplianceEvidence;
+use App\Models\ComplianceNotice;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
+use App\Models\LegalEntity;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Every register of every compliance module, through one set of endpoints.
+ *
+ * What a register holds is its declaration's business. This controller knows only that a record is
+ * kept, replaced by a later version, confirmed, decided on and backed by documents.
+ */
+class ComplianceRegisterController extends Controller
+{
+    use AnswersForCompliance;
+
+    public function __construct(
+        private readonly ComplianceRecords $records,
+        private readonly EvidenceLinks $evidence,
+        private readonly TaskBoard $tasks,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    public function index(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'kind' => ['sometimes', 'string', 'in:'.implode(',', array_keys(RecordKindRegistry::all()))],
+            'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
+            'parent_record_id' => ['sometimes', 'integer'],
+            'search' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'include_ended' => ['sometimes', 'boolean'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
+        ]);
+
+        $reader = $this->reader($request);
+        $disclosure = RecordDisclosure::visibleTo($reader);
+        $search = trim((string) ($data['search'] ?? ''));
+
+        $scope = ComplianceRecord::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereIn('module_key', $this->readableModules($reader))
+            ->when($data['kind'] ?? null, fn (Builder $q, string $kind) => $q->where('kind', $kind))
+            ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
+            ->when($data['parent_record_id'] ?? null, fn (Builder $q, int $id) => $q->where('parent_record_id', $id))
+            // Titles and reference numbers only. A name inside a record is encrypted, and finding
+            // it here would tell a reader it is there.
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $any) => $any
+                ->where('label', 'ilike', '%'.addcslashes($search, '%_\\').'%')
+                ->orWhere('label_ar', 'ilike', '%'.addcslashes($search, '%_\\').'%')
+                ->orWhere('reference', 'ilike', '%'.addcslashes($search, '%_\\').'%')));
+
+        $page = (clone $scope)
+            ->when(! $request->boolean('include_ended'), fn (Builder $q) => $q->live())
+            ->with(RecordDisclosure::WITH)
+            // What has a date first, soonest first; then the newest.
+            ->orderByRaw('ends_on IS NULL, ends_on')
+            ->orderByDesc('id')
+            ->paginate((int) ($data['per_page'] ?? 50));
+
+        $today = BusinessTime::today()->toDateString();
+
+        return response()->json([
+            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record), $page->items()),
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'total' => $page->total(),
+                'page' => $page->currentPage(),
+                'pages' => $page->lastPage(),
+                'live' => (clone $scope)->live()->count(),
+                'ended' => (clone $scope)->whereNotIn('status', Words::LIVE)->count(),
+                'expired' => (clone $scope)->live()->whereDate('ends_on', '<', $today)->count(),
+                'may_read_people' => $disclosure->people,
+                'may_read_money' => $disclosure->money,
+            ],
+        ]);
+    }
+
+    public function show(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        $reader = $this->reader($request);
+
+        if ($record->personal_data !== null && RecordDisclosure::visibleTo($reader)->people) {
+            // Who opened somebody's details is part of looking after them.
+            $this->audit->log('legal.record.people_read', $record, [], [
+                'legal_entity_id' => (int) $entity->id, 'kind' => $record->kind,
+            ], $reader);
+        }
+
+        return $this->answer($request, $record);
+    }
+
+    public function store(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'kind' => ['required', 'string', 'max:32'],
+            'parent_record_id' => ['sometimes', 'nullable', 'integer'],
+            'provenance' => ['sometimes', 'string', 'max:16'],
+            'citation' => ['sometimes', 'nullable', 'string', 'max:4000'],
+            'confidence' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
+            ...self::sharedRules(),
+        ]);
+
+        $kind = RecordKindRegistry::get($data['kind']);
+
+        if ($kind !== null) {
+            abort_unless($this->mayRead($this->moduleOr404($kind->module), $this->reader($request)), 403);
+        }
+
+        [$record, $problems] = $this->records->create($entity, $data, $this->reader($request));
+
+        return $record === null ? $this->refused($problems, $kind) : $this->answer($request, $record, 201);
+    }
+
+    public function update(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        [$revised, $problems] = $this->records->revise($record, $request->validate(self::sharedRules()), $this->reader($request));
+
+        return $revised === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $revised);
+    }
+
+    /** Record a new version and keep the old one readable. */
+    public function supersede(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        [$next, $problems] = $this->records->supersede($record, $request->validate(self::sharedRules()), $this->reader($request));
+
+        return $next === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $next, 201);
+    }
+
+    public function move(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        $data = $request->validate(['status' => ['required', 'string', 'in:'.implode(',', Words::STATUSES)]]);
+        [$moved, $problems] = $this->records->move($record, $data['status'], $this->reader($request));
+
+        return $moved === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $moved);
+    }
+
+    /** A person says that what a machine read out of a document is right. */
+    public function confirm(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        [$confirmed, $problems] = $this->records->confirm($record, $this->reader($request));
+
+        return $confirmed === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $confirmed);
+    }
+
+    /** Ask for a decision. Whoever decides does it on the shared approvals page, and is somebody else. */
+    public function askForDecision(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        $data = $request->validate(['note' => ['sometimes', 'nullable', 'string', 'max:2000']]);
+        [$asked, $problems] = $this->records->askForDecision($record, $this->reader($request), $data['note'] ?? null);
+
+        return $asked === null ? $this->refused($problems, $record->definition()) : $this->answer($request, $asked, 201);
+    }
+
+    public function attach(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        $data = $request->validate([
+            'legal_document_id' => ['required', 'integer'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:255'],
+        ]);
+
+        [$link, $problems] = $this->evidence->link($record, (int) $data['legal_document_id'], $data['note'] ?? null, $this->reader($request));
+
+        return $link === null ? $this->refused($problems) : $this->answer($request, $record->refresh(), 201);
+    }
+
+    public function detach(Request $request, LegalEntity $entity, ComplianceRecord $record, ComplianceEvidence $evidence): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+        abort_unless((int) $evidence->compliance_record_id === (int) $record->id, 404);
+
+        $problems = $this->evidence->unlink($evidence, $this->reader($request));
+
+        return $problems === [] ? $this->answer($request, $record->refresh()) : $this->refused($problems);
+    }
+
+    public function reviewTask(Request $request, LegalEntity $entity, ComplianceRecord $record): JsonResponse
+    {
+        $this->reachable($request, $entity, $record);
+
+        $data = $request->validate([
+            'assigned_to' => ['required', 'integer', 'exists:users,id'],
+            'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'detail' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        [$task, $problems] = $this->tasks->openFor($record, Task::COMPLIANCE_REVIEW, [
+            // The register's own name for a person's entry, never the person's.
+            'title' => (string) $record->label,
+            'detail' => $data['detail'] ?? null,
+            'target_on' => $data['target_on'] ?? null,
+        ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
+
+        return $task === null
+            ? $this->refused($problems)
+            : response()->json(['data' => ['task_id' => (int) $task->id, 'state' => $task->state]], 201);
+    }
+
+    private function reachable(Request $request, LegalEntity $entity, ComplianceRecord $record): void
+    {
+        $this->sameEntity($entity, $record);
+        abort_unless($this->mayRead($this->moduleOr404((string) $record->module_key), $this->reader($request)), 403);
+    }
+
+    private function answer(Request $request, ComplianceRecord $record, int $status = 200): JsonResponse
+    {
+        $reader = $this->reader($request);
+        $records = RecordDisclosure::visibleTo($reader);
+        $requirements = RequirementDisclosure::visibleTo($reader);
+        $notices = NoticeDisclosure::visibleTo($reader);
+
+        $record->load(RecordDisclosure::WITH);
+        $children = $record->children()->with(RecordDisclosure::WITH)->orderBy('id')->get();
+        $about = $record->requirements()->with(RequirementDisclosure::WITH)->orderBy('id')->get();
+        $drafts = ComplianceNotice::query()
+            ->where('legal_entity_id', $record->legal_entity_id)
+            ->where('compliance_record_id', $record->id)
+            ->with(NoticeDisclosure::WITH)
+            ->orderByDesc('id')
+            ->get();
+
+        $body = [
+            'data' => [
+                ...$records->full($record),
+                'definition' => $record->definition()?->toArray(),
+                'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
+                'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
+                'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
+                'may' => $this->openMoves($record),
+            ],
+            'meta' => [
+                'legal_entity_id' => (int) $record->legal_entity_id,
+                'may_read_people' => $records->people,
+                'may_read_money' => $records->money,
+            ],
+        ];
+
+        return $status === 201 ? response()->json($body, 201) : response()->json($body);
+    }
+
+    /**
+     * What can be done from here, so a page offers that and nothing it would have to refuse.
+     *
+     * @return array<string, mixed>
+     */
+    private function openMoves(ComplianceRecord $record): array
+    {
+        $kind = $record->definition();
+        $replaced = $record->status === Words::SUPERSEDED;
+        $live = $record->isLive() && ! $replaced;
+        $decision = $kind?->decided === true ? RecordDecision::of($record)->state : null;
+        $relied = $kind?->versioned === true && $this->records->isReliedOn($record);
+
+        return [
+            'revise' => $live && ! $relied,
+            'supersede' => $live && $kind?->versioned === true,
+            'confirm' => $record->awaitsConfirmation(),
+            'ask_for_decision' => $live && ! $record->awaitsConfirmation()
+                && in_array($decision, [Words::DECISION_NONE, Words::DECISION_REFUSED], true),
+            'move_to' => $replaced ? [] : array_values(array_diff($kind?->statuses ?? [], [$record->status])),
+            'draft_notice' => $live ? ($kind?->notices ?? []) : [],
+        ];
+    }
+
+    /** @return array<string, list<string>> */
+    private static function sharedRules(): array
+    {
+        return [
+            'label' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'label_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'authority_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'owner_user_id' => ['sometimes', 'nullable', 'integer'],
+            'retain_until' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'legal_document_id' => ['sometimes', 'nullable', 'integer'],
+            // Read by the register's own declaration, which is stricter than a rule here could be.
+            'fields' => ['sometimes', 'array'],
+        ];
+    }
+}

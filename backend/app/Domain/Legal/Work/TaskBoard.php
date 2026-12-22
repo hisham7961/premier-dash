@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
@@ -339,6 +341,17 @@ final class TaskBoard
                     // Nullable on a risk, unlike on an obligation: a risk under nobody's named law
                     // is a real row, and casting a null to 0 here would point every such task at
                     // whichever jurisdiction holds id 1.
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        if ($subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
                     'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
                 ],
                 [],

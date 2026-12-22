@@ -7,27 +7,12 @@ namespace App\Domain\Legal\Modules\Adapters;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 
 /**
- * One adapter per external compliance source, every one of them unconfigured — R24.5.
+ * One adapter per external compliance source, every one of them unconfigured.
  *
- * ## Why the registry exists before any real adapter does
- *
- * Because the honest blocked state is the deliverable, not the leftover. §24's external
- * prerequisites cannot be satisfied in this repository at all: the official lists need a
- * credentialed feed, the registers need a government API, the clearance networks need an
- * authority's platform, and the insurance and payroll sources are third-party products. What a
- * container *can* hold is the seam — a typed adapter per source, a default driver that refuses by
- * name, and a module layer that was written against a refusal from the first line rather than
- * retro-fitted to one.
- *
- * The alternative is the sequence this rule exists to prevent: a module built against an imagined
- * response shape, shipped with a list that renders empty, and an owner reading "no sanctions
- * matches" off a screening that never ran.
- *
- * ## Resolution, not configuration
- *
- * {@see self::for()} answers for any of the six declared sources and refuses an undeclared key
- * outright. A later session that wires a real feed replaces the entry here and changes nothing
- * above it, because every caller already handles {@see SourceOutcome::BLOCKED}.
+ * The honest blocked state is the point, not a leftover: the official lists, registers, networks
+ * and offices need credentials or products this installation does not have. A module written
+ * against a refusal from its first line cannot print "no matches" off a screening that never ran.
+ * Whoever connects a real feed replaces its entry here and changes nothing above it.
  */
 final class ExternalSourceRegistry
 {
@@ -62,9 +47,7 @@ final class ExternalSourceRegistry
     /**
      * Whether any source at all can be reached from this installation.
      *
-     * Read by the module surface so a screen can state, once and plainly, that every external
-     * compliance source is blocked — rather than letting a reader discover it one empty panel at
-     * a time.
+     * Read by the module surface so a screen can say it once and plainly.
      */
     public static function anyConfigured(): bool
     {
@@ -83,55 +66,46 @@ final class ExternalSourceRegistry
         $sources = [
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_SANCTIONS_LISTS,
-                'No official sanctions or watch list is configured. The UN, OFAC, EU and national '
-                    .'lists need a credentialed or paid feed, and a screening run may not be '
-                    .'produced without the real list it claims to have searched.',
-                'لا توجد أي قائمة عقوبات أو مراقبة رسمية مُهيَّأة. فقوائم الأمم المتحدة وأوفاك '
-                    .'والاتحاد الأوروبي والقوائم الوطنية تحتاج تغذية معتمدة أو مدفوعة، ولا يجوز '
-                    .'إنتاج عملية فحص دون القائمة الحقيقية التي تدّعي البحث فيها.',
+                'No official sanctions list is connected. The official lists come through a '
+                    .'credentialed or paid feed. Until one is connected, or a list is uploaded here, '
+                    .'nothing is compared.',
+                'لا توجد قائمة عقوبات رسمية متصلة. تصل القوائم الرسمية عبر تغذية معتمدة أو مدفوعة، '
+                    .'وإلى أن تُربط إحداها أو تُرفع قائمة هنا لا تجري أي مقارنة.',
             ),
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_CORPORATE_REGISTER,
-                'No commercial or beneficial-ownership register is configured. Verification against '
-                    .'an official register needs a government API, and §24 forbids simulating an '
-                    .'official verification outcome in its absence.',
-                'لا يوجد سجل تجاري أو سجل مستفيدين نهائيين مُهيَّأ. فالتحقق مقابل سجل رسمي يحتاج '
-                    .'واجهة حكومية، ويمنع البند ٢٤ محاكاة نتيجة تحقق رسمي في غيابها.',
+                'No commercial or beneficial-ownership register is connected. Checking against one '
+                    .'needs a government service, so what is recorded here was checked by a person '
+                    .'and not by a register.',
+                'لا يوجد سجل تجاري أو سجل مستفيدين حقيقيين متصل. يتطلب التحقق منه خدمة حكومية، '
+                    .'لذا فإن ما يُسجَّل هنا تحقق منه شخص وليس سجلاً رسمياً.',
             ),
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_EINVOICING_NETWORK,
-                'No e-invoicing clearance or reporting network is configured. Submitting an invoice '
-                    .'to a tax authority is an act outside this platform, which §35 forbids '
-                    .'performing automatically, and the Odoo mirror is read-only in any case.',
-                'لا توجد شبكة تخليص أو إبلاغ للفوترة الإلكترونية مُهيَّأة. فإرسال فاتورة إلى جهة '
-                    .'ضريبية إجراء خارج هذه المنصة يمنع البند ٣٥ تنفيذه تلقائياً، ومرآة أودو '
-                    .'للقراءة فقط على أي حال.',
+                'No e-invoicing network is connected. Invoices can be checked for missing details '
+                    .'here, but none is cleared or reported to a tax authority from here.',
+                'لا توجد شبكة فوترة إلكترونية متصلة. يمكن هنا فحص الفواتير بحثاً عن البيانات الناقصة، '
+                    .'لكن لا تُعتمد أي فاتورة لدى جهة ضريبية ولا يُبلَّغ عنها من هنا.',
             ),
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_INSURER_RECORDS,
-                'No insurer record source is configured. Policy and cover data is a third-party or '
-                    .'paid product, and a cover requirement nobody has researched reads as unknown '
-                    .'rather than as satisfied.',
-                'لا يوجد مصدر لسجلات شركات التأمين مُهيَّأ. فبيانات الوثائق والتغطية منتج طرف ثالث '
-                    .'أو مدفوع، ومتطلب التغطية غير المبحوث يُقرأ مجهولاً لا مستوفى.',
+                'No insurer is connected. Policies are the ones somebody recorded here, and nobody '
+                    .'has confirmed them with the insurer.',
+                'لا توجد شركة تأمين متصلة. الوثائق هي ما سجّله أحدهم هنا، ولم تؤكدها شركة التأمين.',
             ),
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_PAYROLL_SYSTEM,
-                'No payroll or HR source is configured. No hr.* model is mirrored from Odoo, so '
-                    .'employee, contract and payroll data is not held locally and cannot be derived '
-                    .'from what is.',
-                'لا يوجد مصدر رواتب أو موارد بشرية مُهيَّأ. فلا يُنعكس أي نموذج hr.* من أودو، '
-                    .'وبيانات الموظفين والعقود والرواتب غير محفوظة محلياً ولا يمكن اشتقاقها مما هو '
-                    .'محفوظ.',
+                'No payroll or HR system is connected, and employees and pay are not read from Odoo. '
+                    .'What is here is what somebody recorded by hand.',
+                'لا يوجد نظام رواتب أو موارد بشرية متصل، ولا تُقرأ بيانات الموظفين والرواتب من أودو. '
+                    .'الموجود هنا هو ما سُجِّل يدوياً.',
             ),
             new UnconfiguredSource(
                 ComplianceModuleRegistry::SOURCE_IP_OFFICE,
-                'No intellectual-property office is configured. Filing or renewing a trademark or '
-                    .'patent is an external official action that §35 forbids performing '
-                    .'automatically; an IP module records and reminds, it never files.',
-                'لا يوجد مكتب ملكية فكرية مُهيَّأ. فتسجيل أو تجديد علامة تجارية أو براءة إجراء '
-                    .'رسمي خارجي يمنع البند ٣٥ تنفيذه تلقائياً؛ ووحدة الملكية الفكرية تسجّل '
-                    .'وتُذكّر ولا تُقدّم أبداً.',
+                'No intellectual-property office is connected. Rights are recorded and their renewals '
+                    .'are reminded here. Registering or renewing one is done with the office itself.',
+                'لا يوجد مكتب ملكية فكرية متصل. تُسجَّل هنا الحقوق ويجري التذكير بمواعيد تجديدها، '
+                    .'أما التسجيل أو التجديد فيتم لدى المكتب نفسه.',
             ),
         ];
 

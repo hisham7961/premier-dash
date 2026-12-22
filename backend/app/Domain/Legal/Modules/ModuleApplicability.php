@@ -6,8 +6,10 @@ namespace App\Domain\Legal\Modules;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Requirements\InputWords;
+use App\Domain\Legal\Modules\Requirements\ModuleRules;
+use App\Domain\Legal\Modules\Requirements\RuleAnswer;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -17,50 +19,22 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /**
- * Whether a §24 module applies to a legal entity — applicable, not applicable, or unknown (R24.3).
+ * Whether a compliance module applies to a legal entity: applicable, not applicable, or unknown.
  *
- * ## The third state is the requirement
+ * Unknown is the answer until something decides it. A default of "no" would read as "this country
+ * does not require it", and a default of "yes" would invent an obligation, so neither is a default
+ * here. What can decide it, in the order they are believed:
  *
- * R24.3: *"expose three distinct states — applicable, not applicable, unknown — so an unresearched
- * obligation can never present as not applicable or as compliant."* That is the owner's own closing
- * sentence of §24, and it rules out the design every applicability engine reaches for first, which
- * is a boolean with a default. A default of false reads as "this country does not require it"; a
- * default of true invents an obligation. Both are answers to a question nobody asked.
+ * 1. **An approved rule.** One that says yes, for any verified activity in any of the entity's
+ *    countries, makes the module apply. It does not apply only where every country has rules for it
+ *    and every one of them said no.
+ * 2. **What an authority or a person recorded.** A live customs registration is an authority saying
+ *    customs applies. A recorded shareholder is somebody to verify.
+ * 3. **A deregistration**, with nothing live beside it. An authority's own act, and the only thing
+ *    outside a rule that says no.
  *
- * So this class answers `unknown` unless it can point at something. It is deliberately a
- * narrows-only reader: it concludes `applicable` from recorded, dated, conclusive evidence and
- * nothing else, and it never concludes `not_applicable` from the absence of evidence.
- *
- * ## What "applicable" is concluded from
- *
- * Two kinds of evidence, both already in this module and both dated:
- *
- * - **A registration.** An entity that holds a customs registration is an entity to which customs
- *   compliance applies — the authority that issued it said so. This is the strongest evidence the
- *   platform has and it needs no rule pack to read.
- * - **A conclusive legal fact.** A recorded shareholder makes the KYC module applicable; a recorded
- *   employee count makes employment and labour applicable. `LegalEntityFact::conclusive()` decides
- *   the standard per fact key, which for the activity and market keys §15 names is `verified`
- *   alone — so an AI proposal or an unverified assertion never switches a module on.
- *
- * ## What `not_applicable` is concluded from, which is almost nothing
- *
- * One case: a registration of the module's own kind that has been deregistered, with no other live
- * evidence. An entity that deregistered for VAT and holds nothing else VAT-shaped is an entity to
- * which that module no longer applies, and an authority's deregistration is a positive fact rather
- * than an absence.
- *
- * Every other negative is `unknown`, and that is not a gap in this class — it is the honest answer.
- * Deciding that a country does not require professional indemnity cover for a trading company is a
- * legal conclusion from an official source, and §24's external prerequisites say plainly that the
- * jurisdiction-specific content behind it is not in this repository.
- *
- * ## Coverage first
- *
- * Where the entity's jurisdiction has no published pack, every module is `unknown` with
- * `no_legal_coverage` — the same first branch {@see ControlTower} takes, and for
- * the same reason: a conclusion drawn in a country nobody has researched is a conclusion about
- * nothing.
+ * A module that rests on rules alone, anti-money-laundering above all, has no second or third line:
+ * without an approved rule it stays unknown and nothing about it switches on.
  */
 final readonly class ModuleApplicability
 {
@@ -76,10 +50,6 @@ final readonly class ModuleApplicability
     /**
      * Which registration kinds, held by the entity, make a module applicable.
      *
-     * Read from the registration rather than from a rule, because a registration is an authority's
-     * own act: a company holding an excise registration is a company the excise regime applies to,
-     * whatever any pack says.
-     *
      * @var array<string, list<string>>
      */
     private const REGISTRATION_EVIDENCE = [
@@ -88,6 +58,7 @@ final readonly class ModuleApplicability
         ComplianceModuleRegistry::LICENCES_PERMITS => ['commercial_licence', 'chamber_of_commerce'],
         ComplianceModuleRegistry::E_INVOICING => ['vat', 'gst', 'sales_tax'],
         ComplianceModuleRegistry::PRIVACY => ['digital_services'],
+        ComplianceModuleRegistry::DIGITAL_SERVICES => ['digital_services'],
     ];
 
     /**
@@ -116,15 +87,20 @@ final readonly class ModuleApplicability
         ComplianceModuleRegistry::CONTRACTS => [LegalFactKey::RELATED_PARTY],
     ];
 
+    public function __construct(private ModuleRules $rules) {}
+
     /**
      * Every module's applicability for one entity.
      *
+     * @param  array<string, ComplianceModule>|null  $modules  The nineteen where none are named.
      * @return array<string, array{state: string, basis: string, basis_ar: string, evidence: list<string>}>
      */
-    public function forEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
+    public function forEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null, ?array $modules = null): array
     {
         $asOf ??= CarbonImmutable::now();
         $covered = $this->jurisdictionHasCoverage($entity);
+        $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf);
+        $ruled = $this->byModule($this->rules->answersFor($entity, $asOf, $jurisdictions));
 
         $registrations = $this->liveRegistrationKinds($entity, $asOf);
         $deregistered = $this->deregisteredKinds($entity);
@@ -132,22 +108,69 @@ final readonly class ModuleApplicability
 
         $answers = [];
 
-        foreach (ComplianceModuleRegistry::keys() as $key) {
-            $answers[$key] = $covered
-                ? $this->decide($key, $registrations, $deregistered, $facts)
-                : $this->unresearched($entity);
+        foreach (array_keys($modules ?? ComplianceModuleRegistry::all()) as $key) {
+            $byRule = $this->byRule($ruled[$key] ?? [], count($jurisdictions));
+
+            $answers[$key] = match (true) {
+                $byRule !== null && $byRule['state'] === self::APPLICABLE => $byRule,
+                ! $covered && $byRule === null => $this->unresearched($entity),
+                default => $this->byRecord($key, $registrations, $deregistered, $facts) ?? $byRule ?? $this->undecided(),
+            };
         }
 
         return $answers;
     }
 
     /**
-     * How much of the nineteen is decided either way, as a figure a screen can print.
+     * One module, country by country and activity by activity.
      *
-     * `unknown` is in the denominator and in neither the numerator nor any compliant total, which
-     * is R24.3's second half: *"'unknown' is excluded from every compliant count and every coverage
-     * percentage."* It is excluded from the numerator, not from the denominator — dropping it from
-     * both would make a scope where nothing is known read as fully decided.
+     * A country with no approved rule for the module is a line that says so.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function lines(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
+    {
+        $asOf ??= CarbonImmutable::now();
+        $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf);
+        $activities = array_values(array_unique(array_merge(...array_values($this->rules->activityCodes($entity, $asOf)))));
+        sort($activities);
+
+        $answers = $this->byModule($this->rules->answersFor($entity, $asOf, $jurisdictions))[$module->key] ?? [];
+        $names = Jurisdiction::query()->whereIn('id', $jurisdictions)->get(['id', 'name', 'name_ar'])->keyBy('id');
+        $lines = [];
+
+        foreach ($jurisdictions as $jurisdictionId) {
+            $here = array_filter($answers, static fn (RuleAnswer $answer): bool => $answer->jurisdictionId === $jurisdictionId);
+
+            foreach ($activities === [] ? [null] : $activities as $activity) {
+                $about = array_values(array_filter(
+                    $here,
+                    static fn (RuleAnswer $answer): bool => $answer->activity === null || $answer->activity === $activity,
+                ));
+
+                $lines[] = [
+                    'jurisdiction_id' => $jurisdictionId,
+                    'jurisdiction' => $names[$jurisdictionId]?->name,
+                    'jurisdiction_ar' => $names[$jurisdictionId]?->name_ar,
+                    'activity_code' => $activity,
+                    ...($this->byRule($about, 1) ?? [
+                        'state' => self::UNKNOWN,
+                        'basis' => 'No approved rule covers this here.',
+                        'basis_ar' => 'لا توجد قاعدة معتمدة تغطي هذا الموضوع هنا.',
+                        'evidence' => [],
+                    ]),
+                ];
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * How many modules are decided either way, as a figure a screen can print.
+     *
+     * Unknown is in the denominator and never in the numerator. Dropping it from both would make a
+     * scope where nothing is known read as fully decided.
      *
      * @param  array<string, array{state: string, basis: string, basis_ar: string, evidence: list<string>}>  $answers
      */
@@ -162,18 +185,8 @@ final readonly class ModuleApplicability
             );
         }
 
-        $decided = 0;
-        $unknown = 0;
-
-        foreach ($answers as $answer) {
-            if ($answer['state'] === self::UNKNOWN) {
-                $unknown++;
-
-                continue;
-            }
-
-            $decided++;
-        }
+        $unknown = count(array_filter($answers, static fn (array $answer): bool => $answer['state'] === self::UNKNOWN));
+        $decided = count($answers) - $unknown;
 
         $percent = BigDecimal::of($decided)
             ->multipliedBy(100)
@@ -183,9 +196,9 @@ final readonly class ModuleApplicability
             'numerator' => $decided,
             'denominator' => count($answers),
             'numerator_is' => 'modules whose applicability is decided either way',
-            'denominator_is' => 'every module §24 declares',
+            'denominator_is' => 'every compliance module',
             'excluded_unknown' => $unknown,
-            'excluded_unknown_is' => 'modules nobody has researched for this entity — counted as '
+            'excluded_unknown_is' => 'modules nobody has researched for this entity, counted as '
                 .'neither applicable nor not applicable',
         ];
 
@@ -195,82 +208,137 @@ final readonly class ModuleApplicability
 
         return Metric::estimated(
             $percent,
-            sprintf(
-                'Covers part of the picture: %d of %d modules have no researched evidence either '
-                .'way for this entity and are counted as neither.',
-                $unknown,
-                count($answers),
-            ),
+            sprintf('Not known for %d of %d modules, and those are counted as neither.', $unknown, count($answers)),
             $meta,
-            sprintf(
-                'يغطي جزءاً من الصورة: %d من %d وحدة بلا دليل مبحوث في أي اتجاه لهذا الكيان، '
-                .'ولا تُحتسب في أي منهما.',
-                $unknown,
-                count($answers),
-            ),
+            sprintf('غير معروف في %d من %d وحدة، ولا تُحتسب تلك في أي من الاتجاهين.', $unknown, count($answers)),
         );
     }
 
     /**
+     * What the approved rules say, or null where there are none to say anything.
+     *
+     * @param  list<RuleAnswer>  $answers
+     * @return array{state: string, basis: string, basis_ar: string, evidence: list<string>}|null
+     */
+    private function byRule(array $answers, int $countries): ?array
+    {
+        if ($answers === []) {
+            return null;
+        }
+
+        $yes = array_values(array_filter($answers, static fn (RuleAnswer $answer): bool => $answer->verdict->isYes()));
+
+        if ($yes !== []) {
+            $rules = $this->rulesIn($yes);
+
+            return [
+                'state' => self::APPLICABLE,
+                'basis' => 'An approved rule applies: '.implode('; ', array_column($rules, 'title')).'.',
+                'basis_ar' => 'تنطبق قاعدة معتمدة: '.implode('؛ ', array_column($rules, 'title_ar')).'.',
+                'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
+            ];
+        }
+
+        $open = array_values(array_filter($answers, static fn (RuleAnswer $answer): bool => ! $answer->verdict->isNo()));
+
+        if ($open !== []) {
+            $missing = $this->missingIn($open);
+
+            return [
+                'state' => self::UNKNOWN,
+                'basis' => $missing['en'] === ''
+                    ? 'An approved rule covers this and it could not be answered from what is recorded.'
+                    : 'An approved rule covers this. To answer it, record and verify: '.$missing['en'].'.',
+                'basis_ar' => $missing['ar'] === ''
+                    ? 'توجد قاعدة معتمدة ولم تكفِ البيانات المسجلة للإجابة عنها.'
+                    : 'توجد قاعدة معتمدة. للإجابة عنها يلزم تسجيل ما يلي والتحقق منه: '.$missing['ar'].'.',
+                'evidence' => [],
+            ];
+        }
+
+        $answeredIn = count(array_unique(array_map(static fn (RuleAnswer $answer): int => $answer->jurisdictionId, $answers)));
+
+        if ($answeredIn < $countries) {
+            return [
+                'state' => self::UNKNOWN,
+                'basis' => sprintf('Approved rules say no in %d of %d countries. The others have no approved rule for it.', $answeredIn, $countries),
+                'basis_ar' => sprintf('تنفي القواعد المعتمدة انطباقها في %d من %d دول، ولا توجد قاعدة معتمدة لها في البقية.', $answeredIn, $countries),
+                'evidence' => [],
+            ];
+        }
+
+        $rules = $this->rulesIn($answers);
+
+        return [
+            'state' => self::NOT_APPLICABLE,
+            'basis' => 'The approved rules were asked and do not apply: '.implode('; ', array_column($rules, 'title')).'.',
+            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.implode('؛ ', array_column($rules, 'title_ar')).'.',
+            'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
+        ];
+    }
+
+    /**
+     * What a registration or a recorded fact says, or null where there is neither.
+     *
      * @param  list<string>  $registrations
      * @param  list<string>  $deregistered
      * @param  list<string>  $facts
-     * @return array{state: string, basis: string, basis_ar: string, evidence: list<string>}
+     * @return array{state: string, basis: string, basis_ar: string, evidence: list<string>}|null
      */
-    private function decide(string $module, array $registrations, array $deregistered, array $facts): array
+    private function byRecord(string $module, array $registrations, array $deregistered, array $facts): ?array
     {
         $kinds = self::REGISTRATION_EVIDENCE[$module] ?? [];
-        $keys = self::FACT_EVIDENCE[$module] ?? [];
+        $held = array_values(array_intersect($kinds, $registrations));
 
-        $heldRegistrations = array_values(array_intersect($kinds, $registrations));
-        $heldFacts = array_values(array_intersect($keys, $facts));
+        if ($held !== []) {
+            $words = InputWords::registrations($held);
 
-        if ($heldRegistrations !== []) {
             return [
                 'state' => self::APPLICABLE,
-                'basis' => 'The entity holds a live registration of kind: '
-                    .implode(', ', $heldRegistrations).'.',
-                'basis_ar' => 'يحمل الكيان تسجيلاً سارياً من نوع: '.implode('، ', $heldRegistrations).'.',
-                'evidence' => array_map(static fn (string $k): string => 'registration:'.$k, $heldRegistrations),
+                'basis' => 'The entity holds a live registration for: '.$words['en'].'.',
+                'basis_ar' => 'لدى الكيان تسجيل ساري المفعول في: '.$words['ar'].'.',
+                'evidence' => array_map(static fn (string $kind): string => 'registration:'.$kind, $held),
             ];
         }
 
-        if ($heldFacts !== []) {
+        $recorded = array_values(array_intersect(self::FACT_EVIDENCE[$module] ?? [], $facts));
+
+        if ($recorded !== []) {
+            $words = InputWords::facts($recorded);
+
             return [
                 'state' => self::APPLICABLE,
-                'basis' => 'A conclusive dated fact is recorded for: '.implode(', ', $heldFacts).'.',
-                'basis_ar' => 'توجد واقعة مؤرَّخة قاطعة مسجلة لـ: '.implode('، ', $heldFacts).'.',
-                'evidence' => array_map(static fn (string $k): string => 'fact:'.$k, $heldFacts),
+                'basis' => 'The entity\'s record includes: '.$words['en'].'.',
+                'basis_ar' => 'يتضمن سجل الكيان: '.$words['ar'].'.',
+                'evidence' => array_map(static fn (string $key): string => 'fact:'.$key, $recorded),
             ];
         }
 
-        /*
-         * The one negative this class will draw. A deregistration is an authority's own act, so it
-         * is positive evidence rather than an absence — but only where nothing else of the module's
-         * kind is live, which the two branches above have already established.
-         */
         $withdrawn = array_values(array_intersect($kinds, $deregistered));
 
         if ($withdrawn !== []) {
+            $words = InputWords::registrations($withdrawn);
+
             return [
                 'state' => self::NOT_APPLICABLE,
-                'basis' => 'The entity deregistered for: '.implode(', ', $withdrawn)
-                    .', and holds no other live evidence that this module applies.',
-                'basis_ar' => 'ألغى الكيان تسجيله في: '.implode('، ', $withdrawn)
-                    .'، ولا يحمل دليلاً سارياً آخر على انطباق هذه الوحدة.',
-                'evidence' => array_map(static fn (string $k): string => 'deregistration:'.$k, $withdrawn),
+                'basis' => 'The entity deregistered for: '.$words['en'].'. Nothing else on record says this applies.',
+                'basis_ar' => 'ألغى الكيان تسجيله في: '.$words['ar'].'. ولا يوجد في السجل ما يدل على الانطباق غير ذلك.',
+                'evidence' => array_map(static fn (string $kind): string => 'deregistration:'.$kind, $withdrawn),
             ];
         }
 
+        return null;
+    }
+
+    /** @return array{state: string, basis: string, basis_ar: string, evidence: list<string>} */
+    private function undecided(): array
+    {
         return [
             'state' => self::UNKNOWN,
-            'basis' => 'Nothing on record decides whether this module applies to this entity. '
-                .'Deciding it needs either a registration, a conclusive dated fact, or a researched '
-                .'rule for the jurisdiction — and §24 forbids reading the absence of all three as '
-                .'"does not apply".',
-            'basis_ar' => 'لا شيء في السجل يبتّ في انطباق هذه الوحدة على هذا الكيان. ويحتاج البتّ '
-                .'إلى تسجيل أو واقعة مؤرَّخة قاطعة أو قاعدة مبحوثة للولاية القضائية، ويمنع البند ٢٤ '
-                .'قراءة غياب الثلاثة على أنه "لا ينطبق".',
+            'basis' => 'Nothing on record decides this yet: no approved rule, no registration and no recorded fact. '
+                .'That does not mean it does not apply.',
+            'basis_ar' => 'لا يوجد في السجل ما يحسم ذلك بعد: لا قاعدة معتمدة ولا تسجيل ولا واقعة مسجلة. '
+                .'وهذا لا يعني أنها لا تنطبق.',
             'evidence' => [],
         ];
     }
@@ -278,20 +346,71 @@ final readonly class ModuleApplicability
     /** @return array{state: string, basis: string, basis_ar: string, evidence: list<string>} */
     private function unresearched(LegalEntity $entity): array
     {
+        $country = $entity->jurisdiction_id === null ? null : Jurisdiction::query()->find($entity->jurisdiction_id);
+
         return [
             'state' => self::UNKNOWN,
             'basis' => sprintf(
-                'No published rule pack covers %s, so no module\'s applicability can be concluded '
-                .'there. No coverage means unknown, never compliance.',
-                (string) $entity->country_code,
+                'No approved rules cover %s yet. No coverage means unknown, never compliant.',
+                $country?->name ?? (string) $entity->country_code,
             ),
             'basis_ar' => sprintf(
-                'لا تغطي أي حزمة قواعد منشورة %s، فلا يمكن استنتاج انطباق أي وحدة هناك. '
-                .'وغياب التغطية يعني المجهول لا الامتثال.',
-                (string) $entity->country_code,
+                'لا توجد قواعد معتمدة تغطي %s بعد. وغياب التغطية يعني أن الأمر غير معروف، لا أن الكيان ملتزم.',
+                $country?->name_ar ?? $country?->name ?? (string) $entity->country_code,
             ),
             'evidence' => [],
         ];
+    }
+
+    /**
+     * @param  list<RuleAnswer>  $answers
+     * @return array<string, list<RuleAnswer>>
+     */
+    private function byModule(array $answers): array
+    {
+        $grouped = [];
+
+        foreach ($answers as $answer) {
+            $grouped[$answer->module->key][] = $answer;
+        }
+
+        return $grouped;
+    }
+
+    /**
+     * @param  list<RuleAnswer>  $answers
+     * @return array<int, array{title: string, title_ar: string}>
+     */
+    private function rulesIn(array $answers): array
+    {
+        $rules = [];
+
+        foreach ($answers as $answer) {
+            $title = (string) $answer->rule->title;
+            $rules[(int) $answer->version->id] = [
+                'title' => $title,
+                'title_ar' => (string) ($answer->rule->title_ar ?: $title),
+            ];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * @param  list<RuleAnswer>  $answers
+     * @return array{en: string, ar: string}
+     */
+    private function missingIn(array $answers): array
+    {
+        $declared = [];
+        $gaps = [];
+
+        foreach ($answers as $answer) {
+            $declared += is_array($answer->version->inputs) ? $answer->version->inputs : [];
+            $gaps += $answer->gaps;
+        }
+
+        return InputWords::missing($declared, $gaps);
     }
 
     private function jurisdictionHasCoverage(LegalEntity $entity): bool
@@ -300,9 +419,7 @@ final readonly class ModuleApplicability
             return false;
         }
 
-        $jurisdiction = Jurisdiction::query()->find($entity->jurisdiction_id);
-
-        return $jurisdiction !== null && $jurisdiction->hasCoverage();
+        return Jurisdiction::query()->find($entity->jurisdiction_id)?->hasCoverage() === true;
     }
 
     /** @return list<string> */
@@ -320,11 +437,8 @@ final readonly class ModuleApplicability
     }
 
     /**
-     * The kinds this entity has deregistered for.
-     *
-     * `deregistered` only. `suspended` is not a negative — a suspended licence is a licence whose
-     * obligations usually continue — and `expired` is the state that most often means nobody
-     * renewed rather than that the regime stopped applying.
+     * Deregistered only. A suspended licence is one whose duties usually go on, and an expired one
+     * is most often one nobody renewed.
      *
      * @return list<string>
      */
@@ -345,9 +459,7 @@ final readonly class ModuleApplicability
     {
         $keys = [];
 
-        // Per key, because `conclusive()` applies a different standard depending on the key: §15
-        // holds the activity and market facts to `verified` alone, and one query over all of them
-        // would have to pick a single standard and would pick the looser one.
+        // One query per key: which provenance counts depends on the key.
         foreach (array_unique(array_merge(...array_values(self::FACT_EVIDENCE))) as $key) {
             $present = LegalEntityFact::query()
                 ->where('legal_entity_id', $entity->id)

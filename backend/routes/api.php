@@ -45,10 +45,15 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceNoticeController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceRegisterController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
+use App\Http\Controllers\Api\V1\Legal\InternalControlController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
@@ -69,6 +74,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1850,6 +1856,155 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 */
                 Route::get('compliance-modules', [ComplianceModuleController::class, 'index'])
                     ->name('compliance-modules.index');
+
+                Route::get('entities/{entity}/compliance-modules/{module}', [ComplianceModuleController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.compliance-modules.show');
+
+                Route::get('entities/{entity}/compliance-due-items', [ComplianceModuleController::class, 'due'])
+                    ->whereNumber('entity')->name('entities.compliance-due-items.index');
+
+                /*
+                | The registers and requirements of every compliance module, one set of routes for
+                | all of them. What a register holds is declared on the server, so another register
+                | adds no route.
+                |
+                | Reading is `legal.view`, and the module's own permission where it asks for more.
+                | Names of people cost `legal.view_sensitive_parties` and recorded money
+                | `finance.view`: without them the value is answered as withheld.
+                */
+                Route::prefix('entities/{entity}/compliance-requirements')->whereNumber('entity')
+                    ->name('entities.compliance-requirements.')->group(function (): void {
+                        Route::get('/', [ComplianceRequirementController::class, 'index'])->name('index');
+                        Route::get('{requirement}', [ComplianceRequirementController::class, 'show'])
+                            ->whereNumber('requirement')->name('show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [ComplianceRequirementController::class, 'store'])->name('store');
+                            Route::post('derivation', [ComplianceRequirementController::class, 'derive'])->name('derive');
+
+                            Route::prefix('{requirement}')->whereNumber('requirement')->group(function (): void {
+                                Route::patch('/', [ComplianceRequirementController::class, 'update'])->name('update');
+                                Route::post('assessments', [ComplianceRequirementController::class, 'assess'])->name('assess');
+                                Route::post('evidence', [ComplianceRequirementController::class, 'attach'])->name('evidence.attach');
+                                Route::delete('evidence/{evidence}', [ComplianceRequirementController::class, 'detach'])
+                                    ->whereNumber('evidence')->name('evidence.detach');
+                                Route::post('controls', [ComplianceRequirementController::class, 'linkControl'])->name('controls.link');
+                                Route::delete('controls/{control}', [ComplianceRequirementController::class, 'unlinkControl'])
+                                    ->whereNumber('control')->name('controls.unlink');
+                                Route::post('review-task', [ComplianceRequirementController::class, 'reviewTask'])->name('review-task');
+                            });
+                        });
+                    });
+
+                Route::prefix('entities/{entity}/compliance-records')->whereNumber('entity')
+                    ->name('entities.compliance-records.')->group(function (): void {
+                        Route::get('/', [ComplianceRegisterController::class, 'index'])->name('index');
+                        Route::get('{record}', [ComplianceRegisterController::class, 'show'])
+                            ->whereNumber('record')->name('show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [ComplianceRegisterController::class, 'store'])->name('store');
+
+                            Route::prefix('{record}')->whereNumber('record')->group(function (): void {
+                                Route::patch('/', [ComplianceRegisterController::class, 'update'])->name('update');
+                                Route::post('versions', [ComplianceRegisterController::class, 'supersede'])->name('supersede');
+                                Route::patch('status', [ComplianceRegisterController::class, 'move'])->name('move');
+                                Route::post('confirmation', [ComplianceRegisterController::class, 'confirm'])->name('confirm');
+                                Route::post('decision-request', [ComplianceRegisterController::class, 'askForDecision'])->name('decision-request');
+                                Route::post('evidence', [ComplianceRegisterController::class, 'attach'])->name('evidence.attach');
+                                Route::delete('evidence/{evidence}', [ComplianceRegisterController::class, 'detach'])
+                                    ->whereNumber('evidence')->name('evidence.detach');
+                                Route::post('review-task', [ComplianceRegisterController::class, 'reviewTask'])->name('review-task');
+
+                                // Drafts only. The text names a person or is written to one, so it
+                                // costs the same permission as any other name.
+                                Route::post('notices', [ComplianceNoticeController::class, 'store'])
+                                    ->middleware('permission:legal.view_sensitive_parties')->name('notices.store');
+                            });
+                        });
+                    });
+
+                /*
+                | A breach notice or an answer to a person, from draft to "somebody handed it over".
+                | No route delivers one. `handover` records what a person did by their own means, and
+                | needs the approval of that exact text.
+                */
+                Route::prefix('entities/{entity}/compliance-notices/{notice}')->whereNumber(['entity', 'notice'])
+                    ->name('entities.compliance-notices.')->group(function (): void {
+                        Route::get('/', [ComplianceNoticeController::class, 'show'])->name('show');
+
+                        Route::middleware(['permission:legal.manage_obligations', 'permission:legal.view_sensitive_parties'])->group(function (): void {
+                            Route::patch('/', [ComplianceNoticeController::class, 'update'])->name('update');
+                            Route::post('approval-request', [ComplianceNoticeController::class, 'askForApproval'])->name('approval-request');
+                            Route::post('handover', [ComplianceNoticeController::class, 'recordHandover'])->name('handover');
+                            Route::post('withdrawal', [ComplianceNoticeController::class, 'withdraw'])->name('withdraw');
+                        });
+                    });
+
+                /*
+                | Steps defined once and followed every time. A step that wants proof does not move
+                | without a document, and one that wants a second person waits on the approvals list.
+                */
+                Route::prefix('entities/{entity}/compliance-workflows')->whereNumber('entity')
+                    ->name('entities.compliance-workflows.')->group(function (): void {
+                        Route::get('/', [ComplianceWorkflowController::class, 'index'])->name('index');
+                        Route::get('runs/{run}', [ComplianceWorkflowController::class, 'run'])
+                            ->whereNumber('run')->name('runs.show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [ComplianceWorkflowController::class, 'store'])->name('store');
+                            Route::patch('{workflow}', [ComplianceWorkflowController::class, 'update'])
+                                ->whereNumber('workflow')->name('update');
+                            Route::post('{workflow}/runs', [ComplianceWorkflowController::class, 'start'])
+                                ->whereNumber('workflow')->name('runs.start');
+                            Route::post('runs/{run}/stop', [ComplianceWorkflowController::class, 'stop'])
+                                ->whereNumber('run')->name('runs.stop');
+                            Route::post('run-steps/{step}/completion', [ComplianceWorkflowController::class, 'complete'])
+                                ->whereNumber('step')->name('run-steps.complete');
+                            Route::post('run-steps/{step}/evidence', [ComplianceWorkflowController::class, 'attach'])
+                                ->whereNumber('step')->name('run-steps.evidence');
+                        });
+                    });
+
+                /*
+                | Sanctions lists somebody uploads, and names compared with them. The lists are
+                | public documents; whom an entity compared is not. A likeness is decided by a named
+                | person who may sign off a legal action, with a fresh password.
+                */
+                Route::get('sanctions-lists', [SanctionsController::class, 'lists'])->name('sanctions-lists.index');
+                Route::post('sanctions-lists', [SanctionsController::class, 'upload'])
+                    ->middleware('permission:legal.manage_settings')->name('sanctions-lists.store');
+
+                Route::prefix('entities/{entity}')->whereNumber('entity')->name('entities.')
+                    ->middleware('permission:legal.view_sensitive_parties')->group(function (): void {
+                        Route::get('sanctions-runs', [SanctionsController::class, 'runs'])->name('sanctions-runs.index');
+                        Route::post('sanctions-runs', [SanctionsController::class, 'screen'])
+                            ->middleware('permission:legal.manage_obligations')->name('sanctions-runs.store');
+                        Route::patch('sanctions-matches/{match}', [SanctionsController::class, 'adjudicate'])
+                            ->whereNumber('match')
+                            ->middleware(['permission:legal.approve_actions', 'reauth'])->name('sanctions-matches.decide');
+                    });
+
+                /*
+                | One entity's internal controls: the definition, each test, and each failure until a
+                | document proves it was put right and somebody other than the tester closes it.
+                */
+                Route::prefix('entities/{entity}/internal-controls')->whereNumber('entity')
+                    ->name('entities.internal-controls.')->group(function (): void {
+                        Route::get('/', [InternalControlController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [InternalControlController::class, 'store'])->name('store');
+                            Route::patch('{control}', [InternalControlController::class, 'update'])
+                                ->whereNumber('control')->name('update');
+                            Route::post('{control}/tests', [InternalControlController::class, 'recordTest'])
+                                ->whereNumber('control')->name('tests.store');
+                            Route::patch('exceptions/{exception}', [InternalControlController::class, 'planRemediation'])
+                                ->whereNumber('exception')->name('exceptions.plan');
+                            Route::post('exceptions/{exception}/closure', [InternalControlController::class, 'closeException'])
+                                ->whereNumber('exception')->name('exceptions.close');
+                        });
+                    });
 
                 /*
                 | Sanctions screening (R24.10, R24.11). Under the entity, because a screening is a

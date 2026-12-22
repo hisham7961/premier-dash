@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal\Concerns;
+
+use App\Domain\Legal\Modules\ComplianceModule;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\ProblemWords;
+use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/** What every compliance endpoint does alike: who is asking, whose row it is, and how a refusal reads. */
+trait AnswersForCompliance
+{
+    private function reader(Request $request): User
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return $user;
+    }
+
+    /** A row of another entity is not found, whoever asks, so a guessed id says nothing. */
+    private function sameEntity(LegalEntity $entity, Model $row): void
+    {
+        abort_unless((int) $row->getAttribute('legal_entity_id') === (int) $entity->id, 404);
+    }
+
+    private function moduleOr404(string $key): ComplianceModule
+    {
+        $module = ComplianceModuleRegistry::get($key);
+        abort_if($module === null, 404);
+
+        return $module;
+    }
+
+    /** Some modules hold more than the legal centre's own permission opens. */
+    private function mayRead(ComplianceModule $module, User $reader): bool
+    {
+        return $reader->hasPermission($module->permission);
+    }
+
+    /** @return list<string> */
+    private function readableModules(User $reader): array
+    {
+        return array_keys(array_filter(
+            ComplianceModuleRegistry::every(),
+            fn (ComplianceModule $module): bool => $this->mayRead($module, $reader),
+        ));
+    }
+
+    /** @param  list<string>  $problems */
+    private function refused(array $problems, ?RecordKind $kind = null): JsonResponse
+    {
+        $explained = ProblemWords::explain($problems, $kind);
+
+        return response()->json([
+            'error' => 'unprocessable',
+            'message' => implode(' ', array_unique(array_column($explained, 'message'))),
+            'message_ar' => implode(' ', array_unique(array_column($explained, 'message_ar'))),
+            'problems' => $problems,
+            'explained' => $explained,
+        ], 422);
+    }
+}

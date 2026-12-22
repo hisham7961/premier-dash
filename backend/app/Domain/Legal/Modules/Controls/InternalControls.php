@@ -60,13 +60,17 @@ final readonly class InternalControls
      * and a coverage figure that counted it would say the framework is working when nobody has
      * looked since.
      */
-    public function coverage(?CarbonImmutable $asOf = null, int $withinDays = self::DEFAULT_WINDOW_DAYS): Metric
+    public function coverage(?CarbonImmutable $asOf = null, int $withinDays = self::DEFAULT_WINDOW_DAYS, ?int $entityId = null): Metric
     {
         $asOf ??= CarbonImmutable::now();
         $since = $asOf->subDays($withinDays)->toDateString();
 
         /** @var list<ComplianceControl> $controls */
-        $controls = ComplianceControl::query()->active()->get()->all();
+        $controls = ComplianceControl::query()
+            ->active()
+            ->when($entityId !== null, static fn ($query) => $query->where('legal_entity_id', $entityId))
+            ->get()
+            ->all();
 
         if ($controls === []) {
             return Metric::unavailable(
@@ -138,7 +142,10 @@ final readonly class InternalControls
             'window_days' => $withinDays,
             'tested_from' => $since,
             'controls_not_tested_in_window' => $untested,
-            'open_exceptions' => (int) ComplianceControlException::query()->stillOpen()->count(),
+            'open_exceptions' => (int) ComplianceControlException::query()
+                ->stillOpen()
+                ->when($entityId !== null, static fn ($query) => $query->where('legal_entity_id', $entityId))
+                ->count(),
         ] + $this->incompleteMeta($incomplete);
 
         if ($incomplete === [] && $untested === 0) {
@@ -279,9 +286,7 @@ final readonly class InternalControls
 
         if ($closedBy === (int) $exception->tested_by) {
             throw new \InvalidArgumentException(
-                'The person whose test raised this exception may not be the person who closes it. '
-                .'R24.27 asks for a decider distinct from the tester, and the database refuses it '
-                .'too — this message exists so the refusal names the reason.',
+                'The person whose test raised this exception may not be the person who closes it.',
             );
         }
 

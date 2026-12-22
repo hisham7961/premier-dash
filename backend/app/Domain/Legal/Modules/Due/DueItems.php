@@ -1,0 +1,360 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Modules\Due;
+
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
+use App\Domain\Legal\Modules\Controls\ControlVocabulary;
+use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
+use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary;
+use App\Models\ComplianceControl;
+use App\Models\ComplianceControlException;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRecordDeadline;
+use App\Models\ComplianceRequirement;
+use App\Models\ComplianceWorkflowRunStep;
+use App\Models\LegalCase;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+
+/**
+ * Every date of an entity's compliance registers, read from where each is recorded.
+ *
+ * Nothing is copied into a table of deadlines: a renewed permit leaves this list the moment its
+ * entry says so. What an unconfirmed machine reading claims is counted and not listed, because a
+ * date nobody has checked is not a date to act on.
+ */
+final readonly class DueItems
+{
+    /** How far ahead a list looks where the reader names nothing. Everything overdue is on it. */
+    public const DEFAULT_DAYS = 90;
+
+    /** The fixed columns of a record that are a date to meet, and what to call one no field names. */
+    private const RECORD_DATES = [
+        'due_on' => ['Due', 'موعد الاستحقاق'],
+        'ends_on' => ['Ends', 'ينتهي'],
+        'review_on' => ['Next review', 'المراجعة التالية'],
+    ];
+
+    private const TEST_INTERVALS = [
+        ControlVocabulary::DAILY => 'P1D',
+        ControlVocabulary::WEEKLY => 'P7D',
+        ControlVocabulary::MONTHLY => 'P1M',
+        ControlVocabulary::QUARTERLY => 'P3M',
+        ControlVocabulary::ANNUAL => 'P1Y',
+    ];
+
+    /**
+     * @return array{items: list<DueItem>, not_confirmed: int} In the order of their dates.
+     */
+    public function of(LegalEntity $entity, int $withinDays = self::DEFAULT_DAYS, ?CarbonImmutable $now = null): array
+    {
+        $now ??= CarbonImmutable::now();
+        $today = $now->setTimezone(BusinessTime::zone())->startOfDay();
+        $until = $today->addDays($withinDays);
+
+        [$records, $notConfirmed] = $this->records($entity, $today, $until);
+
+        $items = [
+            ...$records,
+            ...$this->clocks($entity, $now, $until),
+            ...$this->requirements($entity, $today, $until),
+            ...$this->controlTests($entity, $today, $until),
+            ...$this->exceptions($entity, $today, $until),
+            ...$this->cases($entity, $today, $until),
+            ...$this->steps($entity, $today, $until),
+        ];
+
+        usort($items, static fn (DueItem $a, DueItem $b): int => [$a->dueOn, $a->key] <=> [$b->dueOn, $b->key]);
+
+        return ['items' => $items, 'not_confirmed' => $notConfirmed];
+    }
+
+    /** @return array{0: list<DueItem>, 1: int} */
+    private function records(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        $items = [];
+        $notConfirmed = 0;
+
+        $records = ComplianceRecord::query()
+            ->where('legal_entity_id', $entity->id)
+            ->live()
+            ->where(static function ($query) use ($until): void {
+                foreach (array_keys(self::RECORD_DATES) as $column) {
+                    $query->orWhereDate($column, '<=', $until->toDateString());
+                }
+            })
+            ->with('owner:id,name')
+            ->get();
+
+        foreach ($records as $record) {
+            $kind = $record->definition();
+
+            if ($kind === null) {
+                continue;
+            }
+
+            if ($record->awaitsConfirmation()) {
+                $notConfirmed++;
+
+                continue;
+            }
+
+            foreach (self::RECORD_DATES as $column => [$event, $eventAr]) {
+                $date = $record->getAttribute($column);
+
+                if ($date === null || $date->toDateString() > $until->toDateString()) {
+                    continue;
+                }
+
+                $field = $kind->fieldIn($column);
+
+                $items[] = $this->item(
+                    DueItem::RECORD, (int) $record->id, $column, $kind->module,
+                    [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
+                    [$field->label ?? $event, $field->labelAr ?? $eventAr],
+                    $date->toDateString(), $today, $record->owner,
+                    kind: $kind->key,
+                    // A reference is a number on a document, except where the document is a person's.
+                    reference: $kind->namesPeople ? null : $record->reference,
+                );
+            }
+        }
+
+        return [$items, $notConfirmed];
+    }
+
+    /**
+     * The clocks an approved rule started, counted in the time zone of the country that asks.
+     *
+     * @return list<DueItem>
+     */
+    private function clocks(LegalEntity $entity, CarbonImmutable $now, CarbonImmutable $until): array
+    {
+        return array_values(ComplianceRecordDeadline::query()
+            ->where('legal_entity_id', $entity->id)
+            ->dated()
+            ->whereDate('due_on', '<=', $until->toDateString())
+            ->whereHas('record', static fn ($record) => $record->live())
+            ->with(['record.owner:id,name', 'jurisdiction'])
+            ->get()
+            ->map(function (ComplianceRecordDeadline $clock) use ($now): DueItem {
+                $record = $clock->record;
+                $kind = $record->definition();
+                $zone = (string) ($clock->due_timezone ?? BusinessTime::zone());
+                $country = $clock->jurisdiction;
+
+                return $this->item(
+                    DueItem::RECORD, (int) $record->id, 'clock.'.$clock->jurisdiction_id, (string) $record->module_key,
+                    [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
+                    [
+                        'Deadline set by law, '.($country?->name ?? ''),
+                        'موعد يحدده القانون، '.($country?->name_ar ?? $country?->name ?? ''),
+                    ],
+                    $clock->due_on->toDateString(), $now->setTimezone($zone)->startOfDay(), $record->owner,
+                    ruleVersionId: (int) $clock->legal_rule_version_id,
+                    kind: $kind?->key,
+                );
+            })->all());
+    }
+
+    /** @return list<DueItem> */
+    private function requirements(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        $items = [];
+
+        $rows = ComplianceRequirement::query()
+            ->where('legal_entity_id', $entity->id)
+            ->current()
+            ->applying()
+            ->where(static fn ($query) => $query
+                ->whereDate('due_on', '<=', $until->toDateString())
+                ->orWhereDate('next_review_on', '<=', $until->toDateString()))
+            ->with('owner:id,name')
+            ->get();
+
+        foreach ($rows as $row) {
+            $title = [(string) $row->title, (string) ($row->title_ar ?? $row->title)];
+
+            if ($row->due_on !== null && $row->due_on->toDateString() <= $until->toDateString()
+                && $row->status !== RequirementVocabulary::MET) {
+                $items[] = $this->item(
+                    DueItem::REQUIREMENT, (int) $row->id, 'due_on', (string) $row->module_key, $title,
+                    ['Requirement due', 'موعد استيفاء المتطلب'],
+                    $row->due_on->toDateString(), $today, $row->owner,
+                    ruleVersionId: $row->due_rule_version_id === null ? null : (int) $row->due_rule_version_id,
+                );
+            }
+
+            if ($row->next_review_on !== null && $row->next_review_on->toDateString() <= $until->toDateString()) {
+                $items[] = $this->item(
+                    DueItem::REQUIREMENT, (int) $row->id, 'next_review_on', (string) $row->module_key, $title,
+                    ['Next review', 'المراجعة التالية'],
+                    $row->next_review_on->toDateString(), $today, $row->owner,
+                );
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * When each control is to be tested again, from its last test and how often it says it is.
+     *
+     * One that was never tested has no such date. It says "never tested" on its own line.
+     *
+     * @return list<DueItem>
+     */
+    private function controlTests(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        $items = [];
+
+        $controls = ComplianceControl::query()
+            ->where('legal_entity_id', $entity->id)
+            ->active()
+            ->whereNotNull('test_frequency')
+            ->withMax('tests as last_tested_on', 'tested_on')
+            ->with('owner:id,name')
+            ->get();
+
+        foreach ($controls as $control) {
+            $last = $control->getAttribute('last_tested_on');
+
+            if ($last === null) {
+                continue;
+            }
+
+            $next = CarbonImmutable::parse((string) $last, $today->getTimezone())
+                ->add(new \DateInterval(self::TEST_INTERVALS[$control->test_frequency]));
+
+            if ($next->greaterThan($until)) {
+                continue;
+            }
+
+            $items[] = $this->item(
+                DueItem::CONTROL_TEST, (int) $control->id, 'test', Modules::INTERNAL_CONTROLS,
+                [(string) $control->title, (string) $control->title_ar],
+                ['Control to be tested again', 'موعد إعادة اختبار الضابط'],
+                $next->toDateString(), $today, $control->owner,
+            );
+        }
+
+        return $items;
+    }
+
+    /** @return list<DueItem> */
+    private function exceptions(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        return array_values(ComplianceControlException::query()
+            ->where('legal_entity_id', $entity->id)
+            ->stillOpen()
+            ->whereDate('target_date', '<=', $until->toDateString())
+            ->with(['control', 'owner:id,name'])
+            ->get()
+            ->map(fn (ComplianceControlException $row): DueItem => $this->item(
+                DueItem::CONTROL_EXCEPTION, (int) $row->id, 'target_date', Modules::INTERNAL_CONTROLS,
+                [(string) $row->control?->title, (string) $row->control?->title_ar],
+                ['Failed test to be put right', 'موعد معالجة إخفاق الاختبار'],
+                $row->target_date->toDateString(), $today, $row->owner,
+            ))->all());
+    }
+
+    /** @return list<DueItem> Without the case's own title or reference: both can name a party. */
+    private function cases(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        $items = [];
+
+        $cases = LegalCase::query()
+            ->where('legal_entity_id', $entity->id)
+            ->authoritative()
+            ->stillOpen()
+            ->with('responsible:id,name')
+            ->get();
+
+        foreach ($cases as $case) {
+            foreach ([
+                'hearing_on' => ['Hearing', 'جلسة'],
+                'action_deadline' => ['Last day to act', 'آخر يوم لاتخاذ إجراء'],
+            ] as $column => $event) {
+                $date = $case->getAttribute($column);
+
+                if ($date === null || $date->toDateString() > $until->toDateString()
+                    || ($column === 'hearing_on' && $date->toDateString() < $today->toDateString())) {
+                    // A hearing that took place is not work left undone.
+                    continue;
+                }
+
+                $items[] = $this->item(
+                    DueItem::LEGAL_CASE, (int) $case->id, $column, Modules::LEGAL_CASES,
+                    ['Legal case', 'قضية قانونية'], $event,
+                    $date->toDateString(), $today, $case->responsible,
+                );
+            }
+        }
+
+        return $items;
+    }
+
+    /** @return list<DueItem> */
+    private function steps(LegalEntity $entity, CarbonImmutable $today, CarbonImmutable $until): array
+    {
+        return array_values(ComplianceWorkflowRunStep::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereIn('state', [WorkflowVocabulary::CURRENT, WorkflowVocabulary::AWAITING_APPROVAL])
+            ->whereDate('due_on', '<=', $until->toDateString())
+            ->whereHas('run', static fn ($run) => $run->where('state', WorkflowVocabulary::RUNNING))
+            ->with(['owner:id,name', 'run'])
+            ->get()
+            ->map(fn (ComplianceWorkflowRunStep $step): DueItem => $this->item(
+                // The run, because that is the page a step is worked on from.
+                DueItem::WORKFLOW_STEP, (int) $step->compliance_workflow_run_id, 'step.'.$step->id, Modules::COMPLIANCE_WORKFLOWS,
+                [(string) $step->title, (string) ($step->title_ar ?? $step->title)],
+                ['Workflow step', 'خطوة في مسار'],
+                $step->due_on->toDateString(), $today, $step->owner,
+            ))->all());
+    }
+
+    /**
+     * @param  array{0: string, 1: string}  $title
+     * @param  array{0: string, 1: string}  $event
+     */
+    private function item(
+        string $subject,
+        int $subjectId,
+        string $date,
+        string $module,
+        array $title,
+        array $event,
+        string $dueOn,
+        CarbonImmutable $today,
+        ?User $owner,
+        ?int $ruleVersionId = null,
+        ?string $kind = null,
+        ?string $reference = null,
+    ): DueItem {
+        $zone = $today->getTimezone();
+
+        return new DueItem(
+            key: $subject.':'.$subjectId.':'.$date,
+            subject: $subject,
+            subjectId: $subjectId,
+            module: $module,
+            title: $title[0],
+            titleAr: $title[1],
+            event: $event[0],
+            eventAr: $event[1],
+            dueOn: $dueOn,
+            daysLeft: (int) $today->diffInDays(CarbonImmutable::parse($dueOn, $zone), false),
+            timezone: $zone->getName(),
+            setByLaw: $ruleVersionId !== null,
+            ruleVersionId: $ruleVersionId,
+            ownerId: $owner === null ? null : (int) $owner->id,
+            ownerName: $owner?->name,
+            kind: $kind,
+            reference: $reference,
+        );
+    }
+}
