@@ -13,6 +13,8 @@ use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -35,6 +37,7 @@ use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Notifications\LegalNotices;
+use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
@@ -44,9 +47,11 @@ use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
+use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
+use App\Providers\Legal\WhatIsThere;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -145,6 +150,11 @@ class LegalServiceProvider extends ServiceProvider
 
         // What the centre has to tell anybody, for the one place that tells people.
         $this->app->bind(LegalNotices::class, CentreNotices::class);
+
+        // Which parts of the centre are on, read once for each request, and what they stand on.
+        $this->app->scoped(CapabilityStates::class);
+        $this->app->bind(PartsAtRest::class, CentrePartsAtRest::class);
+        $this->app->scoped(TellsWhatIsThere::class, WhatIsThere::class);
     }
 
     public function boot(): void
