@@ -13,6 +13,7 @@ use App\Domain\Notifications\NotificationTypes;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -79,11 +80,22 @@ final class BooksAuditDetector implements Detector
         }
     }
 
-    /** @return Collection<int, BooksAuditFinding> how many there are of each check, severity and second company */
+    /**
+     * How many there are of each check, severity and second company.
+     *
+     * Not of what lies between two companies that may no longer be set side by side.
+     *
+     * @return Collection<int, BooksAuditFinding>
+     */
     private function countedBySeverity(BooksAuditSweep $sweep): Collection
     {
+        $beside = $this->audit->joinedTo((int) $sweep->company_id, $sweep->besideCompanyIds());
+
         return BooksAuditFinding::query()->withoutCompanyScope()
             ->newIn($sweep)
+            ->where(static fn (Builder $between): Builder => $between
+                ->whereNull('books_audit_findings.other_company_id')
+                ->orWhereIn('books_audit_findings.other_company_id', $beside))
             ->join('books_audit_methods as m', 'm.id', '=', 'books_audit_findings.books_audit_method_id')
             ->groupBy('books_audit_findings.check_key', 'm.severity', 'books_audit_findings.other_company_id')
             ->selectRaw('books_audit_findings.check_key, m.severity, books_audit_findings.other_company_id, count(*) as found')

@@ -17,6 +17,8 @@ final readonly class RelatedParty
      * @param  list<int>  $partnerOdooIds  the contacts it was matched to, in the company's own account
      * @param  string  $from  the first day the relationship is recorded for
      * @param  ?string  $basisAr  null where the relationship is in somebody's own words, which are shown as they are
+     * @param  list<int>  $companyIds  the companies of the owner's in the same Odoo account that this party is, where
+     *                                 somebody recorded that it is one of their entities
      */
     public function __construct(
         public array $partnerOdooIds,
@@ -24,5 +26,6 @@ final readonly class RelatedParty
         public string $from,
         public ?string $until = null,
         public ?string $basisAr = null,
+        public array $companyIds = [],
     ) {}
 }
