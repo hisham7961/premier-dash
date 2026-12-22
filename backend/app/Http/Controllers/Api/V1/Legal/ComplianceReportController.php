@@ -22,6 +22,7 @@ use App\Models\ComplianceReportDefinition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
+use App\Providers\Legal\EvidencePackages;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Http\JsonResponse;
@@ -56,7 +57,8 @@ class ComplianceReportController extends Controller
     /** The questions that can be asked, and the reports somebody saved. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $mayCombine = $this->reader($request)->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
+        $reader = $this->reader($request);
+        $mayCombine = $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
 
         return response()->json([
             'data' => [
@@ -73,6 +75,7 @@ class ComplianceReportController extends Controller
                 'documents' => self::choices(ComplianceReports::documentLabels()),
                 // For whoever may read several together.
                 'entities' => $mayCombine ? $this->reports->others($entity) : [],
+                'may_package' => EvidencePackages::mayMake($reader),
             ],
         ]);
     }
@@ -194,6 +197,15 @@ class ComplianceReportController extends Controller
         $made = $this->write($request, $this->named($request), $runner);
 
         return $made instanceof JsonResponse ? $made : response()->json($made, 201);
+    }
+
+    /** Everything the registers of one entity rest on, as one package, for whoever may see all of it. */
+    public function package(Request $request, LegalEntity $entity, EvidencePackages $packages): JsonResponse
+    {
+        $reader = $this->reader($request);
+        abort_unless(EvidencePackages::mayMake($reader), 403, __('legal.evidence_package_not_permitted'));
+
+        return response()->json(['data' => self::exported($packages->make($entity, $reader, app()->getLocale()))], 201);
     }
 
     /**

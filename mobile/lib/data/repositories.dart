@@ -1388,8 +1388,16 @@ class LegalRepository {
     query: {if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
-  /// The legal entities this reader reaches, for the chooser above a tax position.
-  Future<Map<String, dynamic>> entities() => _api.get('/legal/entities');
+  /// The legal entities of the companies chosen at the top, or the one with this number, which the
+  /// server answers for whichever companies are chosen.
+  Future<Map<String, dynamic>> entities({int? only}) => _api.get(
+    '/legal/entities',
+    query: only == null
+        ? null
+        : {
+            'entities': [only],
+          },
+  );
 
   /// One entity's identity: §5's facts, registrations, establishments and ownership arithmetic.
   ///
@@ -1714,6 +1722,22 @@ class ComplianceRepository {
       '${_reportsOf(question)}/exports',
       body: {...question, 'dataset': dataset, 'format': format},
     );
+
+    return _written(answer, dataset, format);
+  }
+
+  /// Everything the registers rest on, as one package.
+  Future<({String path, String name})> takeEvidencePackage() async => _written(
+    await _api.post('$_entity/compliance-reports/evidence-package', body: const {}),
+    'evidence-package',
+    'zip',
+  );
+
+  static ({String path, String name}) _written(
+    Map<String, dynamic> answer,
+    String what,
+    String format,
+  ) {
     final file = ExportRecord.from(mapOf(answer['data']));
     if (file.downloadToken == null) {
       throw ApiException(status: 0, code: 'export_unfinished', message: file.status);
@@ -1721,7 +1745,7 @@ class ComplianceRepository {
 
     return (
       path: ExportsRepository.downloadPath(file),
-      name: 'compliance-$dataset-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
+      name: 'compliance-$what-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
     );
   }
 

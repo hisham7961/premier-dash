@@ -21383,6 +21383,75 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/compliance-reports/evidence-package": {
+            "post": {
+                "operationId": "legalEntitiesComplianceReportsPackage",
+                "summary": "Everything the registers of one legal entity rest on, as one package: the requirements, the entries, the controls and the evidence as the page lists them, every assessment and every test of a control there has been, and who opened each original and when. The originals are not in it; each is named by its fingerprint. It costs `legal.view_sensitive_parties` and `legal.view_financial_exposure`, because it is given whole or not at all, and both are asked again at the download.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "reports.export"
+                ],
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/compliance-reports/exports": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsExport",

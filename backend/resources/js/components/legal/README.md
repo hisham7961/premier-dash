@@ -61,12 +61,21 @@ const rows = computed(() => closing.data.value?.data ?? []);
 | `LegalPage` | The title and the page's padding. `entity` and `period` draw the two choosers; its content is drawn only once there is an entity. Slots: `actions` (beside the title), `choices` (beside the choosers), default. Do not draw your own `PageBody`, `PageHeader` or entity menu. |
 | `useEntityResource(loader, also?)` | An answer about the chosen entity. `loader(entityId, signal)` runs again when the entity changes or when `also()` returns something else, and the previous entity's answer is cleared at once. |
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
-| `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity. |
+| `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
 `stores/filters.js`, never into a second store.
+
+### An address that names an entity or a company's books
+
+`?entity=12`, `?company=9` and `/legal/entities/12` all say whose records the page is about, and that
+may be a company the reader has not chosen at the top. The frame settles it before the page is drawn
+(`composables/useNamedEntity.js` in `LegalCenter.vue`): one of the entity's companies is brought into
+view and the reader is told, or the page says that they cannot open it. So a page never moves the
+companies itself, never looks for the entity a second time, and never shows another one in its place.
+On the phone `legalLink` and `OfEntity` do the same.
 
 ## Draw what it says
 
@@ -97,6 +106,7 @@ const page = await openPage('/legal/closing', {
     answers: { '/legal/entities': legalEntities(), '/legal/entities/1/closing': answer, 'POST /legal/closings': (request) => created },
     locale: 'ar',                    // English without it
     permissions: ['legal.view'],     // the owner without it
+    selected: [1],                   // of the companies the reader holds; all of them without it
 });
 
 assert.match(page.text(), /…/);                     // a line to each block, figures as they are printed
@@ -104,8 +114,13 @@ assert.deepEqual(page.driftingFigures(), []);       // nothing an Arabic sentenc
 await page.fill('Filing period', '2026-Q3');
 await page.click('Save');
 assert.deepEqual(page.asked.at(-1).body, { … });
+await page.choose([2]);                             // other companies at the top
+assert.deepEqual(page.toasts(), ['Now showing …']); // what was said in passing
 page.close();                                       // fails if a request went unanswered
 ```
+
+A test that opens a page on an entity answers `/legal/entities` for the companies chosen and for
+`entities[]=12`, the entity asked for by its number whichever companies are chosen.
 
 An answer may be a function that returns `new Response('{}', { status: 403 })`. A Vue warning fails
 the test. `pages/legal/taxPages.test.mjs` is a worked example: figures, refusals, a reader without a

@@ -214,9 +214,12 @@ final class LegalSimulationController extends Controller
         return response()->json(['data' => $this->library->present($saved, $author)], 201);
     }
 
-    public function destroy(Request $request, int $scenario): JsonResponse
+    public function destroy(Request $request, int $scenario, AuditLogger $audit): JsonResponse
     {
-        abort_unless($this->library->forget($this->readable($request, $scenario), $this->user($request)), 403);
+        $row = $this->readable($request, $scenario);
+        abort_unless($this->library->forget($row, $this->user($request)), 403);
+
+        $audit->log('legal.scenario.removed', $row, context: ['scenario_type' => $row->legal_scenario_type]);
 
         return response()->json(['data' => ['id' => $scenario, 'removed' => true]]);
     }

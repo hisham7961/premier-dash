@@ -12,13 +12,16 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\LeadTime;
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Notifications\NotificationTypes;
+use App\Jobs\RenewLicences;
 use App\Jobs\WatchLegalEntity;
 use App\Models\AppSetting;
 use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
@@ -153,6 +156,29 @@ final class LegalNoticesTest extends TestCase
         self::assertSame('/legal/status/'.$duty->id.'?entity='.$duty->legal_entity_id, $last->deep_link);
         self::assertStringContainsString('Fixture Trading Co', (string) $last->body);
         self::assertStringContainsString('شركة اختبارية للتجارة', (string) $last->body_ar);
+    }
+
+    #[Test]
+    public function a_licence_on_record_is_told_of_before_it_ends_and_its_name_is_not_in_the_notice(): void
+    {
+        $licence = LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'fact_key' => LegalFactKey::LICENCE,
+            'value' => ['label' => 'Example licence Zephyr', 'expires_on' => '2027-02-18'],
+            'provenance' => LegalFactKey::ASSERTED, 'effective_from' => '2026-02-19', 'recorded_at' => now(),
+        ]);
+
+        foreach (['2026-12-20', '2026-12-21'] as $morning) {
+            app()->call([new RenewLicences((int) $this->entity->id), 'handle']);
+            $this->tell($morning);
+        }
+
+        $duty = LegalObligation::query()->withoutLegalEntityScope()->sole();
+        self::assertSame([(int) $licence->id, '2027-02-18'], [(int) $duty->due_fact_id, $duty->due_on->toDateString()]);
+
+        $told = Notification::query()->where('user_id', $this->owner->id)->where('level', 1)->sole();
+        self::assertSame('A duty falls due in 60 days', $told->title);
+        self::assertStringContainsString('Renew a licence or a certificate before it ends', $told->body);
+        self::assertStringNotContainsString('Zephyr', (string) json_encode($told->getAttributes()));
     }
 
     #[Test]

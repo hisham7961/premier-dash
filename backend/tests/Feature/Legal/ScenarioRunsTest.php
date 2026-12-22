@@ -327,6 +327,19 @@ final class ScenarioRunsTest extends TestCase
         $this->actingAs($author)->getJson('/api/v1/legal/simulations/'.$id)->assertNotFound();
     }
 
+    #[Test]
+    public function a_question_that_is_removed_leaves_a_line_even_where_nobody_had_been_asked_about_it(): void
+    {
+        $author = $this->planner([$this->companyId]);
+        $id = $this->saved($author, LegalScenarioType::DIVIDENDS, ['jurisdiction_ids' => [$this->home->id], 'distribution_amount' => '1000', 'currency' => 'KWD']);
+        $this->actingAs($author)->deleteJson('/api/v1/legal/simulations/'.$id)->assertOk();
+
+        self::assertSame(
+            ['legal.scenario.saved', 'legal.scenario.removed'],
+            AuditLog::query()->where('subject_type', WhatIfScenario::class)->where('subject_id', (string) $id)->orderBy('id')->pluck('action')->all(),
+        );
+    }
+
     // ─────────────────────────────────── one name, one slot ───────────────────────────────────
 
     #[Test]

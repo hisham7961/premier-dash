@@ -14,6 +14,7 @@ import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/agreement_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/agreements_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/crossing_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/entities_compared_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
 import 'package:premier_dashboard/ui/screens/legal/presence_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/pricing_file_screen.dart';
@@ -710,6 +711,86 @@ Map<String, Object> _looked(String coverage, List<Json> versions) => {
   },
   '/legal/treaties': _treaties(versions),
 };
+
+// ─── Each entity ───
+
+const _sideBySide = '/legal/group-comparison';
+Json _counted(int value) => {'state': 'ok', 'value': value};
+Json _dirhams(String value) => money(value, {'currency': 'AED', 'decimals': 2});
+Json _missing(String reason, String why, String arabic) => {
+  'state': 'unavailable',
+  'value': null,
+  'reason': reason,
+  'detail': why,
+  'detail_ar': arabic,
+};
+final _noPayroll = _missing(
+  'base_not_mirrored',
+  'No payroll is read here.',
+  'لا تُقرأ الرواتب هنا.',
+);
+final _noBooks = _missing(
+  'no_company_in_scope',
+  'No company’s books are linked to it.',
+  'لا دفاتر شركة مربوطة به.',
+);
+
+Json _owes(int id, [Json over = const {}]) => {
+  'id': id,
+  'name': 'First Trading Company W.L.L.',
+  'name_ar': 'شركة الأولى للتجارة ذ.م.م',
+  'country_code': 'KW',
+  'currency': 'KWD',
+  'sales_tax': {'recorded': money('120.500'), 'estimated': estimate('131.250')},
+  'other_taxes': {
+    'withholding': estimate('40.000'),
+    for (final tax in ['digital_services', 'payroll', 'customs', 'corporate_income'])
+      tax: _noPayroll,
+  },
+  'penalties': {
+    'imposed': money('15.000'),
+    'potential': {
+      'state': 'range',
+      'low': '100.000',
+      'high': '300.000',
+      'currency': 'KWD',
+      'decimals': 3,
+    },
+  },
+  'duties': {'in_breach': _counted(1), 'overdue': _counted(0), 'unknown': _counted(4)},
+  'questions_open': _counted(2),
+  ...over,
+};
+
+Json _sister() => _owes(2, {
+  'name': 'Second Trading FZ-LLC',
+  'name_ar': 'الثانية للتجارة م.م.ح',
+  'country_code': 'AE',
+  'currency': 'AED',
+  'sales_tax': {'recorded': _dirhams('880.25'), 'estimated': _noBooks},
+  'penalties': {'imposed': _dirhams('7.00'), 'potential': _dirhams('900.50')},
+});
+
+Json _beside(List<Json> rows, [Json over = const {}]) => {
+  'data': rows,
+  'meta': {
+    'period': {'from': '2026-10-01', 'to': '2026-12-31'},
+    'is_consolidated': false,
+    'intercompany_not_eliminated': rows.length > 1,
+    ..._note,
+    'estimate_note': 'An estimate is not on a return.',
+    'estimate_note_ar': 'التقدير ليس في إقرار.',
+    'planned_left_out': 1,
+    'current_page': 1,
+    'last_page': 1,
+    'per_page': 5,
+    'total': rows.length,
+    ...over,
+  },
+};
+
+Widget _comparedPage(AuthController auth, FiltersController filters) =>
+    EntitiesComparedScreen(auth: auth, filters: filters);
 
 typedef _Page = Widget Function(AuthController auth, FiltersController filters);
 
@@ -1788,6 +1869,125 @@ void main() {
     ]);
   });
 
+  testWidgets('each entity owes its own, and nothing is stated for them all', (tester) async {
+    final page = await _open(
+      tester,
+      _comparedPage,
+      {
+        _sideBySide: _beside([_owes(1), _sister()]),
+      },
+      permissions: const [..._owner, 'reports.view_combined'],
+    );
+
+    expect(page.asked.firstWhere((one) => one.path == _sideBySide).query['entities'], 'all');
+    expect(page.says('What the page rests on.'), isTrue);
+    expect(page.times('First Trading Company W.L.L.'), 1);
+    expect(page.times('Second Trading FZ-LLC'), 1);
+    for (final said in const [
+      'Kuwait, KWD',
+      'United Arab Emirates, AED',
+      '120.500 KWD',
+      '880.25 AED',
+      '15.000 KWD',
+      '7.00 AED',
+      '900.50 AED',
+      'An estimate is not on a return.',
+      'One planned entity is not here. It owes nobody anything yet.',
+    ]) {
+      expect(page.says(said), isTrue, reason: '$said is not in:\n${page.lines.join('\n')}');
+    }
+    // A label that calls a figure an estimate is not followed by a mark that says it again.
+    expect(page.times('Estimated sales tax'), 2);
+    expect(page.lines.contains('Estimate'), isFalse);
+    // Neither what the two come to, nor a word for it.
+    expect(page.lines.where((line) => RegExp(r'1,000\.75|22\.00|^Total').hasMatch(line)), isEmpty);
+  });
+
+  testWidgets('each reason a figure is missing is said once, when it is asked for', (tester) async {
+    final page = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([_owes(1), _sister()]),
+    });
+
+    // What no entity has a figure for has no line of its own.
+    expect(page.lines.where((line) => line.contains('Estimated payroll tax')), isEmpty);
+    expect(page.says('No payroll is read here.'), isFalse);
+
+    await page.tap('Why some figures are missing');
+    expect(page.times('No payroll is read here.'), 1);
+    expect(page.lines.where((line) => line.contains('Estimated payroll tax')), hasLength(1));
+    // One that only one of them lacks names it. One they all lack names none of them.
+    expect(page.times('No company’s books are linked to it.'), 1);
+    expect(page.times('Second Trading FZ-LLC'), 2);
+    expect(page.times('First Trading Company W.L.L.'), 1);
+  });
+
+  testWidgets('what the reader may not see is said without being asked', (tester) async {
+    final page = await _open(tester, _comparedPage, {
+      _sideBySide: _beside([
+        _owes(1, {
+          'sales_tax': {
+            'recorded': _missing('not_permitted', 'It needs the permission “View tax”.', ''),
+            'estimated': estimate('131.250'),
+          },
+        }),
+      ]),
+    });
+
+    expect(page.times('Net sales tax on record'), 1);
+    expect(page.times('It needs the permission “View tax”.'), 1);
+  });
+
+  testWidgets('without the permission to combine, only what is before the reader is asked for', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _comparedPage,
+      {
+        _sideBySide: _beside([_owes(1)], {'planned_left_out': 0}),
+      },
+      permissions: const ['legal.view'],
+    );
+
+    expect(
+      page.asked.firstWhere((one) => one.path == _sideBySide).query.containsKey('entities'),
+      isFalse,
+    );
+    expect(
+      page.says(
+        'To set the entities of several companies beside each other takes the permission to combine companies.',
+      ),
+      isTrue,
+    );
+    expect(page.lines.where((line) => line.contains('planned')), isEmpty);
+  });
+
+  testWidgets('more entities are asked for a page at a time, and a figure opens its own entity', (
+    tester,
+  ) async {
+    final page = await _open(tester, _comparedPage, {
+      _sideBySide: (Asked request) => request.query['page'] == '2'
+          ? _beside([_sister()], {'current_page': 2, 'last_page': 2, 'total': 2})
+          : _beside([_owes(1)], {'last_page': 2, 'total': 2}),
+      '/legal/entities/1/tax-position': 403,
+    });
+
+    expect(page.says('Second Trading FZ-LLC'), isFalse);
+    await page.tap('Load more');
+    expect(page.says('Second Trading FZ-LLC'), isTrue);
+    expect(page.says('First Trading Company W.L.L.'), isTrue);
+
+    // The company of the second one is not selected, so its page would show another entity.
+    await page.tap('Net sales tax on record');
+    expect(page.asked.map((one) => one.path), isNot(contains(endsWith('/tax-position'))));
+
+    final ours = find.text('Net sales tax on record').first;
+    await tester.ensureVisible(ours);
+    await tester.tap(ours);
+    await page.settle();
+    expect(page.asked.map((one) => one.path), contains('/legal/entities/1/tax-position'));
+  });
+
   // ─── Everybody ───
 
   final everyPage = <String, (_Page?, Map<String, Object>, String)>{
@@ -1859,6 +2059,13 @@ void main() {
       },
       'تُحتسب الضريبة المدفوعة في الخارج',
     ),
+    'the entities compared': (
+      _comparedPage,
+      {
+        _sideBySide: _beside([_owes(1), _sister()]),
+      },
+      'ما على كل كيان',
+    ),
   };
 
   testWidgets('who may only read is offered nothing to press on any of them', (tester) async {
@@ -1923,7 +2130,7 @@ void main() {
                 RegExp('[A-Za-z]{2}').hasMatch(
                   line.replaceAll(
                     RegExp(
-                      r'(INV|BILL)/SYN/\d+|Example \w+|Synthetic Cream 50 ml|SYN-9|KWD|'
+                      r'(INV|BILL)/SYN/\d+|Example \w+|Synthetic Cream 50 ml|SYN-9|KWD|AED|'
                       'Second Trading FZ|First Trading|Working capital loan|Sales team',
                     ),
                     '',

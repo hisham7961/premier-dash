@@ -251,10 +251,11 @@ final class SaleAttribute
             $said[] = self::nameOf((string) $key, $arabic).': '.match (true) {
                 is_bool($value) => $value ? ($arabic ? 'نعم' : 'yes') : ($arabic ? 'لا' : 'no'),
                 $value === null || $value === '' => $arabic ? 'غير مسجَّل' : 'not recorded',
+                in_array($key, [self::CUSTOMER_COUNTRY, self::SUPPLY_COUNTRY], true) => \Locale::getDisplayRegion('-'.$value, $arabic ? 'ar' : 'en') ?: (string) $value,
                 default => (string) $value,
             };
         }
 
-        return $said === [] ? ($arabic ? 'كل المبيعات' : 'All sales') : implode($arabic ? '؛ ' : '; ', $said);
+        return $said === [] ? ($arabic ? 'كل المبيعات' : 'All sales') : ucfirst(implode($arabic ? '؛ ' : '; ', $said));
     }
 }

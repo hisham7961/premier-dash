@@ -217,15 +217,16 @@ const reader = (over) => ({
     security: { must_change_password: false, two_factor_enabled: true },
     preferences: { locale: over.locale, reporting_currency: 'KWD' },
     companies: over.companies ?? [{ id: 1, name: 'First Trading' }],
-    selected_company_ids: (over.companies ?? [{ id: 1 }]).map((company) => company.id),
+    selected_company_ids: over.selected ?? (over.companies ?? [{ id: 1 }]).map((company) => company.id),
 });
 
 /**
  * @param {string} path the address, with its query
- * @param {{answers?: object, locale?: 'ar'|'en', permissions?: string[], companies?: object[]}} options
- *     `permissions` makes the reader somebody who holds only those; without it they are the owner
+ * @param {{answers?: object, locale?: 'ar'|'en', permissions?: string[], companies?: object[], selected?: number[]}} options
+ *     `permissions` makes the reader somebody who holds only those; without it they are the owner.
+ *     `selected` says which of the companies are chosen at the top; without it all of them are
  */
-export async function openPage(path, { answers = {}, locale = 'en', permissions, companies } = {}) {
+export async function openPage(path, { answers = {}, locale = 'en', permissions, companies, selected } = {}) {
     const asked = [];
     const unanswered = [];
     let waiting = 0;
@@ -236,7 +237,7 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
     globalThis.localStorage.setItem('premier.locale', locale);
 
     const known = {
-        '/auth/me': { user: reader({ permissions, locale, companies }), demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
+        '/auth/me': { user: reader({ permissions, locale, companies, selected }), demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
         ...answers,
     };
 
@@ -270,16 +271,21 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
     const { createMemoryHistory, createRouter } = await import('vue-router');
     const { i18nPlugin, setLocale } = await import('../i18n/index.js');
     const { permissionGuard, routes } = await import('../router.js');
+    const { useFilterStore } = await import('../stores/filters.js');
+    const { useUiStore } = await import('../stores/ui.js');
 
     const faults = [];
     const root = new Piece('#root');
     body = root;
     const router = createRouter({ history: createMemoryHistory(), routes });
     const app = createRenderer(surface).createApp({ render: () => h(resolveComponent('router-view')) });
+    // Named wherever a store is read from outside the page: a page closed long ago can still have a
+    // timer, and whatever ran last is the one a store without a name belongs to.
+    const pinia = createPinia();
 
     app.config.errorHandler = (fault) => faults.push(fault);
     app.config.warnHandler = (message) => faults.push(new Error(message));
-    app.use(createPinia());
+    app.use(pinia);
     app.use(i18nPlugin);
     setLocale(locale, true);
     router.beforeEach(permissionGuard);
@@ -332,6 +338,16 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
 
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,
+
+        /** The companies chosen at the top, which stands outside the page. */
+        companies: () => [...useFilterStore(pinia).companies],
+        async choose(ids) {
+            useFilterStore(pinia).setCompanies(ids);
+            await settle();
+        },
+
+        /** What has been said in passing, in the corner of the screen. */
+        toasts: () => useUiStore(pinia).toasts.map(({ message }) => message),
 
         /** Press the button or follow the link that says exactly this. A page behind a dialog cannot be reached. */
         async click(label) {

@@ -7,8 +7,10 @@
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { audit as api } from '../api/endpoints.js';
+import { booksOfCompany } from '../lib/legalEntities.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { useEntityResource, useLegalEntity } from './useLegalScope.js';
 
 /** How often a run under way is asked how far it has got. */
@@ -20,15 +22,15 @@ const EVERY = 4000;
  * the reader had open.
  */
 export function useNamedBooks() {
-    const auth = useAuthStore();
+    const directory = useLegalEntityStore();
     const filters = useFilterStore();
-    const named = Number(useRoute().query.company);
+    const { query } = useRoute();
+    const named = Number(query.company);
 
     if (Number.isInteger(named) && named > 0) {
         filters.setBooksCompany(named);
-        // An entity is offered while one of its companies is chosen at the top, so that comes first.
-        // It names a view and never a grant: a company the reader does not hold changes nothing.
-        if (!filters.companies.includes(named) && auth.companies.some(({ id }) => id === named)) filters.setCompanies([named]);
+        // A link about a company alone opens on the entity that company keeps the books of.
+        if (query.entity === undefined) filters.setEntity(booksOfCompany(directory.rows, named)?.id ?? filters.entity);
     }
 
     return useLegalEntity();

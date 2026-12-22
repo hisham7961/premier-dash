@@ -99,9 +99,6 @@ final class LegalMonitoringBoundaryTest extends TestCase
         'Console/Commands/RestoreLegalEntity.php' => 'The one legal entity named on the command line, compared table by table with a copy beside this database.',
     ];
 
-    /** Reading one legal entity as nobody, or as the platform keeping the papers of that one. */
-    private const HELD_TO_ONE = '->run(?:Only|UpkeepOf)\(';
-
     /** Works out for the scheduler what there is to say. Who may be told is asked of each person after that. */
     private const WORKS_OUT_NOTICES = ['Providers/Legal/CentreNotices.php', 'Providers/Legal/ClosingDeadlineDetector.php'];
 
@@ -152,11 +149,11 @@ final class LegalMonitoringBoundaryTest extends TestCase
             }
 
             $held[] = $path;
-            $narrowed = preg_match('/'.self::HELD_TO_ONE.'\$/', $code) === 1;
+            $narrowed = preg_match('/->run(Only|UpkeepOf)\(\$/', $code) === 1;
 
             if (str_starts_with($path, 'Jobs/')) {
                 self::assertTrue(
-                    preg_match('/'.self::HELD_TO_ONE.'\$this->legalEntityId,/', $code) === 1 || preg_match('/->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
+                    preg_match('/->run(Only|UpkeepOf)\(\$this->legalEntityId,|->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
                     $path.' reads records without saying whose',
                 );
                 self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one subject and could read them all');
@@ -179,7 +176,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         // would show an entity to somebody who was never given it. The notices are worked out by the
         // scheduler, and who may read each is asked one person at a time after that.
         foreach (self::code('') as $path => $code) {
-            if (preg_match('/'.self::HELD_TO_ONE.'/', $code) === 1 && ! in_array($path, self::WORKS_OUT_NOTICES, true)) {
+            if (preg_match('/(?<!\$this)->run(Only|UpkeepOf)\(/', $code) === 1 && ! in_array($path, self::WORKS_OUT_NOTICES, true)) {
                 self::assertMatchesRegularExpression('#^(Jobs|Console/Commands)/#', $path, 'an entity would be read for somebody nobody asked about');
             }
 

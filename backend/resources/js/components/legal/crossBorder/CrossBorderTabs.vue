@@ -13,6 +13,7 @@ const tabs = computed(() => [
     { to: '/legal/cross-border/agreements', label: t('legal.crossBorder.tabs.agreements') },
     { to: '/legal/cross-border/transfer-pricing', label: t('legal.crossBorder.tabs.pricing') },
     { to: '/legal/cross-border/treaties', label: t('legal.crossBorder.tabs.treaties') },
+    { to: '/legal/cross-border/entities', label: t('legal.crossBorder.tabs.entities') },
 ]);
 </script>
 

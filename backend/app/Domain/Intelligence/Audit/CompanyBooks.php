@@ -12,6 +12,7 @@ use App\Models\Company;
 use App\Models\Currency;
 use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,20 @@ final readonly class CompanyBooks
             ->where('backfill_complete', true)
             ->distinct()
             ->count('step_key') === count(array_unique($steps));
+    }
+
+    /** The day these datasets were last read from Odoo, by the one read longest ago. Nothing later is here. */
+    public function readOn(string $step, string ...$steps): string
+    {
+        $last = SyncCheckpoint::query()
+            ->whereIn('step_key', [$step, ...$steps])
+            ->where('odoo_connection_id', $this->connectionId)
+            ->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $this->companyId))
+            ->min('last_success_at');
+
+        return $last === null
+            ? $this->today()
+            : min($this->today(), BusinessTime::dayOf(CarbonImmutable::parse($last)));
     }
 
     /** The smallest amount this company's currency can express, for a comparison between rounded figures. */

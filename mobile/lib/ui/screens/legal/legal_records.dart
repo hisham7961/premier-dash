@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import 'agreement_screen.dart';
 import 'approvals_screen.dart';
@@ -14,9 +15,12 @@ import 'audit_pieces.dart';
 import 'case_screen.dart';
 import 'change_screen.dart';
 import 'closing_period_screen.dart';
+import 'company_life_screen.dart';
+import 'company_pieces.dart';
 import 'compliance_links.dart';
 import 'crossing_screen.dart';
 import 'custom_report_screen.dart';
+import 'decision_screen.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'entity_access_screen.dart';
@@ -40,6 +44,7 @@ import 'treaty_screen.dart';
 
 final _numbered = RegExp(r'^(/legal/.+)/(\d+)$');
 final _access = RegExp(r'^/legal/entities/(\d+)/access$');
+final _life = RegExp(r'^/legal/entities/(\d+)/lifecycle$');
 
 /// Null where no page of this phone is about a record at that address, or where it does not say
 /// whose record it is and the page has to know.
@@ -70,22 +75,38 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     return EntityAccessScreen(auth: auth, id: int.parse(whose));
   }
 
+  // Drawn with the entity's name, so with its row and not only its number.
+  Widget inItsRow(int entity, LegalModule module, Widget Function(Json row) page) => Builder(
+    builder: (context) => OfEntity(
+      auth: auth,
+      filters: filters,
+      entityId: entity,
+      title: Strings.of(context)('legal.modules.${module.name}'),
+      page: page,
+    ),
+  );
+  CompanyDesk company(Json row) => CompanyDesk(
+    auth: auth,
+    filters: filters,
+    company: row,
+    companies: rowsOf(filters.legal.directoryFor(filters.companyIds)?['data']),
+  );
+
+  if (_life.firstMatch(address.path)?[1] case final whose?) {
+    return inItsRow(
+      int.parse(whose),
+      LegalModule.entities,
+      (row) => CompanyLifeScreen(desk: company(row)),
+    );
+  }
+
   final match = _numbered.firstMatch(address.path);
   if (match == null) return complianceAt(address, auth: auth, filters: filters);
   final id = int.parse(match[2]!);
 
-  // Drawn with the entity's name, so with its row and not only its number.
   Widget? inTheName(LegalModule module, Widget Function(Desk desk) page) => entity == null
       ? null
-      : Builder(
-          builder: (context) => OfEntity(
-            auth: auth,
-            filters: filters,
-            entityId: entity,
-            title: Strings.of(context)('legal.modules.${module.name}'),
-            page: (row) => page(Desk(auth: auth, filters: filters, entity: row)),
-          ),
-        );
+      : inItsRow(entity, module, (row) => page(Desk(auth: auth, filters: filters, entity: row)));
   Widget? withItsNumber(Widget Function(int entity) page) => entity == null ? null : page(entity);
   final desk = Desk(auth: auth, filters: filters, entity: {'id': ?entity});
   final guards = GuardrailDesk(auth: auth, filters: filters);
@@ -128,6 +149,11 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       (entity) => PricingFileScreen(auth: auth, filters: filters, entity: entity, id: id),
     ),
     '/legal/cross-border/treaties' => TreatyScreen(auth: auth, filters: filters, id: id),
+    '/legal/governance' when entity != null => inItsRow(
+      entity,
+      LegalModule.governance,
+      (row) => DecisionScreen(desk: company(row), id: id),
+    ),
     '/legal/risks' => inTheName(LegalModule.risks, (desk) => RiskScreen(desk: desk, id: id)),
     '/legal/cases' => inTheName(LegalModule.cases, (desk) => CaseScreen(desk: desk, id: id)),
     '/legal/documents' => inTheName(

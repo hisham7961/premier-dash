@@ -12,9 +12,16 @@ const rateRow = (over = {}) => ({
     pack_version: '2026.01', rate: '5', from: '2026-10-01', to: '2026-12-31', ...over,
 });
 
+/** What the report centre offers this reader: two tax reports, and one that is not about tax. */
+const report = (id, label, over = {}) => ({ id, label, label_ar: `${label} ع`, available: true, formats: ['csv'], ...over });
+const CATALOGUE = { data: [
+    { id: 'sales', reports: [report('sales_summary', 'Sales summary')] },
+    { id: 'tax', reports: [report('tax_summary', 'Tax summary'), report('tax_by_rate', 'Tax by rate')] },
+] };
+
 /** Opens a page about entity 1 with these answers, reads it, and closes it. */
 async function read(path, answers, options = {}, look = () => {}) {
-    const page = await openPage(path, { ...options, answers: { '/legal/entities': legalEntities(), ...answers } });
+    const page = await openPage(path, { ...options, answers: { '/legal/entities': legalEntities(), '/reports': CATALOGUE, '/ai/capabilities': { data: {} }, ...answers } });
     try {
         await look(page);
 
@@ -106,7 +113,7 @@ test('a sale no rate covers says why in the reader’s language', async () => {
     }] } });
 
     const english = await taxPosition(answer);
-    assert.match(english, /Customer country\nSA/);
+    assert.match(english, /Customer country\nSaudi Arabia/);
     assert.match(english, /Not recorded\nNo approved rate covers it\./);
 
     const arabic = await taxPosition(answer, { locale: 'ar' });
@@ -121,6 +128,67 @@ test('the kinds of sale are withheld by name from a reader who may not see sales
     assert.ok(!text.includes('No posted sales in this period'), 'a refusal is not an empty period');
 });
 
+test('a sale a relief lets go of is one with no tax to charge, and names the relief', async () => {
+    const relieved = (treatment, state) => position({ classification: { state: 'ok', shapes: [{
+        state, rate: '0', base: money('250.000'), lines: 2, from: '2026-10-01', to: '2026-12-31', attributes: { customer_is_a_business: true }, reason: null, reason_ar: null, agreed_with: [],
+        relief: { treatment, title: 'Sales abroad (example)', title_ar: 'مبيعات إلى الخارج (مثال)' },
+    }] }, figures: { base_relieved: money('250.000') } });
+
+    const exempt = await taxPosition(relieved('exempt', 'relieved'));
+    assert.match(exempt, /Customer is a business\nYes\nExempt: Sales abroad \(example\)\.\n0%\s*No tax to charge/);
+    assert.match(exempt, /Sales with no tax to charge\n250\.000/);
+    assert.match(await taxPosition(relieved('zero_rated', 'decided')), /Taxed at nought: Sales abroad \(example\)\./);
+    assert.doesNotMatch(await taxPosition(position()), /Sales with no tax to charge/, 'nothing is said where there are none');
+});
+
+test('what an answer is missing is listed, with the page where it is put right', async () => {
+    const missing = [
+        { what: 'registration', reason: 'no_registration_on_record', company: null, count: null, detail: 'No registration for this tax is on record.', detail_ar: 'لا تسجيل لهذه الضريبة.' },
+        { what: 'exchange_rate', reason: 'missing_exchange_rate', company: { id: 1, name: 'First Trading' }, count: null, detail: 'No rate for USD on 2026-10-04.', detail_ar: 'لا سعر للدولار.' },
+    ];
+    await taxPosition(position({ missing_data: missing }), {}, (page) => {
+        assert.match(page.text(), /What is missing\nA tax registration\nNo registration for this tax is on record\.\nAn exchange rate\nFirst Trading\nNo rate for USD on 2026-10-04\./);
+        const link = (words) => page.all('a').find((one) => one.text() === words);
+        assert.equal(link('A tax registration').props.href, '/legal/tax-registrations');
+        assert.equal(link('An exchange rate'), undefined, 'a rate comes from Odoo, and is not put right here');
+    });
+
+    assert.doesNotMatch(await taxPosition(position({ missing_data: [] })), /What is missing/);
+});
+
+test('a tax the law works out in another currency says so, and is shown in the reader’s for reading only', async () => {
+    const riyals = (value) => ({ ...estimate(value), currency: 'SAR', decimals: 2 });
+    const text = await taxPosition(position({
+        currency: 'SAR', books_currency: 'KWD', figures: { tax_estimated: riyals('6000.00') },
+        in_your_currency: { currency: 'KWD', on: '2026-12-31', figures: { tax_estimated: estimate('490.000', 'For reading only.') } },
+    }));
+
+    assert.match(text, /Worked out in SAR, the currency the rule names\. The books are kept in KWD\./);
+    assert.match(text, /In KWD\nYour currency, at the exchange rate of Dec 31, 2026\. For reading only\.\nEstimated tax\n490\.000/);
+    assert.doesNotMatch(await taxPosition(position({ currency: 'KWD', books_currency: 'KWD' })), /the currency the rule names|For reading only/);
+});
+
+test('every tax report opens from here over these books and this period, at the address it always had', async () => {
+    const page = await openPage('/legal/tax-position', { answers: {
+        '/legal/entities': legalEntities(), '/legal/entities/1/tax-position': position(),
+        '/reports': { data: [CATALOGUE.data[0], { id: 'tax', reports: [report('tax_summary', 'Tax summary'), report('tax_by_rate', 'Tax by rate', { available: false, reason: 'No tax line is recorded.', reason_ar: 'لا سطور ضريبية.' }), report('tax_by_group', 'Tax by group', { available: false, reason: 'No tax line is recorded.', reason_ar: 'لا سطور ضريبية.' })] }] },
+        '/reports/saved': { data: [] }, '/reports/schedules': { data: [] }, '/ai/capabilities': { data: {} }, '/reports/tax_summary': { data: { columns: [], rows: [] }, meta: { total: 0 } },
+    } });
+    try {
+        await page.fill('Filing period', '2026-Q3');
+        assert.match(page.text(), /Tax reports\n[^\n]*\nTax summary\nTax by rate ?Not available\nTax by group ?Not available\nNo tax line is recorded\./);
+        assert.equal(times(page.text(), 'No tax line is recorded.'), 1, 'one reason is one sentence, however many reports it stops');
+        assert.doesNotMatch(page.text(), /Sales summary/, 'only the reports about tax');
+
+        await page.click('Tax summary');
+        assert.equal(page.where().fullPath, '/reports?report=tax_summary');
+        const { query } = page.asked.findLast(({ path }) => path === '/reports');
+        assert.deepEqual([query.getAll('companies[]'), query.get('start'), query.get('end')], [['1'], '2026-07-01', '2026-09-30'], 'the books and the days go along');
+    } finally {
+        page.close();
+    }
+});
+
 /* ── The other taxes ──────────────────────────────────────────────────────────────────── */
 
 const notMirrored = unavailable('base_not_mirrored', 'This platform holds no records of this kind.', 'لا سجلات من هذا النوع.');
@@ -132,7 +200,7 @@ const others = (taxes = {}) => ({
         currency: 'KWD',
         taxes: {
             withholding: row({ base: estimate('1000.000', 'Country is a proxy for residence.', 'الدولة مؤشِّر على الإقامة.'), estimated: estimate('100.000', 'The rate applied to the base.', 'النسبة على الوعاء.'), rules_in_force: [withholdingRule] }),
-            payroll: row(), customs: row(), corporate_income: row(),
+            payroll: row(), customs: row(), corporate_income: row(), digital_services: row(),
             ...taxes,
         },
         sales_tax_is_elsewhere: { note: 'The sales tax has its own position.', note_ar: 'لضريبة المبيعات موقفها.' },
@@ -178,6 +246,12 @@ test('a rule nobody could ask is not a rule that does not apply', async () => {
 
 const leftOut = (amount) => ({ documents: 3, amount, reason: 'Their country is not recorded.', reason_ar: null });
 
+test('a rate that is asked of each payment says so, and is not read as one nobody could answer', async () => {
+    const text = await otherTaxes(others({ withholding: row({ base: money('100.000'), estimated: estimate('5.000'), rules_in_force: [{ ...withholdingRule, applies: 'by_payment' }] }) }));
+    assert.match(text, /Depends on the payment/);
+    assert.doesNotMatch(text, /Not known: a fact is missing/);
+});
+
 test('suppliers left out are counted, with the amount and why', async () => {
     const say = (amount) => otherTaxes(others({ withholding: row({ base: estimate('1.000'), estimated: estimate('0.100'), excluded_for_unknown_residence: leftOut(amount) }) }));
 
@@ -188,8 +262,32 @@ test('suppliers left out are counted, with the amount and why', async () => {
 test('a tax with no approved rule is told apart from one whose rule has nothing to be applied to', async () => {
     const social = { ...withholdingRule, key: 'payroll.social', title: 'Social security' };
 
-    assert.match(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }) })), /No approved rule states a rate over this period for: Customs duty, Corporate income tax\./);
-    assert.ok(!(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }), customs: row({ rules_in_force: [social] }), corporate_income: undefined }))).includes('over this period for:'), 'nothing is said of a tax the server forgot');
+    assert.match(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }) })), /No approved rule states a rate over this period for: Customs duty, Corporate income tax, Digital services tax\./);
+    assert.ok(!(await otherTaxes(others({ payroll: row({ rules_in_force: [social] }), customs: row({ rules_in_force: [social] }), corporate_income: undefined, digital_services: undefined }))).includes('over this period for:'), 'nothing is said of a tax the server forgot');
+});
+
+test('a tax worked out country by country shows each country, and never the two together', async () => {
+    const place = (id, name, over = {}) => ({ jurisdiction: { id, name, name_ar: `${name} ع` }, base: money('8000.000'), estimated: estimate('1200.000'), after_credits: estimate('1100.000'), ...over });
+    const notSettled = unavailable('rate_not_settled', 'No approved rule states a rate there.', 'لا قاعدة هناك.');
+    const text = await otherTaxes(others({ corporate_income: row({
+        base: notSettled, estimated: notSettled, rules_in_force: [{ ...withholdingRule, key: 'corporate_tax.standard', title: 'Tax on profit (example)' }],
+        places: [place(1, 'Kuwait'), place(2, 'United Arab Emirates', { estimated: notSettled, after_credits: notSettled })],
+    }) }));
+
+    assert.match(text, /Corporate income tax\nEach country works out its own, and they are not added together\.\nPlace\nCharged on\nTax\nAfter credits\nKuwait\n8,000\.000/);
+    assert.match(text, /United Arab Emirates\n[^\n]*No approved rule states a rate there\.\n8,000\.000/);
+    assert.doesNotMatch(text, /16,000\.000|2,400\.000/);
+    assert.ok(!text.slice(text.indexOf('Taxes with no figure here')).includes('Corporate income tax'), 'a tax with a figure is not among those without one');
+});
+
+test('a digital services tax says which documents wait for somebody to classify them', async () => {
+    const waiting = [{ key: 'nobody_has_said_what_was_sold', documents: 14, names: [], text: '14 documents sell a service nobody has classified.', text_ar: '14 مستنداً تبيع خدمة لم يصنّفها أحد.' }];
+    const unknown = unavailable('data_not_available', '14 documents sell a service nobody has classified.', '14 مستنداً تبيع خدمة لم يصنّفها أحد.');
+    await otherTaxes(others({ digital_services: row({ base: unknown, estimated: unknown, places: [], waiting_for: waiting }) }), {}, (page) => {
+        assert.match(page.text(), /Digital services tax\n[^\n]*14 documents sell a service nobody has classified\./);
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/cross-border/classifications'));
+        assert.equal(times(page.text(), '14 documents sell'), 1);
+    });
 });
 
 test('credits are drawn only where the register holds one', async () => {
@@ -205,7 +303,7 @@ test('credits are drawn only where the register holds one', async () => {
 
 test('withholding is asked for by an explicit period, and the period goes along to the sales tax', async () => {
     const page = await openPage('/legal/other-taxes', { answers: {
-        '/legal/entities': legalEntities(), '/legal/entities/1/other-taxes': others(), '/legal/entities/1/tax-position': position(),
+        '/legal/entities': legalEntities(), '/legal/entities/1/other-taxes': others(), '/legal/entities/1/tax-position': position(), '/reports': CATALOGUE,
     } });
     const asked = (end) => page.asked.filter((request) => request.path.endsWith(end)).map(({ query }) => `${query.get('from')} to ${query.get('to')}`);
 
@@ -268,6 +366,16 @@ test('the nearest limit leads with what was measured, over which window and how 
     assert.match(text, /VAT registration\nUnder the limit\nLimit\n20,000\.000 ?KWD\nRoom left\n15,000\.000 ?KWD/);
     assert.match(text, /Dec 23, 2025 – Dec 22, 2026/);
     assert.ok(!text.includes('4711'));
+});
+
+test('a limit is measured over as many months as its law names, and leads to the registrations', async () => {
+    const over = (months) => thresholds(limits([limit({ measured_over: `rolling_${months}_months` })]), quiet, {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/tax-registrations' && link.text() === 'Open the tax registrations'));
+    });
+
+    assert.match(await over(6), /the last 6 months/);
+    assert.match(await over(24), /the last 24 months/);
+    assert.match(await over(1), /the last month/);
 });
 
 test('a limit that was passed says by how much, and that this is not a duty to register', async () => {

@@ -373,8 +373,8 @@ return [
         'legal.correspondence.send' => 'Send correspondence to an authority',
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.payment.authorise' => 'Authorise a payment',
-        'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
-        'legal.policy.change' => 'Change a guardrail policy that stops nothing',
+        'legal.policy.enforcement_activate' => 'Turn a guardrail refusal on or off, or change it',
+        'legal.policy.change' => 'Change a guardrail policy that refuses nothing',
         'legal.guardrail.release' => 'Release a held operation, once',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
         'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
@@ -637,4 +637,6 @@ return [
     ],
 
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
+
+    'evidence_package_not_permitted' => 'The evidence package holds every area, so it goes only to somebody who may see names and amounts as well.',
 ];

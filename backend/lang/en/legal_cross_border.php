@@ -195,6 +195,7 @@ return [
 
     /** How a figure under an agreement was arrived at, or why there is none. */
     'figures' => [
+        'nothing_was_asked' => 'Nobody has asked the approved rules anything about its business across borders.',
         'nothing_was_drawn' => 'Nobody has recorded that any of it was drawn.',
         'nothing_was_recorded' => 'Nothing was recorded under it in this period.',
         'interest_actual_365' => 'Simple interest at :rate% a year on what was owed each day, over a year of 365 days.',

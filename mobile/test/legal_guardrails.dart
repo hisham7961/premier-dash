@@ -33,6 +33,12 @@ final vocabulary = {
         'evidence_missing': both('No proof on record', 'لا إثبات في السجلات'),
         'none': both('Nothing', 'لا شيء'),
       },
+      'what_to_do': {
+        'violation': both(
+          'Put right what it names and close it with proof.',
+          'صحّح ما تذكره، ثم أغلقها بما يثبت ذلك.',
+        ),
+      },
       'trigger': {'on_finding': both('When something is on record', 'عند وجود شيء في السجلات')},
       'behaviour': {
         'proceed': both('Let it go ahead, and say so', 'تمضي العملية مع التنبيه'),
@@ -439,6 +445,7 @@ Json policy([Json over = const {}, Json about = const {}]) {
       'jurisdiction': null,
       'violation_type': null,
       'severity': 'high',
+      'activity': null,
       'activity_code': null,
       'rule_version': null,
       ...about,

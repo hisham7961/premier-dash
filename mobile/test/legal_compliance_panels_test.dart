@@ -900,6 +900,68 @@ void main() {
     });
   });
 
+  group('what the registers rest on', () {
+    final evidence = tool('compliance_evidence', 'Evidence', 'الأدلة', const ['evidence']);
+    Map<String, Object> answers({required bool mayPackage}) => panelOf(evidence, {
+      '/legal/compliance-modules': areas([area()]),
+      '$of/compliance-reports': {
+        'data': {
+          'reports': [
+            {
+              'key': 'evidence',
+              'label': 'Evidence',
+              'label_ar': 'الأدلة',
+              'about': 'The documents relied on.',
+              'about_ar': 'المستندات التي جرى الاستناد إليها.',
+              'columns': _reportColumns,
+              'statuses': <Json>[],
+              'counts_documents': false,
+            },
+          ],
+          'saved': <Json>[],
+        },
+        'meta': {
+          'formats': ['csv'],
+          'documents': <Json>[],
+          'may_package': mayPackage,
+        },
+      },
+      '$of/compliance-reports/evidence': {
+        'data': {'dataset': 'evidence', 'columns': _reportColumns, 'rows': <Json>[]},
+        'meta': {'total': 0, 'withheld': 0, 'undated': 0},
+      },
+      'POST $of/compliance-reports/evidence-package': {
+        'data': {'id': 7, 'status': 'completed'},
+      },
+    });
+
+    testWidgets('is taken as one package by whoever may see all of it', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_evidence'),
+        permissions: const ['legal.view', 'reports.export'],
+        answers: answers(mayPackage: true),
+      );
+
+      expect(page.says('The originals stay here.'), isTrue);
+      await page.tap('Download the package');
+      expect(writesOf(page).single.path, '$of/compliance-reports/evidence-package');
+    });
+
+    testWidgets('is offered to nobody who could only be given a part', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_evidence'),
+        permissions: const ['legal.view', 'reports.export'],
+        answers: answers(mayPackage: false),
+      );
+
+      expect(page.lines, isNot(contains('Evidence package')));
+    });
+  });
+
   group('in both languages', () {
     /// Names, numbers and what somebody typed, which stay as they were written.
     final written = RegExp(

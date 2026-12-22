@@ -49,6 +49,12 @@ final class FindingKind
         self::RULE_STALE, self::ENGINE_UNAVAILABLE, self::INTEGRATION_UNAVAILABLE,
     ];
 
+    /** @var list<string> What somebody can do something about, whether or not a policy stopped anything. */
+    public const ACTIONABLE = [
+        self::VIOLATION, self::SUSPECTED, self::EVIDENCE_MISSING, self::UNKNOWN,
+        self::RULE_STALE, self::ENGINE_UNAVAILABLE, self::INTEGRATION_UNAVAILABLE,
+    ];
+
     /**
      * How much a finding weighs when several lead to the same answer: which one the sentence is about.
      */

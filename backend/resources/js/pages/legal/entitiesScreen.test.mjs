@@ -93,7 +93,8 @@ test('an old address still opens the company it named, and one out of reach says
     });
 
     const text = await visit('/legal/entities/9/who', { ...recordOf(), '/legal/entities/9/facts': { data: [] } }, {}, (page) => {
-        assert.equal(page.asked.filter(({ path }) => path === '/legal/entities').length, 2, 'somebody may have added it since the list was read');
+        const asked = page.asked.filter(({ path }) => path === '/legal/entities');
+        assert.deepEqual(asked.map(({ query }) => query.getAll('entities[]')), [[], ['9']], 'it is asked for by name before it is not there');
     });
     assert.match(text, /This company is not among yours/);
 });

@@ -365,7 +365,7 @@ final class ContinuousAuditTest extends AuditTestCase
         $this->sister->forceFill(['vat' => 'AE-700'])->save();
         $theirs = (new MirroredBooks($this->sister, 50000))->readEverything();
         $theirs->partner('Fixture Home', ['vat' => 'KW-500']);
-        $this->link($this->home);
+        $this->ofOneEntity($this->link($this->home), $this->sister);
 
         // A sale their books do not know, and nothing else wrong with it.
         $this->books->invoice('INV/1', '2026-03-10', ['partner' => $this->books->partner('Fixture Sister', ['vat' => 'AE-700'])]);
@@ -379,6 +379,13 @@ final class ContinuousAuditTest extends AuditTestCase
 
         self::assertSame([$both->id], Notification::query()->pluck('user_id')->all());
         self::assertFalse($one->canAccessCompany((int) $this->sister->id));
+
+        // Once the two may not be set side by side, there is nothing to tell anybody.
+        Notification::query()->delete();
+        DB::table('legal_entity_companies')->where('company_id', $this->sister->id)
+            ->update(['link_state' => 'unlinked', 'unlinked_by' => $both->id, 'unlinked_at' => now()]);
+        $this->tell();
+        self::assertSame(0, Notification::query()->count());
     }
 
     // ─── Helpers ───

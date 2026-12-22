@@ -14,6 +14,7 @@ const payload = (over = {}) => ({
         payroll: tax({ rules_in_force: [rule('payroll.social', '5')] }),
         customs: tax(),
         corporate_income: tax(),
+        digital_services: tax(),
         ...over,
     },
 });
@@ -21,9 +22,9 @@ const payload = (over = {}) => ({
 const rowOf = (answer, name) => taxRows(answer).find((row) => row.tax === name);
 
 test('every tax has a row, whatever the payload says about it', () => {
-    assert.deepEqual(OTHER_TAXES, ['withholding', 'payroll', 'customs', 'corporate_income']);
+    assert.deepEqual(OTHER_TAXES, ['withholding', 'payroll', 'customs', 'corporate_income', 'digital_services']);
     assert.deepEqual(taxRows(payload()).map((row) => row.tax), OTHER_TAXES);
-    assert.deepEqual(taxRows(payload()).map((row) => row.state), ['estimated', 'rules_only', 'nothing', 'nothing']);
+    assert.deepEqual(taxRows(payload()).map((row) => row.state), ['estimated', 'rules_only', 'nothing', 'nothing', 'nothing']);
 });
 
 test('a tax the payload left out is a row that says so, and never a nought', () => {
