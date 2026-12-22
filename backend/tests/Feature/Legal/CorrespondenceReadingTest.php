@@ -300,7 +300,7 @@ final class CorrespondenceReadingTest extends TestCase
 
         self::assertSame('KWD', $seen['stated_amount']['currency']);
         self::assertSame(3, $seen['stated_amount']['decimals']);
-        self::assertSame(0, bccomp('1250.5', $seen['stated_amount']['amount'], 6));
+        self::assertSame('1250.500', $seen['stated_amount']['amount'], 'with the places a dinar carries, and no more');
         self::assertFalse($seen['stated_amount_withheld']);
     }
 

@@ -30,6 +30,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\Task;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
@@ -266,15 +267,24 @@ final class LegalCorrespondenceView
     private function amount(LegalCorrespondence $letter, User $reader): array
     {
         $visible = $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
+        $places = CurrencyPrecision::for((string) $letter->stated_currency);
 
         return [
             'stated_amount' => $letter->stated_amount === null || ! $visible ? null : [
-                'amount' => (string) $letter->stated_amount,
+                'amount' => self::asWritten((string) $letter->stated_amount, $places),
                 'currency' => (string) $letter->stated_currency,
-                'decimals' => CurrencyPrecision::for((string) $letter->stated_currency),
+                'decimals' => $places,
             ],
             'stated_amount_withheld' => $letter->stated_amount !== null && ! $visible,
         ];
+    }
+
+    /** With the places its currency carries, and with more only where the letter gave more. */
+    private static function asWritten(string $stored, int $places): string
+    {
+        $amount = BigDecimal::of($stored)->strippedOfTrailingZeros();
+
+        return (string) $amount->toScale(max($places, $amount->getScale()));
     }
 
     /**
