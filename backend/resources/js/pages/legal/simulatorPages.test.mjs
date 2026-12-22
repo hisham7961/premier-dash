@@ -494,12 +494,14 @@ test('a relief stands among the rates as what it leaves, and a charge in money k
             rate(21, 'Tax on profit', { rate_percent: '9.00', charged_on: 'employer_salary' }),
             rate(22, 'Relief for a small company', { relief: 'full' }),
             rate(23, 'Yearly minimum', { amount: '1200', amount_currency: 'AED', per: 'year' }),
+            rate(24, 'Goods sent abroad', { relief: 'full', relief_label: 'Taxed at nought', relief_label_ar: 'خاضع بنسبة صفر' }),
         ] },
     });
     const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': formed }));
 
     assert.match(text, /Tax on profit\n?9%/);
     assert.match(text, /Relief for a small company\n?Exempt\n?Yearly minimum\n?1,200 AED for each year/);
+    assert.match(text, /Goods sent abroad\n?Taxed at nought/);
 });
 
 test('what a treaty would allow is offered with its article, its amount and what must be shown, beside a tax it does not lower', async () => {

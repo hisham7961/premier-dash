@@ -317,13 +317,16 @@ function limits({ scenario_type: kind, legal_impact: impact }, reader) {
 
 /** "9%", "1,200 AED each year", or what a relief leaves of it. */
 function rateInWords(one, reader) {
-    const { t } = reader;
+    const { t, locale } = reader;
     const amount = one.amount ? reader.money(supposed(one.amount, one.amount_currency)) : null;
+    const relieved = one.relief
+        ? inLanguage(locale, one.relief_label, one.relief_label_ar) ?? t(`legal.scenario.table.${one.relief === 'full' ? 'exempt' : 'reduced'}`)
+        : null;
 
-    if (one.relief === 'full') return t('legal.scenario.table.exempt');
+    if (one.relief === 'full') return relieved;
     if (amount) return chargeText(amount, one.per, reader);
 
-    return share(one.rate_percent, reader) ?? (one.relief ? t('legal.scenario.table.reduced') : null);
+    return share(one.rate_percent, reader) ?? relieved;
 }
 
 /** The rates a business of the supposed shape would fall under, where nothing says how much they come to. */

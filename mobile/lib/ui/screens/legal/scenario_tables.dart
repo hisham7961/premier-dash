@@ -514,7 +514,12 @@ ScenarioTable _rates(Reading reading) {
 
   /// "9%", "1,200 AED each year", or what a relief leaves of it.
   String? inWords(Json one) {
-    if (one['relief'] == 'full') return strings('legal.scenario.table.exempt');
+    final relieved = one['relief'] == null
+        ? null
+        : inLanguage(strings, one['relief_label'], one['relief_label_ar']) ??
+              strings('legal.scenario.table.${one['relief'] == 'full' ? 'exempt' : 'reduced'}');
+
+    if (one['relief'] == 'full') return relieved;
     if (one['amount'] != null) {
       return chargeText(
         strings,
@@ -523,8 +528,7 @@ ScenarioTable _rates(Reading reading) {
       );
     }
 
-    return _share(one['rate_percent']) ??
-        (one['relief'] == null ? null : strings('legal.scenario.table.reduced'));
+    return _share(one['rate_percent']) ?? relieved;
   }
 
   return ScenarioTable(
