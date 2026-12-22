@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * One difference between what a source said before and what it says now, waiting for a person.
@@ -106,6 +107,12 @@ class LegalSourceChange extends Model
     public function impacts(): HasMany
     {
         return $this->hasMany(LegalChangeImpact::class);
+    }
+
+    /** What a model made of it, for whoever reads it. Never the reading itself. */
+    public function suggestion(): HasOne
+    {
+        return $this->hasOne(LegalChangeSuggestion::class);
     }
 
     public function isOpen(): bool

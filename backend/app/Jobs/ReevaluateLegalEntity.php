@@ -55,7 +55,7 @@ class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
 
     public function handle(LegalEntityContext $context, ObligationEngine $engine, MonitoringRuns $runs, Restatements $restatements): void
     {
-        $context->runUnscoped(function () use ($engine, $runs, $restatements): void {
+        $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $restatements): void {
             $entity = LegalEntity::query()->find($this->legalEntityId);
 
             if (! $entity instanceof LegalEntity || $entity->isPlanned()) {
@@ -110,9 +110,7 @@ class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
     /** A worker that was killed never reached the catch above, so the record is closed here. */
     public function failed(?Throwable $e): void
     {
-        $context = app(LegalEntityContext::class);
-
-        $context->runUnscoped(function (): void {
+        app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
             $run = LegalMonitoringRun::query()
                 ->where('legal_entity_id', $this->legalEntityId)
                 ->where('subject', LegalMonitoringRun::RE_EVALUATION)

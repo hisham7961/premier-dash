@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Monitoring\Watch;
+
+use App\Models\LegalAuditRun;
+
+/** Whether the year that ended was audited here, from its first day to its last. */
+final class AuditWatcher implements Watcher
+{
+    public const NOT_AUDITED = 'last_year_was_not_audited';
+
+    public const UNFINISHED = 'last_years_audit_is_unfinished';
+
+    public function subject(): string
+    {
+        return MonitoringSubjects::ANNUAL_AUDIT;
+    }
+
+    public function look(Look $at): Sightings
+    {
+        $covering = LegalAuditRun::query()
+            ->where('legal_entity_id', $at->entityId())
+            ->whereDate('scope_from', '<=', $at->from)
+            ->whereDate('scope_to', '>=', $at->to);
+
+        if ($at->companyIds === [] || $covering->clone()->where('state', LegalAuditRun::COMPLETE)->exists()) {
+            // With no books there is nothing to audit, which the record of the look says by itself.
+            return new Sightings;
+        }
+
+        $begun = $covering->clone()->where('state', LegalAuditRun::OPEN)->orderByDesc('id')->value('id');
+
+        return (new Sightings)->saw(new Sighting(
+            $begun === null ? self::NOT_AUDITED : self::UNFINISHED,
+            $begun === null ? Sighting::records('legal_entity', [$at->entityId()]) : Sighting::records('legal_audit_run', [$begun]),
+            link: '/legal/audit',
+            lasts: false,
+        ));
+    }
+}

@@ -387,6 +387,26 @@ final class LegalEntityContext
         }
     }
 
+    /**
+     * Run a callback held to one legal entity, on nobody's behalf.
+     *
+     * For work that a schedule started and that is about one entity from its first line. The scope
+     * is narrowed and not lifted, so a query that forgets to name the entity still reads no other.
+     * What was resolved before comes back afterwards, whatever the callback did.
+     */
+    public function runOnly(int $legalEntityId, callable $callback): mixed
+    {
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds]
+            = [null, [$legalEntityId], false, false, [$legalEntityId], null];
+
+        try {
+            return $callback();
+        } finally {
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds] = $before;
+        }
+    }
+
     public function isUnscoped(): bool
     {
         return $this->unscoped;

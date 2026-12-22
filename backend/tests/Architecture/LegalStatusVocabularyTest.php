@@ -14,6 +14,7 @@ use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\Calendar\WorkingDay;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Fetch\FetchOutcome;
+use App\Domain\Legal\LegalSettings;
 use App\Domain\Legal\Monitoring\ChangeRecommendations;
 use App\Domain\Legal\Monitoring\Restatements;
 use App\Domain\Legal\Monitoring\RuleConflicts;
@@ -22,6 +23,9 @@ use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Monitoring\SourceCoverage;
 use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\Monitoring\SourceTexts;
+use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
+use App\Domain\Legal\Monitoring\Watch\SettlementWatcher;
+use App\Domain\Legal\Monitoring\Watch\WatchedCompanies;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationDesk;
@@ -48,9 +52,11 @@ use App\Models\LegalSourceChange;
 use App\Models\LegalSourceText;
 use App\Models\LegalStandingTask;
 use App\Models\Task;
+use App\Providers\Legal\BooksForMonitoring;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionClassConstant;
 
 /**
  * The words a compliance status is said in, and that none of them is ever shown as a bare code.
@@ -152,6 +158,7 @@ final class LegalStatusVocabularyTest extends TestCase
             ...$codes,
             'already_'.Task::DONE, 'already_'.Task::CANCELLED, 'blocked_states_no_reason', 'title_is_blank', 'it_did_not_finish',
             StandingTasks::NAMES_ANOTHER_COMPANY, StandingTasks::OWNER_MAY_NOT, StandingTasks::ENTITY_IS_GONE,
+            ...array_values((new ReflectionClass(LegalSettings::class))->getConstants()),
         ];
 
         // A state is appended to these two, so each state it could be is asked for by name.
@@ -231,6 +238,52 @@ final class LegalStatusVocabularyTest extends TestCase
             foreach ($ar as $code => $sentence) {
                 self::assertMatchesRegularExpression('/\p{Arabic}/u', $sentence, "{$group}.{$code}");
                 self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $sentence, "{$group}.{$code}");
+            }
+        }
+    }
+
+    /**
+     * What a look can find and what can stop it looking, gathered from the watchers themselves: a code
+     * with no words would reach a phone as a code.
+     */
+    #[Test]
+    public function everything_a_look_can_say_has_words_in_both_languages(): void
+    {
+        $written = [];
+
+        foreach (glob(dirname(__DIR__, 2).'/app/Domain/Legal/Monitoring/Watch/*Watcher.php') ?: [] as $file) {
+            $class = new ReflectionClass('App\\Domain\\Legal\\Monitoring\\Watch\\'.basename($file, '.php'));
+
+            foreach ($class->getReflectionConstants(ReflectionClassConstant::IS_PUBLIC) as $constant) {
+                $written[] = $constant->getValue();
+            }
+        }
+
+        // Named beside its subject, and never told to anybody.
+        $written = array_diff($written, [SettlementWatcher::CHECK]);
+        $gaps = [
+            ...array_values(array_filter((new ReflectionClass(BooksForMonitoring::class))->getConstants(), is_string(...))),
+            'some_ledger_checks_could_not_run',
+        ];
+        self::assertGreaterThan(35, count($written));
+
+        $en = self::said('en');
+        $ar = self::said('ar');
+        self::assertEqualsCanonicalizing(
+            array_values(array_unique([...$written, ...$gaps])),
+            [...array_keys($en['finding']), ...array_keys($en['not_looked'])],
+        );
+        self::assertEqualsCanonicalizing(WatchedCompanies::REASONS, array_keys($en['left_out']));
+        self::assertEqualsCanonicalizing([
+            LegalMonitoringRun::RE_EVALUATION, LegalMonitoringRun::STANDING_TASK, ...MonitoringSubjects::all(),
+        ], array_keys($en['subject']));
+
+        foreach (['finding', 'not_looked', 'left_out', 'subject'] as $group) {
+            self::assertSame(array_keys($en[$group]), array_keys($ar[$group]), $group);
+
+            foreach ($ar[$group] as $code => $words) {
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $words, "{$group}.{$code}");
+                self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $words, "{$group}.{$code}");
             }
         }
     }

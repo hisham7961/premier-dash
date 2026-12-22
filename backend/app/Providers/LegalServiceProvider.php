@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
+use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
+use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\BooksForMonitoring;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -30,6 +34,11 @@ class LegalServiceProvider extends ServiceProvider
         // The one set of file readers and the one screen for text that addresses an assistant, both of
         // which belong to the uploader's module. `Domain\Legal` names what it needs and not where it is.
         $this->app->bind(ReadsSourceText::class, LegalTextReader::class);
+
+        // What a scheduled look reads of the books, and what may put a changed text into plain words.
+        // Both live in modules `Domain\Legal` does not import.
+        $this->app->bind(ReadsTheBooks::class, BooksForMonitoring::class);
+        $this->app->bind(ExplainsChanges::class, ChangeExplainer::class);
     }
 
     public function boot(): void

@@ -11,6 +11,7 @@ use App\Domain\Legal\Monitoring\ChangeRecommendations;
 use App\Domain\Legal\Monitoring\ChangeView;
 use App\Domain\Legal\Monitoring\ImpactFigure;
 use App\Domain\Legal\Monitoring\ReEvaluation;
+use App\Domain\Legal\Monitoring\RunView;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -299,7 +300,7 @@ final class SourceChangeController extends Controller
                 ->orderBy('legal_entity_id')
                 ->limit(self::LIMIT)
                 ->get()
-                ->map(static fn (LegalMonitoringRun $run): array => MonitoringRunController::present($run))
+                ->map(RunView::summary(...))
                 ->all(),
             'may' => [
                 'read' => $change->isOpen() && $user instanceof User && $user->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS),

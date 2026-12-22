@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Monitoring\Restatements;
+use App\Domain\Legal\Monitoring\RunView;
+use App\Domain\Legal\Monitoring\Watch\MonitoringSubjects;
+use App\Domain\Legal\Monitoring\Watch\PaidResearch;
+use App\Domain\Legal\Monitoring\Watch\WatchTurn;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalRestatement;
 use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +34,7 @@ final class MonitoringRunController extends Controller
 {
     use SaysWhyRefused;
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, CompanyContext $companies): JsonResponse
     {
         $only = $request->validate([
             'entity' => ['sometimes', 'nullable', 'integer'],
@@ -37,14 +46,57 @@ final class MonitoringRunController extends Controller
             ->when($only['entity'] ?? null, fn ($q, $id) => $q->where('legal_entity_id', (int) $id))
             ->when($only['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
             ->when($only['state'] ?? null, fn ($q, $state) => $q->where('state', $state))
-            ->with('legalEntity:id,name,name_ar,short_name')
+            ->with(['legalEntity:id,name,name_ar,short_name', 'findings'])
             ->orderByDesc('started_at')
             ->orderByDesc('id')
             ->paginate(50);
+        $view = RunView::forReader($request->user(), $companies, collect($rows->items()));
 
         return response()->json([
-            'data' => array_map(self::present(...), $rows->items()),
+            'data' => array_map($view->whole(...), $rows->items()),
             'meta' => ['total' => $rows->total(), 'current_page' => $rows->currentPage(), 'last_page' => $rows->lastPage()],
+        ]);
+    }
+
+    /** What is looked at for one entity without anybody asking, how often, and what the last look saw. */
+    public function subjects(Request $request, CompanyContext $companies): JsonResponse
+    {
+        $entity = LegalEntity::query()->findOrFail((int) $request->validate(['entity' => ['required', 'integer']])['entity']);
+        $now = CarbonImmutable::now()->setTimezone(BusinessTime::zone());
+
+        // The latest look at each subject, one that failed included: that is what a reader must know.
+        $latest = LegalMonitoringRun::query()
+            ->whereIn('id', LegalMonitoringRun::query()
+                ->where('legal_entity_id', $entity->id)
+                ->whereIn('subject', MonitoringSubjects::all())
+                ->selectRaw('distinct on (subject) id')
+                ->orderBy('subject')->orderByDesc('started_at')->orderByDesc('id'))
+            ->with(['legalEntity:id,name,name_ar,short_name', 'findings'])
+            ->get()
+            ->keyBy('subject');
+        $view = RunView::forReader($request->user(), $companies, $latest->values());
+        $watched = $entity->isRegisteredAndLive();
+
+        return response()->json([
+            'data' => array_map(static function (string $subject) use ($latest, $view, $now, $watched): array {
+                $cadence = MonitoringSubjects::cadenceOf($subject);
+                $turn = WatchTurn::at($cadence, $now);
+                $run = $latest->get($subject);
+
+                return [
+                    'subject' => Worded::of('subject', $subject),
+                    'cadence' => Worded::of('cadence', $cadence),
+                    'next_on' => $watched ? $turn->nextOn($now, $run?->slot === $turn->slot) : null,
+                    'last' => $run === null ? null : $view->whole($run),
+                ];
+            }, MonitoringSubjects::all()),
+            'meta' => [
+                'entity' => $entity->only(['id', 'name', 'name_ar']),
+                // A planned entity, or one that was wound up, owes nothing that a look could miss.
+                'is_watched' => $watched,
+                'paid_research' => PaidResearch::isOn(),
+                'may_change' => $request->user()->hasPermission(Permissions::LEGAL_MANAGE_SETTINGS),
+            ],
         ]);
     }
 
@@ -82,25 +134,6 @@ final class MonitoringRunController extends Controller
         return $answered === null
             ? $this->refused($problems)
             : response()->json(['data' => self::restatement($answered->load(['legalEntity:id,name,name_ar,short_name', 'wasUnder.rule', 'nowUnder.rule', 'reviewer:id,name']))]);
-    }
-
-    /** @return array<string, mixed> */
-    public static function present(LegalMonitoringRun $run): array
-    {
-        return [
-            'id' => (int) $run->id,
-            'entity' => $run->legalEntity?->only(['id', 'name', 'name_ar']),
-            'subject' => Worded::of('subject', $run->subject),
-            'slot' => $run->slot,
-            'cause' => Worded::of('run_cause', $run->cause),
-            'state' => Worded::of('run_state', $run->state),
-            'why' => $run->why === null ? null : Worded::of('run_why', $run->why),
-            'found' => $run->found,
-            'touched' => $run->touched,
-            'research' => Worded::of('research', $run->research),
-            'started_at' => $run->started_at->toIso8601String(),
-            'finished_at' => $run->finished_at?->toIso8601String(),
-        ];
     }
 
     /** @return array<string, mixed> */

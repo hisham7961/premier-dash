@@ -51,7 +51,7 @@ class OpenStandingTask implements ShouldBeUnique, ShouldQueue
 
     public function handle(LegalEntityContext $context, StandingTasks $standing, MonitoringRuns $runs): void
     {
-        $context->runUnscoped(function () use ($standing, $runs): void {
+        $context->runOnly($this->legalEntityId, function () use ($standing, $runs): void {
             $row = $this->instruction();
             $entity = LegalEntity::query()->find($this->legalEntityId);
             $now = CarbonImmutable::parse($this->dueAt);
@@ -91,7 +91,7 @@ class OpenStandingTask implements ShouldBeUnique, ShouldQueue
     /** The turn was taken and not finished. It is on record as that, on the instruction and on the run. */
     public function failed(?Throwable $e): void
     {
-        app(LegalEntityContext::class)->runUnscoped(function (): void {
+        app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
             $row = $this->instruction();
 
             if ($row === null || $row->last_slot === null || $row->last_outcome !== null) {

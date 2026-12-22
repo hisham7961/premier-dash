@@ -137,10 +137,13 @@ return new class extends Migration
             $table->string('subject', 48);
             $table->string('code', 64);
             $table->integer('how_many')->default(1);
+            // Of those, the ones the look before this had not seen. A limit that was passed in March
+            // is found again every day until something changes, and is worth telling somebody once.
+            $table->integer('how_many_new')->default(0);
             // Which records, by kind and id and nothing else about them.
             $table->jsonb('about')->default('[]');
-            // What a reader must hold before this may be shown to them, where legal.view is not enough.
-            $table->string('needs', 64)->nullable();
+            // What a reader must hold as well as legal.view before this may be shown to them.
+            $table->jsonb('needs')->default('[]');
             $table->string('link', 191)->nullable();
             $table->timestamps();
 
@@ -152,6 +155,7 @@ return new class extends Migration
         DB::statement('create unique index legal_monitoring_findings_once on legal_monitoring_findings
             (legal_monitoring_run_id, coalesce(company_id, 0), code)');
         $this->check('legal_monitoring_findings', 'legal_monitoring_findings_found_something', 'how_many > 0');
+        $this->check('legal_monitoring_findings', 'legal_monitoring_findings_new_ones_are_some_of_them', 'how_many_new between 0 and how_many');
     }
 
     public function down(): void

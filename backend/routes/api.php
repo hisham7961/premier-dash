@@ -66,6 +66,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
+use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
@@ -1715,10 +1716,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * Both are read through the entity, so another entity's are not there.
                  */
                 Route::get('monitoring/runs', [MonitoringRunController::class, 'index'])->name('monitoring.runs');
+                Route::get('monitoring/subjects', [MonitoringRunController::class, 'subjects'])->name('monitoring.subjects');
                 Route::get('restatements', [MonitoringRunController::class, 'restatements'])->name('restatements.index');
                 Route::middleware('permission:legal.approve_actions')
                     ->post('restatements/{restatement}/answer', [MonitoringRunController::class, 'answer'])
                     ->whereNumber('restatement')->name('restatements.answer');
+
+                /*
+                 * How this business runs the centre: which decisions take two people, how often each
+                 * subject is looked at, and whether a look may spend money. A recent sign-in to change
+                 * any of it, because each one loosens or tightens something somebody else relies on.
+                 */
+                Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                    Route::get('settings', [LegalSettingsController::class, 'show'])->name('settings.show');
+                    Route::middleware('reauth')->patch('settings', [LegalSettingsController::class, 'update'])->name('settings.update');
+                });
 
                 /*
                  * §6's compliance packs and §7's rules — what this platform actually holds about a
