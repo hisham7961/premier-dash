@@ -226,8 +226,8 @@ final class IntercompanyArrangementTest extends TestCase
             $answer = $this->ask($this->both, 'POST', $this->agreements($path), $body)->assertStatus(422);
 
             self::assertContains($why, $answer->json('problems'));
-            self::assertNotSame($answer->json('reasons.0.text'), $answer->json('reasons.0.text_ar'));
-            self::assertNotContains($why, array_column($answer->json('reasons'), 'text'), 'the reason has no sentence');
+            self::assertNotSame($answer->json('details.0.en'), $answer->json('details.0.ar'));
+            self::assertNotContains($why, array_column($answer->json('details'), 'en'), 'the reason has no sentence');
         };
 
         $refused('', $this->termsOf('loan', ['related_party_id' => null]), 'choose_who_it_is_with');

@@ -198,6 +198,12 @@ final class ProductSafetyTest extends TestCase
         self::assertSame('Not caused by the product.', $move(['state' => 'assessed', 'assessment' => 'Not caused by the product.'])->assertOk()->json('data.personal.assessment'));
 
         self::assertSame(LegalFactKey::MASK, $this->ask($this->reader, 'GET', "product-adverse-events/{$id}")->json('data.personal.assessment'));
+
+        // Assessed is not closed: it is still on the list of what is open until somebody closes it.
+        $listed = fn (int $open): array => $this->ask($this->reader, 'GET', "product-adverse-events?open={$open}")->assertOk()->json('data.*.id');
+        self::assertSame([[$id], []], [$listed(1), $listed(0)]);
+        $move(['state' => 'closed'])->assertOk();
+        self::assertSame([[], [$id]], [$listed(1), $listed(0)]);
     }
 
     #[Test]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\Products\ProductFiles;
 use App\Domain\Legal\Products\ProductRecalls;
 use App\Domain\Legal\Products\ProductSafetyVocabulary;
@@ -202,6 +203,7 @@ final class LegalProductRecallController extends Controller
             'id' => (int) $recall->id,
             'reference' => $recall->reference,
             'legal_entity_id' => (int) $recall->legal_entity_id,
+            'company_id' => (int) $recall->company_id,
             'product_id' => (int) $recall->product_id,
             'product' => $product?->name,
             'kind' => $recall->kind,
@@ -231,6 +233,7 @@ final class LegalProductRecallController extends Controller
             'product:id,name,default_code', 'markets.jurisdiction:id,name,name_ar', 'batches',
             'history.actor:id,name', 'texts.approver:id,name', 'event:id,reference,severity,state',
         ]);
+        $open = OpenApprovals::of(ProductRecallText::class, $recall->texts->pluck('id'));
 
         return [
             ...self::summary($recall),
@@ -263,6 +266,7 @@ final class LegalProductRecallController extends Controller
                     'target_on' => $task->target_on?->toDateString(),
                 ])->all(),
             'texts' => $recall->texts->map(static fn (ProductRecallText $text): array => [
+                'approval' => $open[(int) $text->id] ?? null,
                 'id' => (int) $text->id,
                 'audience' => $text->audience,
                 'language' => $text->language,

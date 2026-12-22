@@ -9,9 +9,9 @@ use Illuminate\Http\JsonResponse;
 /**
  * A refusal a person can act on: the machine's reasons, and a sentence for each in both languages.
  *
- * `problems` stays a list of keys, as every other refusal on this platform has it. `reasons` is the
+ * `problems` stays a list of keys, as every other refusal on this platform has it. `details` is the
  * same list as sentences. A key with no sentence of its own, such as one the approval gate returns,
- * is left out of `reasons` rather than shown to a reader as a key.
+ * is left out of `details` rather than shown to a reader as a key.
  */
 final class Refusal
 {
@@ -25,7 +25,7 @@ final class Refusal
             'message' => __($catalogue.'.not_saved', locale: 'en'),
             'message_ar' => __($catalogue.'.not_saved', locale: 'ar'),
             'problems' => array_values(array_unique($problems)),
-            'reasons' => self::sentences($problems, $catalogue),
+            'details' => self::sentences($problems, $catalogue),
         ], $status);
     }
 
@@ -39,7 +39,7 @@ final class Refusal
 
     /**
      * @param  list<string>  $problems
-     * @return list<array{key: string, text: string, text_ar: string}>
+     * @return list<array{code: string, en: string, ar: string}>
      */
     private static function sentences(array $problems, string $catalogue): array
     {
@@ -51,7 +51,7 @@ final class Refusal
             $english = __($key, locale: 'en');
 
             if (is_string($english) && $english !== $key) {
-                $sentences[] = ['key' => $problem, 'text' => $english, 'text_ar' => (string) __($key, locale: 'ar')];
+                $sentences[] = ['code' => $problem, 'en' => $english, 'ar' => (string) __($key, locale: 'ar')];
             }
         }
 

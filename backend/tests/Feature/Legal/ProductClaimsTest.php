@@ -143,7 +143,10 @@ final class ProductClaimsTest extends TestCase
 
         $approver = $this->approverOf();
         $approval = (int) $this->ask($approver, 'POST', "product-files/{$file}/verdicts/{$proposed}/decision-request")->json('data.approval_id');
+        $waitsOn = fn (): ?array => $this->ask($this->reader, 'GET', "product-files/{$file}")->json('data.claims.0.suggested.0.approval');
+        self::assertSame(['id' => $approval, 'status' => 'pending'], $waitsOn());
         $this->decided($approval, $approver);
+        self::assertSame(['id' => $approval, 'status' => 'approved'], $waitsOn());
 
         $this->supersedeApprovedRule(
             LegalRuleVersion::query()->findOrFail($version),

@@ -143,6 +143,11 @@ final class TaxTreatyTest extends TestCase
         $asked = $this->ask($this->treatyClerk(), 'POST', "treaties/{$treaty}/versions/{$version}/activation-request")->json('data');
         self::assertSame($asked['approval_id'], $this->ask($this->treatyClerk(), 'GET', 'treaties')->json('data.0.versions.0.approval_id'), 'who is to decide it can be found');
         $this->decided($asked['approval_id'], $this->ruleApprover());
+        self::assertSame(
+            ['id' => $asked['approval_id'], 'status' => 'approved'],
+            $this->ask($this->treatyClerk(), 'GET', 'treaties')->json('data.0.versions.0.approval'),
+            'decided, and still to be used',
+        );
         $this->ask($this->ruleApprover(), 'POST', "treaties/{$treaty}/versions/{$version}/activation", ['approval_id' => $asked['approval_id']])->assertOk();
 
         $after = $read();

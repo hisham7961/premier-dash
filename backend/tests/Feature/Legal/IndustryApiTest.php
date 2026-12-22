@@ -390,7 +390,7 @@ final class IndustryApiTest extends TestCase
         $save([])->assertCreated();
         $refused = $save([])->assertUnprocessable();
         self::assertSame(['it_is_already_on_record_for_that_date'], $refused->json('problems'));
-        self::assertNotSame($refused->json('reasons.0.text'), $refused->json('reasons.0.text_ar'));
+        self::assertNotSame($refused->json('details.0.en'), $refused->json('details.0.ar'));
 
         // The licence for the same activity is another fact, and so is a second country.
         $save(['kind' => LegalFactKey::LICENSED_ACTIVITY])->assertCreated();

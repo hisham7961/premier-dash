@@ -158,8 +158,11 @@ final class EstablishmentExposureTest extends TestCase
         // Asked for, and not decided by anybody.
         $this->ask($approver, 'POST', $this->presencesPath("answers/{$answer}/conclusion"), $said + ['approval_id' => $approval])->assertStatus(422);
         self::assertNull(CrossBorderDetermination::query()->withoutGlobalScopes()->findOrFail($answer)->conclusion);
+        $waitsOn = fn (): ?array => $this->ask($this->reader, 'GET', $this->presencesPath())->json('data.0.answer.approval');
+        self::assertSame(['id' => $approval, 'status' => 'pending'], $waitsOn());
 
         $this->decided($approval, $approver);
+        self::assertSame(['id' => $approval, 'status' => 'approved'], $waitsOn());
 
         // The approval is for these words and no others.
         $this->ask($approver, 'POST', $this->presencesPath("answers/{$answer}/conclusion"), [
