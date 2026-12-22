@@ -13,7 +13,7 @@ import { isolateFigures } from '../../../figureText.js';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
-import { choicesFrom, said, toneOf, wordFor } from '../../../../lib/compliance.js';
+import { choicesFrom, isTool, said, toneOf, wordFor } from '../../../../lib/compliance.js';
 import { workflowFields, workflowHeld, workflowPayload } from '../../../../lib/complianceForms.js';
 import { formatDate, formatNumber } from '../../../../lib/format.js';
 
@@ -36,10 +36,11 @@ const often = (workflow) => (workflow.recurrence
     ? wordFor(words.value.recurrences, workflow.recurrence, locale.value)
     : t('legal.compliance.workflow.whenStarted'));
 
-/** What a workflow can belong to is asked for when the form opens: it is a list of the entity's own. */
+/** The duties a workflow can belong to, from both halves, asked for when the form opens. */
 async function write(workflow = null) {
-    const { data } = await api.modules(props.entity, 'controls');
-    const modules = choicesFrom(data.modules.filter((one) => one.permitted).map((one) => ({ ...one, value: one.key })), locale.value);
+    const halves = await Promise.all(['controls', 'technology'].map((half) => api.modules(props.entity, half)));
+    const duties = new Map(halves.flatMap(({ data }) => data.modules).filter((one) => one.permitted && !isTool(one)).map((one) => [one.key, { ...one, value: one.key }]));
+    const modules = choicesFrom([...duties.values()], locale.value);
 
     props.actions.ask({
         title: workflow ? said(workflow, locale.value, 'title') : t('legal.compliance.workflow.add'),
@@ -73,7 +74,7 @@ const start = (workflow) => props.actions.act(`start-${workflow.id}`, async () =
             <span v-if="workflow.owner"><bdi>{{ workflow.owner.name }}</bdi></span>
           </template>
 
-          <p v-if="workflow.purpose" class="quiet" dir="auto">{{ workflow.purpose }}</p>
+          <p v-if="workflow.purpose" class="quiet"><bdi>{{ workflow.purpose }}</bdi></p>
           <ul v-if="workflow.runs.length > 0" class="runs">
             <li v-for="run in workflow.runs" :key="run.id">
               <div class="run">

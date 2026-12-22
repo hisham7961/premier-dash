@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\Figures;
 use App\Models\LegalCost;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -208,15 +209,15 @@ final readonly class LegalCostLedger
                     'No %s legal cost is recorded between %s and %s. Nothing recorded is not the '
                     .'same as nothing spent.',
                     $state,
-                    $from->toDateString(),
-                    $to->toDateString(),
+                    Figures::inline($from->toDateString()),
+                    Figures::inline($to->toDateString()),
                 ),
                 ['state' => $state, 'rows' => 0],
                 sprintf(
                     'لا توجد تكلفة قانونية %s مسجلة بين %s و%s. وغياب التسجيل ليس كغياب الإنفاق.',
                     $state === LegalCostVocabulary::INCURRED ? 'متكبَّدة' : 'ملتزَم بها',
-                    $from->toDateString(),
-                    $to->toDateString(),
+                    Figures::inline($from->toDateString()),
+                    Figures::inline($to->toDateString()),
                 ),
             );
         }

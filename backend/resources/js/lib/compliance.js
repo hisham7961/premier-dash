@@ -160,12 +160,27 @@ export function formValues(fields, held = []) {
         .map((field) => [field.key, toForm(field.type, known.get(field.key)?.value)]));
 }
 
+const DIGIT = '[\\d\\u0660-\\u0669]';
+/** Commas that stand between thousands and nowhere else. */
+const GROUPED = new RegExp(`^[+-]?${DIGIT}{1,3}(?:[,\\u066c]${DIGIT}{3})+(?:[.\\u066b]${DIGIT}+)?$`);
+
+/**
+ * A figure as the server reads it, or as it was typed where a comma could mean either thing:
+ * `100,5` is a hundred and a half to one person and a thousand and five without its comma. The
+ * server refuses that one, and nobody has to find a tenfold amount later.
+ */
+export function figureTyped(typed) {
+    const text = String(typed ?? '').trim();
+
+    return /[,\u066c]/.test(text) && !GROUPED.test(text) ? text : plainNumber(text);
+}
+
 function toPayload(type, value) {
     if (type === 'steps' || type === 'file') return value || null;
     if (SEVERAL.has(type)) return BY_ID.has(type) ? value.map(Number) : value;
 
     if (type === 'amount') {
-        const amount = plainNumber(value.amount);
+        const amount = figureTyped(value.amount);
 
         return amount === '' ? null : { amount, currency: value.currency };
     }
@@ -175,20 +190,21 @@ function toPayload(type, value) {
 
     if (type === 'yes_no') return typed === 'yes';
     if (type === 'moment') return momentFrom(typed);
-    if (type === 'number') return /^\d+$/.test(plainNumber(typed)) ? Number(plainNumber(typed)) : typed;
+    if (type === 'number') return /^\d+$/.test(figureTyped(typed)) ? Number(figureTyped(typed)) : typed;
     if (BY_ID.has(type)) return Number(typed);
 
     return typed;
 }
 
+/** What an entry's fields hold that nobody would call an answer: a step without a name is none. */
+const nothing = (type, sent) => sent === null
+    || (Array.isArray(sent) && (type === 'steps' ? sent.every((step) => step.title.trim() === '') : sent.length === 0));
+
 /** Required fields somebody left empty, so a form can say so without asking the server. */
 export function leftEmpty(fields, values) {
-    return fields.filter((field) => {
-        if (!field.required) return false;
-        const sent = toPayload(field.type, values[field.key]);
-
-        return sent === null || (Array.isArray(sent) && sent.length === 0);
-    }).map((field) => field.key);
+    return fields
+        .filter((field) => field.required && nothing(field.type, toPayload(field.type, values[field.key])))
+        .map((field) => field.key);
 }
 
 /** What the server is sent: every field the form held, with null for one that was emptied. */
@@ -270,6 +286,15 @@ export function entrySummary(kind, record, { t, locale }, most = 3) {
     return together([...new Set(words)].slice(0, most), locale);
 }
 
+/** An entry's own number or name for itself, with what the register calls it: `Permit number TL-7`. */
+export function referenceOf(kind, record, locale) {
+    if (!record.reference) return null;
+    const line = (record.fields ?? []).find((one) => one.value === record.reference);
+    const field = (kind?.fields ?? []).find((one) => one.key === line?.key);
+
+    return { label: field ? said(field, locale) : '', value: record.reference };
+}
+
 /** What an entry is called in a list: its title, or for one about a person what tells it apart. */
 export function entryName(kind, record, words) {
     const summary = record.names_people ? entrySummary(kind, record, words, 2) : '';
@@ -279,6 +304,9 @@ export function entryName(kind, record, words) {
 
 /** The page facts of these lists, under the names the shared pager reads. */
 export const pagerOf = (meta) => ({ page: meta.page, per_page: meta.per_page, total: meta.total, last_page: meta.pages });
+
+/** Something every entity uses and that keeps no entries of its own: a way to work, and not a duty. */
+export const isTool = (module) => module.serves_every_entity && module.record_kinds.length === 0;
 
 /* ── Which sentence several rows share ────────────────────────────────────────────────── */
 

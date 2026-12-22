@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\Adapters\SourceOutcome;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Support\Figures;
 use App\Models\SanctionsListVersion;
 use App\Models\SanctionsPotentialMatch;
 use App\Models\SanctionsScreeningRun;
@@ -305,18 +306,18 @@ final readonly class SanctionsScreening
 
         if ($list->entries()->doesntExist()) {
             return [SanctionsVocabulary::BLOCKED, [
-                'en' => sprintf('The %s list is on record without its names, so nothing could be compared.', (string) $list->list_key),
-                'ar' => sprintf('قائمة %s مسجلة من دون الأسماء الواردة فيها، فلم تُجرَ أي مقارنة.', (string) $list->list_key),
+                'en' => sprintf('The %s list is on record without its names, so nothing could be compared.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('قائمة %s مسجلة من دون الأسماء الواردة فيها، فلم تُجرَ أي مقارنة.', Figures::name((string) $list->list_key)),
             ]];
         }
 
         if (! NameComparison::canCompare($list, $subjectLabel)) {
             return [SanctionsVocabulary::BLOCKED, NameComparison::isArabic($subjectLabel) ? [
-                'en' => sprintf('The %s list holds no names written in Arabic, so this name could not be compared. Try it as written in English.', (string) $list->list_key),
-                'ar' => sprintf('لا تتضمن قائمة %s أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالإنجليزية.', (string) $list->list_key),
+                'en' => sprintf('The %s list holds no names written in Arabic, so this name could not be compared. Try it as written in English.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('لا تتضمن قائمة %s أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالإنجليزية.', Figures::name((string) $list->list_key)),
             ] : [
-                'en' => sprintf('The %s list holds only names written in Arabic, so this name could not be compared. Try it as written in Arabic.', (string) $list->list_key),
-                'ar' => sprintf('لا تتضمن قائمة %s إلا أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالعربية.', (string) $list->list_key),
+                'en' => sprintf('The %s list holds only names written in Arabic, so this name could not be compared. Try it as written in Arabic.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('لا تتضمن قائمة %s إلا أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالعربية.', Figures::name((string) $list->list_key)),
             ]];
         }
 

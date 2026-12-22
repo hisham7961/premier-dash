@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Controls;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Support\Figures;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
 use App\Models\ComplianceControlTest;
@@ -235,15 +236,15 @@ final readonly class InternalControls
                 'severity' => $exceptionSeverity,
                 'description' => sprintf(
                     'Control %s tested ineffective for the period %s to %s.',
-                    (string) $control->control_key,
-                    $periodStart,
-                    $periodEnd,
+                    Figures::name((string) $control->control_key),
+                    Figures::inline($periodStart),
+                    Figures::inline($periodEnd),
                 ),
                 'description_ar' => sprintf(
                     'اختُبر الضابط %s فتبيّن أنه غير فعّال للفترة من %s إلى %s.',
-                    (string) $control->control_key,
-                    $periodStart,
-                    $periodEnd,
+                    Figures::name((string) $control->control_key),
+                    Figures::inline($periodStart),
+                    Figures::inline($periodEnd),
                 ),
                 // The control's owner carries the remediation unless somebody reassigns it. Null
                 // where the control has no owner, which is one of the five parts it is missing.

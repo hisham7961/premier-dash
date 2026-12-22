@@ -268,7 +268,7 @@ final readonly class ComplianceRequirements
         }
 
         if ($outcome === Words::MET && $documents === []) {
-            $problems[] = 'required:evidence';
+            $problems[] = 'required:document_ids';
         }
 
         $policyId = $input['policy_record_id'] ?? null;

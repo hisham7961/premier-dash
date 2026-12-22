@@ -72,14 +72,24 @@ const listColumns = computed(() => [
     { key: 'usable', label: t('legal.compliance.screening.usable') },
 ]);
 
+/** What a comparison came to, in one line. A name nobody found is never called clear. */
+function came({ data }) {
+    const runs = [data].flat().filter((run) => run.potential_matches !== null);
+    const found = runs.reduce((sum, run) => sum + run.potential_matches, 0);
+
+    if (runs.length === 0) return t('legal.compliance.screening.nothingCompared');
+
+    return found > 0 ? tn('legal.compliance.screening.found', found, { n: count(found) }) : t('legal.compliance.screening.noneFound');
+}
 const compareOne = () => props.actions.ask({
     title: t('legal.compliance.screening.compareOne'),
     fields: screeningFields(t, meta.value.words),
     note: t('legal.compliance.screening.compareNote'),
     save: (values) => api.screen(props.entity, values),
     saveLabel: t('legal.compliance.screening.compare'),
+    done: came,
 });
-const compareAll = () => props.actions.act('screen', () => api.screen(props.entity, { everybody_on_file: true }), 'legal.compliance.screening.done');
+const compareAll = () => props.actions.act('screen', () => api.screen(props.entity, { everybody_on_file: true }), came);
 const decide = (match) => props.actions.ask({
     title: t('legal.compliance.screening.decideTitle'),
     fields: matchFields(t, meta.value.words),

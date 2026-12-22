@@ -38,7 +38,7 @@ import { compliance as api } from '../../api/endpoints.js';
 import { useComplianceActions } from '../../composables/useComplianceActions.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { choicesFrom, said, whyNothingAsked } from '../../lib/compliance.js';
+import { choicesFrom, isTool, said, whyNothingAsked } from '../../lib/compliance.js';
 import { entryFields, entryPayload, requirementFields } from '../../lib/complianceForms.js';
 
 const props = defineProps({ workspace: { type: String, required: true } });
@@ -63,7 +63,7 @@ const { form, mayWrite } = actions;
 
 const answer = useEntityResource((entity, signal) => api.module(entity, key.value, signal), () => key.value);
 const module = computed(() => answer.data.value?.data ?? null);
-const isTool = computed(() => module.value.serves_every_entity && module.value.record_kinds.length === 0);
+const tool = computed(() => isTool(module.value));
 
 const due = useEntityResource((entity, signal) => api.due(entity, { module: key.value, within_days: 90 }, signal), () => key.value);
 const requirements = useEntityResource((entity, signal) => api.requirements(entity, { module: key.value, include_retired: 1 }, signal), () => key.value);
@@ -130,7 +130,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
     </template>
 
     <ResourceState :resource="answer" :rows="6">
-      <ModuleApplies v-if="!isTool" :module="module" :planned="planned" />
+      <ModuleApplies v-if="!tool" :module="module" :planned="planned" />
 
       <PageSection v-if="due.state.value === 'ready' && due.data.value.data.length > 0" :title="t('legal.compliance.due.title')" framed>
         <DueTable :items="due.data.value.data" :modules="[module]" :workspace="workspace" :entity="entityId" :most="5" />
@@ -151,7 +151,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
         </ul>
       </PageSection>
 
-      <PageSection v-if="!isTool" :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
+      <PageSection v-if="!tool" :title="t('legal.compliance.asked')" :subtitle="asked.length > 0 ? t('legal.compliance.askedApart') : null">
         <template v-if="mayWrite && words" #actions>
           <UiButton v-if="!planned" size="sm" :loading="actions.busy.value === 'rules'" @click="askTheRules">{{ t('legal.compliance.requirement.askTheRules') }}</UiButton>
           <UiButton size="sm" @click="addRequirement">{{ t('legal.compliance.requirement.add') }}</UiButton>
@@ -168,7 +168,7 @@ const askTheRules = () => actions.act('rules', () => api.askTheRules(entityId.va
         </ResourceState>
       </PageSection>
 
-      <ExplainNotes v-if="!isTool" :notes="[answer.data.value.meta.absence_note]" :title="t('legal.compliance.howToRead')" />
+      <ExplainNotes v-if="!tool" :notes="[answer.data.value.meta.absence_note]" :title="t('legal.compliance.howToRead')" />
     </ResourceState>
 
     <DeclaredForm v-bind="form" :entity="entityId" @close="actions.close" @saved="actions.saved" />

@@ -201,8 +201,8 @@ class ComplianceReportController extends Controller
 
         if ($answer['withheld'] > 0) {
             $notes[] = $arabic
-                ? 'حُجبت سطور لوحدات لا تملك صلاحية فتحها، وعددها '.$answer['withheld'].'.'
-                : $answer['withheld'].' lines of modules you may not open are left out.';
+                ? 'حُجبت سطور من مجالات لا تملك صلاحية فتحها، وعددها '.$answer['withheld'].'.'
+                : $answer['withheld'].' lines from areas you may not open are left out.';
         }
 
         return [

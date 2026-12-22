@@ -36,6 +36,13 @@ const hint = computed(() => [
     props.field.type === 'moment' && t('legal.compliance.form.businessTime'),
 ].filter(Boolean).join(' ') || null);
 
+/** A blank answer is an answer where the field may stay empty, and only a prompt where it may not. */
+const unchosen = computed(() => {
+    if (ONE_OF.includes(props.field.type) && props.options.length === 0) return t('legal.compliance.form.nothingToChoose');
+
+    return t(props.field.required ? 'legal.frame.choose' : 'legal.compliance.form.notRecorded');
+});
+
 const change = (value) => emit('update:modelValue', value);
 const tick = (value, on) => change(on ? [...props.modelValue, value] : props.modelValue.filter((one) => one !== value));
 </script>
@@ -61,7 +68,7 @@ const tick = (value, on) => change(on ? [...props.modelValue, value] : props.mod
       :id="id"
       :model-value="modelValue"
       :options="[{ value: 'yes', label: t('legal.compliance.yes') }, { value: 'no', label: t('legal.compliance.no') }]"
-      :placeholder="t('legal.compliance.form.notRecorded')"
+      :placeholder="unchosen"
       @update:model-value="change"
     />
 
@@ -70,7 +77,7 @@ const tick = (value, on) => change(on ? [...props.modelValue, value] : props.mod
       :id="id"
       :model-value="modelValue"
       :options="options"
-      :placeholder="t(options.length === 0 ? 'legal.compliance.form.nothingToChoose' : 'legal.compliance.form.notRecorded')"
+      :placeholder="unchosen"
       @update:model-value="change"
     />
 

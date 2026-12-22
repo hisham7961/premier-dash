@@ -58,7 +58,7 @@ const place = (line) => together([said(line, locale.value, 'jurisdiction'), line
 .applies__why { flex: 1 1 20rem; margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); }
 .applies__source { margin: 8px 0 0; max-width: 50rem; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
 .applies__lines { margin-block-start: 8px; font-size: 13.5px; color: var(--text-muted); }
-.applies__lines summary { width: fit-content; min-height: 32px; cursor: pointer; }
+.applies__lines summary { width: fit-content; padding-block: 4px; cursor: pointer; }
 .applies__lines ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--border); }
 .applies__lines li { display: grid; gap: 0 20px; padding: 8px 0; border-block-end: 1px solid var(--border); color: var(--text); }
 .applies__place { font-weight: 600; }

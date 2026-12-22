@@ -274,7 +274,7 @@ class ComplianceWorkflowController extends Controller
     private static function sharedRules(): array
     {
         return [
-            'module_key' => ['sometimes', 'string', 'max:32'],
+            'module_key' => ['sometimes', 'nullable', 'string', 'max:48'],
             'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
             'purpose' => ['sometimes', 'nullable', 'string', 'max:4000'],
             'recurrence' => ['sometimes', 'nullable', 'string', 'max:16'],

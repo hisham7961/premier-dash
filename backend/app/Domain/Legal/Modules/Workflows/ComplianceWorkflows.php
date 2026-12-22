@@ -443,7 +443,9 @@ final readonly class ComplianceWorkflows
             $problems[] = 'required:title';
         }
 
-        if (! is_string($input['module_key'] ?? null) || ! ComplianceModuleRegistry::exists($input['module_key'])) {
+        if (blank($input['module_key'] ?? null)) {
+            $problems[] = 'required:module_key';
+        } elseif (! ComplianceModuleRegistry::exists((string) $input['module_key'])) {
             $problems[] = 'unknown:module_key';
         }
 

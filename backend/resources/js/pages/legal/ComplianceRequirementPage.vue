@@ -130,7 +130,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
 
       <PageSection :title="t('legal.compliance.requirement.whereItSays')">
         <RequirementSource :requirement="asked" :words="words" :workspace="workspace" :entity="entityId" />
-        <p v-if="said(asked, locale, 'detail')" class="detail" dir="auto">{{ said(asked, locale, 'detail') }}</p>
+        <p v-if="said(asked, locale, 'detail')" class="detail"><bdi>{{ said(asked, locale, 'detail') }}</bdi></p>
         <p v-if="asked.about" class="quiet">
           {{ t('legal.compliance.requirement.about') }}
           <router-link :to="recordPlace(workspace, asked.module, asked.about.id, entityId)" class="link"><bdi>{{ said(asked.about, locale) }}</bdi></router-link>
@@ -145,7 +145,7 @@ const unlinkControl = (control) => actions.act(`unlink-${control.id}`, () => api
             <span>{{ t('legal.compliance.requirement.assessedBy', { name: quoted(one.assessed_by), date: formatDate(one.assessed_on, locale) }) }}</span>
             <span v-if="!one.is_current" class="quiet">{{ t('legal.compliance.requirement.earlier') }}</span>
           </p>
-          <p class="detail" dir="auto">{{ one.note }}</p>
+          <p class="detail"><bdi>{{ one.note }}</bdi></p>
           <EvidenceList v-if="one.evidence.length > 0" :evidence="one.evidence" :entity="entityId" />
         </article>
       </PageSection>

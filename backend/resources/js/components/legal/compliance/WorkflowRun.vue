@@ -13,7 +13,7 @@ import UiButton from '../../UiButton.vue';
 import { compliance as api } from '../../../api/endpoints.js';
 import { useEntityResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
-import { quoted, said, toneOf, wordFor } from '../../../lib/compliance.js';
+import { quoted, said, together, toneOf, wordFor } from '../../../lib/compliance.js';
 import { evidenceFields, stepFields, stopFields } from '../../../lib/complianceForms.js';
 import { formatDateTime } from '../../../lib/format.js';
 
@@ -62,12 +62,12 @@ const stop = () => props.actions.ask({
           <StatusChip :tone="TONES[step.state] ?? toneOf(step.state)" :label="wordFor(answer.data.value.meta.words.step_states, step.state, locale)" />
           <DateDue v-if="step.due_on && step.state !== 'done'" :on="step.due_on" />
         </div>
-        <p v-if="step.detail" class="quiet" dir="auto">{{ step.detail }}</p>
+        <p v-if="step.detail" class="quiet"><bdi>{{ step.detail }}</bdi></p>
         <p v-if="step.evidence_wanted && step.evidence.length === 0" class="quiet">{{ t('legal.compliance.workflow.wants', { what: quoted(step.evidence_wanted) }) }}</p>
         <EvidenceList v-if="step.evidence.length > 0" :evidence="step.evidence" :entity="entity" />
         <p v-if="step.carried_out_at" class="quiet">
-          <bdi>{{ step.carried_out_by }}</bdi> {{ formatDateTime(step.carried_out_at, locale) }}
-          <span v-if="step.note" class="step__note" dir="auto">{{ step.note }}</span>
+          {{ together([step.carried_out_by, formatDateTime(step.carried_out_at, locale)], locale) }}
+          <span v-if="step.note" class="step__note"><bdi>{{ step.note }}</bdi></span>
         </p>
         <p v-if="actions.mayWrite.value && step.state === 'current'" class="do">
           <UiButton size="sm" variant="primary" @click="complete(step)">{{ t('legal.compliance.workflow.markDone') }}</UiButton>
@@ -79,7 +79,7 @@ const stop = () => props.actions.ask({
         </p>
       </li>
     </ol>
-    <p v-if="answer.data.value.data.stopped_because" class="quiet" dir="auto">{{ answer.data.value.data.stopped_because }}</p>
+    <p v-if="answer.data.value.data.stopped_because" class="quiet"><bdi>{{ answer.data.value.data.stopped_because }}</bdi></p>
     <p v-if="actions.mayWrite.value && answer.data.value.data.state === 'running'" class="do">
       <UiButton size="sm" variant="ghost" @click="stop">{{ t('legal.compliance.workflow.stop') }}</UiButton>
     </p>

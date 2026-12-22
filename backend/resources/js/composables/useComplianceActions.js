@@ -30,8 +30,9 @@ export function useComplianceActions(reload) {
         form: computed(() => (asked.value ? { ...NOTHING, ...asked.value, open: true } : NOTHING)),
         ask(form) { asked.value = form; },
         close() { asked.value = null; },
-        saved() {
-            ui.toast(t('legal.compliance.saved'), 'success');
+        /** `done` on the form says what came of it, where that is more than having been saved. */
+        saved(answer) {
+            ui.toast(asked.value?.done?.(answer) ?? t('legal.compliance.saved'), 'success');
             reload();
         },
         async act(name, work, done = 'legal.compliance.saved') {
