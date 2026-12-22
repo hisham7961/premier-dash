@@ -69,12 +69,12 @@ class LegalObligationOverride extends Model
 
     public function requester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'overridden_by_user_id');
+        return $this->belongsTo(User::class, 'overridden_by_user_id')->withTrashed();
     }
 
     public function decider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 
     public function approval(): BelongsTo

@@ -66,12 +66,12 @@ class ClosingPeriod extends Model
 
     public function opener(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'opened_by');
+        return $this->belongsTo(User::class, 'opened_by')->withTrashed();
     }
 
     public function reopener(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reopened_by');
+        return $this->belongsTo(User::class, 'reopened_by')->withTrashed();
     }
 
     /**
@@ -87,7 +87,7 @@ class ClosingPeriod extends Model
     /** @return BelongsTo<User, $this> */
     public function reviewerAssigner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewer_assigned_by');
+        return $this->belongsTo(User::class, 'reviewer_assigned_by')->withTrashed();
     }
 
     /** @return HasMany<ClosingExplanation, $this> */

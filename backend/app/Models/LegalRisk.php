@@ -114,7 +114,7 @@ class LegalRisk extends Model
 
     public function attester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'attested_by');
+        return $this->belongsTo(User::class, 'attested_by')->withTrashed();
     }
 
     public function responsible(): BelongsTo
@@ -124,7 +124,7 @@ class LegalRisk extends Model
 
     public function closer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by');
+        return $this->belongsTo(User::class, 'closed_by')->withTrashed();
     }
 
     /**

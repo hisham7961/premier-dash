@@ -132,12 +132,12 @@ class LegalGovernanceAct extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function settler(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'settled_by');
+        return $this->belongsTo(User::class, 'settled_by')->withTrashed();
     }
 
     /** The act that authorised this one, where one did. */

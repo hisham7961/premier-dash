@@ -73,12 +73,12 @@ class LegalFilingSubmission extends Model
     /** @return BelongsTo<User, $this> */
     public function submitter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'submitted_by');
+        return $this->belongsTo(User::class, 'submitted_by')->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */
     public function outcomeRecorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'outcome_recorded_by');
+        return $this->belongsTo(User::class, 'outcome_recorded_by')->withTrashed();
     }
 }

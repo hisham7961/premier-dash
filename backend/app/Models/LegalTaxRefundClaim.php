@@ -64,7 +64,7 @@ class LegalTaxRefundClaim extends Model
     /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     /** Where it stands: the last thing that happened to it. */

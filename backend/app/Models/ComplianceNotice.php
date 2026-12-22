@@ -59,6 +59,6 @@ class ComplianceNotice extends Model
 
     public function drafter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'drafted_by');
+        return $this->belongsTo(User::class, 'drafted_by')->withTrashed();
     }
 }

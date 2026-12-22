@@ -32,12 +32,12 @@ final class OdooAuthorizedHost extends Model
 
     public function authorizer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'authorized_by');
+        return $this->belongsTo(User::class, 'authorized_by')->withTrashed();
     }
 
     public function revoker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'revoked_by');
+        return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
     }
 
     /** Hosts that authorise something right now. */

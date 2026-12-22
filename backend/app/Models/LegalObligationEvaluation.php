@@ -80,7 +80,7 @@ class LegalObligationEvaluation extends Model
 
     public function actor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'caused_by');
+        return $this->belongsTo(User::class, 'caused_by')->withTrashed();
     }
 
     /** The last line of the entity's history, to compare with after a walk. */

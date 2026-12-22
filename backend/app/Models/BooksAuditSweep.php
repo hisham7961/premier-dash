@@ -60,7 +60,7 @@ final class BooksAuditSweep extends Model
 
     public function opener(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'opened_by');
+        return $this->belongsTo(User::class, 'opened_by')->withTrashed();
     }
 
     public function isOpen(): bool

@@ -44,6 +44,6 @@ class LegalEvidenceRequest extends Model
 
     public function answerer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'answered_by');
+        return $this->belongsTo(User::class, 'answered_by')->withTrashed();
     }
 }

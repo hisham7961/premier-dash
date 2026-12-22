@@ -82,17 +82,17 @@ trait TaxLedgerEntry
 
     public function proposedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'proposed_by');
+        return $this->belongsTo(User::class, 'proposed_by')->withTrashed();
     }
 
     public function decidedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 
     public function releasedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'released_by');
+        return $this->belongsTo(User::class, 'released_by')->withTrashed();
     }
 
     /** The entry this one asks to replace. */

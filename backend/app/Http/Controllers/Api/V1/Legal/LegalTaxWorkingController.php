@@ -77,7 +77,7 @@ class LegalTaxWorkingController extends Controller
 
         // Which working, of which days. What it came to is in the working, for whoever may read that.
         $audit->log('legal.tax_working_kept', $kept, [], [
-            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to, 'digest' => $kept->payload_digest,
+            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to, 'payload_digest' => $kept->payload_digest,
         ], $request->user(), (int) $book->id);
 
         return response()->json(['data' => self::entry($kept)], 201);

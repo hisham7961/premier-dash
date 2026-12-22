@@ -24,6 +24,6 @@ class LocaleMessage extends Model
 
     public function writtenBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'written_by');
+        return $this->belongsTo(User::class, 'written_by')->withTrashed();
     }
 }

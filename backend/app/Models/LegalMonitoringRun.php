@@ -104,6 +104,6 @@ class LegalMonitoringRun extends Model
 
     public function asker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asked_by');
+        return $this->belongsTo(User::class, 'asked_by')->withTrashed();
     }
 }

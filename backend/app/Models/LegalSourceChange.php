@@ -91,12 +91,12 @@ class LegalSourceChange extends Model
 
     public function reader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'read_by');
+        return $this->belongsTo(User::class, 'read_by')->withTrashed();
     }
 
     public function decider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 
     public function recommendations(): HasMany

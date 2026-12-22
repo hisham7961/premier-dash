@@ -31,16 +31,16 @@ class LegalObligationEscalation extends Model
     /** Null when nobody answered a notice and the platform raised it itself. */
     public function raiser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'raised_by');
+        return $this->belongsTo(User::class, 'raised_by')->withTrashed();
     }
 
     public function recipient(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'raised_to');
+        return $this->belongsTo(User::class, 'raised_to')->withTrashed();
     }
 
     public function answerer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'answered_by');
+        return $this->belongsTo(User::class, 'answered_by')->withTrashed();
     }
 }
