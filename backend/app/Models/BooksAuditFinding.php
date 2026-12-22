@@ -76,6 +76,15 @@ final class BooksAuditFinding extends Model
                 ->orWhereRaw($this->qualifyColumn('explained_amount').' is distinct from '.$this->qualifyColumn('amount')));
     }
 
+    /** @param  Builder<BooksAuditFinding>  $query */
+    public function scopeExplained(Builder $query): Builder
+    {
+        return $query
+            ->whereNull($this->qualifyColumn('gone_at'))
+            ->whereNotNull($this->qualifyColumn('explained_at'))
+            ->whereRaw($this->qualifyColumn('explained_amount').' is not distinct from '.$this->qualifyColumn('amount'));
+    }
+
     /**
      * What this run found that the run before it had not: seen for the first time since, or back
      * after it had gone. Everything still open, where there was no run before.
@@ -92,6 +101,20 @@ final class BooksAuditFinding extends Model
                 'coalesce('.$this->qualifyColumn('reopened_at').', '.$this->qualifyColumn('first_seen_at').') > ?',
                 [$sweep->new_since],
             ));
+    }
+
+    /**
+     * What should not wait first, and the latest of each first.
+     *
+     * @param  Builder<BooksAuditFinding>  $query
+     */
+    public function scopeWorstFirst(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw("(select case m.severity when 'urgent' then 0 when 'notable' then 1 else 2 end
+                from books_audit_methods m where m.id = ".$this->qualifyColumn('books_audit_method_id').')')
+            ->orderByRaw($this->qualifyColumn('on_date').' desc nulls last')
+            ->orderByDesc($this->qualifyColumn('id'));
     }
 
     /** @return array<string, string> */

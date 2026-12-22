@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Audit;
 
+use App\Domain\Access\AuditLogger;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditMethod;
 use App\Models\BooksAuditSweep;
 use App\Models\BooksAuditUnit;
+use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,6 +27,68 @@ use Illuminate\Support\Facades\DB;
  */
 final class FindingRegister
 {
+    public function __construct(private readonly AuditLogger $log = new AuditLogger) {}
+
+    /**
+     * Somebody says why it is as it should be, and it stops being counted as open.
+     *
+     * It answers for the amount they were looking at: the same record found again with another one
+     * is open again, with what was said still on it.
+     *
+     * @return array{0: BooksAuditFinding, 1: list<string>}
+     */
+    public function explain(BooksAuditFinding $finding, string $words, User $by): array
+    {
+        $words = trim($words);
+
+        if ($words === '') {
+            return [$finding, ['explanation_is_blank']];
+        }
+
+        return $this->change($finding, 'legal.audit.finding_explained', $by, static fn (BooksAuditFinding $held): array => [
+            'explanation' => $words,
+            'explained_by' => $by->id,
+            'explained_at' => now(),
+            'explained_amount' => $held->amount,
+        ]);
+    }
+
+    /**
+     * Take an explanation back. The finding is open again.
+     *
+     * @return array{0: BooksAuditFinding, 1: list<string>}
+     */
+    public function withdrawExplanation(BooksAuditFinding $finding, User $by): array
+    {
+        return $this->change($finding, 'legal.audit.explanation_withdrawn', $by, static fn (): array => [
+            'explanation' => null, 'explained_by' => null, 'explained_at' => null, 'explained_amount' => null,
+        ]);
+    }
+
+    /**
+     * Held while it is written, because a run may be looking at the same record at this moment.
+     *
+     * @param  Closure(BooksAuditFinding): array<string, mixed>  $what
+     * @return array{0: BooksAuditFinding, 1: list<string>}
+     */
+    private function change(BooksAuditFinding $finding, string $action, User $by, Closure $what): array
+    {
+        return DB::transaction(function () use ($finding, $action, $by, $what): array {
+            $held = BooksAuditFinding::query()->withoutCompanyScope()->whereKey($finding->id)->lockForUpdate()->first();
+
+            if (! $held instanceof BooksAuditFinding || $held->gone_at !== null) {
+                return [$held ?? $finding, ['no_longer_there']];
+            }
+
+            $held->forceFill($what($held))->save();
+
+            // That it was said and by whom, never what was said: it may name people.
+            $this->log->log($action, $held, [], ['check' => (string) $held->check_key], $by, (int) $held->company_id);
+
+            return [$held, []];
+        });
+    }
+
     /** How this check works today, as a row its findings can point at for as long as they last. */
     public function method(LedgerCheck $check): BooksAuditMethod
     {

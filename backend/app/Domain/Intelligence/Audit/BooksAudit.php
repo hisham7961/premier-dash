@@ -222,6 +222,7 @@ final class BooksAudit
     /**
      * Run every check this reader is permitted, over this scope.
      *
+     * @param  ?list<string>  $only  the keys of the checks to run, or null for all of them
      * @return array{
      *     clean: bool,
      *     checks_run: int,
@@ -233,7 +234,7 @@ final class BooksAudit
      *     coverage: list<array<string, mixed>>
      * }
      */
-    public function run(AuditScope $scope, User $reader): array
+    public function run(AuditScope $scope, User $reader, ?array $only = null): array
     {
         // The ambient company scope is made to equal the audit's, for this reader, before a
         // single check runs. Several checks read engines that are themselves company-scoped —
@@ -246,7 +247,10 @@ final class BooksAudit
         // And the checks are handed that intersection, not what the caller asked for.
         return $this->report(
             $scope->within(app(CompanyContext::class)->ids()),
-            $this->checks,
+            $only === null ? $this->checks : array_values(array_filter(
+                $this->checks,
+                static fn (LedgerCheck $check): bool => in_array($check->key(), $only, true),
+            )),
             static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
             static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
         );

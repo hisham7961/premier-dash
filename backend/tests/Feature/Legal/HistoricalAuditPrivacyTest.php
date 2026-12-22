@@ -41,9 +41,12 @@ final class HistoricalAuditPrivacyTest extends TestCase
     /** Everything a piece of evidence may consist of: a kind, an identifier, a date or a count. */
     private const EVIDENCE_KEYS = [
         'kind', 'rule_key', 'rule_version_id', 'rule_version_ids', 'effective_date', 'edge', 'period_key',
-        'rules_resolved_on', 'sale_shapes', 'sale_shapes_undecided', 'earliest_mirrored_document',
+        'rules_resolved_on', 'rules', 'sale_shapes', 'sale_shapes_undecided', 'earliest_mirrored_document',
         'periods_not_examined', 'formation_on_record', 'periods_before_formation',
     ];
+
+    /** Which version decided which days, and nothing about a sale it decided. */
+    private const RULE_KEYS = ['rule_key', 'rule_version_id', 'from', 'to'];
 
     private Company $company;
 
@@ -88,6 +91,10 @@ final class HistoricalAuditPrivacyTest extends TestCase
         foreach ($findings as $finding) {
             foreach (json_decode((string) $finding->evidence, true) as $evidence) {
                 self::assertSame([], array_values(array_diff(array_keys($evidence), self::EVIDENCE_KEYS)), 'Evidence holds something other than a reference, a date or a count.');
+
+                foreach ($evidence['rules'] ?? [] as $rule) {
+                    self::assertEqualsCanonicalizing(self::RULE_KEYS, array_keys($rule));
+                }
             }
         }
 
