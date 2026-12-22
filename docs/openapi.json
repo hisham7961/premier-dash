@@ -38615,7 +38615,7 @@
         "/api/v1/legal/intercompany-links": {
             "get": {
                 "operationId": "legalIntercompanyLinksIndex",
-                "summary": "Which two entities may be read side by side, what for, who allowed it and when it was taken back. Only links whose two entities the reader can open.",
+                "summary": "Which two entities may be read side by side, what for, who allowed it and when it was taken back. Only links whose two entities the reader can open. meta.entities lists every entity the reader holds whole, whichever company is selected: those are the ones a link or a register of related parties can name.",
                 "tags": [
                     "Analytics"
                 ],
