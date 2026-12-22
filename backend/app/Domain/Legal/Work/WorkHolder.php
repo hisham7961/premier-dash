@@ -6,7 +6,9 @@ namespace App\Domain\Legal\Work;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Models\Task;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Who may be handed a piece of legal work: somebody who can open it.
@@ -14,6 +16,9 @@ use App\Models\User;
  * Asked about the person being named and never about the one naming them. Work given to somebody who
  * cannot read it is work nobody is doing, and telling them about it would be the first they heard of
  * an entity they were never granted.
+ *
+ * The one definition of it. What a form offers and what the board then accepts are both read from
+ * here, so nobody is offered who would be refused.
  */
 final class WorkHolder
 {
@@ -28,22 +33,29 @@ final class WorkHolder
     /** The business's own duties stay with its own people. An adviser is asked for a verdict and nothing else. */
     public const FROM_OUTSIDE = 'the_person_is_from_outside';
 
+    /** Whoever reads what changed in an official text decides what becomes of it. */
+    public const MAY_NOT_DECIDE = 'the_person_may_not_decide_a_change';
+
     /**
-     * @param  bool  $askedForAdvice  whether the work is a verdict an adviser was asked for
+     * @param  ?string  $kind  the kind of work, where it takes more of its holder than the rest does, or less
      * @return list<string>
      */
-    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, bool $askedForAdvice = false): array
+    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, ?string $kind = null): array
     {
         if (! $person->is_active) {
             return [self::NO_ACCOUNT];
         }
 
-        if ($person->isFromOutside() && ! $askedForAdvice) {
+        if ($person->isFromOutside() && $kind !== Task::ADVISER_REVIEW) {
             return [self::FROM_OUTSIDE];
         }
 
         if (! $person->hasPermission(Permissions::LEGAL_VIEW)) {
             return [self::NO_LEGAL_ACCESS];
+        }
+
+        if ($kind === Task::SOURCE_REVIEW && ! $person->hasPermission(Permissions::LEGAL_APPROVE_RULES)) {
+            return [self::MAY_NOT_DECIDE];
         }
 
         if ($legalEntityId !== null && ! in_array($legalEntityId, LegalEntityContext::grantedTo($person), true)) {
@@ -53,21 +65,37 @@ final class WorkHolder
         return $companyId !== null && ! $person->canAccessCompany($companyId) ? [self::NOT_THIS_COMPANY] : [];
     }
 
+    /** The same question about an account a form named by its number. */
+    public static function mayBe(int $userId, int $legalEntityId): bool
+    {
+        $person = User::query()->find($userId);
+
+        return $person instanceof User && self::problems($person, $legalEntityId) === [];
+    }
+
     /**
-     * Everybody a duty of this entity could be given to.
+     * Everybody it could be given to, by name.
      *
-     * @return list<array{id: int, name: string}>
+     * @return Collection<int, User>
      */
-    public static function forEntity(int $legalEntityId): array
+    public static function people(?int $legalEntityId, ?int $companyId = null, ?string $kind = null): Collection
     {
         return User::query()
             ->where('is_active', true)
             ->with(['role.permissions', 'permissionOverrides'])
             ->orderBy('name')
             ->get()
-            ->filter(static fn (User $person): bool => self::problems($person, $legalEntityId) === [])
-            ->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => (string) $person->name])
-            ->values()
-            ->all();
+            ->filter(static fn (User $person): bool => self::problems($person, $legalEntityId, $companyId, $kind) === [])
+            ->values();
+    }
+
+    /** What handing work of this kind out costs, and so what the list of who could have it costs. */
+    public static function givenWith(string $kind): string
+    {
+        return match ($kind) {
+            Task::LIFECYCLE_STAGE => Permissions::LEGAL_MANAGE_ENTITIES,
+            Task::SOURCE_REVIEW => Permissions::LEGAL_MANAGE_JURISDICTIONS,
+            default => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+        };
     }
 }

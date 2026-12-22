@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
@@ -342,7 +341,7 @@ final readonly class SourceChanges
     /** Somebody who can open the change and decide it. */
     public static function mayReadChanges(User $person): bool
     {
-        return $person->hasPermission(Permissions::LEGAL_APPROVE_RULES) && WorkHolder::problems($person, null) === [];
+        return WorkHolder::problems($person, null, kind: Task::SOURCE_REVIEW) === [];
     }
 
     private static function isDate(string $value): bool

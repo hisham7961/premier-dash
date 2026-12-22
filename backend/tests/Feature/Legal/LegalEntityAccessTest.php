@@ -8,7 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Guardrails\GroupAuthority;
-use App\Domain\Legal\Modules\EntityPeople;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -297,7 +297,7 @@ final class LegalEntityAccessTest extends TestCase
         $decides = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_SETTINGS], Company::query()->withoutGlobalScopes()->pluck('id')->all());
         self::assertFalse(GroupAuthority::holds($decides), 'the standalone entity is beyond them');
 
-        $mayBeGivenWork = fn (): bool => EntityPeople::includes((int) $this->standalone->id, (int) $decides->id);
+        $mayBeGivenWork = fn (): bool => WorkHolder::mayBe((int) $decides->id, (int) $this->standalone->id);
         self::assertFalse($mayBeGivenWork());
 
         $grant = $this->grant($decides, $this->standalone, ['expires_at' => now()->addDay()]);

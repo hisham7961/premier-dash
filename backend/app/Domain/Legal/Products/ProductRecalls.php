@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Products;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Approval;
 use App\Models\InventoryLot;
 use App\Models\Jurisdiction;
@@ -194,7 +194,7 @@ final readonly class ProductRecalls
         }
 
         // Somebody who cannot open the case would be given a task they never see.
-        if (! $to->is_active || ! $to->canAccessCompany((int) $recall->company_id) || ! $to->hasPermission(Permissions::LEGAL_VIEW)) {
+        if (WorkHolder::problems($to, (int) $recall->legal_entity_id, (int) $recall->company_id) !== []) {
             return [null, ['this_person_cannot_open_the_case']];
         }
 

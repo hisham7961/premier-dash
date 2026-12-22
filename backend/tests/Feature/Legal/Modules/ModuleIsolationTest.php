@@ -31,7 +31,7 @@ final class ModuleIsolationTest extends TestCase
     use WorksWithComplianceModules;
 
     /** Every address these registers are reached at. */
-    private const AREAS = '~^api/v1/legal/entities/\{entity\}/(compliance-(modules|due-items|requirements|records|notices|workflows|reports)|sanctions-(runs|matches)|internal-controls|invoice-readiness|legal-cost-entries|legal-knowledge|responsible-people)~';
+    private const AREAS = '~^api/v1/legal/entities/\{entity\}/(compliance-(modules|due-items|requirements|records|notices|workflows|reports)|sanctions-(runs|matches)|internal-controls|invoice-readiness|legal-cost-entries|legal-knowledge)~';
 
     private LegalEntity $theirs;
 
@@ -108,7 +108,7 @@ final class ModuleIsolationTest extends TestCase
 
         self::assertSame([], $this->getJson($this->url('compliance-reports', $this->theirs))->assertOk()->json('data.saved'));
         self::assertSame([], $this->getJson($this->url('legal-knowledge', $this->theirs).'?q=fixture')->assertOk()->json('data.documents'));
-        self::assertSame([$this->neighbour->id], array_column($this->getJson($this->url('responsible-people', $this->theirs))->json('data'), 'id'));
+        self::assertSame([$this->neighbour->id], array_column($this->getJson('/api/v1/legal/tasks/people?kind=compliance_review&entity='.$this->theirs->id)->json('data'), 'id'));
 
         // The directory of modules answers for ones own entity and has never heard of the next one.
         $this->getJson('/api/v1/legal/compliance-modules?workspace=technology&legal_entity_id='.$this->theirs->id)->assertOk();

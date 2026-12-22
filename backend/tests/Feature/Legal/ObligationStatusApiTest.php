@@ -518,10 +518,11 @@ final class ObligationStatusApiTest extends TestCase
                 ->assertStatus(422)->assertJsonPath('problems.0', $why);
         }
 
-        $offered = $this->actingAs($manager)->getJson(self::on($row, '/people'))->assertOk()->json('data');
+        $people = '/api/v1/legal/tasks/people?kind=obligation_filing&entity='.$row->legal_entity_id;
+        $offered = $this->actingAs($manager)->getJson($people)->assertOk()->json('data');
         self::assertContains((int) $colleague->id, array_column($offered, 'id'));
         self::assertNotContains((int) $outside->id, array_column($offered, 'id'));
-        $this->actingAs($colleague)->getJson(self::on($row, '/people'))->assertForbidden();
+        $this->actingAs($colleague)->getJson($people)->assertForbidden();
 
         $this->actingAs($manager)->postJson(self::on($row, '/assign'), ['owner_id' => $colleague->id, 'note' => 'Yours this quarter.'])
             ->assertOk()->assertJsonPath('data.owner_id', (int) $colleague->id)->assertJsonPath('data.lifecycle_state', LegalObligation::ASSIGNED);

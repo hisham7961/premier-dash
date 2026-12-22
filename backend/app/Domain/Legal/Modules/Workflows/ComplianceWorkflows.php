@@ -9,8 +9,8 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
-use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary as Words;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRecord;
@@ -461,7 +461,7 @@ final readonly class ComplianceWorkflows
             $problems[] = 'required:starts_on';
         }
 
-        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $input['owner_user_id'])) {
+        if (filled($input['owner_user_id'] ?? null) && ! WorkHolder::mayBe((int) $input['owner_user_id'], $entityId)) {
             $problems[] = 'unknown:owner_user_id';
         }
 
@@ -498,7 +498,7 @@ final readonly class ComplianceWorkflows
 
             $last = max($last, $offset);
 
-            if (filled($step['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $step['owner_user_id'])) {
+            if (filled($step['owner_user_id'] ?? null) && ! WorkHolder::mayBe((int) $step['owner_user_id'], $entityId)) {
                 $problems[] = 'unknown:steps.'.$index.'.owner_user_id';
             }
         }

@@ -7,11 +7,11 @@ namespace App\Http\Controllers\Api\V1\Legal\Concerns;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
-use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\ProblemWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\WorkHolder;
 use App\Models\LegalEntity;
 use App\Models\Task;
 use App\Models\User;
@@ -72,7 +72,7 @@ trait AnswersForCompliance
             'detail' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 
-        if (! EntityPeople::includes((int) $entity->id, (int) $data['assigned_to'])) {
+        if (! WorkHolder::mayBe((int) $data['assigned_to'], (int) $entity->id)) {
             return [null, ['unknown:assigned_to']];
         }
 

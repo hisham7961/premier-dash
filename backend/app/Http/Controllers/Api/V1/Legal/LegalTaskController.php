@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
@@ -14,6 +16,7 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * §7's other half: who is doing something about a duty, and how far along.
@@ -51,6 +54,8 @@ use Illuminate\Http\Request;
  */
 class LegalTaskController extends Controller
 {
+    use ReachesWhatIsNamed;
+
     public function __construct(
         private readonly TaskBoard $board,
         private readonly TaskTrail $trail,
@@ -110,6 +115,37 @@ class LegalTaskController extends Controller
                 'kinds' => Task::KINDS,
                 'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
             ],
+        ]);
+    }
+
+    /**
+     * Who work of one kind could be given to, in one legal entity, one company or both.
+     *
+     * Every form that names somebody asks here. It is a list of colleagues, so it costs what giving
+     * that work out costs.
+     */
+    public function people(Request $request): JsonResponse
+    {
+        // Looked up before anything is checked: somebody else's number reads like one nobody has.
+        $named = static fn (string $name): ?int => is_numeric($request->query($name)) ? (int) $request->query($name) : null;
+
+        if ($refusal = $this->outOfReach($named('entity'), $named('company'))) {
+            return $refusal;
+        }
+
+        // An adviser's verdict stays with the adviser who was asked for it.
+        $asked = $request->validate([
+            'kind' => ['required', Rule::in(array_diff(Task::KINDS, [Task::ADVISER_REVIEW]))],
+            // A changed official text belongs to no company. All other work does.
+            'entity' => [Rule::requiredIf($request->query('kind') !== Task::SOURCE_REVIEW && $named('company') === null), 'nullable', 'integer'],
+            'company' => ['nullable', 'integer'],
+        ]);
+
+        abort_unless($request->user()?->hasPermission(WorkHolder::givenWith($asked['kind'])) === true, 403, 'You do not have permission to view this.');
+
+        return response()->json([
+            'data' => WorkHolder::people($named('entity'), $named('company'), $asked['kind'])
+                ->map(static fn (User $person): array => ['id' => (int) $person->id, 'name' => (string) $person->name])->all(),
         ]);
     }
 

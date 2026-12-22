@@ -102,7 +102,8 @@ final class TaskBoard
             $assignTo,
             $scope['legal_entity_id'] ?? null,
             $scope['company_id'] ?? null,
-            askedForAdvice: $kind === Task::ADVISER_REVIEW && $subject instanceof LegalAdviceReview,
+            // An adviser holds the verdict they were asked for, and nothing else under that name.
+            $kind === Task::ADVISER_REVIEW && ! $subject instanceof LegalAdviceReview ? null : $kind,
         );
 
         if ($problems !== []) {
@@ -206,6 +207,7 @@ final class TaskBoard
             $to,
             $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
             $task->company_id === null ? null : (int) $task->company_id,
+            (string) $task->kind,
         );
 
         if ($problems !== []) {

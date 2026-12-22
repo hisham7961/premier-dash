@@ -9,7 +9,6 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Worded;
 use App\Domain\Legal\Work\StandingTasks;
-use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
@@ -50,15 +49,6 @@ final class StandingTaskController extends Controller
             'data' => $rows->map(fn (LegalStandingTask $row): array => $this->present($row))->all(),
             'meta' => ['cadences' => Worded::all('cadence', Recurrence::ALL)],
         ]);
-    }
-
-    /** Who it could be given to. Only for whoever may give it. */
-    public function people(Request $request): JsonResponse
-    {
-        $asked = $request->validate(['entity' => ['required', 'integer']]);
-
-        return $this->outOfReach((int) $asked['entity'], null)
-            ?? response()->json(['data' => WorkHolder::forEntity((int) $asked['entity'])]);
     }
 
     public function store(Request $request): JsonResponse

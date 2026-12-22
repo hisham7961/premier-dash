@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Obligations\ObligationDesk;
-use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForAnObligation;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
@@ -23,16 +22,6 @@ final class ObligationWorkController extends Controller
     use AnswersForAnObligation;
 
     public function __construct(private readonly ObligationDesk $desk) {}
-
-    /** Who this duty could be given to. Only for whoever may give it. */
-    public function people(int $obligation): JsonResponse
-    {
-        $row = $this->obligation($obligation);
-
-        return $row instanceof LegalObligation
-            ? response()->json(['data' => WorkHolder::forEntity((int) $row->legal_entity_id)])
-            : $this->notThere();
-    }
 
     public function assign(Request $request, int $obligation): JsonResponse
     {
