@@ -405,6 +405,12 @@ final class Conversations
             ];
         }
 
+        // Whom a contract names is not kept on the question, so it is read off the contract again.
+        // One the reader can no longer open has no turn here to replay.
+        if (in_array($about['kind'] ?? null, AskedAbout::LEGAL, true) && ($about['id'] ?? null) !== null) {
+            $out = [...$out, ...app(Subjects::class)->namedIn((string) $about['kind'], (string) $about['id'])];
+        }
+
         return $out;
     }
 

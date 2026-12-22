@@ -322,8 +322,14 @@ final class Answerer implements Answers
              * carries, so an order's customer gets the same token as that customer does
              * elsewhere in the conversation rather than a second one.
              */
-            if ($about?->id !== null) {
+            if ($about?->id !== null && $about->kind !== AskedAbout::AGREEMENT) {
                 $minimiser->learn(self::identityKind($about->kind), $about->id, $about->label);
+            }
+
+            // A contract's label is its number and nobody's name. Its parties are what the reader
+            // will write, so they are learned from the record before the question goes out.
+            foreach ($about?->names ?? [] as $named) {
+                $minimiser->learn($named['kind'], $named['id'], $named['name']);
             }
         }
 

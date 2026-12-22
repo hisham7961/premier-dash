@@ -210,6 +210,11 @@ class AiChatController extends Controller
             }
         }
 
+        if ($about?->legalEntityId !== null) {
+            // Asked from one entity's page, so it is about that entity, however many this reader has.
+            $this->entities->resolve($user, [$about->legalEntityId]);
+        }
+
         $question = $this->questionFrom($validated, $about, $locale);
 
         $conversation = isset($validated['conversation_id'])

@@ -6,11 +6,15 @@ namespace App\Domain\Ai\Chat;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Legal\Workspace\ContractReading;
+use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Models\Invoice;
+use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\SalesOrder;
@@ -22,7 +26,7 @@ use Carbon\Exceptions\InvalidFormatException;
  * Turning "the reader is on the product screen for id 412" into something the server believes.
  *
  * The client sends a kind, an id, and the filter it was reading under. None of that is taken
- * at face value. The kind has to be one of eight. The record is fetched through the same model
+ * at face value. The kind has to be one this list names. The record is fetched through the same model
  * the module uses, so the global company scope applies and a record outside the reader's
  * companies simply is not found. The permission that guards the module is checked here too,
  * because a company grant is not a permission: a reader may have the company and still not be
@@ -49,9 +53,13 @@ final class Subjects
         // A metric carries its own permission in the registry, which is narrower than any
         // module's: gross margin is behind finance.view_profit wherever it is read.
         AskedAbout::METRIC => Permissions::DASHBOARD_VIEW,
+        AskedAbout::LEGAL_ENTITY => Permissions::LEGAL_VIEW,
+        AskedAbout::AGREEMENT => Permissions::LEGAL_VIEW,
     ];
 
     private const MAX_RANGE_DAYS = 1830;
+
+    public function __construct(private readonly ContractReading $contracts, private readonly DocumentReading $documents) {}
 
     /**
      * Whether this reader could ask about this kind at all.
@@ -97,7 +105,33 @@ final class Subjects
             range: $this->range($raw),
             currency: $this->currency($raw),
             taxPresentation: $this->tax($raw),
+            names: $id === null ? [] : $this->namedIn($kind, $id),
+            legalEntityId: match ($kind) {
+                AskedAbout::LEGAL_ENTITY => (int) $id,
+                AskedAbout::AGREEMENT => (int) $this->contracts->find((int) $id)?->legal_entity_id,
+                default => null,
+            },
         );
+    }
+
+    /**
+     * Everybody a record names besides its own label: a contract's other side, whom the reader will
+     * call by name in the question however carefully the label does not.
+     *
+     * @return list<array{kind: string, id: int|string, name: ?string}>
+     */
+    public function namedIn(string $kind, string $id): array
+    {
+        $arabic = app()->getLocale() === 'ar';
+
+        if ($kind === AskedAbout::LEGAL_ENTITY) {
+            // Both spellings, because a reader writes whichever their keyboard is in.
+            return LegalGround::identities(LegalEntity::query()->whereKey((int) $id)->get(), $arabic);
+        }
+
+        $contract = $kind === AskedAbout::AGREEMENT ? $this->contracts->find((int) $id) : null;
+
+        return $contract === null ? [] : $this->documents->namedIn($contract, $arabic);
     }
 
     /**
@@ -125,6 +159,8 @@ final class Subjects
             AskedAbout::SUPPLIER => $this->partner($id, customer: false),
             AskedAbout::ORDER => $this->order($id),
             AskedAbout::INVOICE => $this->invoice($id),
+            AskedAbout::LEGAL_ENTITY => $this->legalEntity($id),
+            AskedAbout::AGREEMENT => $this->agreement($id),
             default => throw new SubjectRefused('unknown kind'),
         };
     }
@@ -202,6 +238,35 @@ final class Subjects
         }
 
         return [(string) $invoice->partner_name, (string) $invoice->name];
+    }
+
+    /** @return array{string, ?string} */
+    private function legalEntity(string $id): array
+    {
+        $entity = LegalEntity::query()->find($this->numeric($id));
+
+        if ($entity === null) {
+            throw new SubjectRefused('no such legal entity');
+        }
+
+        return [$entity->displayName(), null];
+    }
+
+    /**
+     * By its number, never by its title: whoever filed it typed that, and it names the other side as
+     * often as not. A paper the reader may not open, and one that is privileged, are no subject.
+     *
+     * @return array{string, ?string}
+     */
+    private function agreement(string $id): array
+    {
+        $document = $this->contracts->find($this->numeric($id));
+
+        if ($document === null || in_array($this->contracts->refusal($document), [ContractReading::PRIVILEGED, ContractReading::NOT_A_CONTRACT], true)) {
+            throw new SubjectRefused('no such contract');
+        }
+
+        return ['#'.$document->id, 'document_id '.$document->id];
     }
 
     private function numeric(string $id): int

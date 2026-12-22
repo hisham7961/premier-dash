@@ -263,11 +263,12 @@ final class LegalGround
         $out = [];
 
         foreach ($entities as $entity) {
+            // The reader's own spelling first, so that dropping repeats keeps it; then turned round.
             $names = array_unique(array_filter([
-                (string) $entity->name, $entity->displayName($arabic ? 'en' : 'ar'), $entity->displayName($arabic ? 'ar' : 'en'),
+                $entity->displayName($arabic ? 'ar' : 'en'), $entity->displayName($arabic ? 'en' : 'ar'), (string) $entity->name,
             ]));
 
-            foreach ($names as $name) {
+            foreach (array_reverse($names) as $name) {
                 $out[] = ['kind' => 'legal_entity', 'id' => (int) $entity->id, 'name' => $name];
             }
         }
