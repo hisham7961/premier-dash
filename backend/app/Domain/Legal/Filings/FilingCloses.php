@@ -49,6 +49,10 @@ final class FilingCloses
             $open = self::without($open, $period->period_start->toDateString(), $period->period_end->toDateString());
         }
 
+        // One keeps the filing back while a day of it is signed for by no other close.
+        $holds = static fn (ClosingPeriod $period): bool => ! $standing->contains('id', $period->id)
+            && self::without($open, $period->period_start->toDateString(), $period->period_end->toDateString()) !== $open;
+
         $listed = $periods->map(static fn (ClosingPeriod $period): array => [
             'id' => (int) $period->id,
             'name' => PeriodName::of($period, 'en'),
@@ -59,13 +63,14 @@ final class FilingCloses
             'status_label' => ClosingLifecycle::describe((string) $period->status)[0] ?? null,
             'status_label_ar' => ClosingLifecycle::describe((string) $period->status)[1] ?? null,
             'stands' => $standing->contains('id', $period->id),
+            'holds' => $holds($period),
         ])->values()->all();
 
         if ($open === []) {
             return ['met' => true, 'reasons' => [], 'periods' => $listed];
         }
 
-        return ['met' => false, 'reasons' => $reader === null ? [] : $this->why($open, $periods->diff($standing)->all(), $reader), 'periods' => $listed];
+        return ['met' => false, 'reasons' => $reader === null ? [] : $this->why($open, $periods->filter($holds)->all(), $reader), 'periods' => $listed];
     }
 
     /**
@@ -79,15 +84,7 @@ final class FilingCloses
         $never = $open;
 
         foreach ($waiting as $period) {
-            $first = $period->period_start->toDateString();
-            $last = $period->period_end->toDateString();
-
-            if (self::without($open, $first, $last) === $open) {
-                // Every day of it is covered by another close that stands.
-                continue;
-            }
-
-            $never = self::without($never, $first, $last);
+            $never = self::without($never, $period->period_start->toDateString(), $period->period_end->toDateString());
             $holds = $this->readiness->readFor($period, $reader)['holding_the_close'];
             $said = array_slice($holds, 0, self::HOLDS_NAMED);
             $more = count($holds) - count($said);

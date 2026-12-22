@@ -16,6 +16,8 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
+use App\Models\LegalFormDefinition;
+use App\Models\LegalRuleVersion;
 use App\Models\ReportExport;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -69,6 +71,34 @@ final class FilingRegisterTest extends TestCase
         $duty = $this->dutyIn($this->jurisdiction, from: '2026-10-01', to: '2026-10-31');
         $this->opening(['legal_obligation_id' => $duty->id, 'authority_id' => $elsewhere->id, 'period_from' => '2026-10-02'])
             ->assertUnprocessable()->assertJsonPath('problems', ['unknown:authority', 'period_not_the_obligations']);
+    }
+
+    /** The next one to hand in heads the register, whatever the list is narrowed to. */
+    #[Test]
+    public function what_is_due_next_comes_first_and_what_was_handed_in_last(): void
+    {
+        $filed = $this->approvedFiling();
+        $this->handedIn($filed)->assertCreated();
+        $form = LegalFormDefinition::query()->sole()->id;
+        $due = function (string $from, string $to, string $on) use ($form): int {
+            $duty = $this->dutyIn($this->jurisdiction, from: $from, to: $to);
+            // A date is a rule's to give. This one stands in for it.
+            DB::table('legal_obligations')->where('id', $duty->id)->update([
+                'due_on' => $on, 'due_rule_version_id' => LegalRuleVersion::query()->value('id'), 'due_timezone' => 'Asia/Kuwait',
+            ]);
+
+            return (int) $this->opening(['legal_obligation_id' => $duty->id, 'form_definition_id' => $form])->assertCreated()->json('data.id');
+        };
+        $undated = (int) $this->opening(['legal_obligation_id' => $this->dutyIn($this->jurisdiction, from: '2026-12-01', to: '2026-12-31')->id])->assertCreated()->json('data.id');
+        $later = $due('2026-10-01', '2026-10-31', '2027-01-20');
+        $sooner = $due('2026-09-01', '2026-09-30', '2026-12-01');
+
+        $register = $this->callAs($this->owner, 'GET', self::FILINGS)->assertOk()->json();
+        self::assertSame([$sooner, $later, $undated, $filed], array_column($register['data'], 'id'));
+        self::assertSame([$sooner, '2026-12-01', 'September 2026'], [$register['meta']['next']['id'], $register['meta']['next']['due_on'], $register['meta']['next']['period']]);
+
+        $narrowed = $this->callAs($this->owner, 'GET', self::FILINGS.'?status=submitted')->assertOk()->json();
+        self::assertSame([[$filed], $sooner], [array_column($narrowed['data'], 'id'), $narrowed['meta']['next']['id']]);
     }
 
     /** Two duties in two places, each with its own authority and the country's as well. */
@@ -233,7 +263,8 @@ final class FilingRegisterTest extends TestCase
         self::assertStringStartsWith('The close of October 2026 is not approved.', $said[0]);
         self::assertStringStartsWith('The close of November 2026 is not approved.', $said[1]);
         self::assertSame('No close has been opened for December 2026.', $said[2]);
-        self::assertSame(['October 2026', 'November 2026'], array_column($filing['readiness']['closes'], 'name'));
+        self::assertSame(['October 2026' => true, 'November 2026' => true], array_column($filing['readiness']['closes'], 'holds', 'name'));
+        self::assertSame(['October to December 2026', 'أكتوبر إلى ديسمبر 2026'], [$filing['period'], $filing['period_ar']]);
     }
 
     // ── What was approved ─────────────────────────────────────────────────────────────
