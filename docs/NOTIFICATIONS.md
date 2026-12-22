@@ -47,6 +47,7 @@ a figure that person's own dashboard would refuse to show them.
 | `target_reached` | A month's target is met | `targets.view` | yes |
 | `target_at_risk` | Behind an even run-rate, period more than half gone | `targets.view` | yes |
 | `budget_overspent` | A spending budget reaches the share its owner asked to be warned at | `targets.view` | yes |
+| `legal_guardrail` | A guardrail warned about an operation, held it for a person, refused it, or a hold went unanswered past the hours its policy gives | `legal.view` | yes |
 | `sync_failing` | Data has stopped arriving from Odoo | `admin.view_sync_health` | **no** |
 | `odoo_key_expiring` | 30, 14, 7 or 1 day of key life left | `admin.manage_odoo` | **no** |
 | `odoo_key_expired` | The key has lapsed | `admin.manage_odoo` | **no** |
@@ -279,6 +280,8 @@ Every candidate carries a `dedupe_key`, unique per user. The key says what the a
 | `daily_summary` | `daily_summary:{date}` | once per day |
 | `executive_brief` | `executive_brief:{date}` | once per day |
 | `budget_overspent` | `budget_{status}:{budget}:{period start}` | once per budget period per status |
+| `legal_guardrail` | `guardrail:held:{decision}`, `guardrail:unanswered:{decision}` | once per hold, and once more if nobody answers |
+| | `guardrail:{warned or blocked}:{policy version}:{operation}:{company}:{date}` | once per policy, operation and company a day |
 | `sync_failing` | `sync_failing:{connection}:{date}` | daily while it lasts |
 | `security_event` | `security:{audit_log_id}` | never |
 

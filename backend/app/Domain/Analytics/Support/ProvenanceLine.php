@@ -90,6 +90,29 @@ final class ProvenanceLine
     }
 
     /**
+     * Why the accounts behind these companies cannot be relied on just now, or null where they can.
+     *
+     * The worst of them speaks: a file over two companies is as reliable as the one that stopped.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function troubleWith(array $companyIds): ?string
+    {
+        $states = [];
+
+        foreach ($this->connections($companyIds) as $connection) {
+            $states[] = Freshness::overall($connection, $this->providers->for($connection))->state;
+        }
+
+        return match (true) {
+            in_array(Freshness::FAILING, $states, true) => 'accounts_are_failing_to_arrive',
+            in_array(Freshness::NEVER_SYNCED, $states, true) => 'accounts_have_never_arrived',
+            in_array(Freshness::STALE, $states, true) => 'accounts_have_stopped_arriving',
+            default => null,
+        };
+    }
+
+    /**
      * The accounts whose mirror the figures came out of.
      *
      * Companies are named rather than connections because that is what an export stores and what

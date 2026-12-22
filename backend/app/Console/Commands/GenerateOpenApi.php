@@ -207,6 +207,17 @@ final class GenerateOpenApi extends Command
                 .' POST /auth/reauthenticate and send the request again.';
         }
 
+        if ($this->isGuarded($middleware)) {
+            $operation['x-guardrail'] = Str::before(Str::after((string) collect($middleware)
+                ->first(static fn (mixed $entry): bool => is_string($entry) && Str::startsWith($entry, 'guardrail:')), 'guardrail:'), ',');
+            $operation['description'] = ($operation['description'] ?? '')
+                .' Under the guardrails. A policy may hold this until somebody releases it (409'
+                .' `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and'
+                .' `guardrail` names the policy and the rule. Where a policy only advises, the answer is the'
+                .' ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded'
+                .' `X-Guardrail-Message`.';
+        }
+
         if ($throttle !== null) {
             $operation['x-rate-limit'] = $throttle;
         }
@@ -223,6 +234,18 @@ final class GenerateOpenApi extends Command
         }
 
         return $operation;
+    }
+
+    /** @param  list<mixed>  $middleware */
+    private function isGuarded(array $middleware): bool
+    {
+        foreach ($middleware as $entry) {
+            if (is_string($entry) && Str::startsWith($entry, 'guardrail:')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -484,6 +507,14 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.books-audit.sweeps.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.books-audit.export' => ['201' => 'Envelope'],
         'api.v1.legal.closing.periods.store' => ['201' => 'Envelope'],
+        'api.v1.legal.entities.access.store' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.policies.store' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.policies.revise' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.policies.rollback' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.policies.end' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.decisions.override' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.decisions.correct' => ['201' => 'Envelope'],
+        'api.v1.legal.guardrails.decisions.emergency' => ['201' => 'Envelope'],
         'api.v1.legal.closing.missing-data.store' => ['201' => 'Envelope'],
         'api.v1.legal.closing.review.request' => ['201' => 'Envelope'],
         'api.v1.legal.closing.approval.request' => ['201' => 'Envelope'],
@@ -761,6 +792,11 @@ final class GenerateOpenApi extends Command
 
         if (in_array($name, self::CONFLICTS, true)) {
             $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
+        }
+
+        if ($this->isGuarded($route->gatherMiddleware())) {
+            $responses['409'] = ['$ref' => '#/components/responses/GuardrailHeld'];
+            $responses['423'] = ['$ref' => '#/components/responses/GuardrailRefused'];
         }
 
         $responses['429'] = ['$ref' => '#/components/responses/TooManyRequests'];
@@ -1041,6 +1077,19 @@ final class GenerateOpenApi extends Command
                         .'Not a validation failure: sending it again unchanged will not help.',
                     'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
                 ],
+                'GuardrailHeld' => [
+                    'description' => 'Nothing was done. Either a policy asks for a person first, in which case '
+                        .'`error` is `guardrail_held` and `guardrail.release` says whether somebody has been '
+                        .'asked; or the thing named is in a state that refuses the request, as for any other '
+                        .'conflict. Sent again unchanged after a release, a held request goes through once.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'GuardrailRefused' => [
+                    'description' => 'Nothing was done. `error` is `guardrail_blocked`, and `guardrail` names the '
+                        .'policy and the version of the rule it rests on. Not a permission: the caller holds '
+                        .'what the route asks for.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
                 'NotFound' => [
                     'description' => 'No such record — including a record that exists in a company the caller '
                         .'was not granted. Deliberately 404 rather than 403, since 403 would confirm it exists.',
@@ -1303,6 +1352,9 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.governance-acts.registrations.withdrawal' => 'Raise the approval to retract a transcription — a mistyped certificate number, a filing read from the wrong document. Retracting the claim that an authority acted costs what making it cost.',
         'api.v1.legal.entities.governance-acts.registrations.withdraw' => 'Retract a transcribed proof, keeping it readable with its reason. Where it was the last standing proof behind the company\'s recorded existence, the response says so: the entity\'s recorded kind is not taken back by this and nothing recomputes it, so the owner is told rather than stopped.',
         'api.v1.legal.entities.facts.store' => 'Record a dated legal fact — a shareholder, a beneficial owner, a licence, a bank account, an accounting source. The fact carries the date it became true in law separately from the moment this system learned it, and it carries its provenance: observed from a source, asserted by a person, or verified. A person may not record a fact as though the AI had proposed it; an AI proposal carries a confidence figure and is never authoritative on its own. Recording a fact supersedes the one it replaces by closing that one\'s period the day before, rather than editing it, so the earlier belief is still auditable.',
+        'api.v1.legal.entities.access.index' => 'Everybody who reaches one legal entity\'s records and how: the owners, the people each verified company lets in, and every direct grant with what it is for, who gave it, when it ends and how it ended. A company the reader does not hold is counted and not named. Grants that have run out or were taken back stay on the list, because who could read these records last year is a question somebody will ask.',
+        'api.v1.legal.entities.access.store' => 'Give one existing account direct access to one legal entity. Named by the name it signs in with, because a list to choose from would show the staff of companies the caller was never given. `kind` is `colleague` or `advisor`; an adviser always needs a last day. Nobody may give access to themselves, for longer than their own lasts, or through a grant they hold as an adviser, and somebody who already reaches the entity through a company is refused a second way in. A standing grant for the same person is replaced and kept. Needs a recent re-authentication.',
+        'api.v1.legal.entities.access.revoke' => 'End a direct grant now, with the reason. Every later request by that person is answered as though the entity did not exist, whatever page, link or list it comes from. Needs a recent re-authentication.',
         'api.v1.legal.entities.companies.propose' => 'Propose that this legal entity and one Odoo-mirrored company are the same business. A proposal grants nothing: the entity does not become visible to that company\'s readers until a person verifies it. One company may be claimed by at most one legal entity at a time, which the database holds as well. The reverse is deliberately open — one legal entity may hold companies in two separate Odoo accounts, which is one business keeping two sets of books, and neither account\'s figures are consolidated into the other by this. Needs a recent re-authentication, because a link decides who may read the entity\'s facts.',
         'api.v1.legal.entities.companies.verify' => 'Confirm that a proposed link is correct. This is the act that makes the entity visible to the company\'s readers and its facts citable beside that company\'s figures, so it is recorded with the verifier and the moment. Needs a recent re-authentication. A link in any state but proposed is refused rather than verified again.',
         'api.v1.legal.entities.companies.unlink' => 'End a link, with a reason. The row is kept as history rather than deleted: a link that simply vanished would leave no record that the two were ever connected, and the provenance a reader sees on the entity would silently change. An unlinked company may then be claimed by another legal entity. Needs a recent re-authentication.',
@@ -1444,6 +1496,26 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.tasks.update' => 'Move a task\'s state, record progress, or set the team\'s own target. Blocking states its reason and finishing names the person, both because the database insists. Progress on a live task is capped below complete: an open task reading 100% is the kind of almost-true a reader rounds up. Done and cancelled are the end — new work is a new task, so the record of what was finished under the rules of the day survives a change in the law. Finishing a task is a claim about effort and never about compliance.',
         'api.v1.legal.tasks.assign' => 'Assign a task, recording the assignee, the assigner and the moment — all three, because the database insists an assignment be attributed. The assigner is the signed-in caller and is never defaulted to the assignee: a false attribution is worse than a missing one.',
         'api.v1.legal.authorities.index' => 'Every authority on record in one list, each with the jurisdiction it belongs to. A form that files a letter or a document chooses from it. Public knowledge, so no company scope.',
+        'api.v1.legal.guardrail-vocabulary' => 'Every word the guardrail screens use, in both languages: what a policy may do, what may be found, why one policy speaks and not another, and the kinds of release. With them the operations a guardrail may cover, which answers each mode allows in each situation, and how long each kind of release may last.',
+        'api.v1.legal.entities.guardrails' => 'What each of this platform\'s own operations would meet for one legal entity if somebody tried it now: whether it would go ahead, be warned about, wait for a person or be refused, which policy says so, why that policy and not another, the seven questions a policy is matched on with their answers, and every record that was weighed. Companies of the entity that a policy treats differently have a line each. Asked of the same evaluator the operations meet, and writes nothing. decided counts what was answered in the last 30 days.',
+        'api.v1.legal.guardrails.holds.index' => 'Operations waiting for somebody who may release them, oldest first, across everything the reader has selected. asked carries the approval and the digest to send back with it on legal/approvals; may says what this reader can do about each one. companies_without_an_entity names the selected companies whose registers cannot be read.',
+        'api.v1.legal.guardrails.decisions.index' => 'What the guardrails decided, newest first, by entity, operation, effect, finding, policy and date.',
+        'api.v1.legal.guardrails.decisions.show' => 'One decision with the trace that was stored when it was made: the policy version and rule version that governed then, whatever they say today, the records that were weighed by id and kind and never by their words, what could not be determined, and every approval, override, correction or emergency release that followed.',
+        'api.v1.legal.guardrails.decisions.escalate' => 'Put a held operation nobody has answered on somebody\'s list. Asking twice finds the first request.',
+        'api.v1.legal.guardrails.decisions.override' => 'Let the person who was stopped go ahead with exactly this, for a number of hours, the decision standing as right. Takes a written reason. One\'s own hold is for somebody else to lift, except the owner\'s.',
+        'api.v1.legal.guardrails.decisions.correct' => 'Record that a decision was wrong. The decision is not edited: everybody may go ahead until the correction ends, and a task is opened to put the record behind it right.',
+        'api.v1.legal.guardrails.decisions.emergency' => 'Let one operation through while the check itself cannot be made. Refused with the_check_was_made where it was made and found something, because an override says so honestly.',
+        'api.v1.legal.guardrails.releases.revoke' => 'End an override, a correction or an emergency release before its time. The next attempt meets the policy again.',
+        'api.v1.legal.guardrails.policies.index' => 'The guardrail policies the reader may see: what each is about, what governs under it, and what is waiting to. state says plainly when a version was approved and is not in force yet, and cannot_run_because when one is no longer applied.',
+        'api.v1.legal.guardrails.policies.show' => 'One policy and every version it ever had, newest first, with who proposed, agreed to and put in force each one.',
+        'api.v1.legal.guardrails.policies.form' => 'What a policy form may offer this reader: the companies, entities, places and rule versions, and for each rule version whether anything may be refused over it and why not.',
+        'api.v1.legal.guardrails.policies.store' => 'Write a policy about something no policy covers yet. It governs nothing until its exact words are approved and it is put in force. An operation outside this platform is refused by name.',
+        'api.v1.legal.guardrails.policies.revise' => 'Write the next version of a policy. The version in force goes on governing until the new one is agreed to and put in force.',
+        'api.v1.legal.guardrails.policies.rollback' => 'Propose going back to what an earlier version said, as a new version that says it. Decisions made under the versions in between go on naming them.',
+        'api.v1.legal.guardrails.policies.end' => 'Ask for a policy to stop applying. It applies until that is agreed.',
+        'api.v1.legal.guardrails.versions.activate' => 'Put an approved version in force in place of the one before it, spending the approval of its exact words. Turning a refusal on or off needs a qualified second person and the owner among those who agreed. The rule a refusal rests on is checked again here.',
+        'api.v1.legal.guardrails.versions.dry-run' => 'What a saved version would answer now, and what it would have answered to what was really done in the last days days, beside what today\'s policies answer. Writes nothing. Past operations are weighed against the records open at the time, nobody who did them is named, and what the assistant looked up is counted and never listed.',
+        'api.v1.legal.guardrails.dry-run' => 'The same for a policy somebody has typed and not saved.',
         'api.v1.legal.jurisdictions.index' => 'The jurisdiction registry: countries, federal levels, states, emirates, free zones and municipalities, each with its parent, its currency, its timezone and the day its fiscal year starts. Overlapping levels are the point rather than a flaw — a federal obligation and a state obligation are siblings beneath a country, not one beneath the other. Every row carries a coverage status, and a jurisdiction present here is a place this platform knows the name of, not a place whose law it holds: coverage starts at unknown and only a sourced, reviewed, approved compliance pack moves it. Public legal knowledge, so no company scope and no company fact.',
         'api.v1.legal.jurisdictions.show' => 'One jurisdiction with its lineage nearest-first, its immediate children, the authorities that issue registrations in it, and a count of everything that would be affected by removing it. The lineage is given rather than left to be derived, so a client can name a place in full without a second request or a guess about depth.',
         'api.v1.legal.jurisdictions.store' => 'Add a jurisdiction. Its code is unique across the registry and its level comes from a closed list, so adding a country is adding rows rather than adding a branch in code. A parent must already exist, must not be the row itself, and its country must agree with the child\'s — an emirate of the UAE is in the UAE. The one exception is an economic bloc, whose children are sovereign countries with codes of their own; a bloc itself may have no parent. Both names are required, because the centre is bilingual and a jurisdiction with no Arabic name renders as English inside an Arabic sentence. A fiscal year start needs both a month and a day or neither, and the day must exist in every year. Coverage cannot be set here at all.',

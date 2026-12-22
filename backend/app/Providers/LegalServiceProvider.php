@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Business\GlobalSearch;
+use App\Domain\Legal\Guardrails\FindingReader;
+use App\Domain\Legal\Guardrails\IntegrationSignal;
+use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Workspace\LegalSearch;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use Illuminate\Support\ServiceProvider;
@@ -12,8 +18,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * The Legal & Compliance Center's own bindings and model guards.
  *
- * Today it holds two `deleting` listeners and nothing else. They are registered here rather than in
- * the models' own `booted()` for the reason `OdooServiceProvider` gives for the connection guard: a
+ * The two `deleting` listeners are registered here rather than in the models' own `booted()` for the
+ * reason `OdooServiceProvider` gives for the connection guard: a
  * model may not import a domain layer (ARCHITECTURE.md rule 1, enforced by `LayeringTest`), and a
  * guard that has to count rows in eight tables belongs to the domain.
  *
@@ -23,6 +29,24 @@ use Illuminate\Support\ServiceProvider;
  */
 class LegalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // An interface with one implementation, so that an outage of the registers can be rehearsed:
+        // every guardrail says what it does then, and a test has to be able to make it happen.
+        $this->app->bind(ReadsFindings::class, FindingReader::class);
+
+        // The legal module may not know how accounts arrive, so it is handed the question already
+        // joined to the answer the freshness line on every screen gives.
+        $this->app->bind(IntegrationSignal::class, static fn ($app): IntegrationSignal => new IntegrationSignal(
+            static fn (array $companyIds): ?string => $app->make(ProvenanceLine::class)->troubleWith($companyIds),
+        ));
+
+        // One search box. The legal records join it here, because neither module may name the other.
+        $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
+            'legal' => $app->make(LegalSearch::class)->definitions(...),
+        ]));
+    }
+
     public function boot(): void
     {
         /*

@@ -1,0 +1,461 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Models\Concerns\CompanyScoped;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Every table there is, and what keeps one business's rows from another's reader.
+ *
+ * The other isolation tests ask whether the models that declare a scope hold it. None of them can
+ * see the model that forgot to, and that is the one that leaks. So this starts from the database:
+ * a table is either held by its own model, which answers nothing to a caller with no grants, or it
+ * is written down here with what holds it instead. A new table that is neither fails on the day it
+ * is migrated.
+ *
+ * Nothing here is excused by a sentence alone. A shared table must have nowhere to put an owner. A
+ * person's own table must name the person. A child must have the foreign key it claims to be reached
+ * by. And everything else names a test that opens the door and is turned away.
+ */
+final class EveryTableIsIsolatedTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * The same rows for every reader, because they are about no business.
+     *
+     * Held to having no column that could say whose a row is, and no foreign key into a table that
+     * belongs to somebody.
+     *
+     * @var array<string, list<string>>
+     */
+    private const SHARED = [
+        'What the law says, which is public and belongs to nobody' => [
+            'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
+            'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
+            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'sanctions_list_versions',
+            'expansion_facts', 'expansion_comparable_jurisdictions',
+        ],
+        'How this installation is set up' => [
+            'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
+            'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
+            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role',
+        ],
+        'The people who may sign in. What each may see is in the two tables of grants' => ['users'],
+        'Exchange rates, which every company converts with' => ['currency_rate_days', 'currency_rate_calendar_state'],
+        'Faults, grouped by the code that raised them' => ['platform_error_groups'],
+        'The framework\'s own' => [
+            'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'migrations', 'password_reset_tokens', 'personal_access_tokens',
+        ],
+    ];
+
+    /**
+     * One person's own rows, and nobody else's whatever they hold.
+     *
+     * @var array<string, string> table => the test that asks for somebody else's
+     */
+    private const ONE_PERSONS = [
+        'ai_attachments' => 'tests/Feature/Ai/AttachmentApiTest.php::another_readers_file_is_not_found_rather_than_forbidden',
+        'ai_conversations' => 'tests/Feature/Ai/AiConversationTest.php::another_readers_conversation_does_not_exist_as_far_as_this_reader_knows',
+        'device_tokens' => 'tests/Feature/Access/PushScopeTest.php::a_push_is_not_sent_once_the_company_grant_is_withdrawn',
+        'federated_identities' => 'tests/Architecture/FederatedSignInBoundaryTest.php::nothing_else_is_reachable_without_a_session',
+        'insight_decisions' => 'tests/Feature/Intelligence/InsightDecisionTest.php::one_readers_workspace_does_not_hold_anothers',
+        'notifications' => 'tests/Feature/Notifications/NotificationRevocationTest.php::the_feed_drops_a_notification_for_a_company_the_reader_has_lost',
+        'permission_user' => 'tests/Feature/Access/EffectivePermissionTest.php::every_row_agrees_with_the_answer_the_application_would_give',
+        'report_exports' => 'tests/Feature/Reporting/ExportRevocationTest.php::a_file_covering_a_company_the_reader_has_lost_is_no_longer_downloadable',
+        'report_schedules' => 'tests/Feature/Reporting/ScheduledReportTest.php::somebody_elses_schedule_does_not_exist',
+        'saved_analyses' => 'tests/Feature/Reporting/SavedReportTest.php::somebody_elses_private_setup_does_not_exist',
+        'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
+        'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
+        'what_if_scenarios' => 'tests/Feature/Intelligence/WhatIfScenarioTest.php::another_readers_scenario_is_invisible_until_they_share_it',
+    ];
+
+    /**
+     * Rows that are only ever reached through the row they hang from.
+     *
+     * @var array<string, array{0: string, 1: string}> table => [the table it hangs from, the test]
+     */
+    private const THROUGH = [
+        'approval_events' => ['approvals', 'tests/Feature/Legal/LegalApprovalApiTest.php::the_queue_is_scoped_and_an_id_alone_is_not_an_authority'],
+        'ai_messages' => ['ai_conversations', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
+        'ai_message_sources' => ['ai_messages', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
+        'ai_message_attachments' => ['ai_messages', 'tests/Feature/Ai/AttachmentApiTest.php::a_question_cannot_carry_a_file_from_another_conversation'],
+    ];
+
+    /**
+     * Rows that name an owner and are not held by a scope on the model, each with why and with the
+     * test that shows what does hold it.
+     *
+     * The first list to look at when something has leaked.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const HELD_BY_ITS_READERS = [
+        // Whose grants these are. The scope is computed from this table, so it cannot be bounded by it.
+        'user_legal_entity_access' => ['The grant itself, which the scope is worked out from.', 'tests/Feature/Legal/LegalEntityIsolationTest.php::a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one'],
+        // A question about a company nobody has formed names no legal person, and a scope that fails closed on a missing one would hide it from its author.
+        'expansion_studies' => ['Bounded by who wrote it, or by the entity it names, in the model\'s own readableBy.', 'tests/Feature/Legal/ExpansionApiTest.php::another_readers_prospect_study_is_a_404_and_not_a_403'],
+
+        // The framework's own, and never what a request is answered from: the API reads a token.
+        'sessions' => ['Written for the one page a browser is served, which holds no company\'s data.', 'tests/Feature/Access/HardeningTest.php::the_privacy_policy_is_the_only_page_served_without_a_token'],
+
+        // Read across companies by design, by people given a permission that says so.
+        'audit_logs' => ['The trail is for whoever is trusted with the whole of it, behind admin.view_audit_log.', 'tests/Feature/Access/HardeningTest.php::there_is_no_endpoint_that_writes_to_the_audit_log'],
+        'platform_error_events' => ['Faults of the platform, behind their own permission, and scrubbed before they are stored.', 'tests/Feature/Platform/PlatformApiTest.php::reading_faults_and_triaging_them_are_two_permissions'],
+        'ai_budgets' => ['A spending limit an administrator sets, for everybody or for one person.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
+        'ai_spend' => ['What one person has spent, summed for the limit above.', 'tests/Feature/Ai/BudgetKeeperTest.php::one_persons_budget_does_not_bind_another'],
+
+        // Where a company\'s books come from and how the reading of them went, for administrators.
+        'companies' => ['The list a grant is made from. Every reader of it asks CompanyContext.', 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_no_companies_sees_nothing_at_all'],
+        'odoo_capabilities' => ['What one Odoo account can do, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
+        'odoo_host_approvals' => ['Who allowed an address, on the administrators\' own screen.', 'tests/Feature/Odoo/ConnectionRetentionTest.php::purging_one_account_leaves_the_other_untouched'],
+        'sync_checkpoints' => ['How recent a company\'s figures are, asked for the companies in scope.', 'tests/Feature/Access/ScopeBoundaryTest.php::freshness_is_not_read_from_the_other_accounts_sync'],
+        'sync_completeness_checks' => ['Whether an import was whole, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::a_failure_in_one_account_does_not_touch_the_others_checkpoint'],
+        'sync_errors' => ['What an import could not read, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::a_failure_in_one_account_does_not_touch_the_others_checkpoint'],
+        'sync_jobs' => ['An import that was asked for, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::synchronising_one_account_leaves_the_others_checkpoint_alone'],
+        'sync_runs' => ['An import that ran, on the administrators\' own screen.', 'tests/Feature/Access/IsolationGateTest.php::synchronising_one_account_leaves_the_others_checkpoint_alone'],
+        'reconciliation_runs' => ['A comparison with one Odoo account.', 'tests/Feature/Reporting/V3ReportFamiliesTest.php::a_reconciliation_report_shows_only_the_companies_in_scope'],
+        'reconciliation_checks' => ['One figure of that comparison, filtered to the companies in scope.', 'tests/Feature/Reporting/V3ReportFamiliesTest.php::a_reconciliation_report_shows_only_the_companies_in_scope'],
+
+        // The catalogues of one Odoo account, joined by the account as well as by Odoo\'s own number.
+        'currencies' => ['A list of codes one account uses.', 'tests/Feature/Access/ConnectionIsolationTest.php::one_accounts_shared_exchange_rate_cannot_overwrite_the_others'],
+        'currency_rates' => ['One account\'s rates, read for the account the money is in.', 'tests/Feature/Access/ConnectionIsolationTest.php::the_converter_reads_only_the_rates_of_the_account_it_is_asked_about'],
+        'units_of_measure' => ['One account\'s units, joined by the account.', 'tests/Feature/Access/IsolationGateTest.php::importing_one_account_does_not_overwrite_the_others_rows'],
+        'subscription_plans' => ['One account\'s plans, joined by the account.', 'tests/Feature/Access/ScopeBoundaryTest.php::a_renewal_names_the_customer_from_its_own_account'],
+        'subscription_observations' => ['What a contract looked like on a day, read for the companies in scope.', 'tests/Feature/Intelligence/SubscriptionGrowthSeriesTest.php::a_company_outside_the_readers_scope_is_not_in_the_book'],
+        'subscription_observation_runs' => ['The days one account\'s contracts were looked at.', 'tests/Feature/Intelligence/SubscriptionGrowthSeriesTest.php::a_company_outside_the_readers_scope_is_not_in_the_book'],
+
+        // A company\'s own settings and decisions, each asked for by the companies in scope.
+        'cash_flow_assumptions' => ['Plans somebody entered for one company.', 'tests/Feature/Intelligence/CashFlowPlanningAssumptionTest.php::a_plan_for_a_company_outside_the_readers_scope_is_not_found'],
+        'company_business_activities' => ['What one company does.', 'tests/Feature/Business/BusinessProfileTest.php::one_companys_profile_is_not_anothers'],
+        'company_tax_settings' => ['Whether one company is registered for tax.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
+        'tax_category_assignments' => ['What one company calls each of its taxes.', 'tests/Feature/Tax/TaxSettingsTest.php::a_reader_cannot_see_or_change_a_company_they_have_no_access_to'],
+        'dashboards' => ['A layout somebody made, and may share with people who hold the same company.', 'tests/Feature/Access/DashboardRecordScopeTest.php::a_shared_dashboard_about_a_company_the_reader_does_not_hold_is_not_readable_by_its_id'],
+        'inventory_thresholds' => ['When stock of something is low, for one company or for all.', 'tests/Feature/Analytics/LowStockScopeTest.php::a_rule_naming_one_company_does_not_set_another_companys_threshold'],
+        'notification_rules' => ['Who is told of what, for one company or for all.', 'tests/Feature/Notifications/NotificationEngineTest.php::a_rule_for_one_company_does_not_govern_another'],
+        'product_company_costs' => ['What a product costs one company.', 'tests/Feature/Analytics/ProductCostCompanyScopeTest.php::a_reader_granted_one_company_is_not_served_anothers_cost'],
+        'reorder_decisions' => ['What was decided about a purchase, for one company.', 'tests/Feature/Intelligence/ReorderDecisionTest.php::another_companys_decision_is_not_in_this_readers_answer'],
+        'sales_targets' => ['What one company meant to sell.', 'tests/Feature/Analytics/TargetApiTest.php::another_companys_target_is_not_in_the_list'],
+    ];
+
+    /**
+     * What a shared row may point at although it is not shared itself.
+     *
+     * An approval of the law, a new version of a rule or of a country's file, is about the whole
+     * group and says so on the row.
+     */
+    private const MAY_BE_POINTED_AT = ['approvals'];
+
+    /** Columns that say whose a row is. */
+    private const OWNERS = ['legal_entity_id', 'company_id', 'user_id'];
+
+    /** @var array<string, class-string<Model>>|null */
+    private ?array $held = null;
+
+    #[Test]
+    public function every_table_is_held_by_its_model_or_is_written_down_here(): void
+    {
+        $held = array_keys($this->heldByTheirModels());
+        $listed = $this->listed();
+        $tables = array_keys($this->columns());
+
+        self::assertGreaterThan(120, count($tables), 'the sweep reads the live schema');
+
+        self::assertSame([], array_values(array_diff($tables, $held, $listed)), implode("\n", [
+            'A table is held by nothing. Give its model the scope its neighbours use, which is the',
+            'answer for anything that belongs to a company or to a legal person. If it really is the',
+            'same for every reader, or one person\'s own, or reached only through another row, add it',
+            'here and name the test that shows it.',
+        ]));
+
+        // The other way round as well: a list that names what is gone, or what no longer needs
+        // excusing, has stopped describing the database.
+        self::assertSame([], array_values(array_diff($listed, $tables)), 'a table listed here is not in the database');
+        self::assertSame([], array_values(array_intersect($listed, $held)), 'a table listed here is held by its own model and needs no entry');
+        self::assertSame([], array_values(array_diff_assoc($listed, array_unique($listed))), 'a table is listed twice');
+    }
+
+    /**
+     * A record of a legal person that is not held by its own model, which is one table: the grants
+     * the scope is worked out from. Anything else belongs behind the scope.
+     */
+    #[Test]
+    public function a_table_that_must_name_a_legal_person_is_held_by_its_model(): void
+    {
+        $held = $this->heldByTheirModels();
+        $open = [];
+
+        foreach ($this->columns() as $table => $columns) {
+            if (($columns['legal_entity_id'] ?? true) === false && ! isset($held[$table])) {
+                $open[] = $table;
+            }
+        }
+
+        self::assertSame(['user_legal_entity_access'], $open);
+    }
+
+    /** What a scope filters on has to be there on every row, or the row belongs to nobody and to anybody. */
+    #[Test]
+    public function every_model_that_holds_its_table_can_always_tell_whose_a_row_is(): void
+    {
+        $columns = $this->columns();
+        $checked = 0;
+
+        foreach ($this->heldByTheirModels() as $table => $model) {
+            $checked++;
+            $has = $columns[$table];
+
+            if (array_key_exists('scope_kind', $has)) {
+                // About the group, a legal person or a company, and the database itself refuses a
+                // row that says one and names another.
+                self::assertFalse($has['scope_kind'], $table);
+                self::assertStringContainsString('scope_kind', implode(' ', $this->checksOf($table)), $table.' may say whose it is without naming them');
+
+                continue;
+            }
+
+            if (in_array(CompanyScoped::class, class_uses_recursive($model), true)) {
+                /** @var Model $instance */
+                $instance = new $model;
+                $shared = method_exists($instance, 'companyColumnIsNullable') && $instance->companyColumnIsNullable();
+                self::assertSame($shared, $has['company_id'] ?? null, $table.' and its model disagree about whether a row may have no company');
+                self::assertTrue(! $shared || ($has['odoo_connection_id'] ?? true) === false, $table.' shares rows and cannot say between whom');
+
+                continue;
+            }
+
+            self::assertTrue(
+                $table === 'legal_entities' || in_array(false, array_intersect_key($has, array_flip(['legal_entity_id', 'company_id', 'odoo_connection_id'])), true) || $this->hangsFromAHeldTable($table),
+                $table.' has no column that always says whose a row is',
+            );
+        }
+
+        self::assertGreaterThan(50, $checked);
+    }
+
+    #[Test]
+    public function a_shared_table_has_nowhere_to_put_an_owner(): void
+    {
+        $columns = $this->columns();
+        $shared = array_merge(...array_values(self::SHARED));
+
+        foreach ($shared as $table) {
+            self::assertSame([], array_values(array_intersect(self::OWNERS, array_keys($columns[$table] ?? []))), $table.' has a column that says whose a row is, so it is not shared');
+
+            foreach ($this->parentsOf($table) as $parent) {
+                self::assertContains($parent, [...$shared, ...self::MAY_BE_POINTED_AT], $table.' points into '.$parent.', which belongs to somebody');
+            }
+        }
+    }
+
+    #[Test]
+    public function a_persons_own_table_always_names_the_person_and_a_child_really_hangs_from_its_parent(): void
+    {
+        $columns = $this->columns();
+
+        foreach (array_keys(self::ONE_PERSONS) as $table) {
+            self::assertFalse($columns[$table]['user_id'] ?? true, $table.' may hold a row that names nobody');
+        }
+
+        foreach (self::THROUGH as $table => [$parent]) {
+            self::assertContains($parent, $this->parentsOf($table), $table.' has no foreign key to '.$parent);
+            self::assertNotContains($parent, array_merge(...array_values(self::SHARED)), $parent.' holds nobody back');
+        }
+    }
+
+    /** Every entry points at a test that is there. */
+    #[Test]
+    public function every_table_that_is_not_held_by_a_model_names_the_test_that_shows_what_holds_it(): void
+    {
+        $proofs = [
+            ...self::ONE_PERSONS,
+            ...array_map(static fn (array $entry): string => $entry[1], self::THROUGH),
+            ...array_map(static fn (array $entry): string => $entry[1], self::HELD_BY_ITS_READERS),
+        ];
+
+        foreach ($proofs as $table => $proof) {
+            [$file, $method] = explode('::', $proof);
+            self::assertFileExists(base_path($file), $table);
+            self::assertStringContainsString('function '.$method.'(', (string) file_get_contents(base_path($file)), $table);
+        }
+    }
+
+    /**
+     * Statements that name a private legal table in SQL of their own and say in no column whose rows
+     * they want.
+     *
+     * A model's scope is on the model. `DB::table()` and a validation rule that asks the database
+     * whether a number exists go round it, so each has to name the owner itself. One that names a
+     * legal person, a company, an account or a person in the same statement needs no entry.
+     *
+     * @var array<string, string> file::table => why
+     */
+    private const READ_AROUND_THE_SCOPE = [
+        'app/Domain/Access/LegalEntityContext.php::legal_entities' => 'Works out the scope. It starts from the entities already granted.',
+        'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
+        'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
+        'app/Domain/Notifications/Detectors/LegalDeadlineDetector.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
+    ];
+
+    /** A question put to the database without the model is a question put without the scope. */
+    #[Test]
+    public function a_private_legal_table_is_never_read_around_its_scope_without_saying_whose(): void
+    {
+        $columns = $this->columns();
+        $private = array_keys(array_filter(
+            $this->heldByTheirModels() + ['user_legal_entity_access' => Model::class],
+            static fn (string $model, string $table): bool => isset($columns[$table]['legal_entity_id']) || isset($columns[$table]['scope_kind'])
+                || $table === 'legal_entities' || str_starts_with($table, 'legal_'),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+        self::assertGreaterThan(40, count($private));
+
+        $names = implode('|', array_map(preg_quote(...), $private));
+        $open = [];
+        $probes = [];
+
+        /** @var \SplFileInfo $file */
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $path = str_replace(base_path().'/', '', $file->getPathname());
+            $code = self::withoutComments((string) file_get_contents($file->getPathname()));
+
+            foreach (preg_split('/;/', $code) ?: [] as $statement) {
+                // `exists:` and `unique:` answer a stranger's question about a number with yes or no.
+                if (preg_match('/(?:exists:|unique:|Rule::(?:exists|unique)\(\s*[\'"])('.$names.')\b/', $statement, $found) === 1) {
+                    $probes[] = $path.'::'.$found[1];
+                }
+
+                if (preg_match('/(?:DB::table|DB::connection\([^)]*\)->table|->from)\(\s*[\'"]('.$names.')\b|\b(?:from|join|update|into)\s+"?('.$names.')\b/', $statement, $found) !== 1) {
+                    continue;
+                }
+
+                $table = $found[2] ?? $found[1];
+                // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
+                $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
+
+                if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
+                    continue;
+                }
+
+                $open[] = $path.'::'.$table;
+            }
+        }
+
+        self::assertSame([], $probes, 'a validation rule tells a stranger whether somebody else\'s record exists. Look the record up through its model instead');
+
+        self::assertEqualsCanonicalizing(
+            array_keys(self::READ_AROUND_THE_SCOPE),
+            array_values(array_unique($open)),
+            'A statement reads a private legal table without its scope and does not say whose rows it wants. Use the model, or name the legal person or the company in the statement, or add it here with the reason.',
+        );
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static function withoutComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            $code .= is_array($token) ? (in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true) ? '' : $token[1]) : $token;
+        }
+
+        return $code;
+    }
+
+    /** @return list<string> */
+    private function listed(): array
+    {
+        return [
+            ...array_merge(...array_values(self::SHARED)),
+            ...array_keys(self::ONE_PERSONS),
+            ...array_keys(self::THROUGH),
+            ...array_keys(self::HELD_BY_ITS_READERS),
+        ];
+    }
+
+    /**
+     * Tables whose own model gives a caller with no grants nothing.
+     *
+     * Asked of the query the model writes and not of the trait it uses, so a scope nobody has heard
+     * of yet counts as soon as it closes, and one that stopped closing stops counting. A row about
+     * the whole group is the one thing such a caller may be answered with, and it names no company.
+     *
+     * @return array<string, class-string<Model>>
+     */
+    private function heldByTheirModels(): array
+    {
+        if ($this->held !== null) {
+            return $this->held;
+        }
+
+        $held = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Models'), \FilesystemIterator::SKIP_DOTS));
+
+        foreach ($files as $file) {
+            $class = 'App\\Models\\'.$file->getBasename('.php');
+
+            if ($file->getExtension() !== 'php' || ! class_exists($class) || ! is_subclass_of($class, Model::class) || (new \ReflectionClass($class))->isAbstract()) {
+                continue;
+            }
+
+            $sql = $class::query()->toBase()->toRawSql();
+
+            if (preg_match('/\bwhere 1 = 0\b|"scope_kind" = \'global\'\)+$/', $sql) === 1) {
+                $held[(new $class)->getTable()] = $class;
+            }
+        }
+
+        return $this->held = $held;
+    }
+
+    /** @return array<string, array<string, bool>> table => column => whether it may be empty */
+    private function columns(): array
+    {
+        $tables = [];
+
+        foreach (DB::table('information_schema.columns')->where('table_schema', 'public')->get(['table_name', 'column_name', 'is_nullable']) as $row) {
+            $tables[(string) $row->table_name][(string) $row->column_name] = $row->is_nullable === 'YES';
+        }
+
+        ksort($tables);
+
+        return $tables;
+    }
+
+    /** @return list<string> */
+    private function parentsOf(string $table): array
+    {
+        return array_map(
+            static fn (object $row): string => (string) $row->parent,
+            DB::select("select distinct confrelid::regclass::text as parent from pg_constraint where contype = 'f' and conrelid = ?::regclass", [$table]),
+        );
+    }
+
+    /** @return list<string> */
+    private function checksOf(string $table): array
+    {
+        return array_map(
+            static fn (object $row): string => (string) $row->rule,
+            DB::select("select pg_get_constraintdef(oid) as rule from pg_constraint where contype = 'c' and conrelid = ?::regclass", [$table]),
+        );
+    }
+
+    private function hangsFromAHeldTable(string $table): bool
+    {
+        return array_intersect($this->parentsOf($table), array_keys($this->heldByTheirModels())) !== [];
+    }
+}

@@ -153,6 +153,14 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
                 .'its `legal_entity_id` so that reading one back is scoped as normal.',
         ],
+        'Domain/Legal/Guardrails/FindingReader.php::about' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A guardrail governs people who may not read the registers: the person exporting '
+                .'a report often holds no legal permission, and a protection that failed closed for '
+                .'exactly those people would let every one of them through. The one legal person is '
+                .'a parameter, nothing is written, and what comes out names which record and never '
+                .'what it says.',
+        ],
         'Jobs/EvaluateLegalObligations.php::handle' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
@@ -196,6 +204,19 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'One entity\'s waiting letters, by the id the schedule chose. The grade is worked '
                 .'out from three columns of each letter and written back to that letter, so nothing '
                 .'of one entity is read for another.',
+        ],
+        'Jobs/EscalateGuardrailHold.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One held operation, by its id and the entity it was queued for. The queue runs as '
+                .'nobody, and under the scope the approval that answered a hold would be invisible: the '
+                .'job would then escalate what somebody had already decided. It reads that decision and '
+                .'its answers, and writes the task about it, which takes its scope from the decision.',
+        ],
+        'Console/Commands/EscalateGuardrailHolds.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A schedule has no reader, so under the scope no hold would ever be found waiting. It '
+                .'reads ids and queues a job each; the job asks again whether the hold was answered, and '
+                .'nothing about a decision is shown or changed here.',
         ],
         'Console/Commands/EvaluateObligations.php::handle' => [
             'kinds' => ['enumerates'],

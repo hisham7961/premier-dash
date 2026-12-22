@@ -58,6 +58,9 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailReleaseController;
 use App\Http\Controllers\Api\V1\Legal\InternalControlController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
@@ -73,6 +76,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentLinkController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
+use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
@@ -334,7 +338,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             // it out of the building are two permissions, and the export history, the
             // single-use token and the expiry are the same ones the declared reports use.
             Route::post('query/export', [AnalyticsController::class, 'export'])
-                ->middleware(['permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,ad_hoc'])
                 ->name('query.export');
             // Deterministic statistics over the same engine's answer: no second query, and
             // nothing a language model produced. Throttled with the rest, because a long
@@ -460,7 +464,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | same ones the declared reports use.
             */
             Route::post('reorder/export', [ReorderController::class, 'export'])
-                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports', 'guardrail:export.produce,reorder'])
                 ->name('reorder.export');
 
             /*
@@ -562,7 +566,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('what-if.scenarios.compare');
 
             Route::post('what-if/scenarios/export', [WhatIfController::class, 'export'])
-                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports', 'guardrail:export.produce,what_if_scenarios'])
                 ->name('what-if.scenarios.export');
 
             Route::match(['get', 'post'], 'what-if/scenarios/{scenario}/run', [WhatIfController::class, 'run'])
@@ -1003,7 +1007,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/', [ExportController::class, 'index'])
                 ->middleware('permission:reports.export')->name('index');
             Route::post('/', [ExportController::class, 'store'])
-                ->middleware(['permission:reports.export', 'throttle:exports'])->name('store');
+                ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,report'])->name('store');
             Route::get('download/{token}', [ExportController::class, 'download'])
                 ->middleware('permission:reports.export')->name('download');
             // Watching and stopping a queued report. Both are a reader's own business, so
@@ -1070,7 +1074,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // Two gates, as every export has: the figures' own permission to read them, and
                 // `reports.export` to take them out of the building.
                 Route::post('export', [BudgetController::class, 'export'])
-                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,budget_variance'])->name('export');
             });
 
             Route::middleware('permission:targets.manage')->group(function (): void {
@@ -1095,13 +1099,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | ONE prefix, because §35 is binding on this point: "Single legal main-menu entry; one
         | unified legal workspace; multiple internal domain modules." Everything V4 adds hangs
         | below `legal/`, and nothing legal is reachable anywhere else. A route added outside this
-        | group is the beginning of the scattered sidebar §3 forbids, and `LegalRouteShapeTest`
-        | fails when one appears.
+        | group is the beginning of the scattered sidebar §3 forbids, and `LegalBoundaryTest` fails
+        | when one appears. `RouteGroupPermissionTest` knocks on every door in it.
         |
         | Gated twice, the way `admin` is: `legal.view` to reach the centre at all, then the
         | specific authority for the thing being changed. Reads cost `legal.view`; writes cost a
-        | manage key; the two approval keys are not used yet and arrive with the rules in M2 and
-        | the external actions in M7.
+        | manage key; putting a rule in force and letting something leave each cost an approval key.
         |
         | `reauth` sits on the acts that change who reaches what, not on the lists — SEC-03's rule,
         | applied to the same question one level up. Verifying a link makes another company's
@@ -1271,6 +1274,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
                         ->whereNumber('entity')->name('show');
+
+                    /*
+                    | Who reaches these records, and giving or ending it by hand.
+                    |
+                    | Reading the list costs what changing it costs: it names colleagues, and which
+                    | of them somebody from outside is. The desk asks which of the two permissions a
+                    | grant needs, because that depends on whom it lets in.
+                    */
+                    Route::middleware('permission:legal.manage_entities|legal.manage_advisors')->group(function (): void {
+                        Route::get('{entity}/access', [LegalEntityAccessController::class, 'index'])
+                            ->whereNumber('entity')->name('access.index');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{entity}/access', [LegalEntityAccessController::class, 'store'])
+                                ->whereNumber('entity')->name('access.store');
+                            Route::post('{entity}/access/{grant}/revocation', [LegalEntityAccessController::class, 'revoke'])
+                                ->whereNumber('entity')->whereNumber('grant')->name('access.revoke');
+                        });
+                    });
 
                     // The register, and the one read that turns a database refusal into a sentence
                     // before a PATCH meets it. `legal.view`, like every other read here.
@@ -1581,7 +1603,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
                                 ->whereNumber('correspondence')->name('approval-request');
                             Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
-                                ->whereNumber('correspondence')->name('state');
+                                ->whereNumber('correspondence')->middleware('guardrail:draft.finalise,correspondence')->name('state');
                             Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
                                 ->whereNumber('correspondence')->name('extraction-review');
                         });
@@ -1632,13 +1654,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                                 Route::post('{act}/recording', [GovernanceActController::class, 'requestRecording'])
                                     ->whereNumber('act')->name('recording');
+                                // Writes who owns, directs and signs for the legal person. The
+                                // approval it uses was given with a password, and so is this.
                                 Route::post('{act}/record', [GovernanceActController::class, 'record'])
-                                    ->whereNumber('act')->name('record');
+                                    ->whereNumber('act')->middleware('reauth')->name('record');
 
                                 Route::post('{act}/withdrawal', [GovernanceActController::class, 'requestWithdrawal'])
                                     ->whereNumber('act')->name('withdrawal');
                                 Route::post('{act}/withdraw', [GovernanceActController::class, 'withdraw'])
-                                    ->whereNumber('act')->name('withdraw');
+                                    ->whereNumber('act')->middleware('reauth')->name('withdraw');
 
                                 Route::post('{act}/supersession', [GovernanceActController::class, 'supersede'])
                                     ->whereNumber('act')->name('supersede');
@@ -2007,8 +2031,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 
+                    // Agreeing is what lets something happen, so it asks for the password again. Saying
+                    // no and taking a request back let nothing through and never do.
                     Route::post('{approval}/approval', [LegalApprovalController::class, 'approve'])
-                        ->whereNumber('approval')->name('approve');
+                        ->whereNumber('approval')->middleware(['reauth', 'guardrail:approval.grant'])->name('approve');
                     Route::post('{approval}/refusal', [LegalApprovalController::class, 'reject'])
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
@@ -2394,7 +2420,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)
-                            ->middleware('permission:'.$permission)
+                            // Approving signs a figure into the books this centre keeps, so it asks for the
+                            // password again, as every act that puts something in force does.
+                            ->middleware(['permission:'.$permission, ...($step === 'approve' ? ['reauth'] : [])])
                             ->name($register.'.'.$step);
                     }
                 }
@@ -2519,6 +2547,70 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                 * Guardrails: what this platform does about its own operations while something is
+                 * on record against a company.
+                 *
+                 *   `legal.view`             what each operation would meet and why, what is held,
+                 *                            what was decided, and what a saved policy would do.
+                 *   `legal.manage_settings`  write a policy, try one, put an agreed one in force.
+                 *                            None of these lets a single operation through.
+                 *   `legal.approve_actions`  let a stopped operation through. It changes no policy.
+                 *
+                 * The two are apart so that nobody who can loosen a control can also use the gap.
+                 * Both ask for the password again. Agreeing to a change, and releasing one held
+                 * operation once, are ordinary approvals and are given on `approvals` above.
+                 */
+                Route::get('guardrail-vocabulary', [GuardrailController::class, 'vocabulary'])->name('guardrail-vocabulary');
+                Route::get('entities/{entity}/guardrails', [GuardrailController::class, 'standing'])
+                    ->whereNumber('entity')->name('entities.guardrails');
+
+                Route::prefix('guardrails')->name('guardrails.')->group(function (): void {
+                    Route::get('holds', [GuardrailController::class, 'holds'])->name('holds.index');
+                    Route::get('decisions', [GuardrailController::class, 'decisions'])->name('decisions.index');
+                    Route::get('decisions/{decision}', [GuardrailController::class, 'decision'])
+                        ->whereNumber('decision')->name('decisions.show');
+
+                    Route::get('policies', [GuardrailPolicyController::class, 'index'])->name('policies.index');
+                    Route::get('policies/{policy}', [GuardrailPolicyController::class, 'show'])
+                        ->whereNumber('policy')->name('policies.show');
+                    Route::get('versions/{version}/dry-run', [GuardrailPolicyController::class, 'replay'])
+                        ->whereNumber('version')->name('versions.dry-run');
+
+                    // Asking for more people to look is anybody's who works on these records.
+                    Route::post('decisions/{decision}/escalation', [GuardrailReleaseController::class, 'escalate'])
+                        ->middleware('permission:legal.manage_obligations|legal.approve_actions')
+                        ->whereNumber('decision')->name('decisions.escalate');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::get('policy-form', [GuardrailPolicyController::class, 'form'])->name('policies.form');
+                        Route::post('dry-run', [GuardrailPolicyController::class, 'dryRun'])->name('dry-run');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('policies', [GuardrailPolicyController::class, 'store'])->name('policies.store');
+                            Route::post('policies/{policy}/versions', [GuardrailPolicyController::class, 'revise'])
+                                ->whereNumber('policy')->name('policies.revise');
+                            Route::post('policies/{policy}/rollback', [GuardrailPolicyController::class, 'rollBack'])
+                                ->whereNumber('policy')->name('policies.rollback');
+                            Route::post('policies/{policy}/ending', [GuardrailPolicyController::class, 'end'])
+                                ->whereNumber('policy')->name('policies.end');
+                            Route::post('versions/{version}/activation', [GuardrailPolicyController::class, 'activate'])
+                                ->whereNumber('version')->name('versions.activate');
+                        });
+                    });
+
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('decisions/{decision}/override', [GuardrailReleaseController::class, 'override'])
+                            ->whereNumber('decision')->name('decisions.override');
+                        Route::post('decisions/{decision}/correction', [GuardrailReleaseController::class, 'correct'])
+                            ->whereNumber('decision')->name('decisions.correct');
+                        Route::post('decisions/{decision}/emergency-release', [GuardrailReleaseController::class, 'releaseInAnEmergency'])
+                            ->whereNumber('decision')->name('decisions.emergency');
+                        Route::post('releases/{release}/revocation', [GuardrailReleaseController::class, 'revoke'])
+                            ->whereNumber('release')->name('releases.revoke');
+                    });
+                });
+
+                /*
                  * §12's closing workspace and §13's filing draft.
                  *
                  * Company-scoped, unlike the tax position next door: a close is of a set of books
@@ -2561,7 +2653,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
                         Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
-                            ->whereNumber('period')->name('periods.state');
+                            ->whereNumber('period')->middleware('guardrail:closing.advance')->name('periods.state');
                         Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
                             ->whereNumber('period')->name('missing-data.store');
                         Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
@@ -2576,7 +2668,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('periods/{period}/approval', [ClosingController::class, 'requestApproval'])
                             ->whereNumber('period')->name('approval.request');
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
-                            ->whereNumber('period')->name('reopen');
+                            ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
                     });
                 });
 
@@ -3060,7 +3152,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('/', [ReconciliationController::class, 'show'])
                         ->middleware('permission:admin.view_sync_health')->name('show');
                     Route::get('export', [ReconciliationController::class, 'export'])
-                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports'])->name('export');
+                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports', 'guardrail:export.produce,reconciliation'])->name('export');
                 });
 
                 Route::middleware('permission:products.manage_brands')

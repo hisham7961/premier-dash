@@ -72,6 +72,10 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        // What the owner decided this platform should do about breaches under one country's law.
+        // Removed with the country, a refusal somebody relied on would stop without a word.
+        'legal_guardrail_policies',
+
         /*
          * §10's three tax registers. Counted among the records, and they are the clearest case of
          * the set: each row is a figure *this business* asserted about its own tax under a named

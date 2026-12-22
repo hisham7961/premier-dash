@@ -229,6 +229,7 @@ void main() {
         r"\{ to: '([^']+)', key: '([^']+)', group: '([^']+)', permission: \[([^\]]*)\] \}",
       ).allMatches(File('../backend/resources/js/lib/legalModules.js').readAsStringSync()))
         (
+          to: match.group(1)!,
           key: match.group(2)!,
           group: match.group(3)!,
           permissions: [for (final p in match.group(4)!.split(',')) p.trim().replaceAll("'", '')],
@@ -249,6 +250,9 @@ void main() {
         expect(here, contains(page.key), reason: '${page.key} is on the web and not here');
         expect(here[page.key]!.group.name, page.group, reason: page.key);
         expect(here[page.key]!.permissions, page.permissions, reason: page.key);
+        // The server writes one address for both clients, on an alert and on a search hit.
+        expect(here[page.key]!.address, page.to, reason: page.key);
+        expect(LegalModule.at(page.to), here[page.key], reason: page.key);
       }
 
       expect(

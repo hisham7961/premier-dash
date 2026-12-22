@@ -84,6 +84,23 @@ class AuditLogger
         'legal.correspondence.approval_refused',
         'legal.correspondence.mailbox_authorised',
         'legal.correspondence.mailbox_withdrawn',
+
+        // Who may read a legal person's records, changed by hand.
+        'legal.entity.access_granted',
+        'legal.entity.access_revoked',
+
+        // Who let what through. An approval is authority handed over, a refusal turned on or off
+        // changes what the platform will stop, and a release is somebody deciding that it should
+        // not have stopped this time.
+        'legal.approval.granted',
+        'legal.approval.decision_refused',
+        'legal.guardrail.enforcement_activated',
+        'legal.guardrail.enforcement_removed',
+        'legal.guardrail.blocked',
+        'legal.guardrail.overridden',
+        'legal.guardrail.corrected',
+        'legal.guardrail.emergency_release',
+        'legal.guardrail.release_revoked',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

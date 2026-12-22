@@ -304,6 +304,8 @@ return [
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
         'legal.payment.authorise' => 'اعتماد دفعة',
         'legal.policy.enforcement_activate' => 'تحويل سياسة من إرشادية إلى مُلزِمة',
+        'legal.policy.change' => 'تغيير سياسة ضوابط لا توقف شيئًا',
+        'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',
         'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
         'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
         'legal.governance_act.record' => 'تسجيل قرار من قرارات الحوكمة',

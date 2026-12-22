@@ -1,0 +1,215 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Notifications;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Guardrails\IntegrationSignal;
+use App\Jobs\EscalateGuardrailHold;
+use App\Models\Approval;
+use App\Models\LegalGuardrailDecision;
+use App\Models\Notification;
+use App\Models\ReportExport;
+use App\Models\Task;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\GuardrailWorld;
+use Tests\TestCase;
+
+/**
+ * Who hears that a guardrail spoke, and what they are told on a screen anybody may be holding.
+ */
+final class GuardrailAlertTest extends TestCase
+{
+    use GuardrailWorld;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->travelTo(CarbonImmutable::create(2026, 6, 15, 10, 0, 0, 'Asia/Kuwait'));
+        $this->buildGuardrailWorld();
+        $this->app->instance(IntegrationSignal::class, new IntegrationSignal);
+        Storage::fake((string) config('premier.exports.disk', 'local'));
+
+        // The first look at a fresh install announces nothing, so that its history is not news.
+        $this->evaluate();
+        $this->travel(1)->minutes();
+    }
+
+    #[Test]
+    public function a_policy_that_advises_lets_the_operation_finish_and_tells_the_people_who_should_know(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('advisory', ['advice' => 'warn']));
+        [$reader, $clerk, $elsewhere] = $this->people();
+
+        $this->export($clerk)->assertCreated();
+        self::assertSame(1, ReportExport::query()->where('status', ReportExport::COMPLETED)->count(), 'the operation finished');
+
+        $this->evaluate();
+
+        $told = Notification::query()->where('type', 'legal_guardrail')->get();
+        self::assertContains((int) $reader->id, $told->pluck('user_id')->map(intval(...))->all());
+        self::assertNotContains((int) $clerk->id, $told->pluck('user_id')->map(intval(...))->all(), 'the clerk may not open these pages');
+        self::assertNotContains((int) $elsewhere->id, $told->pluck('user_id')->map(intval(...))->all(), 'nor is it another company\'s business');
+
+        $mine = $told->firstWhere('user_id', $reader->id);
+        self::assertSame('/legal/guardrails', $mine?->deep_link);
+        self::assertStringContainsString('Producing a file from a report', (string) $mine?->body);
+        self::assertStringContainsString('إخراج ملف من تقرير', (string) $mine?->body_ar);
+
+        // Not whose, not which report, not which policy, not what was on record.
+        $everything = json_encode($told->map(static fn (Notification $row): array => $row->getAttributes())->all(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+
+        foreach (['Cedarline', 'سيدارلاين', 'sales_over_time', 'Export control', 'ضبط التصدير', 'Zephyr', 'Quillfeather', (string) $clerk->name] as $secret) {
+            self::assertStringNotContainsString($secret, $everything);
+        }
+
+        // The same policy saying the same thing again today is not news.
+        $this->travel(2)->hours();
+        $this->export($clerk)->assertCreated();
+        $this->evaluate();
+        self::assertSame(1, Notification::query()->where('type', 'legal_guardrail')->where('user_id', $reader->id)->count());
+    }
+
+    #[Test]
+    public function an_operation_nothing_was_said_about_is_nobodys_news(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        [, $clerk] = $this->people();
+
+        $this->export($clerk)->assertCreated();
+        self::assertSame(1, LegalGuardrailDecision::query()->withoutGlobalScopes()->where('effect', 'proceeded')->count(), 'it was written down');
+
+        $this->evaluate();
+        self::assertSame(0, Notification::query()->where('type', 'legal_guardrail')->count());
+    }
+
+    #[Test]
+    public function every_hold_is_said_and_one_that_waits_too_long_is_said_again_and_put_on_a_list(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('approval', ['escalate_after_hours' => 4]));
+        [$reader, $clerk] = $this->people();
+        $this->export($clerk)->assertStatus(409);
+        $this->export($clerk, 'sales_by_product')->assertStatus(409);
+
+        $this->evaluate();
+        self::assertSame(2, $this->saidTo($reader));
+
+        // Not yet: the policy gives four hours.
+        $this->travel(3)->hours();
+        $this->escalate();
+        self::assertSame(0, Task::query()->withoutGlobalScopes()->where('kind', Task::GUARDRAIL_ESCALATION)->count());
+
+        // One of the two is answered in time. The other is not.
+        $answered = (int) LegalGuardrailDecision::query()->withoutGlobalScopes()->orderBy('id')->value('id');
+        $this->approveAs($this->officer(), (int) Approval::query()->withoutGlobalScopes()->forSubject(LegalGuardrailDecision::SUBJECT_TYPE, $answered)->value('id'));
+
+        $this->travel(2)->hours();
+        $this->escalate();
+        $this->escalate();
+
+        $opened = Task::query()->withoutGlobalScopes()->where('kind', Task::GUARDRAIL_ESCALATION)->get();
+        self::assertCount(1, $opened, 'once, and not for the one that was answered');
+        self::assertNotSame($answered, (int) $opened->first()?->subject_id);
+        self::assertSame((int) $this->entity->id, (int) $opened->first()?->legal_entity_id, 'the work belongs to the entity the hold is about');
+
+        $this->evaluate();
+        self::assertSame(3, $this->saidTo($reader));
+        self::assertSame('danger', Notification::query()->where('user_id', $reader->id)->latest('id')->value('severity'));
+    }
+
+    /** The approval is invisible to a job that runs as nobody, and a hold it cannot see answered would look unanswered. */
+    #[Test]
+    public function a_hold_answered_while_the_job_waited_in_the_queue_is_left_alone(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('approval', ['escalate_after_hours' => 1]));
+        [, $clerk] = $this->people();
+        $held = (int) $this->export($clerk)->assertStatus(409)->json('guardrail.decision_id');
+        $approval = Approval::query()->withoutGlobalScopes()->forSubject(LegalGuardrailDecision::SUBJECT_TYPE, $held)->value('id');
+        $this->travel(2)->hours();
+
+        Queue::fake();
+        $this->nobody();
+        $this->artisan('premier:escalate-guardrail-holds')->assertSuccessful();
+        Queue::assertPushed(EscalateGuardrailHold::class, 1);
+        $this->approveAs($this->officer(), (int) $approval);
+
+        $this->nobody();
+        $this->app->call([new EscalateGuardrailHold($held, (int) $this->entity->id), 'handle']);
+        self::assertSame(0, Task::query()->withoutGlobalScopes()->where('kind', Task::GUARDRAIL_ESCALATION)->count());
+    }
+
+    #[Test]
+    public function a_job_queued_for_another_entity_finds_nothing(): void
+    {
+        $this->establishedBreach($this->ruleInForce());
+        $this->policyInForce($this->about(), self::says('approval'));
+        [, $clerk] = $this->people();
+        $held = (int) $this->export($clerk)->assertStatus(409)->json('guardrail.decision_id');
+
+        $this->nobody();
+        $this->app->call([new EscalateGuardrailHold($held, (int) $this->otherEntity->id), 'handle']);
+        $this->app->call([new EscalateGuardrailHold($held, null), 'handle']);
+        self::assertSame(0, Task::query()->withoutGlobalScopes()->count());
+
+        $this->app->call([new EscalateGuardrailHold($held, (int) $this->entity->id), 'handle']);
+        self::assertSame(1, Task::query()->withoutGlobalScopes()->count());
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /** @return array{0: User, 1: User, 2: User} who may read these pages here, who asks for reports, who may read them elsewhere */
+    private function people(): array
+    {
+        return [
+            $this->staff(),
+            $this->userWith([Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW], [$this->company->id]),
+            $this->staff([], [$this->otherCompany->id]),
+        ];
+    }
+
+    private function export(User $by, string $report = 'sales_over_time'): TestResponse
+    {
+        return $this->actingAs($by)->postJson('/api/v1/exports', [
+            'report' => $report, 'format' => 'csv', 'range' => 'custom',
+            'from' => '2026-05-01', 'to' => '2026-05-31', 'mode' => 'sync',
+        ]);
+    }
+
+    private function evaluate(): void
+    {
+        $this->nobody();
+        $this->artisan('notifications:evaluate --type=legal_guardrail')->assertSuccessful();
+    }
+
+    private function escalate(): void
+    {
+        $this->nobody();
+        $this->artisan('premier:escalate-guardrail-holds')->assertSuccessful();
+    }
+
+    /** A schedule and a queue have nobody signed in. */
+    private function nobody(): void
+    {
+        $this->app['auth']->forgetGuards();
+        app(CompanyContext::class)->resolve(null);
+        app(LegalEntityContext::class)->resolve(null);
+    }
+
+    private function saidTo(User $reader): int
+    {
+        return Notification::query()->where('type', 'legal_guardrail')->where('user_id', $reader->id)->count();
+    }
+}

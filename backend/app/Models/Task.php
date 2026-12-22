@@ -82,6 +82,12 @@ class Task extends Model
     /** Something to do about an authority's letter: find a paper, write the answer, attend. */
     public const CORRESPONDENCE_ACTION = 'correspondence_action';
 
+    /** A held operation nobody has answered in the time its policy allows. */
+    public const GUARDRAIL_ESCALATION = 'guardrail_escalation';
+
+    /** Putting right the record that led a guardrail to a wrong answer. */
+    public const GUARDRAIL_REMEDIATION = 'guardrail_remediation';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
 
@@ -116,6 +122,7 @@ class Task extends Model
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
+        self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
     ];
 
     public const SCOPE_GLOBAL = 'global';

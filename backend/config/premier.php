@@ -384,5 +384,25 @@ return [
             // could possibly be reported stale is the first day anybody looked.
             'recheck_hours' => (int) env('LEGAL_MONITORING_RECHECK_HOURS', 24),
         ],
+
+        'access' => [
+            // The longest somebody from outside the business may be let in at one go. Long enough
+            // for a year's audit, and then somebody looks at it again.
+            'advisor_max_days' => (int) env('LEGAL_ADVISOR_ACCESS_MAX_DAYS', 366),
+        ],
+
+        'guardrails' => [
+            // How long the same answer to the same request by the same person is not written twice.
+            'quiet_minutes' => (int) env('LEGAL_GUARDRAIL_QUIET_MINUTES', 60),
+
+            // How long a refusal to release something stands before it may be asked again.
+            'refusal_stands_hours' => (int) env('LEGAL_GUARDRAIL_REFUSAL_STANDS_HOURS', 24),
+
+            // The longest each kind of release may last. A release always ends: one that did not
+            // would be a policy nobody approved.
+            'override_max_hours' => (int) env('LEGAL_GUARDRAIL_OVERRIDE_MAX_HOURS', 168),
+            'correction_max_hours' => (int) env('LEGAL_GUARDRAIL_CORRECTION_MAX_HOURS', 720),
+            'emergency_max_hours' => (int) env('LEGAL_GUARDRAIL_EMERGENCY_MAX_HOURS', 24),
+        ],
     ],
 ];

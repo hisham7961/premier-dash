@@ -47,6 +47,9 @@ final class NotificationTypes
     /** The daily checks on the books found something the run before them had not. */
     public const AUDIT_FINDINGS = 'audit_findings';
 
+    /** A guardrail warned about an operation, held it for a person or refused it. */
+    public const LEGAL_GUARDRAIL = 'legal_guardrail';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -181,6 +184,17 @@ final class NotificationTypes
                 'description' => 'The daily checks on a company\'s books found something they had not found before. Only the checks your permissions open are counted.',
                 'push_body' => 'The checks on the books found something new.',
                 'push_body_ar' => 'وجدت فحوص الدفاتر ما لم تجده من قبل.',
+            ],
+            self::LEGAL_GUARDRAIL => [
+                'name' => 'Guardrail notice',
+                'name_ar' => 'تنبيه من الضوابط',
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'An operation on this platform went ahead with a warning, is waiting for somebody to release it, or was refused.',
+                'description_ar' => 'عملية على هذه المنصة مضت مع تنبيه، أو تنتظر من يأذن بها، أو رُفضت.',
+                'push_body' => 'A guardrail has something for you to look at.',
+                'push_body_ar' => 'لدى الضوابط ما يستحق نظرك.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

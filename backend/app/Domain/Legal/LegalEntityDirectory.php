@@ -277,9 +277,9 @@ final class LegalEntityDirectory
      *
      * @return array{0: ?LegalEntityCompany, 1: list<string>}
      */
-    public function verify(int $linkId, User $by): array
+    public function verify(int $entityId, int $linkId, User $by): array
     {
-        $link = $this->reachableLink($linkId);
+        $link = $this->reachableLink($entityId, $linkId);
 
         if ($link === null) {
             return [null, ['unknown:link']];
@@ -310,9 +310,9 @@ final class LegalEntityDirectory
      *
      * @return array{0: ?LegalEntityCompany, 1: list<string>}
      */
-    public function unlink(int $linkId, User $by, ?string $reason = null): array
+    public function unlink(int $entityId, int $linkId, User $by, ?string $reason = null): array
     {
-        $link = $this->reachableLink($linkId);
+        $link = $this->reachableLink($entityId, $linkId);
 
         if ($link === null) {
             return [null, ['unknown:link']];
@@ -465,11 +465,16 @@ final class LegalEntityDirectory
         return ['total' => $total, 'problem' => $problem];
     }
 
-    /** A link on an entity the caller reaches, or null. */
-    private function reachableLink(int $linkId): ?LegalEntityCompany
+    /**
+     * That legal person's link, where the caller reaches it, or null.
+     *
+     * Both numbers, because verifying a link hands every reader of the company the legal person's
+     * records. Somebody who holds two of them and has one open must not grant the other by a number.
+     */
+    private function reachableLink(int $entityId, int $linkId): ?LegalEntityCompany
     {
         /** @var LegalEntityCompany|null $link */
-        $link = LegalEntityCompany::query()->whereKey($linkId)->first();
+        $link = LegalEntityCompany::query()->whereKey($linkId)->where('legal_entity_id', $entityId)->first();
 
         return $link;
     }

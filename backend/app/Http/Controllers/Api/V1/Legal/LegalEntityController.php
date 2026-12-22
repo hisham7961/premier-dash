@@ -246,7 +246,7 @@ class LegalEntityController extends Controller
         /** @var User $actor */
         $actor = $request->user();
 
-        [$row, $problems] = $this->directory->verify($link, $actor);
+        [$row, $problems] = $this->directory->verify($entity, $link, $actor);
 
         if ($row === null) {
             return response()->json(
@@ -269,6 +269,7 @@ class LegalEntityController extends Controller
         $actor = $request->user();
 
         [$row, $problems] = $this->directory->unlink(
+            $entity,
             $link,
             $actor,
             $request->string('reason')->trim()->value() ?: null,

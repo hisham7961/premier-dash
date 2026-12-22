@@ -20,6 +20,7 @@ use App\Domain\Notifications\Detectors\ComplianceDateDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
+use App\Domain\Notifications\Detectors\GuardrailDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalDeadlineDetector;
@@ -75,6 +76,7 @@ class NotificationServiceProvider extends ServiceProvider
                 // A register only some may open is not announced to everybody who sees the centre.
                 array_filter($app->make(DueNotices::class)->worthSaying($now), static fn (DueNotice $notice): bool => $notice->requires === null),
             )),
+            new GuardrailDetector,
             new TargetDetector($app->make(TargetMetrics::class)),
             new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(
