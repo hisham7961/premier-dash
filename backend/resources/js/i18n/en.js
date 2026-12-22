@@ -6190,6 +6190,7 @@ export default {
                 },
                 fromInvoice: 'What crossed a border, and what the rules say',
                 fromInvoiceOf: 'What crossed a border for {who}',
+                inTheBooks: 'The document as the books hold it',
             },
             kinds: {
                 lead: 'Products with a kind on record',

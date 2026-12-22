@@ -6569,6 +6569,7 @@ export default {
                 },
                 fromInvoice: 'ما عبر الحدود وما تقوله القواعد',
                 fromInvoiceOf: 'ما عبر الحدود لدى {who}',
+                inTheBooks: 'المستند كما هو في الدفاتر',
             },
             kinds: {
                 lead: 'منتجات سُجِّل نوعها',

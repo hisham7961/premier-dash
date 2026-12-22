@@ -124,6 +124,7 @@ const describe = () => (supply.value.document
       >
         <FactList v-if="lines" :facts="lines" />
         <p v-if="supply.document?.amount" class="amount"><MoneyText :metric="asFigure(supply.document.amount)" /></p>
+        <router-link v-if="supply.document && auth.can('finance.view')" :to="`/invoices/${id}`" class="source">{{ t('legal.crossBorder.supply.inTheBooks') }}</router-link>
       </StandingLead>
 
       <PageSection :title="t('legal.crossBorder.supply.says')" :subtitle="inLocale(resource.data.value.meta, 'note', locale)">
@@ -167,4 +168,5 @@ const describe = () => (supply.value.document
 
 <style scoped>
 .amount { margin: 10px 0 0; font-size: 1.125rem; font-weight: 600; }
+.source { display: inline-block; margin-block-start: 10px; }
 </style>

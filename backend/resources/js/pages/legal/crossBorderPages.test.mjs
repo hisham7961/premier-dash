@@ -154,6 +154,13 @@ test('an invoice leads to what crossed a border with it, for those who may open 
     assert.doesNotMatch(await open(['finance.view', 'sales.view']), /What crossed a border/);
 });
 
+test('a supply leads back to the document it was read from, for those who may open the books', async () => {
+    const open = (permissions) => read('/documents/41', { '/legal/entities/1/crossings/documents/41': supply() }, { permissions });
+
+    assert.match(await open(['legal.view', 'finance.view']), /The document as the books hold it/);
+    assert.doesNotMatch(await open(['legal.view']), /The document as the books hold it/);
+});
+
 /* ── What is sold ─────────────────────────────────────────────────────────────────────── */
 
 const sold = (classification) => ({ product_id: 9, name: 'Synthetic Cream 50 ml', reference: 'SYN-9', books_type: 'combo', classification });
