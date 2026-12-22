@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Rules\Ordering;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -518,6 +519,14 @@ class LegalRuleController extends Controller
                 // input before the registry has to.
                 'set_operators' => RuleExpression::SET_OPERATORS,
                 'max_set_values' => RuleExpression::MAX_SET_VALUES,
+                // The operators that select by rank, which the editor must treat differently again:
+                // each needs a stated end of the order and a count of places, and the input it
+                // reads must declare `ordered_set` rather than `set`. Published as a keyed map so
+                // the editor can show which quantifier each puts over the selection without
+                // keeping its own copy of that pairing.
+                'ordered_operators' => RuleExpression::ORDERED_OPERATORS,
+                'order_ends' => Ordering::ENDS,
+                'max_places' => Ordering::MAX_PLACES,
                 'input_types' => RuleInputs::TYPES,
                 'input_readings' => RuleInputs::READINGS,
                 'ordered_input_types' => array_values(array_filter(RuleInputs::TYPES, RuleInputs::isOrdered(...))),

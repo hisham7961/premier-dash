@@ -9,10 +9,11 @@ Three inputs, in the order they are layered:
    check every file path, class and line it named and downgrade anything it could not confirm.
    This file is the passes' own output, kept verbatim, so a claim can always be traced back.
 2. `delivered.json` — what has been built since. The extraction is a snapshot of the repository
-   before M1; this is the hand-maintained overlay that says what a milestone has since delivered
-   and names the test that would fail if the claim were untrue. **This is the file to edit as
-   milestones land.**
-3. The matrix itself, which is generated and should not be hand-edited.
+   before M1; this overlay says what has since landed, what proves it and what a row still lacks.
+   Write to it with `record.py`, which refuses a claim whose files or tests do not exist.
+3. The matrix itself, which is generated and should not be hand-edited. It was, for one pass: the
+   states moved in the tables, the headings below them kept the old ones, and the evidence behind
+   the new ones was in neither. `reconciliation.md` is that pass's own account, included as it was.
 
 Usage, from the repository root:
 
@@ -31,6 +32,7 @@ JOURNAL = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else (HERE / 'extractio
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else (
     HERE.parent.parent / 'docs' / 'v4' / 'REQUIREMENT_COMPLETION_MATRIX.md')
 OVERLAY = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else (HERE / 'delivered.json')
+NOTES = HERE / 'reconciliation.md'
 
 # States the owner's §34 defines, in the order they progress.
 ORDER = ['planned', 'partial', 'implemented', 'tested', 'verified', 'externally blocked']
@@ -114,21 +116,28 @@ def main():
                     verify_corrected = True
                 if v.get('corrected_evidence'):
                     evidence = v['corrected_evidence']
-            delivered = overlay.get(cid)
-            if delivered:
-                if delivered.get('state') and delivered['state'] != state:
-                    corrected_from, state = state, delivered['state']
-                if delivered.get('evidence'):
-                    evidence = delivered['evidence']
+            delivered = overlay.get(cid) or {}
+            moved_from = None
+            if delivered.get('state') and delivered['state'] != state:
+                moved_from, state = state, delivered['state']
+            if delivered.get('evidence'):
+                evidence = delivered['evidence']
             rows.append({
                 'section': n, 'id': cid, 'requirement': cap.get('requirement') or '',
                 'milestone': cap.get('milestone') or '', 'acceptance': cap.get('acceptance') or '',
                 'state': state, 'corrected_from': corrected_from,
                 'verify_corrected': verify_corrected,
-                'evidence': evidence, 'notes': notes,
+                'evidence': evidence, 'notes': notes, 'moved_from': moved_from,
+                'tests': delivered.get('tests') or [], 'remaining': delivered.get('remaining') or '',
+                'landed': delivered.get('landed') or '',
                 'verified_by_second_pass': bool(v),
-                'delivered': bool(delivered),
             })
+    unknown = sorted(set(overlay) - {r['id'] for r in rows})
+    if unknown:
+        raise SystemExit('delivered.json names requirements that do not exist: ' + ', '.join(unknown))
+    strange = sorted({r['state'] for r in rows} - set(ORDER))
+    if strange:
+        raise SystemExit('Not one of the owner\'s six states: ' + ', '.join(strange))
 
     by_state = collections.Counter(r['state'] for r in rows)
     by_milestone = collections.Counter(r['milestone'] for r in rows)
@@ -141,7 +150,7 @@ def main():
     claimed_sections = sorted({r['section'] for r in rows
                                if r['state'] != 'planned' or r['corrected_from']})
     unverified_sections = [n for n in claimed_sections if n not in verified_sections]
-    delivered_rows = [r for r in rows if r['delivered']]
+    delivered_rows = [r for r in rows if r['moved_from']]
 
     L = []
     w = L.append
@@ -161,9 +170,8 @@ def main():
     w('')
     w('from `tools/v4/extraction.json` — the two repository passes\' own verbatim output — and')
     w('`tools/v4/delivered.json`, the overlay recording what each milestone has since delivered.')
-    w('**As a milestone lands, edit `tools/v4/delivered.json` and rebuild.** Do not hand-edit this')
-    w('file: the next rebuild would discard the edit, and a matrix nobody can rebuild is a matrix')
-    w('nobody will trust.')
+    w('**As work lands, record it with `tools/v4/record.py`**, which checks that every file and test a')
+    w('row cites exists, and rebuilds. Do not hand-edit this file: the next rebuild discards the edit.')
     w('')
     w('## How to read a state')
     w('')
@@ -192,15 +200,19 @@ def main():
     for s in ORDER:
         if by_state.get(s):
             w(f'| `{s}` | {by_state[s]} |')
-    for s in sorted(set(by_state) - set(ORDER)):
-        w(f'| `{s}` | {by_state[s]} |')
     w(f'| **total** | **{len(rows)}** |')
     w('')
-    w('| Milestone | Sub-capabilities |')
-    w('|---|---:|')
+    w('| Milestone | ' + ' | '.join(f'`{s}`' for s in ORDER) + ' | total |')
+    w('|---|' + '---:|' * (len(ORDER) + 1))
     for m in sorted(by_milestone, key=lambda x: (len(x), x)):
-        w(f'| {m or "(unassigned)"} | {by_milestone[m]} |')
+        per = collections.Counter(r['state'] for r in rows if r['milestone'] == m)
+        w(f'| {m or "(unassigned)"} | '
+          + ' | '.join(str(per[s]) if per.get(s) else '—' for s in ORDER)
+          + f' | {by_milestone[m]} |')
     w('')
+    if NOTES.exists():
+        w(NOTES.read_text(encoding='utf-8').rstrip())
+        w('')
     w('## How this was built, and what the second pass changed')
     w('')
     w('Two passes. The first read each owner section against the repository and wrote the entries')
@@ -234,19 +246,11 @@ def main():
         w('## What has been delivered since the extraction')
         w('')
         w('The two passes above ran against the repository as it stood before M1 was built, so'
-          ' their states are a snapshot. The entries below have since been delivered, and the'
-          ' matrix shows their current state with the snapshot state beside it. Each evidence line'
-          ' names the test that would fail if the claim were untrue.')
-        w('')
-        w('| ID | Section | From | To |')
-        w('|---|---|---|---|')
-        for r in delivered_rows:
-            w(f'| `{r["id"]}` | §{r["section"]} | `{r["corrected_from"] or r["state"]}` | '
-              f'`{r["state"]}` |')
+          ' their states are a snapshot. These have moved since. A `⟵` marks each of them below, with'
+          ' the state it moved from beside its evidence.')
         w('')
         dcount = collections.Counter(r['state'] for r in delivered_rows)
-        w('That is '
-          + ', '.join(f'**{dcount[s]}** now `{s}`' for s in ORDER if dcount.get(s))
+        w(', '.join(f'**{dcount[s]}** now `{s}`' for s in ORDER if dcount.get(s))
           + f' — {len(delivered_rows)} of {len(rows)} sub-capabilities.')
         w('')
 
@@ -281,7 +285,7 @@ def main():
         w('| ID | Milestone | State | Requirement |')
         w('|---|---|---|---|')
         for r in srows:
-            mark = ' ⟵' if r['corrected_from'] else ''
+            mark = ' ⟵' if r['moved_from'] else ''
             w(f'| `{r["id"]}` | {r["milestone"]} | `{r["state"]}`{mark} | {clean(r["requirement"])} |')
         w('')
 
@@ -292,7 +296,11 @@ def main():
             w('')
             for r in detailed:
                 w(f'**`{r["id"]}` — {r["milestone"]} · `{r["state"]}`**')
-                if r['corrected_from']:
+                if r['moved_from']:
+                    w('')
+                    w(f'> Moved from `{r["moved_from"]}`'
+                      + (f' ({r["landed"]}).' if r['landed'] else '.'))
+                elif r['corrected_from']:
                     w('')
                     w(f'> Corrected by the verification pass from `{r["corrected_from"]}`.')
                 w('')
@@ -301,6 +309,12 @@ def main():
                     w('')
                 if r['evidence']:
                     w('*Evidence.* ' + prose(r['evidence']))
+                    w('')
+                if r['tests']:
+                    w('*Tests.* ' + ', '.join(f'`{t}`' for t in r['tests']))
+                    w('')
+                if r['remaining']:
+                    w('*Remaining.* ' + prose(r['remaining']))
                     w('')
                 if r['notes']:
                     w('*Notes.* ' + prose(r['notes']))

@@ -119,11 +119,42 @@ final class RuleInputs
 
     public const READS_SET = 'set';
 
+    /**
+     * A set whose members each carry the figure they are ordered by.
+     *
+     * The door {@see self::READS_SET}'s note left open. A set read answers an **equality** question
+     * — is any of these in that list — and the question a statute actually puts to shareholdings
+     * and expiries is a rank: the three largest, the earliest. That needs a figure per member and a
+     * stated end to order from, which is what this reading declares and {@see OrderedSet} carries.
+     *
+     * The members are still `string` or `country_code`, for the reason below: they are identities
+     * and the question asked of them is membership. The **position** is always a decimal with a
+     * declared `order_unit`, because a set of shareholders ordered by percentage and the same set
+     * ordered by paid-up capital are different orders over the same members — so the order is not
+     * stated until the unit is.
+     */
+    public const READS_ORDERED_SET = 'ordered_set';
+
     /** @var list<string> */
-    public const READINGS = [self::READS_ONE, self::READS_SET];
+    public const READINGS = [self::READS_ONE, self::READS_SET, self::READS_ORDERED_SET];
+
+    /** @var list<string> */
+    public const SET_READINGS = [self::READS_SET, self::READS_ORDERED_SET];
 
     /** The two types a set may be read in. See {@see self::READS_SET}. */
     private const SETTABLE_TYPES = [self::STRING, self::COUNTRY_CODE];
+
+    /**
+     * Whether an input declared this way holds several values rather than one.
+     *
+     * Asked wherever the old `=== READS_SET` test stood, so that a reading added later is refused
+     * a scalar read by the same line that refuses the existing one. The alternative — each call
+     * site naming the readings it accepts — is how `compare` came to need the same check twice.
+     */
+    public static function isASetReading(string $reads): bool
+    {
+        return in_array($reads, self::SET_READINGS, true);
+    }
 
     private const NAME_SHAPE = '/^[a-z][a-z0-9_]{1,62}$/';
 
@@ -178,7 +209,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads', 'order_unit'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -300,21 +331,35 @@ final class RuleInputs
      */
     private static function problemsWithReading(string $name, array $spec, string $type, string $source): array
     {
-        if (! array_key_exists('reads', $spec)) {
-            return [];
-        }
-
-        $reads = $spec['reads'];
+        $reads = $spec['reads'] ?? self::READS_ONE;
 
         if (! is_string($reads) || ! in_array($reads, self::READINGS, true)) {
             return ['malformed_reads:'.$name];
         }
 
-        if ($reads !== self::READS_SET) {
-            return [];
+        $problems = [];
+
+        if ($reads === self::READS_ORDERED_SET) {
+            $orderUnit = $spec['order_unit'] ?? null;
+
+            // Required, and never defaulted. The position is the figure the order is taken on, and
+            // a figure whose unit is implied is a figure whose order is implied — the one thing an
+            // ordered quantifier exists to make explicit.
+            if (! is_string($orderUnit) || self::problemsWithUnit($orderUnit) !== []) {
+                $problems[] = 'the_unit_of_the_order_is_not_stated:'.$name;
+            }
+        } elseif (array_key_exists('order_unit', $spec)) {
+            // Nothing but an ordered set has positions to carry a unit for, so the key on anything
+            // else is a curator believing they declared an order — on an input whose evidence will
+            // arrive with no positions at all. Said rather than ignored, and checked for a `reads`
+            // that is absent as well as one that is present, because `reads: one` is the default
+            // and `order_unit` with no `reads` is the likeliest way to write this mistake.
+            $problems[] = 'order_unit_without_an_ordered_set:'.$name;
         }
 
-        $problems = [];
+        if (! self::isASetReading($reads)) {
+            return $problems;
+        }
 
         if ($source === self::FROM_DERIVED) {
             // Every figure in the catalogue is one money sum over one window, and `FactEvidence`

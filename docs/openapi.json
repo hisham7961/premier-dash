@@ -5211,7 +5211,7 @@
         "/api/v1/ai/conversations/{conversation}": {
             "get": {
                 "operationId": "aiConversationsShow",
-                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld.",
+                "summary": "One conversation and its turns. Every turn is re-authorised against the reader's company access at read time, not at write time: a turn covering a company they have since lost comes back withheld, with no content, no figures and no citations. The stored row is left intact. The title goes with them, on the same all-or-nothing rule, because the subject of a withheld question is itself the thing being withheld. `answered_by` names the specialist that answered a turn, the task it answered it as and the reason it was sent there, in both languages, as recorded when it answered. Null means nothing routed the turn or it was recorded before this was kept, not that the generalist answered.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12409,10 +12409,846 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/closing/catalogue": {
+            "get": {
+                "operationId": "legalClosingCatalogue",
+                "summary": "§12's closing checklist as the platform declares it, per scope, plus the three closed vocabularies a client renders against: the five lifecycle states, the five readiness states and the five artifact classes. The checklist is declared in code and never taken from request input, so a close cannot be passed by submitting a shorter list of steps; each item names the evidence it expects and the permission completing it costs, which is the permission the figure behind it costs on every other screen. A monthly close declares six items, a quarterly eight and an annual twelve. Scopes that need a fiscal anchor say so: a month is a month under any fiscal year, a quarter and a year are not. Costs legal.view and discloses nothing about anybody's books.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/closing/missing-data/{blocker}": {
+            "post": {
+                "operationId": "legalClosingMissingDataSettle",
+                "summary": "Record that the missing data arrived, or that the entry should not have been raised. Marking an entry answered requires an answer — clearing a blocking entry in silence is exactly the move that turns a blocked close green — and the answer, its author and its instant are kept. Costs legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "blocker",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods": {
+            "get": {
+                "operationId": "legalClosingPeriodsIndex",
+                "summary": "The closing periods within this reader's company selection, newest span first. Each row carries the span, the fiscal anchor it was resolved against, the lifecycle state and which states it may move to, who opened it and when, and the reason it was reopened where it was. The readiness is not computed here — it reads the checklist, the register and the reconciliation for each period — so ask for one period to see what is holding it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalClosingPeriodsStore",
+                "summary": "Open the close of the period containing a date, for one company. The date is required and is never defaulted to today, because a close is *of* a period and a route that guessed would open the wrong three months for anybody working on last quarter. The span is resolved from the company's own fiscal year — the legal entity's recorded fiscal-period fact, through a verified link — and pinned onto the period, so a fact superseded next year cannot silently re-span a reviewed close. A quarter or a year for a company with no recorded fiscal period is refused by name rather than resolved against an assumed January: assuming is how twelve months of the wrong revenue end up under a filing window that does not exist. Opening the same span twice returns the one period. Costs legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}": {
+            "get": {
+                "operationId": "legalClosingPeriodsShow",
+                "summary": "One period's whole workspace: its span, its lifecycle state, and the readiness — what is holding the close, the declared checklist with what is outstanding, the register of data the accountant does not have, the reconciliation outcome, and the approval chain with whether each entry still binds the state the period is in now. A close is never reported ready while a blocking item is outstanding, and a reconciliation check that did not run is held as its own named reason rather than as an empty findings list: not checked is not clean. There is no readiness score and no percentage — a close is not seventy per cent closed — and the counts the verdict rests on travel beside it instead. No state is named compliant, audited or filed, and the payload carries, in both languages, the sentence saying a readiness view is neither an audited financial statement nor a legally compliant filing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "patch": {
+                "operationId": "legalClosingPeriodsState",
+                "summary": "Move a period's lifecycle state by hand, within the declared transitions only; an undeclared move is refused naming both ends of it, and a move to the state it is already in is refused rather than ignored. Marking a period approved additionally requires an approval actually standing against the state it is in now, so the lifecycle column cannot become a second, cheaper way to say a close was signed off. Reopening is not available here: it is its own act with its own reason. Costs legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/approval": {
+            "post": {
+                "operationId": "legalClosingApprovalRequest",
+                "summary": "Ask for the final approval of a closing period. Refused while anything is holding the close, refused unless the period is in review, and refused unless an accountant review is already standing against this exact state — the two stages are ordered, and an approval raised against an earlier state does not authorise this one. Returns the approval to be decided, never an approved close; the decision costs legal.approve_actions and a second person. Also costs a re-typed password.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/checklist/{item}": {
+            "put": {
+                "operationId": "legalClosingChecklistComplete",
+                "summary": "Record that a declared checklist item was done, optionally with a reference to the evidence and a note. Only an item the period's scope declares, and only by a reader holding that item's own permission — the bank item costs finance.view_bank_balances, the tax item finance.view_tax — so a close is not a cheaper address for a disclosure gated elsewhere. The platform records completions only: there is no not-done state to write, because an absent completion already is the unknown one, and the answer is the recomputed readiness.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "legalClosingChecklistWithdraw",
+                "summary": "Take a completion back. The item returns to outstanding and the close returns to blocked, and any approval taken against the earlier state stops binding — it is kept and marked, never deleted, so the record still shows what was signed and when the ground moved under it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/missing-data": {
+            "post": {
+                "operationId": "legalClosingMissingDataStore",
+                "summary": "Raise an entry in the register of what the accountant does not have: what is missing, what it affects, who it was asked of and when it is due, in both languages. Entries are blocking unless deliberately marked otherwise, because the safe reading of a missing figure is the one that stops the close. The register holds no amount column at all, which is how a missing figure is kept from ever being rendered as nought: there is nothing to render. Costs legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/reopening": {
+            "post": {
+                "operationId": "legalClosingReopen",
+                "summary": "Reopen an approved period, with a reason that is required and recorded. Every approval that rested on the period is kept and marked as no longer binding rather than deleted, and the instant of the reopening is part of the state fingerprint, so a period reopened and re-reviewed can never land back on a digest an earlier approval already holds. Costs legal.approve_actions and a re-typed password: undoing a sign-off costs what making it cost.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/closing/periods/{period}/review": {
+            "post": {
+                "operationId": "legalClosingReviewRequest",
+                "summary": "Ask for an accountant's review of a closing period. Returns the approval to be decided, never a recorded review: the decision is made through the approvals route by somebody holding legal.manage_obligations who states their qualification. The request is bound to a fingerprint of the period's state — its span, its completions, its outstanding register entries and its reconciliation outcome — so a review stops binding the moment any of those changes. A blocked period may be sent for review: reviewing what is outstanding is what a review is for.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "period",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/compliance-modules": {
+            "get": {
+                "operationId": "legalComplianceModulesIndex",
+                "summary": "§24's compliance-module directory: the nineteen additional modules, each with its label in both languages, the permission it costs, whether a record store exists behind it, and the reason in both languages where none does. Where legal_entity_id names an entity, each module also carries its applicability — applicable, not_applicable or unknown — with the registration or fact it was decided from; a module nobody has researched is unknown and never not_applicable, and the decided share excludes unknown from its numerator while keeping it in the denominator. Modules that need an external register, sanctions list, e-invoicing network, insurer record, payroll system or IP office carry that source's state: none is configured in this platform, and a blocked source is reported as blocked rather than as an empty result.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/control-tower": {
             "get": {
                 "operationId": "legalControlTowerShow",
                 "summary": "§4's Control Tower: every indicator with its state, its reason where it has none, and its denominator. The compliance score is unavailable with no_legal_coverage where no jurisdiction in scope has a published pack — §4's rule that no coverage means unknown, never 100% compliance — and is returned as an estimate, badged, where it covers only part of the scope or where any obligation's applicability could not be decided. It is ok only when nothing was excluded. Confirmed breaches are their own figure and are never folded into the score. The four money indicators §4 names are not measured yet and say so rather than returning zero; they need legal.view_financial_exposure and are withheld by name without it. Group view and company view are this one route: the company selector decides which.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/correspondence-vocabulary": {
+            "get": {
+                "operationId": "legalCorrespondenceVocabulary",
+                "summary": "The vocabulary §23's correspondence centre renders through: the two directions, the eight official classifications with bilingual labels, the five severities, the eight lifecycle states with the moves open from each, which four of them assert something about an authority and therefore require stored proof, which two are terminal, the four deadline states, and the approval operation a send is bound to. It also reports transmission as blocked, because this platform does not send official replies and a client must say so rather than offer a button that silently does nothing.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/document-vocabulary": {
+            "get": {
+                "operationId": "legalDocumentVocabulary",
+                "summary": "The vocabulary §22's document centre renders through: the owner's twelve categories with bilingual labels plus the explicit unclassified value, which of those kinds carry an expiry date, which name a party and are therefore masked without legal.view_sensitive_parties, the document states, the four expiry provenances and which three of them an engine may compute from, and the expiry positions. A catalogue rather than anybody's data, so it costs legal.view alone. unclassified is a recorded answer and never a default: a tax certificate filed as a contract is a wrong fact about a document, and one filed as unclassified is a true one.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12554,7 +13390,7 @@
         "/api/v1/legal/entities/{entity}": {
             "get": {
                 "operationId": "legalEntitiesShow",
-                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
+                "summary": "One legal entity in full: its identity, its dated facts with their provenance and the periods they were true in, its establishments, its registrations with each authority, and its company links with whoever proposed, verified or ended each one. A fact whose key is sensitive comes back masked unless the reader holds the sensitive-parties permission; the mask is applied where the row is presented, not where it is stored, so no copy of the value reaches a client that may not see it. `shareholding` says whether the recorded holdings add up: null means none are recorded, and `withheld` true means some are and the total is kept back with the percentages it is made of. An entity this reader cannot cite answers 404 rather than 403, because a 403 would confirm that it exists.",
                 "tags": [
                     "Analytics"
                 ],
@@ -13656,6 +14492,791 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/correspondence": {
+            "get": {
+                "operationId": "legalEntitiesCorrespondenceIndex",
+                "summary": "The government correspondence of one entity, newest first, filterable by direction, classification, severity, lifecycle state, authority and a deadline window. The deadline window covers only reviewed deadlines, because a worklist built from unreviewed extractions is a worklist built from unchecked model output. Each row publishes the two extracted fields beside their review state rather than as settled values, and the severity beside the three inputs it was graded from.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesCorrespondenceStore",
+                "summary": "Open a correspondence thread. An incoming notice opens at received and needs the proof that it arrived — a stamped receipt document, or a reference with a receiving party and a date — because \"we received a penalty notice\" is a claim about an authority. An outgoing reply opens as an internal draft, which asserts nothing about anybody. A stated deadline must carry a date and a time zone; a letter that states none is recorded as unknown, which is a different answer from not_read and neither is a blank.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/correspondence/{correspondence}": {
+            "get": {
+                "operationId": "legalEntitiesCorrespondenceShow",
+                "summary": "One exchange with its lifecycle history and the moves open from its current state. The history says whether each move carried proof and of which kind, never the proof reference itself: a counter reference names a clerk and a receipt names a receiving party, and both are the sensitive half of the row.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "correspondence",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/approval-request": {
+            "post": {
+                "operationId": "legalEntitiesCorrespondenceApprovalRequest",
+                "summary": "Raise the approval a send needs, so the decider is shown the digest of exactly what they are approving: the thread, its reply text, its attachments and the authority it is going to. Raising it authorises nothing and deciding it costs legal.approve_actions, which this route does not grant — the person who prepares a reply is not, by preparing it, the person who lets it go out.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "correspondence",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/extraction-review": {
+            "post": {
+                "operationId": "legalEntitiesCorrespondenceExtractionReview",
+                "summary": "A person confirms what the letter demands, or the date it must be answered by. Until then neither value may drive a task, a reminder or a status. Reviewing the deadline re-grades the severity, because the review changes one of the three inputs the grade was computed from and a reason that no longer describes its inputs is worse than no reason.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "correspondence",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/correspondence/{correspondence}/state": {
+            "post": {
+                "operationId": "legalEntitiesCorrespondenceState",
+                "summary": "Move a thread through its lifecycle. Only declared transitions are accepted and nothing returns to a draft, which is what makes an approval mean something. The four states that assert what an authority did require stored proof, enforced here and again by a database CHECK so a direct insert meets the same floor. A move to sent additionally requires an approval of the thread as it stands now: editing the draft after approval changes the payload, the digests disagree, and the send is refused. Recording sent does not send anything — nothing under this module performs an outbound HTTP, mail or messaging call.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "correspondence",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/documents": {
+            "get": {
+                "operationId": "legalEntitiesDocumentsIndex",
+                "summary": "The legal documents of one entity, newest first, filterable by category, state, an expiry window and whether the expiry is one an engine may act on. Each row carries its expiry position as a fact about the paper and never as a duty to renew: whether a lapse creates an obligation is the obligation engine's answer from its own evidence. A document whose kind names a party is masked in place for a reader without legal.view_sensitive_parties, both languages together, because masking one and publishing the other discloses the same facts in Arabic. A document belonging to a company the reader no longer holds is withheld in place with an allowlist of five safe fields and counted in the meta, never dropped: a row that vanished would read as a business with no contracts.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesDocumentsStore",
+                "summary": "Record a legal document, with or without an uploaded original. The bytes, when there are bytes, go through the one upload pipeline the platform has — count ceiling, size, extension allowlist, fileinfo byte-sniff, private-disk write under a generated ULID name, reader dispatch, injection scan — and the client's claimed content type is consulted nowhere, so a ZIP sent as a .pdf is refused by name. The file is optional because an owner holding a paper licence that was never scanned still needs its expiry on a screen. A supersedes_id makes this the next version of a document already held: the predecessor is closed rather than replaced, so a filing made last year still cites the version that was current then, and an already-superseded version cannot be superseded twice. A verified expiry provenance cannot be recorded here at all, because a verified value names its verifier.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/documents/{document}": {
+            "get": {
+                "operationId": "legalEntitiesDocumentsShow",
+                "summary": "One legal document with its expiry position, its version chain and its access history. The chain carries ids, versions and supersession dates and not titles, because a chain that repeated them would publish the words a masked row exists to withhold. The access history is what happened, who did it and when, and never the audit payloads themselves. The extracted text of the document appears in no payload at any permission level: a document's body is reached by authenticating and downloading the original, not by a field with a grant on it. The injection-scan flags are published, because a detection nobody renders is a detection wasted.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/documents/{document}/download": {
+            "get": {
+                "operationId": "legalEntitiesDocumentsDownload",
+                "summary": "Stream the original bytes of one document. The only route to them: no public bucket, no storage URL, no signed link. The stored bytes are re-hashed against the sha256 recorded when they arrived and a mismatch is a named 409 rather than a stream, because a hash computed once at upload and never checked again records what arrived and not what is on the disk now. One download writes exactly one audit row, on the security channel, naming the document.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/documents/{document}/expiry-verification": {
+            "post": {
+                "operationId": "legalEntitiesDocumentsExpiryVerification",
+                "summary": "A person stands behind an extracted expiry date. Until this happens the date is a proposal: the countdown is withheld, the authoritative scope excludes the row, and no deadline, notification or filing may be computed from it. The verifier confirms the date they were shown and a stale screen is refused by name, because confirming a value that has since changed is a confirmation of something nobody read.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/documents/{document}/hold": {
+            "post": {
+                "operationId": "legalEntitiesDocumentsHold",
+                "summary": "Place or lift a legal hold. A held document refuses deletion from every direction — the retention prune, the model's own deleting hook, and a delete of the attachment that holds its bytes — and the refusal throws rather than cancelling silently, because a cancelled delete that reports success is how a prune comes to believe it pruned. A hold names who set it, when and why: a hold nobody set is a hold nobody can lift.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_documents"
+                ],
+                "description": "Requires: legal.view, legal.manage_documents. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/facts": {
             "post": {
                 "operationId": "legalEntitiesFactsStore",
@@ -13716,6 +15337,64 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/filing-draft": {
+            "get": {
+                "operationId": "legalEntitiesFilingDraft",
+                "summary": "§13's filing draft for one legal entity and period: the tax position shaped like a submission, or the refusal to shape it. A filing is a statement to a government, so a figure the statement needs that is unavailable refuses the whole draft rather than being exported as nought or left as an empty cell — an empty cell in a tax filing reads as nought to every person who has ever opened a spreadsheet. A figure that is a range refuses it too, because a band is not a figure anybody can file and neither of its bounds is the figure. Every refused line is named with its reason in both languages, and the answer is a 200 saying the draft may not be exported rather than an error: a refusal is the honest answer to what the filing would say, and the client's job is to show which figures are still missing. Recorded tax and the tax approved rules model are two separate lines with the difference as a third, never netted. The provenance names the period, the legal person that files, the currency and every approved rule version in force with its id and rate, so the figures can be recomputed later; this platform holds no rule-pack version record and no taxonomy record, and says so rather than printing an invented version string. Where the draft is bound to a closing period it carries that close's label, lifecycle state, readiness state and state fingerprint, so a reader months later can tell which close the statement was taken from and whether anything was outstanding at the time. Every draft is classed a draft; nothing here writes a file, and nothing in this product submits anything to any authority.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/governance-acts": {
@@ -15868,6 +17547,124 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{legalEntity}/legal-costs": {
+            "get": {
+                "operationId": "legalLegalCostsShow",
+                "summary": "§4's legal cost outlook (R4.18) and §24's cost module (R24.25) for one legal entity, as three keys that are never added: incurred (money already spent, read from the date it was incurred), committed (money owed, read from the date it falls due) and forecast (a projection by the shared forecast engine, returned as an estimate with its method, accuracy, horizon and a basis sentence in both languages). A month with no recorded spend is absent from the history rather than present as nought, and a month whose conversion failed is named rather than silently dropped. Too short a history is unavailable with insufficient_history, never a forecast of nothing. The currency is the one the entity's verified books state; an entity with no verified company link reports that instead of a figure. Needs legal.view_financial_exposure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "legalEntity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{legalEntity}/sanctions-screening": {
+            "get": {
+                "operationId": "legalSanctionsScreeningShow",
+                "summary": "One legal entity's sanctions-screening position (R24.10, R24.11). Unavailable unless a run actually searched a list with a known publication date, with the runs that reached a usable list and the runs that did not counted separately — a screening against an undated or month-old list is reported as stale, never as clear, and this platform publishes no identity conclusion of its own. A potential match waits for a named person with a recorded reason; only a dismissal clears one, and inconclusive is adjudicated without being a clearance. Needs legal.view_sensitive_parties on top of legal.view, and the position is withheld by name without it. No protected characteristic may be a match criterion, at the service and at the database.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "legalEntity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_sensitive_parties"
+                ],
+                "description": "Requires: legal.view, legal.view_sensitive_parties. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/expansion-dimensions": {
             "get": {
                 "operationId": "legalExpansionDimensions",
@@ -16126,6 +17923,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/expansion-studies/{study}/recommendations": {
+            "get": {
+                "operationId": "legalExpansionStudiesRecommendations",
+                "summary": "§19's recommendations for one study (R19.19), derived from that entity's own recorded facts and citing every row they rest on: each citation names the fact key, the legal_entity_facts id and the provenance, and never the value, because a citation is checkable without it and some fact kinds are sensitive. Facts whose provenance is ai_proposed are excluded from the derivation and listed separately as awaiting review. Every recommendation is an observation about the record — an activity or market claimed and not verified to §15's standard, target markets the study declares with no market or customer-country fact on file, a declared headcount beside a recorded employee count — and none states what any law requires. A study about a company that does not exist yet, or an entity with no fact recorded to the standard a conclusion may be drawn from, says so rather than returning an empty list of recommendations as though none were needed.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "study",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/fact-keys": {
             "get": {
                 "operationId": "legalFactKeys",
@@ -16177,6 +18032,53 @@
             "get": {
                 "operationId": "legalGovernanceActKinds",
                 "summary": "The catalogue of governance act kinds — what each one requires, which of them name parties and are therefore masked, the bodies that may decide, the decision modes, the record states, the registration outcomes and instruments. A vocabulary rather than anybody's data, so a client can render a form and a screen can name a masked act by its kind.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/internal-controls": {
+            "get": {
+                "operationId": "legalInternalControlsIndex",
+                "summary": "§24's internal-control framework (R24.26, R24.27): the share of complete, active controls tested within the window and found effective, with the denominator published. A control missing any of its five required parts — objective, the risk or obligation it addresses, an owner, the evidence it requires, a test frequency — is excluded from both halves of the figure and listed separately with the parts it lacks, because an unfinished definition is neither a working control nor a failing one. A test recorded as not_evaluated counts as neither outcome. A scope with no complete control is unavailable rather than nought per cent. An exception cannot be closed without a remediation evidence reference, and not by the person whose test raised it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19001,7 +20903,7 @@
         "/api/v1/legal/rule-grammar": {
             "get": {
                 "operationId": "legalRuleGrammar",
-                "summary": "The closed grammar a rule may be written in: the operators, the comparison symbols, the input types and which of them can be ordered, the rule kinds and the outcome fields each may state with the type of every field, the measurement periods and the date anchors. Deliberately small — no arithmetic, no loops, no way to call anything — because a rule is a statement that has to be readable by a reviewer who does not write software and checkable by one who does. A catalogue of what a rule may say, not of anybody's data, and the same for every country, which is why a client can fetch it before choosing one.",
+                "summary": "The closed grammar a rule may be written in: the operators, the comparison symbols, the input types and which of them can be ordered, the rule kinds and the outcome fields each may state with the type of every field, the measurement periods and the date anchors. Two of the operators are ordered quantifiers — the first or largest N of a set — and are published separately with the ends an order may be read from and the greatest number of places a rule may ask for, because they are the only ones that need a stated ordering, and they answer unknown where the order is tied at the cut rather than choosing between the tied members. Deliberately small — no arithmetic, no loops, no way to call anything — because a rule is a statement that has to be readable by a reviewer who does not write software and checkable by one who does. A catalogue of what a rule may say, not of anybody's data, and the same for every country, which is why a client can fetch it before choosing one.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19033,6 +20935,326 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/simulation-types": {
+            "get": {
+                "operationId": "legalSimulationTypes",
+                "summary": "The twelve decisions §20 asks be studied before they are taken — growing sales, forming a company, opening a branch, adding an activity, entering a market, moving activity or revenue between companies, importing, selling digital services abroad, hiring in a new country, distributing profits, changing the legal or tax structure, and crossing a registration threshold — each with whether this platform can model it and, where it cannot, which missing input stops it. Three are modelled, because their answers come from approved rules this platform actually holds. The other nine need a class of data nobody has curated: tariff taxonomies, formation-cost schedules, activity licence catalogues, nexus tests, intercompany records, payroll contribution tables, entity-form conversion treatment. Those are curation and legal sign-off rather than code, and a request naming one is refused by name with the reason rather than accepted and answered with empty blocks — because a scenario that came back with no obligations because nobody wrote the rules reads on a screen exactly like one that came back with no obligations because there are none. The modelled flag is read from one list, so the validator and the arithmetic cannot disagree. A catalogue rather than anybody's data, so it costs legal.view alone.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/simulations": {
+            "get": {
+                "operationId": "legalSimulationsIndex",
+                "summary": "The §20 scenarios this reader may run: their own, and any somebody chose to share. Each row holds the question — the scenario type, the date its rules are read on, the jurisdictions and the supposed figures — and no part of an answer, because a stored answer would go on saying what was true the day it was computed under a heading that says what the law requires. These are rows of the same table the finance simulator saves to, filtered to the ones carrying a legal half: there is no second scenario store.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalSimulationsStore",
+                "summary": "Save a legal scenario: the type, the date its rules are read on, the jurisdictions, and the figures it supposes. The catalogue version is stamped by the server and never taken from the request, because a scenario claiming a version it was not written against would be replayed under rules it never saw. An unmodelled type is refused by name with what is missing. A request whose words describe concealment, misrepresentation, under-declaration or a structure stated to have no purpose beyond its tax effect is refused with the reason in both languages and the refusal recorded — and a request that is not refused is NOT thereby certified lawful: where planning ends and avoidance begins is a qualified adviser's determination on the facts. Re-saving under the same name replaces the question and clears both the pinned rule versions and any approval, because each was about the supposition that has just changed. Nothing here writes to an obligation, a registration, a filing or the Odoo mirror.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}": {
+            "get": {
+                "operationId": "legalSimulationsShow",
+                "summary": "One scenario, with everything that would stop it being answered: a scenario type this platform no longer models, a catalogue version it no longer replays, a jurisdiction that has gone, and — the one that matters most — a rule version the last answer rested on that is no longer in force. A scenario the reader may not open answers 404 rather than 403, because a 403 would confirm that somebody in this business is thinking about distributing profits or crossing a registration limit.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}/approval": {
+            "post": {
+                "operationId": "legalSimulationsApproval",
+                "summary": "Ask for a planning scenario to be adopted as the plan. This creates the approval request and decides nothing: the decision is made on the shared approval surface, because §2 forbids a legal-only workflow engine beside the shared one. The payload a decider signs for is the supposition and never a figure computed from it, so editing the scenario invalidates the approval rather than carrying a decision onto a different question. An approved planning scenario is a record that somebody adopted a plan — not a finding that the law agrees with it, not a compliance status, and it enters no compliance count. A scenario that cannot be answered as it stands cannot be put up for a decision at all.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}/outcome": {
+            "get": {
+                "operationId": "legalSimulationsOutcome",
+                "summary": "The scenario's answer: the legal consequences it implies, the tax it would attract, the risks it raises with their potential exposure, the costs it would incur, and the lawful planning options an approved rule actually grants. Every entry cites the jurisdiction, the rule, the version and the source text behind it, and every money figure carries the simulated basis in both languages so the clients badge it as estimated. What it refuses is the point: a jurisdiction with no approved threshold rule answers unknown rather than \"not crossed\", a distribution with no withholding rate in force answers unknown rather than nought per cent, two approved rates in force are refused rather than chosen between, and a limit in one currency is never compared against a figure in another on an unstated rate. A cost nobody has researched is unavailable rather than an empty total that reads as free. The rule versions the answer rested on are recorded on the scenario, and a later reader whose pinned rule has been withdrawn gets a refusal naming it and its successor rather than a figure computed under the new one. Nothing here is a filing, a posted liability or a decided outcome, whoever has approved the plan.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -23439,7 +25661,7 @@
                 "properties": {
                     "user": {
                         "type": "object",
-                        "description": "The account, its permissions and its companies."
+                        "description": "The account and its permissions, the companies it may choose between (`companies`), and the ones a request that names none is answered for (`selected_company_ids`)."
                     },
                     "server_time": {
                         "type": "string",

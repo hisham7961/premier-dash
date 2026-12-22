@@ -74,15 +74,8 @@ and held by `ModuleBoundaryTest`.
 | Module | Owns | May depend on |
 |---|---|---|
 | `Access` | Users, roles, permissions, company and legal-entity scope, 2FA, audit, and OPS5's federated sign-in: verifying a provider's ID token, and the links that are the only route from one to an account here | `Platform` |
-| `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Quality`, `Reporting` |
+| `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Legal`, `Quality`, `Reporting` |
 | `Analytics` | KPI service, aggregations, trends, P&L, ageing | `Access`, `Intelligence`, `Money`, `Odoo`, `Sync` |
-`Access` depends on `Platform` for one thing only: federated sign-in reads Google's and
-Apple's `client_id` — and whether the owner has enabled either at all — from the integration
-vault, which is `Platform`'s. The alternative is a second place where a provider's credentials
-live, and OPS1 built that vault precisely so there would not be one. The dependency is
-deliberately one-way: `Platform` knows nothing about authentication, and `FederatedToken` reads
-the vault without writing to it.
-
 | `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
 | `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |
@@ -100,6 +93,18 @@ the vault without writing to it.
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |
 | `Tax` | Tax categories, classification, registration consistency | `Access` |
+
+`Access` depends on `Platform` for one thing only: federated sign-in reads Google's and
+Apple's `client_id` — and whether the owner has enabled either at all — from the integration
+vault, which is `Platform`'s. The alternative is a second place where a provider's credentials
+live, and OPS1 built that vault precisely so there would not be one. The dependency is
+deliberately one-way: `Platform` knows nothing about authentication, and `FederatedToken` reads
+the vault without writing to it.
+
+`Ai` depends on `Legal` so that the legal officer answers from recorded obligations, approved rules
+and their citations rather than from a model's memory of the law. Also one-way: `Legal` knows
+nothing about a model, and the tools import only `Legal\Workspace`, whose readings decide what may
+leave — no sensitive fact value, no stored rule trace — before a tool ever sees it.
 
 **This table was wrong in both directions until the pre-V4 review.** It had nine rows for a tree
 with seventeen directories — silent about `Intelligence` and `Ai`, the two largest — and the

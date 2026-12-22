@@ -31,7 +31,20 @@ class WhatIfScenario extends Model
             'definition_version' => 'integer',
             'shared' => 'boolean',
             'last_run_at' => 'datetime',
+
+            // V4 §20's legal half. Null on a V3 finance scenario, which is every row this table
+            // held before the simulator: the two are the same record with different parts of it
+            // filled in, because R20.1 forbids a second scenario table.
+            'legal_definition' => 'array',
+            'legal_definition_version' => 'integer',
+            'pinned_rule_versions' => 'array',
         ];
+    }
+
+    /** Whether this row carries a §20 legal supposition as well as a financial one. */
+    public function isALegalScenario(): bool
+    {
+        return $this->legal_scenario_type !== null;
     }
 
     public function user(): BelongsTo

@@ -135,8 +135,6 @@ class LegalEntityController extends Controller
             ->orderByDesc('effective_from')
             ->get();
 
-        $shareholding = $this->directory->shareholdingTotal($row->id);
-
         return response()->json([
             'data' => $this->present($row, $links) + [
                 'facts' => $facts->map(fn (LegalEntityFact $fact): array => $this->presentFact($fact, $request))->all(),
@@ -144,9 +142,7 @@ class LegalEntityController extends Controller
                     ->map($this->presentEstablishment(...))->all(),
                 'registrations' => $row->registrations()->orderBy('kind')->get()
                     ->map($this->presentRegistration(...))->all(),
-                // Null when nothing is recorded. §9: unknown is not the same as wrong, and a cap
-                // table nobody has entered must not read as one that fails to add up.
-                'shareholding' => $shareholding,
+                'shareholding' => $this->presentShareholding($this->directory->shareholdingTotal($row->id), $request),
             ],
         ]);
     }
@@ -483,6 +479,32 @@ class LegalEntityController extends Controller
             'filing_period_days' => $registration->filing_period_days,
             'notes' => $registration->notes,
         ];
+    }
+
+    /**
+     * Whether the recorded holdings add up, for a reader who may know what they are.
+     *
+     * The total is the masked percentages added together, and with one holder it IS the masked
+     * percentage. So it goes with them, and so does the direction it is out by: "under one hundred"
+     * beside one bulleted holder already says he does not own all of it.
+     *
+     * Null is nothing recorded. `withheld` is something recorded that this reader may not see. §9
+     * keeps the two apart: a cap table nobody has entered is a different fact from a private one.
+     *
+     * @param  array{total: string, problem: ?string}|null  $held
+     * @return array{total: ?string, problem: ?string, withheld: bool}|null
+     */
+    private function presentShareholding(?array $held, Request $request): ?array
+    {
+        if ($held === null) {
+            return null;
+        }
+
+        $mayRead = $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
+
+        return $mayRead
+            ? $held + ['withheld' => false]
+            : ['total' => null, 'problem' => null, 'withheld' => true];
     }
 
     /**

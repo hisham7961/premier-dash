@@ -43,6 +43,9 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\ClosingController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
@@ -51,12 +54,16 @@ use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
+use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
+use App\Http\Controllers\Api\V1\Legal\LegalCostController;
+use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
+use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
@@ -1094,6 +1101,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // And the same for §21's register: the severities, likelihoods, determinations,
                 // penalty bases and remediation moves. A client that hard-codes these is a client
                 // that disagrees with the database the first time one of them changes.
+                /*
+                | §22's and §23's catalogues. A client cannot draw a category filter, a severity
+                | chip or a greyed-out transition without them, and neither returns anybody's data,
+                | so both cost `legal.view` and nothing more.
+                |
+                | The correspondence catalogue also publishes `transmission: blocked`. R23.17 is
+                | explicit that an unavailable transmission step must read as unavailable rather
+                | than as a button that silently does nothing, and the honest statement belongs in
+                | the first payload a client fetches, not only on the screen.
+                */
+                Route::get('document-vocabulary', [LegalDocumentController::class, 'vocabulary'])
+                    ->name('document-vocabulary');
+                Route::get('correspondence-vocabulary', [LegalCorrespondenceController::class, 'vocabulary'])
+                    ->name('correspondence-vocabulary');
+
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
@@ -1132,10 +1154,64 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{study}/comparison', [ExpansionStudyController::class, 'comparison'])
                         ->whereNumber('study')->name('comparison');
 
+                    // R19.19's recommendations, which rest on the entity's own recorded facts and
+                    // cite every row they rest on. Its own route for the reason the comparison is:
+                    // the two read entirely different things, and a client wanting one should not
+                    // pay for the other.
+                    Route::get('{study}/recommendations', [ExpansionStudyController::class, 'recommendations'])
+                        ->whereNumber('study')->name('recommendations');
+
                     // Writing a study costs `legal.manage_entities`: it is a question about which
                     // legal person to create next, which is the authority that key names.
                     Route::post('/', [ExpansionStudyController::class, 'store'])
                         ->middleware('permission:legal.manage_entities')->name('store');
+                });
+
+                // §20's twelve scenario types, nine of them declared and not modelled with the
+                // missing input named. A catalogue and not anybody's data, so `legal.view` alone.
+                Route::get('simulation-types', [LegalSimulationController::class, 'types'])
+                    ->name('simulation-types');
+
+                /*
+                | §20's legal and tax simulator. A page of this centre and not a second workspace:
+                | §3 allows one legal main entry, and the V3 finance simulator at /what-if stays
+                | exactly where it is, answering the financial question it always answered.
+                |
+                | A §20 scenario IS a `what_if_scenarios` row — R20.1 forbids a second simulator, a
+                | legal-only baseline and a `legal_scenarios` table — so these routes reach the same
+                | records the finance library does, filtered to the ones carrying a legal half. A
+                | scenario the reader may not open answers 404 rather than 403: a 403 would confirm
+                | that somebody here is thinking about distributing profits or moving revenue.
+                |
+                | The outcome is its own route because computing it reads every pack, every rule
+                | version in force and every source behind them for each jurisdiction named, and a
+                | list that computed each row's answer would do that for scenarios nobody opened.
+                |
+                | Reads cost `legal.view`. The simulated revenue a sales-growth scenario starts from
+                | additionally needs `finance.view`, applied in the controller rather than on the
+                | route: without it the legal half still answers and the figure is withheld by name,
+                | because a statutory limit is public legal knowledge and this business's turnover
+                | is not.
+                */
+                Route::prefix('simulations')->name('simulations.')->group(function (): void {
+                    Route::get('/', [LegalSimulationController::class, 'index'])->name('index');
+                    Route::get('{scenario}', [LegalSimulationController::class, 'show'])
+                        ->whereNumber('scenario')->name('show');
+                    Route::get('{scenario}/outcome', [LegalSimulationController::class, 'outcome'])
+                        ->whereNumber('scenario')->name('outcome');
+
+                    // Writing one costs `legal.manage_entities`, the same key a study's write costs
+                    // and for the same reason: both are questions about which legal person to
+                    // create or change next.
+                    Route::post('/', [LegalSimulationController::class, 'store'])
+                        ->middleware('permission:legal.manage_entities')->name('store');
+
+                    // Asking for a plan to be adopted. The decision itself is made on the shared
+                    // approval surface: §2 forbids a legal-only workflow engine beside the shared
+                    // one, and an approval decided on its own route is how a second one starts.
+                    Route::post('{scenario}/approval', [LegalSimulationController::class, 'requestApproval'])
+                        ->whereNumber('scenario')
+                        ->middleware('permission:legal.manage_entities')->name('approval');
                 });
 
                 Route::prefix('entities')->name('entities.')->group(function (): void {
@@ -1205,6 +1281,29 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.history');
 
                     /*
+                    | §22's documents and §23's correspondence, read side.
+                    |
+                    | `legal.view` reaches the row; the words inside need
+                    | `legal.view_sensitive_parties`, applied in the presenter rather than at the
+                    | route, because a reader without it still has a filing cabinet to read and a
+                    | 403 here would tell them nothing they can act on.
+                    |
+                    | The download is NOT a read of a field — it is the bytes — and it sits under
+                    | `legal.manage_documents` with the writes below. R22.19 asks for retrieval to
+                    | be an authenticated, permission-gated route, and the grant that opens the
+                    | cabinet is not the grant that takes paper out of it.
+                    */
+                    Route::get('{entity}/documents', [LegalDocumentController::class, 'index'])
+                        ->whereNumber('entity')->name('documents.index');
+                    Route::get('{entity}/documents/{document}', [LegalDocumentController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('document')->name('documents.show');
+
+                    Route::get('{entity}/correspondence', [LegalCorrespondenceController::class, 'index'])
+                        ->whereNumber('entity')->name('correspondence.index');
+                    Route::get('{entity}/correspondence/{correspondence}', [LegalCorrespondenceController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('correspondence')->name('correspondence.show');
+
+                    /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.
                     |
                     | Recording a risk costs `legal.manage_obligations`, the same key the
@@ -1267,6 +1366,59 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('actions.store');
                             Route::post('{risk}/actions/{task}', [LegalRiskController::class, 'moveAction'])
                                 ->whereNumber('risk')->whereNumber('task')->name('actions.move');
+                        });
+
+                    /*
+                    | §22's writes and the download, on `legal.manage_documents` — the key whose
+                    | catalogue entry names this work in as many words: "Upload, classify, version
+                    | and retire legal documents, contracts, licences and obligation evidence."
+                    |
+                    | The grant is on the prefix, before `group()` — the only ordering that
+                    | enforces anything — so it covers the download as well as the upload, which is
+                    | what R22.19 and R23.20 both ask for. The existing attachment prefix records
+                    | the same reasoning at routes/api.php's `attachments` group.
+                    |
+                    | There is no DELETE. A document is superseded or retired, never removed: the
+                    | bytes go only through retention, which refuses while a hold is set, and a
+                    | route that deleted one would be a route around the hold.
+                    */
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/documents')->name('documents.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalDocumentController::class, 'store'])->name('store');
+                            Route::get('{document}/download', [LegalDocumentController::class, 'download'])
+                                ->whereNumber('document')->name('download');
+                            Route::post('{document}/expiry-verification', [LegalDocumentController::class, 'verifyExpiry'])
+                                ->whereNumber('document')->name('expiry-verification');
+                            Route::post('{document}/hold', [LegalDocumentController::class, 'hold'])
+                                ->whereNumber('document')->name('hold');
+                        });
+
+                    /*
+                    | §23's writes, on the same key: a government letter is a legal document that
+                    | happens to have arrived, and a reader who may file the licence may file the
+                    | notice about it.
+                    |
+                    | What is NOT on this key is the approval. `requestApproval` raises a request
+                    | and authorises nothing; deciding it costs `legal.approve_actions` and happens
+                    | through the approvals surface, which is the separation §4 asks for — the
+                    | person who prepares a reply is not, by holding this key, the person who lets
+                    | it go out.
+                    |
+                    | There is no `send`. See the controller: nothing in this application transmits.
+                    */
+                    Route::middleware('permission:legal.manage_documents')
+                        ->prefix('{entity}/correspondence')->name('correspondence.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalCorrespondenceController::class, 'store'])->name('store');
+                            Route::post('{correspondence}/approval-request', [LegalCorrespondenceController::class, 'requestApproval'])
+                                ->whereNumber('correspondence')->name('approval-request');
+                            Route::post('{correspondence}/state', [LegalCorrespondenceController::class, 'transition'])
+                                ->whereNumber('correspondence')->name('state');
+                            Route::post('{correspondence}/extraction-review', [LegalCorrespondenceController::class, 'review'])
+                                ->whereNumber('correspondence')->name('extraction-review');
                         });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
@@ -1690,6 +1842,62 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('control-tower.show');
 
                 /*
+                | §24's additional compliance modules.
+                |
+                | The directory first, because a client cannot draw the section without it: which of
+                | the nineteen modules exist, which have a record store behind them, which wait on a
+                | register or a list nobody has connected, and — where the request names an entity —
+                | whether each one applies to it at all. §24 forbids a navigation entry that opens
+                | onto nothing, and this is how a screen keeps that promise instead of hard-coding
+                | nineteen tiles that all look finished.
+                */
+                Route::get('compliance-modules', [ComplianceModuleController::class, 'index'])
+                    ->name('compliance-modules.index');
+
+                /*
+                | Sanctions screening (R24.10, R24.11). Under the entity, because a screening is a
+                | statement about one legal person's directors, shareholders and counterparties.
+                |
+                | `legal.view_sensitive_parties` on top of `legal.view`: the position carries no
+                | name, but a count of screened subjects is a count of this owner's people, and the
+                | route that answered it to a plain `legal.view` reader would be the cheaper way in.
+                | The figure is `unavailable` unless a run actually searched a dated list — never
+                | "clear", which this platform has no word for.
+                */
+                Route::get('entities/{legalEntity}/sanctions-screening', [ComplianceRecordController::class, 'screening'])
+                    ->whereNumber('legalEntity')
+                    ->middleware('permission:legal.view_sensitive_parties')
+                    ->name('sanctions-screening.show');
+
+                /*
+                | §24's internal-control framework (R24.26, R24.27). Over the scope rather than one
+                | entity: a control is a process somebody runs, and the same review often covers
+                | every entity a reader can see.
+                |
+                | `legal.view` alone. A control framework is about process, not parties, and the
+                | response carries no amounts — the exceptions it counts are failures of a review,
+                | not money.
+                */
+                Route::get('internal-controls', [ComplianceRecordController::class, 'controls'])
+                    ->name('internal-controls.index');
+
+                /*
+                | §4's legal cost outlook (R4.18) and §24's cost module (R24.25).
+                |
+                | Three keys and no total: money spent, money owed, and a projection with its own
+                | state, basis and horizon. The projection is computed by the shared forecast engine
+                | in the Intelligence module — Legal may not import it — and this route is the only
+                | place the three figures meet.
+                |
+                | `legal.view_financial_exposure`, the same key that gates every other money figure
+                | in this centre.
+                */
+                Route::get('entities/{legalEntity}/legal-costs', [LegalCostController::class, 'show'])
+                    ->whereNumber('legalEntity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('legal-costs.show');
+
+                /*
                  * §§10 and 12's tax position: what one entity's books recorded as tax over a
                  * period, against what an approved rule says it should have been.
                  *
@@ -1898,6 +2106,84 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('task')->name('assign');
                     });
                 });
+
+                /*
+                 * §12's closing workspace and §13's filing draft.
+                 *
+                 * Company-scoped, unlike the tax position next door: a close is of a set of books
+                 * and a book belongs to an Odoo company, while a filing names the legal entity. A
+                 * period outside this reader's company scope was never in the query, so `show`
+                 * answers 404 — the shape the directory and the obligations already use.
+                 *
+                 *   `legal.view`                  read the catalogue, the periods and one
+                 *                                 workspace. What a close asks for is a declared
+                 *                                 list, not anybody's data.
+                 *   the item's own permission     record a checklist item complete. Checked in
+                 *                                 `ClosingWorkspace` against the registry, not as
+                 *                                 middleware: the bank item costs what a bank
+                 *                                 balance costs on every other screen and the tax
+                 *                                 item what tax costs, so a close cannot be a
+                 *                                 cheaper address for either.
+                 *   `legal.manage_obligations`    open a period, raise and settle a missing-data
+                 *                                 entry, move the lifecycle, ask for a review.
+                 *   `legal.approve_actions`       ask for the final approval, and reopen an
+                 *                                 approved period. Undoing a sign-off costs what
+                 *                                 making it cost, and `reauth` sits on both.
+                 *
+                 * Nothing here submits anything. The approval stages are decided through the
+                 * existing `legal/approvals` routes, which is the one gate §2 allows; `ApprovalGate`
+                 * reads the deciding permission from the operation, so a middleware here would be a
+                 * second, coarser gate that could only ever disagree with it.
+                 */
+                Route::prefix('closing')->name('closing.')->group(function (): void {
+                    // Before `{period}`, so the literal segment is not read as an id.
+                    Route::get('catalogue', [ClosingController::class, 'catalogue'])->name('catalogue');
+                    Route::get('periods', [ClosingController::class, 'index'])->name('periods.index');
+                    Route::get('periods/{period}', [ClosingController::class, 'show'])
+                        ->whereNumber('period')->name('periods.show');
+
+                    Route::put('periods/{period}/checklist/{item}', [ClosingController::class, 'completeItem'])
+                        ->whereNumber('period')->name('checklist.complete');
+                    Route::delete('periods/{period}/checklist/{item}', [ClosingController::class, 'withdrawItem'])
+                        ->whereNumber('period')->name('checklist.withdraw');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
+                        Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
+                            ->whereNumber('period')->name('periods.state');
+                        Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
+                            ->whereNumber('period')->name('missing-data.store');
+                        Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
+                            ->whereNumber('blocker')->name('missing-data.settle');
+                        Route::post('periods/{period}/review', [ClosingController::class, 'requestReview'])
+                            ->whereNumber('period')->name('review.request');
+                    });
+
+                    // The two that undo or precede a sign-off: the grant no shipped role carries,
+                    // and the password typed again.
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('periods/{period}/approval', [ClosingController::class, 'requestApproval'])
+                            ->whereNumber('period')->name('approval.request');
+                        Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
+                            ->whereNumber('period')->name('reopen');
+                    });
+                });
+
+                /*
+                 * §13's filing draft: the tax position shaped like a submission to an authority.
+                 *
+                 * A read, and deliberately a read: nothing is produced, stored or sent. Where a
+                 * figure the statement needs is unavailable the draft is refused with every missing
+                 * figure named — a government statement must never carry a nought that stands in for
+                 * an unknown. External submission is disabled and the payload says so.
+                 *
+                 * Under the entity, like the tax position it is built from, because the entity is
+                 * what files. The two figure permissions are resolved by `TaxDisclosure` rather than
+                 * applied as middleware, so a reader holding one half gets that half and the other
+                 * named: a figure that vanishes reads as nought.
+                 */
+                Route::get('entities/{entity}/filing-draft', [ClosingController::class, 'filingDraft'])
+                    ->whereNumber('entity')->name('entities.filing-draft');
 
                 // The closed grammar itself: operators, input types, outcome fields per kind. A
                 // catalogue of what a rule may say, not of anybody's data, so it costs nothing beyond

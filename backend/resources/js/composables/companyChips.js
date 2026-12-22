@@ -254,9 +254,8 @@ export function companyChipStyle(company) {
  * the switcher to a single company, would get the same chip on every row, carrying no
  * information and costing a column.
  *
- * The empty selection is this store's "every company I may see" — not "none" — so it is read
- * as the grant. That convention differs from `meta.companies` on a server answer, where empty
- * means nothing was asked; see `scopeSummary` below.
+ * An empty selection is one that is not known yet, and until it is the rows keep their labels:
+ * a label too many costs a line, and one too few leaves a row nobody can place.
  *
  * @param {?Array<object>} granted every company the reader may see, as `auth.companies`
  * @param {?Array<number>} selected the switcher's selection, as `filters.companies`
@@ -276,22 +275,18 @@ export function companyChipsVisible(granted, selected) {
 /**
  * What the figures currently cover, for the control that says so.
  *
- * Deliberately not `scopeNaming` from `lib/scope.js`, which answers the same-shaped question
- * about a different thing. That one reads `meta.companies` off a server answer, where an empty
- * list means no company was asked for and the page must say so rather than claim "all"; this
- * one reads the switcher, where an empty selection is the store's own spelling of "every
- * company I may see". Sharing one function between the two would mean one of the two callers
- * printing the opposite of the truth, which is the bug `lib/scope.js` was written for.
+ * `lib/scope.js` answers the same question for a server's answer. This one is for the switcher,
+ * whose empty selection means the session has not said yet: `none`, and never "all".
  *
  * @param {?Array<object>} granted every company the reader may see
- * @param {?Array<number>} selected the switcher's selection; empty means all
- * @returns {{kind: 'all'|'one'|'several', id: ?number, count: number}}
+ * @param {?Array<number>} selected the switcher's selection
+ * @returns {{kind: 'none'|'all'|'one'|'several', id: ?number, count: number}}
  */
 export function scopeSummary(granted, selected) {
     const available = Array.isArray(granted) ? granted : [];
     const chosen = Array.isArray(selected) ? selected : [];
 
-    if (chosen.length === 0) return { kind: 'all', id: null, count: available.length };
+    if (chosen.length === 0) return { kind: 'none', id: null, count: 0 };
 
     // Every company, ticked one by one, is still every company. Guarded on the grant being
     // known: a reader whose grant has not arrived yet has none, and a selection is not "all"

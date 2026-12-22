@@ -97,14 +97,62 @@ final class RuleExpression
 
     public const ALL_IN = 'all_in';
 
+    /**
+     * Questions about a *part* of a set, named by rank.
+     *
+     * "The three largest shareholders", "the earliest expiry", "the two smallest holdings". A
+     * statute names a part of a set as often as it names the whole of one, and `any_in` and
+     * `all_in` cannot express it: they quantify over every member, and dropping the ones a rule
+     * does not reach is not something a membership question can do.
+     *
+     * Four keys, and each of them is there because the answer is not reproducible without it —
+     * `input`, the set; `from`, which end of the order ({@see Ordering::ENDS}); `take`, how many
+     * places; `values`, the literals. The end is stated rather than conventional because "the
+     * three largest" and "the three earliest" are the same question over opposite orders, and a
+     * default would make one of them the one nobody wrote.
+     *
+     * {@see Ordering} holds the hard part: what happens when the order runs out at exactly the
+     * place the rule cuts it, which is a tie, and which this grammar answers by refusing to pick
+     * rather than by picking.
+     *
+     * These are **not** in {@see self::SET_OPERATORS}. A set operator forfeits one of its two
+     * answers over an open record and keeps the other; an ordered one forfeits both, because an
+     * unrecorded row could be larger than everything we hold and change which members are selected
+     * at all — so neither direction is monotone and there is nothing to put in
+     * {@see self::NEEDS_A_CLOSED_RECORD}. See {@see self::ORDERED_OPERATORS}.
+     */
+    public const ANY_RANKED_IN = 'any_ranked_in';
+
+    public const ALL_RANKED_IN = 'all_ranked_in';
+
     /** @var list<string> */
     public const OPERATORS = [
         self::ALL, self::ANY, self::NOT, self::ALWAYS, self::COMPARE, self::IN, self::KNOWN,
-        self::ANY_IN, self::ALL_IN,
+        self::ANY_IN, self::ALL_IN, self::ANY_RANKED_IN, self::ALL_RANKED_IN,
     ];
 
     /** @var list<string> */
     public const SET_OPERATORS = [self::ANY_IN, self::ALL_IN];
+
+    /**
+     * The operators that select by rank, and the quantifier each puts over the selection.
+     *
+     * Keyed rather than listed, because the quantifier is what {@see Ordering::everySelectionAnswers()}
+     * switches on and a second mapping of operator to quantifier would be a second place for the
+     * two to disagree. The values are {@see self::ANY} and {@see self::ALL} — the same two words
+     * the boolean branches use, for the same meaning over a different collection.
+     *
+     * Every one of these needs a closed record in **both** directions, which is why they are a
+     * separate list rather than rows in {@see self::NEEDS_A_CLOSED_RECORD}: that table records
+     * which single answer an operator forfeits, and an operator that forfeits both has no row to
+     * write there.
+     *
+     * @var array<string, string>
+     */
+    public const ORDERED_OPERATORS = [
+        self::ANY_RANKED_IN => self::ANY,
+        self::ALL_RANKED_IN => self::ALL,
+    ];
 
     /**
      * The answer each set operator may not give without a closed record.
@@ -286,6 +334,7 @@ final class RuleExpression
             self::COMPARE => self::checkCompare($argument, $inputs, $problems, $path),
             self::IN => self::checkMembership(self::IN, $argument, $inputs, $problems, $path),
             self::ANY_IN, self::ALL_IN => self::checkMembership($operator, $argument, $inputs, $problems, $path),
+            self::ANY_RANKED_IN, self::ALL_RANKED_IN => self::checkRanked($operator, $argument, $inputs, $problems, $path),
             self::KNOWN => self::checkKnown($argument, $inputs, $problems, $path),
             default => null,
         };
@@ -365,11 +414,16 @@ final class RuleExpression
             return;
         }
 
-        if (($declared['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
+        if (RuleInputs::isASetReading((string) ($declared['reads'] ?? RuleInputs::READS_ONE))) {
             // A set asked a scalar question would have to pick a member, which is the ambiguity the
             // gap `the_entity_has_several_and_the_rule_reads_one` exists to refuse. Checked here as
             // well as in `checkMembership()` because `compare` does not share that path, and a
             // reading enforced on two of the three operators that read a value is not enforced.
+            //
+            // An **ordered** set is the one that makes this tempting: it carries a figure per
+            // member, so `compare` over it reads as if it could ask about "the largest". It cannot
+            // — the comparison would have to name which member's figure it meant, and the ordered
+            // operators are where that is said.
             $problems[] = 'a_set_cannot_be_read_as_one_value:'.$name;
 
             return;
@@ -444,7 +498,10 @@ final class RuleExpression
             return;
         }
 
-        $readsASet = ($declared['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET;
+        // Both set readings, because an ordered set is a set with more stated about it: asking
+        // `any_in` of a `reads: ordered_set` input is a question the evidence answers, and refusing
+        // it would make a curator declare the same facts twice to ask both questions of them.
+        $readsASet = RuleInputs::isASetReading((string) ($declared['reads'] ?? RuleInputs::READS_ONE));
         $isASetOperator = in_array($operator, self::SET_OPERATORS, true);
 
         if ($readsASet && ! $isASetOperator) {
@@ -464,6 +521,102 @@ final class RuleExpression
         // expression — so tightening `in` now would turn stored active rules into uncaught
         // exceptions with no remedy available to anybody.
         if ($isASetOperator && count($values) > self::MAX_SET_VALUES) {
+            $problems[] = 'too_many_values:'.$path.'.'.$operator;
+
+            return;
+        }
+
+        $type = (string) ($declared['type'] ?? '');
+
+        foreach ($values as $value) {
+            $problems = array_merge($problems, RuleInputs::problemsWithValue($type, $value, $name));
+        }
+    }
+
+    /**
+     * `any_ranked_in` and `all_ranked_in`: one input, one stated end, one count of places, one list.
+     *
+     * Every refusal here is an **authoring-time** one, for the reason `RuleInputs` gives: the
+     * evaluator revalidates and throws, `ObligationEngine` has no catch around it, and a
+     * declaration that is wrong in a way only the engine notices aborts an entity's whole
+     * evaluation rather than degrading one obligation to unknown.
+     *
+     * The reading is the load-bearing check. `reads: ordered_set` is what says a position travels
+     * with each member, and an ordered question over a plain `reads: set` input has nothing to
+     * order by — it would either answer over an invented order or answer `unknown` for ever with
+     * nothing saying why. Refused when it is written.
+     *
+     * @param  array<string, array{type: string, unit?: string, values?: list<string>, reads?: string}>  $inputs
+     * @param  list<string>  $problems
+     */
+    private static function checkRanked(
+        string $operator,
+        mixed $argument,
+        array $inputs,
+        array &$problems,
+        string $path,
+    ): void {
+        if (! is_array($argument)) {
+            $problems[] = 'not_a_ranked_question:'.$path;
+
+            return;
+        }
+
+        if (array_diff(array_keys($argument), ['input', 'from', 'take', 'values']) !== []) {
+            $problems[] = 'unknown_keys:'.$path.'.'.$operator;
+        }
+
+        $name = $argument['input'] ?? null;
+
+        if (! is_string($name) || $name === '') {
+            $problems[] = 'missing:input:'.$path;
+
+            return;
+        }
+
+        $declared = $inputs[$name] ?? null;
+
+        if ($declared === null) {
+            $problems[] = 'undeclared_input:'.$name;
+
+            return;
+        }
+
+        if (($declared['reads'] ?? RuleInputs::READS_ONE) !== RuleInputs::READS_ORDERED_SET) {
+            $problems[] = 'the_order_is_not_declared_for_this_input:'.$name;
+        }
+
+        $from = $argument['from'] ?? null;
+
+        if (! is_string($from) || ! in_array($from, Ordering::ENDS, true)) {
+            // Never defaulted. "The three largest" and "the three earliest" are the same question
+            // over opposite orders, and an omitted end would silently make one of them mean the
+            // other.
+            $problems[] = 'the_end_of_the_order_is_not_stated:'.$path;
+        }
+
+        $take = $argument['take'] ?? null;
+
+        if (! is_int($take) || $take < 1) {
+            // A float never: `take` counts places, and 2.5 places is not a rank. Zero places is a
+            // rule that selects nothing and asks a question of it, which is the vacuous branch
+            // `walkBranch()` refuses for an empty `all` and for the same reason.
+            $problems[] = 'the_number_of_places_is_not_a_rank:'.$path;
+        } elseif ($take > Ordering::MAX_PLACES) {
+            // Past this the rule is asking about the whole set, which `any_in` and `all_in` answer
+            // without needing an order — and without forfeiting the direction an order forfeits.
+            $problems[] = 'too_many_places:'.$path;
+        }
+
+        $values = $argument['values'] ?? null;
+
+        if (! is_array($values) || ! array_is_list($values) || $values === []) {
+            $problems[] = 'needs_values:'.$path.'.'.$operator;
+
+            return;
+        }
+
+        if (count($values) > self::MAX_SET_VALUES) {
             $problems[] = 'too_many_values:'.$path.'.'.$operator;
 
             return;
@@ -509,7 +662,10 @@ final class RuleExpression
         }
 
         foreach ($node as $key => $argument) {
-            if (in_array($key, [self::COMPARE, self::IN, self::KNOWN, self::ANY_IN, self::ALL_IN], true)
+            if (in_array($key, [
+                self::COMPARE, self::IN, self::KNOWN, self::ANY_IN, self::ALL_IN,
+                self::ANY_RANKED_IN, self::ALL_RANKED_IN,
+            ], true)
                 && is_array($argument)
                 && is_string($argument['input'] ?? null)) {
                 $names[] = $argument['input'];

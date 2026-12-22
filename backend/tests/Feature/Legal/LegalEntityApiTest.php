@@ -151,6 +151,37 @@ final class LegalEntityApiTest extends TestCase
         $this->assertSame('Fatima Al-Sabah', $seen[LegalFactKey::SHAREHOLDER]['value']['name']);
     }
 
+    /** One holder's total is that holder's percentage, printed under the bullets that hide it. */
+    #[Test]
+    public function the_total_of_masked_holdings_is_withheld_with_them(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+        $plain = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+        $url = '/api/v1/legal/entities/'.$entity->id;
+
+        // Nothing recorded is null for this reader too: there is nothing to keep from them.
+        $before = $this->actingAs($plain)->getJson($url)->assertOk();
+        $this->assertNull($before->json('data.shareholding'));
+
+        $this->factOn($entity, LegalFactKey::SHAREHOLDER, ['name' => 'Fatima Al-Sabah', 'percentage' => 61.5]);
+
+        $body = $this->actingAs($plain)->getJson($url)->assertOk();
+        $this->assertSame(
+            ['total' => null, 'problem' => null, 'withheld' => true],
+            $body->json('data.shareholding'),
+        );
+        // Anywhere in the body, not only where it was found.
+        $this->assertStringNotContainsString('61.5', (string) $body->getContent());
+
+        $trusted = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], [$first->id]);
+        $this->assertSame(
+            ['total' => '61.5000', 'problem' => 'under_one_hundred', 'withheld' => false],
+            $this->actingAs($trusted)->getJson($url)->assertOk()->json('data.shareholding'),
+        );
+    }
+
     #[Test]
     public function the_note_beside_a_masked_fact_is_masked_with_it(): void
     {

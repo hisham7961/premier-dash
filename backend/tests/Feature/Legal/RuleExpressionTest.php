@@ -38,6 +38,12 @@ final class RuleExpressionTest extends TestCase
                 'source' => RuleInputs::FROM_SUPPLIED,
                 'reads' => RuleInputs::READS_SET,
             ],
+            'holdings' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SUPPLIED,
+                'reads' => RuleInputs::READS_ORDERED_SET,
+                'order_unit' => 'percent',
+            ],
         ];
     }
 
@@ -71,6 +77,12 @@ final class RuleExpressionTest extends TestCase
             'known' => ['known' => ['input' => 'turnover_12m']],
             'any_in' => ['any_in' => ['input' => 'activities', 'values' => ['logistics', 'retail']]],
             'all_in' => ['all_in' => ['input' => 'activities', 'values' => ['logistics', 'retail']]],
+            'any_ranked_in' => ['any_ranked_in' => [
+                'input' => 'holdings', 'from' => 'highest', 'take' => 3, 'values' => ['alpha'],
+            ]],
+            'all_ranked_in' => ['all_ranked_in' => [
+                'input' => 'holdings', 'from' => 'lowest', 'take' => 1, 'values' => ['alpha'],
+            ]],
         ];
 
         self::assertSame(

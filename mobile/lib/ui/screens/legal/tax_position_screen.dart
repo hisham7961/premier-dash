@@ -32,6 +32,7 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
@@ -353,39 +354,17 @@ class _Chooser extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    String nameOf(Map<String, dynamic> row) {
-      final arabic = '${row['name_ar'] ?? ''}';
-
-      return strings.isArabic && arabic.isNotEmpty ? arabic : '${row['name'] ?? ''}';
-    }
-
     return SectionCard(
       title: strings('legal.tax.entity'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DropdownButtonFormField<int>(
-            initialValue: entityId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: strings('legal.tax.entity')),
-            items: [
-              for (final row in entities.whereType<Map>())
-                DropdownMenuItem<int>(
-                  value: (row['id'] as num?)?.toInt(),
-                  child: Text(nameOf(row.cast<String, dynamic>()), overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: onEntity,
-          ),
+          EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: period.key,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: strings('legal.tax.period')),
-            items: [
-              for (final row in periods)
-                DropdownMenuItem<String>(value: row.key, child: Text(row.label(strings))),
-            ],
+          ChoiceMenu<String>(
+            value: period.key,
+            label: strings('legal.tax.period'),
+            choices: [for (final row in periods) (row.key, row.label(strings))],
             onChanged: (key) {
               if (key != null) onPeriod(key);
             },

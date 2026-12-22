@@ -1,25 +1,76 @@
 /*
- * The Legal & Compliance Center's modules — V4 §3's "multiple internal modules".
+ * The Legal & Compliance Center's pages and the groups they sit in — V4 §3 and the owner's §35.
  *
- * One list, read by the strip that draws the tabs and by the test that holds those tabs to the
- * router's own permission table. Two copies of this would drift, and the way it would show is a
- * reader following a tab the center drew for them into `/forbidden`.
+ * One list, read by the navigation and by the test that holds it to the router's permission table.
+ * `permission` is the route's whole requirement, so the center never draws a link into
+ * `/forbidden`. A page is added here together with its route and its label, and not before it
+ * exists: an entry that opens nothing is a worse answer than no entry.
  *
- * `permission` is the FULL requirement the router guard enforces for that path, not a plausible
- * subset — the same rule `router.js` records for `/admin/*`. `/legal/tax` therefore carries the
- * administration pair: §3 migrates where the tax screen is reached from and does not change who
- * may read it, so the migrated route keeps the gate it had at `/admin/tax`.
- *
- * Modules are added here as they are built. §3 proposes thirteen groupings and §35 asks at
- * release that every module have an entry; a tab drawn over a screen that does not exist yet
- * answers "where is my data" worse than no tab does, and makes the center look finished when it
- * is not. `docs/v4/IMPLEMENTATION_TRACKER.md` records which remain.
+ * `/legal/tax` keeps the administration pair it had at `/admin/tax`: moving a screen changes where
+ * it is reached from and not who may read it.
  */
-export const LEGAL_MODULES = [
-    { to: '/legal', key: 'overview', permission: ['legal.view'], exact: true },
-    { to: '/legal/approvals', key: 'approvals', permission: ['legal.view'], exact: false },
-    { to: '/legal/tax-position', key: 'taxPosition', permission: ['legal.view'], exact: false },
-    { to: '/legal/thresholds', key: 'thresholds', permission: ['legal.view'], exact: false },
-    { to: '/legal/governance', key: 'governance', permission: ['legal.view'], exact: false },
-    { to: '/legal/tax', key: 'tax', permission: ['admin.view', 'admin.manage_settings'], exact: false },
+
+/** §3's groups, in the order the center draws them. A group with nothing to open is not drawn. */
+export const LEGAL_GROUPS = [
+    'overview',
+    'companies',
+    'rules',
+    'tax',
+    'audit',
+    'industry',
+    'crossBorder',
+    'risks',
+    'documents',
+    'work',
+    'advisors',
+    'assistant',
+    'settings',
 ];
+
+export const LEGAL_MODULES = [
+    { to: '/legal', key: 'overview', group: 'overview', permission: ['legal.view'] },
+
+    { to: '/legal/entities', key: 'entities', group: 'companies', permission: ['legal.view'] },
+    { to: '/legal/governance', key: 'governance', group: 'companies', permission: ['legal.view'] },
+
+    { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
+
+    { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
+];
+
+/**
+ * The page an address belongs to: its own, or the list a record was opened from.
+ *
+ * Matched on whole segments, because `/legal/tax` is not a parent of `/legal/tax-position`.
+ */
+export function legalModuleAt(path) {
+    const at = String(path ?? '').replace(/\/+$/, '');
+
+    return LEGAL_MODULES
+        .filter(({ to }) => at === to || (to !== '/legal' && at.startsWith(`${to}/`)))
+        .sort((a, b) => b.to.length - a.to.length)[0] ?? null;
+}
+
+/**
+ * What this reader can open, group by group, with the page they are on marked.
+ *
+ * @param {(permission: string) => boolean} can
+ * @param {string} path
+ * @returns {Array<{key: string, to: string, current: boolean, pages: Array<{to: string, key: string, current: boolean}>}>}
+ */
+export function legalNavigation(can, path) {
+    const here = legalModuleAt(path);
+
+    return LEGAL_GROUPS
+        .map((key) => {
+            const pages = LEGAL_MODULES
+                .filter((module) => module.group === key && module.permission.every((held) => can(held)))
+                .map((module) => ({ to: module.to, key: module.key, current: module === here }));
+
+            return { key, to: pages[0]?.to ?? null, current: pages.some((page) => page.current), pages };
+        })
+        .filter((group) => group.pages.length > 0);
+}

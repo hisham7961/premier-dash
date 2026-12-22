@@ -280,9 +280,7 @@ test('a reader granted one company never sees a chip', () => {
     assert.equal(companyChipsVisible(null, null), false);
 });
 
-test('an empty selection is every company the reader may see, so the chip is shown', () => {
-    // The store's own convention, and the case the owner described: "when I am showing all the
-    // companies I want to know which company this customer is under".
+test('rows keep their label until it is known which companies are shown', () => {
     assert.equal(companyChipsVisible(granted(3), []), true);
     assert.equal(companyChipsVisible(granted(2), []), true);
 });
@@ -298,22 +296,20 @@ test('narrowing to a single company suppresses the chip again', () => {
  * ------------------------------------------------------------------ */
 
 test('the scope pill names all, one, or a count', () => {
-    assert.deepEqual(scopeSummary(granted(3), []), { kind: 'all', id: null, count: 3 });
+    assert.deepEqual(scopeSummary(granted(3), [1, 2, 3]), { kind: 'all', id: null, count: 3 });
     assert.deepEqual(scopeSummary(granted(3), [2]), { kind: 'one', id: 2, count: 1 });
     assert.deepEqual(scopeSummary(granted(3), [2, 3]), { kind: 'several', id: null, count: 2 });
 });
 
-test('every company ticked by hand is still every company', () => {
-    assert.equal(scopeSummary(granted(3), [1, 2, 3]).kind, 'all');
+test('a selection that is not known yet is not called every company', () => {
+    assert.deepEqual(scopeSummary(granted(3), []), { kind: 'none', id: null, count: 0 });
+    assert.match(SCOPE_PILL, /scope\.kind === 'none'">\{\{ t\('filters\.companies'\) \}\}/);
 });
 
 test('a selection is not "all" of a grant that has not arrived', () => {
     /*
-     * The failure `lib/scope.js` was written for, in its mirror image: with no grant known,
-     * `selected.length === granted.length` is true of two empty lists and of nothing else
-     * useful. Here the empty selection is already "all", so the guard is about the other
-     * shape — a selection standing while `auth.companies` is still empty, which is the state
-     * between a reload and the first `/auth/me`.
+     * A selection stands while `auth.companies` is still empty between a reload and the first
+     * `/auth/me`, and it is not "all" of nothing.
      */
     assert.deepEqual(scopeSummary([], [7]), { kind: 'one', id: 7, count: 1 });
     assert.deepEqual(scopeSummary([], [7, 8]), { kind: 'several', id: null, count: 2 });

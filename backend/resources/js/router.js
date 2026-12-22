@@ -264,9 +264,11 @@ export const routes = [
      *
      * `/legal/tax` is the pre-V4 tax screen at its new address. It keeps the administration
      * section's pair, which is what it required at `/admin/tax`: consolidating a menu must not
-     * quietly revoke a screen, nor quietly widen it. `lib/legalModules.js` holds the list the
-     * center's strip draws from, and `router.test.mjs` holds that list to these two rows — a
-     * strip that disagrees with this table draws links into `/forbidden`.
+     * quietly revoke a screen, nor quietly widen it.
+     *
+     * Every page of the center is a child of the one record below, with its whole address and its
+     * own permission. `lib/legalModules.js` lists them for the center's navigation, and
+     * `legalModules.test.mjs` holds the two lists together: a page is added to both.
      *
      * §3 also requires that "a direct route must revalidate permissions; saved URLs do not grant
      * access". `permissionGuard` runs on every navigation including a direct one, and the server
@@ -274,68 +276,106 @@ export const routes = [
      */
     {
         path: '/legal',
-        name: 'legal.overview',
-        component: () => import('./pages/legal/ControlTowerPage.vue'),
-        meta: { permission: 'legal.view' },
-    },
-    {
-        path: '/legal/tax',
-        name: 'legal.tax',
-        component: () => import('./pages/admin/TaxPage.vue'),
-        meta: { permission: admin('admin.manage_settings') },
-    },
-    /*
-     * §§10 and 12's tax position, which is a different screen from `/legal/tax` and not a tab of
-     * it: that one is what the owner recorded about each company's tax registration, this one is
-     * what the books recorded as tax over a filing period against what an approved rule says it
-     * should have been. The guard asks for `legal.view` alone because the figures are gated
-     * individually by the server — `finance.view_tax` for the record and
-     * `legal.view_financial_exposure` for the estimate — and a reader holding one of the two has
-     * a screen worth opening. A reader holding neither is refused by the route behind it, which
-     * is where that decision belongs.
-     */
-    {
-        path: '/legal/tax-position',
-        name: 'legal.taxPosition',
-        component: () => import('./pages/legal/TaxPositionPage.vue'),
-        meta: { permission: 'legal.view' },
-    },
-    /*
-     * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
-     * it, and a reader who may open the centre may see that something needs a decision. The
-     * authority to decide is the one each operation names, which the server checks per request —
-     * a route guard here would be a second, coarser gate that could only disagree with it.
-     */
-    {
-        path: '/legal/approvals',
-        name: 'legal.approvals',
-        component: () => import('./pages/legal/ApprovalsPage.vue'),
-        meta: { permission: 'legal.view' },
-    },
-    /*
-     * §10's registration thresholds. `legal.view` alone, because the limits themselves are
-     * public legal knowledge already readable through the rule registry; the figure beside each
-     * costs `finance.view` and the server withholds it by name, so a reader without it still has
-     * a screen worth opening — which limits exist, and what each says.
-     */
-    {
-        path: '/legal/thresholds',
-        name: 'legal.thresholds',
-        component: () => import('./pages/legal/ThresholdsPage.vue'),
-        meta: { permission: 'legal.view' },
-    },
-    /*
-     * §18's governance register. `legal.view` alone opens it, as every other read in the centre
-     * does: the server masks the twelve sensitive kinds by `legal.view_sensitive_parties` and gates
-     * every write by its own permission, so a reader with `legal.view` has a screen worth opening —
-     * the register, the dates, and what stands behind the company's existence. A route guard asking
-     * for more would be a second, coarser gate that could only disagree with the server's.
-     */
-    {
-        path: '/legal/governance',
-        name: 'legal.governance',
-        component: () => import('./pages/legal/GovernancePage.vue'),
-        meta: { permission: 'legal.view' },
+        component: () => import('./pages/legal/LegalCenter.vue'),
+        children: [
+            {
+                path: '/legal',
+                name: 'legal.overview',
+                component: () => import('./pages/legal/ControlTowerPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/tax',
+                name: 'legal.tax',
+                component: () => import('./pages/admin/TaxPage.vue'),
+                meta: { permission: admin('admin.manage_settings') },
+            },
+            /*
+             * §§10 and 12's tax position, which is a different screen from `/legal/tax` and not a tab of
+             * it: that one is what the owner recorded about each company's tax registration, this one is
+             * what the books recorded as tax over a filing period against what an approved rule says it
+             * should have been. The guard asks for `legal.view` alone because the figures are gated
+             * individually by the server — `finance.view_tax` for the record and
+             * `legal.view_financial_exposure` for the estimate — and a reader holding one of the two has
+             * a screen worth opening. A reader holding neither is refused by the route behind it, which
+             * is where that decision belongs.
+             */
+            {
+                path: '/legal/tax-position',
+                name: 'legal.taxPosition',
+                component: () => import('./pages/legal/TaxPositionPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * §10's other tax types — withholding, payroll and customs. A separate screen from the tax
+             * position and not a tab of it, because it answers a different kind of question: the sales tax
+             * has a recorded figure to compare its estimate against and these three have none, so most of
+             * what this screen shows is an honest unavailable with the reason named.
+             *
+             * The same `legal.view` guard, for the same reason as the tax position: the server gates the
+             * figures individually — `finance.view_tax` for the base, `legal.view_financial_exposure` for
+             * the estimate — and refuses a reader holding neither at the route behind this one.
+             */
+            {
+                path: '/legal/other-taxes',
+                name: 'legal.otherTaxes',
+                component: () => import('./pages/legal/OtherTaxesPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * §5's legal entities: the identity half of the centre, and where the names in every other
+             * screen's entity chooser come from. Read-only — §5's writes carry an approval behind them and
+             * are their own piece of work, and half a write surface strands a reader inside a mistake.
+             *
+             * `legal.view`, like every other read in the module. The masking inside it is narrower and the
+             * server applies it per fact: `legal.view_sensitive_parties` decides whether a shareholding, a
+             * beneficial owner, a bank account or an advisor comes back with its values or with bullets, and
+             * a reader without it still has a register worth reading.
+             */
+            {
+                path: '/legal/entities',
+                name: 'legal.entities',
+                component: () => import('./pages/legal/EntitiesPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
+             * it, and a reader who may open the centre may see that something needs a decision. The
+             * authority to decide is the one each operation names, which the server checks per request —
+             * a route guard here would be a second, coarser gate that could only disagree with it.
+             */
+            {
+                path: '/legal/approvals',
+                name: 'legal.approvals',
+                component: () => import('./pages/legal/ApprovalsPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * §10's registration thresholds. `legal.view` alone, because the limits themselves are
+             * public legal knowledge already readable through the rule registry; the figure beside each
+             * costs `finance.view` and the server withholds it by name, so a reader without it still has
+             * a screen worth opening — which limits exist, and what each says.
+             */
+            {
+                path: '/legal/thresholds',
+                name: 'legal.thresholds',
+                component: () => import('./pages/legal/ThresholdsPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            /*
+             * §18's governance register. `legal.view` alone opens it, as every other read in the centre
+             * does: the server masks the twelve sensitive kinds by `legal.view_sensitive_parties` and gates
+             * every write by its own permission, so a reader with `legal.view` has a screen worth opening —
+             * the register, the dates, and what stands behind the company's existence. A route guard asking
+             * for more would be a second, coarser gate that could only disagree with the server's.
+             */
+            {
+                path: '/legal/governance',
+                name: 'legal.governance',
+                component: () => import('./pages/legal/GovernancePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+        ],
     },
 
     /*

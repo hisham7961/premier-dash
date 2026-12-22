@@ -23,6 +23,23 @@ final class TaskClass
     /** @var list<string> */
     public const COMPLEXITIES = [self::SIMPLE, self::STANDARD, self::COMPLEX];
 
+    /**
+     * Every sentence the classifier gives as its reason, with its Arabic.
+     *
+     * A turn stores the English sentence as it was said that day. The Arabic is looked up on read,
+     * so an owner reading the history in Arabic is not handed the one line of it in English.
+     *
+     * @var array<string, string>
+     */
+    public const REASONS_AR = [
+        'the question names the task' => 'السؤال يسمّي المهمة',
+        'the question\'s vocabulary' => 'مفردات السؤال',
+        'the record the reader is looking at' => 'السجل المعروض أمام القارئ',
+        'the question\'s vocabulary and the record the reader is looking at' => 'مفردات السؤال والسجل المعروض أمام القارئ',
+        'nothing in the question placed it' => 'لا شيء في السؤال يحدّد موضعه',
+        'the specialist for this question needs a permission the reader does not hold' => 'المختص بهذا السؤال يحتاج صلاحية لا يملكها القارئ',
+    ];
+
     public function __construct(
         public readonly string $task,
         public readonly AgentProfile $agent,

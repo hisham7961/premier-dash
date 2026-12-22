@@ -64,6 +64,79 @@ final class Attachments
             throw AttachmentRefused::tooMany(Limits::perConversation());
         }
 
+        return $this->ingest(
+            $file,
+            $user,
+            $companies->ids(),
+            sprintf('ai-attachments/%d/%d', $user->id, $conversation->id),
+            ['ai_conversation_id' => $conversation->id],
+        );
+    }
+
+    /**
+     * Take a file and attach it to a legal entity — V4 §22's document centre.
+     *
+     * The same pipeline, the same order, the same refusals. §22 forbids a second uploader, and
+     * that is why this widens the class rather than copying it: a document centre with its own
+     * intake would grow its own accepted-type list, its own byte-sniff and its own injection
+     * scanner, and all three would drift from these. A second fence string in particular would
+     * mean `Quoted::defuse()` no longer covers the markers in use, and a government letter could
+     * forge the application's own voice.
+     *
+     * Two things differ from a conversation upload, and only two.
+     *
+     * **No conversation ceiling.** `Limits::perConversation()` bounds how many files one chat may
+     * carry, which is sensible for a chat and nonsense for a company's filing cabinet: twenty
+     * documents is a fortnight of trading. The size limit and every type check still apply.
+     *
+     * **A path keyed by the legal entity**, because the file belongs to the legal person and not
+     * to whoever happened to upload it. The name is still a generated ULID and the reader's own
+     * filename is still never part of a path — that is where a `../` goes somewhere.
+     *
+     * `$companyIds` is the company scope the document inherits; the caller resolves it from the
+     * entity's *verified* links, so an unverified link cannot widen who reaches the file.
+     * `AiAttachment::stillReadableBy()` then applies the same revocation rule a chat attachment
+     * gets: lose a company, lose the files scoped to it.
+     *
+     * @param  list<int>  $companyIds
+     *
+     * @throws AttachmentRefused
+     */
+    public function storeForLegalEntity(
+        int $legalEntityId,
+        User $user,
+        array $companyIds,
+        UploadedFile $file,
+    ): AiAttachment {
+        return $this->ingest(
+            $file,
+            $user,
+            $companyIds,
+            sprintf('legal-documents/%d', $legalEntityId),
+            ['legal_entity_id' => $legalEntityId],
+        );
+    }
+
+    /**
+     * The one path from an uploaded file to bytes on the private disk and a row describing them.
+     *
+     * Every step either refuses or records, in the order the class docblock sets out. `$owner` is
+     * the only thing that differs between the two callers, and a database CHECK requires exactly
+     * one owner column to be set — a row with neither would be a file nothing reaches and
+     * nothing deletes, and a row with both would be a file reachable through two grants.
+     *
+     * @param  list<int>  $companyIds
+     * @param  array<string, mixed>  $owner
+     *
+     * @throws AttachmentRefused
+     */
+    private function ingest(
+        UploadedFile $file,
+        User $user,
+        array $companyIds,
+        string $directory,
+        array $owner,
+    ): AiAttachment {
         if (! $file->isValid()) {
             throw AttachmentRefused::upload();
         }
@@ -102,9 +175,8 @@ final class Attachments
 
         $hash = (string) hash_file('sha256', $file->getRealPath());
         $path = sprintf(
-            'ai-attachments/%d/%d/%s.%s',
-            $user->id,
-            $conversation->id,
+            '%s/%s.%s',
+            $directory,
             (string) Str::ulid(),
             $extension,
         );
@@ -120,9 +192,9 @@ final class Attachments
         [$text, $flags] = $this->inspect($extraction->text);
 
         return AiAttachment::query()->create([
-            'ai_conversation_id' => $conversation->id,
+            ...$owner,
             'user_id' => $user->id,
-            'company_ids' => $companies->ids(),
+            'company_ids' => $companyIds,
             'original_name' => $name,
             'mime' => $mime,
             'extension' => $extension,

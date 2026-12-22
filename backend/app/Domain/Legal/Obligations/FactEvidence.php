@@ -347,6 +347,26 @@ final class FactEvidence
             return [null, 'nobody_recorded_it'];
         }
 
+        if (($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_ORDERED_SET) {
+            /*
+             * An ordered set needs a figure per member to order by, and `legal_entity_facts` holds
+             * no such column: a `shareholder` row carries a percentage and a `licensed_activity`
+             * row carries nothing comparable, so there is no field this path could project as a
+             * position for an arbitrary kind. Said as a named gap rather than left to fall through
+             * to the scalar read, which would report `the_entity_has_several_and_the_rule_reads_one`
+             * — a true sentence about the wrong problem, and one that sends a curator to fix the
+             * rule's reading when the reading is right and the evidence is not there.
+             *
+             * It is also not a gap worth closing from here while it stands: `SetCompleteness`
+             * permits `fact` only `the_record_is_open`, and an ordered question over an open record
+             * is unknown in both directions, so an ordered set assembled from facts would answer
+             * unknown however the positions were filled in. The route that uses the ordered
+             * quantifier today is the simulator, where the caller states both the positions and
+             * that the list is whole.
+             */
+            return [null, 'the_record_states_no_order_for_this_kind'];
+        }
+
         if (($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
             return self::set($key, $type, $facts, $input);
         }

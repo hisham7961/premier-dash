@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\ControlTower;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +38,10 @@ use Illuminate\Http\Request;
  */
 class LegalControlTowerController extends Controller
 {
-    public function __construct(private readonly ControlTower $tower) {}
+    public function __construct(
+        private readonly ControlTower $tower,
+        private readonly LegalCostOutlook $outlook,
+    ) {}
 
     /**
      * Every §4 indicator, each with its state, its reason where it has none, and its denominator.
@@ -46,9 +51,17 @@ class LegalControlTowerController extends Controller
         // `hasPermission`, which is how this platform asks — `can()` goes through Laravel's gate and
         // this codebase registers no ability by that name, so it would answer false for everybody and
         // the figures would be withheld from the readers entitled to them.
+        $maySeeExposure = $request->user()?->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) === true;
+
         $figures = $this->tower->figures(
             null,
-            $request->user()?->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE) === true,
+            $maySeeExposure,
+            // R4.18's third figure. This action is the composition root: the Control Tower reads the
+            // recorded spend and answers which currency and which months it covers, and the forecast
+            // engine — which §2 does not let the Legal module import — fits the line here. The
+            // projection comes back as its own `Metric` and is published under its own key, so the
+            // two recorded figures and the estimate are never one number.
+            $maySeeExposure ? $this->legalCostForecast() : null,
         );
 
         return response()->json([
@@ -62,7 +75,31 @@ class LegalControlTowerController extends Controller
                 'coverage_note' => __('legal.tower_no_coverage_is_not_compliance'),
                 'score_note' => __('legal.tower_score_publishes_its_denominator'),
                 'due_soon_days' => ControlTower::DUE_SOON_DAYS,
+                'legal_cost_note' => __('legal.costs_are_never_one_number'),
             ],
         ]);
+    }
+
+    /**
+     * The projection, or null where there is no single set of books to project.
+     *
+     * Null rather than an unavailable `Metric`: the Control Tower already holds the two sentences
+     * that say which of the reasons applies, in both languages, beside the recorded figures it
+     * withheld for the same cause. A second wording invented here would drift from those.
+     */
+    private function legalCostForecast(): ?Metric
+    {
+        $basis = $this->tower->legalCostHistory();
+
+        if ($basis === null || $basis['history'] === []) {
+            return null;
+        }
+
+        return $this->outlook->project(
+            $basis['history'],
+            $basis['currency'],
+            3,
+            $basis['months_without_a_rate'],
+        );
     }
 }

@@ -74,19 +74,24 @@ test('choosing companies sends exactly one switch request, naming them', async (
     assert.deepEqual(filters.query.companies, [3, 7]);
 });
 
-test('clearing the selection is a choice too, and is sent as the empty list', async () => {
+test('a request no page scoped still names the companies on this tab', async () => {
+    /*
+     * The list was asked for with the filters and the record behind it with nothing, so once a
+     * second tab had chosen another company the record was looked for there and not found.
+     */
     const filters = freshStore();
     filters.setCompanies([3]);
-    const calls = recordFetch(200, { data: { companies: [1] } });
+    const calls = recordFetch(200, { data: {} });
 
-    await filters.chooseCompanies([]);
+    const { api } = await import('../api/client.js');
+    await api.get('/orders/41');
+    await api.post('/legal/obligations/7/tasks', { title: 'Collect the certificate' });
+    await api.get('/auth/me');
+    await api.get('/dashboard', { params: { companies: [7] } });
 
-    assert.equal(calls.length, 1);
-    assert.deepEqual(JSON.parse(calls[0].body), { companies: [] });
-    // "Every company I may see" here, and on the server the stored choice is cleared rather
-    // than left pinning the reader to a company they have just stopped choosing.
-    assert.deepEqual(filters.companies, []);
-    assert.equal(filters.query.companies, undefined, 'an empty selection names no company');
+    const named = calls.map((call) => decodeURIComponent(call.url).split('?')[1] ?? '');
+    assert.deepEqual(named, ['companies[]=3', 'companies[]=3', '', 'companies[]=7']);
+    assert.deepEqual(JSON.parse(calls[1].body), { title: 'Collect the certificate' }, 'the body is the page\'s own');
 });
 
 test('a refused switch is not an error in front of the reader', async () => {

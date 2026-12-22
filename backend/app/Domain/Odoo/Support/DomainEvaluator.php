@@ -205,9 +205,34 @@ final class DomainEvaluator
         return strcmp((string) $actual, (string) $expected);
     }
 
+    /**
+     * Whether every entry is an integer. The answer for the last list is kept, because the same
+     * list is asked about once for every record in a table.
+     *
+     * @param  array<mixed>  $values
+     */
+    private static function allIntegers(array $values): bool
+    {
+        /** @var array{0: array<mixed>, 1: bool} $last */
+        static $last = [[], true];
+
+        if ($values !== $last[0]) {
+            $last = [$values, array_filter($values, is_int(...)) === $values];
+        }
+
+        return $last[1];
+    }
+
     private static function inList(mixed $actual, mixed $expected): bool
     {
         $actual = self::normalise($actual);
+
+        // The relation subqueries put thousands of ids here, and this runs once per record per
+        // page: compared one by one as decimals, a demo sync spent seven minutes on it.
+        if (is_int($actual) && is_array($expected) && self::allIntegers($expected)) {
+            return in_array($actual, $expected, true);
+        }
+
         $list = is_array($expected) ? $expected : [$expected];
 
         foreach ($list as $candidate) {

@@ -11,12 +11,21 @@ use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Controls\ControlVocabulary;
+use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
+use App\Models\ComplianceControl;
+use App\Models\ComplianceControlException;
+use App\Models\ComplianceControlTest;
+use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -25,6 +34,9 @@ use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalCost;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -43,6 +55,12 @@ use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
+use App\Models\Product;
+use App\Models\ProductComplianceProfile;
+use App\Models\ProductComplianceRecord;
+use App\Models\SanctionsListVersion;
+use App\Models\SanctionsPotentialMatch;
+use App\Models\SanctionsScreeningRun;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -99,6 +117,22 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit period' => [LegalAuditPeriod::class, 'legal_entity_id'];
         yield 'audit finding' => [LegalAuditFinding::class, 'legal_entity_id'];
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
+        yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
+        yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+
+        // §22 and §23. `LegalCorrespondenceEvent` is deliberately absent: it carries a
+        // `legal_entity_id` for the composite foreign key that pins each event to its own thread's
+        // entity, but it is not itself scoped — it is reached only through the scoped relation, so
+        // scoping it would add a second filter over rows the first one already decided.
+        yield 'legal document' => [LegalDocument::class, 'legal_entity_id'];
+        yield 'correspondence' => [LegalCorrespondence::class, 'legal_entity_id'];
+
+        yield 'screening run' => [SanctionsScreeningRun::class, 'legal_entity_id'];
+        yield 'potential match' => [SanctionsPotentialMatch::class, 'legal_entity_id'];
+        yield 'internal control' => [ComplianceControl::class, 'legal_entity_id'];
+        yield 'control test' => [ComplianceControlTest::class, 'legal_entity_id'];
+        yield 'control exception' => [ComplianceControlException::class, 'legal_entity_id'];
+        yield 'legal cost' => [LegalCost::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -159,6 +193,12 @@ final class LegalEntityIsolationTest extends TestCase
         $this->taxCreditFor($entity);
         $this->taxPeriodResultFor($entity);
         $this->auditSweepFor($entity);
+        $this->productComplianceFileFor($entity, $first);
+        $this->documentFor($entity);
+        $this->correspondenceFor($entity);
+        $this->potentialMatchFor($this->screeningRunFor($entity));
+        $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+        $this->legalCostFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -194,6 +234,12 @@ final class LegalEntityIsolationTest extends TestCase
             $this->taxCreditFor($entity);
             $this->taxPeriodResultFor($entity);
             $this->auditSweepFor($entity);
+            $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
+            $this->documentFor($entity);
+            $this->correspondenceFor($entity);
+            $this->potentialMatchFor($this->screeningRunFor($entity));
+            $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+            $this->legalCostFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -742,6 +788,50 @@ final class LegalEntityIsolationTest extends TestCase
         return $act;
     }
 
+    /**
+     * Â§22's document, written straight through the scope.
+     *
+     * Deliberately not through `DocumentRegister`: this test is about whether the *global scope*
+     * fails closed, and routing it through a writer with its own validation would make a scope
+     * failure and a validation failure look the same from here. The register's own suite covers
+     * the gates.
+     */
+    private function documentFor(LegalEntity $entity): LegalDocument
+    {
+        /** @var LegalDocument $document */
+        $document = LegalDocument::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'classification' => DocumentCategory::COMMERCIAL_LICENCE,
+            'title' => 'Commercial licence '.$entity->id,
+            'title_ar' => 'رخصة تجارية '.$entity->id,
+            'reference' => 'CL-ISO-'.$entity->id,
+            'issued_on' => '2026-01-04',
+            'expires_on' => '2027-01-03',
+            'expiry_provenance' => LegalDocument::ASSERTED,
+            'state' => LegalDocument::ACTIVE,
+        ]);
+
+        return $document;
+    }
+
+    /** Â§23's exchange, written the same way and for the same reason. */
+    private function correspondenceFor(LegalEntity $entity): LegalCorrespondence
+    {
+        /** @var LegalCorrespondence $thread */
+        $thread = LegalCorrespondence::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'direction' => CorrespondenceVocabulary::INCOMING,
+            'classification' => CorrespondenceVocabulary::INFORMATION_REQUEST,
+            'subject' => 'Request for records '.$entity->id,
+            'subject_ar' => 'طلب سجلات '.$entity->id,
+            'received_on' => '2026-12-01',
+            'state' => CorrespondenceVocabulary::RECEIVED,
+            'response_due_state' => CorrespondenceVocabulary::DEADLINE_NOT_READ,
+        ]);
+
+        return $thread;
+    }
+
     private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration
     {
         $act = $this->governanceActFor($entity, LegalGovernanceAct::RECORDED);
@@ -1049,6 +1139,61 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
+    /**
+     * One product compliance file of this entity's, and one document held against it — §16.
+     *
+     * The mirrored product deliberately carries a NULL `company_id`: that is how Odoo leaves a
+     * product shared between the companies of one account, and a profile that inherited the
+     * product's scope rather than carrying its own would be visible to every reader of that
+     * account. `ProductComplianceProfile` is the first model in this codebase carrying both
+     * `LegalEntityScoped` and `CompanyScoped`, so writing one here needs both opt-outs.
+     */
+    private function productComplianceFileFor(LegalEntity $entity, Company $company): ProductComplianceProfile
+    {
+        static $sequence = 0;
+        $sequence++;
+
+        $jurisdiction = Jurisdiction::query()->firstOrCreate(
+            ['code' => 'KW'],
+            [
+                'level' => 'country',
+                'country_code' => 'KW',
+                'name' => 'Kuwait',
+                'name_ar' => 'الكويت',
+                'coverage_status' => 'active',
+            ],
+        );
+
+        $mirrored = Product::query()->withoutCompanyScope()->create([
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'odoo_id' => 9000 + $sequence,
+            'name' => 'Isolation fixture product '.$sequence,
+            'active' => true,
+        ]);
+
+        $profile = ProductComplianceProfile::query()
+            ->withoutLegalEntityScope()
+            ->withoutCompanyScope()
+            ->create([
+                'legal_entity_id' => $entity->id,
+                'company_id' => $company->id,
+                'product_id' => $mirrored->id,
+                'jurisdiction_id' => $jurisdiction->id,
+                'role' => 'importer',
+                'research_state' => 'not_researched',
+            ]);
+
+        ProductComplianceRecord::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'product_compliance_profile_id' => $profile->id,
+            'kind' => 'market_registration',
+            'status' => 'not_submitted',
+            'recorded_at' => now(),
+        ]);
+
+        return $profile;
+    }
+
     /** One case under that entity — §21's file, scoped like everything else here. */
     private function caseFor(LegalEntity $entity): LegalCase
     {
@@ -1080,6 +1225,127 @@ final class LegalEntityIsolationTest extends TestCase
             'kind' => LegalRiskEvidence::DOCUMENT,
             'reference' => 'ISO-RISK-'.$risk->id,
             'provenance' => 'the isolation fixture',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /**
+     * One sanctions-screening run under that entity — §24's R24.10.
+     *
+     * Deliberately a run that searched a real, dated list: a blocked run is the easy case, and what
+     * this suite has to prove is that a *completed* screening — the one that carries a count and a
+     * potential match under it — is still invisible to a reader who holds another entity.
+     */
+    private function screeningRunFor(LegalEntity $entity): SanctionsScreeningRun
+    {
+        /** @var SanctionsListVersion $list */
+        $list = SanctionsListVersion::query()->firstOrCreate(
+            ['source_key' => 'sanctions_lists', 'list_key' => 'isolation', 'content_digest' => hash('sha256', 'isolation')],
+            [
+                'publisher' => 'Written by the isolation fixture',
+                'publisher_ar' => 'كتبه تثبيت العزل التجريبي',
+                'published_at' => now()->toDateString(),
+                'retrieved_at' => now(),
+                'entry_count' => 1,
+            ],
+        );
+
+        return SanctionsScreeningRun::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'sanctions_list_version_id' => $list->id,
+            'subject_kind' => SanctionsVocabulary::SUBJECT_DIRECTOR,
+            'subject_label' => 'Written by the isolation fixture',
+            'criteria' => ['name' => 'Written by the isolation fixture'],
+            'outcome' => SanctionsVocabulary::COMPLETED,
+            'potential_matches' => 1,
+            'ran_at' => now(),
+        ]);
+    }
+
+    /**
+     * One potential match under that run.
+     *
+     * The entity is copied from the run, for the reason the risk's evidence copies it: the composite
+     * foreign key refuses a mismatched pair.
+     */
+    private function potentialMatchFor(SanctionsScreeningRun $run): SanctionsPotentialMatch
+    {
+        return SanctionsPotentialMatch::query()->withoutLegalEntityScope()->create([
+            'sanctions_screening_run_id' => $run->id,
+            'legal_entity_id' => $run->legal_entity_id,
+            'list_entry_reference' => 'ISO-LIST-'.$run->id,
+            'list_entry_label' => 'Written by the isolation fixture',
+            'matched_on' => ['name'],
+            'adjudication' => SanctionsVocabulary::PENDING,
+        ]);
+    }
+
+    /** One complete internal control under that entity — §24's R24.26. */
+    private function controlFor(LegalEntity $entity): ComplianceControl
+    {
+        return ComplianceControl::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'control_key' => 'isolation.control',
+            'title' => 'Written by the isolation fixture',
+            'title_ar' => 'كتبه تثبيت العزل التجريبي',
+            'objective' => 'Written by the isolation fixture.',
+            'objective_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'owner_user_id' => $this->userWith([])->id,
+            'required_evidence' => ['reviewer_signoff'],
+            'test_frequency' => ControlVocabulary::ANNUAL,
+            'status' => ControlVocabulary::ACTIVE,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One recorded test of that control, which found it wanting. */
+    private function controlTestFor(ComplianceControl $control): ComplianceControlTest
+    {
+        return ComplianceControlTest::query()->withoutLegalEntityScope()->create([
+            'compliance_control_id' => $control->id,
+            'legal_entity_id' => $control->legal_entity_id,
+            'tested_by' => $this->userWith([])->id,
+            'tested_on' => now()->toDateString(),
+            'period_start' => now()->subMonth()->toDateString(),
+            'period_end' => now()->toDateString(),
+            'evidence_examined' => ['sample:ISO-1'],
+            'result' => ControlVocabulary::INEFFECTIVE,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** The exception that test raised — §24's R24.27. */
+    private function controlExceptionFor(ComplianceControlTest $test): ComplianceControlException
+    {
+        return ComplianceControlException::query()->withoutLegalEntityScope()->create([
+            'compliance_control_id' => $test->compliance_control_id,
+            'compliance_control_test_id' => $test->id,
+            'legal_entity_id' => $test->legal_entity_id,
+            'tested_by' => $test->tested_by,
+            'severity' => RiskVocabulary::LOW,
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'owner_user_id' => $this->userWith([])->id,
+            'state' => ControlVocabulary::EXCEPTION_OPEN,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One recorded legal cost under that entity — §4's R4.18 and §24's R24.25. */
+    private function legalCostFor(LegalEntity $entity): LegalCost
+    {
+        return LegalCost::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'category' => LegalCostVocabulary::ADVISOR_FEE,
+            'state' => LegalCostVocabulary::INCURRED,
+            'amount' => '1.000000',
+            'currency' => 'AED',
+            'period_start' => now()->subMonth()->startOfMonth()->toDateString(),
+            'period_end' => now()->endOfMonth()->toDateString(),
+            'incurred_on' => now()->toDateString(),
+            'reference' => 'ISO-COST-'.$entity->id,
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
             'recorded_at' => now(),
         ]);
     }
@@ -1151,7 +1417,19 @@ final class LegalEntityIsolationTest extends TestCase
     /** @param  class-string  $model */
     private function unscopedCount(string $model): int
     {
-        return $model::query()->withoutLegalEntityScope()->count();
+        $query = $model::query()->withoutLegalEntityScope();
+
+        /*
+         * §16's product compliance file is the first model carrying `CompanyScoped` as well, so
+         * dropping one scope leaves the other filtering and the count reads zero for rows the
+         * fixture certainly wrote. Asked of the model rather than listed by name, so the next
+         * doubly scoped model needs no edit here.
+         */
+        if (in_array(CompanyScoped::class, class_uses_recursive($model), true)) {
+            $query->withoutCompanyScope();
+        }
+
+        return $query->count();
     }
 
     /**

@@ -121,6 +121,19 @@ final class ApprovalOperation
      * Each costs what making the claim cost. Retracting *the registrar issued this certificate*
      * is a statement about the outside world in the same way asserting it was.
      */
+    /**
+     * A §20 planning scenario is adopted as the plan — V4 R20.25.
+     *
+     * Not a legal determination, which is why it needs no qualified reviewer: what is being decided
+     * is that this supposition is the one the business intends to act on. The law has not agreed to
+     * anything, nothing has been filed, and an approved planning scenario enters no compliance
+     * count — `LegalScenarioLibrary` says so on every payload it publishes.
+     *
+     * `legal.manage_entities` is the authority, the same key an expansion study's write costs: both
+     * are questions about which legal person to create or change next.
+     */
+    public const PLANNING_SCENARIO_APPROVE = 'legal.planning_scenario.approve';
+
     public const GOVERNANCE_ACT_WITHDRAW = 'legal.governance_act.withdraw';
 
     public const GOVERNANCE_REGISTRATION_WITHDRAW = 'legal.governance_registration.withdraw';
@@ -182,6 +195,27 @@ final class ApprovalOperation
      * which is what keeps this at one authorised person and not two.
      */
     public const TAX_PERIOD_RESULT_APPROVE = 'legal.tax_period_result.approve';
+
+    /**
+     * §12's two closing stages, which are two operations because they are two claims.
+     *
+     * The first says *an accountant has reviewed this close*; the second says *this close is
+     * approved*. §12 asks for them as separate stages with separate authorities, and a single
+     * operation covering both would let whoever may record a review also sign the close off.
+     *
+     * Both bind to a digest of the period's state, which is what makes §12's hardest sentence
+     * testable: reopening the period, or a figure moving inside it, changes the digest, and the
+     * approval stops standing without anybody deleting it. Neither is `single_use` — a close is a
+     * state inside this platform, applied the moment it is approved, not an act that leaves — and
+     * neither expires on its own, for the reason the `ttl_minutes` note above gives.
+     *
+     * `qualified_reviewer` is true on both. §12's review is a chartered accountant's and §33 keeps
+     * qualified human review an external prerequisite: the stated standing is recorded as a claim,
+     * and nothing in this codebase presents it as a verified licence.
+     */
+    public const CLOSING_REVIEW = 'legal.closing_period.review';
+
+    public const CLOSING_APPROVE = 'legal.closing_period.approve';
 
     /**
      * Every operation, with the four properties above.
@@ -346,6 +380,60 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Recording that an accountant reviewed a close costs the key that already lets
+             * somebody progress and close an obligation on the strength of evidence. A review is
+             * the same kind of act — a named person saying they looked at what is on the record —
+             * and a separate grant for it would be a side door around that one.
+             *
+             * `second_person` is false: a single-owner business must be able to review its own
+             * close, and §12 asks for the review and the approval to be separate *stages*, not for
+             * two people. The stages are enforced by the gate refusing an approval without a
+             * standing review, which is a stronger guarantee than a second login.
+             */
+            self::CLOSING_REVIEW => [
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * The final approval costs `legal.approve_actions` — the one grant no shipped role
+             * carries, so it reaches nobody but the owner until somebody deliberately gives it out.
+             * R12.12 asks for exactly that property ("granted to nobody by default"), and the
+             * precedent is `finance.plan_cash` and `inventory.decide_reorder`.
+             *
+             * Note for the Lead Architect: R12.12 asks for a *new* constant rather than a reused
+             * one. `legal.approve_actions` has the right default and the right meaning — an approved
+             * close is what a filing is produced from — but a dedicated key would let a business
+             * separate "may sign off a close" from "may send things to an authority". That is a
+             * Permissions.php change and is reported rather than taken here.
+             */
+            self::CLOSING_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Single-use, because an approval is of one supposition: editing the scenario clears it
+             * rather than carrying a decision onto a different question. No second person and no
+             * qualified reviewer, because adopting a plan is a business decision and not a legal
+             * determination — §33 is that an AI reviewer role is not human legal sign-off, and the
+             * converse holds too: a plan somebody chose is not a legal opinion.
+             */
+            self::PLANNING_SCENARIO_APPROVE => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
             ],
         ];
     }

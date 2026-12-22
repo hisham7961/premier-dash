@@ -59,8 +59,8 @@ return [
         .'compliance pack moves it.',
     'authority_not_found' => 'That authority does not exist in this jurisdiction.',
     'authority_rejected' => 'The authority was not saved.',
-    'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
-        .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
+    'authority_is_in_use' => 'This authority cannot be removed while other records name it. '
+        .'Each of them would be left with no issuing body at all. Reassign them first.',
     // --- §6 compliance packs -------------------------------------------------------------------
     'rule_merge_review_not_found' => 'No such merge review in this pack.',
     'rule_merge_review_rejected' => 'This merge review was refused.',
@@ -165,6 +165,26 @@ return [
     'rule_trace_every_member_is_in_the_list_but_the_record_is_open' => 'Every recorded entry is in '
         .'the list — but nobody has stated that these are all of them, so an unrecorded entry need '
         .'not be. This step is unknown rather than yes.',
+    /*
+     * The ordered questions. "The three largest shareholders" names a part of a set by rank, and
+     * all three of these sentences are about the two ways that part can fail to be stated: the
+     * order may rest on rows nobody promised were all of them, or it may run out at exactly the
+     * place the rule cuts it. Neither is answered by picking.
+     */
+    'rule_trace_the_selection_is_settled' => 'The entries were put in the stated order and the '
+        .'places the rule asks for were taken from the stated end. Nothing was tied where the rule '
+        .'cuts, so there is only one such selection.',
+    'rule_trace_every_admissible_selection_agrees_despite_the_tie' => 'Entries were tied at exactly '
+        .'the place the rule cuts, so which of them is selected is not stated — but every selection '
+        .'that is consistent with the record gives this same answer, so the tie does not change it.',
+    'rule_trace_the_order_is_tied_where_the_rule_cuts_it' => 'Entries were tied at exactly the '
+        .'place the rule cuts, and the answer depends on which of the tied entries is counted as '
+        .'selected. Nothing in the record states an order among equals, so this step is unknown '
+        .'rather than decided by picking one.',
+    'rule_trace_the_order_rests_on_rows_nobody_promised_were_all_of_them' => 'An order over the '
+        .'recorded entries is not an order over all of them: a single unrecorded entry could rank '
+        .'above any of these and change which ones the rule reaches. Nobody has stated that these '
+        .'are all of them, so this step is unknown in both directions.',
     'rule_trace_always' => 'This branch always holds.',
     'rule_trace_negated' => 'The answer below was reversed. An unknown stays unknown.',
     'rule_trace_settled_by_a_child' => 'One branch settled this on its own.',
@@ -311,7 +331,77 @@ return [
         'legal.tax_provision.approve' => 'Carry a tax provision',
         'legal.tax_credit.approve' => 'Put a tax credit on the register',
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
+        // §12's two closing stages. Two entries because they are two claims: one says an
+        // accountant looked at the close, the other that somebody signed it off.
+        'legal.closing_period.review' => 'Record an accountant review of a closing period',
+        'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
     ],
+    'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
+    'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',
+    'closing_period_not_found' => 'No such closing period.',
+    'closing_export_refused' => 'This export was refused because a figure it needs is unavailable. The figures and their reasons are listed.',
+
+    /*
+     * §16's product-market statuses, reasons and caveats.
+     *
+     * Every sentence here is holding one line: an unresearched market is not a compliant one, and
+     * a document nobody recorded is not evidence that one is required. The reasons say which of
+     * those a reader is looking at, because `not_researched` and `no_record_held` render
+     * identically on a screen that shows only a status.
+     */
+    'product_market_nobody_has_researched_this_market' => 'Nobody has established what this market '
+        .'requires for this product in this role. This is not a finding that the product is '
+        .'compliant, and it is not a finding that it is not.',
+    'product_market_this_market_requires_no_registration_for_this_role' => 'Somebody researched '
+        .'this market and recorded that no product registration is required in this role. That is '
+        .'a finding with an author and a date, not an absence.',
+    'product_market_researched_and_no_registration_is_recorded' => 'This market was researched and '
+        .'no registration is recorded against the product. Nothing here says the product may be '
+        .'marketed.',
+    'product_market_a_registration_is_with_the_authority_and_undecided' => 'A registration has been '
+        .'submitted and the authority has not decided. A submission is not an approval.',
+    'product_market_the_registration_has_lapsed' => 'The registration was approved and its validity '
+        .'period has ended. It is not in force on the date asked.',
+    'product_market_the_registration_is_recorded_as_expired' => 'The registration is recorded as '
+        .'expired.',
+    'product_market_the_authority_has_suspended_the_registration' => 'The authority has suspended '
+        .'this registration.',
+    'product_market_the_registration_has_been_withdrawn' => 'This registration has been withdrawn.',
+    'product_market_a_registration_is_recorded_as_not_submitted' => 'A registration is recorded for '
+        .'this market and has not been submitted to the authority.',
+    'product_market_an_approved_registration_is_in_force' => 'An approved registration is in force '
+        .'on the date asked, with the authority and the registration number recorded.',
+    'product_market_the_approval_was_granted_against_another_formulation_or_label' => 'The approval '
+        .'in force was granted against a different formulation or label version from the one this '
+        .'product now carries. An approval does not carry over to a reformulation.',
+    'product_market_the_approval_does_not_say_which_formulation_or_label_it_covers' => 'This '
+        .'product states a formulation or label version and the approval does not say which one it '
+        .'was granted against, so it cannot be shown to cover the current one.',
+    'product_market_the_recorded_registration_states_nothing_this_engine_knows' => 'The recorded '
+        .'registration carries a decision this engine does not know. Nothing has been concluded '
+        .'from it.',
+
+    // The caveats: true, owed to a reader, and not the status.
+    'product_market_no_formulation_or_label_version_is_recorded_on_either_side' => 'Neither the '
+        .'product nor the approval records a formulation or label version, so the approval is not '
+        .'bound to a composition.',
+    'product_market_a_recorded_health_licence_is_not_in_force' => 'A health or marketing licence is '
+        .'recorded for this market and none of the recorded licences is in force. This does not say '
+        .'the market requires one.',
+    'product_market_a_recorded_conformity_certificate_is_not_in_force' => 'A conformity certificate '
+        .'is recorded for this market and none of the recorded certificates is in force. This does '
+        .'not say the market requires one.',
+    'product_market_the_document_behind_an_approval_is_not_held' => 'No copy of the approval '
+        .'document is filed against this record. The registration stands on what was recorded about '
+        .'it.',
+    'product_market_the_regulatory_classification_is_not_researched' => 'The regulatory '
+        .'classification for this market is not researched. It is not the Odoo product category, '
+        .'which is a commercial grouping and says nothing about which rules apply.',
+    'product_market_the_regulator_behind_a_recorded_document_is_unknown' => 'The competent '
+        .'regulator for a recorded document is not on file. The document is recorded; who issued it '
+        .'is not.',
+
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',
@@ -352,5 +442,18 @@ return [
     'audit_run_not_found' => 'No such audit run for this legal entity.',
     'audit_finding_not_found' => 'No such audit finding for this legal entity.',
     'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
+
+    // §24's additional compliance modules, and §4's legal cost outlook.
+    'modules_absence_is_not_compliance' => 'A module with nothing behind it says so. An absent record store is not evidence that there is nothing to record.',
+    'modules_unknown_is_not_not_applicable' => 'A module nobody has researched reads as unknown. That is not the same as having researched it and found that it does not apply.',
+    'screening_needs_the_parties_key' => 'The screening position is withheld: it needs permission to view sensitive parties.',
+    'screening_is_never_clear_without_a_dated_list' => 'A screening run against a list of unknown age is reported as stale, never as clear. This platform publishes no identity conclusion of its own.',
+    'controls_incomplete_is_not_ineffective' => 'A control missing part of its definition is counted as neither effective nor failing. It is reported as incomplete, with the parts it is missing.',
+    'costs_need_verified_books' => 'This legal entity has no verified company link, so there is no set of books to report a legal cost in.',
+    'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
+
+    // §19's recommendations (R19.19).
+    'recommendations_are_about_the_record' => 'Every recommendation here is an observation about this platform\'s own records — a fact claimed and not verified, a market the study asks about and nothing on file, a figure in the question that differs from the figure recorded. None of them states what any law requires; the comparison answers that from published rules, or says it cannot.',
+    'recommendations_exclude_proposals' => 'Facts a model proposed are excluded from the derivation and listed separately. A proposal is not a finding, and reviewing one may change what this study can answer.',
 
 ];

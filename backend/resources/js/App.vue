@@ -81,10 +81,16 @@ onBeforeUnmount(() => stopSessionWatch?.());
                     one fades and lifts in. Keyed on the PATH rather than the full route, so
                     moving the date range or switching company — which only changes the query —
                     refreshes the figures in place instead of replaying the whole page.
+
+                    A section with pages of its own is keyed on the section, which then moves
+                    between them itself: its navigation must not leave and return on every step.
                 -->
                 <router-view v-slot="{ Component, route: current }">
                     <Transition name="fade" mode="out-in">
-                        <component :is="Component" :key="current.path" />
+                        <component
+                            :is="Component"
+                            :key="current.matched.length > 1 ? current.matched[0].path : current.path"
+                        />
                     </Transition>
                 </router-view>
             </main>

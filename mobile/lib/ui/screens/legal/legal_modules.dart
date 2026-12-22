@@ -20,12 +20,14 @@ import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import 'approvals_screen.dart';
 import 'control_tower_screen.dart';
+import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'other_taxes_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
 /// Which module a screen is, so the strip can mark the one the reader is standing on.
-enum LegalModule { overview, approvals, taxPosition, thresholds, governance }
+enum LegalModule { overview, entities, approvals, taxPosition, otherTaxes, thresholds, governance }
 
 class LegalModuleStrip extends StatelessWidget {
   const LegalModuleStrip({
@@ -50,8 +52,10 @@ class LegalModuleStrip extends StatelessWidget {
 
     return const [
       (LegalModule.overview, 'nav.legal'),
+      (LegalModule.entities, 'nav.entities'),
       (LegalModule.approvals, 'nav.approvals'),
       (LegalModule.taxPosition, 'nav.taxPosition'),
+      (LegalModule.otherTaxes, 'nav.otherTaxes'),
       (LegalModule.thresholds, 'nav.thresholds'),
       (LegalModule.governance, 'nav.governance'),
     ];
@@ -72,6 +76,12 @@ class LegalModuleStrip extends StatelessWidget {
             now: DateTime.now(),
             filters: filters,
           ),
+          LegalModule.otherTaxes => OtherTaxesScreen(
+            auth: auth,
+            now: DateTime.now(),
+            filters: filters,
+          ),
+          LegalModule.entities => EntitiesScreen(auth: auth, filters: filters),
           LegalModule.approvals => ApprovalsScreen(auth: auth, filters: filters),
           LegalModule.thresholds => ThresholdsScreen(auth: auth, filters: filters),
           LegalModule.governance => GovernanceScreen(auth: auth, filters: filters),

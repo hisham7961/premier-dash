@@ -39,6 +39,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
@@ -415,19 +416,7 @@ class _EntityChooser extends StatelessWidget {
 
     return SectionCard(
       title: strings('legal.governance.entity'),
-      child: DropdownButtonFormField<int>(
-        initialValue: entityId,
-        isExpanded: true,
-        decoration: const InputDecoration(isDense: true),
-        items: [
-          for (final raw in entities.whereType<Map>())
-            DropdownMenuItem<int>(
-              value: (raw['id'] as num?)?.toInt(),
-              child: Text('${raw['display_name'] ?? raw['name'] ?? ''}'),
-            ),
-        ],
-        onChanged: onEntity,
-      ),
+      child: EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
     );
   }
 }

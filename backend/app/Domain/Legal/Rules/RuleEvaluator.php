@@ -281,6 +281,10 @@ final class RuleEvaluator
         // `elseif (is_array($supplied))` arm below, which refuses every array as `not_a_value`. A
         // set branch written after that arm never runs, and nothing about the code would look
         // wrong.
+        if (($declaration['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_ORDERED_SET) {
+            return self::resolveOrderedSet($name, $declaration, $supplied, (string) $type, $missing, $refused);
+        }
+
         if (($declaration['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
             return self::resolveSet($name, $declaration, $supplied, (string) $type, $missing, $refused);
         }
@@ -341,6 +345,7 @@ final class RuleEvaluator
             RuleExpression::COMPARE => self::runCompare($argument, $resolved, $path),
             RuleExpression::IN => self::runIn($argument, $resolved, $path),
             RuleExpression::ANY_IN, RuleExpression::ALL_IN => self::runSetMembership($operator, $argument, $resolved, $path),
+            RuleExpression::ANY_RANKED_IN, RuleExpression::ALL_RANKED_IN => self::runRanked($operator, $argument, $resolved, $path),
             RuleExpression::KNOWN => self::runKnown($argument, $resolved, $path),
             default => self::leaf($operator, $path, self::UNKNOWN, ['reason' => 'unknown_operator']),
         };
@@ -591,6 +596,207 @@ final class RuleEvaluator
     }
 
     /**
+     * One `reads: ordered_set` input's evidence, reduced to an {@see OrderedSet} or to `null`.
+     *
+     * Every refusal {@see self::resolveSet()} makes, plus the two an order adds: the unit the
+     * positions are in must be the declared one, and every position must be an exact decimal.
+     * Neither is converted and neither is dropped — a position in another unit would order the
+     * members by a figure the rule did not name, and a position that cannot be read refuses the
+     * whole input rather than ordering the rest and calling that the record.
+     *
+     * @param  array{type: string, unit?: string, values?: list<string>, reads?: string, source?: string, order_unit?: string}  $declaration
+     * @param  list<string>  $missing
+     * @param  list<string>  $refused
+     */
+    private static function resolveOrderedSet(
+        string $name,
+        array $declaration,
+        mixed $supplied,
+        string $type,
+        array &$missing,
+        array &$refused,
+    ): ?OrderedSet {
+        $set = OrderedSet::fromEvidence($supplied);
+
+        if ($set === null) {
+            // One refusal for every malformation, as the unordered path has. A member with no
+            // position and a bare list of names are the same finding to a reader of the trace: the
+            // set could not be used at all.
+            $refused[] = 'not_an_ordered_set:'.$name;
+
+            return null;
+        }
+
+        if ($set->entries === []) {
+            // An absence rather than a refusal, for the three reasons `HeldSet` states.
+            $missing[] = $name;
+
+            return null;
+        }
+
+        if ($set->unit !== ($declaration['order_unit'] ?? null)) {
+            // Refused, never converted — the rule the scalar decimal path follows, and here it also
+            // decides the ORDER rather than only a comparison. A set of holdings ordered by
+            // percentage and the same set ordered by paid-up capital are different orders over the
+            // same members, so a unit that does not match is not a near miss.
+            $refused[] = 'the_order_is_in_another_unit:'.$name;
+
+            return null;
+        }
+
+        if (! SetCompleteness::exists($set->completeness)) {
+            $refused[] = 'completeness_not_stated:'.$name;
+
+            return null;
+        }
+
+        if (! SetCompleteness::claimable((string) ($declaration['source'] ?? ''), $set->completeness)) {
+            $refused[] = 'completeness_not_available_to_this_source:'.$name;
+
+            return null;
+        }
+
+        if (count($set->entries) > self::MAX_SET_MEMBERS) {
+            $refused[] = 'the_set_is_too_large_to_decide:'.$name;
+
+            return null;
+        }
+
+        foreach ($set->entries as $entry) {
+            $problems = array_merge(
+                RuleInputs::problemsWithValue($type, $entry['member'], $name),
+                RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $entry['position'], $name),
+            );
+
+            if ($problems !== []) {
+                foreach ($problems as $problem) {
+                    $refused[] = $problem;
+                }
+
+                return null;
+            }
+        }
+
+        return $set;
+    }
+
+    /**
+     * `any_ranked_in` and `all_ranked_in`: a question of the part of a set the rule reaches.
+     *
+     * Two gates, in this order, and each withholds for a different reason.
+     *
+     * ## The record must be closed, in both directions
+     *
+     * {@see SetCompleteness} shows that what we hold is a lower bound: H ⊆ T. A set *membership*
+     * question has one monotone direction out of that — a witness we hold is a witness in the
+     * world — which is why `any_in` may answer yes over an open record.
+     *
+     * An ordered question has **neither**. The selection is "the three largest of T", and an
+     * unrecorded row larger than everything in H changes which members that is. So a witness we
+     * hold may not be in the true selection at all, and a counterexample we hold may not be either:
+     *
+     * ```
+     * held: alice 40, bob 30, carol 20      rule: are the 3 largest all in {alice, bob, carol}?
+     * answering yes asserts that no fourth holder exists above 20 — which nobody claimed
+     * ```
+     *
+     * There is no arrangement of the counts that escapes this, so there is no row for these
+     * operators in {@see RuleExpression::NEEDS_A_CLOSED_RECORD} and the gate is unconditional.
+     * A `fact`-sourced set may only ever claim the record is open, so an ordered question over
+     * recorded facts answers `unknown` until a human attestation exists to close one — which is a
+     * governance act with a reviewer and a date, and not something this engine may assume.
+     *
+     * ## The cut must not be tied, or every selection must agree
+     *
+     * {@see Ordering} holds this one. Four holders at 25% each and a rule reading "the three
+     * largest": there is no such three, and picking one is picking by insertion order.
+     *
+     * ## The trace states the tie either way
+     *
+     * Counts only — `certainly_selected`, `tied_at_the_cut`, `places_left_at_the_cut` and the two
+     * tallies — and never a member and never a position. A tied shareholding is a shareholding,
+     * and `ObligationEngine` persists this trace into `legal_obligations.applicability_reason`
+     * where any holder of `legal.view` reads it.
+     *
+     * @param  array<string, mixed>  $resolved
+     * @return array<string, mixed>
+     */
+    private static function runRanked(string $operator, mixed $argument, array $resolved, string $path): array
+    {
+        /** @var array{input: string, from: string, take: int, values: list<mixed>} $argument */
+        $name = $argument['input'];
+        $values = $argument['values'];
+        $type = (string) ($resolved[$name]['type'] ?? '');
+        $held = $resolved[$name]['value'] ?? null;
+
+        $stated = [
+            'input' => $name,
+            'values' => array_map(self::shown(...), $values),
+            'from' => $argument['from'],
+            'places_asked_for' => $argument['take'],
+        ];
+
+        if (! $held instanceof OrderedSet) {
+            return self::leaf($operator, $path, self::UNKNOWN, ['reason' => 'no_evidence', ...$stated]);
+        }
+
+        if (! SetCompleteness::isClosed($held->completeness)) {
+            return self::leaf($operator, $path, self::UNKNOWN, [
+                'reason' => 'the_order_rests_on_rows_nobody_promised_were_all_of_them',
+                ...$stated,
+                'completeness' => $held->completeness,
+            ]);
+        }
+
+        $cut = Ordering::cut($held->entries, $argument['from'], $argument['take'], $type, $values);
+
+        if ($cut === null) {
+            // Two positions of one declared type that still cannot be ordered: unreachable while
+            // `resolveOrderedSet()` and the validator agree, and reported rather than guessed at if
+            // they ever do not.
+            return self::leaf($operator, $path, self::UNKNOWN, [
+                'reason' => 'incomparable',
+                ...$stated,
+                'completeness' => $held->completeness,
+            ]);
+        }
+
+        $answer = Ordering::everySelectionAnswers(RuleExpression::ORDERED_OPERATORS[$operator], $cut);
+        $tied = Ordering::isTied($cut);
+
+        return self::leaf($operator, $path, $answer ?? self::UNKNOWN, [
+            'reason' => match (true) {
+                $answer === null => 'the_order_is_tied_where_the_rule_cuts_it',
+                $tied => 'every_admissible_selection_agrees_despite_the_tie',
+                default => 'the_selection_is_settled',
+            },
+            ...$stated,
+            'places_selected' => $cut['selected'],
+            'certainly_selected' => $cut['certain'],
+            'certainly_selected_in_the_list' => $cut['certain_in_the_list'],
+            'tied_at_the_cut' => $cut['tied'],
+            'tied_at_the_cut_in_the_list' => $cut['tied_in_the_list'],
+            'places_left_at_the_cut' => $cut['places'],
+            'the_cut_is_tied' => $tied,
+            'completeness' => $held->completeness,
+        ]);
+    }
+
+    /**
+     * Whether a set member equals one of a rule's literals, under the member's declared type.
+     *
+     * The one thing {@see Ordering} needs from this class and the only reason either is public:
+     * `country_code` matches case-insensitively and `string` exactly, and a second spelling of that
+     * distinction is how `ae` would come to mean one thing in a set question and another in an
+     * ordered one. {@see self::compare()} stays private, because the *ordering* half of it has no
+     * caller outside this class and exposing it would invite one.
+     */
+    public static function membersMatch(string $type, mixed $member, mixed $literal): bool
+    {
+        return self::compare($type, $member, $literal) === 0;
+    }
+
+    /**
      * `any_in` and `all_in`: the two questions a rule may ask of a set, and the one each forfeits.
      *
      * The asymmetry is {@see SetCompleteness}'s containment made executable, and it is the whole
@@ -633,6 +839,14 @@ final class RuleEvaluator
         $type = (string) ($resolved[$name]['type'] ?? '');
         $held = $resolved[$name]['value'] ?? null;
         $shownValues = array_map(self::shown(...), $values);
+
+        // An ordered set answers the unordered question too, over its members alone. Normalised
+        // here rather than in `resolve()` so that one input can be asked both questions without the
+        // curator declaring the same facts twice — and so that the ordered envelope is still read
+        // as the ordered one by `runRanked()`, which needs the positions this view drops.
+        if ($held instanceof OrderedSet) {
+            $held = $held->asHeldSet();
+        }
 
         if (! $held instanceof HeldSet) {
             return self::leaf($operator, $path, self::UNKNOWN, [
