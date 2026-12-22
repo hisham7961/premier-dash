@@ -64,13 +64,13 @@ test('who may sign is what was decided, with its limit in its own currency, and 
     const one = {
         act_id: 1, kind: 'signatory_authority', masked: false, state: 'in_force', state_name: { name: 'In force', name_ar: 'سارية' }, from: '2024-01-15', to: '2027-03-12',
         ended_because: { text: 'It ran its term', text_ar: 'انتهت مدتها' }, holder: 'Example Director', delegator: null, role: 'Managing director', scope: 'Bank instructions',
-        signs: 'alone', jointly_with: null, limit: { amount: '50000.500', currency: 'KWD' },
+        signs: 'alone', signs_name: { name: 'Alone', name_ar: 'منفردا' }, jointly_with: null, limit: { amount: '50000.500', currency: 'KWD' },
     };
     const text = await visit('/legal/governance', recordOf({ '/authorities': { data: [one] } }));
     inOrder(text, 'It gives nobody access to this platform.', 'Example Director', 'May sign, Managing director', 'In force', 'Bank instructions', 'Alone', '50,000.5 KWD', 'Mar 12, 2027');
     assert.doesNotMatch(text, /It ran its term/, 'a term that will end has not ended yet');
 
-    const hidden = { ...one, masked: true, holder: null, role: null, scope: null, signs: null, limit: null };
+    const hidden = { ...one, masked: true, holder: null, role: null, scope: null, signs: null, signs_name: null, limit: null };
     assert.match(await visit('/legal/governance', recordOf({ '/authorities': { data: [hidden] } }), { permissions: READER }), /Name withheld/);
 });
 

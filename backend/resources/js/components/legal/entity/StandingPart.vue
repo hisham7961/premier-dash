@@ -45,7 +45,7 @@ const COUNTS = [['falls_short', 'fallsShort'], ['not_recorded', 'notRecorded'], 
 const parts = computed(() => data.value.sections.map((section) => ({
     key: section.key,
     name: nameOf(section, locale.value),
-    about: formatList(COUNTS.filter(([count]) => section[count] > 0).map(([count, word]) => tn(`legal.twin.${word}`, section[count])), locale.value),
+    about: formatList(COUNTS.filter(([count]) => section[count] > 0).map(([count, word]) => tn(`legal.twin.${word}`, section[count])), locale.value) || t('legal.twin.partEmpty'),
     state: t(`legal.twin.state.${section.state}`),
     tone: PART_TONES[section.state],
     // What is missing is named above. What is wrong is opened, because it has to be put right.
@@ -104,8 +104,8 @@ const dutyFacts = computed(() => [
 
     <PageSection :title="t('legal.twin.parts')">
       <OpeningRows v-slot="{ row }" :rows="parts">
-        <LackList v-if="row.section.state !== 'healthy'" :findings="row.section.findings" />
-        <p v-else class="twin__also">{{ t('legal.twin.partWhole') }}</p>
+        <LackList v-if="row.section.findings.length > 0" :findings="row.section.findings" />
+        <p v-else-if="row.section.state === 'healthy'" class="twin__also">{{ t('legal.twin.partWhole') }}</p>
         <router-link class="twin__go" :to="partPath(entityId, partOf(row.key))">{{ t('legal.twin.open', { part: row.name }) }}</router-link>
       </OpeningRows>
     </PageSection>

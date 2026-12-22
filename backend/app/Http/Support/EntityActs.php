@@ -287,6 +287,7 @@ final readonly class EntityActs
             'role' => $said['role'] ?? null,
             'scope' => $said['scope'] ?? null,
             'signs' => $said['signs'] ?? null,
+            'signs_name' => isset($said['signs']) ? Words::name('legal_governance.choices.'.$said['signs']) : null,
             'jointly_with' => $said['jointly_with'] ?? null,
             'limit' => isset($said['limit_amount'], $said['limit_currency'])
                 ? ['amount' => (string) $said['limit_amount'], 'currency' => (string) $said['limit_currency']]

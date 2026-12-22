@@ -828,6 +828,7 @@ export default {
             },
             parts: 'Its record, part by part',
             partWhole: 'Everything this part asks for is recorded and checked.',
+            partEmpty: 'Nothing is recorded here',
             open: 'Open: {part}',
             papers: 'With their document',
             checked: 'Checked by a person',

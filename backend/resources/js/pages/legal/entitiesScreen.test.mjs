@@ -194,6 +194,7 @@ test('what is missing is named and counted, and a part nobody filled in reads as
             section('tax', 'Tax standing', 'unknown', { not_recorded: 2, findings: [lack('Tax classification', 'nothing_recorded', 'Nobody has recorded this.'), lack('Tax residency', 'nothing_recorded', 'Nobody has recorded this.')] }),
             section('people', 'Who runs it', 'warning', { to_check: 1, findings: [lack('Directors', 'no_paper', 'Recorded with no document behind it.', { state: 'warning' })] }),
             section('identity', 'Who the company is', 'healthy', { on_record: 4 }),
+            section('presence', 'Where it operates', 'unknown'),
         ],
     });
 
@@ -202,6 +203,7 @@ test('what is missing is named and counted, and a part nobody filled in reads as
         assert.deepEqual([said['Not known'], said['To check'], said['In order']], ['warning', 'info', 'positive']);
     });
     inOrder(text, '2 things are missing', 'Tax classification, Tax residency', 'One more is on record and nobody has checked it.', 'Tax standing', '2 not recorded', 'Nobody has recorded this.');
+    inOrder(text, 'Where it operates', 'Nothing is recorded here', 'Not known');
     assert.doesNotMatch(text, /\d+\s?% (complete|compliant)/, 'a share of a list is not a measure of anything');
 
     const many = Array.from({ length: 11 }, (_, at) => lack(`Thing ${at + 1}`, 'nothing_recorded', 'Nobody has recorded this.'));

@@ -15,14 +15,11 @@ import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { entityId, catalogue } = useEntityRecord();
+const { entityId } = useEntityRecord();
 
-catalogue.ensureDecisions();
 const authorities = useAbout((entity, signal) => api.authorities(entity, {}, signal));
 
 const TONES = { in_force: 'positive', not_yet: 'info' };
-const signs = (value) => nameOf(catalogue.decisionKinds.find(({ key }) => key === 'signatory_authority')?.fields
-    .find(({ key }) => key === 'signs')?.choices.find(({ key }) => key === value), locale.value);
 
 const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
     const over = !['in_force', 'not_yet'].includes(one.state);
@@ -38,7 +35,7 @@ const rows = computed(() => (authorities.data.value?.data ?? []).map((one) => {
         act: one.act_id,
         facts: [
             { key: 'scope', label: t('legal.decision.covers'), value: one.scope },
-            { key: 'signs', label: t('legal.decision.signs'), value: one.signs ? signs(one.signs) : null },
+            { key: 'signs', label: t('legal.decision.signs'), value: nameOf(one.signs_name, locale.value) },
             { key: 'with', label: t('legal.decision.jointly'), value: one.jointly_with },
             { key: 'limit', label: t('legal.decision.limit'), value: one.limit ? amount(one.limit.amount, one.limit.currency, locale.value) : null },
             { key: 'from', label: t('legal.decision.form.from'), value: from },

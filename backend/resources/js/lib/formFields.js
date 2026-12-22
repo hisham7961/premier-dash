@@ -25,12 +25,26 @@
  */
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
-/** A figure as somebody typed or pasted it, in the one form the server reads. */
+/**
+ * A figure as somebody typed or pasted it, in the one form the server reads. A comma that does not
+ * part thousands stays, and the server refuses it: `1,5` is one and a half to one person and
+ * fifteen without its comma.
+ */
 export function plainNumber(typed) {
-    return String(typed ?? '')
+    const latin = String(typed ?? '')
         .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
         .replace(/\u066b/g, '.')
-        .replace(/[,\u066c\s]/g, '');
+        .replace(/\u066c/g, ',')
+        .replace(/\s/g, '');
+
+    return /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(latin) ? latin.replace(/,/g, '') : latin;
+}
+
+/** A percentage as a part of one, or as it was typed where it is not a figure. */
+function partOfOne(typed) {
+    const figure = plainNumber(typed);
+
+    return figure === '' || Number.isNaN(Number(figure)) ? figure : Number(figure) / 100;
 }
 
 const LISTS = ['several', 'words'];
@@ -83,7 +97,7 @@ export function sendable(fields, values, held = {}) {
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
         else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
-        else if (field.type === 'share') put(field.key, plainNumber(value) === '' ? '' : Number(plainNumber(value)) / 100);
+        else if (field.type === 'share') put(field.key, partOfOne(value));
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
         else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
         else if (field.type === 'rows') {
