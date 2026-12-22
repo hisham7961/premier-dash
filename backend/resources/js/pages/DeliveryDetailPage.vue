@@ -165,7 +165,7 @@ onMounted(load);
                 </dl>
             </UiCard>
 
-            <UiCard :title="t('deliveries.lines')" padded="false">
+            <UiCard :title="t('deliveries.lines')" :padded="false">
                 <DataTable v-if="lines.length" :columns="columns" :rows="lines" :empty-text="t('table.noResults')">
                     <template #cell-product="{ row }">
                         <bdi>{{ row.product ?? '—' }}</bdi>
