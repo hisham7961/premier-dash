@@ -120,6 +120,7 @@ final class RuleTraceReasonCoverageTest extends TestCase
             'always',
             'an_unrecorded_row_would_change_this',
             'compared',
+            'every_admissible_selection_agrees_despite_the_tie',
             'every_child_agrees',
             'every_member_is_in_the_list_and_the_record_is_closed',
             'every_member_is_in_the_list_but_the_record_is_open',
@@ -131,6 +132,9 @@ final class RuleTraceReasonCoverageTest extends TestCase
             'no_member_is_in_the_list_and_the_record_is_closed',
             'no_member_is_in_the_list_but_the_record_is_open',
             'settled_by_a_child',
+            'the_order_is_tied_where_the_rule_cuts_it',
+            'the_order_rests_on_rows_nobody_promised_were_all_of_them',
+            'the_selection_is_settled',
             // Declared in `RuleVerdict` rather than in an arm of the evaluator, which is exactly
             // what reading both classes is here to notice.
             'the_stored_rule_could_not_be_evaluated',

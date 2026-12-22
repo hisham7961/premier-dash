@@ -165,6 +165,26 @@ return [
     'rule_trace_every_member_is_in_the_list_but_the_record_is_open' => 'Every recorded entry is in '
         .'the list — but nobody has stated that these are all of them, so an unrecorded entry need '
         .'not be. This step is unknown rather than yes.',
+    /*
+     * The ordered questions. "The three largest shareholders" names a part of a set by rank, and
+     * all three of these sentences are about the two ways that part can fail to be stated: the
+     * order may rest on rows nobody promised were all of them, or it may run out at exactly the
+     * place the rule cuts it. Neither is answered by picking.
+     */
+    'rule_trace_the_selection_is_settled' => 'The entries were put in the stated order and the '
+        .'places the rule asks for were taken from the stated end. Nothing was tied where the rule '
+        .'cuts, so there is only one such selection.',
+    'rule_trace_every_admissible_selection_agrees_despite_the_tie' => 'Entries were tied at exactly '
+        .'the place the rule cuts, so which of them is selected is not stated — but every selection '
+        .'that is consistent with the record gives this same answer, so the tie does not change it.',
+    'rule_trace_the_order_is_tied_where_the_rule_cuts_it' => 'Entries were tied at exactly the '
+        .'place the rule cuts, and the answer depends on which of the tied entries is counted as '
+        .'selected. Nothing in the record states an order among equals, so this step is unknown '
+        .'rather than decided by picking one.',
+    'rule_trace_the_order_rests_on_rows_nobody_promised_were_all_of_them' => 'An order over the '
+        .'recorded entries is not an order over all of them: a single unrecorded entry could rank '
+        .'above any of these and change which ones the rule reaches. Nobody has stated that these '
+        .'are all of them, so this step is unknown in both directions.',
     'rule_trace_always' => 'This branch always holds.',
     'rule_trace_negated' => 'The answer below was reversed. An unknown stays unknown.',
     'rule_trace_settled_by_a_child' => 'One branch settled this on its own.',
