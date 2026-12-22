@@ -128,6 +128,7 @@ const OWED = [
     ['obligations_due_soon', 'dueSoon'],
     ['obligations_applicability_unknown', 'applicabilityUnknown'],
     ['obligations_compliance_unknown', 'complianceUnknown'],
+    ['obligations_uncovered', 'uncoveredDuties'],
     ['obligations_not_applicable', 'notApplicable'],
 ];
 

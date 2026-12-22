@@ -90,13 +90,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. التاريخ: :on.',
-        'unnamed' => ':entity. التاريخ: :on.',
+        'unnamed' => ':entity، التاريخ: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'notice_decision' => [
         'title' => 'قرار ينتظر من يصدره',
-        'whose' => ':what، بشأن :whose. طُلب بتاريخ :on.',
+        'whose' => ':what، بشأن :whose، طُلب بتاريخ :on.',
         'law' => ':what. طُلب بتاريخ :on.',
     ],
     'notice_source' => [
@@ -823,6 +823,7 @@ return [
         'already_done' => 'هذا العمل منجز بالفعل.',
         'already_cancelled' => 'أُلغي هذا العمل.',
         'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
+        'the_text_is_not_decided_yet' => 'ينتهي هذا العمل بحسم النص الذي تغيّر. افتح النص واحسمه هناك.',
         'title_is_blank' => 'اكتب له عنوانًا.',
         'it_did_not_finish' => 'انقطع العمل قبل أن يكتمل.',
     ],

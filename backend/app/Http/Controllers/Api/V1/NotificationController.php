@@ -88,6 +88,7 @@ final class NotificationController extends Controller
                 // The same scope as the list. A badge counting rows the list will not show
                 // is both a disclosure and a lie: it says three are waiting and shows none.
                 'unread' => (clone $readable)->whereNull('read_at')->count(),
+                'per_page' => $notifications->perPage(),
                 'current_page' => $notifications->currentPage(),
                 'last_page' => $notifications->lastPage(),
             ],

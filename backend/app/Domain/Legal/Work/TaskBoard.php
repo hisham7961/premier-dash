@@ -297,6 +297,11 @@ final class TaskBoard
             return [$task, ['this_kind_closes_on_evidence:'.(string) $task->kind]];
         }
 
+        // Ticked off by hand, it would leave a changed text undecided and on nobody's list.
+        if ($state === Task::DONE && $task->subject instanceof LegalSourceChange && $task->subject->isOpen()) {
+            return [$task, ['the_text_is_not_decided_yet']];
+        }
+
         $task->forceFill([
             'state' => $state,
             'completion_note' => $note === '' ? null : mb_substr($note, 0, 2000),

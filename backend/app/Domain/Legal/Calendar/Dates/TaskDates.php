@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,7 +26,7 @@ final class TaskDates implements DatedRecords
             $span->ofTheEntity(Task::query())
                 ->when(! $span->withSettled, fn (Builder $q): Builder => $q->live()),
             'target_on',
-        )->orderBy('target_on')->orderBy('id')->get();
+        )->withSubjectNamed()->orderBy('target_on')->orderBy('id')->get();
 
         foreach ($tasks as $task) {
             yield new CalendarEntry(
@@ -35,12 +36,12 @@ final class TaskDates implements DatedRecords
                 on: $task->target_on->toDateString(),
                 standing: DateStanding::OURS,
                 because: 'the_team_chose_it',
-                // Written once, by whoever opened it, in whichever language they work in.
-                title: ['en' => $task->title, 'ar' => $task->title],
+                title: $task->called(),
                 legalEntityId: $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
                 companyId: $task->company_id === null ? null : (int) $task->company_id,
                 jurisdictionId: $task->jurisdiction_id === null ? null : (int) $task->jurisdiction_id,
-                link: '/legal/inbox?task='.$task->id,
+                // Only its holder has it on their list, so a reader is taken to what it is about.
+                link: RecordPage::about($task->subject) ?? '/legal/inbox?task='.$task->id,
                 holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
                 settled: $task->isSettled(),
                 namesSomebody: $task->kind === Task::RISK_CORRECTIVE_ACTION,

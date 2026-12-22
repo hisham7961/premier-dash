@@ -94,13 +94,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. Date: :on.',
-        'unnamed' => ':entity. Date: :on.',
+        'unnamed' => ':entity, date: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [
         'title' => 'A decision is waiting',
-        'whose' => ':what, for :whose. Asked for on :on.',
+        'whose' => ':what, for :whose, asked for on :on.',
         'law' => ':what. Asked for on :on.',
     ],
     'notice_source' => [
@@ -833,6 +833,7 @@ return [
         'already_done' => 'This work is already finished.',
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
+        'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
         'title_is_blank' => 'Give it a title.',
         'it_did_not_finish' => 'It was cut off before it finished.',
     ],

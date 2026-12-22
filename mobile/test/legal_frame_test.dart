@@ -51,8 +51,8 @@ class _FakeStore extends SecureStore {
 
 /// Pages the web has and this app is still to get. V4 is not finished while a name stands here.
 const _stillToCome = {
-  'status',
   'sources',
+  'monitoring',
   'industries',
   'products',
   'crossBorder',
@@ -60,7 +60,6 @@ const _stillToCome = {
   'simulator',
   'risks',
   'cases',
-  'calendar',
 };
 
 const _longName = 'Fixture International General Trading and Contracting Company W.L.L.';
