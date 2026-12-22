@@ -10366,6 +10366,9 @@ export default {
                     offered: 'Language offered to users',
                     withdrawn: 'Language withdrawn',
                 },
+                platform_encryption: {
+                    renewed: 'Stored secrets, personal details and files encrypted again with the new key',
+                },
                 platform_error: {
                     state_moved: 'Error report handled',
                 },

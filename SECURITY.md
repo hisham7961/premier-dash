@@ -58,7 +58,10 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 | Secret | Where it lives | Who can read it |
 |---|---|---|
 | Odoo API key | `odoo_connections.api_key_encrypted`, encrypted with the app key | The backend process only. Never returned by any endpoint, in any shape. |
-| `APP_KEY` | `.env` on the server, outside the document root | The server's operating system |
+| `APP_KEY` | `.env` on the server, outside the document root, and one copy with the owner | The server's operating system |
+| Keys of other services | `platform_integrations.secret_encrypted`, encrypted with the app key | The backend process only |
+| Personal details in compliance records, notices and product reports | Encrypted with the app key | A reader who holds the permission for names |
+| The original files of legal documents | On the private disk, encrypted with the app key | A reader of the entity, through the download and nowhere else |
 | Database password | `.env` | Same |
 | User passwords | `users.password`, bcrypt | Nobody; they are hashes |
 | 2FA secrets | Encrypted at rest | The backend process only |
@@ -70,6 +73,16 @@ in Odoo terms. Adding such a proxy would defeat all four layers at once.
 request traces, sync error records, audit entries. There is a test that asserts it
 (`the redactor removes credentials from anything logged`). A log file is a file someone will
 eventually email to someone else.
+
+### Custody and replacement of the key
+
+Everything the platform encrypts, it encrypts with `APP_KEY`. The key is a line in a file on the
+server, with one copy kept by the owner and never beside the backups. It can be replaced without
+anything becoming unreadable: the old key is listed beside the new one, `premier:reencrypt` brings
+everything under the new one, and then the old one comes off the list.
+[docs/RUNBOOK.md](docs/RUNBOOK.md) §8 has the steps, and says what is not encrypted by the platform
+and needs an encrypted disk. Keeping the key in a hardware module or a managed key service is not
+built: it is a decision about the deployment, and the owner's to make.
 
 ### What must never happen
 
@@ -239,7 +252,9 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] `LOG_LEVEL=warning` — the development template ships `debug`, which writes query-level
       detail about real records once the mirror holds any
 - [ ] `PREMIER_DEMO_MODE=false`
-- [ ] `APP_KEY` generated on the server, not copied from anywhere
+- [ ] `APP_KEY` generated on the server, not copied from anywhere, with one copy kept by the owner
+      where the database's backups are not
+- [ ] The disk under the database and the stored files encrypted, by the server or its provider
 - [ ] `AUDIT_SEAL_KEY` generated on the server, with a copy kept where the database's backups are not
 - [ ] `.env` readable only by the application user (`chmod 600`)
 - [ ] PostgreSQL listening on localhost or a private network only

@@ -390,6 +390,45 @@ void main() {
     );
   });
 
+  testWidgets('a record that was read opens where it is kept, of the entity it belongs to', (
+    tester,
+  ) async {
+    for (final (source, id, path) in const [
+      ('risk', 7, '/legal/entities/1/risks/7'),
+      ('obligation', 8, '/legal/obligations/8'),
+    ]) {
+      final page = await _page(
+        tester,
+        answers: {
+          '/legal/entities/1/guardrails': standing({
+            'operations': [
+              {
+                'operation': 'export.produce',
+                'answers': [
+                  meets({
+                    'considered': [
+                      readRecord({'id': id, 'source': source}),
+                    ],
+                  }),
+                ],
+                'decided': counts(),
+              },
+            ],
+          }),
+          // Whether they may see it is for that page to say.
+          for (final asked in ['', '/history', '/penalty-estimates', '/evaluations'])
+            '$path$asked': 404,
+          '/legal/entities/1/risks/people': 404,
+        },
+      );
+      await page.tap('Would wait for a person');
+      page.asked.clear();
+      await page.tap('Incomplete records');
+
+      expect(page.asked.map((one) => one.path), contains(path), reason: source);
+    }
+  });
+
   // ─── One operation ───
 
   testWidgets('an operation is read from what was recorded, with what people did about it since', (

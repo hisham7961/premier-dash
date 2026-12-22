@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Records;
 
+use App\Domain\Support\KeyedDigest;
 use App\Models\Approval;
 use App\Models\ComplianceRecord;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Config;
 
 /**
  * What a person decided about a record, read from the one approval that decided it.
@@ -62,9 +62,10 @@ final readonly class RecordDecision
      * party's name. The personal half is keyed, so the digest of a name cannot be found by guessing
      * names, and it stands apart so that erasing it when its retention ends does not undo a decision.
      *
+     * @param  array<array-key, mixed>  $asked  What an approval was asked about, to compare this with
      * @return array<string, mixed>
      */
-    public static function payloadFor(ComplianceRecord $record): array
+    public static function payloadFor(ComplianceRecord $record, array $asked = []): array
     {
         $record->loadMissing(['amounts', 'links']);
 
@@ -90,10 +91,9 @@ final readonly class RecordDecision
             'kind' => (string) $record->kind,
             'version' => (int) $record->version,
             'content' => hash('sha256', json_encode($content, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)),
-            'people' => $record->personal_data === null ? null : hash_hmac(
-                'sha256',
+            'people' => $record->personal_data === null ? null : KeyedDigest::again(
                 json_encode(self::sorted($record->personal_data), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-                (string) Config::get('app.key'),
+                $asked['people'] ?? null,
             ),
         ];
     }
@@ -101,7 +101,7 @@ final readonly class RecordDecision
     private static function stillDescribes(Approval $approval, ComplianceRecord $record): bool
     {
         $asked = is_array($approval->payload) ? $approval->payload : [];
-        $now = self::payloadFor($record);
+        $now = self::payloadFor($record, $asked);
 
         if ($record->personal_data_erased_at !== null) {
             unset($asked['people'], $now['people']);

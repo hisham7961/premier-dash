@@ -75,6 +75,24 @@ test('each operation says what would happen to it now, under which policy, and w
     });
 });
 
+test('of many records the first four are shown, each opening where it is kept, and the rest are asked for', async () => {
+    const [record] = meets().considered;
+    const considered = Array.from({ length: 6 }, (_, at) => ({ ...record, id: 41 + at, source: at === 1 ? 'obligation' : 'risk' }));
+
+    await using('/legal/guardrails', { '/legal/entities/1/guardrails': standing({ operations: [{ operation: 'export.produce', answers: [meets({ considered, considered_total: 9 })], decided: {} }] }) }, {}, async (page) => {
+        await page.click('Why?');
+        assert.equal(times(page.text(), 'An established breach\nHigh'), 4);
+        assert.ok(!page.text().includes('more records were read'), 'what is not shown yet is not said to be missing');
+
+        const links = page.all('a').map((link) => link.props.href ?? '').filter((address) => /\/(risks|status)\/\d/.test(address));
+        assert.deepEqual(links, ['/legal/risks/41?entity=1', '/legal/status/42?entity=1', '/legal/risks/43?entity=1', '/legal/risks/44?entity=1']);
+
+        await page.click('Show all 6');
+        assert.equal(times(page.text(), 'An established breach\nHigh'), 6);
+        assert.match(page.text(), /3 more records were read\./);
+    });
+});
+
 test('where no policy has been written, the page says that nothing is stopped', async () => {
     const text = await read('/legal/guardrails', {
         '/legal/entities/1/guardrails': nothingCovered(), '/legal/guardrails/holds': holds([]), '/legal/guardrails/policies': policies([]), '/legal/guardrails/decisions': decisions([]),

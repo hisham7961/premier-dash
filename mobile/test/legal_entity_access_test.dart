@@ -146,7 +146,8 @@ void main() {
       isTrue,
     );
     expect(page.reads(['Owners', 'Example owner (you)']), isTrue);
-    expect(page.reads(['Example Trading', 'Example clerk and Example reviewer']), isTrue);
+    // A line each, so that a name in the other alphabet is not broken by the ones beside it.
+    expect(page.reads(['Example Trading', 'Example clerk', 'Example reviewer']), isTrue);
     for (final unsaid in ['Not recorded', 'no permission', 'more compan', 'ended']) {
       expect(page.says(unsaid), isFalse, reason: unsaid);
     }
