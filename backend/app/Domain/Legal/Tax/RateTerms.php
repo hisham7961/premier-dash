@@ -141,15 +141,16 @@ final readonly class RateTerms
     /**
      * Why a rate cannot be applied to what is held here.
      *
+     * @param  array{0: string, 1: string}  $rule  the one that states it, as a sentence names it in each language
      * @return array{0: string, 1: string}
      */
-    public function whyNotApplied(string $ruleKey): array
+    public function whyNotApplied(array $rule): array
     {
         [$name, $nameAr] = self::nameOf($this->base);
 
         return [
-            'Approved rule '.$ruleKey.' charges this tax on '.$name.', and nothing recorded here gives that figure.',
-            'تفرض القاعدة المعتمدة '.$ruleKey.' هذه الضريبة على '.$nameAr.'، ولا يوجد في السجلات هنا ما يعطي هذا الرقم.',
+            'The approved rule '.$rule[0].' charges this tax on '.$name.', and nothing recorded here gives that figure.',
+            'تفرض القاعدة المعتمدة '.$rule[1].' هذه الضريبة على '.$nameAr.'، ولا يوجد في السجلات هنا ما يعطي هذا الرقم.',
         ];
     }
 

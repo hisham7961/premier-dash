@@ -56,7 +56,7 @@ final readonly class RuleWorkings
         $documents = $kind === CorporateTaxComputation::KIND ? null : EntityBooks::whyNotReadBackTo([(int) $book->id], $from);
 
         if ($documents !== null) {
-            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', (string) $documents->detail, (string) $documents->detailAr);
+            return TaxComputation::refused($kind, $from, $to, null, 'books_not_complete', (string) $documents->detail, (string) $documents->detailAr, (string) $documents->reason);
         }
 
         $entity = EntityBooks::entityOf($book);

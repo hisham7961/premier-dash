@@ -30,7 +30,7 @@ final readonly class FormsAskedFor
     /**
      * @return array{
      *     forms: list<array{form: string, frequency: string, applies: string, needs: list<array<string, string>>, rule_key: string, rule_version_id: int, title: string, title_ar: string|null, place: string, place_ar: string|null}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>
      * }
      */
     public function of(LegalEntity $entity, CarbonImmutable $on): array

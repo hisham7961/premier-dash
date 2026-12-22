@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Guardrails;
 
+use App\Domain\Legal\Rules\RuleName;
 use App\Models\LegalGuardrailDecision;
+use App\Models\LegalRuleVersion;
 
 /**
  * The one sentence a person gets, in both languages.
@@ -46,18 +48,28 @@ final class GuardrailWords
     private static function both(string $key, Assessment $assessment): array
     {
         $policy = $assessment->mode->policy;
-        $rule = self::whole($assessment->ruleVersionLabel ?? '');
+        [$rule, $ruleAr] = str_contains((string) __($key, [], 'en'), ':rule') ? self::ruleOf($assessment) : ['', ''];
 
         return [
             'en' => (string) __($key, ['policy' => self::whole($policy?->title ?? ''), 'rule' => $rule], 'en'),
-            'ar' => (string) __($key, ['policy' => self::whole($policy?->titleAr ?? ''), 'rule' => $rule], 'ar'),
+            'ar' => (string) __($key, ['policy' => self::whole($policy?->titleAr ?? ''), 'rule' => $ruleAr], 'ar'),
         ];
     }
 
     /**
-     * A name inside a sentence of ours, kept in the direction it is written in. Without it the
-     * number at the end of a rule's name lands before the name in an Arabic sentence.
+     * Read only for a sentence that names it: the ones about registers nobody could read do not, and
+     * are written while nothing can be read.
+     *
+     * @return array{0: string, 1: string}
      */
+    private static function ruleOf(Assessment $assessment): array
+    {
+        $version = LegalRuleVersion::query()->with('rule')->find($assessment->ruleVersionId);
+
+        return RuleName::of($version?->rule ?? ['title' => $assessment->ruleVersionLabel], $version?->version_label);
+    }
+
+    /** A name inside a sentence of ours, kept in the direction it is written in. */
     private static function whole(string $name): string
     {
         return $name === '' ? '' : "\u{2068}{$name}\u{2069}";

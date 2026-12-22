@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Rules\RatesForEntity;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
@@ -163,11 +164,12 @@ final readonly class TaxWorking implements JsonSerializable
         $relief = $this->steps['reliefs'][0] ?? null;
 
         if (($relief['scope'] ?? null) === 'treaty') {
+            [$treaty, $treatyAr] = RuleName::of($relief);
             [$instead, $insteadAr] = self::named($relief['in_place_of']);
 
             return [
-                $price.' at '.$this->steps['rate'].'%, the rate of "'.$relief['title'].'", in place of '.$relief['in_place_of']['rate'].'% by '.$instead.'.',
-                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة «'.$relief['title_ar'].'»، بدلاً من '.$relief['in_place_of']['rate'].'% وفق '.$insteadAr.'.',
+                $price.' at '.$this->steps['rate'].'%, the rate of '.$treaty.', in place of '.$relief['in_place_of']['rate'].'% by '.$instead.'.',
+                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة '.$treatyAr.'، بدلاً من '.$relief['in_place_of']['rate'].'% وفق '.$insteadAr.'.',
             ];
         }
 
@@ -176,11 +178,11 @@ final readonly class TaxWorking implements JsonSerializable
 
             return $this->steps['rate'] === null
                 ? [
-                    $price.', on which the approved relief '.$named.', leaves no tax.',
+                    $price.', on which the approved relief '.$named.' leaves no tax.',
                     $price.'، ولا يترك عليه الإعفاء المعتمد '.$namedAr.' أي ضريبة.',
                 ]
                 : [
-                    $price.' at '.$this->steps['rate'].'%, the rate the approved relief '.$named.', leaves.',
+                    $price.' at '.$this->steps['rate'].'%, the rate the approved relief '.$named.' leaves.',
                     $price.' بنسبة '.$this->steps['rate'].'%، وهي النسبة التي يتركها الإعفاء المعتمد '.$namedAr.'.',
                 ];
         }
@@ -229,17 +231,15 @@ final readonly class TaxWorking implements JsonSerializable
     }
 
     /**
-     * An approved rule by its title. A working kept before the title was written into it has the key.
+     * An approved rule with the version that was read, by the number a kept paper has beside it. A
+     * working kept before the title was written into it has the key.
      *
      * @param  array<string, mixed>  $rule
      * @return array{0: string, 1: string}
      */
     private static function named(array $rule): array
     {
-        return [
-            '"'.($rule['title'] ?? $rule['rule_key']).'", version '.$rule['rule_version_id'],
-            '«'.($rule['title_ar'] ?? $rule['title'] ?? $rule['rule_key']).'»، الإصدار '.$rule['rule_version_id'],
-        ];
+        return RuleName::of($rule, $rule['rule_version_id']);
     }
 
     /**

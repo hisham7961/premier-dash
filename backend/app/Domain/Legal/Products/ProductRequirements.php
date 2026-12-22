@@ -71,7 +71,7 @@ final readonly class ProductRequirements
      * @return array{
      *     researched: bool,
      *     requirements: list<array<string, mixed>>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>
      * }
      */
     public function of(ProductComplianceProfile $file, CarbonImmutable $asOf): array
@@ -93,7 +93,7 @@ final readonly class ProductRequirements
     /**
      * The product rules in force in a market, its own and those of the country above it.
      *
-     * @return array{0: list<array{0: LegalRule, 1: LegalRuleVersion}>, 1: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}
+     * @return array{0: list<array{0: LegalRule, 1: LegalRuleVersion}>, 1: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}
      */
     public function governing(int $jurisdictionId, CarbonImmutable $asOf): array
     {

@@ -9,9 +9,11 @@ use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Simulation\SuppositionName;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -182,11 +184,10 @@ final class WithholdingRates
         $covering = [];
         $notCovering = [];
 
-        /** @var array<string, array{rates: list<string>, missing: list<string>}> $open the rules that could not answer */
-        $open = array_map(
-            static fn (array $rates): array => ['rates' => $rates, 'missing' => []],
-            RatesInForce::contestedRates(TaxType::WITHHOLDING, $stretch['ambiguous']),
-        );
+        /** @var array<string, list<array<string, mixed>>> $open what the rules that could not answer would charge */
+        $open = RatesInForce::contestedRates(TaxType::WITHHOLDING, $stretch['ambiguous']);
+        $missing = [];
+        $called = [];
 
         foreach ($stretch['governing'] as [$rule, $version]) {
             if (! isset($said[(int) $version->id])) {
@@ -199,7 +200,9 @@ final class WithholdingRates
             if ($verdict->isYes()) {
                 $covering[] = $rate;
             } elseif ($verdict->isUnknown()) {
-                $open[$rate['rule_key']] = ['rates' => [$rate['rate']], 'missing' => $verdict->missing];
+                $open[$rate['rule_key']] = [$rate];
+                $missing[$rate['rule_key']] = $verdict->missing;
+                $called[$rate['rule_key']] = SuppositionName::each($verdict->missing, $version->inputs);
             } else {
                 $notCovering[] = $rate;
             }
@@ -216,46 +219,39 @@ final class WithholdingRates
         // states a different one.
         $open = $first === null
             ? $open
-            : array_filter($open, static fn (array $rule): bool => $another($rule['rates']));
+            : array_filter($open, static fn (array $versions): bool => $another(array_column($versions, 'rate')));
 
         if ($first !== null && ! $disagree && $open === []) {
             return self::settled($first);
         }
 
-        $named = static fn (array $rates): array => array_map(
-            static fn (array $rate): string => $rate['rule_key'].' ('.$rate['rate'].'%)',
-            $rates,
-        );
-        $openNamed = array_map(
-            static fn (string $key, array $rule): string => $key.' ('.implode('%, ', $rule['rates']).'%)',
-            array_keys($open),
-            $open,
-        );
-        $needs = array_values(array_unique(array_merge(...array_column($open, 'missing'))));
+        [$covers, $coversAr] = RuleName::withRates(array_chunk($covering, 1));
+        [$doesNot, $doesNotAr] = RuleName::withRates(array_chunk($notCovering, 1));
+        [$asked, $askedAr] = RuleName::withRates($open);
 
         if ($first === null && $open === [] && $notCovering !== [] && $turnsOnThePayment) {
             return self::notCovered([
-                'The approved rules that state a rate for this tax say they do not cover this payment: '.implode(', ', $named($notCovering)).'.',
-                'القواعد المعتمدة التي تنصّ على نسبة لهذه الضريبة تقول إنها لا تشمل هذه الدفعة: '.implode('، ', $named($notCovering)).'.',
+                'The approved rules that state a rate for this tax say they do not cover this payment: '.$doesNot.'.',
+                'القواعد المعتمدة التي تنصّ على نسبة لهذه الضريبة تقول إنها لا تشمل هذه الدفعة: '.$doesNotAr.'.',
             ]);
         }
 
         $why = match (true) {
             $disagree => [
-                'Several approved rules state a rate for this tax and nothing in the records decides between them: '.implode(', ', $named($covering)).'.',
-                'تنصّ عدة قواعد معتمدة على نسبة لهذه الضريبة، ولا شيء في السجلات يحسم بينها: '.implode('، ', $named($covering)).'.',
+                'Several approved rules state a rate for this tax and nothing in the records decides between them: '.$covers.'.',
+                'تنصّ عدة قواعد معتمدة على نسبة لهذه الضريبة، ولا شيء في السجلات يحسم بينها: '.$coversAr.'.',
             ],
             $first !== null => [
-                implode(', ', $named($covering)).' covers this company, and whether another approved rate does as well could not be answered from what is recorded: '.implode(', ', $openNamed).'.',
-                'تشمل '.implode('، ', $named($covering)).' هذه الشركة، وتعذّرت من السجلات معرفة هل تشملها أيضاً نسبة معتمدة أخرى: '.implode('، ', $openNamed).'.',
+                $covers.' covers this company, and whether another approved rate does as well could not be answered from what is recorded: '.$asked.'.',
+                'تشمل '.$coversAr.' هذه الشركة، وتعذّرت من السجلات معرفة هل تشملها أيضاً نسبة معتمدة أخرى: '.$askedAr.'.',
             ],
             $open !== [] => [
-                'Whether an approved rate covers this company could not be answered from what is recorded: '.implode(', ', $openNamed).'.',
-                'تعذّرت من السجلات معرفة هل تشمل هذه الشركة نسبة معتمدة: '.implode('، ', $openNamed).'.',
+                'Whether an approved rate covers this company could not be answered from what is recorded: '.$asked.'.',
+                'تعذّرت من السجلات معرفة هل تشمل هذه الشركة نسبة معتمدة: '.$askedAr.'.',
             ],
             $notCovering !== [] => [
-                'The approved rules that state a rate for this tax say they do not cover this company: '.implode(', ', $named($notCovering)).'.',
-                'القواعد المعتمدة التي تنصّ على نسبة لهذه الضريبة تقول إنها لا تشمل هذه الشركة: '.implode('، ', $named($notCovering)).'.',
+                'The approved rules that state a rate for this tax say they do not cover this company: '.$doesNot.'.',
+                'القواعد المعتمدة التي تنصّ على نسبة لهذه الضريبة تقول إنها لا تشمل هذه الشركة: '.$doesNotAr.'.',
             ],
             default => [
                 'No approved rule states a rate for this tax on these dates.',
@@ -263,17 +259,18 @@ final class WithholdingRates
             ],
         };
 
-        if ($needs !== [] && ! $disagree) {
-            $why = [
-                $why[0].' Not on record: '.implode(', ', $needs).'.',
-                $why[1].' غير مسجَّل: '.implode('، ', $needs).'.',
-            ];
+        $missing = array_values(array_unique(array_merge(...array_values(array_intersect_key($missing, $open)))));
+
+        if ($missing !== [] && ! $disagree) {
+            [$needed, $neededAr] = SuppositionName::listed(array_merge(...array_values(array_intersect_key($called, $open))));
+
+            $why = [$why[0].' Not on record: '.$needed.'.', $why[1].' غير مسجَّل: '.$neededAr.'.'];
         }
 
         return self::open($why, [
             'rates' => count($covering),
             'rule_version_ids' => array_column($covering, 'rule_version_id'),
-            'not_on_record' => $needs,
+            'not_on_record' => $missing,
         ]);
     }
 

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
 use App\Domain\Support\PeriodName;
@@ -149,10 +150,12 @@ final class ProfitTax
 
         foreach ($bands as [$reading, $band]) {
             if ($band === null) {
+                [$named, $namedAr] = RuleName::of($reading->rule);
+
                 return SimulatedBasis::unavailable(
                     Unavailable::RATE_NOT_SETTLED,
-                    'The rule "'.$reading->rule->title.'" states a rate and does not say what part of the profit it is charged on.',
-                    'تنصّ القاعدة «'.$reading->rule->title_ar.'» على نسبة ولا تذكر أيّ جزء من الربح تُحتسب عليه.',
+                    'The rule '.$named.' states a rate and does not say what part of the profit it is charged on.',
+                    'تنصّ القاعدة '.$namedAr.' على نسبة ولا تذكر أيّ جزء من الربح تُحتسب عليه.',
                 );
             }
 

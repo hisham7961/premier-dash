@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Simulation\SuppositionName;
 
 /**
  * What a rule reads and what a registration is, in words a person knows.
@@ -70,9 +71,8 @@ final class InputWords
     }
 
     /**
-     * What a rule could not read, by the name of the fact behind each input.
-     *
-     * An input that is not a fact, such as how a service is classed, is named by its own words.
+     * What a rule could not read, by the name of the fact behind each input, and by what it is
+     * called where it is something else: how a service is classed, or a figure out of the books.
      *
      * @param  array<string, mixed>  $declared  The rule version's own inputs.
      * @param  array<string, string>|list<string>  $gaps
@@ -80,15 +80,13 @@ final class InputWords
      */
     public static function missing(array $declared, array $gaps): array
     {
-        $names = array_is_list($gaps) ? $gaps : array_keys($gaps);
-        $keys = [];
+        [$en, $ar] = SuppositionName::listed(array_map(static function (string $name) use ($declared): array {
+            $input = is_array($declared[$name] ?? null) ? $declared[$name] : [];
 
-        foreach ($names as $name) {
-            $input = $declared[$name] ?? null;
-            $keys[] = is_array($input) && is_string($input['fact_key'] ?? null) ? $input['fact_key'] : (string) $name;
-        }
+            return self::FACTS[(string) ($input['fact_key'] ?? '')] ?? SuppositionName::called($name, $input);
+        }, array_is_list($gaps) ? $gaps : array_keys($gaps)));
 
-        return self::facts(array_values(array_unique($keys)));
+        return ['en' => $en, 'ar' => $ar];
     }
 
     /**

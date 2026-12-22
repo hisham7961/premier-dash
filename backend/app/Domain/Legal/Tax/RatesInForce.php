@@ -25,7 +25,8 @@ use Brick\Math\BigDecimal;
  * is left out of every estimate. A share of something other than what the tax is charged on is left
  * out too: {@see RateBasis}.
  *
- * @phpstan-type Clash array{rule_key: string, rule_id: int, version_ids: list<int>}
+ * @phpstan-type Clash array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}
+ * @phpstan-type Might array{title: string, title_ar: string|null, rate: string|null} what a rule that has not answered would charge
  * @phpstan-type Stretch array{from: string, to: string, governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<Clash>}
  */
 final readonly class RatesInForce
@@ -222,13 +223,13 @@ final readonly class RatesInForce
      * stands, the rule would put no rate on these goods.
      *
      * @param  list<Clash>  $clashes
-     * @return array<string, list<string>>
+     * @return array<string, list<Might>>
      */
     public static function contestedRates(string $tax, array $clashes): array
     {
         return array_map(
             static fn (array $versions): array => array_values(array_map(
-                static fn (LegalRuleVersion $version): string => (string) ((array) $version->outcome)['rate'],
+                static fn (LegalRuleVersion $version): array => self::might($version->rule, (string) ((array) $version->outcome)['rate']),
                 array_filter($versions, static fn (LegalRuleVersion $version): bool => self::isARateFor($tax, $version->rule, $version)),
             )),
             self::contested($clashes, RuleOutcome::RATE),
@@ -240,17 +241,23 @@ final readonly class RatesInForce
      * and does not say how much leaves null.
      *
      * @param  list<Clash>  $clashes
-     * @return array<string, list<string|null>>
+     * @return array<string, list<Might>>
      */
     public static function contestedReliefs(array $clashes): array
     {
         return array_map(
             static fn (array $versions): array => array_map(
-                static fn (LegalRuleVersion $version): ?string => TaxRelief::of($version->rule, $version)?->rate,
+                static fn (LegalRuleVersion $version): array => self::might($version->rule, TaxRelief::of($version->rule, $version)?->rate),
                 $versions,
             ),
             self::contested($clashes, RuleOutcome::EXEMPTION),
         );
+    }
+
+    /** @return Might */
+    private static function might(LegalRule $rule, ?string $rate): array
+    {
+        return ['title' => (string) $rule->title, 'title_ar' => $rule->title_ar, 'rate' => $rate];
     }
 
     /**

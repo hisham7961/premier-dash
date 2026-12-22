@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class GoverningRules implements RuleSource
 {
-    /** @var array<string, array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}> */
+    /** @var array<string, array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}> */
     private array $settled = [];
 
     public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
@@ -91,7 +91,7 @@ final class GoverningRules implements RuleSource
     }
 
     /**
-     * @return array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}
+     * @return array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>}
      */
     private function read(int $jurisdictionId, string $date): array
     {

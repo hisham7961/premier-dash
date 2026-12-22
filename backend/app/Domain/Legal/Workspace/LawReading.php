@@ -30,7 +30,7 @@ final readonly class LawReading
      * @return array{
      *     covered: bool,
      *     rules: list<array{rule: LegalRule, version: LegalRuleVersion, place: Jurisdiction, topic: ?string, kind: array{en: string, ar: string}, states: array{en: string, ar: string}|null, sources: list<array<string, mixed>>}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
     public function on(Jurisdiction $place, string $date, array $kinds = RuleOutcome::KINDS, ?string $topic = null): array

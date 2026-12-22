@@ -11,11 +11,13 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Domain\Legal\Modules\Requirements\ModuleRules;
 use App\Domain\Legal\Modules\Requirements\RuleAnswer;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Support\Figures;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalRule;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -227,7 +229,7 @@ final readonly class ModuleApplicability
      * What the approved rules say, or null where there are none to say anything.
      *
      * @param  list<RuleAnswer>  $answers
-     * @param  list<array{title: string, title_ar: string}>  $contested  Rules two approved versions both claim.
+     * @param  list<LegalRule>  $contested  Rules two approved versions both claim.
      * @return array{state: string, basis: string, basis_ar: string, evidence: list<string>}|null
      */
     private function byRule(array $answers, int $countries, array $contested = []): ?array
@@ -240,20 +242,23 @@ final readonly class ModuleApplicability
 
         if ($yes !== []) {
             $rules = $this->rulesIn($yes);
+            [$named, $namedAr] = RuleName::several($rules, self::NAMED);
 
             return [
                 'state' => self::APPLICABLE,
-                'basis' => 'An approved rule applies: '.self::titles($rules, 'title').'.',
-                'basis_ar' => 'تنطبق قاعدة معتمدة: '.self::titles($rules, 'title_ar').'.',
+                'basis' => 'An approved rule applies: '.$named.'.',
+                'basis_ar' => 'تنطبق قاعدة معتمدة: '.$namedAr.'.',
                 'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
             ];
         }
 
         if ($contested !== []) {
+            [$named, $namedAr] = RuleName::several($contested, self::NAMED);
+
             return [
                 'state' => self::UNKNOWN,
-                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.self::titles($contested, 'title').'.',
-                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.self::titles($contested, 'title_ar').'.',
+                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.$named.'.',
+                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.$namedAr.'.',
                 'evidence' => [],
             ];
         }
@@ -287,33 +292,14 @@ final readonly class ModuleApplicability
         }
 
         $rules = $this->rulesIn($answers);
+        [$named, $namedAr] = RuleName::several($rules, self::NAMED);
 
         return [
             'state' => self::NOT_APPLICABLE,
-            'basis' => 'The approved rules were asked and do not apply: '.self::titles($rules, 'title').'.',
-            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.self::titles($rules, 'title_ar').'.',
+            'basis' => 'The approved rules were asked and do not apply: '.$named.'.',
+            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.$namedAr.'.',
             'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
         ];
-    }
-
-    /**
-     * The first few rules by name, and how many more there are.
-     *
-     * Two countries often give a rule the same name, which is said once. Each name is kept whole:
-     * a rule that has only an English title stands in an Arabic sentence too.
-     *
-     * @param  array<int, array{title: string, title_ar: string}>  $rules
-     */
-    private static function titles(array $rules, string $key): string
-    {
-        $names = array_values(array_unique(array_column($rules, $key)));
-        [$between, $more] = $key === 'title' ? ['; ', '; and %d more'] : ['؛ ', '؛ و%d غيرها'];
-        $rest = count($names) - self::NAMED;
-
-        // One left over is shorter to name than to count.
-        return $rest > 1
-            ? implode($between, array_map(Figures::name(...), array_slice($names, 0, self::NAMED))).sprintf($more, $rest)
-            : implode($between, array_map(Figures::name(...), $names));
     }
 
     /**
@@ -403,7 +389,7 @@ final readonly class ModuleApplicability
 
     /**
      * @param  array<int, list<string>|null>  $reach
-     * @return array<string, list<array{title: string, title_ar: string}>>
+     * @return array<string, list<LegalRule>>
      */
     private function contestedIn(array $reach, CarbonImmutable $asOf): array
     {
@@ -415,8 +401,7 @@ final readonly class ModuleApplicability
                     continue;
                 }
 
-                $title = (string) $rule->title;
-                $found[$module->key][] = ['title' => $title, 'title_ar' => (string) ($rule->title_ar ?: $title)];
+                $found[$module->key][] = $rule;
             }
         }
 
@@ -440,18 +425,14 @@ final readonly class ModuleApplicability
 
     /**
      * @param  list<RuleAnswer>  $answers
-     * @return array<int, array{title: string, title_ar: string}>
+     * @return array<int, LegalRule> by the version that answered
      */
     private function rulesIn(array $answers): array
     {
         $rules = [];
 
         foreach ($answers as $answer) {
-            $title = (string) $answer->rule->title;
-            $rules[(int) $answer->version->id] = [
-                'title' => $title,
-                'title_ar' => (string) ($answer->rule->title_ar ?: $title),
-            ];
+            $rules[(int) $answer->version->id] = $answer->rule;
         }
 
         return $rules;

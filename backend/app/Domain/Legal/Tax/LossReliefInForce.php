@@ -8,9 +8,12 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\LawOfAPlace;
+use App\Domain\Legal\Rules\RuleName;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Simulation\SuppositionName;
 use App\Models\LegalEntity;
+use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 
 /**
@@ -39,9 +42,11 @@ final readonly class LossReliefInForce
 
         foreach ($found['ambiguous'] as $clash) {
             if (self::isAbout($taxType, $clash)) {
+                [$named, $namedAr] = RuleName::of($clash);
+
                 return self::notSettled(
-                    'Two approved versions of '.$clash['rule_key'].' start on one day and neither replaces the other.',
-                    'نسختان معتمدتان من '.$clash['rule_key'].' تبدآن في يوم واحد ولا تحلّ إحداهما محلّ الأخرى.',
+                    'Two approved versions of '.$named.' start on one day and neither replaces the other.',
+                    'نسختان معتمدتان من '.$namedAr.' تبدآن في يوم واحد ولا تحلّ إحداهما محلّ الأخرى.',
                     $clash['version_ids'],
                 );
             }
@@ -58,7 +63,7 @@ final readonly class LossReliefInForce
             $verdict = EntityVerdict::of($entity, $version, $on);
 
             if ($verdict->isNo()) {
-                $doesNotCover[] = (string) $rule->key;
+                $doesNotCover[] = $rule;
 
                 continue;
             }
@@ -66,11 +71,7 @@ final readonly class LossReliefInForce
             $stated = $verdict->isYes() ? LossRelief::statedBy($rule, $version) : null;
 
             if ($stated === null) {
-                return self::undecided(
-                    (string) $rule->key,
-                    (int) $version->id,
-                    $verdict->isUnknown() ? $verdict->missing : [],
-                );
+                return self::undecided($rule, $version, $verdict->isUnknown() ? $verdict->missing : []);
             }
 
             if ($settled !== null && ! $settled->saysTheSameAs($stated)) {
@@ -84,14 +85,16 @@ final readonly class LossReliefInForce
             $settled = $settled?->alsoStatedBy($stated) ?? $stated;
         }
 
+        [$named, $namedAr] = RuleName::several($doesNotCover);
+
         return $settled ?? Metric::unavailable(
             Unavailable::NO_LOSS_RELIEF_RULE_IN_FORCE,
-            $doesNotCover === [] ? null : 'In force, and not covering this entity: '.implode(', ', $doesNotCover).'.',
-            detailAr: $doesNotCover === [] ? null : 'ومن القواعد السارية ما لا ينطبق على هذا الكيان: '.implode('، ', $doesNotCover).'.',
+            $doesNotCover === [] ? null : 'In force, and not covering this entity: '.$named.'.',
+            detailAr: $doesNotCover === [] ? null : 'ومن القواعد السارية ما لا ينطبق على هذا الكيان: '.$namedAr.'.',
         );
     }
 
-    /** @param  array{rule_key: string, rule_id: int, version_ids: list<int>}  $clash */
+    /** @param  array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}  $clash */
     private static function isAbout(string $taxType, array $clash): bool
     {
         return LegalRuleVersion::query()->whereKey($clash['version_ids'])->get()->contains(
@@ -105,18 +108,21 @@ final readonly class LossReliefInForce
      *
      * @param  list<string>  $missing  the inputs of the rule that nothing on record answers
      */
-    private static function undecided(string $rule, int $versionId, array $missing): Metric
+    private static function undecided(LegalRule $rule, LegalRuleVersion $version, array $missing): Metric
     {
+        [$named, $namedAr] = RuleName::of($rule);
+        [$needed, $neededAr] = SuppositionName::listed(SuppositionName::each($missing, $version->inputs));
+
         return $missing === []
             ? self::notSettled(
-                'The approved rule '.$rule.' could not be read for this entity.',
-                'تعذّرت قراءة القاعدة المعتمدة '.$rule.' لهذا الكيان.',
-                [$versionId],
+                'The approved rule '.$named.' could not be read for this entity.',
+                'تعذّرت قراءة القاعدة المعتمدة '.$namedAr.' لهذا الكيان.',
+                [(int) $version->id],
             )
             : self::notSettled(
-                'Whether '.$rule.' covers this entity turns on what nobody has recorded: '.implode(', ', $missing).'.',
-                'يتوقف انطباق '.$rule.' على هذا الكيان على ما لم يسجّله أحد: '.implode('، ', $missing).'.',
-                [$versionId],
+                'Whether '.$named.' covers this entity turns on what nobody has recorded: '.$needed.'.',
+                'يتوقف انطباق '.$namedAr.' على هذا الكيان على ما لم يسجّله أحد: '.$neededAr.'.',
+                [(int) $version->id],
             );
     }
 

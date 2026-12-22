@@ -64,19 +64,19 @@ final class RecordedRules implements RuleSource
 
         foreach ($this->recorded['versions'] ?? [] as $kept) {
             $version = $this->held[(int) $kept['id']] ?? null;
-            $name = $kept['rule_key'].' '.$kept['version_label'].' ('.($kept['pack'] ?? '').' '.($kept['pack_version'] ?? '').')';
+            [$name, $nameAr] = RuleName::of($version?->rule ?? $kept, $kept['version_label']);
 
             if ($version === null) {
                 $problems[] = [
                     'code' => 'a_recorded_rule_version_is_gone',
                     'en' => 'This run was answered under '.$name.', which this platform no longer holds.',
-                    'ar' => 'أُجيب هذا التشغيل بموجب '.$name.' ولم تعد المنصّة تحتفظ بها.',
+                    'ar' => 'أُجيب هذا التشغيل بموجب '.$nameAr.' ولم تعد المنصّة تحتفظ بها.',
                 ];
             } elseif (! hash_equals((string) $kept['digest'], GoverningRules::digestOf($version))) {
                 $problems[] = [
                     'code' => 'a_recorded_rule_version_has_changed',
                     'en' => 'This run was answered under '.$name.', and what that version says is no longer what it said then.',
-                    'ar' => 'أُجيب هذا التشغيل بموجب '.$name.'، وما تقوله تلك النسخة لم يعد ما كانت تقوله حينها.',
+                    'ar' => 'أُجيب هذا التشغيل بموجب '.$nameAr.'، وما تقوله تلك النسخة لم يعد ما كانت تقوله حينها.',
                 ];
             }
         }

@@ -39,7 +39,7 @@ final class LawOfAPlace
      * @param  list<string>  $kinds
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
-     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     *     ambiguous: list<array{rule_key: string, title: string, title_ar: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
     public function governingOn(int $jurisdictionId, string $date, array $kinds): array
