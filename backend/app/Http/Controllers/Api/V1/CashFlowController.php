@@ -161,11 +161,11 @@ class CashFlowController extends Controller
                 'assumptions_are_a_separate_chain' => 'Closing cash counts only what is on a '
                     .'document or a filed tax return. Recurring costs inferred from the ledger, '
                     .'planning assumptions entered by hand and tax worked out from approved rules are '
-                    .'added in closing_cash_with_assumptions, beside it, never into it.',
+                    .'added to the balance with assumptions beside it, never into it.',
                 'assumptions_are_a_separate_chain_ar' => 'يحتسب النقد الختامي ما على المستندات '
                     .'والإقرارات الضريبية المُقدَّمة فقط. أما التكاليف المتكرّرة المستنتَجة من القيود '
-                    .'وافتراضات التخطيط المدخلة يدوياً والضريبة المحتسبة من القواعد المعتمدة فتُضاف في '
-                    .'closing_cash_with_assumptions بجانبه لا فيه.',
+                    .'وافتراضات التخطيط المدخلة يدوياً والضريبة المحتسبة من القواعد المعتمدة فتُضاف إلى '
+                    .'الرصيد مع الافتراضات بجانبه، لا فيه.',
                 'plan_statuses' => CashFlowAssumption::STATUSES,
                 'plan_decisions' => CashFlowAssumption::DECISIONS,
                 'plan_directions' => CashFlowAssumption::DIRECTIONS,
