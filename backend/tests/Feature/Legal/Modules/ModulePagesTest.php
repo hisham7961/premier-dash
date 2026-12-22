@@ -132,12 +132,13 @@ final class ModulePagesTest extends TestCase
             self::assertSame(['unknown:'.$link], $refused->json('problems'));
         }
 
-        // Named by the rule it comes from; one entered by hand has only its key.
+        // Named by the rule it comes from. One entered by hand has no title, and its key is no name.
         $first = $this->actingAs($person)->postJson($this->url('legal-cost-entries'), $this->cost('10', ['legal_obligation_id' => $derived, 'legal_case_id' => $case]))->assertCreated();
         self::assertSame($rule->rule->title, $first->json('data.obligation.title'));
         self::assertSame($rule->rule->title_ar, $first->json('data.obligation.title_ar'));
         $this->actingAs($person)->postJson($this->url('legal-cost-entries'), $this->cost('20', ['legal_obligation_id' => $byHand]))->assertCreated()
-            ->assertJsonPath('data.obligation.title', 'manual:privacy.notice');
+            ->assertJsonPath('data.obligation.title', 'A duty recorded by hand')
+            ->assertJsonPath('data.obligation.title_ar', 'التزام مسجَّل يدوياً');
 
         // What a case is about can be a person, and it stays with those who may read about people.
         $listed = $this->actingAs($person)->getJson($this->url('legal-cost-entries'))->assertOk();
