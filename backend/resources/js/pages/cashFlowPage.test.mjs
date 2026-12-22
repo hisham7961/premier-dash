@@ -29,6 +29,33 @@ const plan = (over = {}) => ({
 
 const bucket = { bucket: '2027-01-30', opening: money('900.000'), inflow: money('0.000'), outflow: money('100.000'), closing: money('800.000'), supposed_outflow: estimate('1551.902'), closing_with_assumptions: money('-751.902') };
 
+/* Three taxes the way the server lists them: one from a return, one worked out, one nobody closed. */
+const tax = (over) => ({
+    key: '1:1:vat:2026-10-01:2026-12-31', label: 'Value added tax', label_ar: 'ضريبة القيمة المضافة', place: 'Kuwait', place_ar: 'الكويت',
+    period: { from: '2026-10-01', to: '2026-12-31' }, company_id: 1, amount: estimate('120.000'), counted: estimate('120.000'),
+    on: '2027-01-30', placement: 'in_window', standing: 'owed', entry: null, stratum: 'assumed', ...over,
+});
+const NOT_RECORDED = unavailable('nobody_recorded_it', 'It has fallen due and nobody recorded whether it was paid.', 'حلّ موعدها ولم يسجّل أحد سدادها.');
+const TAXES = {
+    filed: { in_window: money('75.000'), count: 1, stratum: 'confirmed' }, worked_out: { in_window: estimate('120.000'), count: 1, stratum: 'assumed' }, converted_on: '2026-12-22',
+    items: [
+        tax({ key: 'a', period: { from: '2026-07-01', to: '2026-09-30' }, amount: money('75.000'), counted: money('75.000'), stratum: 'confirmed', on: '2026-12-30' }),
+        tax({ key: 'b' }),
+        tax({ key: 'c', period: { from: '2026-01-01', to: '2026-03-31' }, amount: NOT_RECORDED, counted: null, on: '2026-04-30', placement: 'before_the_statement_begins', standing: 'payment_not_recorded' }),
+        tax({ key: 'd', label: 'Withholding tax', label_ar: 'ضريبة الاستقطاع', amount: money('30.000'), counted: null, on: '2027-01-15', standing: 'already_in_the_books', entry: 'BILL/2026/0004' }),
+    ],
+};
+const TAX_SAID = [
+    { code: 'tax_worked_out_from_rules', en: 'Tax with no return yet is worked out from approved rules.', ar: 'الضريبة بلا إقرار محتسبة من القواعد المعتمدة.' },
+    { code: 'tax_due_before_the_statement_begins', en: 'Some tax fell due before this statement begins.', ar: 'استُحقت ضريبة قبل بداية هذا البيان.' },
+];
+
+function withTaxes(taxes, said = TAX_SAID) {
+    const all = statement();
+
+    return { ...all, data: { ...all.data, inputs: { ...all.data.inputs, taxes }, warnings: [...all.data.warnings, ...said] } };
+}
+
 function statement(scenario = null) {
     return {
         data: {
@@ -108,6 +135,52 @@ test('a statement nobody added a scenario to asks for none', async () => {
     try {
         assert.deepEqual(askedOf(page), [[null, '30']]);
         assert.doesNotMatch(page.text(), /Closing with assumptions/);
+    } finally {
+        page.close();
+    }
+});
+
+test('the tax a statement counts is listed by period, with what a return says apart from what the rules work out', async () => {
+    const page = await openPage('/cash-flow', { answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
+    try {
+        const text = page.text();
+        assert.match(text, /Counted from returns handed in\n?75\.000\s*KWD\n?Counted from what the approved rules work out\n?120\.000\s*KWD/);
+        assert.match(text, /Value added tax, Kuwait\n?Jul 1 – Sep 30, 2026\n?Dec 30, 2026\n?75\.000\s*KWD\n?75\.000\s*KWD/);
+        assert.match(text, /Jan 1 – Mar 31, 2026\n?Apr 30, 2026, before this statement begins\n?[^\d]*Not counted/);
+        assert.match(text, /Withholding tax, Kuwait\n?Oct 1 – Dec 31, 2026\n?Already an entry in the books, and counted from there\.\n?Jan 15, 2027\n?30\.000\s*KWD\n?Not counted/);
+        assert.match(text, /Value added tax, Kuwait \(Jan 1 – Mar 31, 2026\): [^\n]*It has fallen due and nobody recorded whether it was paid\./, 'an amount nobody knows says why, and which period it is of');
+        assert.doesNotMatch(text, /195\.000/, 'what a return says and what the rules work out are never one figure');
+
+        // What the server says of the taxes stands with them, once, and leaves the balance to its own.
+        assert.equal(text.split('Tax with no return yet is worked out from approved rules.').length - 1, 1);
+        assert.ok(text.indexOf('Some tax fell due') > text.indexOf('Tax still to pay'));
+        assert.doesNotMatch(text, /more thing this balance cannot see/);
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/tax-ledger'));
+    } finally {
+        page.close();
+    }
+});
+
+test('a reader outside the legal centre sees the taxes and no way into it, and with none there is no table', async () => {
+    const outside = { permissions: ['finance.view', 'intelligence.view', 'analytics.view'] };
+    for (const [taxes, shown] of [[TAXES, true], [{ ...TAXES, items: [] }, false]]) {
+        const page = await openPage('/cash-flow', { ...outside, answers: { ...answers(), '/analytics/cash-flow': withTaxes(taxes, shown ? TAX_SAID : []) } });
+        try {
+            assert.equal(page.text().includes('Tax still to pay'), shown);
+            assert.ok(!page.all('a').some((link) => String(link.props.href).startsWith('/legal')));
+        } finally {
+            page.close();
+        }
+    }
+});
+
+test('in Arabic the taxes read in Arabic and their figures stand still', async () => {
+    const page = await openPage('/cash-flow', { locale: 'ar', answers: { ...answers(), '/analytics/cash-flow': withTaxes(TAXES) } });
+    try {
+        assert.match(page.text(), /ضريبة القيمة المضافة، الكويت/);
+        assert.match(page.text(), /مقيَّدة في الدفاتر أصلاً، وتُحتسب منها\./);
+        assert.doesNotMatch(page.text(), /Value added tax|cashFlow\./);
+        assert.deepEqual(page.driftingFigures(), []);
     } finally {
         page.close();
     }

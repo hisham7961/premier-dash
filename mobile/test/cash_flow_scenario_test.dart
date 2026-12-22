@@ -67,13 +67,13 @@ Json _plan([Json over = const {}]) => {
   ...over,
 };
 
-Json _bucket(String day, String closing, String supposed) => {
+Json _bucket(String day, String closing, String supposed, {String assumed = '0.000'}) => {
   'bucket': day,
   'opening': money('900.000'),
   'inflow': money('0.000'),
   'outflow': money('100.000'),
   'closing': money(closing),
-  'assumed_outflow': estimate('12500.500'),
+  'assumed_outflow': estimate(assumed),
   'supposed_outflow': estimate('0.000'),
   'closing_with_assumptions': money(supposed),
 };
@@ -94,7 +94,7 @@ Json _statement([Json? scenario]) => {
     'shortfall_only_with_assumptions': scenario != null,
     'buckets': [
       _bucket('2027-01-23', '850.000', '850.000'),
-      _bucket('2027-01-30', '800.000', '-751.902'),
+      _bucket('2027-01-30', '800.000', '-751.902', assumed: '12500.500'),
     ],
     'inputs': {'legal_scenario': scenario},
     'warnings': [
@@ -188,8 +188,9 @@ void main() {
     // The statement's own line, and the one week the two chains differ in.
     expect(page.times('Closing with assumptions'), 2);
     expect(page.reads(['Closing with assumptions', '−751.902 KWD']), isTrue);
-    // An assumed cost is an amount like any other, and never a bare number.
+    // An assumed cost is an amount like any other, and a week without one has no line for it.
     expect(page.reads(['Assumed cost', '12,500.500 KWD']), isTrue);
+    expect(page.times('Assumed cost'), 1);
   });
 
   testWidgets('a payment in the statement’s own currency is not given twice', (tester) async {

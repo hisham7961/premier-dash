@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Documents\Correspondence;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentSearch;
 use App\Models\LegalCorrespondence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * The inbox: what authorities have written, what we have written back, and what is due next.
@@ -145,17 +147,26 @@ final class CorrespondenceSearch
 
     /**
      * What this reader reaches now: the entity by the scope, the letter's own company, and every
-     * company the paper itself arrived under.
+     * company the paper itself arrived under. For whoever was given the entity as a whole, its own
+     * companies keep nothing back ({@see LegalEntityContext::givenWhole()}).
      *
      * @param  list<int>  $companyIds
      * @return Builder<LegalCorrespondence>
      */
-    private function reached(?int $entityId, array $companyIds): Builder
+    public function reached(?int $entityId, array $companyIds): Builder
     {
+        $given = array_keys(app(LegalEntityContext::class)->givenWhole());
+
         return $this->all($entityId)
             ->where(static fn (Builder $either): Builder => $either
                 ->whereNull('legal_correspondence.company_id')
-                ->orWhereIn('legal_correspondence.company_id', $companyIds))
+                ->orWhereIn('legal_correspondence.company_id', $companyIds)
+                ->orWhereExists(static fn (QueryBuilder $own): QueryBuilder => $own
+                    ->from('legal_entity_companies as own')
+                    ->whereColumn('own.legal_entity_id', 'legal_correspondence.legal_entity_id')
+                    ->whereColumn('own.company_id', 'legal_correspondence.company_id')
+                    ->where('own.link_state', 'verified')
+                    ->whereIn('own.legal_entity_id', $given)))
             ->whereDoesntHave('document', static fn (Builder $paper): Builder => $paper
                 ->whereNotNull('ai_attachment_id')
                 ->whereDoesntHave('attachment', static fn (Builder $file): Builder => $file->stillReadableWith($companyIds)));

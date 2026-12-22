@@ -986,7 +986,7 @@ void main() {
       }),
     );
 
-    expect(page.says('1 statement rests on nothing on file'), isTrue);
+    expect(page.says('1 statement has no valid source'), isTrue);
     expect(
       page.reads([
         'Our licence is enclosed.',
@@ -996,10 +996,7 @@ void main() {
       ]),
       isTrue,
     );
-    expect(
-      page.reads(['Revenue was 900.', 'Nothing on file supports this', 'It names no source.']),
-      isTrue,
-    );
+    expect(page.reads(['Revenue was 900.', 'No valid source', 'It names no source.']), isTrue);
     expect(page.says('It is not legal advice.'), isTrue);
 
     await page.tap('Arabic');
@@ -1338,7 +1335,9 @@ void main() {
         '$_list/3': ourLetter({'id': 3}),
       },
     );
+    expect(strayed.says('Do not send it. The approval no longer covers it.'), isTrue);
     expect(strayed.says('The letter is not what was approved.'), isTrue);
+    expect(strayed.says('Send it yourself'), isFalse);
     expect(strayed.says('Record that it was sent'), isFalse);
 
     await strayed.tap('Change the approved words');
@@ -1360,6 +1359,7 @@ void main() {
         }),
       }),
     );
+    expect(lapsed.says('Do not send it.'), isTrue);
     expect(lapsed.says('The approval ran out on 21 Dec 2026'), isTrue);
     expect(lapsed.says('Ask for approval'), isTrue);
   });

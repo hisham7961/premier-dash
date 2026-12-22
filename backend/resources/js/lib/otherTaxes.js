@@ -12,7 +12,7 @@
  * A fixed list and not the payload's own keys: a tax missing from a screen reads as a tax with
  * nothing owed, so one the server left out is a row that says so.
  */
-export const OTHER_TAXES = ['withholding', 'payroll', 'customs', 'corporate_income'];
+export const OTHER_TAXES = ['withholding', 'payroll', 'customs', 'corporate_income', 'digital_services'];
 
 /** What stands for a tax the payload said nothing about. Never a nought. */
 const silent = (tax) => ({ state: 'unavailable', value: null, reason: 'data_not_available', detail: null, detail_ar: null, meta: { tax } });
@@ -51,6 +51,10 @@ export function taxRows(payload) {
             excluded: excludedSuppliers(row),
             /** The payload never mentioned this tax, which is a fault and not a refusal. */
             missing: row === null,
+            /** Where a tax is worked out country by country, each with its own figures. They are never added. */
+            places: row?.places ?? [],
+            /** What was left out of the figure until somebody records it. */
+            waiting: row?.waiting_for ?? [],
         };
     });
 }

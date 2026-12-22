@@ -149,11 +149,11 @@ final class LegalMonitoringBoundaryTest extends TestCase
             }
 
             $held[] = $path;
-            $narrowed = str_contains($code, '->runOnly($');
+            $narrowed = preg_match('/->run(Only|UpkeepOf)\(\$/', $code) === 1;
 
             if (str_starts_with($path, 'Jobs/')) {
                 self::assertTrue(
-                    str_contains($code, '->runOnly($this->legalEntityId,') || preg_match('/->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
+                    preg_match('/->run(Only|UpkeepOf)\(\$this->legalEntityId,|->runOver\(\[(\(int\) )?\$\w+->(companyId|company_id)\]/', $code) === 1,
                     $path.' reads records without saying whose',
                 );
                 self::assertStringNotContainsString('runUnscoped', $code, $path.' was handed one subject and could read them all');
@@ -176,7 +176,7 @@ final class LegalMonitoringBoundaryTest extends TestCase
         // would show an entity to somebody who was never given it. The notices are worked out by the
         // scheduler, and who may read each is asked one person at a time after that.
         foreach (self::code('') as $path => $code) {
-            if (str_contains($code, '->runOnly(') && ! in_array($path, self::WORKS_OUT_NOTICES, true)) {
+            if (preg_match('/(?<!\$this)->run(Only|UpkeepOf)\(/', $code) === 1 && ! in_array($path, self::WORKS_OUT_NOTICES, true)) {
                 self::assertMatchesRegularExpression('#^(Jobs|Console/Commands)/#', $path, 'an entity would be read for somebody nobody asked about');
             }
 

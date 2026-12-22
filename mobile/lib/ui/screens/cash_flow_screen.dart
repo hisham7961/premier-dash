@@ -289,6 +289,7 @@ class _Body extends StatelessWidget {
         SectionCard(
           title: strings('cashFlow.closingTitle'),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Pair(label: strings('cashFlow.openingTitle'), metric: plan.openingCash),
               _Pair(label: strings('cashFlow.closing'), metric: plan.closingCash),
@@ -406,9 +407,10 @@ class _BucketRow extends StatelessWidget {
 
     final short = bucket.closing.isAvailable && '${bucket.closing.raw}'.trim().startsWith('-');
     final supposed = bucket.closingWithAssumptions;
+    final inferred = bucket.assumedOutflow;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
@@ -420,11 +422,7 @@ class _BucketRow extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    formats.date(bucket.bucket),
-                    style: theme.textTheme.bodyMedium,
-                    textDirection: TextDirection.ltr,
-                  ),
+                  Text(formats.date(bucket.bucket), style: theme.textTheme.bodyMedium),
                   // A period that closes under nothing is named as well as coloured.
                   if (short)
                     StatusChip(strings('cashFlow.short'), tone: PremierColors.of(context).negative),
@@ -455,14 +453,21 @@ class _BucketRow extends StatelessWidget {
           ],
         ),
         // An inferred cost is kept out of the outflow and named where it belongs: beside it,
-        // as an estimate, never inside the figure.
-        if (bucket.assumedOutflow case final assumed? when assumed.isAvailable)
-          _Pair(label: strings('cashFlow.assumedOutflow'), metric: assumed),
-        // Until the first supposed payment the two chains agree, and a second figure says nothing.
-        if (supposed != null && isSupposing && supposed.raw != bucket.closing.raw)
-          SupposedFigures(
-            child: _Pair(label: strings('cashFlow.closingWithAssumptions'), metric: supposed),
+        // never inside the figure. A period nothing was inferred for has no such line. Both lines
+        // are named as assumed, so neither figure is badged as an estimate besides.
+        SupposedFigures(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (inferred != null && inferred.isAvailable && !(inferred.decimal?.isZero ?? false))
+                _Pair(label: strings('cashFlow.assumedOutflow'), metric: inferred),
+              // Until the first supposed payment the two chains agree, and a second figure says
+              // nothing.
+              if (supposed != null && isSupposing && supposed.raw != bucket.closing.raw)
+                _Pair(label: strings('cashFlow.closingWithAssumptions'), metric: supposed),
+            ],
           ),
+        ),
       ],
     );
   }

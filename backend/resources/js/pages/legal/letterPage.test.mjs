@@ -266,9 +266,9 @@ test('an answer shows what each statement rests on, and which rest on nothing', 
         }),
     }));
 
-    assert.match(text, /1 statement rests on nothing on file/);
+    assert.match(text, /1 statement has no valid source/);
     assert.match(text, /Our licence is enclosed\.\nTrade licence, version 1\nLicence No: EX-1234567\nPage 1, line 2/);
-    assert.match(text, /Revenue was 900\.\nNothing on file supports this\nIt names no source\./);
+    assert.match(text, /Revenue was 900\.\nNo valid source\nIt names no source\./);
     assert.match(text, /It is not legal advice\./);
 });
 
@@ -394,7 +394,9 @@ test('an approval that no longer covers the letter does not let it go', async ()
     const strayed = ourLetter({ state: 'approved', available_transitions: ['sent', 'withdrawn'], approval: askedApproval({ status: 'approved', covers_this_letter: false, decided_by: 'Owner', decided_at: '2026-12-22T09:00:00+00:00' }) });
 
     await ours(strayed, {}, async (page) => {
+        assert.match(page.text(), /Approved\s+Do not send it\. The approval no longer covers it\./);
         assert.match(page.text(), /The letter is not what was approved\./);
+        assert.ok(!page.text().includes('Send it yourself'));
         assert.ok(!page.text().includes('Record that it was sent'));
         await page.click('Change the approved words');
         await press(page, 'Change the approved words');
@@ -402,6 +404,7 @@ test('an approval that no longer covers the letter does not let it go', async ()
     }, { [`POST ${OURS}/revision`]: ourLetter() });
 
     const lapsed = await ours(ourLetter({ state: 'approved', approval: askedApproval({ status: 'approved', has_lapsed: true, expires_at: '2026-12-21T09:00:00+00:00', decided_by: 'Owner' }) }));
+    assert.match(lapsed, /Do not send it\./);
     assert.match(lapsed, /The approval ran out on Dec 21, 2026/);
     assert.match(lapsed, /Ask for approval/);
 });

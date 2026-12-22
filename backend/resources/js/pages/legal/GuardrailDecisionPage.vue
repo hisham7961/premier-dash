@@ -126,6 +126,7 @@ async function takeBack() {
       <section class="outcome">
         <OutcomeChip kind="effect" :code="decision.effect" />
         <p>{{ isolateFigures(pick({ en: decision.reason_en, ar: decision.reason_ar })) }}</p>
+        <p v-if="word('what_to_do', decision.finding)" class="outcome__do">{{ word('what_to_do', decision.finding) }}</p>
       </section>
 
       <div class="two">
@@ -194,6 +195,7 @@ async function takeBack() {
     border-radius: var(--radius-lg);
 }
 .outcome p { margin: 0; max-width: 52rem; font-size: 16px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.outcome .outcome__do { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
 .two { display: grid; gap: 20px; }
 .box { padding: 8px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .box:has(> .how) { padding-block: 16px; }

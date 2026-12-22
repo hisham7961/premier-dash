@@ -11,6 +11,7 @@ import { useUiStore } from '../../../stores/ui.js';
 import { useChoices } from '../../../composables/useChoices.js';
 import { inLocale } from '../../../lib/bilingual.js';
 import { countryName } from '../../../lib/countries.js';
+import { inOneLine } from '../../../lib/legalDuty.js';
 import { today } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 import { ROLES } from './useProductActs.js';
@@ -127,7 +128,7 @@ export function useFileActs(dialog, file) {
 
         return data.flatMap((party) => [
             { value: String(party.id), label: name(party), note: countryName(party.country_code, locale.value) },
-            ...party.sites.map((site) => ({ value: `${party.id}:${site.id}`, label: `${name(party)}, ${name(site)}`, note: countryName(site.country_code, locale.value) })),
+            ...party.sites.map((site) => ({ value: `${party.id}:${site.id}`, label: inOneLine([name(party), name(site)], locale.value), note: countryName(site.country_code, locale.value) })),
         ]);
     }
 
@@ -162,7 +163,7 @@ export function useFileActs(dialog, file) {
         const { data } = await api.parties({ legal_entity_id: file.value.legal_entity_id, per_page: 100 });
         const options = data.flatMap((party) => party.sites).filter((site) => sites.has(site.id)).flatMap((site) => site.certificates)
             .filter((row) => !covered.has(row.id))
-            .map((row) => ({ value: row.id, label: [row.standard_reference ?? t(`legal.products.parties.kind.${row.kind}`), row.number].filter(Boolean).join(', ') }));
+            .map((row) => ({ value: row.id, label: inOneLine([row.standard_reference ?? t(`legal.products.parties.kind.${row.kind}`), row.number], locale.value) }));
 
         if (options.length === 0) {
             useUiStore().toast(said('coverNone'));

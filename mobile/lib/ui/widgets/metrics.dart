@@ -622,11 +622,17 @@ class TrendChart extends StatelessWidget {
                   showTitles: true,
                   reservedSize: 26,
                   interval: (points.length / 4).ceilToDouble(),
+                  // The last point only where the steps reach it: one step short, its label is drawn
+                  // over its neighbour's.
+                  maxIncluded: (points.length - 1) % (points.length / 4).ceil() == 0,
                   getTitlesWidget: (value, meta) {
                     final index = value.round();
                     if (index < 0 || index >= points.length) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                    return SideTitleWidget(
+                      meta: meta,
+                      space: 6,
+                      // The first and the last label stay inside the card.
+                      fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
                       child: Text(
                         grain == null
                             ? formats.dateShort('${points[index]['bucket']}'.replaceAll(' ', 'T'))

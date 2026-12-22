@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
-import { answerTone, outcomeText, valueText } from '../../../lib/crossBorder.js';
+import { answerTone, conclusionText, outcomeText, valueText } from '../../../lib/crossBorder.js';
 import { formatDate } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -51,7 +51,7 @@ const ruleLine = (rule) => [
       </ul>
       <p v-if="answer.conclusion" class="answer__reasons">
         <strong>{{ t('legal.crossBorder.answer.concluded') }}</strong>
-        {{ t(`legal.crossBorder.presence.conclusion.${answer.conclusion.says}`) }}
+        {{ conclusionText(question, answer.conclusion.says, { t }) }}
         <span class="answer__why"><bdi>{{ answer.conclusion.why }}</bdi></span>
       </p>
       <p v-else-if="answer.reviewer" class="answer__whom">

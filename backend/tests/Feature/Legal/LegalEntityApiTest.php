@@ -430,6 +430,37 @@ final class LegalEntityApiTest extends TestCase
         )->assertStatus(409)->assertJsonPath('details.0.en', trans('legal_entities.problems.not_proposed', [], 'en'));
     }
 
+    /**
+     * Taking a company off the dashboard says which books somebody wants to look at. What its legal
+     * entity owes stands in law all the same, and no other choice of companies would show it.
+     */
+    #[Test]
+    public function an_entity_whose_every_company_was_taken_off_the_dashboard_stays_in_the_list(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $shown = $this->linkedEntity($first, 'Company On The Dashboard');
+        $hidden = $this->linkedEntity($second, 'Company Taken Off It');
+
+        $owner = $this->userWith([], isOwner: true);
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW], [$first->id, $second->id]);
+        $outsider = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+        $sees = fn (User $reader, string $query = ''): array => $this->actingAs($reader)
+            ->getJson('/api/v1/legal/entities?'.$query)->assertOk()->json('data.*.id');
+
+        // While both can be chosen, the one that is not chosen is one choice away.
+        self::assertSame([$shown->id], $sees($owner, 'companies[]='.$first->id));
+        self::assertSame([$hidden->id], $sees($clerk, 'companies[]='.$second->id));
+
+        $second->forceFill(['is_selected' => false, 'deselected_at' => now()])->save();
+
+        self::assertSame([$shown->id, $hidden->id], $sees($owner));
+        self::assertSame([$shown->id, $hidden->id], $sees($clerk, 'companies[]='.$first->id));
+        self::assertSame([$shown->id], $sees($outsider));
+        $this->actingAs($clerk)->getJson('/api/v1/legal/entities/'.$hidden->id)->assertOk();
+        $this->actingAs($outsider)->getJson('/api/v1/legal/entities/'.$hidden->id)->assertNotFound();
+    }
+
     #[Test]
     public function a_company_already_claimed_by_another_entity_is_a_conflict(): void
     {

@@ -1,0 +1,107 @@
+<script setup>
+/*
+ * What each of the owner's entities owes, one beside another.
+ *
+ * The law asks each of them for its own, so there is a column for every entity and none for all of
+ * them. Reading them together costs the permission to combine; whoever does not hold it is answered
+ * for the entities already in front of them.
+ */
+import { computed, ref, watch } from 'vue';
+import CrossBorderTabs from '../../components/legal/crossBorder/CrossBorderTabs.vue';
+import EntityColumns from '../../components/legal/crossBorder/EntityColumns.vue';
+import FactList from '../../components/legal/FactList.vue';
+import FoldedRow from '../../components/legal/compliance/FoldedRow.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import ListNotes from '../../components/legal/ListNotes.vue';
+import NothingYet from '../../components/legal/NothingYet.vue';
+import PageSection from '../../components/PageSection.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import TablePager from '../../components/TablePager.vue';
+import { crossBorder as api } from '../../api/endpoints.js';
+import { useCompanyResource, useFilingPeriod } from '../../composables/useLegalScope.js';
+import { useI18n } from '../../i18n/index.js';
+import { useAuthStore } from '../../stores/auth.js';
+import { useLegalEntityStore } from '../../stores/legalEntities.js';
+import { countryName } from '../../lib/countries.js';
+import { LINES, linesWithFigures, missingFigures } from '../../lib/entitiesCompared.js';
+import { filingPeriodLabel } from '../../lib/filingPeriods.js';
+import { formatList } from '../../lib/format.js';
+import { inLocale } from '../../lib/bilingual.js';
+import { inOneLine } from '../../lib/legalDuty.js';
+import { unavailableText } from '../../lib/metric.js';
+
+const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const mayCombine = computed(() => auth.can('reports.view_combined'));
+const { period } = useFilingPeriod();
+
+const page = ref(1);
+const size = ref(5);
+watch(size, () => { page.value = 1; });
+
+const answer = useCompanyResource((signal) => api.compare({
+    from: period.value.from, to: period.value.to, page: page.value, per_page: size.value,
+    ...(mayCombine.value ? { entities: 'all' } : {}),
+}, signal), () => [period.value.key, page.value, size.value].join());
+
+/* A page about one entity shows whichever is chosen among the companies selected, so only those are led to. */
+const directory = useLegalEntityStore();
+directory.ensure();
+const opens = computed(() => new Set(directory.rows.map((row) => row.id)));
+
+const label = (key) => t(`legal.crossBorder.compare.line.${key}`);
+const entities = computed(() => (answer.data.value?.data ?? []).map((entity) => ({
+    ...entity,
+    name: inLocale(entity, 'name', locale.value),
+    about: inOneLine([countryName(entity.country_code, locale.value), entity.currency], locale.value),
+    to: opens.value.has(entity.id) ? { name: 'legal.entity', params: { entity: entity.id } } : null,
+})));
+const meta = computed(() => answer.data.value?.meta ?? {});
+const lines = computed(() => linesWithFigures(entities.value).map((line) => ({ ...line, label: label(line.key) })));
+const toFigure = (line, entity) => (entity.to ? { name: line.opens, query: { entity: entity.id } } : null);
+
+/* Each reason once, over the lines and the entities it holds for. */
+const missing = computed(() => missingFigures(entities.value, (metric) => unavailableText(metric, t, locale.value)).map((one) => ({
+    key: [...one.lines, ...one.entities.map((entity) => entity.id)].join(),
+    label: formatList(one.lines.map(label), locale.value),
+    value: one.why,
+    sentence: true,
+    note: one.everywhere ? null : formatList(one.entities.map((entity) => entity.name), locale.value),
+})));
+/* What this reader may not see is for them to know at once. Why the records give no figure waits to be asked. */
+const withheld = computed(() => LINES.some((line) => entities.value.some((entity) => line.of(entity)?.reason === 'not_permitted')));
+
+const notes = computed(() => [
+    inLocale(meta.value, 'estimate_note', locale.value),
+    meta.value.planned_left_out > 0 ? tn('legal.crossBorder.compare.planned', meta.value.planned_left_out) : null,
+    mayCombine.value ? null : t('legal.crossBorder.compare.needsCombining'),
+].filter(Boolean));
+</script>
+
+<template>
+  <LegalPage :title="t('legal.crossBorder.title')" :subtitle="t('legal.crossBorder.subtitle')" period>
+    <CrossBorderTabs />
+
+    <ResourceState :resource="answer" :rows="8">
+      <NothingYet v-if="entities.length === 0" :text="t('legal.crossBorder.compare.none')" />
+      <template v-else>
+        <PageSection :title="t('legal.crossBorder.compare.title')" :subtitle="inLocale(meta, 'note', locale)">
+          <EntityColumns :heading="filingPeriodLabel(period, t)" :lines="lines" :entities="entities" :to-figure="toFigure" />
+          <TablePager v-if="meta.last_page > 1 || meta.per_page !== 5" :meta="meta" :per-page-options="[5, 10]" @page="page = $event" @per-page="size = $event" />
+          <ListNotes :notes="notes" />
+        </PageSection>
+
+        <div v-if="missing.length > 0" class="why">
+          <FoldedRow :open="withheld">
+            <template #what>{{ t('legal.crossBorder.compare.missing') }}</template>
+            <FactList :facts="missing" />
+          </FoldedRow>
+        </div>
+      </template>
+    </ResourceState>
+  </LegalPage>
+</template>
+
+<style scoped>
+.why { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+</style>

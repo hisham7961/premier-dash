@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\RecordPage;
@@ -35,7 +36,10 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class LegalSearch
 {
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly CorrespondenceSearch $letters = new CorrespondenceSearch,
+    ) {}
 
     /**
      * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>
@@ -114,7 +118,8 @@ final class LegalSearch
                 'route' => '/legal/correspondence',
                 'recency' => 'id',
                 'order' => 'desc',
-                'query' => fn (string $like): Builder => LegalCorrespondence::query()
+                // The letters the register itself does not keep back.
+                'query' => fn (string $like): Builder => $this->letters->reached(null, $this->companies->grantedIds())
                     ->with('legalEntity:id,name,name_ar,short_name')
                     ->where(fn (Builder $q) => $q
                         ->where('subject', 'ilike', $like)
@@ -190,10 +195,11 @@ final class LegalSearch
     private function readableDocuments(User $reader, string $like): array
     {
         $disclosure = DocumentDisclosure::visibleTo($reader);
-        $companies = $this->companies->ids();
+        // What they hold and not what they are looking at, as on the register.
+        $companies = $this->companies->grantedIds();
 
         return LegalDocument::query()
-            ->with('attachment:id,company_ids')
+            ->with('attachment:id,company_ids,legal_entity_id')
             ->where(fn (Builder $q) => $q
                 ->where('title', 'ilike', $like)
                 ->orWhere('title_ar', 'ilike', $like)

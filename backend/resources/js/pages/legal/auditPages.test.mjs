@@ -164,10 +164,10 @@ test('one company is read at a time, and the entity\'s others are chosen and nev
         assert.match(page.text(), /Open findings\n12\n/);
     });
 
-    // An address naming a company of another entity opens on this one's own books.
-    await read('/legal/audit?company=99', { [BOOKS]: books() }, {}, (page) => {
-        assert.equal(page.asked.at(-1).query.get('company_id'), null);
-    });
+    // One the reader does not hold is not answered for by the books of another.
+    assert.match(await read('/legal/audit?company=99', { [BOOKS]: books() }, {}, (page) => {
+        assert.deepEqual(page.asked.filter(({ path }) => path === BOOKS), []);
+    }), /This link is about a company you cannot open/);
 });
 
 /** A reader looking at the first of their two companies, each with a legal entity of its own. */
@@ -184,8 +184,8 @@ function lookingAtTheFirst(answers) {
             demo_mode: false,
             server_time: '2026-12-22T09:00:00Z',
         },
-        // The server offers the entities of the companies chosen at the top, and no others.
-        '/legal/entities': ({ query }) => ({ ...legalEntities(), data: query.getAll('companies[]').includes('7') ? [second] : [first] }),
+        // The server offers the entities of the companies chosen at the top, or the one asked for by its number.
+        '/legal/entities': ({ query }) => ({ ...legalEntities(), data: query.getAll('companies[]').includes('7') || query.has('entities[]') ? [second] : [first] }),
         ...answers,
     };
 }
@@ -202,8 +202,8 @@ test('an address naming a company the reader holds and is not looking at opens o
         assert.ok(!page.asked.some(({ path }) => path === BOOKS), 'the first entity is not asked about on the way');
     });
     await read('/legal/audit?entity=2&company=99', answers, {}, (page) => {
-        assert.ok(page.asked.every(({ query }) => !query.getAll('companies[]').includes('99')), 'a company the reader does not hold is not asked for');
-        assert.match(page.text(), /Open findings\n12\n/);
+        assert.ok(page.asked.every(({ query }) => !['companies[]', 'company_id'].some((name) => query.getAll(name).includes('99'))), 'a company the reader does not hold is not asked for');
+        assert.match(page.text(), /Second Trading L\.L\.C\.[\s\S]*Open findings\n4\n/, 'and the entity is still the one that was named');
     });
 });
 

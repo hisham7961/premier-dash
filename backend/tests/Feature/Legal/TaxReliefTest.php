@@ -222,7 +222,7 @@ final class TaxReliefTest extends TestCase
 
         self::assertNotNull($line);
         self::assertSame(['0.000', '400.000', null], [$line->amount->decimal(), $line->base->decimal(), $line->rate]);
-        self::assertStringContainsString('approved relief "'.$relief->rule->title.'" (vat.relief', (string) $line->how);
+        self::assertStringContainsString('approved relief "'.$relief->rule->title.'", version '.$relief->id.', leaves no tax', (string) $line->how);
         self::assertStringContainsString('«'.$relief->rule->title_ar.'»', (string) $line->howAr);
         self::assertSame('50.000', $this->vatReturn()->figure('output_tax')->money()->toResponseString());
     }

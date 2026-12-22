@@ -174,6 +174,7 @@ class FigureStrip extends StatelessWidget {
     this.title,
     this.subtitle,
     this.basis = false,
+    this.reasons = true,
   });
 
   final List<Figure> figures;
@@ -183,6 +184,10 @@ class FigureStrip extends StatelessWidget {
   /// Say what each estimate rests on beneath the figures.
   final bool basis;
 
+  /// Say why a figure is missing. False where a page sets the same figures out for several things
+  /// and says each reason once for them all.
+  final bool reasons;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -190,7 +195,10 @@ class FigureStrip extends StatelessWidget {
     final colors = PremierColors.of(context);
     final small = theme.textTheme.bodySmall;
     final notes = figureNotes(
-      [for (final figure in figures) (figure.label, figure.metric)],
+      [
+        if (reasons)
+          for (final figure in figures) (figure.label, figure.metric),
+      ],
       strings,
       basis: basis,
     );
