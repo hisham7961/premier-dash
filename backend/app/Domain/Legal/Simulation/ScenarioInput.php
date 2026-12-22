@@ -116,27 +116,27 @@ final class ScenarioInput
                 ? [mb_strtoupper($raw), null]
                 : [null, self::problem(
                     'a_currency_is_not_a_code',
-                    'The stored currency of this scenario is not a three-letter code.',
-                    'عملة هذا السيناريو المحفوظة ليست رمزاً من ثلاثة أحرف.',
+                    'Choose the currency by its three-letter code.',
+                    'اختر العملة برمزها المكوّن من ثلاثة أحرف.',
                 )],
             self::DECIMAL => self::decimal($name, $raw),
             self::PERCENT => self::percent($name, $raw),
             self::INTEGER => self::integer($name, $raw),
             self::BOOLEAN => is_bool($raw)
                 ? [$raw, null]
-                : [null, self::wrong('an_input_is_not_a_yes_or_no', $name, 'is not a yes or a no', 'ليست نعم أو لا')],
+                : [null, self::wrong('an_input_is_not_a_yes_or_no', $name, 'has to be yes or no', 'يجب أن تكون نعم أو لا')],
             self::COUNTRY => is_string($raw) && preg_match('/^[A-Za-z]{2}$/', $raw) === 1
                 ? [mb_strtoupper($raw), null]
-                : [null, self::wrong('an_input_is_not_a_country', $name, 'is not a two-letter country code', 'ليست رمز دولة من حرفين')],
+                : [null, self::wrong('an_input_is_not_a_country', $name, 'is not a country', 'ليست دولة')],
             self::DATE => self::date($name, $raw),
             self::CODE => self::code($name, $raw),
             self::CODES => self::codes($name, $raw),
             self::PRODUCT_KIND => in_array($raw, ['goods', 'service'], true)
                 ? [$raw, null]
-                : [null, self::wrong('an_input_is_not_a_product_kind', $name, 'is neither goods nor a service', 'ليست سلعة ولا خدمة')],
+                : [null, self::wrong('an_input_is_not_a_product_kind', $name, 'has to be goods or a service', 'يجب أن تكون سلعة أو خدمة')],
             self::ENTITY => (is_int($raw) || (is_string($raw) && ctype_digit($raw))) && (int) $raw > 0
                 ? [(int) $raw, null]
-                : [null, self::wrong('an_input_is_not_an_entity', $name, 'does not name a legal entity', 'لا تسمّي كياناً قانونياً')],
+                : [null, self::wrong('an_input_is_not_an_entity', $name, 'does not name a company', 'لا تسمّي شركة')],
             self::AMOUNTS => self::amounts($name, $raw, $jurisdictionIds),
             self::BANDS => self::bands($name, $raw),
             default => [null, self::wrong('an_input_kind_is_not_known', $name, 'is of a kind this platform does not read', 'من نوع لا تقرؤه المنصّة')],
@@ -152,20 +152,14 @@ final class ScenarioInput
         $text = is_scalar($raw) && ! is_bool($raw) ? trim((string) $raw) : '';
 
         if (preg_match('/^-?\d{1,18}(\.\d{1,8})?$/', $text) !== 1) {
-            return [null, self::wrong('an_input_is_not_a_number', $name, 'is not a number this platform can work with', 'ليست رقماً يمكن العمل به')];
+            return [null, self::wrong('an_input_is_not_a_number', $name, 'is not a number', 'ليست رقماً')];
         }
 
         $decimal = BigDecimal::of($text);
 
         if ($decimal->isNegative()) {
             // Taking the absolute value would answer a different question.
-            return [null, self::problem(
-                'an_input_is_negative',
-                'The stored "'.$name.'" of this scenario is negative, and there is no reading of '
-                    .'this scenario under which it can be.',
-                'القيمة المحفوظة «'.$name.'» في هذا السيناريو سالبة، ولا قراءة لهذا السيناريو '
-                    .'تحتملها.',
-            )];
+            return [null, self::wrong('an_input_is_negative', $name, 'cannot be below zero', 'لا يمكن أن تكون أقل من الصفر')];
         }
 
         return [(string) $decimal, null];
@@ -183,7 +177,7 @@ final class ScenarioInput
         $decimal = BigDecimal::of($value);
 
         return $decimal->isZero() || $decimal->isGreaterThan(100)
-            ? [null, self::wrong('an_input_is_not_a_share', $name, 'is not a share between nought and a hundred', 'ليست حصةً بين صفر ومئة')]
+            ? [null, self::wrong('an_input_is_not_a_share', $name, 'has to be more than 0 and no more than 100', 'يجب أن تكون أكبر من 0 ولا تزيد على 100')]
             : [$value, null];
     }
 
@@ -212,7 +206,7 @@ final class ScenarioInput
 
         return preg_match(self::CODE_SHAPE, $value) === 1
             ? [$value, null]
-            : [null, self::wrong('an_input_is_not_a_code', $name, 'is not a code this platform can match against a rule', 'ليست رمزاً يمكن مطابقته بقاعدة')];
+            : [null, self::wrong('an_input_is_not_a_code', $name, 'is not a code a rule could name', 'ليست رمزاً يمكن أن تسمّيه قاعدة')];
     }
 
     /** @return array{0: list<string>|null, 1: array{code: string, en: string, ar: string}|null} */
@@ -244,7 +238,7 @@ final class ScenarioInput
     private static function amounts(string $name, mixed $raw, array $jurisdictionIds): array
     {
         if (! is_array($raw) || $raw === []) {
-            return [null, self::wrong('an_input_is_not_an_amount_per_place', $name, 'does not state an amount for a destination', 'لا تذكر مبلغاً لوجهة')];
+            return [null, self::wrong('an_input_is_not_an_amount_per_place', $name, 'gives no amount for any destination', 'لا تعطي مبلغاً لأي وجهة')];
         }
 
         $amounts = [];
@@ -253,7 +247,7 @@ final class ScenarioInput
             if (! in_array((int) $jurisdictionId, $jurisdictionIds, true)) {
                 // An amount for a place the scenario does not ask about would sit in the row and
                 // reach no answer, and nothing on the screen would say so.
-                return [null, self::wrong('an_amount_names_a_place_that_is_not_asked_about', $name, 'gives an amount for a place this scenario does not name', 'تعطي مبلغاً لمكان لا يسمّيه هذا السيناريو')];
+                return [null, self::wrong('an_amount_names_a_place_that_is_not_asked_about', $name, 'gives an amount for a place the scenario does not name', 'تعطي مبلغاً لمكان لا يسمّيه السيناريو')];
             }
 
             if ($amount === null || $amount === '') {
@@ -270,7 +264,7 @@ final class ScenarioInput
         }
 
         return $amounts === []
-            ? [null, self::wrong('an_input_is_not_an_amount_per_place', $name, 'does not state an amount for a destination', 'لا تذكر مبلغاً لوجهة')]
+            ? [null, self::wrong('an_input_is_not_an_amount_per_place', $name, 'gives no amount for any destination', 'لا تعطي مبلغاً لأي وجهة')]
             : [$amounts, null];
     }
 
@@ -287,7 +281,7 @@ final class ScenarioInput
             [$people, $problem] = self::integer($name, is_array($band) ? ($band['headcount'] ?? null) : null);
 
             if ($people === null || $people === 0) {
-                return [null, $problem ?? self::wrong('a_salary_is_for_nobody', $name, 'has a salary that is paid to nobody', 'فيها راتب لا يتقاضاه أحد')];
+                return [null, $problem ?? self::wrong('a_salary_is_for_nobody', $name, 'has a salary paid to nobody', 'فيها راتب لا يتقاضاه أحد')];
             }
 
             [$salary, $problem] = self::decimal($name, $band['annual_salary'] ?? null);
@@ -309,8 +303,8 @@ final class ScenarioInput
 
         return self::problem(
             $code,
-            'The stored "'.$label['en'].'" of this scenario '.$en.'.',
-            'القيمة المحفوظة «'.$label['ar'].'» في هذا السيناريو '.$ar.'.',
+            '"'.$label['en'].'" '.$en.'.',
+            'القيمة في «'.$label['ar'].'» '.$ar.'.',
         );
     }
 

@@ -165,8 +165,12 @@ final class LawfulPlanning
                 continue;
             }
 
+            [$label, $labelAr] = SuppositionName::called((string) $name, $spec);
+
             $conditions[] = [
                 'input' => (string) $name,
+                'label' => $label,
+                'label_ar' => $labelAr,
                 'type' => isset($spec['type']) ? (string) $spec['type'] : null,
                 'source' => isset($spec['source']) ? (string) $spec['source'] : null,
                 'fact_key' => $spec['fact_key'] ?? null,

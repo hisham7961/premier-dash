@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -33,8 +32,11 @@ final class ScenarioRun
     /** @var array<int, LegalRuleVersion> */
     private array $versions = [];
 
-    /** @var array<string, array<string, mixed>> */
+    /** @var array<string, array<string, mixed>> what a rule asked and nothing answered */
     private array $questions = [];
+
+    /** @var array<string, array<string, mixed>> what a rule asked and the author answered */
+    private array $answered = [];
 
     /** @var array<string, array<string, mixed>> */
     private array $contested = [];
@@ -160,6 +162,8 @@ final class ScenarioRun
                 $answers['declared'],
             );
 
+            $this->hear($reading);
+
             if ($asks && $verdict->isUnknown()) {
                 $this->ask($reading);
             }
@@ -185,9 +189,30 @@ final class ScenarioRun
     /** @return list<array<string, mixed>> */
     public function questions(): array
     {
+        return self::listed($this->questions);
+    }
+
+    /**
+     * The author's own answers that a rule read, in the shape of the question each one settles.
+     *
+     * An answer is one per name wherever it is asked, so one asked in two places is listed once.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function answered(): array
+    {
+        return self::listed($this->answered);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $questions
+     * @return list<array<string, mixed>>
+     */
+    private static function listed(array $questions): array
+    {
         return array_map(
             static fn (array $question): array => [...$question, 'asked_by' => array_values($question['asked_by'])],
-            array_values($this->questions),
+            array_values($questions),
         );
     }
 
@@ -205,6 +230,7 @@ final class ScenarioRun
      * What the author supposed, by the name each thing has on the form.
      *
      * `says` is what a value is called where the value itself is a code: a country, or what is sold.
+     * What they answered because a rule asked is in {@see ScenarioRun::answered()}.
      *
      * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: string|null, says_ar: string|null}>
      */
@@ -223,7 +249,7 @@ final class ScenarioRun
                 'label_ar' => $labels[$name]['ar'] ?? $name,
                 'kind' => $kind,
                 'value' => $value,
-                ...self::says($kind, $value),
+                ...SuppositionName::says($name, ['type' => $kind === ScenarioInput::COUNTRY ? RuleInputs::COUNTRY_CODE : ''], $value),
             ];
         }
 
@@ -234,18 +260,6 @@ final class ScenarioRun
     public function takenAs(): array
     {
         return array_values($this->takenAs);
-    }
-
-    /** @return array{says: string|null, says_ar: string|null} */
-    private static function says(string $kind, mixed $value): array
-    {
-        $words = match ($kind) {
-            ScenarioInput::COUNTRY => array_values(array_slice(Places::named((string) $value), 1)),
-            ScenarioInput::PRODUCT_KIND => array_values(SuppositionName::values()[SuppositionName::PRODUCT_KIND][$value] ?? [null, null]),
-            default => [null, null],
-        };
-
-        return ['says' => $words[0], 'says_ar' => $words[1]];
     }
 
     /** @return list<string> */
@@ -273,36 +287,69 @@ final class ScenarioRun
                 continue;
             }
 
-            $type = (string) ($spec['type'] ?? '');
-            $reads = (string) ($spec['reads'] ?? RuleInputs::READS_ONE);
-            $key = implode(':', [$reading->jurisdictionId, $name, $type, $spec['unit'] ?? '', $reads]);
+            $key = implode(':', [$reading->jurisdictionId, $name, $spec['type'] ?? '', $spec['unit'] ?? '', $spec['reads'] ?? RuleInputs::READS_ONE]);
 
-            $this->questions[$key] ??= $this->question($reading->jurisdictionId, $name, $spec, $type, $reads, $reading->gaps[$name] ?? null);
-
-            $this->questions[$key]['asked_by'][(int) $reading->version->id] = [
-                'rule_key' => $reading->key(),
-                'rule_version_id' => (int) $reading->version->id,
-                'title' => (string) $reading->rule->title,
-                'title_ar' => (string) $reading->rule->title_ar,
-            ];
-
-            // The codes these rules compare with. Any other may be typed, and no rule will know it.
-            if ($type === RuleInputs::STRING && $this->questions[$key]['values'] === []) {
-                $this->questions[$key]['suggested'] = array_values(array_unique([
-                    ...$this->questions[$key]['suggested'],
-                    ...RuleExpression::literalsFor($reading->version->expression, [$name]),
-                ]));
-            }
+            $this->questions[$key] = $this->askedBy($reading, $name, $spec, $this->questions[$key] ?? null);
         }
+    }
+
+    /** Keep what the author said to a question this rule read, with the question beside it. */
+    private function hear(RuleReading $reading): void
+    {
+        foreach (array_keys($reading->basis, SupposedEvidence::ANSWERED, true) as $name) {
+            $spec = $reading->declared[$name] ?? null;
+
+            if (! is_array($spec)) {
+                continue;
+            }
+
+            $said = $this->definition->answers[$name];
+
+            $this->answered[$name] = [
+                ...$this->askedBy($reading, $name, $spec, $this->answered[$name] ?? null),
+                'value' => $said,
+                ...SuppositionName::says($name, $spec, $said),
+            ];
+        }
+    }
+
+    /**
+     * One question, with this rule among those that ask it.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, mixed>|null  $already  the same question as an earlier rule put it
+     * @return array<string, mixed>
+     */
+    private function askedBy(RuleReading $reading, string $name, array $spec, ?array $already): array
+    {
+        $question = $already ?? $this->question($reading->jurisdictionId, $name, $spec, $reading->gaps[$name] ?? null);
+
+        $question['asked_by'][(int) $reading->version->id] = [
+            'rule_key' => $reading->key(),
+            'rule_version_id' => (int) $reading->version->id,
+            'title' => (string) $reading->rule->title,
+            'title_ar' => (string) $reading->rule->title_ar,
+        ];
+
+        // The codes these rules compare with. Any other may be typed, and no rule will know it.
+        if ($question['type'] === RuleInputs::STRING && $question['values'] === []) {
+            $question['suggested'] = array_values(array_unique([
+                ...$question['suggested'],
+                ...RuleExpression::literalsFor($reading->version->expression, [$name]),
+            ]));
+        }
+
+        return $question;
     }
 
     /**
      * @param  array<string, mixed>  $spec
      * @return array<string, mixed>
      */
-    private function question(int $jurisdictionId, string $name, array $spec, string $type, string $reads, ?string $gap): array
+    private function question(int $jurisdictionId, string $name, array $spec, ?string $gap): array
     {
         [$label, $labelAr] = SuppositionName::called($name, $spec);
+        $reads = (string) ($spec['reads'] ?? RuleInputs::READS_ONE);
         $protected = is_string($spec['fact_key'] ?? null) && LegalFactKey::isSensitive($spec['fact_key']);
         $ordered = $reads === RuleInputs::READS_ORDERED_SET;
 
@@ -311,7 +358,7 @@ final class ScenarioRun
             'input' => $name,
             'label' => $label,
             'label_ar' => $labelAr,
-            'type' => $type,
+            'type' => (string) ($spec['type'] ?? ''),
             'unit' => $spec['unit'] ?? null,
             'values' => SuppositionName::choices($name, $spec),
             'suggested' => [],

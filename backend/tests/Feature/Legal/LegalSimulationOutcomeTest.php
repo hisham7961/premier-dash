@@ -548,6 +548,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         // And WHICH property of the sale. A condition reading "a property of the sale" without
         // naming it tells a reader nothing about what they would have to produce.
         self::assertSame('customer_country', $option['conditions'][0]['sale_key']);
+        self::assertSame(['Country of the customer', 'دولة العميل'], [$option['conditions'][0]['label'], $option['conditions'][0]['label_ar']]);
         self::assertNull($option['conditions'][0]['is_established']);
 
         // The caveat is on the option itself, not only at the top of the list: a client rendering
