@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxPeriodResult;
 use Carbon\CarbonImmutable;
@@ -351,13 +352,13 @@ final readonly class LossSchedule
         [$complete, $note, $noteAr] = match (true) {
             $formed === null => [
                 null,
-                'The first recorded period begins on '.$on.', and nobody has recorded when this business was formed. A loss from before that day is not in these balances.',
-                'تبدأ أول فترة مسجَّلة في '.$on.'، ولم يسجّل أحدٌ تاريخ تأسيس هذه المنشأة. ولا تدخل في هذه الأرصدة أي خسارة سابقة لذلك اليوم.',
+                'The first recorded period begins on '.PeriodName::day($on, 'en').', and nobody has recorded when this business was formed. A loss from before that day is not in these balances.',
+                'تبدأ أول فترة مسجَّلة في '.PeriodName::day($on, 'ar').'، ولم يسجّل أحدٌ تاريخ تأسيس هذه المنشأة. ولا تدخل في هذه الأرصدة أي خسارة سابقة لذلك اليوم.',
             ],
             $formed < $on => [
                 false,
-                'This business was formed on '.$formed.' and the first recorded period begins on '.$on.'. A loss from between the two is not in these balances.',
-                'تأسست هذه المنشأة في '.$formed.' وتبدأ أول فترة مسجَّلة في '.$on.'. ولا تدخل في هذه الأرصدة أي خسارة نشأت بينهما.',
+                'This business was formed on '.PeriodName::day($formed, 'en').' and the first recorded period begins on '.PeriodName::day($on, 'en').'. A loss from between the two is not in these balances.',
+                'تأسست هذه المنشأة في '.PeriodName::day($formed, 'ar').' وتبدأ أول فترة مسجَّلة في '.PeriodName::day($on, 'ar').'. ولا تدخل في هذه الأرصدة أي خسارة نشأت بينهما.',
             ],
             default => [
                 true,
@@ -383,8 +384,8 @@ final readonly class LossSchedule
 
         return Metric::estimated(
             $last['closing_balance'],
-            'Unused losses carried forward at '.$last['period']['to'].', worked out from the recorded results of the periods shown and the approved relief that governed each.'.$short,
-            basisAr: 'الخسائر غير المستخدمة المرحَّلة في '.$last['period']['to'].'، مستخرجة من النتائج المسجَّلة للفترات المعروضة ومن القاعدة المعتمدة التي حكمت كلاً منها.'.$shortAr,
+            'Unused losses carried forward at '.PeriodName::day($last['period']['to'], 'en').', worked out from the recorded results of the periods shown and the approved relief that governed each.'.$short,
+            basisAr: 'الخسائر غير المستخدمة المرحَّلة في '.PeriodName::day($last['period']['to'], 'ar').'، مستخرجة من النتائج المسجَّلة للفترات المعروضة ومن القاعدة المعتمدة التي حكمت كلاً منها.'.$shortAr,
         );
     }
 
@@ -394,8 +395,8 @@ final readonly class LossSchedule
             ? Metric::unavailable(Unavailable::TAXABLE_RESULT_NOT_RECORDED)
             : Metric::unavailable(
                 Unavailable::TAXABLE_RESULT_NOT_RECORDED,
-                'Nothing is recorded for a period that had ended by '.$upTo.'.',
-                detailAr: 'لا شيء مسجَّل عن فترة انتهت بحلول '.$upTo.'.',
+                'Nothing is recorded for a period that had ended by '.PeriodName::day($upTo, 'en').'.',
+                detailAr: 'لا شيء مسجَّل عن فترة انتهت بحلول '.PeriodName::day($upTo, 'ar').'.',
             );
     }
 
@@ -409,8 +410,8 @@ final readonly class LossSchedule
     {
         return ['period' => $days, 'because' => Metric::unavailable(
             Unavailable::TAXABLE_RESULT_NOT_RECORDED,
-            'Nothing is recorded from '.$days['from'].' to '.$days['to'].'.',
-            detailAr: 'لا شيء مسجَّل من '.$days['from'].' إلى '.$days['to'].'.',
+            'Nothing is recorded for '.PeriodName::between($days['from'], $days['to'], 'en', within: true).'.',
+            detailAr: 'لا شيء مسجَّل عن '.PeriodName::between($days['from'], $days['to'], 'ar').'.',
         )];
     }
 
@@ -424,9 +425,9 @@ final readonly class LossSchedule
     {
         return ['period' => $period, 'because' => Metric::unavailable(
             (string) $because->reason,
-            trim($because->detail.' The schedule stops at the period from '.$period['from'].' to '.$period['to'].'.'),
+            trim($because->detail.' The schedule stops at '.PeriodName::between($period['from'], $period['to'], 'en', within: true).'.'),
             $because->meta,
-            trim($because->detailAr.' ويتوقف الجدول عند الفترة من '.$period['from'].' إلى '.$period['to'].'.'),
+            trim($because->detailAr.' ويتوقف الجدول عند '.PeriodName::between($period['from'], $period['to'], 'ar').'.'),
         )];
     }
 

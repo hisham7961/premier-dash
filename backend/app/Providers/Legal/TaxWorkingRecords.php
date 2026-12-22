@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Legal;
 
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Reporting\Statements\LedgerCoverage;
@@ -29,7 +30,7 @@ final readonly class TaxWorkingRecords
     /** Says which code did the sums. It moves when a step of the working comes to mean something else. */
     private const ENGINE = 'tax-working-1';
 
-    public function __construct(private RuleWorkings $workings, private CalculationArtifacts $artifacts) {}
+    public function __construct(private RuleWorkings $workings, private CalculationArtifacts $artifacts, private ReadableBooks $books) {}
 
     public function keep(string $kind, LegalEntity $entity, Company $book, string $from, string $to, ?User $by): CalculationArtifact
     {
@@ -37,7 +38,7 @@ final readonly class TaxWorkingRecords
         $rules = PackVersions::behind($worked->ruleVersionIds());
         $asked = ['kind' => $kind, 'legal_entity_id' => (int) $entity->id, 'company_id' => (int) $book->id, 'from' => $from, 'to' => $to];
 
-        return $this->artifacts->keep(
+        return $this->books->opened([(int) $book->id], fn (): CalculationArtifact => $this->artifacts->keep(
             kind: self::KIND,
             companyId: (int) $book->id,
             subject: self::subjectOf($entity).$kind.':'.$from.':'.$to,
@@ -52,7 +53,7 @@ final readonly class TaxWorkingRecords
             inputs: [...$asked, 'odoo_connection_id' => (int) $book->odoo_connection_id],
             recordReferences: self::recordsOf($worked),
             by: $by,
-        );
+        ));
     }
 
     /**
@@ -62,26 +63,27 @@ final readonly class TaxWorkingRecords
      */
     public function of(LegalEntity $entity): Collection
     {
-        return CalculationArtifact::query()
+        return $this->books->opened($this->books->of($entity), static fn (): Collection => CalculationArtifact::query()
             ->where('kind', self::KIND)
             ->where('subject', 'like', self::subjectOf($entity).'%')
             ->with('creator')
             ->orderByDesc('id')
             ->limit(100)
-            ->get();
+            ->get());
     }
 
     /**
      * One kept working, or null where it is not one or belongs to an entity this reader does not see.
      *
-     * The model's own scope settles whether the reader reaches the books. Books can pass from one
-     * entity to another, so the entity it was worked out for is asked about as well.
+     * It is found among the books the reader holds, whichever they are looking at. Books can pass from
+     * one entity to another, so the entity it was worked out for is asked about as well.
      *
      * @return array{artifact: CalculationArtifact, entity: LegalEntity}|null
      */
     public function open(int $id): ?array
     {
-        $artifact = CalculationArtifact::query()->where('kind', self::KIND)->with('creator')->find($id);
+        $artifact = $this->books->opened(null, static fn (): ?CalculationArtifact => CalculationArtifact::query()
+            ->where('kind', self::KIND)->with('creator')->find($id));
         $entity = $artifact === null ? null : LegalEntity::query()->find((int) ($artifact->inputs['legal_entity_id'] ?? 0));
 
         return $artifact === null || $entity === null ? null : ['artifact' => $artifact, 'entity' => $entity];

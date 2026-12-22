@@ -163,8 +163,8 @@ final class ThresholdPositionTest extends TestCase
 
         self::assertSame([ThresholdPosition::UNKNOWN, null, null, null], [$row['position'], $row['crossed'], $row['headroom'], $row['share_used']]);
         self::assertSame(Unavailable::BEFORE_COVERAGE, $row['figure']->reason);
-        self::assertStringContainsString('2026-02-01', (string) $row['figure']->detail);
-        self::assertStringContainsString('2026-02-01', (string) $row['figure']->detailAr);
+        self::assertStringContainsString('1 February 2026', (string) $row['figure']->detail);
+        self::assertStringContainsString('1 فبراير 2026', (string) $row['figure']->detailAr);
 
         // Read back to the day the window opens, there is nothing left to be missing.
         $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00', heldFrom: (string) $row['window_from']);

@@ -18,6 +18,18 @@ interface LegalReports
     /** Why the prices of those dealings are ones a stranger would have paid. */
     public const TRANSFER_PRICING = 'transfer_pricing';
 
+    /** The registers of the Legal Center, as they stand now. */
+    public const DUTIES = 'legal_duties';
+
+    public const LICENCES = 'legal_licences';
+
+    public const FILINGS = 'legal_filings';
+
+    public const CASES = 'legal_cases';
+
+    /** The rule versions the open duties rest on. */
+    public const RULES = 'legal_rules';
+
     /** Whether a report is one that is answered here. */
     public function answers(string $report): bool;
 

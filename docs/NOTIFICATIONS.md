@@ -98,7 +98,10 @@ The hard part of an alerting system is the silence, not the noise.
   the registry a year after go-live answered yes at the next incremental tick and silenced all
   twelve types. Nothing ever answered no again, either: only `initial` and `backfill` set the
   column, and the scheduler runs neither. A connection with no checkpoints at all has not
-  started rather than stalled, so a demo or fixture install does not wait.
+  started rather than stalled, so a demo or fixture install does not wait. Nor does anything wait
+  for a model this Odoo does not have, or for the three datasets an account may do without
+  ([ODOO_INTEGRATION.md §4](ODOO_INTEGRATION.md)); not being offered one of those raises no
+  `sync_failing` either.
 - **A successful ordinary sign-in.** An owner told about every login stops reading the
   channel, and that is how a real security event gets missed.
 - **Anything older than `max_event_age_hours`** (48 by default) that is an event rather than

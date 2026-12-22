@@ -13,6 +13,7 @@ use App\Models\FiscalPosition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
+use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityRegistration;
 use App\Models\User;
@@ -273,6 +274,40 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         $this->actingAs($this->granted(['legal.view'], $this->entity))
             ->getJson($this->entityUrl($this->entity, 'registrations/'.$id))->assertOk()
             ->assertJsonPath('data.mirror', ['withheld' => true, 'number' => null, 'agrees' => null, 'position' => null]);
+    }
+
+    /** One entity of two companies, and somebody who holds both while their lists show the other one. */
+    #[Test]
+    public function an_erp_record_is_named_to_whoever_holds_its_company_whichever_one_they_are_looking_at(): void
+    {
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->other->id, 'odoo_connection_id' => $this->other->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->clerk->id, 'verified_at' => now(),
+        ]);
+        $store = $this->warehouseOf($this->company, 'Example Store');
+        $position = FiscalPosition::query()->withoutGlobalScopes()->create([
+            'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => 5, 'company_id' => $this->company->id,
+            'name' => 'Example position', 'foreign_vat' => 'AE 100200301',
+        ]);
+        $both = $this->clerkOf($this->company, $this->other);
+        $lookingElsewhere = fn (string $path): string => '/api/v1/legal/entities/'.$this->entity->id.'/'.$path.'?companies='.$this->other->id;
+
+        $this->actingAs($both)->postJson($lookingElsewhere('establishments'), [
+            'kind' => 'warehouse', 'name' => 'Store', 'country_code' => 'AE', 'warehouse_id' => $store->id,
+        ])->assertCreated()->assertJsonPath('data.warehouse', 'Example Store');
+        $this->actingAs($both)->postJson($lookingElsewhere('registrations'), [
+            'kind' => 'vat', 'status' => 'active', 'jurisdiction_id' => $this->country->id, 'number' => 'AE100200301', 'fiscal_position_id' => $position->id,
+        ])->assertCreated()->assertJsonPath('data.mirror.withheld', false)->assertJsonPath('data.mirror.number', 'AE 100200301');
+
+        $seen = $this->actingAs($both)->getJson($lookingElsewhere('establishments'))->assertOk();
+        $this->assertSame([false, 'Example Store'], [$seen->json('data.0.warehouse_withheld'), $seen->json('data.0.warehouse')]);
+        $this->assertSame(['Example Store'], array_column($seen->json('meta.warehouses'), 'name'));
+
+        // Somebody who holds the other company alone is told that a warehouse is named, and not which.
+        $theirs = $this->actingAs($this->clerkOf($this->other))->getJson($lookingElsewhere('establishments'))->assertOk();
+        $this->assertTrue($theirs->json('data.0.warehouse_withheld'));
+        $this->assertSame([], $theirs->json('meta.warehouses'));
+        $this->assertStringNotContainsString('Example Store', $theirs->getContent());
     }
 
     #[Test]

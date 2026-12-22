@@ -6,6 +6,9 @@ namespace Tests\Architecture;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Advisers\AdviceRequests;
+use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\CrossBorder\ArrangementEvidence;
 use App\Domain\Legal\CrossBorder\Arrangements;
@@ -62,6 +65,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
+        EngagementDecision::class => [EngagementDesk::GIVEN],
+        AdviceRequests::class => [AdviceRequests::OPENED, AdviceRequests::ANSWERED, AdviceRequests::CLOSED, AdviceRequests::WITHDRAWN],
         EstablishmentConclusions::class => ['legal.permanent_establishment.concluded', 'legal.tax_standing.concluded'],
         Workpapers::class => ['legal.transfer_pricing_workpaper.drafted', 'legal.transfer_pricing_workpaper.revised', 'legal.transfer_pricing_workpaper.approved'],
         Arrangements::class => [

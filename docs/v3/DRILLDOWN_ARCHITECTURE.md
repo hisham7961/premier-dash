@@ -36,9 +36,10 @@ found it on the owner's screen rather than in a test.
 where there is one, the permission that route's own middleware enforces, the filters that carry a
 figure's grouping into the list, and whether the list has a period to carry.
 
-Twelve targets: orders, subscriptions, invoices, payments, customers, suppliers, products,
-purchase-orders, deliveries, returns, stock, ledger-lines. The reports now use the metrics'
-spelling, because it was the spelling used by five times as many declarations and it matches the
+Seventeen targets: orders, subscriptions, invoices, payments, customers, suppliers, products,
+purchase-orders, deliveries, returns, stock, ledger-lines, and the records of the Legal Center,
+legal-obligations, legal-documents, legal-rule-versions, legal-cases and legal-filings. The reports
+now use the metrics' spelling, because it was the spelling used by five times as many declarations and it matches the
 route paths — which is why the ids here are the ids in the registry rather than prose names, and
 why `transfers` is spelled `deliveries`. This sentence said nine, and listed `transfers`, from
 before subscriptions, returns and ledger-lines were added; `DrilldownRegistryTest` now asserts the
@@ -58,6 +59,12 @@ cannot fall behind when a route is tightened.
 
 Two more hold the edges: no target is registered that no figure opens, and every filter carries a
 dimension that exists.
+
+The five legal targets are the ones no metric names. A legal record is this platform's own and not
+a row of the mirror, so the metric registry has nothing to say about it, and the legal reports in
+the one report catalogue name these targets instead. Two of them carry `under`: a paper and a case
+are read under their company's address and nowhere else, and the route names that company. None has
+a period, because a register says how things stand now.
 
 ## 3. What a target deliberately does not carry
 

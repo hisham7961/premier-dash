@@ -6,6 +6,9 @@ namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Chat\ConsultationsInMemory;
+use App\Domain\Ai\Executives\ExecutiveReview;
+use App\Domain\Ai\Executives\ReviewsInMemory;
+use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
@@ -27,6 +30,7 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
@@ -43,8 +47,10 @@ use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
+use App\Domain\Legal\Officer\ReviewsTogether;
 use App\Domain\Legal\Outward\OutwardCarriers;
 use App\Domain\Legal\Work\WorkFailures;
+use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Legal\Workspace\Memory\CorporateMemory;
 use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
@@ -53,6 +59,7 @@ use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
+use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
@@ -66,10 +73,12 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\LegalReportRows;
+use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
+use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Queue;
@@ -136,9 +145,16 @@ class LegalServiceProvider extends ServiceProvider
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
 
+        // The data quality page asks what the legal records lack, and may not read them itself.
+        $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
+
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
         $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
+        // The executives' review: what the law makes of a profit is told to it, and the officer's round
+        // asks for one without knowing what is in it.
+        $this->app->bind(TaxOnProfit::class, ProfitTaxStated::class);
+        $this->app->bind(ReviewsTogether::class, ExecutiveReview::class);
         // An entity's history is read out of these and out of nothing else. A store added here is read
         // under the same question, and stops answering with everything else when somebody's access ends.
         $this->app->bind(CorporateMemory::class, static fn (Application $app): CorporateMemory => new CorporateMemory([
@@ -147,6 +163,7 @@ class LegalServiceProvider extends ServiceProvider
             $app->make(DecisionsInMemory::class),
             $app->make(FilingsInMemory::class),
             $app->make(PapersInMemory::class),
+            $app->make(ReviewsInMemory::class),
         ], $app->make(EntityClock::class)));
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
@@ -176,6 +193,8 @@ class LegalServiceProvider extends ServiceProvider
             }
 
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
+            $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
+            $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
 
             foreach (AdviceSubject::SIGNED as $operation) {
                 $rules->register($operation, SignOffDecision::class);

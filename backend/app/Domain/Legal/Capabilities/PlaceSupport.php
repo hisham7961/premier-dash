@@ -48,9 +48,10 @@ final readonly class PlaceSupport
      */
     public function ofAll(): array
     {
-        $packs = CountryPack::query()->get(['jurisdiction_id', 'test_only']);
+        $packs = CountryPack::query()->whereHas('versions')->get(['jurisdiction_id', 'test_only']);
         $real = $packs->where('test_only', false)->pluck('jurisdiction_id')->map(intval(...))->unique()->all();
-        $tried = $packs->pluck('jurisdiction_id')->map(intval(...))->unique()->all();
+        // Tried is said of invented rules. A subject opened for real and still empty was not tried.
+        $tried = $packs->where('test_only', true)->pluck('jurisdiction_id')->map(intval(...))->unique()->all();
         $texts = LegalSourceVersion::query()->where('status', LegalSourceVersion::ACCEPTED)
             ->join('legal_sources', 'legal_sources.id', '=', 'legal_source_versions.legal_source_id')
             ->distinct()->pluck('legal_sources.jurisdiction_id')->map(intval(...))->all();

@@ -220,7 +220,7 @@ const FIELDS = [field('B1', 'Tax on sales', 'figure', 'vat_return.output_tax'), 
 const VOCABULARY = { data: {
     figures: [{ key: 'vat_return.output_tax', label: 'Tax on sales', label_ar: 'الضريبة على المبيعات', group: 'VAT return', group_ar: 'إقرار القيمة المضافة' }],
     facts: [{ key: 'entity.name', label: 'Name', label_ar: 'الاسم' }, { key: 'entity.registration_number', label: 'Registration number', label_ar: 'رقم السجل' }, { key: 'entity.tax_identification_number', label: 'Tax number', label_ar: 'الرقم الضريبي' }, { key: 'period.to', label: 'Last day', label_ar: 'آخر يوم' }],
-    registrations: ['vat'], answers: [{ key: 'answer.C1', label: 'Who fills it in', label_ar: 'من يعبّئه' }], sources: ['figure', 'fact', 'answer', 'none'], types: ['money', 'number', 'text', 'date'],
+    registrations: [{ key: 'vat', name: 'Value added tax', name_ar: 'ضريبة القيمة المضافة' }], answers: [{ key: 'answer.C1', label: 'Who fills it in', label_ar: 'من يعبّئه' }], sources: ['figure', 'fact', 'answer', 'none'], types: ['money', 'number', 'text', 'date'],
 } };
 const form = (id, status, over = {}) => ({ [`/legal/filing-forms/${id}`]: { data: { ...published(id, status, over), field_count: 3, fields: over.fields ?? FIELDS } }, '/legal/filing-forms/vocabulary': VOCABULARY });
 

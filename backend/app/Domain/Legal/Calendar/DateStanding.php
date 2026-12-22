@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Calendar;
 
+use App\Domain\Legal\Monitoring\RuleProvenance;
+
 /**
  * How far a date on the calendar can be relied on.
  *
@@ -41,6 +43,7 @@ final class DateStanding
         }
 
         return match (true) {
+            $trust['verification']['code'] === RuleProvenance::NO_LONGER_STANDS => [self::UNCERTAIN, 'its_text_no_longer_stands'],
             (bool) $trust['has_undecided_change'] => [self::UNCERTAIN, 'its_text_has_changed'],
             (bool) $trust['is_stale'] => [self::UNCERTAIN, 'its_source_was_not_read_in_time'],
             $trust['verification']['code'] === 'disputed' => [self::UNCERTAIN, 'its_text_is_disputed'],

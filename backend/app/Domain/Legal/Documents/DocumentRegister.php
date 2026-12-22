@@ -751,6 +751,7 @@ final class DocumentRegister
             'jurisdiction_id', 'authority_id', 'classification_method', 'classification_version',
             'classification_confidence', 'reference', 'issued_on', 'expires_on', 'expiry_provenance',
             'expiry_citation', 'expiry_confidence', 'retain_until', 'engagement_id',
+            'redacted_from_id', 'redacted_from_sha256', 'redaction',
         ] as $optional) {
             if (array_key_exists($optional, $attributes)) {
                 $writable[$optional] = $attributes[$optional];

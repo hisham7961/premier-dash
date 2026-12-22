@@ -21,9 +21,6 @@ use Illuminate\Support\Str;
  */
 final class AdviserInvitations
 {
-    /** Drawn from the system's own generator: 48 bytes, written as 64 characters. */
-    private const BYTES = 48;
-
     public static function daysItOpens(): int
     {
         return max(1, (int) config('premier.legal.advisers.invitation_days', 7));
@@ -88,7 +85,7 @@ final class AdviserInvitations
     public function find(string $token): ?AdvisorInvitation
     {
         $invitation = AdvisorInvitation::query()
-            ->where('token_hash', self::digest($token))
+            ->where('token_hash', LinkSecret::digest($token))
             ->with('user.role')
             ->first();
 
@@ -105,7 +102,7 @@ final class AdviserInvitations
     {
         return DB::transaction(function () use ($token, $password): ?User {
             // Two people with the same link meet here, and the second finds it used.
-            AdvisorInvitation::query()->where('token_hash', self::digest($token))->lockForUpdate()->first();
+            AdvisorInvitation::query()->where('token_hash', LinkSecret::digest($token))->lockForUpdate()->first();
             $invitation = $this->find($token);
 
             if ($invitation === null) {
@@ -132,12 +129,12 @@ final class AdviserInvitations
     /** @return array{0: AdvisorInvitation, 1: string} */
     private function open(User $by, User $adviser): array
     {
-        $token = rtrim(strtr(base64_encode(random_bytes(self::BYTES)), '+/', '-_'), '=');
+        $token = LinkSecret::make();
 
         return [AdvisorInvitation::query()->create([
             'user_id' => $adviser->id,
             'invited_by' => $by->id,
-            'token_hash' => self::digest($token),
+            'token_hash' => LinkSecret::digest($token),
             'expires_at' => CarbonImmutable::now()->addDays(self::daysItOpens()),
         ]), $token];
     }
@@ -146,10 +143,5 @@ final class AdviserInvitations
     {
         return AdvisorInvitation::query()->open()->where('user_id', $adviser->id)
             ->update(['withdrawn_at' => now(), 'withdrawn_by' => $by->id, 'updated_at' => now()]);
-    }
-
-    private static function digest(string $token): string
-    {
-        return hash('sha256', $token);
     }
 }

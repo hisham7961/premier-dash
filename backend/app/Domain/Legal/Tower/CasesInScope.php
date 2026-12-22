@@ -32,7 +32,41 @@ final class CasesInScope
             return ['figure' => Metric::unavailable(Unavailable::NOBODY_RECORDED_IT, $en, ['cases' => []], $ar), 'companies' => $companies];
         }
 
-        $rows = $recorded->clone()->stillOpen()
+        $rows = $this->everyOpen($scope);
+
+        foreach ($rows as $row) {
+            $id = $row['company']['id'];
+            $companies[$id]['open']++;
+            $companies[$id]['late'] += $row['is_late'] ? 1 : 0;
+            $companies[$id]['undated'] += $row['next_on'] === null ? 1 : 0;
+        }
+
+        return ['figure' => Metric::ok(count($rows), [
+            'late' => array_sum(array_column($companies, 'late')),
+            'without_a_next_date' => array_sum(array_column($companies, 'undated')),
+            'closed' => $recorded->clone()->count() - count($rows),
+            'cases' => array_map(
+                static fn (array $row): array => array_diff_key($row, ['risk_ids' => 1, 'duty_ids' => 1, 'rule_version_ids' => 1]),
+                array_slice($rows, 0, References::CAP),
+            ),
+            'cases_are_capped_at' => References::CAP,
+            'references' => References::of([
+                References::JURISDICTIONS => array_values(array_filter(array_column(array_column($rows, 'place'), 'id'))),
+                References::OBLIGATIONS => array_merge(...array_column($rows, 'duty_ids') ?: [[]]),
+                References::RULE_VERSIONS => array_merge(...array_column($rows, 'rule_version_ids') ?: [[]]),
+            ]),
+        ]), 'companies' => $companies];
+    }
+
+    /**
+     * Every one that is open, the soonest to act on first.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function everyOpen(TowerScope $scope): array
+    {
+        return $scope->narrow(LegalCase::query()->authoritative()->whereIn('legal_entity_id', $scope->everybodysIds()))
+            ->stillOpen()
             ->with(['jurisdiction', 'riskLinks.risk'])
             ->orderByRaw('coalesce(action_deadline, hearing_on) asc nulls last')
             ->orderBy('id')
@@ -59,29 +93,6 @@ final class CasesInScope
                     'rule_version_ids' => $case->riskLinks->pluck('risk.legal_rule_version_id')->filter()->map(intval(...))->values()->all(),
                 ];
             })->all();
-
-        foreach ($rows as $row) {
-            $id = $row['company']['id'];
-            $companies[$id]['open']++;
-            $companies[$id]['late'] += $row['is_late'] ? 1 : 0;
-            $companies[$id]['undated'] += $row['next_on'] === null ? 1 : 0;
-        }
-
-        return ['figure' => Metric::ok(count($rows), [
-            'late' => array_sum(array_column($companies, 'late')),
-            'without_a_next_date' => array_sum(array_column($companies, 'undated')),
-            'closed' => $recorded->clone()->count() - count($rows),
-            'cases' => array_map(
-                static fn (array $row): array => array_diff_key($row, ['risk_ids' => 1, 'duty_ids' => 1, 'rule_version_ids' => 1]),
-                array_slice($rows, 0, References::CAP),
-            ),
-            'cases_are_capped_at' => References::CAP,
-            'references' => References::of([
-                References::JURISDICTIONS => array_values(array_filter(array_column(array_column($rows, 'place'), 'id'))),
-                References::OBLIGATIONS => array_merge(...array_column($rows, 'duty_ids') ?: [[]]),
-                References::RULE_VERSIONS => array_merge(...array_column($rows, 'rule_version_ids') ?: [[]]),
-            ]),
-        ]), 'companies' => $companies];
     }
 
     /**

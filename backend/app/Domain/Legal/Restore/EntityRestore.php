@@ -42,6 +42,7 @@ final class EntityRestore
     /** A row that would let somebody do something today. An old copy is no authority. */
     private const STILL_USABLE = [
         'approvals' => "status = 'pending' or (status = 'approved' and consumed_at is null)",
+        'legal_data_room_links' => 'revoked_at is null and expires_at > now()',
         'legal_guardrail_releases' => 'revoked_at is null and expires_at > now()',
     ];
 

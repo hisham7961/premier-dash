@@ -141,7 +141,7 @@ final class LegalTaxSettlementController extends Controller
 
     public function storeStep(Request $request, LegalTaxRefundClaim $claim): JsonResponse
     {
-        $problems = $this->register->recordStep($claim, $request->validate([
+        $step = $request->validate([
             'state' => ['required', Rule::in(LegalTaxRefundStep::STATES)],
             'happened_on' => ['required', 'date_format:Y-m-d'],
             'amount' => ['nullable', 'decimal:0,6', 'min:0', 'max:'.self::WIDEST],
@@ -149,10 +149,12 @@ final class LegalTaxSettlementController extends Controller
             'document_id' => ['nullable', 'integer'],
             'correspondence_id' => ['nullable', 'integer'],
             'note' => ['nullable', 'string', 'max:2000'],
-        ]), $this->by($request));
+        ]);
+        $problems = $this->register->recordStep($claim, $step, $this->by($request));
 
         return $problems === []
-            ? response()->json(['data' => ['id' => (int) $claim->id, 'state' => $claim->fresh('steps')->state()]], 201)
+            // A claim stands where the last thing that happened left it, and that is this step.
+            ? response()->json(['data' => ['id' => (int) $claim->id, 'state' => $step['state']]], 201)
             : $this->refused($problems);
     }
 

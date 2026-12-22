@@ -126,6 +126,29 @@ final class Attachments
     }
 
     /**
+     * Take in a file this application made for a legal entity out of one it holds already.
+     *
+     * The same intake as for a file that arrived, so what is made here is scanned, sealed and read
+     * like any other. It inherits the companies of the file it was made from.
+     *
+     * @param  list<int>  $companyIds
+     *
+     * @throws AttachmentRefused
+     */
+    public function storeMadeForLegalEntity(int $legalEntityId, User $user, array $companyIds, string $name, string $bytes): AiAttachment
+    {
+        $path = (string) tempnam(sys_get_temp_dir(), 'premier-made-');
+
+        try {
+            file_put_contents($path, $bytes);
+
+            return $this->storeForLegalEntity($legalEntityId, $user, $companyIds, new UploadedFile($path, $name, null, null, true));
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    /**
      * Read a stored file again, from the bytes that arrived.
      *
      * Nothing on the row changes: the caller keeps each reading beside the one before, and the

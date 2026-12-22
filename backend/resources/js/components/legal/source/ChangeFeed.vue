@@ -11,17 +11,21 @@ import { useI18n } from '../../../i18n/index.js';
 
 /** `open`, `toCome` or `decided`. */
 const which = defineModel({ type: String, default: 'open' });
+const props = defineProps({
+    /** The place the center is narrowed to, as the parameters of a request. */
+    within: { type: Object, default: () => ({}) },
+});
 
 const { t } = useI18n();
 const FEEDS = ['open', 'toCome', 'decided'];
 
 const ask = {
-    open: (signal) => api.list({ state: 'open' }, signal),
-    toCome: (signal) => api.toCome(signal),
-    decided: (signal) => api.list({ state: 'all' }, signal),
+    open: (signal) => api.list({ state: 'open', ...props.within }, signal),
+    toCome: (signal) => api.toCome(props.within, signal),
+    decided: (signal) => api.list({ state: 'all', ...props.within }, signal),
 };
 const shown = computed(() => (FEEDS.includes(which.value) ? which.value : 'open'));
-const feed = useCompanyResource((signal) => ask[shown.value](signal), () => shown.value);
+const feed = useCompanyResource((signal) => ask[shown.value](signal), () => JSON.stringify([shown.value, props.within]));
 const rows = computed(() => (feed.data.value?.data ?? []).filter(({ state }) => shown.value !== 'decided' || state.code !== 'open'));
 </script>
 

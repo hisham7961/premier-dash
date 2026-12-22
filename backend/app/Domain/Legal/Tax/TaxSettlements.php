@@ -48,24 +48,24 @@ final readonly class TaxSettlements
     /** @return Collection<int, LegalTaxPayment> */
     public function payments(LegalEntity $entity, int $companyId, string $from, string $to): Collection
     {
-        return LegalTaxPayment::query()
+        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxPayment::query()
             ->with(['recorder', 'document'])
             ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->standing()
             ->orderBy('paid_on')->orderBy('id')
-            ->get();
+            ->get());
     }
 
     /** @return Collection<int, LegalTaxRefundClaim> */
     public function claims(LegalEntity $entity, int $companyId, string $from, string $to): Collection
     {
-        return LegalTaxRefundClaim::query()
+        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxRefundClaim::query()
             ->with(['recorder', 'steps.recorder', 'steps.document', 'correspondence'])
             ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->orderBy('id')
-            ->get();
+            ->get());
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class TaxSettlements
         $about = $this->liability($entity, $input);
         $reference = trim($input['reference']);
 
-        return DB::transaction(function () use ($entity, $about, $input, $paidOn, $reference, $by): array {
+        return $this->books->opened([$about['company_id']], fn (): array => DB::transaction(function () use ($entity, $about, $input, $paidOn, $reference, $by): array {
             // Two people writing one payment down at once wait for each other here.
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first(['id']);
 
@@ -124,13 +124,13 @@ final readonly class TaxSettlements
             ], actor: $by, companyId: (int) $row->company_id);
 
             return [$row, []];
-        });
+        }));
     }
 
     /** Taken off because it was recorded wrongly. The row stays, with who took it off and why. */
     public function withdrawPayment(LegalTaxPayment $payment, string $reason, User $by): bool
     {
-        return DB::transaction(function () use ($payment, $reason, $by): bool {
+        return $this->books->opened([(int) $payment->company_id], fn (): bool => DB::transaction(function () use ($payment, $reason, $by): bool {
             $held = LegalTaxPayment::query()->whereKey($payment->id)->lockForUpdate()->first();
 
             if ($held === null || $held->withdrawn_at !== null) {
@@ -143,7 +143,7 @@ final readonly class TaxSettlements
             ], actor: $by, companyId: (int) $held->company_id);
 
             return true;
-        });
+        }));
     }
 
     /**
@@ -186,7 +186,7 @@ final readonly class TaxSettlements
             return [null, $problems];
         }
 
-        return [DB::transaction(function () use ($entity, $input, $by): LegalTaxRefundClaim {
+        return [$this->books->opened([(int) $input['company_id']], fn (): LegalTaxRefundClaim => DB::transaction(function () use ($entity, $input, $by): LegalTaxRefundClaim {
             $claim = LegalTaxRefundClaim::query()->create([
                 ...$this->liability($entity, $input),
                 'basis' => trim($input['basis']),
@@ -202,7 +202,7 @@ final readonly class TaxSettlements
             ], actor: $by, companyId: (int) $claim->company_id);
 
             return $claim->load('steps');
-        }), []];
+        })), []];
     }
 
     /**
@@ -213,7 +213,7 @@ final readonly class TaxSettlements
      */
     public function recordStep(LegalTaxRefundClaim $claim, array $input, User $by): array
     {
-        return DB::transaction(function () use ($claim, $input, $by): array {
+        return $this->books->opened([(int) $claim->company_id], fn (): array => DB::transaction(function () use ($claim, $input, $by): array {
             // Locked, so two steps recorded at once are judged one after the other.
             $claim = LegalTaxRefundClaim::query()->whereKey($claim->id)->lockForUpdate()->firstOrFail()->load('steps');
             /** @var LegalEntity $entity */
@@ -263,7 +263,7 @@ final readonly class TaxSettlements
             ], actor: $by, companyId: (int) $claim->company_id);
 
             return [];
-        });
+        }));
     }
 
     /** @param  array<string, mixed>  $more */

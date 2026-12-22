@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Registry;
 
+use App\Domain\Access\Permissions;
 use App\Models\Approval;
 use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
@@ -19,16 +20,21 @@ use App\Models\ExpansionStudy;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyRelationship;
 use App\Models\Jurisdiction;
+use App\Models\LegalAdviceNote;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRun;
 use App\Models\LegalAuthority;
 use App\Models\LegalBankOpening;
 use App\Models\LegalCase;
 use App\Models\LegalChangeRecommendation;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFormDefinition;
@@ -55,6 +61,7 @@ use App\Models\SupplyClassification;
 use App\Models\Task;
 use App\Models\TaxTreaty;
 use App\Models\TransferPricingWorkpaper;
+use App\Models\UserLegalEntityAccess;
 use App\Models\WhatIfScenario;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
@@ -112,6 +119,7 @@ final class LegalRecords
             // Papers and letters.
             new LegalRecordKind('document', LegalDocument::class, 'Legal/Documents', 'Document', 'مستند', ['legal.document.']),
             new LegalRecordKind('letter', LegalCorrespondence::class, 'Legal/Documents', 'Letter', 'مراسلة', ['legal.correspondence.']),
+            new LegalRecordKind('data_room', LegalDataRoom::class, 'Legal/DataRooms', 'Data room', 'غرفة بيانات', ['dataroom.'], Permissions::LEGAL_MANAGE_ADVISORS),
             new LegalRecordKind('filing', LegalFiling::class, 'Legal/Filings', 'Filing', 'إقرار', ['legal.filing_']),
             new LegalRecordKind('filing_form', LegalFormDefinition::class, 'Legal/Filings', 'Form', 'نموذج', ['legal.filing_reference', 'legal.taxonomy_']),
             new LegalRecordKind('filing_address', LegalFilingEndpoint::class, 'Legal/Filings', 'Address to file at', 'عنوان التقديم', ['legal.filing_address']),
@@ -124,7 +132,7 @@ final class LegalRecords
             new LegalRecordKind('presence', CrossBorderPresence::class, 'Legal/CrossBorder', 'Work in another country', 'نشاط في دولة أخرى', ['legal.presence.', 'legal.cross_border.', 'legal.crossing.', 'legal.permanent_establishment.', 'legal.tax_standing.']),
             new LegalRecordKind('arrangement', IntercompanyArrangement::class, 'Legal/CrossBorder', 'Agreement between companies of the group', 'اتفاق بين شركات المجموعة', ['legal.intercompany_arrangement.']),
             new LegalRecordKind('relationship', IntercompanyRelationship::class, 'Legal/CrossBorder', 'Dealing between companies of the group', 'تعامل بين شركات المجموعة', ['legal.intercompany_relationship', 'legal.intercompany_pair.']),
-            new LegalRecordKind('transfer_pricing', TransferPricingWorkpaper::class, 'Legal/CrossBorder', 'Transfer pricing working paper', 'ورقة عمل تسعير التحويل', ['legal.transfer_pricing_workpaper.']),
+            new LegalRecordKind('transfer_pricing', TransferPricingWorkpaper::class, 'Legal/CrossBorder', 'Transfer pricing file', 'ملف تسعير المعاملات', ['legal.transfer_pricing_workpaper.']),
             new LegalRecordKind('supply', SupplyClassification::class, 'Legal/Tax', 'How a supply is taxed', 'المعاملة الضريبية لتوريد', ['legal.supply_classification.']),
 
             // Products, plans and places to go.
@@ -132,6 +140,12 @@ final class LegalRecords
             new LegalRecordKind('recall', ProductRecall::class, 'Legal/Products', 'Product recall', 'سحب منتج', ['legal.product_recall_']),
             new LegalRecordKind('expansion_study', ExpansionStudy::class, 'Legal/Expansion', 'Study of a new market', 'دراسة سوق جديدة', ['legal.expansion_study.']),
             new LegalRecordKind('scenario', WhatIfScenario::class, 'Legal/Simulation', 'What-if', 'سيناريو افتراضي', ['legal.scenario.', 'legal.simulation.']),
+
+            // People from outside: who was let in, what they were asked and what they asked for.
+            new LegalRecordKind('engagement', UserLegalEntityAccess::class, 'Legal/Advisers', 'Adviser from outside', 'مستشار خارجي', ['advisor.'], Permissions::LEGAL_MANAGE_ADVISORS),
+            new LegalRecordKind('advice_review', LegalAdviceReview::class, 'Legal/Advisers', 'Question to an adviser', 'سؤال لمستشار', ['advisor.review'], Permissions::LEGAL_MANAGE_ADVISORS),
+            new LegalRecordKind('advice_request', LegalAdviceRequest::class, 'Legal/Advisers', 'Request of an adviser', 'طلب من مستشار', ['advisor.request_'], Permissions::LEGAL_MANAGE_ADVISORS),
+            new LegalRecordKind('advice_note', LegalAdviceNote::class, 'Legal/Advisers', 'Note with an adviser', 'ملاحظة مع مستشار', ['advisor.note_'], Permissions::LEGAL_MANAGE_ADVISORS),
 
             // Work, decisions and what the officer does.
             new LegalRecordKind('task', Task::class, 'Legal/Work', 'Task', 'مهمة', ['legal.task.']),
@@ -141,6 +155,7 @@ final class LegalRecords
             new LegalRecordKind('part_of_the_centre', LegalModuleSwitch::class, 'Legal/Capabilities', 'Part of the center', 'جزء من المركز', ['legal.module.']),
             new LegalRecordKind('monitoring_run', LegalMonitoringRun::class, 'Legal/Monitoring', 'Look at an entity', 'متابعة كيان'),
             new LegalRecordKind('officer_run', LegalOfficerRun::class, 'Legal/Officer', 'Run of the legal officer', 'جولة للمسؤول القانوني', ['legal.officer.']),
+            new LegalRecordKind('executive_review', LegalExecutiveRun::class, 'Ai/Executives', 'Review by the executives together', 'مراجعة مشتركة من المديرين', ['legal.executive_review.']),
             new LegalRecordKind('proposal', LegalOfficerProposal::class, 'Legal/Officer', 'Suggestion', 'اقتراح', ['legal.officer_proposal.']),
             new LegalRecordKind('outward_attempt', LegalOutwardAttempt::class, 'Legal/Outward', 'Attempt to act outside', 'محاولة إجراء خارجي', ['legal.outward.']),
             new LegalRecordKind('outward_outcome', LegalOutwardOutcome::class, 'Legal/Outward', 'Act somebody carried out', 'إجراء نفّذه شخص', ['legal.outward_outcome.']),

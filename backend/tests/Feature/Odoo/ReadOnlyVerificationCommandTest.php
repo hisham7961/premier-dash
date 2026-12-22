@@ -72,6 +72,30 @@ final class ReadOnlyVerificationCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
+    /** Odoo gives every internal user this one, so a check that failed on it could never be passed. */
+    #[Test]
+    public function the_right_to_keep_files_is_shown_and_does_not_decide(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(write: ['ir.attachment'], unknown: ['account.bank.statement']));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('open to every Odoo user')
+            ->expectsOutputToContain('not offered, and not needed')
+            ->expectsOutputToContain('PASSED')
+            ->assertExitCode(0);
+    }
+
+    /** That an account may do without a dataset does not make a right to change it harmless. */
+    #[Test]
+    public function a_right_to_write_on_bank_statements_still_fails(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(write: ['ir.attachment', 'account.bank.statement.line']));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])->assertExitCode(1);
+    }
+
     #[Test]
     public function the_command_never_asks_odoo_to_do_anything(): void
     {

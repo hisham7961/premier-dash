@@ -168,7 +168,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
     try {
       final file = await widget.auth.downloads.fetch(
         ExportsRepository.downloadPath(export),
-        filename: export.filename,
+        filename: export.savedAs(strings.isArabic),
         onProgress: (written, total) {
           if (!mounted) return;
           setState(() {
@@ -187,7 +187,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          fileNameOverrides: [export.filename],
+          fileNameOverrides: [export.savedAs(strings.isArabic)],
           sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         ),
       );

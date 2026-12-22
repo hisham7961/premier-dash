@@ -17,6 +17,7 @@ use App\Domain\Legal\Worded;
 use App\Domain\Notifications\Channels\DeliveryLog;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRun;
 use App\Models\LegalEntity;
@@ -52,6 +53,8 @@ final class MonitoringRunController extends Controller
             ->when($only['entity'] ?? null, fn ($q, $id) => $q->where('legal_entity_id', (int) $id))
             ->when($only['subject'] ?? null, fn ($q, $subject) => $q->where('subject', $subject))
             ->when($only['state'] ?? null, fn ($q, $state) => $q->where('state', $state))
+            // By whose rule it was settled under, which is the place it was settled for.
+            ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('wasUnder.rule.pack', fn ($pack) => $pack->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id))))
             ->with(['legalEntity:id,name,name_ar,short_name', 'findings'])
             ->orderByDesc('started_at')
             ->orderByDesc('id')
@@ -115,6 +118,7 @@ final class MonitoringRunController extends Controller
     {
         $only = $request->validate([
             'entity' => ['sometimes', 'nullable', 'integer'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
             'state' => ['sometimes', 'nullable', Rule::in([LegalRestatement::OPEN, ...LegalRestatement::ANSWERS])],
         ]);
 

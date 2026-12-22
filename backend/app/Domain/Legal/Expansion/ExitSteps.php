@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Expansion;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\ExpansionFact;
 
 /**
@@ -66,7 +67,11 @@ final class ExitSteps
             );
         }
 
-        $told = ['As read on '.$on.'.', ['unit' => 'days', 'as_of' => $on], 'كما قُرئ في '.$on.'.'];
+        $told = [
+            'As read on '.PeriodName::day($on, 'en').'.',
+            ['unit' => 'days', 'as_of' => $on],
+            'كما قُرئ في '.PeriodName::day($on, 'ar').'.',
+        ];
 
         return $fact->days_low === $fact->days_high
             ? Metric::estimated($fact->days_low, ...$told)

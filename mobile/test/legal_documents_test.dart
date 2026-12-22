@@ -132,7 +132,7 @@ void main() {
     expect(page.says('In 40 days'), isTrue);
     expect(page.says('12 days ago'), isTrue);
     expect(page.times('No end date'), 1, reason: 'an audit report has no end date to be missing');
-    expect(page.says('Read from the paper, not confirmed'), isTrue);
+    expect(page.says('Read from the document, not confirmed'), isTrue);
   });
 
   testWidgets('a search waits for the reader to stop, brings its rows, and can be taken off', (
@@ -777,7 +777,7 @@ void main() {
       // Where the page leads. What is on the case is the case's own test.
       more: {'/legal/entities/1/cases/12': 404, '/legal/entities/1/cases/12/history': 404},
     );
-    expect(page.says('Only people who may read privileged papers see this one.'), isTrue);
+    expect(page.says('Only people who may read privileged documents see this one.'), isTrue);
     expect(
       page.says('Marked as privileged by Counsel on 12 Jan 2027: Advice on the objection'),
       isTrue,

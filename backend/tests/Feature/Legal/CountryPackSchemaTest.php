@@ -240,6 +240,39 @@ final class CountryPackSchemaTest extends TestCase
     }
 
     #[Test]
+    public function a_row_set_to_active_by_hand_needs_an_approval_and_a_case(): void
+    {
+        // Whoever writes to the table does not pass the registry, and meets the same conditions.
+        [$pack, $packVersion] = $this->activePack();
+        $rule = $this->rule($pack, 'vat.registration.mandatory_threshold', RuleOutcome::REGISTRATION_THRESHOLD);
+        $approval = $this->approval();
+
+        $byHand = fn (LegalRuleVersion $version, array $more) => DB::table('legal_rule_versions')
+            ->where('id', $version->id)
+            ->update(['status' => LegalRuleVersion::ACTIVE] + $more);
+
+        $withACase = $this->ruleVersion($rule, $packVersion);
+        $this->cite($withACase, $this->sourceVersion(LegalSourceVersion::ACCEPTED));
+
+        self::assertStringContainsString('legal_rule_versions_active_is_approved', $this->refused(
+            fn () => $byHand($withACase, []),
+            'an active rule nobody approved',
+        ));
+
+        $withNone = $this->ruleVersion($rule, $packVersion, ['version_label' => '2026.02', 'cases' => []]);
+        $this->cite($withNone, $this->sourceVersion(LegalSourceVersion::ACCEPTED));
+
+        self::assertStringContainsString('legal_rule_versions_active_has_a_case', $this->refused(
+            fn () => $byHand($withNone, ['approval_id' => $approval->id]),
+            'an active rule with nothing it can be held to',
+        ));
+
+        // With both, the same statement goes through.
+        self::assertSame(1, $byHand($withACase, ['approval_id' => $approval->id]));
+        self::assertTrue($withACase->fresh()?->isActive());
+    }
+
+    #[Test]
     public function a_synthetic_pack_is_exempt_from_the_citation_requirement(): void
     {
         // "Synthetic rules tested" is the first clause of M2's acceptance, and a fixture has no
@@ -659,6 +692,7 @@ final class CountryPackSchemaTest extends TestCase
                 'unit' => 'currency:AED',
                 'measured_over' => 'rolling_12_months',
             ],
+            'cases' => [['name' => 'Nothing on record', 'evidence' => [], 'expects' => 'unknown']],
             'effective_from' => '2026-01-01',
             'provenance' => LegalRuleVersion::HUMAN,
             'reviewed_by' => $this->curator()->id,

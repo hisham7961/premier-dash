@@ -1934,13 +1934,23 @@
   "landed": "M4"
  },
  "R11.7": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/UnreconciledItems.php finds what stays open on the clearing accounts between the ledger and the bank. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php answers that the bank side was not checked, and why, on every page and in every file.",
+  "state": "implemented",
+  "evidence": "app/Domain/Odoo/ModelRegistry.php asks Odoo for bank statements and their lines through the one registry, and app/Domain/Sync/Mappers/BankStatementLineMapper.php copies the day, the amount, the currency, the journal, the entry behind the line, whether it is matched and what is left of it. The payer, the account number and the words on the line are never asked for. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php holds the liquidity accounts against that for each company, journal and month that has ended: lines nobody matched, lines matched in part with what is left open, statements that do not add up or do not continue the one before, balances that differ with the month the difference arose in, and months with nothing from the bank. app/Domain/Intelligence/Audit/BankBalances.php works out both balances. Where the bank side is not here the check says that it was not made and why, and is never clean.",
   "tests": [
+   "where_the_bank_side_is_not_here_the_reason_is_said_and_it_is_never_clean",
    "the_bank_side_is_never_called_clean_because_no_statement_is_held",
+   "a_line_nobody_matched_and_one_matched_in_part_are_found_with_what_is_left_of_them",
+   "a_balance_that_differs_is_shown_with_the_month_it_arose_in_and_without_an_amount_to_add_up",
+   "a_statement_that_does_not_add_up_or_does_not_continue_the_one_before_is_found",
+   "a_month_with_nothing_from_the_bank_is_found_and_no_difference_is_claimed_for_it",
+   "months_in_which_both_sides_agree_are_clean",
+   "what_another_odoo_account_recorded_changes_no_balance_here",
+   "what_the_bank_recorded_is_copied_and_never_who_paid",
+   "nothing_private_is_ever_asked_of_odoo",
+   "an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day",
    "an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough"
   ],
-  "remaining": "Bank statements are not copied from Odoo, so nothing can be compared line by line with what the bank recorded. What is missing is a new read-only dataset, not a check: an entry in app/Domain/Odoo/ModelRegistry.php, a mapper, a table with its isolation and its retention, and a decision on who may see the payers named in it.",
+  "remaining": "The tests have not been run. No statement of a real Odoo has been read, so the figures have still to be held against real books.",
   "landed": "M4"
  },
  "R11.8": {
@@ -2083,12 +2093,20 @@
   "landed": "M4"
  },
  "R11.19": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php counts the documents posted in the period, says how many they are and that not one of them could be assessed and why, and leaves the other two counts unknown rather than nought.",
+  "state": "implemented",
+  "evidence": "app/Domain/Sync/Mappers/DocumentPaperMapper.php copies from the attachments of Odoo only that a file hangs on an accounting document, on which one and since when. Its name, its type, its text and its contents are never asked for. app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php says for the period and for each month how many posted documents have a file, how many have none and how many could not be assessed and why, as counts and never a score, and names a file that was there and is gone. app/Providers/Audit/PapersGivenForFindings.php adds the papers somebody gave from this platform's own archive when they were asked for one. Where the list of files cannot be read, no document is said to have its paper or to lack it.",
   "tests": [
-   "no_coverage_of_evidence_is_stated_while_attachments_are_not_read"
+   "every_document_is_in_one_of_three_counts",
+   "where_nobody_could_ask_it_is_unknown_with_the_reason_and_never_clean",
+   "no_coverage_of_evidence_is_stated_while_attachments_are_not_read",
+   "a_file_that_was_there_and_is_gone_is_said_with_its_two_days",
+   "a_file_in_another_odoo_account_is_none_here",
+   "a_paper_given_from_the_archive_counts_and_a_record_without_one_does_not",
+   "only_that_a_file_hangs_on_a_document_is_copied_with_the_company_of_the_document",
+   "nothing_private_is_ever_asked_of_odoo",
+   "an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day"
   ],
-  "remaining": "The list of attachments is not copied from Odoo, so how many documents have their evidence cannot be counted. What is missing is a new read-only dataset, not a check: which documents have a file, never the files themselves, with an entry in app/Domain/Odoo/ModelRegistry.php, a mapper and a table.",
+  "remaining": "The tests have not been run, and no real Odoo has been asked for its attachments.",
   "landed": "M4"
  },
  "R11.20": {

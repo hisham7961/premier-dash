@@ -42,7 +42,7 @@ final class Redactor
         'content_digest', 'normalised_digest', 'payload_digest', 'prompt_digest',
         'tool_schema_digest', 'answer_digest', 'subject_version', 'version_digest',
         // Which file, which reading of it, and which value somebody confirmed.
-        'sha256', 'source_sha256', 'text_sha256', 'value_sha256', 'body_sha256', 'file_sha256', 'file_digest',
+        'sha256', 'source_sha256', 'text_sha256', 'value_sha256', 'body_sha256', 'file_sha256', 'file_digest', 'copy_sha256',
         // Which wording of a rule, which answers it was given, and which evidence or figures an act rests on.
         'expression_digest', 'inputs_digest', 'reason_digest', 'evidence_digest', 'closure_evidence_digest',
         'finding_digest', 'figures_digest', 'source_fingerprint',

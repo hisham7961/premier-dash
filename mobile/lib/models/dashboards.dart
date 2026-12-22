@@ -241,6 +241,7 @@ class BuiltWidget {
     this.height = 1,
     this.reason,
     this.source,
+    this.companies = const [],
     this.answer,
     this.totals = const {},
     this.metrics = const [],
@@ -260,6 +261,9 @@ class BuiltWidget {
   /// For a panel widget: which engine owns it. Chosen by the server from its registry and
   /// never from the stored configuration, so a shared dashboard cannot aim anybody anywhere.
   final String? source;
+
+  /// For a panel widget: the companies it is about, already held against this reader.
+  final List<int> companies;
 
   final AnalysisResult? answer;
 
@@ -307,6 +311,7 @@ class BuiltWidget {
       height: (node['height'] as num?)?.toInt() ?? 1,
       reason: node['reason'] as String?,
       source: node['source'] as String?,
+      companies: [for (final id in (node['companies'] as List?) ?? const []) (id as num).toInt()],
       answer: state == BuiltWidgetState.ok ? AnalysisResult.from(node) : null,
       totals: mapOf(node['totals']),
       metrics: ((node['metrics'] as List?) ?? const []).map((m) => '$m').toList(),

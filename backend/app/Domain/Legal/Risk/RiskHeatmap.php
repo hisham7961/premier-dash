@@ -45,10 +45,9 @@ use Illuminate\Support\Facades\DB;
  * ## Why the drill-down filters are in this response and not in `DrilldownRegistry`
  *
  * The registry's targets carry a *per-target* filter map keyed by `DimensionRegistry` ids: it
- * cannot express "severity = high AND likelihood = rare", which is what a cell IS. Registering a
- * legal target there would also cost a metric in `MetricRegistry` naming it, and inventing a metric
- * to hang a link on is how a registry stops meaning anything. So each cell carries the query
- * parameters that filter the risk index to itself, which that index already accepts.
+ * cannot express "severity = high AND likelihood = rare", which is what a cell IS. The legal records
+ * a report opens into are registered there, and a cell is not one of them. So each cell carries the
+ * query parameters that filter the risk index to itself, which that index already accepts.
  */
 final class RiskHeatmap
 {
