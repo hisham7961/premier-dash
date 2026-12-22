@@ -8814,6 +8814,21 @@ const Map<String, String> _en = {
       'now.',
   'cashFlow.supposed.without': 'Show the statement without it',
   'cashFlow.supposed.countedOf': 'Counted here: {counted} of {all}',
+  'cashFlow.tax.title': 'Tax still to pay',
+  'cashFlow.tax.subtitle': 'What each tax authority is owed, on the day it falls due',
+  'cashFlow.tax.filed': 'Counted from returns handed in',
+  'cashFlow.tax.workedOut': 'Counted from what the approved rules work out',
+  'cashFlow.tax.due': 'Falls due',
+  'cashFlow.tax.amount': 'Amount',
+  'cashFlow.tax.counted': 'Counted here',
+  'cashFlow.tax.item': '{tax}, {place}',
+  'cashFlow.tax.standing.already_in_the_books':
+      'Already an entry in the books, and counted from there.',
+  'cashFlow.tax.standing.payment_not_recorded': 'Nobody recorded whether it was paid.',
+  'cashFlow.tax.standing.period_not_begun': 'Its period has not begun.',
+  'cashFlow.tax.standing.owed_back':
+      'Owed back to the business, and nothing says when it will arrive.',
+  'cashFlow.tax.standing.no_source': 'What it is charged on is not recorded here.',
 
   // What is filed with each authority.
   'legal.filing.title': 'Government filings',
@@ -18084,6 +18099,19 @@ const Map<String, String> _ar = {
   'cashFlow.supposed.gone': 'حُذف، أو لم تتم مشاركته معك، أو أنه عن شركة لا تعرضها الآن.',
   'cashFlow.supposed.without': 'عرض البيان من دونه',
   'cashFlow.supposed.countedOf': 'المحتسب هنا: {counted} من {all}',
+  'cashFlow.tax.title': 'ضريبة لم تُسدَّد بعد',
+  'cashFlow.tax.subtitle': 'المستحق لكل جهة ضريبية في يوم استحقاقه',
+  'cashFlow.tax.filed': 'محتسب من إقرارات مقدَّمة',
+  'cashFlow.tax.workedOut': 'محتسب مما تفضي إليه القواعد المعتمدة',
+  'cashFlow.tax.due': 'تستحق في',
+  'cashFlow.tax.amount': 'المبلغ',
+  'cashFlow.tax.counted': 'المحتسب هنا',
+  'cashFlow.tax.item': '{tax}، {place}',
+  'cashFlow.tax.standing.already_in_the_books': 'مقيَّدة في الدفاتر أصلاً، وتُحتسب منها.',
+  'cashFlow.tax.standing.payment_not_recorded': 'لم يسجّل أحد ما إذا كانت قد سُدِّدت.',
+  'cashFlow.tax.standing.period_not_begun': 'لم تبدأ فترتها بعد.',
+  'cashFlow.tax.standing.owed_back': 'مستحقة للمنشأة، ولا شيء يحدّد متى تصل.',
+  'cashFlow.tax.standing.no_source': 'ما تُحتسب عليه غير مسجَّل هنا.',
 
   // What is filed with each authority.
   'legal.filing.title': 'الإقرارات الحكومية',
