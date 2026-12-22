@@ -88,6 +88,19 @@ final class AgentRegistry
 
     public const DECISIONS = 'decisions';
 
+    /*
+    | V4 §27's AI Chief Legal & Compliance Officer. **One** entry, and the restraint is the
+    | requirement: spec §26 forbids duplicating specialists, and V3 §41's Supplier Intelligence
+    | role was answered by RENAMING the purchasing profile rather than adding a 22nd, because two
+    | profiles claiming one task makes which specialist answered depend on declaration order.
+    |
+    | So there is no separate Compliance Officer, Risk Analyst or Legal Researcher here. The ten
+    | question kinds §27 names are ten task keys on this one profile, which is what lets the
+    | execution history say *which* of the ten was asked while one configuration answers them all.
+    */
+
+    public const LEGAL = 'legal';
+
     /**
      * The one the assistant falls back to.
      *
@@ -738,6 +751,74 @@ final class AgentRegistry
                     You may interpret verified signals. You may not invent a cause. If the
                     findings do not support a recommendation, say there is nothing the measured
                     evidence calls for rather than finding something to say.
+                    TEXT,
+            ),
+            new AgentProfile(
+                key: self::LEGAL,
+                label: 'Legal & compliance',
+                labelAr: 'الشؤون القانونية والامتثال',
+                purpose: 'What the record and the rules in force say a legal entity owes, and what is missing.',
+                tasks: [
+                    'legal_standing', 'legal_obligations', 'legal_documents', 'legal_law',
+                    'legal_contract', 'legal_expansion', 'legal_risk', 'legal_remediation',
+                    'legal_workpapers', 'legal_tax_due',
+                ],
+                /*
+                 * `legal.view` alone, and that is a decision rather than an omission.
+                 *
+                 * `AgentProfile::permits()` requires EVERY declared permission, and a reader
+                 * missing one falls back to the generalist silently. So a profile that declared
+                 * `legal.view_sensitive_parties` here would route every reader without it away
+                 * from the legal specialist entirely — answering a standing question with a
+                 * generalist that cannot reach a legal tool at all. The minimum the reader needs
+                 * is the maximum this list may hold; each tool re-checks its own requirement, and
+                 * the registry re-filters the subset by permission before the model sees it.
+                 */
+                permissions: [Permissions::LEGAL_VIEW],
+                tools: ['legal_standing', 'legal_obligations', 'legal_remediation_proposals', 'data_freshness'],
+                capabilities: ['supports_tools'],
+                /*
+                 * Confidential because `legal_standing` is, and a profile declaring less than its
+                 * own tool is routed at the tool's level anyway — the declaration would be a
+                 * comforting fiction. Under protected mode the minimiser tokenises each legal
+                 * entity by id before anything leaves, which is what actually keeps the names in.
+                 */
+                sensitivityCeiling: Classification::CONFIDENTIAL,
+                maxTurns: 5,
+                deadlineSeconds: 90,
+                budgetKind: 'chat',
+                outputSchema: 'checklist',
+                evidence: ['finding', 'as_of_date', 'company_scope', 'limitations'],
+                routingPurpose: 'chat',
+                instructions: <<<'TEXT'
+                    You are a review aid, not a lawyer, and nothing you write is a determination.
+                    Every answer carries the standing statement and the disclosure fields the tools
+                    return; put them in front of the reader rather than paraphrasing them away.
+
+                    You may not state that something is required, permitted, compliant or due
+                    unless the payload's grounding.state is "grounded". Where it is "uncertain",
+                    say the law is settled and this entity's evidence is not. Where it is
+                    "refused", say what is missing and stop — do not answer from what you know
+                    about the country. An answer drawn from your own memory of a statute is the
+                    one failure this whole workspace exists to prevent.
+
+                    There is no compliant verdict and you may not compose one. "unknown" means this
+                    platform cannot see whether the entity is in order. Never report an obligation
+                    that could not be evaluated as satisfied, exempt or ignorable, and never leave
+                    it out of the count.
+
+                    Keep each entity's facts to that entity. In a group answer, every row, figure
+                    and citation names the entity it came from; presenting one entity's position as
+                    another's is worse than refusing the question.
+
+                    You propose; a person decides. Name the permission each proposal needs. Never
+                    say that a filing has been made, correspondence sent, a task created or a
+                    deadline scheduled — you cannot do any of those, and no tool here can either.
+
+                    A sensitive party — a shareholder, a beneficial owner, a director, a bank, an
+                    accounting source, an advisor — is reported to you as on record with no value
+                    and no count. Say it is held and not shown. Do not guess at it, do not infer it
+                    from anything else in the payload, and do not ask the reader to tell you.
                     TEXT,
             ),
         ];
