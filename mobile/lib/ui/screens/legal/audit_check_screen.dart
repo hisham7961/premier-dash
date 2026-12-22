@@ -191,8 +191,9 @@ class _FoundState extends State<_Found> {
     final rows = rowsOf(answer['data']);
     final meta = mapOf(answer['meta']);
     final said = noteOfAll(strings, formatsOf(context), rows);
+    final lookedAt = mapOrNull(meta['looked_at']);
 
-    return AuditRows(empty: strings('legal.audit.check.empty.$_state'), [
+    final list = AuditRows(empty: strings('legal.audit.check.empty.$_state'), [
       if (said != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -223,6 +224,66 @@ class _FoundState extends State<_Found> {
       if (countOf(meta['page']) < countOf(meta['last_page']))
         _More(shown: rows.length, total: countOf(meta['total']), onMore: () => _pages += 1),
     ]);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        list,
+        // A year nobody looked back to is said on the list of years.
+        if (lookedAt != null || _year == null) ...[const Divider(), _LastRun(lookedAt)],
+      ],
+    );
+  }
+}
+
+/// What the last run said of the check beside what it found: how much it looked at, what of that it
+/// did not judge, or why it could not look. An empty list above is read by this.
+class _LastRun extends StatelessWidget {
+  const _LastRun(this.said);
+
+  /// Null where no run has asked it.
+  final AuditRow? said;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final formats = formatsOf(context);
+    final said = this.said;
+    final notes = rowsOf(said?['unjudged']);
+    final examined = said?['examined'];
+    final words = said == null
+        ? strings('legal.audit.check.never')
+        : wordsOf(strings, said, 'reason') ??
+              (examined == null
+                  ? null
+                  : '${strings.plural('legal.audit.examined', countOf(examined))}.');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(strings('legal.audit.check.last'), style: theme.textTheme.labelLarge),
+          if (said != null)
+            ProseText(
+              strings('legal.audit.check.lastOver', {
+                'when': formats.date('${said['finished_at']}'),
+                'days': stretchLabel(formats, said),
+              }),
+              style: theme.textTheme.bodySmall,
+            ),
+          if (words != null) ...[
+            const SizedBox(height: 4),
+            ProseText(words, style: theme.textTheme.bodyLarge),
+          ],
+          if (notes.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            LeftOut(strings('legal.audit.check.leftOut'), notes),
+          ],
+        ],
+      ),
+    );
   }
 }
 
@@ -453,6 +514,11 @@ class _AskAgainState extends State<_AskAgain> with Acts {
               ),
             ],
           ),
+        ),
+      if (rowsOf(result?['unjudged']) case final notes when notes.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: LeftOut(strings('legal.audit.check.leftOut'), notes),
         ),
     ];
   }

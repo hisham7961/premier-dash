@@ -87,6 +87,15 @@ test('what is open leads, the worst of it first, and what nobody could look at s
     assert.match(text, /They are not an audit opinion/);
 });
 
+test('a check that was made and left something unjudged says how much of what', async () => {
+    const partly = checks.map((row) => (row.check === 'entries_balance' ? { ...row, unjudged: leftOut } : row));
+    const text = await audit(books({ checks: partly }));
+
+    assert.match(text, /1 check left something unjudged\nCheck entries_balance\n51\n?Documents compared by their totals only\.\n?The time of posting is not copied from Odoo\./);
+    assert.match(text, /1 check found nothing/, 'it is still among those that found nothing');
+    assert.doesNotMatch(await audit(books()), /unjudged/, 'and nothing is said where nothing was left');
+});
+
 test('books nobody has looked at do not read as books with nothing open', async () => {
     const empty = books({ last_run: null, open: 0, urgent: 0, new: 0, explained: 0, checks: checks.map((row) => ({ ...row, state: 'not_attempted', open: 0, explained: 0, new: 0 })) });
     let started = false;
@@ -234,7 +243,15 @@ const line = (id, over = {}) => ({
     state: 'open', new: false, first_seen_at: '2026-12-01T02:10:00Z', last_seen_at: '2026-12-22T02:10:00Z', gone_at: null, reopened_at: null,
     link: { type: 'invoice', id: 900 + id }, ...over,
 });
-const list = (rows, over = {}) => ({ data: rows, meta: { ...said, may: may(), check: about, company, page: 1, per_page: 25, total: rows.length, last_page: 1, ...over } });
+const ran = (over = {}) => ({
+    from: '2025-12-01', to: '2026-12-22', finished_at: '2026-12-22T02:11:00Z',
+    state: 'found', code: null, reason: null, reason_ar: null, examined: 1200, unjudged: [], ...over,
+});
+const list = (rows, over = {}) => ({ data: rows, meta: { ...said, may: may(), check: about, looked_at: ran(), company, page: 1, per_page: 25, total: rows.length, last_page: 1, ...over } });
+const leftOut = [
+    { count: 51, en: 'Documents compared by their totals only.', ar: 'مستندات قورنت بإجمالياتها فقط.' },
+    { count: null, en: 'The time of posting is not copied from Odoo.', ar: 'وقت الترحيل لا يُنسَخ من أودو.' },
+];
 
 test('a check says what to do before it lists what it found', async () => {
     const other = { note: 'It is marked unpaid and nothing is owed.', note_ar: 'مسجَّل غير مدفوع ولا شيء مستحق.' };
@@ -285,6 +302,21 @@ test('a check keeps what was asked of it in the address, and says which kind of 
     assert.match(text, /Nothing this check found has gone since\./);
 });
 
+test('an empty list is read by what the last run looked at, what it left, or why it could not look', async () => {
+    const opened = (lookedAt, query = '') => read(`/legal/audit/checks/payment_status${query}`, { [`${BOOKS}/findings`]: list([], { looked_at: lookedAt }) });
+
+    const looked = await opened(ran({ state: 'clean', unjudged: leftOut }));
+    assert.match(looked, /Nothing is open from this check\.[\s\S]*The last run\nDec 22, 2026, over Dec 1, 2025 – Dec 22, 2026\n1,200 looked at\.\nWhat it did not judge\n51\n?Documents compared by their totals only\.\n?The time of posting is not copied from Odoo\./);
+
+    const could = await opened(ran({ state: 'not_checked', code: 'source_not_held', reason: notHeld[0], reason_ar: notHeld[1], examined: null }));
+    assert.match(could, /The last run\nDec 22, 2026, over [^\n]*\nBank statements are not mirrored\./);
+    assert.doesNotMatch(could, /looked at\.|did not judge/);
+
+    assert.match(await opened(null), /The last run\nThis check has not been made on these books yet\./);
+    assert.match(await opened(ran({ from: '2025-01-01', to: '2025-12-31' }), '?year=2025'), /The last run\nDec 22, 2026, over 2025\n1,200 looked at\./);
+    assert.doesNotMatch(await opened(null, '?year=2025'), /The last run/, 'nobody looked back that far, which the list of years says');
+});
+
 test('an account found again in a later year stands under the earlier one, and whose amount it shows is said', async () => {
     const account = (periods) => list([line(1, { kind: 'account', reference: '690000', affected_periods: periods })]);
     const later = /What was found again in a later year shows that year's date and amount\./;
@@ -300,7 +332,7 @@ test('the same check answers about other days, with its figures month by month',
         data: {
             company, from: '2026-01-01', to: '2026-02-28', not_checked: [], coverage: null,
             result: {
-                affected: 2, examined: 2, evidence: ['2026-01', '2026-02'].map((reference) => ({ kind: 'month', reference, note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null })),
+                affected: 2, examined: 2, unjudged: leftOut, evidence: ['2026-01', '2026-02'].map((reference) => ({ kind: 'month', reference, note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null })),
                 figures: { table: {
                     title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD', currency_decimals: 3,
                     columns: [
@@ -327,6 +359,7 @@ test('the same check answers about other days, with its figures month by month',
     assert.equal(times(text, 'The two differ.'), 1);
     assert.equal(times(text, 'Feb 2026'), 1, 'a month in the table is not listed under it again');
     assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
+    assert.match(text, /What it did not judge\n51\n?Documents compared by their totals only\./, 'and what it left out is under what it found');
 });
 
 test('a period that is too long is refused in words, and nothing stands in for an answer', async () => {

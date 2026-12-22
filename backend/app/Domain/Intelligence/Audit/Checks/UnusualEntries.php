@@ -136,13 +136,13 @@ final class UnusualEntries extends CompanyCheck
                 'customer_documents_examined' => $documents,
                 'late_after_days' => self::LATE_DAYS,
             ], [
-                self::unjudged(
-                    $entries,
+                self::leftOut(
+                    $entries > 0,
                     'Whether an entry was posted outside working hours is not judged: the time of posting is not copied from Odoo, and no working hours are recorded here.',
                     'لا يُحكَم على ترحيل القيد خارج ساعات العمل: فوقت الترحيل لا يُنسَخ من أودو، ولا توجد ساعات عمل مسجَّلة هنا.',
                 ),
-                self::unjudged(
-                    $inOrder ? 0 : $entries,
+                self::leftOut(
+                    $entries > 0 && ! $inOrder,
                     'Whether an entry was recorded long after its date is not judged: nothing here says when one was typed, and the numbering of the records does not show it either.',
                     'لا يُحكَم على تأخر تسجيل القيد عن تاريخه: فلا شيء هنا يقول متى أُدخل، وترقيم السجلات لا يدل على ذلك أيضاً.',
                 ),

@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import CheckAgain from '../../components/legal/audit/CheckAgain.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import LastRun from '../../components/legal/audit/LastRun.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import MoneyText from '../../components/MoneyText.vue';
@@ -117,6 +118,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       </PageSection>
 
+      <LastRun v-if="meta?.looked_at || !filters.year" :said="meta?.looked_at ?? null" />
       <CheckAgain v-if="company" :check="check" :company-id="company.id" />
 
       <ExplainNotes :title="t('legal.audit.check.how')" :notes="[words(about, 'method'), words(meta, 'not_an_audit_opinion'), words(meta, 'source_is_read_only')]" />

@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
 import ExplainNotes from '../../ExplainNotes.vue';
+import LeftOut from './LeftOut.vue';
 import NothingFound from './NothingFound.vue';
 import PageSection from '../../PageSection.vue';
 import ReasonList from './ReasonList.vue';
@@ -72,6 +73,9 @@ const settle = computed(() => (props.mayClassify && outcomes.value.notMade.some(
     ? { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }
     : null));
 
+/** A check that was made, and did not judge all of what it met. */
+const partial = computed(() => props.checks.filter(({ unjudged }) => unjudged?.length > 0));
+
 const quiet = computed(() => [
     { key: 'clean', title: tn('legal.audit.nothingFound', outcomes.value.clean.length), checks: outcomes.value.clean },
     { key: 'none', title: tn('legal.audit.nothingOfTheKind', outcomes.value.nothingOfTheKind.length), checks: outcomes.value.nothingOfTheKind },
@@ -102,7 +106,12 @@ const quiet = computed(() => [
     </ReasonList>
   </PageSection>
 
-  <div v-if="quiet.length > 0 || $slots.about" class="quiet">
+  <div v-if="partial.length + quiet.length > 0 || $slots.about" class="quiet">
+    <ExplainNotes v-if="partial.length > 0" :title="isolateFigures(tn('legal.audit.unjudged', partial.length, { n: number(partial.length) }))">
+      <div class="quiet__partial">
+        <LeftOut v-for="check in partial" :key="check.check" :title="titled(check)" :notes="check.unjudged" />
+      </div>
+    </ExplainNotes>
     <ExplainNotes v-for="one in quiet" :key="one.key" :title="isolateFigures(one.title)">
       <ul class="quiet__names">
         <li v-for="check in one.checks" :key="check.check">
@@ -122,6 +131,7 @@ const quiet = computed(() => [
 .settle { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .beside { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .quiet > :deep(* + *) { border-block-start: 0; }
+.quiet__partial { display: grid; gap: 12px; }
 .quiet__names { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .quiet__names span { margin-inline-start: 6px; color: var(--text-subtle); }
 </style>

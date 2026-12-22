@@ -9,10 +9,12 @@ use App\Domain\Business\AccountRoles;
 use App\Domain\Business\ExpenseCategory;
 use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksAudit;
+use App\Domain\Intelligence\Audit\BooksReading;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\RelatedParties;
 use App\Domain\Intelligence\Audit\RelatedParty;
 use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Reporting\AuditFindingsView;
 use App\Jobs\RunBooksAudit;
 use App\Models\AccountingAccount;
 use App\Models\AuditLog;
@@ -393,6 +395,44 @@ final class BooksAuditApiTest extends AuditTestCase
         $this->getJson($this->url('/findings?check=owner_movements'))->assertForbidden();
     }
 
+    /** A list with nothing in it is read by what was looked at, what of that was left, or why nothing was. */
+    #[Test]
+    public function the_list_of_one_check_says_what_the_last_run_looked_at_and_what_it_left_unjudged(): void
+    {
+        $this->actingAs($this->reader());
+        $said = fn (string $check, string $asked = ''): ?array => $this->getJson($this->url("/findings?check={$check}{$asked}"))->assertOk()->json('meta.looked_at');
+        self::assertNull($said('document_totals_agreement'), 'Nobody has looked yet.');
+
+        // Kept without the line it is made of, so only its totals can be compared.
+        $this->books->invoice('INV/2026/00001', '2026-03-05', ['lines' => []]);
+        $this->books->invoice('INV/2025/00001', '2025-03-05');
+        $run = $this->look();
+
+        $of = $said('document_totals_agreement');
+        self::assertSame(
+            ['clean', null, 1, $run->covers_from->toDateString(), $run->covers_to->toDateString(), $run->finished_at->toIso8601String()],
+            [$of['state'], $of['reason'], $of['examined'], $of['from'], $of['to'], $of['finished_at']],
+        );
+        self::assertSame([1], array_column($of['unjudged'], 'count'));
+        self::assertStringContainsString('by their totals only', $of['unjudged'][0]['en']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $of['unjudged'][0]['ar']);
+        self::assertSame($of['unjudged'], $this->check('document_totals_agreement')['unjudged'], 'The overview says the same.');
+
+        // Where it could not look, the reason stands in place of both.
+        $none = $said('foreign_exchange');
+        self::assertSame(['not_checked', 'nothing_to_examine', []], [$none['state'], $none['code'], $none['unjudged']]);
+        self::assertNotEmpty($none['reason']);
+        self::assertMatchesRegularExpression('/\p{Arabic}/u', $none['reason_ar']);
+
+        // A year long past is told by the run that looked at it, and by no other.
+        self::assertNull($said('document_totals_agreement', '&from=2025-01-01&to=2025-12-31'));
+        [$back] = app(BooksSweep::class)->openHistory((int) $this->home->id, '2025-01-01');
+        $this->carry((int) $back->id);
+        $then = $said('document_totals_agreement', '&from=2025-01-01&to=2025-12-31');
+        self::assertSame(['2025-01-01', '2025-12-31', 1, []], [$then['from'], $then['to'], $then['examined'], $then['unjudged']]);
+        self::assertSame($run->covers_from->toDateString(), $said('document_totals_agreement')['from'], 'And the daily run still speaks for now.');
+    }
+
     /** Two years that overlap a finding both show it, and a year that does not shows nothing of it. */
     #[Test]
     public function the_list_can_be_kept_to_the_days_a_finding_is_about_and_read_a_page_at_a_time(): void
@@ -684,7 +724,9 @@ final class BooksAuditApiTest extends AuditTestCase
     public function the_file_carries_every_finding_with_the_seven_things_and_leaves_an_export_row(): void
     {
         $this->offBalance('OFF/1');
-        $this->books->bill('BILL/1', '2026-03-10', ['ref' => null]);
+        $this->books->bill('BILL/1', '2026-03-10', ['ref' => null, 'lines' => []]);
+        // Nobody said whose capital this is, which the check on owners says of itself.
+        $this->books->entry('CAP/1', '2026-03-10', [[$this->books->account('asset_cash', 'Fixture bank'), '1000.000', '0'], [$this->books->account('equity', 'Fixture capital'), '0', '1000.000']]);
         $sundries = $this->books->account('expense', 'Fixture sundries', '690000');
 
         foreach (['2026-01-10', '2026-02-10', '2026-04-10'] as $place => $date) {
@@ -708,9 +750,70 @@ final class BooksAuditApiTest extends AuditTestCase
             self::assertStringContainsString($needed, str_replace('""', '"', $file));
         }
 
+        // What was left out of a check that was made, and what could not be asked at all.
+        self::assertStringContainsString('Not judged: '.app(BooksAudit::class)->check('document_totals_agreement')->title()['en'].' (1). Documents compared by their totals only.', $file);
+        self::assertStringContainsString('Not checked: '.app(BooksAudit::class)->check('bank_statement_agreement')->title()['en'].'. ', $file);
+        self::assertNotSame([], $this->check('owner_movements')['unjudged']);
+        self::assertStringNotContainsString(app(BooksAudit::class)->check('owner_movements')->title()['en'], $file, 'Not even what it left out.');
+
         $listed = $this->getJson($this->url('/findings'))->json('meta.total');
-        $sensitive = $this->found('loans_and_distributions') === null ? 0 : 1;
-        self::assertSame($listed - $sensitive, $export->row_count);
+        $owners = $this->getJson($this->url('/findings?check=owner_movements'))->json('meta.total');
+        self::assertSame([1, $listed - 1], [$owners, $export->row_count]);
+    }
+
+    /** A page has a width, and what runs past the end of it is not in the file, whatever the file holds. */
+    #[Test]
+    public function a_file_for_paper_says_once_what_is_the_same_for_every_row_of_a_check(): void
+    {
+        $this->offBalance('OFF/1');
+        $this->books->bill('BILL/1', '2026-03-20', ['ref' => null]);
+        $this->offBalance('OFF/2', '2026-04-10');
+        $this->books->bill('BILL/2', '2026-04-20', ['ref' => null]);
+        // Between the two bills, so that the date alone would put it between their rows.
+        $this->books->order('SO/1', '2026-04-01', [['ordered' => '9', 'moved' => '2.5', 'invoiced' => '0']], ['invoice_status' => 'to invoice']);
+        $last = $this->look();
+        $reader = $this->reader($this->everyPermission());
+        $view = fn (string $locale, bool $onPaper): array => app(AuditFindingsView::class)->build(
+            $reader, new BooksReading(app(BooksAudit::class), $reader, [(int) $this->home->id]), $this->home, BooksReading::OPEN, $last, $locale, $onPaper,
+        );
+
+        $sheet = $view('en', false);
+        $paper = $view('en', true);
+        $rows = iterator_to_array($paper['rows'], false);
+        self::assertSame(
+            ['company', 'severity', 'confidence', 'state', 'remediation', 'method'],
+            array_values(array_diff($sheet['columns'], $paper['columns'])),
+        );
+        self::assertSame([count($paper['columns'])], array_values(array_unique(array_map('count', $rows))));
+        self::assertCount(count($rows), iterator_to_array($sheet['rows'], false));
+        self::assertStringContainsString('not invoiced: 2.5;', implode("\n", array_column($rows, array_search('evidence', $paper['columns'], true))), 'A quantity without the noughts it is kept with.');
+        self::assertSame('Open findings of the checks on the books', $paper['title'], 'The state is no longer beside each row.');
+
+        // In Arabic a printed figure is held together, and one in a spreadsheet can still be searched for.
+        $months = static fn (array $made): array => array_values(array_unique(array_column(iterator_to_array($made['rows'], false), array_search('periods', $made['columns'], true))));
+        self::assertContains("\u{2066}2026-03\u{2069}", $months($view('ar', true)));
+        self::assertContains('2026-03', $months($view('ar', false)));
+        self::assertContains('2026-03', array_column($rows, array_search('periods', $paper['columns'], true)));
+
+        // The rows of a check stand together, and what is said about it is said once, in the same order.
+        $titles = array_column($rows, array_search('check', $paper['columns'], true));
+        $order = array_values(array_unique($titles));
+        self::assertGreaterThan(2, count($order));
+        self::assertCount(count($order), array_filter(array_keys($titles), static fn (int $at): bool => $at === 0 || $titles[$at] !== $titles[$at - 1]));
+        self::assertSame($order, array_values(array_filter(array_map(
+            static fn (string $note): ?string => collect($order)->first(static fn (string $title): bool => str_starts_with($note, $title.' (')),
+            $paper['notes'],
+        ))));
+        self::assertStringContainsString($order[0].' (Should not wait, The records say so). What to do: ', implode("\n", $paper['notes']));
+
+        foreach (['en' => $paper['notes'], 'ar' => $view('ar', true)['notes']] as $locale => $notes) {
+            $said = implode("\n", $notes);
+
+            foreach (app(BooksAudit::class)->checks() as $check) {
+                $here = in_array($check->title()['en'], $order, true) ? 1 : 0;
+                self::assertSame([$here, $here], [substr_count($said, $check->method()[$locale]), substr_count($said, $check->remediation()[$locale])], $check->key().' in '.$locale);
+            }
+        }
     }
 
     #[Test]

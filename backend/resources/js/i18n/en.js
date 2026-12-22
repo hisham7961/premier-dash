@@ -222,6 +222,7 @@ export default {
             notMade: 'What could not be looked at',
             notMadeBody: 'None of this is reported as right.',
             classify: 'Say what each account is for',
+            unjudged: { one: '1 check left something unjudged', other: '{n} checks left something unjudged' },
             nothingFound: { one: '1 check found nothing', other: '{n} checks found nothing' },
             nothingOfTheKind: {
                 one: '1 check had nothing of its kind to look at',
@@ -272,6 +273,10 @@ export default {
                 everyYear: 'Show every year',
                 foundLater: 'What was found again in a later year shows that year\'s date and amount.',
                 toDo: 'What to do',
+                last: 'The last run',
+                lastOver: '{when}, over {days}',
+                never: 'This check has not been made on these books yet.',
+                leftOut: 'What it did not judge',
                 how: 'How it is checked',
                 another: 'The same check over another period',
                 from: 'From',
