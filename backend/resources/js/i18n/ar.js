@@ -1367,6 +1367,8 @@ export default {
             near: {
                 title: 'ما يتصل به',
                 supersedes: 'حل محل',
+                ends: 'يسحب',
+                ended_by: 'سحبه',
                 superseded_by: 'حل محله',
                 authorised_by: 'اتُّخذ بموجب',
                 carried_out_by: 'نفّذه',

@@ -246,6 +246,15 @@ test('an authority is taken back by naming it, and nothing offers to where none 
     assert.deepEqual([await offers([one(4, 'Example Director', 'in_force')]), await offers([one(5, 'Former Director', 'ended')])], [1, 0]);
 });
 
+test('what takes an authority back names it and replaces nothing, and the authority says that it was taken back', async () => {
+    const back = act({ id: 8, kind: 'authority_revocation', title: 'No longer signs', operative_from: '2026-12-01', supersedes: act({ kind: 'signatory_authority', title: 'Signs for the branch' }) });
+    const text = await visit('/legal/governance/8?entity=1', recordOf({ '/governance-acts/8': { data: back } }));
+    inOrder(text, 'First day without it', 'Dec 01, 2026', 'Takes back', 'Signs for the branch');
+    assert.doesNotMatch(text, /Its term begins|Replace the earlier one/);
+
+    inOrder(await decision(act({ kind: 'signatory_authority', operative_from: '2024-01-10', ended_by: back })), 'Its term begins', 'Taken back by', 'No longer signs');
+});
+
 test('a form opens once what it offers is here, however slowly that comes', async () => {
     const base = recordOf();
     const slowly = Object.fromEntries(['/legal/jurisdictions', '/legal/governance-act-kinds', '/legal/entities/1/lifecycle/people']

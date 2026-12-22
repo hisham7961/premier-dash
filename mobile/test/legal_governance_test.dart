@@ -158,6 +158,40 @@ void main() {
       expect(page.lines.join(' '), isNot(matches(RegExp('in force|in effect'))));
     });
 
+    testWidgets('one that takes an authority back names it, and each opens the other', (
+      tester,
+    ) async {
+      final given = actOf({
+        'id': 81,
+        'kind': 'signatory_authority',
+        'title': 'Signs for the branch',
+        'operative_from': '2024-01-10',
+        'operative_to': '2026-12-31',
+      });
+      final back = actOf({
+        'id': 82,
+        'kind': 'authority_revocation',
+        'title': 'No longer signs',
+        'operative_from': '2024-06-15',
+        'supersedes': given,
+      });
+      final page = await open(
+        tester,
+        recordOf(
+          acts: [
+            back,
+            {...given, 'ended_by': back},
+          ],
+        ),
+        then: ['No longer signs'],
+      );
+      page.inOrder(['First day without it', '15 Jun 2024', 'Takes back', 'Signs for the branch']);
+      expect(page.says('Its term begins'), isFalse, reason: 'what ends one has no term');
+
+      await page.tap('Signs for the branch');
+      page.inOrder(['Its term begins', 'Its term ends', 'Taken back by', 'No longer signs']);
+    });
+
     testWidgets('every kind, body and state is a word and never a key', (tester) async {
       final kinds = [
         ('incorporation', 'recorded', 'On record here'),

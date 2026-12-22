@@ -1299,6 +1299,8 @@ export default {
             near: {
                 title: 'Connected with it',
                 supersedes: 'Replaces',
+                ends: 'Takes back',
+                ended_by: 'Taken back by',
                 superseded_by: 'Replaced by',
                 authorised_by: 'Taken under',
                 carried_out_by: 'Carried out by',
