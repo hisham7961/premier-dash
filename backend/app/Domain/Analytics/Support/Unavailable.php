@@ -269,6 +269,30 @@ final class Unavailable
     public const TAX_LINES_NOT_MIRRORED = 'tax_lines_not_mirrored';
 
     /**
+     * Rules are in force and the answer they give is not one.
+     *
+     * Two of them state different shares, one has two versions claiming the same day, or whether one
+     * covers this business turns on a fact nobody recorded. {@see self::RATE_NOT_SETTLED} is the
+     * same doubt about a sale; this is about anything else a rule decides.
+     */
+    public const RULES_DO_NOT_SETTLE_IT = 'rules_do_not_settle_it';
+
+    /**
+     * A total with a hole in it.
+     *
+     * The lines above it say which one and why. Adding up the rest would print a number somebody
+     * could file, and nothing on it would say what was left out.
+     */
+    public const WORKED_OUT_FROM_AN_UNKNOWN = 'worked_out_from_an_unknown';
+
+    /**
+     * Something a person has to enter on this platform, and nobody has.
+     *
+     * Not {@see self::DATA_NOT_AVAILABLE}, which sends a reader to Odoo.
+     */
+    public const NOBODY_RECORDED_IT = 'nobody_recorded_it';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -428,6 +452,18 @@ final class Unavailable
             self::TAX_LINES_NOT_MIRRORED => [
                 'en' => 'Some documents of this period charged tax in Odoo and their tax lines have not been copied here, so the tax posted is not known in full and no part of it is shown as the whole. Synchronising the invoice taxes again settles it.',
                 'ar' => 'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير من جديد.',
+            ],
+            self::RULES_DO_NOT_SETTLE_IT => [
+                'en' => 'The approved rules do not settle this figure, and none is chosen on the business’s behalf.',
+                'ar' => 'لا تحسم القواعد المعتمدة هذا الرقم، ولا تُختار قاعدة نيابةً عن المنشأة.',
+            ],
+            self::WORKED_OUT_FROM_AN_UNKNOWN => [
+                'en' => 'A figure this one is worked out from is not known, so this one is not either.',
+                'ar' => 'أحد الأرقام التي يُحتسب منها هذا الرقم غير معروف، فهو غير معروف كذلك.',
+            ],
+            self::NOBODY_RECORDED_IT => [
+                'en' => 'Nobody has recorded this here yet, so it is left empty and not read as nought.',
+                'ar' => 'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
             ],
             default => [
                 'en' => 'This figure is not available.',

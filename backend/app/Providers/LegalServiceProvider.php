@@ -11,10 +11,12 @@ use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
+use App\Providers\Legal\RuleReportRows;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
@@ -47,6 +49,8 @@ class LegalServiceProvider extends ServiceProvider
             $app->make(LedgerReview::class),
         ));
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
+
+        $this->app->scoped(RuleReports::class, RuleReportRows::class);
 
         // What a decision on the shared approval gate means for the thing it was about. One list for
         // the whole request, because a gate holding an empty one would let every decision through

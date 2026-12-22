@@ -58,7 +58,7 @@ final class ReportExecutor
      */
     public function run(ReportDefinition $report, User $user, MetricContext $context, array $options = []): array
     {
-        $availability = $this->availability->check($report->requires);
+        $availability = $this->availability->checkFor($report, $context->range->start->toDateString(), $context->range->end->toDateString());
 
         if (! $availability['available']) {
             return $this->unavailable($report, $user, $context, $availability);

@@ -1323,6 +1323,12 @@ const Map<String, String> _en = {
       'Some documents of this period charged tax in Odoo and their tax lines have not been copied '
       'here, so the tax posted is not known in full and no part of it is shown as the whole. '
       'Synchronising the invoice taxes again settles it.',
+  'metric.reason.rules_do_not_settle_it':
+      'The approved rules do not settle this figure, and none is chosen on the business’s behalf.',
+  'metric.reason.worked_out_from_an_unknown':
+      'A figure this one is worked out from is not known, so this one is not either.',
+  'metric.reason.nobody_recorded_it':
+      'Nobody has recorded this here yet, so it is left empty and not read as nought.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -4364,6 +4370,12 @@ const Map<String, String> _ar = {
       'حُمِّلت ضريبة في أودو على بعض مستندات هذه الفترة ولم تُنسخ سطورها الضريبية إلى هنا، فالضريبة '
       'المرحَّلة غير معروفة كاملةً، ولا يُعرض جزء منها على أنه الكل. وتُحسم بمزامنة ضرائب الفواتير '
       'من جديد.',
+  'metric.reason.rules_do_not_settle_it':
+      'لا تحسم القواعد المعتمدة هذا الرقم، ولا تُختار قاعدة نيابةً عن المنشأة.',
+  'metric.reason.worked_out_from_an_unknown':
+      'أحد الأرقام التي يُحتسب منها هذا الرقم غير معروف، فهو غير معروف كذلك.',
+  'metric.reason.nobody_recorded_it':
+      'لم يسجّل أحد هذا هنا بعد، فيُترك فارغاً ولا يُقرأ صفراً.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

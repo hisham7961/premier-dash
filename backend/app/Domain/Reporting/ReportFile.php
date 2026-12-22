@@ -20,6 +20,7 @@ use App\Domain\Reporting\Definition\RecordSource;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportColumn;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\RuleReports;
 use App\Domain\Reporting\Definition\StatusLabels;
 use App\Domain\Reporting\Files\ReportShape;
 use App\Models\User;
@@ -60,6 +61,7 @@ final class ReportFile
         private readonly ReportExecutor $executor,
         private readonly QueryEngine $engine,
         private readonly ReportAvailability $availability,
+        private readonly RuleReports $rules,
     ) {}
 
     /**
@@ -73,6 +75,7 @@ final class ReportFile
      *     notes: list<string>,
      *     class: string,
      *     shape: ?ReportShape,
+     *     about: array{entity?: ?string, rules?: ?string},
      *     unavailable?: bool
      * }
      */
@@ -81,8 +84,14 @@ final class ReportFile
         $arabic = $locale === 'ar';
         $title = $arabic ? $report->labelAr : $report->label;
 
-        $check = $this->availability->check($report->requires);
-        $about = ['class' => $report->artifactClass, 'shape' => $report->isAnalysis() ? null : ReportShape::of($report)];
+        $days = $this->range($filters);
+        [$from, $to] = [$days->start->toDateString(), $days->end->toDateString()];
+        $check = $this->availability->checkFor($report, $from, $to);
+        $about = [
+            'class' => $report->artifactClass,
+            'shape' => $report->isAnalysis() ? null : ReportShape::of($report),
+            'about' => in_array($report->id, RuleReports::ALL, true) ? $this->rules->about($report->id, $from, $to, $arabic) : [],
+        ];
 
         if (! $check['available']) {
             // A file that says why it is empty, rather than an empty file. Someone opening a

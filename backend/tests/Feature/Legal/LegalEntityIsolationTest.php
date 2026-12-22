@@ -61,6 +61,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -141,6 +142,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
+        yield 'tax adjustment' => [LegalTaxAdjustment::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
@@ -255,6 +257,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->provisionFor($entity);
         $this->taxCreditFor($entity);
         $this->taxPeriodResultFor($entity);
+        $this->taxAdjustmentFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $first);
         $this->documentFor($entity);
@@ -296,6 +299,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->provisionFor($entity);
             $this->taxCreditFor($entity);
             $this->taxPeriodResultFor($entity);
+            $this->taxAdjustmentFor($entity);
             $this->auditSweepFor($entity);
             $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
             $this->documentFor($entity);
@@ -1074,6 +1078,24 @@ final class LegalEntityIsolationTest extends TestCase
             'eligibility' => LegalTaxCredit::UNCERTAIN,
             'eligibility_basis' => 'Written by the isolation fixture.',
             'eligibility_basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+        ]);
+    }
+
+    /** A cost put back onto the profit in one of its books. */
+    private function taxAdjustmentFor(LegalEntity $entity): LegalTaxAdjustment
+    {
+        return LegalTaxAdjustment::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => Company::query()->withoutGlobalScopes()->value('id'),
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'tax_type' => 'corporate_income',
+            'period_from' => '2026-01-01',
+            'period_to' => '2026-12-31',
+            'direction' => LegalTaxAdjustment::ADDED_BACK,
+            'name' => 'Isolation fixture',
+            'currency_code' => 'KWD',
+            'basis' => 'Written by the isolation fixture.',
+            'recorded_at' => now(),
         ]);
     }
 

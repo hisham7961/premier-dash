@@ -102,7 +102,7 @@ final readonly class TaxComputation
         foreach ($lines as $line) {
             if ($line->isUnsettled()) {
                 return Metric::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
+                    Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
                     'A line above has no figure, so what they come to is not known.',
                     ['line' => $line->key],
                     'في أحد السطور أعلاه رقم غير محسوم، فلا يُعرف مجموعها.',

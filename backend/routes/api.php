@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
@@ -78,6 +79,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
@@ -2087,6 +2089,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                 * What stands between the profit in the books and the taxable one. A modelled figure
+                 * to read, and an obligation's own grant to record, as on the registers above.
+                 */
+                Route::get('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-adjustments.index');
+                Route::post('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('entities.tax-adjustments.store');
+                Route::delete('tax-adjustments/{adjustment}', [LegalTaxAdjustmentController::class, 'destroy'])
+                    ->whereNumber('adjustment')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('tax-adjustments.destroy');
+
+                /*
                  * §11's continuous financial audit, walked through history.
                  *
                  * Under the entity, like the tax position and for the same reason: a historical
@@ -2151,6 +2170,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('task')->name('assign');
                     });
                 });
+
+                /*
+                 * Reports somebody puts together for an authority that has no form of its own here.
+                 * One is a stored question; every figure in it is asked for again on behalf of
+                 * whoever opens it, so these cost no more than the reports themselves do.
+                 */
+                Route::prefix('custom-reports')->name('custom-reports.')
+                    ->middleware('permission:reports.view')
+                    ->group(function (): void {
+                        Route::get('/', [CustomReportController::class, 'index'])->name('index');
+                        Route::post('/', [CustomReportController::class, 'store'])->name('store');
+                        Route::put('{report}', [CustomReportController::class, 'update'])
+                            ->whereNumber('report')->name('update');
+                        Route::delete('{report}', [CustomReportController::class, 'destroy'])
+                            ->whereNumber('report')->name('destroy');
+                        Route::get('{report}/run', [CustomReportController::class, 'run'])
+                            ->middleware('throttle:analytics')->whereNumber('report')->name('run');
+                        Route::post('{report}/export', [CustomReportController::class, 'export'])
+                            ->middleware(['permission:reports.export', 'throttle:exports'])
+                            ->whereNumber('report')->name('export');
+                    });
 
                 /*
                  * §12's closing workspace and §13's filing draft.

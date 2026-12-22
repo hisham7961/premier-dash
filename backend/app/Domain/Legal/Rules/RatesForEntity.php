@@ -82,7 +82,7 @@ final readonly class RatesForEntity
 
             if ($settled !== null && ! RatesInForce::isTheSameRate($settled['rate'], (string) $row['rate'])) {
                 return Metric::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
+                    Unavailable::RULES_DO_NOT_SETTLE_IT,
                     'Two approved rules cover this entity and state different percentages: '.$settled['rule_key'].' and '.$row['key'].'.',
                     ['rule_version_ids' => [$settled['rule_version_id'], $row['version_id']]],
                     'تنطبق على هذا الكيان قاعدتان معتمدتان بنسبتين مختلفتين: '.$settled['rule_key'].' و'.$row['key'].'.',
@@ -113,7 +113,7 @@ final readonly class RatesForEntity
             ],
         };
 
-        return Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $why, array_filter(['rule_version_id' => $row['version_id']]), $whyAr);
+        return Metric::unavailable(Unavailable::RULES_DO_NOT_SETTLE_IT, $why, array_filter(['rule_version_id' => $row['version_id']]), $whyAr);
     }
 
     /**

@@ -244,7 +244,7 @@ final class VatReturn
     {
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
-                Unavailable::RATE_NOT_SETTLED,
+                Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
                 'The output tax or the input tax above is not settled, so what is due is not known.',
                 [],
                 'ضريبة المخرجات أو المدخلات أعلاه غير محسومة، فلا يُعرف المستحق.',

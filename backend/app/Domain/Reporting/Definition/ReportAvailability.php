@@ -43,7 +43,27 @@ final class ReportAvailability
     /** @var array<string, bool> */
     private array $memo = [];
 
-    public function __construct(private readonly CompanyContext $companies) {}
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly RuleReports $rules,
+    ) {}
+
+    /**
+     * The same question for the days asked about.
+     *
+     * A report worked out from rules can be answered for one period and not for the next, because a
+     * rule can cover the one and not the other. Everything else depends on what has been imported.
+     *
+     * @return array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}
+     */
+    public function checkFor(ReportDefinition $report, string $from, string $to): array
+    {
+        $check = $this->check($report->requires);
+
+        return $check['available'] && in_array($report->id, RuleReports::ALL, true)
+            ? ($this->rules->unmet($report->id, $from, $to) ?? $check)
+            : $check;
+    }
 
     /**
      * @param  list<string>  $requirements

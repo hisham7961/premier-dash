@@ -91,7 +91,7 @@ final class TaxWorkingPaper
                 [],
                 'لم تُقرأ من أودو قط الضريبة المسجَّلة على مستندات هذه الشركة.',
             ),
-            default => null,
+            default => RecordedTax::linesMissing($company, $from, $to, [...Invoice::CUSTOMER_TYPES, ...Invoice::SUPPLIER_TYPES]),
         };
 
         $declared = ['metrics' => self::METRICS, 'dimensions' => self::DIMENSIONS, 'grain' => self::panel()->grain];

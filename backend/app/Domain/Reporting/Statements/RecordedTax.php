@@ -86,11 +86,48 @@ final class RecordedTax
         ];
     }
 
+    /**
+     * The refusal, where a document says it charged tax and none of its tax lines is held.
+     *
+     * Tax lines arrive in a sync step of their own, which can fail while the documents land. What
+     * is held then adds up to less than was charged, and to nought where nothing arrived.
+     *
+     * @param  list<string>  $types
+     */
+    public static function linesMissing(Company $company, string $from, string $to, array $types): ?Metric
+    {
+        $documents = DB::table('invoices as i')
+            ->where('i.company_id', $company->id)
+            ->whereNull('i.removed_at')
+            ->where('i.state', 'posted')
+            ->whereIn('i.move_type', $types)
+            ->whereBetween('i.invoice_date', [$from, $to])
+            ->where('i.amount_tax', '!=', 0)
+            ->whereNotExists(static fn ($lines) => $lines
+                ->from('invoice_taxes as t')
+                ->whereColumn('t.invoice_id', 'i.id')
+                ->whereNull('t.removed_at'))
+            ->count();
+
+        return $documents === 0 ? null : Metric::unavailable(
+            Unavailable::TAX_LINES_NOT_MIRRORED,
+            'Documents of this period that charged tax and whose tax lines are missing: '.$documents.'.',
+            ['documents' => $documents],
+            'مستندات هذه الفترة التي حُمِّلت ضريبة وسطورها الضريبية ناقصة: '.$documents.'.',
+        );
+    }
+
     /** @param  list<string>  $types */
     private function onDocuments(Company $company, string $from, string $to, array $types, string $currency): Metric
     {
         if (! Freshness::hasEverSynced(['invoice_taxes'], [(int) $company->id])) {
             return self::taxesNeverRead();
+        }
+
+        $short = self::linesMissing($company, $from, $to, $types);
+
+        if ($short !== null) {
+            return $short;
         }
 
         $rows = $this->taxLines($company, $from, $to, $types)
@@ -136,6 +173,12 @@ final class RecordedTax
                     'لم تُقرأ من أودو قط الفواتير التي سُدِّدت.',
                 );
             }
+        }
+
+        $short = self::linesMissing($company, $from, $to, Invoice::CUSTOMER_TYPES);
+
+        if ($short !== null) {
+            return $short;
         }
 
         $asOf = "'".CarbonImmutable::parse($to)->toDateString()."'::date";
