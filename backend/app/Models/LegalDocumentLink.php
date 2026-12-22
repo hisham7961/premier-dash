@@ -48,7 +48,7 @@ class LegalDocumentLink extends Model
 
     public function linker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'linked_by');
+        return $this->belongsTo(User::class, 'linked_by')->withTrashed();
     }
 
     public function kind(): string

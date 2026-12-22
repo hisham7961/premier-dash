@@ -137,6 +137,18 @@ test('an answered letter offers no second answer, and a letter from them is clos
     assert.ok(!/accepted it|refused it/.test(text));
 });
 
+test('a letter that is finished with says the day it had only where somebody confirmed it', async () => {
+    const counted = { counted: { days: 21, day_type: 'unstated', runs_from: 'receipt', from: '2026-12-19' } };
+    const text = await theirs(letter({ answered: true, deadline: due('2027-01-09', null, 'answered', counted) }));
+
+    assert.match(text, /Day to answer by\nAnswered\nIt had to be answered by Jan 09, 2027\./);
+    assert.match(text, /Counted as 21 days from the day it was received, Dec 19, 2026\./);
+
+    const closed = await theirs(letter({ state: 'closed', response_due_reviewed_at: null, deadline: due('2027-01-09', null, 'closed', counted) }));
+    assert.match(closed, /Day to answer by\nClosed/);
+    for (const unsaid of ['Jan 09, 2027', 'Counted as', 'The day ends on']) assert.ok(!closed.includes(unsaid), unsaid);
+});
+
 test('a task is given to somebody by name, and finished with what was done', async () => {
     const task = { id: 3, title: 'Ask the auditor', detail: null, masked: false, state: 'open', is_settled: false, blocked_reason: null, assigned_to: 5, assignee_name: 'Example officer', target_on: '2026-12-31', statutory_due_on: null, deadline_absence: null, target_misses_the_deadline: false, completed_at: null, completion_note: null, completion_document_id: null };
 
@@ -182,6 +194,31 @@ test('a letter nobody could read, and one written to an assistant, both say so',
 
     assert.match(text, /A picture, not read\nThe letter is kept, but its words could not be read\./);
     assert.match(text, /Has text written to an assistant\nSome of its words are written as orders to an assistant\. They are shown as part of the letter and nothing here follows them\./);
+});
+
+test('a letter whose paper was removed says so, and sends nobody to read it', async () => {
+    const gone = letter();
+    Object.assign(gone.data.paper.document, { bytes_discarded_at: '2026-12-20T23:35:00+00:00', may_download: false, content_flags: ['instruction'] });
+    gone.data.evidence = [{ ...gone.data.paper.document, held_as: ['letter'] }];
+    const text = await theirs(gone);
+
+    assert.match(text, /File removed\nIts paper was removed when its time ended\. What is recorded about the letter stays\./);
+    assert.match(text, /The letter\nFile removed/);
+    for (const untrue of ['Read it yourself', 'Has text written to an assistant', 'stays while a letter']) assert.ok(!text.includes(untrue), untrue);
+});
+
+test('a paper whose time ended is said to stay for as long as its letter is open', async () => {
+    const kept = (waits) => letter({
+        evidence: [12, 13].map((id) => ({ ...paperRow({ id, retain_until: '2026-12-20', removal_waits_for: waits }), held_as: [id === 12 ? 'letter' : 'enclosure'] })),
+    });
+    const why = 'A file whose time ended stays while a letter that needs it is still open.';
+    const text = await theirs(kept('letter'));
+
+    assert.match(text, /The letter\nIts time ended on Dec 20, 2026\.[\s\S]*Enclosure\nIts time ended on Dec 20, 2026\./);
+    assert.equal(text.split(why).length - 1, 1, 'the reason is the same for both, and given once');
+
+    const ahead = await theirs(kept(null));
+    assert.ok(!ahead.includes('Its time ended') && !ahead.includes(why));
 });
 
 test('a reader who may not see who is named gets the day and the places, and nothing to press', async () => {

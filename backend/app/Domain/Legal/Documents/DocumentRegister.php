@@ -11,7 +11,9 @@ use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -262,12 +264,12 @@ final class DocumentRegister
             return [null, ['not_active:document']];
         }
 
-        $document->forceFill(['state' => LegalDocument::RETIRED])->save();
+        DB::transaction(function () use ($document, $reason, $by): void {
+            $document->forceFill(['state' => LegalDocument::RETIRED])->save();
+            $this->decided($document, LegalDocumentDecision::RETIRED, $reason, $by);
+        });
 
-        $this->audit->log('legal.document.retired', $document, [], [
-            'legal_entity_id' => (int) $document->legal_entity_id,
-            'reason' => trim($reason),
-        ], $by);
+        $this->audit->log('legal.document.retired', $document, [], ['legal_entity_id' => (int) $document->legal_entity_id], $by);
 
         return [$document, []];
     }
@@ -443,7 +445,8 @@ final class DocumentRegister
      * Put a legal hold on a document, or lift one — R22.17.
      *
      * A hold is attributed by a database CHECK, because a hold nobody set is a hold nobody can
-     * lift. Lifting clears all three columns together for the same reason.
+     * lift. Lifting clears all three columns together for the same reason, and says why: what the
+     * hold was for and what ended it stay in the document's decisions.
      *
      * @return array{0: LegalDocument|null, 1: list<string>}
      */
@@ -453,21 +456,43 @@ final class DocumentRegister
             return [null, ['unknown:legal_entity']];
         }
 
-        if ($hold && ($reason === null || trim($reason) === '')) {
+        if ($reason === null || trim($reason) === '') {
             return [null, ['required:reason']];
         }
 
-        $document->forceFill($hold ? [
-            'legal_hold' => true,
-            'legal_hold_reason' => trim((string) $reason),
-            'legal_hold_by' => $by->id,
-            'legal_hold_at' => CarbonImmutable::now(),
-        ] : [
-            'legal_hold' => false,
-            'legal_hold_reason' => null,
-            'legal_hold_by' => null,
-            'legal_hold_at' => null,
-        ])->save();
+        // Nothing is lifted from a document that is not held, and nothing says it was.
+        if (! $hold && ! $document->legal_hold) {
+            return [$document, []];
+        }
+
+        $done = DB::transaction(function () use ($document, $hold, $reason, $by): bool {
+            // Asked with the row held: the purge may have taken the file while this was being typed,
+            // and a hold on a file that is gone would say that it is being kept.
+            $gone = LegalDocument::query()->whereKey($document->id)->lockForUpdate()->value('bytes_discarded_at') !== null;
+
+            if ($hold && $gone) {
+                return false;
+            }
+
+            $document->forceFill($hold ? [
+                'legal_hold' => true,
+                'legal_hold_reason' => trim($reason),
+                'legal_hold_by' => $by->id,
+                'legal_hold_at' => CarbonImmutable::now(),
+            ] : [
+                'legal_hold' => false,
+                'legal_hold_reason' => null,
+                'legal_hold_by' => null,
+                'legal_hold_at' => null,
+            ])->save();
+            $this->decided($document, $hold ? LegalDocumentDecision::HOLD_PLACED : LegalDocumentDecision::HOLD_LIFTED, $reason, $by);
+
+            return true;
+        });
+
+        if (! $done) {
+            return [null, ['hold:file_gone']];
+        }
 
         $this->audit->log(
             $hold ? 'legal.document.hold_placed' : 'legal.document.hold_lifted',
@@ -499,7 +524,7 @@ final class DocumentRegister
             // stops it or waits and finds the file already gone. It cannot be placed on a file in
             // the middle of being removed.
             $held = LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
-            $problems = $held === null ? ['unknown:document'] : self::whyNotYet($held, $asOf);
+            $problems = $held === null ? ['unknown:document'] : self::whyKept($held, $asOf);
 
             if ($problems !== [] || $held->bytes_discarded_at !== null) {
                 return [$problems, false];
@@ -545,14 +570,49 @@ final class DocumentRegister
      *
      * @return list<string>
      */
-    private static function whyNotYet(LegalDocument $document, CarbonImmutable $asOf): array
+    public static function whyKept(LegalDocument $document, ?CarbonImmutable $asOf = null): array
     {
+        $asOf ??= CarbonImmutable::now();
+
         return match (true) {
             $document->legal_hold === true => ['hold:set'],
             $document->retain_until === null => ['retention:not_set'],
-            // Kept through the whole of that day, and the day is the business's and not the server's.
-            $document->retain_until->toDateString() >= $asOf->setTimezone(BusinessTime::zone())->toDateString() => ['retention:not_reached'],
+            ! self::retentionHasEnded($document, $asOf) => ['retention:not_reached'],
+            self::letterIsOpen($document) => ['retention:letter_open'],
             default => [],
+        };
+    }
+
+    /** Kept through the whole of its last day, and the day is the business's and not the server's. */
+    private static function retentionHasEnded(LegalDocument $document, CarbonImmutable $asOf): bool
+    {
+        return $document->retain_until !== null
+            && $document->retain_until->toDateString() < $asOf->setTimezone(BusinessTime::zone())->toDateString();
+    }
+
+    /**
+     * Whether a letter with something left to do rests on this paper. Whoever set its last day could
+     * not know the letter would still be open, and what an authority asked for, what shows when it
+     * arrived and what our answer cites are the last things to lose before the answer has gone.
+     */
+    private static function letterIsOpen(LegalDocument $document): bool
+    {
+        return LegalCorrespondence::query()->stillOpen()->restingOn((int) $document->id)->exists();
+    }
+
+    /**
+     * What a file whose last day has passed is waiting for: a `letter` to be finished with, a `hold`
+     * to be lifted, or only the next `purge`. Null while its day has not passed, and once it is gone.
+     *
+     * Somebody about to lift the hold or close the letter has to know it: the file goes that night.
+     */
+    public static function removalWaitsFor(LegalDocument $document): ?string
+    {
+        return match (true) {
+            $document->bytes_discarded_at !== null, ! self::retentionHasEnded($document, CarbonImmutable::now()) => null,
+            self::letterIsOpen($document) => 'letter',
+            $document->legal_hold === true => 'hold',
+            default => 'purge',
         };
     }
 
@@ -626,6 +686,19 @@ final class DocumentRegister
         }
 
         return $problems;
+    }
+
+    /** Why, in the words of whoever decided it, kept with the document whatever becomes of it next. */
+    private function decided(LegalDocument $document, string $decision, string $reason, User $by): void
+    {
+        LegalDocumentDecision::query()->create([
+            'legal_entity_id' => (int) $document->legal_entity_id,
+            'legal_document_id' => (int) $document->id,
+            'decision' => $decision,
+            'reason' => trim($reason),
+            'decided_by' => $by->id,
+            'decided_at' => CarbonImmutable::now(),
+        ]);
     }
 
     /**

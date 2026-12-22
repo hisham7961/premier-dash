@@ -23,10 +23,10 @@ import UiButton from '../../components/UiButton.vue';
 import UploadDialog from '../../components/legal/documents/UploadDialog.vue';
 import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { formatNumber } from '../../lib/format.js';
+import { formatDate, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { saveResponse } from '../../lib/download.js';
-import { titleOf } from '../../lib/legalWords.js';
+import { FILE_NOTE, named, titleOf } from '../../lib/legalWords.js';
 import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -65,6 +65,14 @@ const ends = computed(() => paper.value.expires_on !== null
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
 
 const newest = computed(() => paper.value.version_chain.at(-1));
+/** Who took it out of use, and why. */
+const retired = computed(() => {
+    const told = paper.value.retirement;
+
+    return told && t(`legal.document.keep.${told.reason_withheld ? 'retiredByOnly' : 'retiredBy'}`, {
+        who: named(told.by), date: formatDate(told.at, locale.value), reason: named(told.reason),
+    });
+});
 const maySave = computed(() => auth.can('legal.manage_documents'));
 
 const fetching = useAct();
@@ -99,9 +107,9 @@ function replaced(document) {
           </router-link>
         </template>
       </AlertBanner>
-      <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" />
+      <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" :body="retired" />
 
-      <AlertBanner v-if="paper.file && !paper.file.readable" :tone="paper.file.state === 'quarantined' ? 'danger' : 'warning'" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
+      <AlertBanner v-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
       <DocumentStanding v-if="ends" :document="paper" @changed="changed" />

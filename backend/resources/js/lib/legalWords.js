@@ -44,6 +44,9 @@ export function kindText(row, kind, t) {
 /** What became of a paper's file, as the last part of its key in `legal.document.file`. */
 export const fileKey = (row) => (row?.bytes_discarded_at ? 'removed' : row?.extraction_state ?? 'none');
 
+/** How a banner announces a file nobody can read, where it is not a warning. One whose time ended is as it should be. */
+export const FILE_NOTE = { quarantined: { tone: 'danger' }, removed: { tone: 'info', icon: 'i' } };
+
 /** Days to a day, as a whole number, or null where no day is counted to. */
 export function daysTo(metric) {
     return isAvailable(metric) ? Number(metric.value) : null;

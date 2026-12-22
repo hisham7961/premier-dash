@@ -345,6 +345,8 @@ const Map<String, String> _en = {
       '{n} documents were not searched, because their words are withheld from you.',
   'legal.document.notSearchedOne':
       '{n} document was not searched, because its words are withheld from you.',
+  'legal.document.withoutWords': '{n} documents have no readable text, so the search covered only their titles, numbers and confirmed values.',
+  'legal.document.withoutWordsOne': '{n} document has no readable text, so the search covered only its title, number and confirmed values.',
   'legal.document.withheldCount': '{n} documents belong to companies you no longer reach.',
   'legal.document.withheldCountOne': '{n} document belongs to a company you no longer reach.',
   'legal.document.emptyTitle': 'No documents yet',
@@ -505,9 +507,24 @@ const Map<String, String> _en = {
   'legal.document.keep.clear': 'Remove the date',
   'legal.document.keep.retire': 'Take it out of use',
   'legal.document.keep.retireBody':
-      'The record and its file stay. It no longer counts as a current document.',
+      'Nothing is removed. It no longer counts as a current document.',
+  'legal.document.keep.waits.hold': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+  'legal.document.keep.waits.letter':
+      'Its time ended on {date}. The file stays while a letter that needs it is still open.',
+  'legal.document.keep.waits.purge':
+      'Its time ended on {date}. The file is removed tonight and this record stays.',
+  'legal.document.keep.liftBody': 'Its time ended on {date}, so the file is removed tonight. To keep it, set a later date first.',
   'legal.document.keep.reason': 'Reason',
   'legal.document.keep.heldByOnly': 'Placed by {who}. The reason is withheld from you.',
+  'legal.document.keep.pastHolds': 'Earlier holds',
+  'legal.document.keep.heldFrom': 'From {from} to {to}',
+  'legal.document.keep.placedOnly': 'Placed by {who}.',
+  'legal.document.keep.liftedBy': 'Lifted by {who}: {reason}',
+  'legal.document.keep.liftedOnly': 'Lifted by {who}.',
+  'legal.document.keep.replaced': 'Another hold took its place.',
+  'legal.document.keep.retiredBy': 'Taken out of use by {who} on {date}: {reason}',
+  'legal.document.keep.retiredByOnly':
+      'Taken out of use by {who} on {date}. The reason is withheld from you.',
   'legal.document.versions.title': 'Versions',
   'legal.document.versions.name': 'Version {n}',
   'legal.document.versions.open': 'Shown here',
@@ -614,6 +631,8 @@ const Map<String, String> _en = {
       '{n} letters were not searched, because their words are withheld from you.',
   'legal.letter.notSearchedOne':
       '{n} letter was not searched, because its words are withheld from you.',
+  'legal.letter.withoutWords': '{n} letters have no paper that could be read, so the search covered only what was written about them.',
+  'legal.letter.withoutWordsOne': '{n} letter has no paper that could be read, so the search covered only what was written about it.',
   'legal.letter.withheldCount': '{n} letters belong to companies you no longer reach.',
   'legal.letter.withheldCountOne': '{n} letter belongs to a company you no longer reach.',
   'legal.letter.emptyTitle': 'No letters yet',
@@ -653,6 +672,7 @@ const Map<String, String> _en = {
   'legal.letter.deadline.late': 'Days late',
   'legal.letter.deadline.title': 'Day to answer by',
   'legal.letter.deadline.by': 'Answer by {date}',
+  'legal.letter.deadline.was': 'It had to be answered by {date}.',
   'legal.letter.deadline.zone': 'The day ends on {zone} time.',
   'legal.letter.deadline.counted': 'Counted as {period} {from}.',
   'legal.letter.deadline.countedFrom': 'Counted as {period} {from}, {date}.',
@@ -844,6 +864,9 @@ const Map<String, String> _en = {
   'legal.letter.tasks.finishPaper': 'Show it with a document',
   'legal.letter.evidence.title': 'Papers in this file',
   'legal.letter.evidence.none': 'No paper is kept with this letter.',
+  'legal.letter.evidence.kept':
+      'A file whose time ended stays while a letter that needs it is still open.',
+  'legal.letter.evidence.ended': 'Its time ended on {date}.',
   'legal.letter.evidence.as.letter': 'The letter',
   'legal.letter.evidence.as.proof': 'Proof',
   'legal.letter.evidence.as.enclosure': 'Enclosure',
@@ -898,6 +921,8 @@ const Map<String, String> _en = {
   'legal.letter.recorded': 'Recorded by {who}, {when}.',
   'legal.letter.answers': 'It answers',
   'legal.letter.unread': 'The letter is kept, but its words could not be read. Read it yourself, and set what it asks for and by when.',
+  'legal.letter.removed':
+      'Its paper was removed when its time ended. What is recorded about the letter stays.',
   'legal.letter.commands': 'Some of its words are written as orders to an assistant. They are shown as part of the letter and nothing here follows them.',
   'legal.letter.openOne': 'Open the letter',
   'legal.problem.unknown': 'This could not be done. Try again, and check what is on screen first.',
@@ -982,6 +1007,8 @@ const Map<String, String> _en = {
   'legal.problem.unconfirmed:clause': 'Somebody has to agree that the clause says this first.',
   'legal.problem.unconfirmed:expires_on': 'Confirm the end date first.',
   'legal.problem.nothing_found:clause': 'There is no clause here to record.',
+  'legal.problem.hold:file_gone':
+      'The file was removed when its time ended, so a hold has nothing to keep.',
   'legal.problem.hold:set': 'It is under a legal hold.',
   'legal.problem.not_ahead:retain_until': 'Choose a day that has not come yet.',
   'legal.problem.duplicate:file': 'This file is already here.',
@@ -1024,6 +1051,7 @@ const Map<String, String> _en = {
   'legal.approval.event.refused': 'Turned down',
   'legal.frame.needed': 'This is needed first.',
   'legal.letter.write.arrange': 'Move or remove: {paragraph}',
+  'legal.document.keep.overdue': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
   'legal.approval.title': 'Approvals',
   'legal.approval.status': 'Show',
   'legal.approval.waiting': '{n} waiting',
@@ -4942,6 +4970,14 @@ const Map<String, String> _ar = {
   'legal.document.notSearchedOne': 'لم يشمل البحث مستنداً واحداً لأن نصه محجوب عنك.',
   'legal.document.notSearchedTwo': 'لم يشمل البحث مستندين لأن نصيهما محجوبان عنك.',
   'legal.document.notSearchedFew': 'لم يشمل البحث {n} مستندات لأن نصوصها محجوبة عنك.',
+  'legal.document.withoutWords':
+      '{n} مستنداً ليس لها نص مقروء، فاقتصر البحث على عناوينها وأرقامها وقيمها المؤكَّدة.',
+  'legal.document.withoutWordsOne':
+      'مستند واحد ليس له نص مقروء، فاقتصر البحث على عنوانه ورقمه وقيمه المؤكَّدة.',
+  'legal.document.withoutWordsTwo':
+      'مستندان ليس لهما نص مقروء، فاقتصر البحث على عنوانيهما ورقميهما وقيمهما المؤكَّدة.',
+  'legal.document.withoutWordsFew':
+      '{n} مستندات ليس لها نص مقروء، فاقتصر البحث على عناوينها وأرقامها وقيمها المؤكَّدة.',
   'legal.document.withheldCount': '{n} مستنداً تخص شركات لم تعد تصل إليها.',
   'legal.document.withheldCountOne': 'مستند واحد يخص شركة لم تعد تصل إليها.',
   'legal.document.withheldCountTwo': 'مستندان يخصان شركات لم تعد تصل إليها.',
@@ -5106,9 +5142,25 @@ const Map<String, String> _ar = {
   'legal.document.keep.date': 'حفظ الملف حتى',
   'legal.document.keep.clear': 'إلغاء الموعد',
   'legal.document.keep.retire': 'إخراجه من الاستعمال',
-  'legal.document.keep.retireBody': 'يبقى السجل وملفه، ولا يُعد بعدها مستنداً سارياً.',
+  'legal.document.keep.retireBody': 'لا يُزال شيء، ولا يُعد بعدها مستنداً سارياً.',
+  'legal.document.keep.waits.hold':
+      'انتهت مدة حفظه في {date}. إذا رُفع الحجز أُزيل الملف في الليلة نفسها وبقي هذا السجل.',
+  'legal.document.keep.waits.letter':
+      'انتهت مدة حفظه في {date}، ويبقى الملف ما دامت رسالة تحتاج إليه مفتوحة.',
+  'legal.document.keep.waits.purge':
+      'انتهت مدة حفظه في {date}، ويُزال الملف الليلة ويبقى هذا السجل.',
+  'legal.document.keep.liftBody':
+      'انتهت مدة حفظه في {date}، فيُزال الملف الليلة. وللإبقاء عليه حدِّد موعداً لاحقاً أولاً.',
   'legal.document.keep.reason': 'السبب',
   'legal.document.keep.heldByOnly': 'وضعه {who}، وسببه محجوب عنك.',
+  'legal.document.keep.pastHolds': 'حالات حجز سابقة',
+  'legal.document.keep.heldFrom': 'من {from} إلى {to}',
+  'legal.document.keep.placedOnly': 'وضعه {who}.',
+  'legal.document.keep.liftedBy': 'رفعه {who}: {reason}',
+  'legal.document.keep.liftedOnly': 'رفعه {who}.',
+  'legal.document.keep.replaced': 'حلّ محلّه حجز آخر.',
+  'legal.document.keep.retiredBy': 'أخرجه {who} من الاستعمال في {date}: {reason}',
+  'legal.document.keep.retiredByOnly': 'أخرجه {who} من الاستعمال في {date}، وسببه محجوب عنك.',
   'legal.document.versions.title': 'النسخ',
   'legal.document.versions.name': 'النسخة {n}',
   'legal.document.versions.open': 'المعروضة هنا',
@@ -5218,6 +5270,13 @@ const Map<String, String> _ar = {
   'legal.letter.notSearchedOne': 'لم يشمل البحث رسالة واحدة لأن نصها محجوب عنك.',
   'legal.letter.notSearchedTwo': 'لم يشمل البحث رسالتين لأن نصيهما محجوبان عنك.',
   'legal.letter.notSearchedFew': 'لم يشمل البحث {n} رسائل لأن نصوصها محجوبة عنك.',
+  'legal.letter.withoutWords': '{n} رسالة ليس لأوراقها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
+  'legal.letter.withoutWordsOne':
+      'رسالة واحدة ليس لورقتها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
+  'legal.letter.withoutWordsTwo':
+      'رسالتان ليس لورقتيهما نص مقروء، فاقتصر البحث على ما دُوِّن عنهما.',
+  'legal.letter.withoutWordsFew':
+      '{n} رسائل ليس لأوراقها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
   'legal.letter.withheldCount': '{n} رسالة تخص شركات لم تعد تصل إليها.',
   'legal.letter.withheldCountOne': 'رسالة واحدة تخص شركة لم تعد تصل إليها.',
   'legal.letter.withheldCountTwo': 'رسالتان تخصان شركات لم تعد تصل إليها.',
@@ -5256,6 +5315,7 @@ const Map<String, String> _ar = {
   'legal.letter.deadline.late': 'أيام التأخر',
   'legal.letter.deadline.title': 'موعد الرد',
   'legal.letter.deadline.by': 'يُرد عليها قبل نهاية يوم {date}',
+  'legal.letter.deadline.was': 'كان يجب الرد عليها قبل نهاية يوم {date}.',
   'legal.letter.deadline.zone': 'ينتهي اليوم بتوقيت {zone}.',
   'legal.letter.deadline.counted': 'حُسب على أنه {period} {from}.',
   'legal.letter.deadline.countedFrom': 'حُسب على أنه {period} {from}، {date}.',
@@ -5451,6 +5511,8 @@ const Map<String, String> _ar = {
   'legal.letter.tasks.finishPaper': 'إثباتها بمستند',
   'legal.letter.evidence.title': 'مستندات هذا الملف',
   'legal.letter.evidence.none': 'لا يوجد مستند محفوظ مع هذه الرسالة.',
+  'legal.letter.evidence.kept': 'يبقى الملف الذي انتهت مدة حفظه ما دامت رسالة تحتاج إليه مفتوحة.',
+  'legal.letter.evidence.ended': 'انتهت مدة حفظه في {date}.',
   'legal.letter.evidence.as.letter': 'الرسالة',
   'legal.letter.evidence.as.proof': 'إثبات',
   'legal.letter.evidence.as.enclosure': 'مرفق',
@@ -5507,6 +5569,7 @@ const Map<String, String> _ar = {
   'legal.letter.answers': 'هذا رد على',
   'legal.letter.unread':
       'الرسالة محفوظة لكن تعذّرت قراءة نصها. اقرأها بنفسك، وحدّد ما تطلبه وموعد الرد.',
+  'legal.letter.removed': 'أُزيلت ورقتها بانتهاء مدة حفظها، وبقي ما دُوِّن عن الرسالة.',
   'legal.letter.commands':
       'كُتب بعض نصها على هيئة أوامر لمساعد آلي. تُعرض كجزء من الرسالة ولا يُنفَّذ أي منها.',
   'legal.letter.openOne': 'فتح الرسالة',
@@ -5586,6 +5649,7 @@ const Map<String, String> _ar = {
   'legal.problem.unconfirmed:clause': 'يجب أن يؤكد شخص أولاً أن البند ينص على ذلك.',
   'legal.problem.unconfirmed:expires_on': 'أكّد تاريخ الانتهاء أولاً.',
   'legal.problem.nothing_found:clause': 'لا يوجد هنا بند يُسجَّل.',
+  'legal.problem.hold:file_gone': 'أُزيل الملف بانتهاء مدة حفظه، فلم يبقَ ما يحفظه الحجز.',
   'legal.problem.hold:set': 'هو تحت الحجز القانوني.',
   'legal.problem.not_ahead:retain_until': 'اختر يوماً لم يأتِ بعد.',
   'legal.problem.duplicate:file': 'هذا الملف موجود من قبل.',
@@ -5626,6 +5690,8 @@ const Map<String, String> _ar = {
   'legal.approval.event.refused': 'رُدّ',
   'legal.frame.needed': 'هذا مطلوب أولاً.',
   'legal.letter.write.arrange': 'نقل أو حذف: {paragraph}',
+  'legal.document.keep.overdue':
+      'انتهت مدة حفظه في {date}. إذا رُفع الحجز أُزيل الملف في الليلة نفسها وبقي هذا السجل.',
   'legal.approval.title': 'الموافقات',
   'legal.approval.status': 'اعرض',
   'legal.approval.waiting': '{n} بانتظار القرار',

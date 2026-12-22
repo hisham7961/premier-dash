@@ -10,6 +10,8 @@ import PageSection from '../../PageSection.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { fileKey, titleOf } from '../../../lib/legalWords.js';
+import { formatDate } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { saveResponse } from '../../../lib/download.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -23,6 +25,8 @@ const { busy, refusals, run } = useAct();
 const purpose = (paper) => paper.held_as.map((as) => t(`legal.letter.evidence.as.${as}`)).join(locale.value === 'ar' ? '، ' : ', ');
 /** A file nobody could read is said to be so here, because its words will be missing everywhere else. */
 const unread = (paper) => ['empty', 'no_text_layer', 'unreadable_text', 'unsupported', 'too_large', 'failed', 'quarantined', 'removed'].includes(fileKey(paper));
+/** Its day has passed, and only a letter somebody still has to finish with keeps it. */
+const kept = (paper) => paper.removal_waits_for === 'letter';
 
 const taking = ref(null);
 function take(paper) {
@@ -35,7 +39,7 @@ function take(paper) {
 </script>
 
 <template>
-  <PageSection :title="t('legal.letter.evidence.title')">
+  <PageSection :title="t('legal.letter.evidence.title')" :subtitle="letter.evidence.some(kept) ? t('legal.letter.evidence.kept') : null">
     <p v-if="letter.evidence.length === 0" class="none">{{ t('legal.letter.evidence.none') }}</p>
     <ul v-else class="papers">
       <li v-for="paper in letter.evidence" :key="paper.id">
@@ -45,7 +49,8 @@ function take(paper) {
             <template v-else>{{ t('legal.document.nameWithheld') }}</template>
           </router-link>
           <p>{{ purpose(paper) }}</p>
-          <p v-if="unread(paper)" class="papers__unread">{{ t(`legal.document.file.${fileKey(paper)}`) }}</p>
+          <p v-if="unread(paper)" :class="{ papers__unread: fileKey(paper) !== 'removed' }">{{ t(`legal.document.file.${fileKey(paper)}`) }}</p>
+          <p v-if="kept(paper)">{{ isolateFigures(t('legal.letter.evidence.ended', { date: formatDate(paper.retain_until, locale) })) }}</p>
           <RefusalNote v-if="taking === paper.id" :reasons="refusals" />
         </div>
         <UiButton v-if="paper.may_download" size="sm" variant="ghost" :loading="busy && taking === paper.id" @click="take(paper)">{{ t('legal.document.download') }}</UiButton>

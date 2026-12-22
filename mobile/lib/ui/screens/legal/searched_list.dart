@@ -22,11 +22,13 @@ Future<(A, B)> bothOf<A, B>(Future<A> first, Future<B> second) async {
   return (a, b);
 }
 
-/// What a list leaves out and has to say so: rows nobody searched, and rows of a company since lost.
+/// What a list leaves out and has to say so: rows nobody searched, rows with no words to look
+/// through, and rows of a company since lost.
 /// [named] is where its words are, `legal.document` or `legal.letter`.
 List<String> leftOut(Strings strings, String named, Json meta) => [
   for (final (count, words) in [
     ((meta['not_searched_count'] as num?)?.toInt() ?? 0, 'notSearched'),
+    ((meta['without_words_count'] as num?)?.toInt() ?? 0, 'withoutWords'),
     ((meta['withheld_count'] as num?)?.toInt() ?? 0, 'withheldCount'),
   ])
     if (count > 0) strings.plural('$named.$words', count),
@@ -179,21 +181,17 @@ class _SearchedListState extends State<SearchedList> {
             initial: _filters.isEmpty ? widget.first : null,
             load: () => widget.ask(_filters, 1),
             rows: 4,
-            builder: (context, answer) => listOf(answer['data']).isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-                    child: StateBlock(
-                      state: LoadState.empty,
-                      title: strings('${widget.named}.noMatchTitle'),
-                      body: strings('${widget.named}.noMatchBody'),
-                    ),
-                  )
-                : PagedRows(
-                    first: answer,
-                    page: (page) => widget.ask(_filters, page),
-                    row: widget.row,
-                    notes: (rows) => widget.notes(mapOf(answer['meta']), rows),
-                  ),
+            builder: (context, answer) => PagedRows(
+              first: answer,
+              page: (page) => widget.ask(_filters, page),
+              row: widget.row,
+              notes: (rows) => widget.notes(mapOf(answer['meta']), rows),
+              empty: StateBlock(
+                state: LoadState.empty,
+                title: strings('${widget.named}.noMatchTitle'),
+                body: strings('${widget.named}.noMatchBody'),
+              ),
+            ),
           ),
         ),
       ],
@@ -362,7 +360,8 @@ class PagedRows extends StatefulWidget {
     required this.first,
     required this.page,
     required this.row,
-    this.notes,
+    required this.notes,
+    required this.empty,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -370,8 +369,12 @@ class PagedRows extends StatefulWidget {
   final Future<Json> Function(int page) page;
   final Widget Function(Json row) row;
 
-  /// What has to be said about these rows, given all of them.
-  final List<String> Function(List<Json> rows)? notes;
+  /// What has to be said about these rows, given all of them. An answer with no rows needs it the
+  /// most: finding nothing among papers nobody could look through is not finding that it is in none.
+  final List<String> Function(List<Json> rows) notes;
+
+  /// In place of the rows, where there are none.
+  final Widget empty;
 
   @override
   State<PagedRows> createState() => _PagedRowsState();
@@ -404,6 +407,8 @@ class _PagedRowsState extends State<PagedRows> with Acts {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (_rows.isEmpty)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: widget.empty),
       for (final row in _rows) ...[const Divider(), widget.row(row)],
       if (_page < _of('last_page')) ...[
         const Divider(),
@@ -415,7 +420,7 @@ class _PagedRowsState extends State<PagedRows> with Acts {
       ],
       if (refusals.isNotEmpty)
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
-      if (widget.notes?.call(_rows) case final said? when said.isNotEmpty) ...[
+      if (widget.notes(_rows) case final said when said.isNotEmpty) ...[
         const Divider(),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),

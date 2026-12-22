@@ -32,7 +32,11 @@ const absent = computed(() => props.document.clauses.filter((clause) => !clause.
 const kindOf = (clause) => words.label('documents', 'clause_labels', clause.clause);
 const TONES = { proposed: 'warning', confirmed: 'positive', rejected: 'neutral' };
 
-const subtitle = computed(() => (found.value.length === 0 ? null : [
+/** Whether the words can still be read. Nobody settles a passage that went with its file. */
+const quotable = computed(() => props.document.bytes_discarded_at === null);
+const mayReview = computed(() => mayFile.value && quotable.value);
+
+const subtitle = computed(() => (found.value.length === 0 || !quotable.value ? null : [
     t('legal.document.clauses.subtitle'),
     found.value.some((clause) => clause.quote_withheld) && t('legal.document.quoteWithheld'),
 ].filter(Boolean).join(' ')));
@@ -75,13 +79,13 @@ async function oblige(on) {
         <p v-for="line in lines(clause)" :key="line" class="line">{{ isolateFigures(line) }}</p>
         <RefusalNote v-if="acting === clause.id" class="refused" :reasons="refusals" />
         <template v-if="!clause.legal_obligation_id" #acts>
-          <UiButton v-if="mayFile && clause.review_state !== 'confirmed'" size="sm" variant="secondary" :loading="busy && acting === clause.id" @click="review(clause, true)">
+          <UiButton v-if="mayReview && clause.review_state !== 'confirmed'" size="sm" variant="secondary" :loading="busy && acting === clause.id" @click="review(clause, true)">
             {{ t('legal.document.clauses.agree') }}
           </UiButton>
           <UiButton v-if="mayOblige && clause.review_state === 'confirmed'" size="sm" variant="secondary" @click="promise(clause)">
             {{ t('legal.document.clauses.duty') }}
           </UiButton>
-          <UiButton v-if="mayFile && clause.review_state !== 'rejected'" size="sm" variant="ghost" @click="review(clause, false)">
+          <UiButton v-if="mayReview && clause.review_state !== 'rejected'" size="sm" variant="ghost" @click="review(clause, false)">
             {{ t('legal.document.clauses.disagree') }}
           </UiButton>
         </template>

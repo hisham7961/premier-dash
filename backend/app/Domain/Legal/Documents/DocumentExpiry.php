@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Documents;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Documents\Correspondence\Days;
 use App\Models\LegalDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -158,20 +159,28 @@ final class DocumentExpiry
          * reviewing a scan needs to see what the model read, but the countdown a screen would put a
          * red banner on is withheld until a person stands behind the date.
          */
-        $remaining = $proposed
-            ? Metric::unavailable(
-                Unavailable::NOT_YET_MEASURED,
-                'This expiry date was extracted and is awaiting review, so nothing is counted from it.',
-                ['provenance' => LegalDocument::AI_PROPOSED, 'extracted_date' => $expires->toDateString()],
-                'استُخرج تاريخ الانتهاء هذا وينتظر المراجعة، فلا يُحتسب منه شيء.',
-            )
-            : Metric::ok($days, ['as_of' => $today->toDateString(), 'zone' => BusinessTime::zone()]);
+        if ($proposed) {
+            $why = 'This expiry date was extracted and is awaiting review, so nothing is counted from it.';
+            $whyAr = 'استُخرج تاريخ الانتهاء هذا وينتظر المراجعة، فلا يُحتسب منه شيء.';
+
+            return $answer + [
+                'position' => $position,
+                'days_remaining' => Metric::unavailable(
+                    Unavailable::NOT_YET_MEASURED,
+                    $why,
+                    ['provenance' => LegalDocument::AI_PROPOSED, 'extracted_date' => $expires->toDateString()],
+                    $whyAr,
+                ),
+                'note' => $why,
+                'note_ar' => $whyAr,
+            ];
+        }
 
         return $answer + [
             'position' => $position,
-            'days_remaining' => $remaining,
-            'note' => $this->note($position, $days),
-            'note_ar' => $this->noteAr($position, $days),
+            'days_remaining' => Metric::ok($days, ['as_of' => $today->toDateString(), 'zone' => BusinessTime::zone()]),
+            'note' => self::note($days),
+            'note_ar' => self::noteAr($days),
         ];
     }
 
@@ -213,23 +222,21 @@ final class DocumentExpiry
      * invariant `DocumentExpiryTest` holds, because the sentence is where a fabricated obligation
      * would actually reach an owner — the column is only how it got there.
      */
-    private function note(string $position, int $days): string
+    private static function note(int $days): string
     {
-        return match ($position) {
-            self::LAPSED => sprintf('This document expired %d day(s) ago.', abs($days)),
-            self::LAPSING => sprintf('This document expires in %d day(s).', $days),
-            self::CURRENT => sprintf('This document expires in %d day(s).', $days),
-            default => 'No expiry date has been recorded from this document.',
+        return match (true) {
+            $days < 0 => 'This document expired '.Days::en(-$days).' ago.',
+            $days === 0 => 'This document expires today.',
+            default => 'This document expires in '.Days::en($days).'.',
         };
     }
 
-    private function noteAr(string $position, int $days): string
+    private static function noteAr(int $days): string
     {
-        return match ($position) {
-            self::LAPSED => sprintf('انتهى هذا المستند منذ %d يوم/أيام.', abs($days)),
-            self::LAPSING => sprintf('ينتهي هذا المستند خلال %d يوم/أيام.', $days),
-            self::CURRENT => sprintf('ينتهي هذا المستند خلال %d يوم/أيام.', $days),
-            default => 'لم يُسجَّل تاريخ انتهاء من هذا المستند.',
+        return match (true) {
+            $days < 0 => 'مضى على انتهاء هذا المستند '.Days::ar(-$days).'.',
+            $days === 0 => 'ينتهي هذا المستند اليوم.',
+            default => 'بقي على انتهاء هذا المستند '.Days::ar($days).'.',
         };
     }
 }

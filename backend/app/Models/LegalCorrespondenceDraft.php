@@ -50,6 +50,6 @@ class LegalCorrespondenceDraft extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'authored_by');
+        return $this->belongsTo(User::class, 'authored_by')->withTrashed();
     }
 }

@@ -129,14 +129,17 @@ class LetterScreen extends StatelessWidget {
     final paper = mapOrNull(mapOf(letter['paper'])['document']);
     if (paper == null) return const [];
 
+    final file = fileKey(paper);
+    final gone = file == 'removed';
+
     return [
-      if (fileKey(paper) != 'extracted')
+      if (file != 'extracted')
         NoteBox(
-          tone: fileKey(paper) == 'quarantined' ? Urgency.danger : Urgency.warning,
-          title: strings('legal.document.file.${fileKey(paper)}'),
-          lines: [strings('legal.letter.unread')],
+          tone: fileTone(file),
+          title: strings('legal.document.file.$file'),
+          lines: [strings('legal.letter.${gone ? 'removed' : 'unread'}')],
         ),
-      if (listOf(paper['content_flags']).isNotEmpty)
+      if (!gone && listOf(paper['content_flags']).isNotEmpty)
         NoteBox(
           tone: Urgency.warning,
           title: strings('legal.document.file.instructions'),

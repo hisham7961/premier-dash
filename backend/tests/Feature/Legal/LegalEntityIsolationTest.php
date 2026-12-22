@@ -91,6 +91,7 @@ use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalDocumentLink;
@@ -315,6 +316,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'item a letter asks for' => [LegalCorrespondenceRequirement::class, 'legal_entity_id'];
         yield 'document reading' => [LegalDocumentExtraction::class, 'legal_entity_id'];
         yield 'document clause' => [LegalDocumentFinding::class, 'legal_entity_id'];
+        yield 'why a document was held' => [LegalDocumentDecision::class, 'legal_entity_id'];
         yield 'document link' => [LegalDocumentLink::class, 'legal_entity_id'];
         yield 'a move in the correspondence' => [LegalCorrespondenceEvent::class, 'legal_entity_id'];
 
@@ -1821,6 +1823,13 @@ final class LegalEntityIsolationTest extends TestCase
             'found' => false,
             'method' => 'patterns',
             'method_version' => '1',
+        ]);
+
+        LegalDocumentDecision::query()->withoutLegalEntityScope()->create([
+            ...$pins,
+            'decision' => LegalDocumentDecision::HOLD_PLACED,
+            'reason' => 'A synthetic dispute about document '.$document->id,
+            'decided_at' => now(),
         ]);
 
         LegalDocumentLink::query()->withoutLegalEntityScope()->create([
