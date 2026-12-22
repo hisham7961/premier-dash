@@ -17,6 +17,7 @@
  */
 export const LEGAL_MODULES = [
     { to: '/legal', key: 'overview', permission: ['legal.view'], exact: true },
+    { to: '/legal/entities', key: 'entities', permission: ['legal.view'], exact: false },
     { to: '/legal/approvals', key: 'approvals', permission: ['legal.view'], exact: false },
     { to: '/legal/tax-position', key: 'taxPosition', permission: ['legal.view'], exact: false },
     { to: '/legal/other-taxes', key: 'otherTaxes', permission: ['legal.view'], exact: false },

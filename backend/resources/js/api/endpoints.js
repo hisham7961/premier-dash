@@ -472,6 +472,8 @@ export const tax = {
 export const legal = {
     controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
+    // §5's one entity, with its facts, registrations, establishments and ownership total.
+    entity: (entity, signal) => api.get(`/legal/entities/${entity}`, { signal }),
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
