@@ -236,7 +236,8 @@ final class ScenarioEntries
             return true;
         }
 
-        foreach ($reading->declared as $name => $spec) {
+        // As approved: an answer the author gave takes the place of the fact the rule asks for.
+        foreach ($reading->version->inputs ?? [] as $name => $spec) {
             if (in_array($name, [SuppositionName::HAS_RELATED_PARTY_DEALINGS, SuppositionName::RELATED_PARTY_VALUE], true)) {
                 return true;
             }

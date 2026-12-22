@@ -273,6 +273,21 @@ final class ScenarioTypesTest extends TestCase
         self::assertSame('astrology', $unnamed['activity']);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $unnamed['unavailable']['reason']);
         self::assertStringContainsString('unknown', $unnamed['note']);
+
+        // A rule may ask what the business is recorded as doing instead, and names an activity all the same.
+        $sector = $this->pack($this->here, 'sector_specific', [
+            'supplements.register' => [
+                RuleOutcome::RECORD_KEEPING, ['years' => 5],
+                ['any_in' => ['input' => 'activities', 'values' => ['food_supplements']]],
+                ['activities' => ['type' => 'string', 'source' => 'fact', 'fact_key' => LegalFactKey::ACTUAL_ACTIVITY, 'reads' => 'set']],
+            ],
+        ]);
+        $supplements = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_ACTIVITY, [
+            'jurisdiction_ids' => [$this->here->id], 'activity_codes' => ['food_supplements'],
+        ]);
+        self::assertSame("\u{2068}Food supplements\u{2069}", $this->lineOf($supplements['legal_impact'], $sector['supplements.register'])['because_of']);
+        self::assertSame(['1 duty is owed whatever the activity.'], array_column($supplements['headline']['also'], 'en'));
+        self::assertNull(collect($supplements['legal_impact'])->firstWhere('kind', 'activity_not_named'));
     }
 
     #[Test]

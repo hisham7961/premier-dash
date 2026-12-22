@@ -418,9 +418,14 @@ final class EstablishmentScenario implements ScenarioBlocks
         ));
     }
 
-    /** Whether a rule's own condition mentions this activity by its code. */
+    /**
+     * Whether a rule's own condition mentions this activity by its code.
+     *
+     * Asked of the rule as it was approved: once a supposed list answers it, what was put to the
+     * evaluator no longer says which fact the rule reads.
+     */
     private function names(RuleReading $reading, string $code): bool
     {
-        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->declared)), true);
+        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->version->inputs ?? [])), true);
     }
 }
