@@ -581,6 +581,54 @@ void main() {
       });
     });
 
+    testWidgets('one entered in the wrong country is put right, and its old place goes with it', (
+      tester,
+    ) async {
+      Json place(int id, String code, String name) => {
+        'id': id,
+        'code': code,
+        'country_code': code.substring(0, 2),
+        'parent': null,
+        ...called(name),
+      };
+      final kuwait = place(1, 'KW', 'Kuwait');
+      final page = await open(
+        tester,
+        'identity',
+        company: {'country_code': 'KW', 'jurisdiction': kuwait, 'formation_date': '2019-05-01'},
+        more: {
+          '/legal/jurisdictions': {
+            'data': [kuwait, place(2, 'AE', 'United Arab Emirates'), place(3, 'AE-DU', 'Dubai')],
+          },
+          patch: {'data': <String, dynamic>{}},
+        },
+        then: ['Change'],
+      );
+
+      Future<void> move() async {
+        await page.tap('What happened');
+        await page.tap('It was written down wrong');
+        await page.enter('What was wrong', 'Another company of the group');
+        await page.tap('Country');
+        await page.enter('Search', 'Emirates');
+        await page.tap('United Arab Emirates');
+      }
+
+      await move();
+      await page.tap('Save');
+      expect(page.sent(_at), containsPair('country_code', 'AE'));
+      expect(page.sent(_at), containsPair('jurisdiction_id', null));
+
+      await page.tap('Change');
+      await move();
+      final behind = page.times('Kuwait');
+      await page.tap('Emirate, free zone or registry');
+      expect(page.times('Kuwait'), behind, reason: 'it is offered though it is in another country');
+      await page.tap('Dubai');
+      await page.tap('Save');
+      expect(page.sent(_at), containsPair('jurisdiction_id', 3));
+    });
+
     testWidgets('an Odoo company is confirmed by somebody who read what that means', (
       tester,
     ) async {

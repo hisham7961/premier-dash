@@ -2,7 +2,8 @@
  * A form written as a list of fields: what it opens with, and what it sends.
  *
  * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. The
- * options of a `choice` may be a function of what the other boxes hold. A field's
+ * options of a `choice` may be a function of what the other boxes hold, and an answer that is no
+ * longer among them is no answer. A field's
  * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
  * the server tells "not said" from "none". One that opened with something and was emptied is sent
  * as none, or what it held would stay.
@@ -93,6 +94,20 @@ export const stillNeeded = (fields, values) => shownFields(fields, values)
     .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
     .map(({ label }) => label);
 
+/** Whether its list has what the box holds. */
+const offers = (field, values) => typeof field.options !== 'function'
+    || field.options(values).some(({ value }) => String(value) === String(values[field.key]));
+
+/**
+ * What a choice says. Where its list has changed since, the box shows nothing, and that is what it
+ * says. What is on record and was never on the list stays as it is.
+ */
+function chosen(field, values, held) {
+    const isKept = String(values[field.key]) === String(held[field.key]) && !offers(field, { ...values, ...held });
+
+    return isKept || offers(field, values) ? values[field.key] : '';
+}
+
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
 export function sendable(fields, values, held = {}) {
     const body = {};
@@ -119,6 +134,7 @@ export function sendable(fields, values, held = {}) {
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
         } else if (field.type === 'pick' || field.type === 'file') put(field.key, value === UNCHOSEN ? '' : value);
+        else if (field.type === 'choice') put(field.key, String(chosen(field, values, held) ?? '').trim());
         else words(field.key);
     }
 

@@ -47,14 +47,18 @@ final class EntityIdentityTest extends TestCase
     {
         $again = ['name' => 'The Same Company Again', 'country_code' => 'ae', 'functional_currency' => 'AED', 'registration_number' => 'CR-1001'];
 
-        $this->actingAs($this->clerk)->postJson($this->entitiesUrl(), $again)
+        // Named in the sentence itself, also while the page shows only another company of theirs.
+        $holdsBoth = $this->clerkOf($this->company, $this->other);
+        $named = $this->actingAs($holdsBoth)->postJson('/api/v1/legal/entities?companies='.$this->other->id, $again)
             ->assertStatus(422)
             ->assertJsonPath('problems', ['already_registered_in_that_country:registration_number'])
-            ->assertJsonPath('existing', ['id' => $this->entity->id, 'name' => 'Example Trading']);
+            ->assertJsonPath('existing', ['id' => $this->entity->id, 'name' => 'Example Trading', 'name_ar' => null]);
+        $this->assertStringContainsString('Example Trading already has this number.', $named->getContent());
 
         $stranger = $this->clerkOf($this->other);
         $refused = $this->actingAs($stranger)->postJson($this->entitiesUrl(), $again)->assertStatus(422)->assertJsonPath('existing', null);
         $this->assertStringNotContainsString('Example Trading', $refused->getContent());
+        $this->assertStringContainsString('Another company here already has this number.', $refused->getContent());
 
         // The same string on another register names another company.
         $this->actingAs($this->clerk)->postJson($this->entitiesUrl(), ['country_code' => 'KW'] + $again)->assertCreated();
@@ -99,6 +103,11 @@ final class EntityIdentityTest extends TestCase
         $this->assertSame(['same_name'], $ask(['name_ar' => 'مثال آخر'])['candidates'][0]['because']);
         $this->assertSame([], $ask(['name' => 'Nobody Yet'])['candidates']);
 
+        // The legal form is written in one place and left out in another. One word in common is nothing.
+        $this->assertSame([$this->entity->id, ['similar_name']], [$ask(['name' => 'Example Trading W.L.L.'])['candidates'][0]['id'], $ask(['name' => 'Example Trading W.L.L.'])['candidates'][0]['because']]);
+        $this->assertSame([], $ask(['name' => 'Example'])['candidates']);
+        $this->assertSame([], $ask(['name' => 'Example Tradings'])['candidates']);
+
         // Taken by somebody this reader may not open: the number is taken, and nothing more.
         $outOfReach = $ask(['country_code' => 'AE', 'registration_number' => 'CR-9', 'name' => 'Out Of Reach']);
         $this->assertSame([], $outOfReach['candidates']);
@@ -118,6 +127,13 @@ final class EntityIdentityTest extends TestCase
         // Claimed already, and not this reader's to hear about.
         $this->assertSame([], $ask($holder, $this->company));
         $this->assertSame([], $ask($this->clerk, $this->other));
+
+        // Whichever companies the page shows, and whoever's entity it is that claims one.
+        $narrow = fn (array $given): array => array_column($this->actingAs($holder)
+            ->getJson('/api/v1/legal/entities/duplicates?companies='.$this->other->id.'&'.http_build_query($given))->json('data.candidates'), 'id', 'kind');
+        $this->assertSame(['entity' => $this->entity->id], $narrow(['name' => $this->entity->name]));
+        $this->entityOf($this->other, ['name' => 'Somebody Else Altogether']);
+        $this->assertSame([], $narrow(['name' => $this->other->name]));
     }
 
     #[Test]

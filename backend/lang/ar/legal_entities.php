@@ -58,6 +58,7 @@ return [
 
         'planned_entity_cannot_be_registered' => 'هذه الشركة قيد التخطيط، فلا يمكن أن تكون جهة قد سجلتها بعد.',
         'already_registered_in_that_country' => 'لدى شركة أخرى هنا الرقم نفسه. إن كانت في سجل مختلف فبيّن السجل الذي تتبعه كل منهما.',
+        'already_registered_by' => 'هذا الرقم مدوَّن للشركة :name. إن كانت في سجل مختلف فبيّن السجل الذي تتبعه كل منهما.',
         'not_dissolved_but_dated' => 'تاريخ الحل لا يكون إلا لشركة محلولة.',
         'not_in_that_country' => 'هذا المكان في دولة أخرى.',
         'a_registered_company_is_not_planned_again' => 'الشركة التي سُجلت لا تعود إلى مرحلة التخطيط.',

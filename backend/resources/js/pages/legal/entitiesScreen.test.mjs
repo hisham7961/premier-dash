@@ -388,6 +388,41 @@ test('a change keeps the earlier record, and a mistake says that it never held a
     });
 });
 
+test('a company entered in the wrong country is put right, and a place it cannot be in goes with it', async () => {
+    const where = (id, code, name) => ({ id, code, level: code.includes('-') ? 'emirate' : 'country', country_code: code.slice(0, 2), name, name_ar: null, parent: null });
+    const answers = {
+        ...recordOf({ company: { country_code: 'KW', jurisdiction: where(1, 'KW', 'Kuwait'), formation_date: '2019-05-01' }, 'PATCH /legal/entities/1': { data: {} } }),
+        '/legal/jurisdictions': { data: [where(1, 'KW', 'Kuwait'), where(2, 'AE', 'United Arab Emirates'), where(3, 'AE-DU', 'Dubai')] },
+    };
+
+    await visit('/legal/entities/1/who', answers, {}, async (page) => {
+        const offered = () => {
+            const caption = page.all('label').find((label) => label.text().startsWith('Emirate, free zone or registry'));
+            const box = caption.all('select')[0] ?? page.all('select').find(({ props }) => props.id === caption.props.for);
+
+            return box.options.map((option) => option.text()).filter((text) => text !== 'Choose');
+        };
+        const change = async () => {
+            await page.click('Change');
+            await page.fill('What happened', 'wrong');
+            await page.fill('What was wrong', 'Another company of the group');
+        };
+
+        await change();
+        assert.deepEqual(offered(), ['Kuwait']);
+        await page.fill('Country', 'AE');
+        assert.deepEqual(offered(), ['Dubai', 'United Arab Emirates']);
+        await press(page, 'Save');
+
+        await change();
+        await page.fill('Country', 'AE');
+        await page.fill('Emirate, free zone or registry', '3');
+        await press(page, 'Save');
+
+        assert.deepEqual(written(page).map(([, { country_code: country, jurisdiction_id: place }]) => [country, place]), [['AE', null], ['AE', 3]]);
+    });
+});
+
 test('a share passes on by a decision, and with the document that shows it', async () => {
     const holder = fact('shareholder', { name: 'Example Holder', percentage: '60' });
     const answers = recordOf({

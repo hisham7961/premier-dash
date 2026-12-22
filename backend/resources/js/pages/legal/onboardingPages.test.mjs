@@ -30,7 +30,9 @@ function steps(states, over = {}) {
 }
 const start = (companies = [], unfinished = []) => ({ data: { unfinished, companies }, meta: { ways: WAYS } });
 /** Everything the first page asks for, and the first part of what it leads to. */
-const opening = (companies, over = {}) => ({ ...recordOf({ '/onboarding': steps({}) }), '/legal/onboarding': start(companies), ...over });
+const opening = (companies, over = {}) => ({ ...recordOf({ '/onboarding': steps({}) }), '/legal/onboarding': start(companies), '/legal/entities/duplicates': alike(), ...over });
+/** Who a company of the name that was typed might already be. */
+const alike = (...candidates) => ({ data: { candidates, number_is_taken: false } });
 const inOdoo = { id: 9, name: 'Example Odoo Company', legal_name: 'Example Odoo Company W.L.L.', country_code: 'KW', currency: 'KWD' };
 /** Sending a form that stands on the page itself. */
 const submit = (page) => page.fire(page.all('form')[0], 'submit');
@@ -74,6 +76,46 @@ test('a company on Odoo is chosen first, and its name there is only offered', as
 
         const [[, body]] = written(page);
         assert.deepEqual([body.way_in, body.company_id, body.name, body.country_code], ['in_odoo', 9, 'Example Trading', 'KW']);
+    });
+});
+
+test('who a company might already be is shown once, before it gets a record of its own', async () => {
+    const here = { kind: 'entity', id: 1, name: 'Example Services W.L.L.', name_ar: 'خدمات المثال ذ.م.م', company_ids: [2], because: ['similar_name'] };
+    const second = { ...inOdoo, id: 10, name: 'Example Services', legal_name: 'Example Services Company', country_code: 'BH' };
+    const answers = opening([inOdoo, second], {
+        'POST /legal/onboarding': steps({}),
+        '/legal/entities/duplicates': alike(here, { kind: 'company', id: 10, name: 'Example Services', name_ar: null, company_ids: [10], because: ['same_name'] }),
+    });
+    const typed = async (page) => {
+        await page.fill('It is not on Odoo', 'without_odoo');
+        await page.fill('Name in English', 'Example Services');
+        await page.fill('Country it is registered in', 'KW');
+        await submit(page);
+        assert.deepEqual(written(page), [], 'nothing is made of it yet');
+    };
+
+    // Another company of nearly the same name is a company of its own, and asking twice would be nagging.
+    await visit('/legal/onboarding', answers, {}, async (page) => {
+        await typed(page);
+        inOrder(page.text(), 'It may be here already', 'Example Services W.L.L.', 'Its name begins with the same words.', 'Example Services', 'Same name. It is in Odoo and has no record here yet.');
+        assert.ok(page.all('button').some((button) => button.text() === 'It is another company, start'));
+        await submit(page);
+        assert.deepEqual(written(page).map(([address, { way_in: way, name }]) => [address, way, name]), [['POST /legal/onboarding', 'without_odoo', 'Example Services']]);
+    });
+    // The one in Odoo is entered from there, and is not asked about against itself.
+    await visit('/legal/onboarding', { ...answers, '/legal/entities/duplicates': alike({ kind: 'company', id: 10, name: 'Example Services', name_ar: null, company_ids: [10], because: ['same_name'] }) }, {}, async (page) => {
+        await typed(page);
+        await page.click('Use Example Services');
+        assert.doesNotMatch(page.text(), /It may be here already/);
+        await submit(page);
+        assert.deepEqual(written(page).map(([, body]) => [body.way_in, body.company_id, body.name]), [['in_odoo', 10, 'Example Services Company']]);
+    });
+    // The record that is here opens, though its company was not among those shown.
+    await visit('/legal/onboarding', answers, {}, async (page) => {
+        await typed(page);
+        await page.click('Open Example Services W.L.L.');
+        assert.deepEqual([page.where().name, page.where().params.entity], ['legal.entity', '1']);
+        assert.deepEqual(page.asked.findLast(({ path }) => path === '/legal/entities/1/twin').query.getAll('companies[]'), ['2']);
     });
 });
 

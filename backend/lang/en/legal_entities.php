@@ -68,6 +68,7 @@ return [
         // Who the company is.
         'planned_entity_cannot_be_registered' => 'This company is planned, so no authority can have registered it yet.',
         'already_registered_in_that_country' => 'Another company here already has this number. If it is on a different register, say which register each one is on.',
+        'already_registered_by' => ':name already has this number. If it is on a different register, say which register each one is on.',
         'not_dissolved_but_dated' => 'Only a dissolved company has a day it was dissolved.',
         'not_in_that_country' => 'That place is in another country.',
         'a_registered_company_is_not_planned_again' => 'A company that was registered does not go back to being planned.',
