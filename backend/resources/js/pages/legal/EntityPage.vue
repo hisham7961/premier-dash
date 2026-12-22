@@ -8,6 +8,7 @@
 import { computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ActivitiesPart from '../../components/legal/entity/ActivitiesPart.vue';
+import AskButton from '../../components/AskButton.vue';
 import CompanyHere from '../../components/legal/entity/CompanyHere.vue';
 import DecisionsPart from '../../components/legal/entity/DecisionsPart.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
@@ -62,6 +63,7 @@ const says = computed(() => (company.value === null ? null : [
 
 <template>
   <LegalPage :title="title" :subtitle="says">
+    <template v-if="company" #actions><AskButton kind="legal_entity" :id="company.id" :label="title" /></template>
     <div v-if="company" class="company__state">
       <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />

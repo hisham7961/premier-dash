@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
+use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Jobs\Contracts\LegalWork;
@@ -78,10 +79,11 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
         MonitoringRuns $runs,
         CrossBorderReview $crossBorder,
         TaxStanding $standing,
+        LicenceRenewals $renewals,
     ): void {
         // The queue runs as nobody, so the job says whose records it may read: this entity's, and no
         // other's, for as long as it runs.
-        $summary = $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $crossBorder, $standing): ?array {
+        $summary = $context->runOnly($this->legalEntityId, function () use ($engine, $runs, $crossBorder, $standing, $renewals): ?array {
             $entity = LegalEntity::query()->find($this->legalEntityId);
 
             // A planned entity is not yet a legal person and owes nothing. An obligation recorded
@@ -99,6 +101,11 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
             // to. An answer that has not moved is not written twice, one that has moved has no
             // conclusion on it any more, and a run for a past period replaces nothing that stands today.
             $today = CarbonImmutable::parse($summary['as_of']);
+
+            // A licence whose renewal a rule dates now has no second duty beside that one.
+            if ($this->asOf === null) {
+                $renewals->bringUpToDate($entity);
+            }
 
             return [
                 ...$summary,

@@ -263,6 +263,15 @@ class LegalRuleVersion extends Model
         return $this->effective_to === null || $this->effective_to->toDateString() >= $date;
     }
 
+    /**
+     * Versions that are some place's law. One of a pack made up to try the software out is approved
+     * by the same steps and is nobody's, so it may not be found or cited as law.
+     */
+    public function scopeReal(Builder $query): Builder
+    {
+        return $query->whereHas('rule.pack', static fn (Builder $pack): Builder => $pack->real());
+    }
+
     /** Versions in force on a date, newest effective date first. */
     public function scopeInForceOn(Builder $query, string $date): Builder
     {

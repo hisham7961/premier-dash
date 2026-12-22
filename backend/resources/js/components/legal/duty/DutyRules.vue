@@ -54,9 +54,10 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
       <p class="answer__word"><StatusChip :tone="TONES[duty.applicability]" :label="t(`legal.duty.applicability.${duty.applicability}`)" /></p>
       <p class="answer__why">{{ said(duty.applies_because, locale) }}</p>
       <!-- Nobody recorded a duty that was read off the company's own record. -->
-      <p v-if="duty.origin === 'manual'" class="answer__quiet">
+      <p v-if="duty.origin === 'manual' || duty.came_from" class="answer__quiet">
         {{ duty.recorded_by ? t('legal.duty.byHand', { name: asWritten(duty.recorded_by) }) : '' }}
         <router-link v-if="duty.came_from?.link" class="answer__source" :to="duty.came_from.link">{{ isolateFigures(said(duty.came_from, locale)) }}</router-link>
+        <template v-else-if="duty.came_from">{{ isolateFigures(said(duty.came_from, locale)) }}</template>
         <bdi v-else-if="duty.manual_provenance">{{ duty.manual_provenance }}</bdi>
       </p>
     </div>

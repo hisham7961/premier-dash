@@ -17,6 +17,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/assistant.dart';
 import '../../theme/app_theme.dart';
@@ -86,7 +87,7 @@ class AttachmentBar extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2, bottom: 2),
               child: Text(
                 [
-                  strings.plural('assistant.filesOn', files.length),
+                  '${strings.plural('assistant.filesOn', files.length)}.',
                   if (unread > 0)
                     strings.plural('assistant.filesUnread', unread)
                   else if (flagged > 0)
@@ -95,7 +96,7 @@ class AttachmentBar extends StatelessWidget {
                     strings.plural('assistant.filesCarried', carried.length, {
                       'n': '${carried.length}',
                     }),
-                ].join(' · '),
+                ].join(' '),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: unread > 0 || flagged > 0
                       ? PremierColors.of(context).warning
@@ -316,7 +317,7 @@ class _FileRow extends StatelessWidget {
   /// from the word it belongs to, differently in a browser and on a handset.
   static String _whole(String run) => '$_isolate$run$_pop';
 
-  /// `CSV · 5 rows · 1 KB`, in the reader's language, with the figures isolated.
+  /// `CSV, 5 rows, 1 KB`, in the reader's language, with the figures isolated.
   static String read(Strings strings, Attachment file) {
     final parts = <String>[_whole(file.extension.toUpperCase())];
 
@@ -334,7 +335,7 @@ class _FileRow extends StatelessWidget {
 
     if (file.truncated) parts.add(strings('assistant.fileTruncated'));
 
-    return parts.join(' · ');
+    return Formats(strings.locale.languageCode).facts(parts);
   }
 
   /// Rounded, with a floor of one kilobyte — deliberately the same arithmetic as the

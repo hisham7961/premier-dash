@@ -166,7 +166,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                     const SizedBox(height: 4),
                   ],
                   Text(
-                    supplier.place ?? '—',
+                    supplier.place(formats) ?? '—',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -466,10 +466,7 @@ class _Facts extends StatelessWidget {
       // Not the name: the screen is already titled with it, and a card headed with the
       // same words twice tells the reader nothing the second time.
       title: strings('details.title'),
-      subtitle: [
-        data['city'],
-        data['country_name'],
-      ].whereType<String>().where((p) => p.isNotEmpty).join(' · '),
+      subtitle: formats.facts([data['city'] as String?, data['country_name'] as String?]),
       child: Column(
         children: [
           /*

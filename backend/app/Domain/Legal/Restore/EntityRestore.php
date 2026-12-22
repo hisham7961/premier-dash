@@ -33,7 +33,7 @@ final class EntityRestore
 {
     /** What is never taken from a copy, and why. */
     public const LEFT_ALONE = [
-        'user_legal_entity_access' => 'who may open it is decided now, and not by an old copy',
+        'user_legal_entity_access' => 'who may open it is decided now, and not by an old copy. An adviser\'s engagement comes back as a record, already ended',
         'legal_entity_companies' => 'a person matches a company to it again, because that is what opens it to the company',
         'audit_logs' => 'the audit log is only ever added to',
         'notifications' => 'an old notice would be sent a second time',
@@ -45,6 +45,9 @@ final class EntityRestore
         'legal_data_room_links' => 'revoked_at is null and expires_at > now()',
         'legal_guardrail_releases' => 'revoked_at is null and expires_at > now()',
     ];
+
+    /** What an adviser answered and asked hangs from the engagement it was done under. */
+    private const ENGAGEMENTS = ['user_legal_entity_access' => '%1$s.legal_entity_id = :entity and %1$s.discipline is not null'];
 
     private const AT_A_TIME = 200;
 
@@ -89,6 +92,7 @@ final class EntityRestore
                 $this->bring($copy, $legalEntityId, $report);
                 $this->setAsideWhatIsHere($report);
                 $this->leaveOutWhatIsStillUsable($report);
+                $this->endEveryEngagement($report);
                 $this->followTheLinks($copy, $legalEntityId, $report);
 
                 if ($report->refused === []) {
@@ -153,11 +157,11 @@ final class EntityRestore
             where k.contype = 'f' and s.nspname = current_schema() order by 2, 1
             SQL));
 
-        $this->rowsOf = ['legal_entities' => '%s.id = :entity'];
+        $this->rowsOf = ['legal_entities' => '%1$s.id = :entity', ...self::ENGAGEMENTS];
 
         foreach ($this->columns as $table => $columns) {
             if (in_array('legal_entity_id', $columns, true) && ! isset(self::LEFT_ALONE[$table])) {
-                $this->rowsOf[$table] = '%s.legal_entity_id = :entity';
+                $this->rowsOf[$table] = '%1$s.legal_entity_id = :entity';
             }
         }
 
@@ -225,7 +229,7 @@ final class EntityRestore
     /** The condition that picks this entity's rows of a table out of the copy, on the alias `t`. */
     private function picks(string $table, RestoredCopy $copy, string $as = 't'): string
     {
-        if (str_contains($this->rowsOf[$table], '%s')) {
+        if (str_contains($this->rowsOf[$table], '%1$s')) {
             return sprintf($this->rowsOf[$table], $as);
         }
 
@@ -265,6 +269,21 @@ final class EntityRestore
             $report->count($table, 'left_out', $left);
             $report->note("{$table}: left out, because it could still be used", $left);
         }
+    }
+
+    /**
+     * An engagement that stood in the copy comes back as one that is over: on the day another was given
+     * to the same adviser since, or now. It says who was asked and by whom, and lets nobody in.
+     */
+    private function endEveryEngagement(RestoreReport $report): void
+    {
+        $ended = DB::affectingStatement(<<<'SQL'
+            update restoring_user_legal_entity_access r set revoked_reason = ?, revoked_at = least(?::timestamp, (
+                select min(coalesce(l.starts_at, l.created_at)) from user_legal_entity_access l
+                where l.user_id = r.user_id and l.legal_entity_id = r.legal_entity_id and coalesce(l.starts_at, l.created_at) >= coalesce(r.starts_at, r.created_at)))
+            where r.revoked_at is null and r.expires_at > ?::timestamp
+            SQL, ['Put back from a copy, as a record. أُعيد من نسخة محفوظة، كسجلّ فقط.', now(), now()]);
+        $report->note('user_legal_entity_access: an engagement that still ran comes back ended', $ended);
     }
 
     /** Until every row names only what is here or comes back with it. */

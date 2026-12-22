@@ -78,6 +78,7 @@ final class CashFlowStatement implements JsonSerializable
      * @param  array<string, Metric>  $supposed  bucket key → money out that only a scenario supposes
      * @param  array<string, Metric>  $taxFiled  bucket key → how much of the outflow is tax on a return
      * @param  array<string, Metric>  $taxWorkedOut  bucket key → tax the rules work out to and nobody has filed
+     * @param  array<string, Metric>  $legalCosts  bucket key → legal costs agreed on the register, on no bill
      * @param  list<string>  $strata  which strata the flows were drawn from
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $inputs  what each component contributed, for the payload
@@ -95,6 +96,7 @@ final class CashFlowStatement implements JsonSerializable
         array $supposed,
         array $taxFiled,
         array $taxWorkedOut,
+        array $legalCosts,
         array $strata,
         array $warnings,
         array $inputs,
@@ -114,6 +116,7 @@ final class CashFlowStatement implements JsonSerializable
             $planOut = $plannedOut[$key] ?? Metric::ok(Money::zero($currency));
             $suppose = $supposed[$key] ?? Metric::ok(Money::zero($currency));
             $taxEstimate = $taxWorkedOut[$key] ?? Metric::ok(Money::zero($currency));
+            $agreed = $legalCosts[$key] ?? Metric::ok(Money::zero($currency));
 
             $recorded = $record->step($key, $in, $out);
             // The assumed chain carries every hole the record chain has, plus its own: a balance
@@ -122,7 +125,7 @@ final class CashFlowStatement implements JsonSerializable
                 $key,
                 $in,
                 $out,
-                extraOut: [$assume, $planOut, $suppose, $taxEstimate],
+                extraOut: [$assume, $planOut, $suppose, $taxEstimate, $agreed],
                 extraIn: [$planIn],
                 inherited: $recorded['broken'],
             );
@@ -145,6 +148,7 @@ final class CashFlowStatement implements JsonSerializable
                 // the tax nobody has filed yet, which only the assumed balance includes.
                 'tax_in_outflow' => $taxFiled[$key] ?? Metric::ok(Money::zero($currency)),
                 'tax_worked_out' => $taxEstimate,
+                'legal_costs_agreed' => $agreed,
                 'opening_with_assumptions' => $assuming['opening'],
                 'closing_with_assumptions' => $assuming['closing'],
                 'stratum' => $stratum,
@@ -199,6 +203,7 @@ final class CashFlowStatement implements JsonSerializable
                 'supposed_outflow' => $withheld,
                 'tax_in_outflow' => $withheld,
                 'tax_worked_out' => $withheld,
+                'legal_costs_agreed' => $withheld,
                 'opening_with_assumptions' => $withheld,
                 'closing_with_assumptions' => $withheld,
                 'stratum' => Stratum::ACTUAL,

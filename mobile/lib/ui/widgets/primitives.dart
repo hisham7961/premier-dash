@@ -88,6 +88,28 @@ class ScreenTitle extends StatelessWidget {
 String isolated(String text) =>
     '${Formats.firstStrongIsolate}$text${Formats.popDirectionalIsolate}';
 
+/// A few short facts on one line, each a text of its own.
+///
+/// Space keeps them apart, and what does not fit goes on beneath. To a screen reader the line stays
+/// one thing to stop at.
+class FactsLine extends StatelessWidget {
+  const FactsLine(this.facts, {super.key, this.style});
+
+  final List<String> facts;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Wrap(
+      spacing: 14,
+      runSpacing: 2,
+      children: [
+        for (final fact in facts) Text(fact, textDirection: directionOf(fact), style: style),
+      ],
+    ),
+  );
+}
+
 /// A sentence somebody wrote, in the direction of its own language and with every figure in it in
 /// order. [isolated] alone gives the first without the second: inside it, "49%" after an Arabic
 /// word is still drawn "%49".

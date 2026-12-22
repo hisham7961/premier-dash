@@ -66,7 +66,7 @@ final class EvaluationReplay
      */
     private function applicability(LegalObligationEvaluation $kept, array $basis): array
     {
-        /** @var list<array{contribution_id: int, rule_version_id: int, says: ?string, answered: string, reasoned: string}> $rules */
+        /** @var list<array{contribution_id: int, rule_version_id: int, says: ?string, answered: string, reasoned: string, doubt?: string}> $rules */
         $rules = array_values((array) ($basis['rules'] ?? []));
 
         if ($rules === []) {
@@ -106,6 +106,7 @@ final class EvaluationReplay
 
             try {
                 $verdict = $version->evaluate($read);
+                $verdict = is_string($rule['doubt'] ?? null) ? $verdict->leftOpenBecause($rule['doubt']) : $verdict;
             } catch (Throwable) {
                 return [null, ['a_rule_version_could_not_be_evaluated']];
             }

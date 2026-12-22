@@ -277,7 +277,7 @@ void main() {
       expect(find.text('How this was made'), findsOneWidget);
       // Twice, and both are wanted: the method that was used, and the chip offering it.
       expect(find.text('Straight-line trend'), findsNWidgets(2));
-      expect(find.text('Straight-line trend · used'), findsOneWidget);
+      expect(find.text('Straight-line trend (used)'), findsOneWidget);
       // The measured error, with its currency, rather than a bare number.
       expect(find.text('49,080.730 KWD'), findsWidgets);
       expect(find.textContaining('it is not a commitment', findRichText: true), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
 
       expect(find.text('نظرة مستقبلية'), findsOneWidget);
       expect(find.text('الاتجاه الخطي'), findsNWidgets(2));
-      expect(find.text('الاتجاه الخطي · المستخدمة'), findsOneWidget);
+      expect(find.text('الاتجاه الخطي (المستخدمة)'), findsOneWidget);
       expect(find.text('كيف جرى حساب هذا'), findsOneWidget);
       expect(find.textContaining('أدنى من المعتاد'), findsOneWidget);
     });

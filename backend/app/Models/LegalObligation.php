@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\Reading\Clause;
+use App\Domain\Legal\Obligations\Happening;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\RecordPage;
@@ -311,8 +312,9 @@ class LegalObligation extends Model
     }
 
     /**
-     * Where a duty no rule produced came from, as a sentence with the record it speaks of, or null
-     * where nothing but a person's word is behind it.
+     * What a duty came from other than a rule: the paper or the licence it rests on, or the thing
+     * that happened and set the rule off. A sentence with the record it speaks of, or null where
+     * there is nothing to point at.
      *
      * A paper is told by its number, for the reason {@see manualTitle()} gives. Whoever may open it
      * reads its name there.
@@ -326,6 +328,12 @@ class LegalObligation extends Model
                 ...DocumentDuties::source((string) $this->trigger_key, (int) $this->due_document_id),
                 'link' => RecordPage::of(RecordPage::PAGES[LegalDocument::class].$this->due_document_id, (int) $this->legal_entity_id),
             ];
+        }
+
+        $event = $this->applicability_reason['event'] ?? null;
+
+        if (is_array($event)) {
+            return Happening::said($event, (int) $this->legal_entity_id);
         }
 
         return $this->obligation_key !== LicenceRenewals::DUTY ? null : [

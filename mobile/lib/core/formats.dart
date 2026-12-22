@@ -68,11 +68,17 @@ class Formats {
     return _latinDigits(DateFormat('d MMM', locale).format(parsed));
   }
 
-  String dateTime(String? iso) {
-    final parsed = _parse(iso);
-    if (parsed == null) return '—';
+  String dateTime(String? iso) => _moment(_parse(iso));
+
+  /// A moment by the clock of the place it was written for: `2026-12-23T06:00:00+03:00` is six
+  /// o'clock there, wherever this phone is and whatever clock the business keeps.
+  String dateTimeThere(String iso) =>
+      _moment(DateTime.tryParse(iso.replaceFirst(RegExp(r'(Z|[+-]\d{2}:?\d{2})$'), 'Z')));
+
+  String _moment(DateTime? at) {
+    if (at == null) return '—';
     final comma = arabic ? '،' : ',';
-    return _latinDigits(DateFormat('d MMM y$comma HH:mm', locale).format(parsed));
+    return _latinDigits(DateFormat('d MMM y$comma HH:mm', locale).format(at));
   }
 
   String time(String? iso) {
@@ -153,6 +159,15 @@ class Formats {
     final head = items.sublist(0, items.length - 1).join(arabic ? '، ' : ', ');
     return arabic ? '$head و${items.last}' : '$head and ${items.last}';
   }
+
+  /// Facts of different kinds as one string, a city and its country: a comma and never an "and".
+  ///
+  /// Each is kept whole, or a Latin code would trade places with the Arabic word beside it.
+  String facts(Iterable<String?> facts) => [
+    for (final fact in facts)
+      if (fact != null && fact.isNotEmpty)
+        fact.contains(firstStrongIsolate) ? fact : '$firstStrongIsolate$fact$popDirectionalIsolate',
+  ].join(arabic ? '، ' : ', ');
 
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;

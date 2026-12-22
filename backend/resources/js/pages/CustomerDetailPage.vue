@@ -33,7 +33,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
+import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
@@ -198,7 +198,7 @@ watch(() => route.params.id, () => load());
         <template v-else>
             <PageHeader
                 :title="customer.name"
-                :subtitle="[customer.city, customer.country_name].filter(Boolean).join(' · ') || null"
+                :subtitle="formatFacts([customer.city, customer.country_name], locale) || null"
                 show-range
                 @open-filters="filterOpen = true"
             >

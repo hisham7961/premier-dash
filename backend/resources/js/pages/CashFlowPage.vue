@@ -32,6 +32,7 @@ import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import TrendChart from '../components/TrendChart.vue';
 import DataTable from '../components/DataTable.vue';
+import LegalPayments from '../components/legal/LegalPayments.vue';
 import ScenarioPayments from '../components/legal/scenario/ScenarioPayments.vue';
 import TaxPayments from '../components/legal/tax/TaxPayments.vue';
 import UiButton from '../components/UiButton.vue';
@@ -89,8 +90,8 @@ const scenarios = computed(() => (meta.value?.scenarios ?? []).map((key) => ({
     label: t(`cashFlow.scenario.${key}`, {}, key),
 })));
 
-/** What the server says of a scenario or of the taxes stands beside them; the rest is about the balance. */
-const ABOUT = { scenario: /^a_scenario_/, taxes: /^tax_/ };
+/** What the server says of a scenario, of the taxes or of legal costs stands beside them; the rest is about the balance. */
+const ABOUT = { scenario: /^a_scenario_/, taxes: /^tax_/, legal: /^legal_costs_/ };
 const isAbout = (code, subject) => ABOUT[subject].test(code ?? '');
 const sentences = (subject) => (plan.value?.warnings ?? [])
     .filter(({ code }) => (subject === null ? !Object.keys(ABOUT).some((one) => isAbout(code, one)) : isAbout(code, subject)))
@@ -100,6 +101,7 @@ const sentences = (subject) => (plan.value?.warnings ?? [])
 const warnings = computed(() => sentences(null));
 const supposed = computed(() => plan.value?.inputs?.legal_scenario ?? null);
 const taxes = computed(() => (plan.value?.inputs?.taxes?.items?.length > 0 ? plan.value.inputs.taxes : null));
+const legalCosts = computed(() => (plan.value?.inputs?.legal_costs?.items?.length > 0 ? plan.value.inputs.legal_costs : null));
 
 /** Why the scenario asked for could not be laid in. A statement without it would read as its answer. */
 const notLaidIn = computed(() => {
@@ -224,7 +226,6 @@ watch(() => filters.currency, reload);
                 </p>
                 <p class="headline__when">
                     {{ t('cashFlow.minimumOn', { date: formatDate(plan.minimum_on, locale) }) }}
-                    ·
                     {{ t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) }) }}
                 </p>
 
@@ -329,6 +330,7 @@ watch(() => filters.currency, reload);
             </UiCard>
 
             <TaxPayments v-if="taxes" :taxes="taxes" :said="sentences('taxes')" />
+            <LegalPayments v-if="legalCosts" :costs="legalCosts" :said="sentences('legal')" />
 
             <!-- Owner assumptions, kept visibly apart from everything measured. -->
             <UiCard :title="t('cashFlow.assumptionsTitle')" :subtitle="t('cashFlow.assumptionsSubtitle')" padded>

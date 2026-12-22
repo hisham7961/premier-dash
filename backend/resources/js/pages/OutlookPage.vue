@@ -92,7 +92,7 @@ const grainOptions = computed(() => [
         // The bucket first and the marker after it, so the word that matters survives a
         // narrow select: a native option clips, it does not ellipsise.
         label: chosenGrain.value
-            ? `${grainName(chosenGrain.value)} · ${t('outlook.automaticBucket')}`
+            ? `${grainName(chosenGrain.value)} (${t('outlook.automaticBucket')})`
             : t('outlook.automaticBucket'),
     },
     ...grains.value.map((grain) => ({ value: grain.id, label: grainName(grain) })),
@@ -226,7 +226,7 @@ const consideredRows = computed(() =>
     (projection.value?.considered ?? []).map((entry) => ({
         id: entry.method,
         label: (locale.value === 'ar' ? entry.label_ar : entry.label)
-            + (entry.method === projection.value?.method ? ` · ${t('outlook.chosen')}` : ''),
+            + (entry.method === projection.value?.method ? ` (${t('outlook.chosen')})` : ''),
         // Under the method's own name, so the three figure columns stay columns of figures.
         note: sharedReason.value ? null : reasonOf(entry.accuracy),
         mae: printed(entry.accuracy?.mae),

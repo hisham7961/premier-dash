@@ -4,12 +4,14 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
+import '../../../models/ask_about.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
+import '../ask_sheet.dart';
 import 'act_sheet.dart';
 import 'case_screen.dart';
 import 'document_acts.dart';
@@ -57,6 +59,20 @@ class _Paper extends PaperPart {
 
     return [
       _head(),
+      // One that is privileged is given to no assistant.
+      if (paper['classification'] == 'contract' && paper['privilege'] == null)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AskAboutButton(
+            auth: desk.auth,
+            filters: desk.filters,
+            subject: AskSubject(
+              kind: AskSubject.agreement,
+              id: '$id',
+              label: titleOf(strings, paper) ?? w('nameWithheld'),
+            ),
+          ),
+        ),
       ActRow([
         if (paper['may_download'] == true)
           RecordAct(

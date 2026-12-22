@@ -31,6 +31,7 @@ import 'duty_pieces.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
+import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 import 'searched_list.dart';
 
@@ -256,6 +257,7 @@ class _InboxState extends State<_Inbox> {
       work: _work,
       open: leads(item['link']),
       record: leads(item['record']),
+      link: leads,
     );
 
     final followed = _following
@@ -311,6 +313,7 @@ class _Item extends StatelessWidget {
     required this.work,
     required this.open,
     required this.record,
+    required this.link,
   });
 
   final Json item;
@@ -323,6 +326,9 @@ class _Item extends StatelessWidget {
   /// What a decision is about, on its own page. The row itself opens the request, where it is
   /// decided.
   final Future<void> Function()? record;
+
+  /// Opens any other address it names.
+  final VoidCallback? Function(String address) link;
 
   @override
   Widget build(BuildContext context) {
@@ -405,7 +411,9 @@ class _Item extends StatelessWidget {
                 strings('legal.inbox.stopped', {'reason': quoted(reason)}),
                 style: theme.textTheme.bodyMedium,
               ),
-            if (item['from'] != null)
+            if (item['from_the_officer'] != null)
+              OfficerMark(item['from_the_officer'], link: link)
+            else if (item['from'] != null)
               ProseText(
                 strings('legal.inbox.from', {
                   'name': named(mapOf(item['from'])['name']),

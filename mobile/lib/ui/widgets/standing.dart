@@ -120,16 +120,18 @@ class SegmentCard extends StatelessWidget {
             value: strings.plural('payment.days', evidence.daysSinceOrder, {
               'count': formats.count(evidence.daysSinceOrder),
             }),
-            note:
-                '${strings('segments.score', {'score': '${customer.recency}'})} · '
-                '${bandText(strings, formats, evidence.recencyBand)}',
+            notes: [
+              strings('segments.score', {'score': '${customer.recency}'}),
+              bandText(strings, formats, evidence.recencyBand),
+            ],
           ),
           _Fact(
             label: strings('segments.frequency'),
             value: formats.count(evidence.orders),
-            note:
-                '${strings('segments.score', {'score': '${customer.frequency}'})} · '
-                '${bandText(strings, formats, evidence.frequencyBand)}',
+            notes: [
+              strings('segments.score', {'score': '${customer.frequency}'}),
+              bandText(strings, formats, evidence.frequencyBand),
+            ],
           ),
           _Fact(
             label: strings('segments.monetary'),
@@ -139,9 +141,10 @@ class SegmentCard extends StatelessWidget {
               currency: evidence.currency,
               decimals: moneyDecimals([evidence.currencyDecimals]),
             ),
-            note:
-                '${strings('segments.score', {'score': '${customer.monetary}'})} · '
-                '${bandText(strings, formats, evidence.monetaryBand)}',
+            notes: [
+              strings('segments.score', {'score': '${customer.monetary}'}),
+              bandText(strings, formats, evidence.monetaryBand),
+            ],
           ),
           const SizedBox(height: 10),
           Text(
@@ -255,7 +258,7 @@ class PaymentCard extends StatelessWidget {
             _Fact(
               label: strings('payment.onTime'),
               value: formats.count(behaviour.onTime),
-              note: '${strings('payment.late')} ${formats.count(behaviour.late)}',
+              notes: ['${strings('payment.late')} ${formats.count(behaviour.late)}'],
             ),
           ],
           if (gaps.isNotEmpty) ...[
@@ -264,7 +267,7 @@ class PaymentCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  '· $line',
+                  line,
                   style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
                 ),
               ),
@@ -518,12 +521,12 @@ class SegmentRulesPanel extends StatelessWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, this.value, this.money, this.note});
+  const _Fact({required this.label, this.value, this.money, this.notes = const []});
 
   final String label;
   final String? value;
   final Widget? money;
-  final String? note;
+  final List<String> notes;
 
   @override
   Widget build(BuildContext context) {
@@ -548,9 +551,9 @@ class _Fact extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-              if (note != null)
+              for (final note in notes)
                 Text(
-                  note!,
+                  note,
                   style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11),
                 ),
             ],

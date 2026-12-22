@@ -59,6 +59,7 @@ return [
 
         'reference_needs_a_registered_outcome' => 'لا يكون للقرار رقم وتاريخ لدى الجهة إلا بعد أن تسجله.',
         'not_required_states_no_ground' => 'اذكر لماذا لا يلزم التسجيل، أو القاعدة التي تنص على ذلك.',
+        'the_ground_is_not_an_approved_rule' => 'اختر قاعدة معتمدة. لا تصلح لهذا مسودة ولا قاعدة مخترعة.',
         'this_is_the_last_proof_holding_the_entity_in_existence' => 'كان هذا آخر إثبات على وجود الشركة. ما زال سجلها يقول إنها مسجَّلة، ولا يتغير ذلك هنا من تلقاء نفسه.',
         'another_proof_from_this_counterpart_stands' => 'لهذا القرار إثبات مدوَّن من الجهة نفسها.',
 

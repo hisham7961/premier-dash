@@ -575,7 +575,7 @@ void main() {
 
       // Two of the five confirmed findings are critical: the selection says both numbers, so
       // a filtered list is never read as the whole of it.
-      expect(find.text('Confirmed · Critical ${_n('2/5')}'), findsOneWidget);
+      expect(find.text('${_n('Confirmed')}, ${_n('Critical')} ${_n('2/5')}'), findsOneWidget);
       expect(
         client.asked.where((uri) => uri.path.endsWith('/admin/data-quality')).length,
         before,

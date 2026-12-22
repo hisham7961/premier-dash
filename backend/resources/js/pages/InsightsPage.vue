@@ -316,11 +316,9 @@ watch(includeDismissed, load);
                                 {{ t(`insights.decision.${choice}`) }}
                             </UiButton>
 
-                            <span v-if="item.decision" class="decide__state">
-                                {{ t(`insights.decision.is.${item.decision.state}`) }}
-                                <template v-if="item.decision.follow_up_on">
-                                    · {{ formatDate(item.decision.follow_up_on, locale) }}
-                                </template>
+                            <span v-if="item.decision" class="decide__state facts-line">
+                                <span>{{ t(`insights.decision.is.${item.decision.state}`) }}</span>
+                                <span v-if="item.decision.follow_up_on">{{ formatDate(item.decision.follow_up_on, locale) }}</span>
                             </span>
                         </div>
                     </UiCard>

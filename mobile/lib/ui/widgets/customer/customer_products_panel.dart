@@ -487,8 +487,8 @@ class _ProductRow extends StatelessWidget {
           ],
           if (facts.isNotEmpty) ...[
             const SizedBox(height: 3),
-            Text(
-              facts.join(' · '),
+            FactsLine(
+              facts,
               style: theme.textTheme.bodySmall?.copyWith(color: colors.muted, fontSize: 11.5),
             ),
           ],
@@ -559,8 +559,8 @@ class _ProductRow extends StatelessWidget {
       strings('metric.estimateNote'),
     );
 
-    return '$figure · ${strings('metric.estimate')}'
-        '${basis == null ? '' : ' — $basis'}';
+    return '$figure (${strings('metric.estimate')})'
+        '${basis == null ? '' : ': $basis'}';
   }
 
   /// The share, as the server computed it: already a percentage, to four places, of which one is

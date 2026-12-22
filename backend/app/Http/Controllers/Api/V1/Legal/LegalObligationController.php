@@ -10,6 +10,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
 use App\Domain\Legal\Obligations\DeadlineResolver;
+use App\Domain\Legal\Obligations\DueDatesAhead;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
@@ -71,6 +72,7 @@ class LegalObligationController extends Controller
         private readonly EvidenceRegister $register,
         private readonly EntityClock $clock,
         private readonly AuditLogger $audit,
+        private readonly DueDatesAhead $ahead,
     ) {}
 
     /**
@@ -225,6 +227,8 @@ class LegalObligationController extends Controller
                 'due_from' => DeadlineResolver::countedFrom($row->due_basis),
                 // Whether that day is one people work there, and what the rule makes of it.
                 'due_day' => DayOff::of($row),
+                // When it comes back, under the versions approved so far. Not kept anywhere.
+                'next_dates' => $row->legalEntity === null ? [] : $this->ahead->of($row, $row->legalEntity),
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
                 'missing' => MissingFacts::of($row),

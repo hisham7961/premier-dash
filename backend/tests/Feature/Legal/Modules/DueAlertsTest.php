@@ -75,7 +75,7 @@ final class DueAlertsTest extends TestCase
 
         $said = Notification::query()->where('user_id', $this->officer->id)->sole();
         self::assertSame(['Licence or permit: 14 days left'], $this->heard());
-        self::assertStringContainsString('2026-06-29', (string) $said->body);
+        self::assertStringContainsString('29 June 2026', (string) $said->body);
         self::assertStringContainsString('14', (string) $said->title_ar);
         self::assertStringContainsString('يوماً', (string) $said->title_ar);
         self::assertSame("/legal/controls/licences_permits/records/{$id}?entity={$this->entity()->id}", $said->deep_link);

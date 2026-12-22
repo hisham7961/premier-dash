@@ -148,7 +148,7 @@ async function remove(row) {
 }
 
 function targetLabel(row) {
-    if (row.product) return `${row.product.name}${row.product.sku ? ` · ${row.product.sku}` : ''}`;
+    if (row.product) return `${row.product.name}${row.product.sku ? ` (${row.product.sku})` : ''}`;
     if (row.company) return row.company;
     return '—';
 }

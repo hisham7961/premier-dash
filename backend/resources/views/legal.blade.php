@@ -8,7 +8,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} · {{ config('premier.app_name', 'Premier Dashboard') }}</title>
+    <title>{{ $title }}{{ $language === 'ar' ? '،' : ',' }} {{ config('premier.app_name', 'Premier Dashboard') }}</title>
     <meta name="robots" content="noindex">
     <style>
         :root {

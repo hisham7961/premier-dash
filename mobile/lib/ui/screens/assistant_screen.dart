@@ -1093,7 +1093,7 @@ class AnswerTurn extends StatelessWidget {
                           children: [
                             TextSpan(text: about.label),
                             if (about.reference != null) ...[
-                              const TextSpan(text: ' · '),
+                              const TextSpan(text: '  '),
                               // Inline, but one object: a reference is a single token and
                               // line-breaking does not know that. Left as text, GLV-NIT-PF-L
                               // broke at its own hyphens and read as two different codes.
@@ -1665,7 +1665,7 @@ class _WideRow extends StatelessWidget {
         children: [
           if (title.isNotEmpty)
             Text(
-              title.join(' · '),
+              Formats(Localizations.localeOf(context).languageCode).facts(title),
               style: theme.textTheme.titleSmall,
               textDirection: directionOf(title.first),
             ),

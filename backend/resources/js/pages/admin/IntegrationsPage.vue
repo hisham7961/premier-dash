@@ -193,7 +193,7 @@ const label = (row, key) => (locale.value === 'ar' ? row[`${key}_ar`] : row[key]
                 <dl v-if="provider.secret_last_four" class="stored">
                     <div>
                         <dt>{{ t('admin.integrations.storedKey') }}</dt>
-                        <dd class="mono">···· {{ provider.secret_last_four }}</dd>
+                        <dd>{{ t('admin.odoo.keyInstalled', { last4: provider.secret_last_four }) }}</dd>
                     </div>
                     <div v-if="provider.secret_set_at">
                         <dt>{{ t('admin.integrations.storedOn') }}</dt>

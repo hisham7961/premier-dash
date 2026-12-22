@@ -167,7 +167,7 @@ final class EngagementController extends Controller
         ]);
     }
 
-    public function ask(Request $request, LegalEntity $entity, int $engagement, ReportRunner $files): JsonResponse
+    public function ask(Request $request, LegalEntity $entity, int $engagement): JsonResponse
     {
         $row = $this->of($entity, $engagement);
         $asked = $request->validate([
@@ -199,9 +199,10 @@ final class EngagementController extends Controller
             return Refusal::because($problems, self::WORDS);
         }
 
-        // A signature rests on this file, so it is kept past the day files are cleared away.
+        // A signature rests on this file, so it is kept past the day files are cleared away. Only then
+        // is the maker of files called for: it reads the books, and a question about a duty needs none.
         if ($file !== null && $file->held_for === null) {
-            $files->hold($file, ReportExport::HELD_FOR_REVIEW);
+            app(ReportRunner::class)->hold($file, ReportExport::HELD_FOR_REVIEW);
         }
 
         return response()->json(['data' => AdviceView::review($review->load(AdviceView::REVIEW_WITH), $by)], 201);

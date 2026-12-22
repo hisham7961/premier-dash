@@ -121,8 +121,8 @@ final class ClosingDeadlineDetector implements Detector
             companyId: $companyId,
             dedupeKey: "closing_unfinished:{$companyId}:{$date}:{$mark}",
             severity: $days <= 7 ? 'danger' : 'warning',
-            title: "A filing is due on {$date} and the closing is not finished",
-            titleAr: 'موعد تقديم إقرار في '.self::isolated($date).' والإقفال لم يكتمل',
+            title: 'A filing is due on '.PeriodName::day($date, 'en').' and the closing is not finished',
+            titleAr: 'موعد تقديم إقرار في '.PeriodName::day($date, 'ar').' والإقفال لم يكتمل',
             // A count after its noun, so that neither language needs another form of the noun.
             body: 'Closing periods: '.implode(', ', array_column($open, 'name')).". Steps still open: {$steps}. Missing information: {$missing}.",
             bodyAr: 'فترات الإقفال: '.implode('، ', array_map(self::isolated(...), array_column($open, 'name_ar')))
