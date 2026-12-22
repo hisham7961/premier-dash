@@ -147,7 +147,9 @@ final readonly class RuleReportRows implements RuleReports
                 'base' => $line->base?->decimal(),
                 'rate' => $line->rate,
                 'amount' => $line->amount?->decimal(),
-                'currency' => $line->amount === null && $line->base === null ? null : $worked->currency,
+                // A place may tax in a currency that is not the one the books are kept in.
+                'currency' => $line->amount === null && $line->base === null
+                    ? null : (($line->amount?->money() ?? $line->base?->money())->currency ?? $worked->currency),
                 'rule' => $rule?->title ?? $line->ruleKey,
                 'rule_ar' => $rule?->title_ar ?? $rule?->title ?? $line->ruleKey,
                 'rule_version' => $line->ruleVersionId,

@@ -36,8 +36,7 @@ final class ScenarioOutcome
 {
     /** Windows a limit may be measured over, in months. One that is not here may reach back further. */
     private const MONTHS_IN = [
-        'month' => 1, 'quarter' => 3, 'half_year' => 6, 'year' => 12, 'rolling_12_months' => 12,
-        'calendar_year' => 12, 'fiscal_year' => 12,
+        'month' => 1, 'quarter' => 3, 'half_year' => 6, 'year' => 12, 'calendar_year' => 12, 'fiscal_year' => 12,
     ];
 
     public function __construct(
@@ -234,7 +233,8 @@ final class ScenarioOutcome
         }
 
         $entry['supposed_period'] = $period;
-        $months = self::MONTHS_IN[$entry['measured_over'] ?? ''] ?? null;
+        $window = (string) ($entry['measured_over'] ?? '');
+        $months = RuleOutcome::rollingMonths($window) ?? self::MONTHS_IN[$window] ?? null;
         $covered = CarbonImmutable::parse($period['from'])->diffInMonths(CarbonImmutable::parse($period['to'])->addDay());
 
         if ($entry['crossed'] !== false || ($months !== null && $covered >= $months)) {

@@ -61,6 +61,8 @@ class LegalTaxAdjustmentController extends Controller
         foreach (LegalTaxAdjustment::DIRECTIONS as $direction) {
             $rules[$direction] = array_map(static fn (array $rule): array => [
                 'key' => $rule['key'], 'title' => $rule['title'], 'title_ar' => $rule['title_ar'], 'rate' => $rule['rate'],
+                // A country and a state in it may each make an adjustment of its own.
+                'jurisdiction_id' => $rule['jurisdiction_id'], 'place' => $rule['place'], 'place_ar' => $rule['place_ar'],
             ], $this->adjustments->rulesFor($entity, $direction, $asked['to']));
         }
 
@@ -68,6 +70,7 @@ class LegalTaxAdjustmentController extends Controller
             'adjustments' => $this->adjustments->standing($entity, (int) $asked['company_id'], $asked['from'], $asked['to'])
                 ->map(static fn (LegalTaxAdjustment $row): array => [
                     'id' => (int) $row->id,
+                    'jurisdiction_id' => (int) $row->jurisdiction_id,
                     'direction' => $row->direction,
                     'name' => $row->name,
                     'rule_key' => $row->rule_key,
@@ -92,6 +95,7 @@ class LegalTaxAdjustmentController extends Controller
             // Both may be left out: that an adjustment is wanted is worth recording before anybody
             // knows the rule or the amount. The tax is then unknown, and says so.
             'rule_key' => ['nullable', 'string', 'max:160'],
+            'jurisdiction_id' => ['nullable', 'integer'],
             'amount' => ['nullable', 'decimal:0,6', 'min:0', 'max:'.self::WIDEST],
             'basis' => ['required', 'string', 'min:12', 'max:4000'],
         ]);

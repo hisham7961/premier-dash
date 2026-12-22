@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Rules;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Products\ProductRequirement;
+use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use Brick\Math\BigDecimal;
 
@@ -95,12 +97,19 @@ final class RuleOutcome
      * three packs are three strings nothing can group, and a coverage report that cannot group them
      * reports three regimes where there is one.
      *
+     * A law that looks back over some other number of months than twelve is written the same way as
+     * the one that does: `rolling_6_months`, `rolling_24_months`. One spelling for each length, so
+     * two packs that mean the same window still say the same word. {@see self::isPeriod()} knows both.
+     *
      * @var list<string>
      */
     public const PERIODS = [
         'day', 'month', 'quarter', 'half_year', 'year',
         'rolling_12_months', 'calendar_year', 'fiscal_year', 'since_inception', 'per_transaction',
     ];
+
+    /** The longest a window may look back, in months. A longer one is a mistyped number. */
+    public const LONGEST_WINDOW = 120;
 
     /**
      * What a due date is counted from.
@@ -169,7 +178,8 @@ final class RuleOutcome
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
      * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
-     * `period_days` (1-366).
+     * `period_days` (1-366), `currency` (three capital letters), `price_treatment`, `taxable_base`
+     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -242,6 +252,14 @@ final class RuleOutcome
             // simply larger than the law asks for, with every rule version cited correctly
             // underneath it.
             'tax' => ['tax_type', false],
+            // What the rate is a share of, whether the price already holds the tax, and the
+            // currency the tax is worked out in with the day whose exchange rate brings an amount
+            // into it. All optional for the reason `tax` is. Where a rule does not say, the
+            // ordinary reading is used and the working says that the rule did not.
+            'taxable_base' => ['taxable_base', false],
+            'price_treatment' => ['price_treatment', false],
+            'tax_currency' => ['currency', false],
+            'conversion_basis' => ['conversion_basis', false],
         ],
 
         self::EXEMPTION => [
@@ -249,6 +267,13 @@ final class RuleOutcome
             'full' => ['boolean', false],
             'rate' => ['decimal', false],
             'unit' => ['unit', false],
+            // Which tax it relieves, and what it does to a sale it covers. An exempt sale and one
+            // taxed at nought both bear no tax, and only the second is still a taxable sale: which
+            // of the two it is decides what a registration limit counts and what tax on purchases
+            // may be recovered, so it is for the rule to say. An exemption that names no treatment
+            // may be from a duty and not from a charge.
+            'tax' => ['tax_type', false],
+            'treatment' => ['relief_treatment', false],
         ],
 
         self::DUE_DATE => [
@@ -378,7 +403,7 @@ final class RuleOutcome
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
             'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
-            'period' => is_string($value) && in_array($value, self::PERIODS, true) ? [] : $wrong,
+            'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
             'boolean' => is_bool($value) ? [] : $wrong,
             // A tax this platform knows. An unknown name is refused rather than stored: a rate
@@ -403,6 +428,11 @@ final class RuleOutcome
             'product_subject' => in_array($value, ProductRequirement::SUBJECTS, true) ? [] : $wrong,
             'product_requirement' => in_array($value, ProductRequirement::REQUIREMENTS, true) ? [] : $wrong,
             'cross_border_question' => in_array($value, CrossBorderVocabulary::QUESTIONS, true) ? [] : $wrong,
+            'currency' => is_string($value) && preg_match('/^[A-Z]{3}$/', $value) === 1 ? [] : $wrong,
+            'price_treatment' => in_array($value, RateTerms::PRICE_TREATMENTS, true) ? [] : $wrong,
+            'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
+            'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
+            'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -483,6 +513,14 @@ final class RuleOutcome
             }
         }
 
+        if ($kind === self::RATE) {
+            $problems = array_merge($problems, RateTerms::problemsWith($outcome));
+        }
+
+        if ($kind === self::EXEMPTION) {
+            $problems = array_merge($problems, TaxRelief::problemsWith($outcome));
+        }
+
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {
             $problems[] = 'a_full_exemption_has_no_rate:exemption';
         }
@@ -513,6 +551,20 @@ final class RuleOutcome
         }
 
         return $problems;
+    }
+
+    /** Whether a rule may state this as the period something is measured over or repeats on. */
+    public static function isPeriod(mixed $value): bool
+    {
+        return is_string($value) && (in_array($value, self::PERIODS, true) || self::rollingMonths($value) !== null);
+    }
+
+    /** How many months a rolling window looks back over, or null for a period that is not one. */
+    public static function rollingMonths(string $period): ?int
+    {
+        return preg_match('/^rolling_([1-9][0-9]{0,2})_months$/', $period, $found) === 1 && (int) $found[1] <= self::LONGEST_WINDOW
+            ? (int) $found[1]
+            : null;
     }
 
     /**

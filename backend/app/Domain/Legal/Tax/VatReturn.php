@@ -16,7 +16,7 @@ use App\Domain\Money\MoneySum;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
-use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * What a value added tax return for one set of books would say, worked out from approved rules.
@@ -56,7 +56,8 @@ final class VatReturn
         private readonly CreditLines $credits = new CreditLines,
     ) {}
 
-    public function of(Company $book, LegalEntity $entity, string $from, string $to): TaxComputation
+    /** @param  bool  $naming  whether each working names the lines it read, for one that is to be kept */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, bool $naming = false): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
 
@@ -68,7 +69,7 @@ final class VatReturn
             );
         }
 
-        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book);
+        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book, $naming);
 
         if ($position['basis']['rates_in_force'] === [] && $position['basis']['rules_ambiguous'] === []) {
             return TaxComputation::refused(
@@ -78,6 +79,16 @@ final class VatReturn
             );
         }
 
+        /** @var TaxCurrency|null $in */
+        $in = $position['tax_currency'];
+        $currency = $in->code ?? $currency;
+
+        if ($position['tax_currency_problem'] !== null) {
+            $why = $position['tax_currency_problem'];
+
+            return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $why->detail, (string) $why->detailAr);
+        }
+
         $sales = $this->onSales($position, $currency);
         $output = TaxComputation::total(
             $sales, $currency,
@@ -85,7 +96,7 @@ final class VatReturn
             'كل نوع من المبيعات بالنسبة التي اعتمدتها القاعدة له.',
         );
 
-        $purchases = $this->onPurchases($book, $entity, $from, $to, $currency);
+        $purchases = $this->onPurchases($book, $entity, $from, $to, $in ?? TaxCurrency::ofTheBooks($currency, $to), $naming);
         $input = TaxComputation::total(
             $purchases, $currency,
             'The tax suppliers charged, in the part an approved rule lets the business recover.',
@@ -97,10 +108,10 @@ final class VatReturn
         return new TaxComputation(self::KIND, $from, $to, $currency, [
             TaxComputationLine::heading('sales', 'Tax on sales', 'الضريبة على المبيعات'),
             ...$sales,
-            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output),
+            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, madeOf: TaxComputation::adding($sales)),
             TaxComputationLine::heading('purchases', 'Tax on purchases', 'الضريبة على المشتريات'),
             ...$purchases,
-            new TaxComputationLine(self::INPUT_TAX, TaxComputationLine::TOTAL, 'Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', $input),
+            new TaxComputationLine(self::INPUT_TAX, TaxComputationLine::TOTAL, 'Input tax that may be recovered', 'ضريبة المدخلات القابلة للاسترداد', $input, madeOf: TaxComputation::adding($purchases)),
             TaxComputationLine::heading('credits', 'Adjustments', 'التعديلات'),
             ...$adjustments,
             new TaxComputationLine(self::ADJUSTMENTS, TaxComputationLine::TOTAL, 'Adjustments counted', 'التعديلات المحتسبة', $adjusted),
@@ -122,26 +133,7 @@ final class VatReturn
         $lines = [];
 
         foreach ($shapes as $place => $shape) {
-            [$during, $duringAr] = self::during($shape['from'], $shape['to'], $cut);
-
-            /** @var Metric $base */
-            $base = $shape['base'];
-            $money = $base->money()?->rounded();
-            $decided = $shape['rate'] !== null && $money !== null;
-
-            $lines[] = new TaxComputationLine(
-                'sales:'.$place, TaxComputationLine::LINE,
-                SaleAttribute::describe($shape['attributes'], false).$during,
-                SaleAttribute::describe($shape['attributes'], true).$duringAr,
-                match (true) {
-                    $decided => Metric::estimated(TaxComputation::shareOf($money, (string) $shape['rate']), 'The approved rate on these sales.', [], 'النسبة المعتمدة على هذه المبيعات.'),
-                    $shape['rate'] === null => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $shape['reason'], [], $shape['reason_ar']),
-                    default => $base,
-                },
-                $base, $shape['rate'], $shape['rule_key'], $shape['rule_version_id'],
-                $decided ? self::worked($money, (string) $shape['rate'], (string) $shape['rule_key'], (int) $shape['rule_version_id'], false) : null,
-                $decided ? self::worked($money, (string) $shape['rate'], (string) $shape['rule_key'], (int) $shape['rule_version_id'], true) : null,
-            );
+            $lines[] = TaxComputationLine::ofSales('sales:'.$place, $shape, ...self::during($shape['from'], $shape['to'], $cut));
         }
 
         /** @var Metric $covered */
@@ -163,7 +155,7 @@ final class VatReturn
      *
      * @return list<TaxComputationLine>
      */
-    private function onPurchases(Company $book, LegalEntity $entity, string $from, string $to, string $currency): array
+    private function onPurchases(Company $book, LegalEntity $entity, string $from, string $to, TaxCurrency $in, bool $naming): array
     {
         $jurisdiction = (int) $entity->jurisdiction_id;
         $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::VAT, RateBasis::INPUT_TAX));
@@ -171,7 +163,8 @@ final class VatReturn
 
         foreach ($stretches as ['from' => $first, 'to' => $last]) {
             [$during, $duringAr] = self::during($first, $last, count($stretches) > 1);
-            $charged = $this->charged((int) $book->id, $first, $last, $currency);
+            $rows = PostedTax::rows([(int) $book->id], $first, $last, Invoice::SUPPLIER_TYPES, $naming);
+            $charged = $this->charged((int) $book->id, $first, $last, $rows, $in);
             $money = $charged->money()?->rounded();
 
             $lines[] = new TaxComputationLine(
@@ -191,11 +184,13 @@ final class VatReturn
                 $rate === null => self::recoverable($first, $during, $duringAr, Metric::estimated(
                     $money, 'No tax was charged on purchases in these days.', [], 'لم تُحمَّل ضريبة على المشتريات في هذه المدة.',
                 ), $charged),
-                default => self::recoverable($first, $during, $duringAr, Metric::estimated(
-                    TaxComputation::shareOf($money, $rate['rate']),
-                    'The approved share of the tax suppliers charged.', [],
-                    'النسبة المعتمدة من الضريبة التي حمّلها الموردون.',
-                ), $charged, $rate, $money),
+                default => self::recoverable($first, $during, $duringAr, null, $charged, $rate, TaxWorking::at(
+                    $rows->map(static fn (\stdClass $row): array => [
+                        'amount' => (string) $row->tax, 'code' => (string) $row->code,
+                        'date' => (string) $row->date, 'company_id' => (int) $row->company_id,
+                    ])->all(),
+                    PostedTax::named($rows), $in, $rate,
+                )),
             };
         }
 
@@ -203,31 +198,41 @@ final class VatReturn
     }
 
     /** @param  array{rate: string, rule_key: string, rule_version_id: int, title: string, title_ar: string}|null  $rate */
-    private static function recoverable(string $from, string $during, string $duringAr, Metric $amount, Metric $charged, ?array $rate = null, ?Money $money = null): TaxComputationLine
+    private static function recoverable(string $from, string $during, string $duringAr, ?Metric $amount, Metric $charged, ?array $rate = null, TaxWorking|Metric|null $working = null): TaxComputationLine
     {
+        $worked = $working instanceof TaxWorking ? $working : null;
+        [$how, $howAr] = $worked?->inWords() ?? [null, null];
+
         return new TaxComputationLine(
             'purchases:'.$from.':recoverable', TaxComputationLine::LINE,
             'Recoverable'.$during, 'القابل للاسترداد'.$duringAr,
-            $amount, $charged,
-            $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null,
-            $rate === null || $money === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], false),
-            $rate === null || $money === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], true),
+            $amount ?? ($worked === null ? $charged : Metric::estimated(
+                $worked->tax, 'The approved share of the tax suppliers charged.', [],
+                'النسبة المعتمدة من الضريبة التي حمّلها الموردون.',
+            )),
+            $charged, $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null,
+            $how, $howAr, working: $worked,
         );
     }
 
-    /** The tax on supplier documents of these days, or why it cannot be added up. */
-    private function charged(int $companyId, string $from, string $to, string $currency): Metric
+    /**
+     * The tax on supplier documents of these days, or why it cannot be added up.
+     *
+     * @param  Collection<int, \stdClass>  $rows
+     */
+    private function charged(int $companyId, string $from, string $to, Collection $rows, TaxCurrency $in): Metric
     {
-        $short = PostedTax::whyIncomplete([$companyId], $from, $to, Invoice::SUPPLIER_TYPES);
+        $short = PostedTax::whyIncomplete([$companyId], $from, $to, Invoice::SUPPLIER_TYPES)
+            ?? $in->refusal($rows->pluck('code')->all());
 
         if ($short !== null) {
             return $short;
         }
 
-        $sum = new MoneySum($currency, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, CurrencyConverter::make());
 
-        foreach (PostedTax::rows([$companyId], $from, $to, Invoice::SUPPLIER_TYPES) as $row) {
-            $sum->add((string) $row->tax, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+        foreach ($rows as $row) {
+            $sum->add((string) $row->tax, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
         return Metric::summed($sum);
@@ -274,19 +279,15 @@ final class VatReturn
             default => ['Net payable', 'الصافي المستحق'],
         };
 
-        return [$lines, $adjusted, new TaxComputationLine(self::NET, TaxComputationLine::TOTAL, $label, $labelAr, $net, how: $net->basis, howAr: $net->basisAr)];
+        return [$lines, $adjusted, new TaxComputationLine(
+            self::NET, TaxComputationLine::TOTAL, $label, $labelAr, $net, how: $net->basis, howAr: $net->basisAr,
+            madeOf: [self::OUTPUT_TAX => 1, self::INPUT_TAX => -1, self::ADJUSTMENTS => -1],
+        )];
     }
 
     /** @return array{0: string, 1: string} */
     private static function during(string $from, string $to, bool $cut): array
     {
         return $cut ? [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to] : ['', ''];
-    }
-
-    private static function worked(Money $base, string $rate, string $rule, int $version, bool $arabic): string
-    {
-        return $arabic
-            ? $base->toDecimalString().' '.$base->currency.' بنسبة '.$rate.'% وفق القاعدة '.$rule.'، الإصدار '.$version.'.'
-            : $base->toDecimalString().' '.$base->currency.' at '.$rate.'% by rule '.$rule.', version '.$version.'.';
     }
 }

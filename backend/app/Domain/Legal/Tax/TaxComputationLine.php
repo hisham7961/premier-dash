@@ -42,11 +42,91 @@ final readonly class TaxComputationLine
         /** The place that charges it, where a tax is charged by place. */
         public ?string $place = null,
         public ?string $placeAr = null,
+        /** The steps the amount came from, where a rate or a relief was applied to something. */
+        public ?TaxWorking $working = null,
+        /** @var array<string, int> for a total, the lines it is made of and whether each adds or takes away */
+        public array $madeOf = [],
+        /** Whether what the steps come to is taken off the total this line goes into. */
+        public bool $isTakenOff = false,
     ) {}
 
     public static function heading(string $key, string $label, string $labelAr): self
     {
         return new self($key, self::HEADING, $label, $labelAr);
+    }
+
+    /**
+     * One kind of sale as {@see RateDecision} settled it: what was sold, the rate or the relief on
+     * it, what it comes to, and how.
+     *
+     * @param  array<string, mixed>  $group
+     */
+    public static function ofSales(string $key, array $group, string $during = '', string $duringAr = '', ?string $place = null, ?string $placeAr = null): self
+    {
+        /** @var TaxWorking|null $working */
+        $working = $group['working'];
+        [$how, $howAr] = $working?->inWords() ?? [null, null];
+
+        return new self(
+            $key, self::LINE,
+            SaleAttribute::describe($group['attributes'], false).$during,
+            SaleAttribute::describe($group['attributes'], true).$duringAr,
+            $group['tax'], $group['base'], $group['rate'], $group['rule_key'], $group['rule_version_id'],
+            $how, $howAr, $place, $placeAr, $working,
+        );
+    }
+
+    /** The same line as one of a place's own, where a working holds several places. */
+    public function ofPlace(string $prefix, string $place, string $placeAr): self
+    {
+        return new self(
+            $prefix.$this->key, $this->level, $this->label, $this->labelAr, $this->amount, $this->base, $this->rate,
+            $this->ruleKey, $this->ruleVersionId, $this->how, $this->howAr, $place, $placeAr, $this->working,
+            array_combine(array_map(static fn (string $key): string => $prefix.$key, array_keys($this->madeOf)), $this->madeOf),
+            $this->isTakenOff,
+        );
+    }
+
+    /**
+     * The line as it is kept: words, decimal strings and the steps, with nothing left to look up.
+     *
+     * @return array<string, mixed>
+     */
+    public function kept(): array
+    {
+        return [
+            'key' => $this->key,
+            'level' => $this->level,
+            'label' => $this->label,
+            'label_ar' => $this->labelAr,
+            'place' => $this->place,
+            'place_ar' => $this->placeAr,
+            'base' => self::figure($this->base),
+            'rate' => $this->rate,
+            'amount' => self::figure($this->amount),
+            'rule_key' => $this->ruleKey,
+            'rule_version_id' => $this->ruleVersionId,
+            'how' => $this->how,
+            'how_ar' => $this->howAr,
+            'working' => $this->working?->steps,
+            'is_taken_off' => $this->isTakenOff,
+            'made_of' => $this->madeOf,
+        ];
+    }
+
+    /** @return array{state: string, value: ?string, currency: ?string, reason: ?string, detail: ?string, detail_ar: ?string}|null */
+    private static function figure(?Metric $figure): ?array
+    {
+        $money = $figure?->money()?->rounded();
+
+        return $figure === null ? null : [
+            'state' => $figure->state,
+            'value' => $money?->toResponseString(),
+            'currency' => $money?->currency,
+            'reason' => $money === null ? $figure->reason : null,
+            'detail' => $money === null ? $figure->detail : $figure->basis,
+            'detail_ar' => $money === null ? $figure->detailAr : $figure->basisAr,
+        ];
     }
 
     /** A line that goes into the total and has no figure to put there. */

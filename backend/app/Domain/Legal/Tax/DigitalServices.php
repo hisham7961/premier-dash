@@ -91,7 +91,7 @@ final readonly class DigitalServices
 
         return [
             'base' => $base,
-            'estimated' => self::estimateOf($base, $places, $rules, $ambiguous, (string) $currency),
+            'estimated' => self::estimateOf($base, $places, $rules, $ambiguous, (string) $currency, $to),
             'places' => $places,
             'waiting_for' => array_map(static fn (array $one): array => array_diff_key($one, ['where' => true]), $waiting),
             'rules' => $rules,
@@ -145,11 +145,11 @@ final readonly class DigitalServices
         InvoiceItem::commercialLineCondition($lines, 'line.display_type');
 
         return $lines
-            ->groupByRaw("document.id, line.invoice_date, line.currency_code, {$kind}, said.customer_country, customer.country_code, answer.status, answer.jurisdiction_id, answer.id")
+            ->groupByRaw("document.id, line.company_id, line.invoice_date, line.currency_code, {$kind}, said.customer_country, customer.country_code, answer.status, answer.jurisdiction_id, answer.id")
             ->orderBy('line.invoice_date')->orderBy('document.id')
-            ->selectRaw("document.id as document, line.invoice_date as day, line.currency_code as code, {$kind} as kind,
+            ->selectRaw("document.id as document, line.company_id, line.invoice_date as day, line.currency_code as code, {$kind} as kind,
                 upper(coalesce(said.customer_country, customer.country_code, '')) as country, answer.status, answer.jurisdiction_id, answer.id as answer_id,
-                sum(line.price_subtotal * line.sign) as amount")
+                sum(line.price_subtotal * line.sign) as amount, count(*) as lines")
             ->get();
     }
 
@@ -229,41 +229,25 @@ final readonly class DigitalServices
     private function inPlace(LegalEntity $entity, Jurisdiction $place, array $rows, string $from, string $to, string $currency): array
     {
         $rates = $this->ratesIn((int) $place->id, $entity, $from, $to);
+        $in = TaxCurrency::statedBy(RatesInForce::in($this->rules, (int) $place->id, TaxType::DIGITAL_SERVICES, $from, $to)->governing(), $currency, $to);
         $parts = [];
 
         foreach ($rates['stretches'] as $stretch) {
             $within = array_values(array_filter($rows, static fn (\stdClass $row): bool => $row->day >= $stretch['from'] && $row->day <= $stretch['to']));
 
-            if ($within === []) {
-                continue;
+            if ($within !== []) {
+                $parts[] = [
+                    'from' => $stretch['from'], 'to' => $stretch['to'], 'documents' => count(array_unique(array_column($within, 'document'))),
+                    ...self::part($within, $stretch['rate'], $in, TaxCurrency::ofTheBooks($currency, $to)),
+                ];
             }
-
-            $base = self::added($within, $currency);
-            $money = $base->money()?->rounded();
-            $rate = $stretch['rate'];
-
-            $parts[] = [
-                'from' => $stretch['from'], 'to' => $stretch['to'], 'documents' => count(array_unique(array_column($within, 'document'))),
-                'base' => $base,
-                'rate' => is_array($rate) ? $rate['rate'] : null,
-                'rule_key' => is_array($rate) ? $rate['rule_key'] : null,
-                'rule_version_id' => is_array($rate) ? $rate['rule_version_id'] : null,
-                'estimated' => match (true) {
-                    $rate instanceof Metric => $rate,
-                    $money === null => $base,
-                    default => Metric::estimated(
-                        TaxComputation::shareOf($money, $rate['rate']),
-                        'The approved rate on the services supplied online to customers there.', [],
-                        'النسبة المعتمدة على الخدمات المقدَّمة عبر الإنترنت لعملاء هناك.',
-                    ),
-                },
-            ];
         }
 
         return [
             'place' => [
                 'jurisdiction' => DeterminationView::place($place),
-                'base' => self::added($rows, $currency),
+                'base' => self::added($rows, TaxCurrency::ofTheBooks($currency, $to)),
+                'tax_currency' => $in instanceof TaxCurrency ? $in : null,
                 'parts' => $parts,
             ],
             'rules' => $rates['rules'],
@@ -272,7 +256,43 @@ final readonly class DigitalServices
     }
 
     /**
-     * @return array{stretches: list<array{from: string, to: string, rate: array{rate: string, rule_key: string, rule_version_id: int, title: string, title_ar: string}|Metric}>, rules: list<array<string, mixed>>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}
+     * What was sold to one country under one state of its law, and the tax on it.
+     *
+     * @param  non-empty-list<\stdClass>  $rows
+     * @param  array{rate: string|null, rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string, terms: RateTerms, relief: array<string, mixed>|null}|Metric  $rate
+     * @return array<string, mixed>
+     */
+    private static function part(array $rows, array|Metric $rate, TaxCurrency|Metric $in, TaxCurrency $books): array
+    {
+        $working = match (true) {
+            $rate instanceof Metric => $rate,
+            $in instanceof Metric => $in,
+            default => TaxWorking::at(
+                array_map(static fn (\stdClass $row): array => [
+                    'amount' => (string) $row->amount, 'code' => (string) $row->code, 'date' => (string) $row->day, 'company_id' => (int) $row->company_id,
+                ], $rows),
+                ['kind' => 'sale_lines', 'count' => (int) array_sum(array_column($rows, 'lines'))],
+                $in, $rate,
+            ),
+        };
+
+        return [
+            'base' => $working instanceof TaxWorking ? Metric::ok($working->base) : self::added($rows, $in instanceof TaxCurrency ? $in : $books),
+            'rate' => is_array($rate) ? $rate['rate'] : null,
+            'rule_key' => is_array($rate) ? $rate['rule_key'] : null,
+            'rule_version_id' => is_array($rate) ? $rate['rule_version_id'] : null,
+            'relief' => is_array($rate) ? $rate['relief'] : null,
+            'estimated' => $working instanceof Metric ? $working : Metric::estimated(
+                $working->tax,
+                'The approved rate on the services supplied online to customers there.', [],
+                'النسبة المعتمدة على الخدمات المقدَّمة عبر الإنترنت لعملاء هناك.',
+            ),
+            'working' => $working instanceof TaxWorking ? $working : null,
+        ];
+    }
+
+    /**
+     * @return array{stretches: list<array{from: string, to: string, rate: array{rate: string|null, rule_key: string, rule_version_id: int, pack_version: string, title: string, title_ar: string, terms: RateTerms, relief: array<string, mixed>|null}|Metric}>, rules: list<array<string, mixed>>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}
      */
     private function ratesIn(int $place, LegalEntity $entity, string $from, string $to): array
     {
@@ -347,13 +367,16 @@ final readonly class DigitalServices
     }
 
     /**
-     * Every place's tax together, or why there is none to state.
+     * Every place's tax together in the currency of the books, or why there is none to state.
+     *
+     * Each country's own figure stands in the currency it taxes in. This one is for reading at a
+     * glance, so what is in another currency is brought in at the rate of the last day.
      *
      * @param  list<array<string, mixed>>  $places
      * @param  list<array<string, mixed>>  $rules
      * @param  list<array<string, mixed>>  $ambiguous
      */
-    private static function estimateOf(Metric $base, array $places, array $rules, array $ambiguous, string $currency): Metric
+    private static function estimateOf(Metric $base, array $places, array $rules, array $ambiguous, string $currency, string $to): Metric
     {
         if ($rules === [] && $ambiguous === []) {
             return Metric::unavailable(
@@ -377,11 +400,11 @@ final readonly class DigitalServices
                     return $part['estimated'];
                 }
 
-                $sum->add($money->toDecimalString(), $currency, CarbonImmutable::now());
+                $sum->addMoney($money, CarbonImmutable::parse($to));
             }
         }
 
-        return Metric::estimated(
+        return ! $sum->isComplete() ? Metric::summed($sum) : Metric::estimated(
             $sum->total(),
             'Each country\'s approved rate on the services supplied online to customers there.', [],
             'نسبة كل دولة المعتمدة على الخدمات المقدَّمة عبر الإنترنت لعملائها.',
@@ -389,14 +412,14 @@ final readonly class DigitalServices
     }
 
     /** @param  list<\stdClass>  $rows */
-    private static function added(array $rows, string $currency): Metric
+    private static function added(array $rows, TaxCurrency $in): Metric
     {
-        $sum = new MoneySum($currency, CurrencyConverter::make());
+        $sum = new MoneySum($in->code, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add((string) $row->amount, (string) $row->code, CarbonImmutable::parse((string) $row->day));
+            $sum->add((string) $row->amount, (string) $row->code, $in->dayFor((string) $row->day), (int) $row->company_id);
         }
 
-        return Metric::summed($sum);
+        return $in->refusal(array_column($rows, 'code')) ?? Metric::summed($sum);
     }
 }

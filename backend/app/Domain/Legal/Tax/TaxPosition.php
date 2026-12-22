@@ -15,8 +15,6 @@ use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
-use Brick\Math\RoundingMode;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -107,9 +105,10 @@ final class TaxPosition
      *
      * @param  ?Company  $book  only this company's books, where the question is about one of them:
      *                          a close is of one book, a filing is of the whole entity
+     * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure, ?Company $book = null): array
+    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure, ?Company $book = null, bool $naming = false): array
     {
         // One answer to *whose books* and *which currency*, shared with the derived figures:
         // two copies of that would drift and two screens would disagree about one business.
@@ -124,17 +123,27 @@ final class TaxPosition
             $currency = strtoupper((string) $book->currency_code);
         }
 
-        [$collected, $base] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
-        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
-
         // Sales tax and no other. A withholding rate laid over the sales base would produce an
         // estimate simply larger than the law asks for, with every rule version cited correctly
         // underneath it.
         $rates = RatesInForce::over($this->rules, $entity, TaxType::VAT, $from, $to);
-        $sales = $this->judged($rates, $companies, $currency);
         $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
+
+        // A tax is worked out in the currency its law names, and what the books recorded of it is
+        // restated in the same one: two figures in two currencies cannot be set against each other.
+        $stated = $currency === null ? null : TaxCurrency::statedBy($rates->governing(), $currency, $to);
+        $in = $stated instanceof Metric ? TaxCurrency::ofTheBooks((string) $currency, $to) : $stated;
+        $books = $currency;
+        $currency = $in?->code;
+
+        [$collected, $base] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
+        [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
+
+        $sales = $this->judged($rates, $companies, $in, $entity, $naming);
         $classified = $this->classified($sales, $refused, $currency);
-        $estimated = $this->estimate($entity, $rates, $sales, $classified, $refused, $currency);
+        $estimated = $stated instanceof Metric
+            ? $stated
+            : $this->estimate($entity, $rates, $sales, $classified, $refused, $currency);
 
         // Against the estimate itself, before it is withheld from anybody: what a reader may see of
         // the credits is settled there, for the figures and the lists together.
@@ -147,9 +156,10 @@ final class TaxPosition
             $collected = TaxDisclosure::withheld('finance.view_tax');
             $paid = TaxDisclosure::withheld('finance.view_tax');
             $base = TaxDisclosure::withheld('finance.view_tax');
-            $classified['total'] = TaxDisclosure::withheld('finance.view_tax');
-            $classified['covered'] = TaxDisclosure::withheld('finance.view_tax');
-            $classified['uncovered'] = TaxDisclosure::withheld('finance.view_tax');
+
+            foreach (['total', 'covered', 'relieved', 'uncovered'] as $part) {
+                $classified[$part] = TaxDisclosure::withheld('finance.view_tax');
+            }
         }
 
         return [
@@ -160,6 +170,11 @@ final class TaxPosition
             ],
             'period' => ['from' => $from, 'to' => $to],
             'currency' => $currency,
+            // Which currency the law works this tax out in, who says so, and the one the books are
+            // kept in. They differ where a country taxes in money the business does not account in.
+            'tax_currency' => $in,
+            'tax_currency_problem' => $stated instanceof Metric ? $stated : null,
+            'books_currency' => $books,
             'figures' => [
                 'tax_collected' => $collected,
                 'tax_paid' => $paid,
@@ -169,6 +184,9 @@ final class TaxPosition
                 'taxable_base' => $base,
                 'sales_base' => $classified['total'],
                 'base_at_a_decided_rate' => $classified['covered'],
+                // Sales an approved relief takes out of the tax altogether. A sale taxed at nought is
+                // among those at a decided rate: it is still a taxable sale.
+                'base_relieved' => $classified['relieved'],
                 'base_without_a_decided_rate' => $classified['uncovered'],
                 'tax_estimated' => match (true) {
                     ! $disclosure->modelled => TaxDisclosure::withheld('legal.view_financial_exposure'),
@@ -199,6 +217,7 @@ final class TaxPosition
                 // to be reproducible, and a reader checking this period needs to know which rules
                 // were asked, not only which answered.
                 'rates_in_force' => $rates->listed(),
+                'reliefs_in_force' => $rates->reliefs(),
                 'rate_changed_on' => $rates->changedOn(),
                 // Rules two approved versions of which claim the same date. Somebody has to say which
                 // one stands; until then neither is used.
@@ -209,6 +228,8 @@ final class TaxPosition
                 // Of those, the ones whose value could not be stated in one currency. Their rate is
                 // known and the estimate still leaves them out.
                 'sale_shapes_decided_without_a_value' => $classified['unvalued'],
+                // Of those too, the ones an approved relief leaves no tax on.
+                'sale_shapes_relieved' => $classified['without_tax'],
                 'sale_shapes_undecided' => $classified['undecided'],
                 'undecided_by_reason' => $classified['by_reason'],
             ],
@@ -218,7 +239,9 @@ final class TaxPosition
             // — so it costs the same grant the recorded figures do, and the refusal is a state
             // rather than an absence.
             'classification' => $disclosure->recorded
-                ? ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $classified['groups']]
+                ? ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $disclosure->modelled
+                    ? $classified['groups']
+                    : array_map(self::withoutTheModelledTax(...), $classified['groups'])]
                 : [
                     'state' => 'not_permitted',
                     'reason' => 'Seeing which goods fell under which rate needs permission to view tax.',
@@ -235,27 +258,32 @@ final class TaxPosition
      * @param  list<string>  $moveTypes
      * @return array{0: Metric, 1: Metric}
      */
-    private function posted(array $companies, string $from, string $to, array $moveTypes, ?string $currency): array
+    private function posted(array $companies, string $from, string $to, array $moveTypes, ?TaxCurrency $in, ?Metric $refused): array
     {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency)
-            ?? PostedTax::whyIncomplete($companies, $from, $to, $moveTypes);
+        $refused ??= PostedTax::whyIncomplete($companies, $from, $to, $moveTypes);
 
-        if ($refused !== null) {
+        if ($refused !== null || $in === null) {
             return [$refused, $refused];
         }
 
         $rows = PostedTax::rows($companies, $from, $to, $moveTypes);
 
-        return [self::total($rows, 'tax', (string) $currency), self::total($rows, 'base', (string) $currency)];
+        return [self::total($rows, 'tax', $in), self::total($rows, 'base', $in)];
     }
 
     /** @param Collection<int, \stdClass> $rows */
-    private static function total(Collection $rows, string $column, string $currency): Metric
+    private static function total(Collection $rows, string $column, TaxCurrency $in): Metric
     {
-        $sum = new MoneySum($currency, CurrencyConverter::make());
+        $refused = $in->refusal($rows->pluck('code')->all());
+
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        $sum = new MoneySum($in->code, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add((string) $row->{$column}, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+            $sum->add((string) $row->{$column}, (string) $row->code, $in->dayFor((string) $row->date), (int) $row->company_id);
         }
 
         return Metric::summed($sum);
@@ -299,7 +327,7 @@ final class TaxPosition
      * `uncounted` holds the sales of any stretch that had more shapes than one request will
      * classify. They were sold and nothing else is known about them.
      *
-     * `unpriced` is the refusal every figure of the period gives that lacks an exchange rate: one
+     * `unpriced` is the refusal every figure of the period gives that lacks a value: one
      * sentence naming the period's missing rates, because that is what has to be recorded, and a
      * sentence of its own for each figure would say the same absence four ways.
      *
@@ -309,14 +337,15 @@ final class TaxPosition
      *     attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric,
      * }
      */
-    private function judged(RatesInForce $rates, array $companies, ?string $currency): array
+    private function judged(RatesInForce $rates, array $companies, ?TaxCurrency $in, LegalEntity $entity, bool $naming): array
     {
         $groups = [];
         $uncounted = [];
         $shapes = 0;
         $read = [];
         $tooMany = null;
-        $period = $currency === null ? null : new MoneySum($currency, CurrencyConverter::make());
+        $period = $in === null ? null : new MoneySum($in->code, CurrencyConverter::make());
+        $unpriced = null;
 
         foreach ($rates->stretches as $stretch) {
             $answer = $this->decision->over(
@@ -324,8 +353,11 @@ final class TaxPosition
                 $stretch['from'],
                 $stretch['to'],
                 $stretch['governing'],
-                $currency,
+                $in,
                 RatesInForce::contestedRates(TaxType::VAT, $stretch['ambiguous']),
+                contestedReliefs: RatesInForce::contestedReliefs($stretch['ambiguous']),
+                entity: $entity,
+                naming: $naming,
             );
 
             $shapes += $answer['signatures'];
@@ -333,6 +365,7 @@ final class TaxPosition
 
             if ($answer['summed'] !== null) {
                 $period?->addSum($answer['summed']);
+                $unpriced ??= $answer['summed']->isComplete() && $answer['sales']?->isAvailable() === false ? $answer['sales'] : null;
             }
 
             foreach ($answer['groups'] as $group) {
@@ -354,71 +387,83 @@ final class TaxPosition
             'shapes' => $shapes,
             'attributes_read' => $read,
             'too_many' => $tooMany,
-            'unpriced' => $period === null || $period->isComplete() ? null : Metric::summed($period),
+            // Rates the books do not hold, or rates that are the authority's to publish. Failing
+            // those, whatever else left one of the groups with no value.
+            'unpriced' => $period === null || $period->isComplete() ? $unpriced ?? self::firstUnvalued($groups) : Metric::summed($period),
         ];
     }
 
+    /** @param  list<array<string, mixed>>  $groups */
+    private static function firstUnvalued(array $groups): ?Metric
+    {
+        foreach ($groups as $group) {
+            if ($group['base'] instanceof Metric && ! $group['base']->isAvailable()) {
+                return $group['base'];
+            }
+        }
+
+        return null;
+    }
+
     /**
-     * The sale base split into what a rate was settled on and what was not.
+     * The sale base split into what a rate was settled on, what a relief takes out of the tax, and
+     * what neither was settled on.
      *
      * A shape whose rate was decided and whose currencies could not be summed is `unvalued`: there
      * is nothing to apply its rate to, and it is not a sale without a rate either.
      *
-     * Neither total may be guessed. Where one shape on either side has no value, that side's total is
+     * No total may be guessed. Where one shape on any side has no value, that side's total is
      * unavailable: the part that could be summed would understate exactly the quantity a reader is
      * checking, and with one shape it would be nought.
      *
      * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric}  $sales
      * @return array{
-     *     total: Metric, covered: Metric, uncovered: Metric,
-     *     decided: int, unvalued: int, undecided: int, by_reason: array<string, int>,
+     *     total: Metric, covered: Metric, relieved: Metric, uncovered: Metric,
+     *     decided: int, without_tax: int, unvalued: int, undecided: int, by_reason: array<string, int>,
      *     groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>,
      * }
      */
     private function classified(array $sales, ?Metric $refused, ?string $currency): array
     {
         $total = BigDecimal::zero();
-        $covered = BigDecimal::zero();
-        $uncovered = BigDecimal::zero();
-        $decided = 0;
+        $of = ['covered' => BigDecimal::zero(), 'relieved' => BigDecimal::zero(), 'uncovered' => BigDecimal::zero()];
+        $whole = ['covered' => true, 'relieved' => true, 'uncovered' => true];
+        $shapes = ['covered' => 0, 'relieved' => 0, 'uncovered' => 0];
         $unvalued = 0;
-        $undecided = 0;
         $byReason = [];
         $groups = [];
         $coveredRates = [];
         $totalWhole = true;
-        $uncoveredWhole = true;
 
         foreach ($sales['groups'] as $group) {
             /** @var Metric $base */
             $base = $group['base'];
-            if ($base->isAvailable()) {
+            $side = match ($group['state']) {
+                RateDecision::DECIDED => 'covered',
+                RateDecision::RELIEVED => 'relieved',
+                default => 'uncovered',
+            };
+            $shapes[$side]++;
+
+            if (self::isRecorded($base)) {
                 $total = $total->plus(BigDecimal::of($base->decimal()));
+                $of[$side] = $of[$side]->plus(BigDecimal::of($base->decimal()));
             } else {
                 $totalWhole = false;
+                $whole[$side] = false;
+                $unvalued += $side === 'uncovered' ? 0 : 1;
             }
 
-            if ($group['state'] !== RateDecision::DECIDED) {
-                $undecided++;
+            if ($side === 'uncovered') {
                 $byReason[(string) $group['state']] = ($byReason[(string) $group['state']] ?? 0) + 1;
-
-                if ($base->isAvailable()) {
-                    $uncovered = $uncovered->plus(BigDecimal::of($base->decimal()));
-                } else {
-                    $uncoveredWhole = false;
-                }
-            } elseif (! self::isRecorded($base)) {
-                $decided++;
-                $unvalued++;
-            } else {
-                $decided++;
-                $covered = $covered->plus(BigDecimal::of($base->decimal()));
+            } elseif ($side === 'covered' && self::isRecorded($base)) {
                 $coveredRates[] = [
                     'rule_key' => $group['rule_key'],
                     'rule_version_id' => $group['rule_version_id'],
                     'pack_version' => $group['pack_version'],
                     'rate' => $group['rate'],
                     'base' => (string) $base->decimal(),
+                    'tax' => (string) $group['tax']->decimal(),
                     'lines' => $group['lines'],
                     'from' => $group['from'],
                     'to' => $group['to'],
@@ -431,15 +476,18 @@ final class TaxPosition
                 'to' => $group['to'],
                 'lines' => $group['lines'],
                 'base' => $base,
+                'tax' => $group['tax'],
                 'state' => $group['state'],
                 'rule_key' => $group['rule_key'],
                 'rule_version_id' => $group['rule_version_id'],
                 'pack_version' => $group['pack_version'],
                 'rate' => $group['rate'],
+                'relief' => $group['relief'],
                 'agreed_with' => $group['agreed_with'],
                 'gaps' => $group['gaps'],
                 'reason' => $group['reason'],
                 'reason_ar' => $group['reason_ar'],
+                'working' => $group['working'],
             ];
         }
 
@@ -449,16 +497,17 @@ final class TaxPosition
         }
 
         $answered = [
-            'decided' => $decided,
+            'decided' => $shapes['covered'] + $shapes['relieved'],
+            'without_tax' => $shapes['relieved'],
             'unvalued' => $unvalued,
-            'undecided' => $undecided,
+            'undecided' => $shapes['uncovered'],
             'by_reason' => $byReason,
             'groups' => $groups,
             'covered_rates' => $coveredRates,
         ];
 
         if ($refused !== null) {
-            return ['total' => $refused, 'covered' => $refused, 'uncovered' => $refused, ...$answered];
+            return ['total' => $refused, 'covered' => $refused, 'relieved' => $refused, 'uncovered' => $refused, ...$answered];
         }
 
         // Where one stretch could not be classified, how much of the period a rate covers is not
@@ -467,20 +516,21 @@ final class TaxPosition
             ? null
             : Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $sales['too_many'][0], [], $sales['too_many'][1]);
 
+        $side = static fn (string $side): Metric => $unclassified ?? ($whole[$side]
+            ? Metric::ok(Money::of($of[$side], (string) $currency), ['shapes' => $shapes[$side]])
+            : $sales['unpriced']);
+
         return [
             'total' => $totalWhole ? Metric::ok(Money::of($total, (string) $currency)) : $sales['unpriced'],
-            'covered' => $unclassified ?? ($unvalued === 0
-                ? Metric::ok(Money::of($covered, (string) $currency), ['shapes' => $decided])
-                : $sales['unpriced']),
-            'uncovered' => $unclassified ?? ($uncoveredWhole
-                ? Metric::ok(Money::of($uncovered, (string) $currency), ['shapes' => $undecided])
-                : $sales['unpriced']),
+            'covered' => $side('covered'),
+            'relieved' => $side('relieved'),
+            'uncovered' => $side('uncovered'),
             ...$answered,
         ];
     }
 
     /**
-     * Each decided group's base at its own rule's rate, added up.
+     * What each decided group comes to at its own rule's rate, added up.
      *
      * Reported as an **estimate**, never as a measurement, and carrying every rule version it was
      * computed from: §33 requires an approved rule version's calculations to be reproducible, and
@@ -494,7 +544,7 @@ final class TaxPosition
      * denominator applied to a figure rather than to a score.
      *
      * @param  array{groups: list<array<string, mixed>>, uncounted: list<Metric>, shapes: int, attributes_read: list<string>, too_many: ?array{0: string, 1: string}, unpriced: ?Metric}  $sales
-     * @param  array{total: Metric, covered: Metric, uncovered: Metric, decided: int, unvalued: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
+     * @param  array{total: Metric, covered: Metric, relieved: Metric, uncovered: Metric, decided: int, without_tax: int, unvalued: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
      */
     private function estimate(
         LegalEntity $entity,
@@ -530,12 +580,17 @@ final class TaxPosition
             return Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $sales['too_many'][0], [], $sales['too_many'][1]);
         }
 
+        $relieved = count(array_filter(
+            $classified['groups'],
+            static fn (array $group): bool => $group['state'] === RateDecision::RELIEVED && $group['tax']->isAvailable(),
+        ));
+
         // A rate was settled for these sales and there is no value to apply it to.
-        if ($classified['covered_rates'] === [] && $classified['unvalued'] > 0) {
+        if ($classified['covered_rates'] === [] && $relieved === 0 && $classified['unvalued'] > 0) {
             return $sales['unpriced']->withMeta(['shapes' => $sales['shapes'], 'by_reason' => $classified['by_reason']]);
         }
 
-        if ($classified['covered_rates'] === []) {
+        if ($classified['covered_rates'] === [] && $relieved === 0) {
             [$why, $whyAr] = match (true) {
                 $sales['shapes'] === 0 => [
                     'There are no posted sales in this period for a rate to apply to.',
@@ -556,17 +611,14 @@ final class TaxPosition
             );
         }
 
+        // Each group was rounded once, on its own, so this is what somebody gets by adding them up.
         $amount = BigDecimal::zero();
 
         foreach ($classified['covered_rates'] as $row) {
-            $amount = $amount->plus(
-                BigDecimal::of((string) $row['base'])
-                    ->multipliedBy(BigDecimal::of((string) $row['rate']))
-                    ->dividedBy(100, 6, RoundingMode::HalfUp)
-            );
+            $amount = $amount->plus($row['tax']);
         }
 
-        $covered = count($classified['covered_rates']);
+        $covered = count($classified['covered_rates']) + $relieved;
         $whole = $covered === $sales['shapes'];
         [$left, $leftAr] = $classified['unvalued'] === 0
             ? ['No rate was settled on the rest.', 'ولم تُحدَّد نسبة لما تبقّى.']
@@ -590,15 +642,29 @@ final class TaxPosition
         );
     }
 
-    /** The same estimate, without the recorded sales each rate was applied to. */
+    /**
+     * The same estimate, without the recorded sales each rate was applied to. The tax goes with them:
+     * it and the rate together say what the sales were.
+     */
     private static function withoutTheSales(Metric $estimated): Metric
     {
         return isset($estimated->meta['rates'])
             ? $estimated->withMeta(['rates' => array_map(
-                static fn (array $rate): array => array_diff_key($rate, ['base' => true, 'lines' => true]),
+                static fn (array $rate): array => array_diff_key($rate, ['base' => true, 'tax' => true, 'lines' => true]),
                 $estimated->meta['rates'],
             )])
             : $estimated;
+    }
+
+    /**
+     * A shape of sale for somebody who may read what was sold and not what it is worked out to owe.
+     *
+     * @param  array<string, mixed>  $shape
+     * @return array<string, mixed>
+     */
+    private static function withoutTheModelledTax(array $shape): array
+    {
+        return [...$shape, 'tax' => TaxDisclosure::withheld('legal.view_financial_exposure'), 'working' => null];
     }
 
     /**
@@ -615,7 +681,7 @@ final class TaxPosition
      * value, because an unsettled shape whose base nets to nought through a credit note is still
      * a shape no rate was settled on. A shape whose value is unknown leaves the same hole.
      *
-     * @param  array{total: Metric, covered: Metric, uncovered: Metric, decided: int, unvalued: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
+     * @param  array{total: Metric, covered: Metric, relieved: Metric, uncovered: Metric, decided: int, without_tax: int, unvalued: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
      */
     private function difference(Metric $estimated, Metric $collected, array $classified, ?string $currency): Metric
     {

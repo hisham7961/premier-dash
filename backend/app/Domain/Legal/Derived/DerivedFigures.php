@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
@@ -412,15 +413,6 @@ final class DerivedFigures
     }
 
     /**
-     * The first day of the window, or why it has none.
-     *
-     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
-     * two that need something recorded about the entity, and both are refused by name rather than
-     * falling back to a window somebody else's business has.
-     *
-     * @return array{0: ?CarbonImmutable, 1: ?string}
-     */
-    /**
      * The entity's own recorded formation date, or null where nobody recorded one.
      *
      * The same column `windowStart()` reads for `since_inception`. There it refuses when absent,
@@ -434,13 +426,38 @@ final class DerivedFigures
             : CarbonImmutable::parse($entity->formation_date->toDateString());
     }
 
+    /**
+     * The first of the so many months that end on a date, both ends counted.
+     *
+     * A date that ends its month closes whole months, so six months to 30 June begin on 1 January
+     * and a year to 29 February begins on 1 March. Any other date begins the day after its own
+     * number in the month that many before.
+     */
+    private static function monthsEndingOn(CarbonImmutable $day, int $months): CarbonImmutable
+    {
+        return $day->isLastOfMonth()
+            ? $day->startOfMonth()->subMonthsNoOverflow($months - 1)
+            : $day->subMonthsNoOverflow($months)->addDay();
+    }
+
+    /**
+     * The first day of the window, or why it has none.
+     *
+     * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
+     * two that need something recorded about the entity, and both are refused by name rather than
+     * falling back to a window somebody else's business has.
+     *
+     * @return array{0: ?CarbonImmutable, 1: ?string}
+     */
     private function windowStart(LegalEntity $entity, string $window, CarbonImmutable $asOf): array
     {
+        $months = RuleOutcome::rollingMonths($window);
+
+        if ($months !== null) {
+            return [self::monthsEndingOn($asOf, $months), null];
+        }
+
         return match ($window) {
-            // The twelve months ending on the date, inclusive of both ends: a rolling year is
-            // "the last twelve months", and starting it a day later would drop the day that
-            // matters most on the morning a threshold is crossed.
-            'rolling_12_months' => [$asOf->subYear()->addDay(), null],
             'calendar_year' => [$asOf->startOfYear(), null],
             'quarter' => [$asOf->startOfQuarter(), null],
             'month' => [$asOf->startOfMonth(), null],

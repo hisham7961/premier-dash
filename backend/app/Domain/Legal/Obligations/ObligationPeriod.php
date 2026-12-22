@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
@@ -88,8 +89,8 @@ final readonly class ObligationPeriod
                 $day->endOfYear(),
             ),
             'fiscal_year' => self::financialYearOf($day, $entity),
-            'rolling_12_months', 'since_inception', 'per_transaction' => self::once(),
-            default => null,
+            'since_inception', 'per_transaction' => self::once(),
+            default => RuleOutcome::rollingMonths($frequency) === null ? null : self::once(),
         };
     }
 
@@ -107,8 +108,8 @@ final readonly class ObligationPeriod
             'year', 'calendar_year', 'fiscal_year' => 'annual',
             'day', 'month', 'quarter', 'half_year' => 'periodic',
             'per_transaction' => 'event_driven',
-            'rolling_12_months', 'since_inception' => 'rolling_threshold',
-            default => 'conditional',
+            'since_inception' => 'rolling_threshold',
+            default => RuleOutcome::rollingMonths($frequency) === null ? 'conditional' : 'rolling_threshold',
         };
     }
 

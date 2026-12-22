@@ -256,6 +256,8 @@ final class OtherTaxPosition
                 ...$part,
                 'base' => $disclosure->recorded ? $part['base'] : $sales,
                 'estimated' => $disclosure->modelled ? $part['estimated'] : $modelled,
+                // The steps hold both the sale and the tax on it.
+                'working' => $disclosure->recorded && $disclosure->modelled ? $part['working'] : null,
             ], $place['parts']);
         }
 
@@ -289,7 +291,10 @@ final class OtherTaxPosition
         foreach ($rates->stretches as $stretch) {
             foreach ($stretch['governing'] as [, $version]) {
                 $id = (int) $version->id;
-                $said[$id] ??= EntityVerdict::of($entity, $version, $until[$id]);
+
+                if (isset($until[$id])) {
+                    $said[$id] ??= EntityVerdict::of($entity, $version, $until[$id]);
+                }
             }
         }
 
@@ -555,6 +560,10 @@ final class OtherTaxPosition
         );
 
         foreach ($stretch['governing'] as [$rule, $version]) {
+            if (! isset($said[(int) $version->id])) {
+                continue;
+            }
+
             $rate = [
                 'rule_key' => (string) $rule->key,
                 'rule_version_id' => (int) $version->id,

@@ -22,13 +22,15 @@ use Illuminate\Support\Facades\DB;
 final class PostedTax
 {
     /**
-     * By currency and date, so that each amount can be converted at its own.
+     * By currency, date and set of books, so that each amount can be converted at its own rate.
      *
      * @param  list<int>  $companies
      * @param  list<string>  $moveTypes
-     * @return Collection<int, \stdClass> each with `code`, `date`, `tax` and the `base` it was charged on
+     * @param  bool  $naming  whether each names the tax lines it adds up
+     * @return Collection<int, \stdClass> each with `code`, `date`, `company_id`, `tax` and the `base` it was
+     *                                    charged on
      */
-    public static function rows(array $companies, string $from, string $to, array $moveTypes): Collection
+    public static function rows(array $companies, string $from, string $to, array $moveTypes, bool $naming = false): Collection
     {
         return DB::table('invoice_taxes as t')
             ->whereIn('t.company_id', $companies)
@@ -38,11 +40,30 @@ final class PostedTax
             ->whereNotNull('t.invoice_date')
             ->whereBetween('t.invoice_date', [$from, $to])
             ->selectRaw(
-                'coalesce(t.company_currency_code, t.currency_code) as code, t.invoice_date as date, '
-                .'sum(t.tax_amount_company * t.sign) as tax, sum(t.base_amount_company * t.sign) as base'
+                'coalesce(t.company_currency_code, t.currency_code) as code, t.invoice_date as date, t.company_id, '
+                .'sum(t.tax_amount_company * t.sign) as tax, sum(t.base_amount_company * t.sign) as base, count(*) as lines'
+                .($naming ? ', json_agg(t.id order by t.id) as ids' : '')
             )
-            ->groupBy('code', 't.invoice_date')
+            ->groupBy('code', 't.invoice_date', 't.company_id')
+            ->orderBy('t.invoice_date')
             ->get();
+    }
+
+    /**
+     * What was read, for a working: how many tax lines, and which where they were asked for.
+     *
+     * @param  Collection<int, \stdClass>  $rows
+     * @return array{kind: string, count: int, ids?: list<int>}
+     */
+    public static function named(Collection $rows): array
+    {
+        $named = $rows->filter(static fn (\stdClass $row): bool => isset($row->ids));
+
+        return [
+            'kind' => 'posted_tax_lines',
+            'count' => (int) $rows->sum('lines'),
+            ...($named->isEmpty() ? [] : ['ids' => $named->flatMap(static fn (\stdClass $row): array => json_decode((string) $row->ids, true))->values()->all()]),
+        ];
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
 use Brick\Math\RoundingMode;
+use InvalidArgumentException;
 
 /**
  * A tax worked out for one set of books over one period, line by line, or why it could not be.
@@ -18,6 +19,9 @@ use Brick\Math\RoundingMode;
  */
 final readonly class TaxComputation
 {
+    /** The shape a computation is kept in. One kept in another is refused and not guessed at. */
+    public const SHAPE = 1;
+
     /**
      * @param  list<TaxComputationLine>  $lines
      * @param  array{key: string, en: string, ar: string}|null  $refused
@@ -78,6 +82,97 @@ final readonly class TaxComputation
     }
 
     /**
+     * The computation as it is kept, whole enough to be done again without the books or the rules.
+     *
+     * @return array<string, mixed>
+     */
+    public function kept(): array
+    {
+        return [
+            'shape' => self::SHAPE,
+            'kind' => $this->kind,
+            'from' => $this->from,
+            'to' => $this->to,
+            'currency' => $this->currency,
+            'refused' => $this->refused,
+            'not_applicable' => $this->notApplicable,
+            'lines' => array_map(static fn (TaxComputationLine $line): array => $line->kept(), $this->lines),
+        ];
+    }
+
+    /**
+     * What each line of a kept computation comes to when its sums are done again.
+     *
+     * A line with steps is worked out from them and a total from the lines it names, as they came out
+     * here and not as they were kept. A figure that was read and not worked out, the profit in the
+     * books for one, is only carried into the totals, and is not in the answer.
+     *
+     * @param  array<string, mixed>  $kept
+     * @return array<string, array{kept: ?string, again: ?string, agrees: bool}> by the key of the line
+     */
+    public static function again(array $kept): array
+    {
+        if (($kept['shape'] ?? null) !== self::SHAPE) {
+            throw new InvalidArgumentException('This computation was kept in a shape that is not known here.');
+        }
+
+        $came = [];
+        $answer = [];
+
+        foreach ($kept['lines'] as $line) {
+            $figure = $line['amount'] ?? null;
+            $value = isset($figure['value']) ? Money::of($figure['value'], $figure['currency']) : null;
+            $again = match (true) {
+                $line['working'] !== null => self::fromTheSteps($line),
+                $line['made_of'] !== [] => self::fromTheLines($line['made_of'], $came),
+                default => null,
+            };
+
+            $came[$line['key']] = $again ?? ($line['working'] === null && $line['made_of'] === [] ? $value : null);
+
+            if ($line['working'] !== null || $line['made_of'] !== []) {
+                $answer[$line['key']] = [
+                    'kept' => $value?->toResponseString(),
+                    'again' => $again?->toResponseString(),
+                    'agrees' => $value?->toResponseString() === $again?->toResponseString() && $value?->currency === $again?->currency,
+                ];
+            }
+        }
+
+        return $answer;
+    }
+
+    /** @param  array<string, mixed>  $line */
+    private static function fromTheSteps(array $line): Money
+    {
+        $tax = TaxWorking::again($line['working'])->tax;
+
+        return $line['is_taken_off'] ? $tax->negated() : $tax;
+    }
+
+    /**
+     * @param  array<string, int>  $parts
+     * @param  array<string, ?Money>  $came
+     */
+    private static function fromTheLines(array $parts, array $came): ?Money
+    {
+        $sum = null;
+
+        foreach ($parts as $key => $sign) {
+            $part = $came[$key] ?? null;
+
+            if ($part === null) {
+                return null;
+            }
+
+            $part = $sign < 0 ? $part->negated() : $part;
+            $sum = $sum === null ? $part : $sum->plus($part);
+        }
+
+        return $sum?->rounded();
+    }
+
+    /**
      * A share of an amount, at the scale the currency is written in.
      *
      * Rounded line by line, so that a total is what somebody gets by adding up the lines as printed.
@@ -88,6 +183,25 @@ final readonly class TaxComputation
             $base->amount->multipliedBy($percent)->dividedBy(100, CurrencyPrecision::for($base->currency), RoundingMode::HalfUp),
             $base->currency,
         );
+    }
+
+    /**
+     * The lines a total is made of, each counted once.
+     *
+     * @param  list<TaxComputationLine>  $lines
+     * @return array<string, int>
+     */
+    public static function adding(array $lines): array
+    {
+        $made = [];
+
+        foreach ($lines as $line) {
+            if ($line->level === TaxComputationLine::LINE) {
+                $made[$line->key] = 1;
+            }
+        }
+
+        return $made;
     }
 
     /**

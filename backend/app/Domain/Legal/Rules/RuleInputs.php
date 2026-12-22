@@ -349,7 +349,7 @@ final class RuleInputs
         if (array_key_exists('period', $spec)) {
             if (! is_string($spec['period'])) {
                 $problems[] = 'malformed_period:'.$name;
-            } elseif (! in_array($spec['period'], RuleOutcome::PERIODS, true)) {
+            } elseif (! RuleOutcome::isPeriod($spec['period'])) {
                 // The same closed vocabulary the outcome side uses. "annually" and "yearly" and
                 // "per year" in three packs are three strings nothing can group, and a window
                 // nothing can group is a threshold nothing can compare.
