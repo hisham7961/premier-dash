@@ -30,6 +30,7 @@ final class LegalControllersAreThinTest extends TestCase
         'CustomReportController' => 'the same, for a report of their own',
         'ClosingDocumentController' => 'takes back a file that arrived and was then refused, which nothing points at',
         'LegalDocumentController' => 'the same',
+        'AdviserPortalController' => 'the same, for a file an adviser sent in',
     ];
 
     #[Test]

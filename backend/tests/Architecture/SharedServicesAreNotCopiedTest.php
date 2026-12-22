@@ -35,9 +35,11 @@ final class SharedServicesAreNotCopiedTest extends TestCase
     /** @var array<string, string> classes of the centre that share a name with one outside it, and what they are about instead */
     private const ALIKE_IN_NAME = [
         'Decision' => 'what came of one question about a transaction across a border; the other is an owner\'s about a purchase',
+        'Duties' => 'a step of the legal officer\'s round; the other is one part of an answer the executives give together',
         'Figures' => 'the dates and sums read out of a letter, to be compared; the other writes a measured value',
         'Finding' => 'a clause found in a contract, and a record a guardrail looked at; the other is a fault in the data',
         'LeadTime' => 'how long before a day somebody is told of it; the other is how long a supplier takes',
+        'LegalEvidenceCoverage' => 'duties nothing on file shows to be met; the other is posted documents without a paper',
         'LegalScenarioDefinition' => 'the legal half of a scenario, in the one table both halves are kept in',
         'LegalScenarioLibrary' => 'the only writer of that half',
         'LegalTextReader' => 'binds the one set of readers for a text an authority published; it reads nothing itself',
@@ -45,6 +47,7 @@ final class SharedServicesAreNotCopiedTest extends TestCase
         'Refusal' => 'the sentence for a reason code; the other is the shape of the answer that carries it',
         'RelatedParties' => 'whom an entity\'s own people declared; the other is what the books say of a company',
         'ReportColumn' => 'a column of a register somebody reports on; the other is a column of a file',
+        'Risks' => 'the same two as `Duties`, about the register of risks',
         'ScenarioComparison' => 'two situations put to the same rules; the other is several suppositions about cash',
         'Statement' => 'what stands behind a change to a record; the other is a financial statement',
     ];
