@@ -85,12 +85,6 @@ final class PurchaseAgreement extends CompanyCheck
             return self::nothing('No purchase order was confirmed in this period.', 'لم يُؤكَّد أي طلب شراء في هذه الفترة.');
         }
 
-        $goods = $orders->lines()
-            ->join('products as p', static fn ($join) => $join
-                ->on('p.odoo_id', '=', 'l.product_odoo_id')
-                ->on('p.odoo_connection_id', '=', 'l.odoo_connection_id'))
-            ->whereRaw("coalesce(p.product_type, 'service') <> 'service'");
-
         return (new Suspects($books))
             ->add('billed_beyond_ordered', 'purchase_order', self::said(
                 'The supplier has billed more on this order than was ordered.',
@@ -101,7 +95,7 @@ final class PurchaseAgreement extends CompanyCheck
                 'The supplier has billed goods on this order that have not been received.',
                 'فوتر المورّد على هذا الطلب بضاعة لم تُستلَم.',
             ), $this->rows($orders, $orders->linesWhere(
-                'x.invoiced - x.moved', 'x.ordered > 0 and x.invoiced > x.moved and x.invoiced <= x.ordered', $goods,
+                'x.invoiced - x.moved', 'x.ordered > 0 and x.invoiced > x.moved and x.invoiced <= x.ordered', $orders->goods(),
             )), self::describe('Lines billed and not received', 'سطور فُوتِرت ولم تُستلَم', 'Quantity not received', 'الكمية غير المستلَمة'))
             ->result($examined, ['orders_examined' => $examined]);
     }

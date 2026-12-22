@@ -293,6 +293,8 @@ final class PartyChecksTest extends AuditTestCase
             ['documents_examined' => 2, 'documents_with_evidence' => null, 'documents_without_evidence' => null, 'documents_not_assessable' => 2],
             $result->figures, 'Unknown is null. It is never nought, and never all of them.',
         );
+        self::assertStringStartsWith('Documents posted in this period: 2. ', (string) $result->said['en']);
+        self::assertStringContainsString(': 2. ', (string) $result->said['ar']);
     }
 
     /**

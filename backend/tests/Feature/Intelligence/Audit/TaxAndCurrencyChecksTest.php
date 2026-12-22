@@ -185,15 +185,15 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
         $rows = array_column($result->evidence, null, 'reference');
 
         self::assertSame(['candidate_with_a_bill' => 1, 'candidate_without_a_bill' => 1], $this->conditions($result));
-        self::assertSame(['620000', '610000'], $this->references($result));
-        self::assertSame('600.000000', $rows['620000']['amount']);
-        self::assertSame(['2026-02', '2026-03'], $rows['620000']['months']);
+        self::assertSame(['620000 Fixture rent', '610000 Fixture wages'], $this->references($result));
+        self::assertSame('600.000000', $rows['620000 Fixture rent']['amount']);
+        self::assertSame(['2026-02', '2026-03'], $rows['620000 Fixture rent']['months']);
         self::assertSame(1, $result->unjudged[0]['count'], 'The account nobody classified is neither a candidate nor ruled out.');
 
         // What somebody is paid is not on the row, and the value beside it asks for its own permission.
-        self::assertNull($rows['610000']['amount']);
-        self::assertStringNotContainsString('5000', self::written(array_diff_key($rows['610000'], ['values' => true])));
-        self::assertSame([[], [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES]], [$rows['620000']['values'][1]['needs'], $rows['610000']['values'][1]['needs']]);
+        self::assertNull($rows['610000 Fixture wages']['amount']);
+        self::assertStringNotContainsString('5000', self::written(array_diff_key($rows['610000 Fixture wages'], ['values' => true])));
+        self::assertSame([[], [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES]], [$rows['620000 Fixture rent']['values'][1]['needs'], $rows['610000 Fixture wages']['values'][1]['needs']]);
 
         foreach ($result->evidence as $row) {
             self::assertSame(DeductionCandidates::REVIEW_REQUIRED, $row['review']);
@@ -202,7 +202,7 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
             self::assertSame('Invented requirement.', $row['values'][6]['value']);
         }
 
-        self::assertSame([[77], [78]], [$rows['620000']['rule_version_ids'], $rows['610000']['rule_version_ids']]);
+        self::assertSame([[77], [78]], [$rows['620000 Fixture rent']['rule_version_ids'], $rows['610000 Fixture wages']['rule_version_ids']]);
     }
 
     /** The class has one state to give a row, so no other can be given by a rule or by a caller. */

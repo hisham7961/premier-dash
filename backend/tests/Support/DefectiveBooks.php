@@ -69,6 +69,11 @@ final class DefectiveBooks
             },
             'invoiced_beyond_ordered' => static fn (MirroredBooks $books) => $books->order('SO/1', '2026-03-10', [['ordered' => '1', 'moved' => '2', 'invoiced' => '2']]),
             'delivered_not_invoiced' => static fn (MirroredBooks $books) => $books->order('SO/1', '2026-03-10', [['ordered' => '2', 'moved' => '2']], ['invoice_status' => 'to invoice', 'delivery_status' => 'full']),
+            'invoiced_not_delivered' => static function (MirroredBooks $books): void {
+                $goods = $books->product('Fixture goods');
+                $books->order('SO/1', '2026-03-10', [['ordered' => '2', 'invoiced' => '2', 'product' => $goods]]);
+                $books->order('SO/2', '2026-03-10', [['ordered' => '2', 'moved' => '2', 'invoiced' => '2', 'product' => $goods]]);
+            },
             'purchase_agreement' => static fn (MirroredBooks $books) => $books->purchase('PO/1', '2026-03-10', [['ordered' => '1', 'moved' => '2', 'invoiced' => '2']]),
             'received_not_billed' => static fn (MirroredBooks $books) => $books->purchase('PO/1', '2026-03-10', [['ordered' => '2', 'moved' => '2']], ['invoice_status' => 'to invoice', 'receipt_status' => 'full']),
             'unclassified_expenses' => static fn (MirroredBooks $books) => $books->bill('BILL/1', '2026-03-10'),
