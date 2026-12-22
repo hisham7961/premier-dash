@@ -98,7 +98,7 @@ function remove(link) {
     @done="link"
   >
     <UiField :label="t('legal.document.links.kind')" for-id="link-kind">
-      <UiSelect id="link-kind" v-model="chosen.kind" :placeholder="t('legal.document.links.choose')" :options="kinds" />
+      <UiSelect id="link-kind" v-model="chosen.kind" :placeholder="t('legal.document.links.chooseKind')" :options="kinds" />
     </UiField>
     <ResourceState v-if="chosen.kind" :resource="targets" :rows="1">
       <p v-if="records.length === 0" class="none">{{ t('legal.document.links.empty') }}</p>

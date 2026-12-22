@@ -1115,6 +1115,7 @@ export default {
                 remove: 'إزالة الربط',
                 empty: 'لا يوجد لهذا الكيان سجل من هذا النوع.',
                 withheld: 'الاسم محجوب',
+                chooseKind: 'اختر نوعاً',
             },
             linkKind: {
                 obligation: 'التزام',

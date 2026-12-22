@@ -1070,6 +1070,7 @@ export default {
                 remove: 'Remove the link',
                 empty: 'This entity has no record of this kind.',
                 withheld: 'Name withheld',
+                chooseKind: 'Choose a kind',
             },
             linkKind: {
                 obligation: 'Obligation',
