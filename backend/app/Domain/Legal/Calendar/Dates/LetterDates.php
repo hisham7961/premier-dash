@@ -64,11 +64,18 @@ final class LetterDates implements DatedRecords
         }
     }
 
-    /** @return Builder<LegalCorrespondence> */
+    /**
+     * Letters to us. One that an answer was sent to is settled, and one of ours has no day to be
+     * answered by.
+     *
+     * @return Builder<LegalCorrespondence>
+     */
     private function live(CalendarSpan $span): Builder
     {
         return $span->ofTheEntity(LegalCorrespondence::query())
-            ->when(! $span->withSettled, fn (Builder $q): Builder => $q->live());
+            ->where('direction', CorrespondenceVocabulary::INCOMING)
+            ->withAnswered()
+            ->when(! $span->withSettled, fn (Builder $q): Builder => $q->unanswered());
     }
 
     private function entry(LegalCorrespondence $letter, ?string $on, string $standing, string $because): CalendarEntry
@@ -86,7 +93,7 @@ final class LetterDates implements DatedRecords
             jurisdictionId: $letter->jurisdiction_id === null ? null : (int) $letter->jurisdiction_id,
             zone: $letter->response_due_zone,
             link: RecordPage::about($letter),
-            settled: $letter->isTerminal(),
+            settled: $letter->isTerminal() || $letter->isAnswered(),
             namesSomebody: true,
         );
     }

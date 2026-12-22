@@ -1448,10 +1448,17 @@ final class LegalEntityIsolationTest extends TestCase
         return $numbers;
     }
 
-    /** Which column of one kind of record says which record of the other it belongs to. */
+    /**
+     * Which column of one kind of record says which record of the other it belongs to.
+     *
+     * Read once for each table: the walks ask this tens of thousands of times, and it is the
+     * dearest question there is to put to the database.
+     */
     private function columnNaming(string $child, string $parent): ?string
     {
-        foreach (Schema::getForeignKeys((new $child)->getTable()) as $key) {
+        static $known = [];
+
+        foreach ($known[$child] ??= Schema::getForeignKeys((new $child)->getTable()) as $key) {
             if ($key['foreign_table'] === (new $parent)->getTable()) {
                 return $key['columns'][array_search('id', $key['foreign_columns'], true)] ?? null;
             }

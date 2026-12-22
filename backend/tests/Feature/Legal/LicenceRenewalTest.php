@@ -62,6 +62,7 @@ final class LicenceRenewalTest extends TestCase
             [$duty->obligation_key, $duty->due_on->toDateString(), (int) $duty->due_fact_id, (int) $duty->jurisdiction_id, $duty->topic, $duty->origin, $duty->compliance_status],
         );
         $this->assertSame([null, null], [$duty->legal_rule_id, $duty->due_rule_version_id], 'no rule said so, and none is claimed');
+        $this->assertSame(['en' => 'Renew a licence or a certificate before it ends', 'ar' => 'تجديد ترخيص أو شهادة قبل انتهاء المدة'], $duty->called());
         $this->assertStringNotContainsString('Zephyr', (string) json_encode($duty->getAttributes()), 'what the licence is called stays on the record');
 
         // Its history starts the day it was put on, like any other duty's.
