@@ -185,7 +185,8 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                         children: [
                           Expanded(
                             child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48))
+                                  .copyWith(textStyle: theme.filledButtonTheme.style?.textStyle),
                               onPressed: busy
                                   ? null
                                   : () => _decide(

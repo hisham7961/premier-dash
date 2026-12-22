@@ -71,7 +71,9 @@ class Formats {
   String dateTime(String? iso) {
     final parsed = _parse(iso);
     if (parsed == null) return '—';
-    return _latinDigits(DateFormat('d MMM y, HH:mm', locale).format(parsed));
+    return _latinDigits(
+      DateFormat(arabic ? 'd MMM y، HH:mm' : 'd MMM y, HH:mm', locale).format(parsed),
+    );
   }
 
   String time(String? iso) {

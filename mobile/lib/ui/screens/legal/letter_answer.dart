@@ -143,12 +143,12 @@ class _LetterReplyState extends State<LetterReply> {
     final theme = Theme.of(context);
     final draft = latest;
     final masked = draft?['masked'] == true;
-    final writable = open.mayFile && letter['state'] == 'internal_draft';
+    // Offered here only where it is not what the foot of the page already offers.
+    final step = nextStep(letter, mayFile: open.mayFile);
+    final writable =
+        open.mayFile && letter['state'] == 'internal_draft' && step != LetterStep.write;
     // An approved letter that still stands may be taken back to change its words.
-    final revisable =
-        open.mayFile &&
-        letter['state'] == 'approved' &&
-        nextStep(letter, mayFile: true) != LetterStep.revise;
+    final revisable = open.mayFile && letter['state'] == 'approved' && step != LetterStep.revise;
     final language = _language ?? (strings.isArabic ? 'ar' : 'en');
     final older = _older;
     final versions = rowsOf(draft?['versions']).skip(1).toList();

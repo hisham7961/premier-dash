@@ -1548,7 +1548,7 @@ export default {
                 },
                 draft_saved: 'Version {n} saved',
                 demand_settled: 'What it asks for was confirmed',
-                deadline_settled: 'Day to answer by settled: {date}',
+                deadline_settled: 'Deadline settled: {date}',
                 deadline_none: 'It was noted that the letter gives no day',
                 item_satisfied: 'Found: {title}',
                 item_missing: 'Does not exist: {title}',

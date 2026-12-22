@@ -883,7 +883,7 @@ const Map<String, String> _en = {
   'legal.letter.timeline.moved.received_ours': 'The authority received our letter',
   'legal.letter.timeline.draft_saved': 'Version {n} saved',
   'legal.letter.timeline.demand_settled': 'What it asks for was confirmed',
-  'legal.letter.timeline.deadline_settled': 'Day to answer by settled: {date}',
+  'legal.letter.timeline.deadline_settled': 'Deadline settled: {date}',
   'legal.letter.timeline.deadline_none': 'It was noted that the letter gives no day',
   'legal.letter.timeline.item_satisfied': 'Found: {title}',
   'legal.letter.timeline.item_missing': 'Does not exist: {title}',

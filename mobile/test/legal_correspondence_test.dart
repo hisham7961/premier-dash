@@ -673,7 +673,7 @@ void main() {
         'Closed',
         'Done by the platform',
         'Shown by receipt EX-5512 from Example Post',
-        'Day to answer by settled: 9 Jan 2027',
+        'Deadline settled: 9 Jan 2027',
         'Owner',
         'Received',
         'Owner',

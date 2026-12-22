@@ -358,10 +358,12 @@ class _ActRowState extends State<ActRow> with Acts {
           onPressed: press,
           child: words,
         ),
-        // Without a border there is no edge to keep clear of, so its words stand under the page's.
+        // Without a border there is no edge to keep clear of, so its words stand under the page's,
+        // however short they are.
         RecordAct(quiet: true) => TextButton(
           style: TextButton.styleFrom(
-            minimumSize: size,
+            minimumSize: wide ? size : const Size(48, 44),
+            alignment: wide ? null : AlignmentDirectional.centerStart,
             padding: const EdgeInsets.symmetric(vertical: 8),
           ),
           onPressed: press,
