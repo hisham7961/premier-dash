@@ -83,6 +83,8 @@ final readonly class TaxMissingData
 
             if ($problem !== null) {
                 $missing[] = self::item(self::BOOKS, $problem['reason'], $problem['en'], $problem['ar'], $company);
+            } elseif (($documents = EntityBooks::whyNotReadBackTo([(int) $company->id], $from)) !== null) {
+                $missing[] = self::item(self::BOOKS, (string) $documents->reason, (string) $documents->detail, (string) $documents->detailAr, $company);
             }
 
             if (! $disclosure->recorded) {

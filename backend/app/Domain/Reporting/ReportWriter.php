@@ -10,6 +10,7 @@ use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlDocument;
 use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\Figures;
 use Generator;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\CellAlignment;
@@ -177,7 +178,7 @@ final class ReportWriter
 
         fwrite($handle, $this->pdfHead($title, $headers, $meta));
         $count = $this->pdfRows($handle, $rows, $meta);
-        fwrite($handle, $this->pdfFoot($count));
+        fwrite($handle, self::pdfFoot($count, $meta));
         fclose($handle);
 
         self::printToPdf($htmlPath, $path);
@@ -440,7 +441,7 @@ final class ReportWriter
                     'sha256' => (string) hash_file('sha256', $workspace.'/'.$name),
                 ];
 
-                fwrite($handle, '<section><h2>'.e($table->title).'</h2>'.self::noteLines($table->notes));
+                fwrite($handle, '<section><h2>'.e($table->title).'</h2>'.self::noteLines($table->notes, $meta));
 
                 if ($table->appendix) {
                     fwrite($handle, '<p class="note">'.e(self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')).'</p>');
@@ -971,25 +972,10 @@ final class ReportWriter
      */
     private function provenance(array $meta): array
     {
-        $arabic = ($meta['locale'] ?? 'en') === 'ar';
-
-        $label = static fn (string $en, string $ar): string => $arabic ? $ar : $en;
-
         $lines = self::standing($meta);
 
-        foreach ([
-            [$label('Period', 'الفترة'), $meta['period'] ?? null],
-            [$label('Companies', 'الشركات'), $meta['companies'] ?? null],
-            [$label('Legal entity', 'الكيان القانوني'), $meta['entity'] ?? null],
-            [$label('Currency', 'العملة'), $meta['currency'] ?? null],
-            [$label('Rules used', 'القواعد المستخدمة'), $meta['rules'] ?? null],
-            [$label('Taxonomy', 'التصنيف'), $meta['taxonomy'] ?? null],
-            [$label('Generated', 'تاريخ الإصدار'), $meta['generated'] ?? null],
-            [$label('Data synced', 'آخر مزامنة'), $meta['synced'] ?? null],
-        ] as [$name, $value]) {
-            if ($value !== null && $value !== '') {
-                $lines[] = $name.': '.$value;
-            }
+        foreach (self::facts($meta) as [$name, $value]) {
+            $lines[] = $name.': '.$value;
         }
 
         foreach ((array) ($meta['notes'] ?? []) as $note) {
@@ -999,6 +985,34 @@ final class ReportWriter
         }
 
         return $lines;
+    }
+
+    /**
+     * What a file is about: which days, whose books, in what money, from which rules.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<array{0: string, 1: string}> a name and what it says
+     */
+    private static function facts(array $meta): array
+    {
+        $facts = [];
+
+        foreach ([
+            [self::said($meta, 'Period', 'الفترة'), $meta['period'] ?? null],
+            [self::said($meta, 'Companies', 'الشركات'), $meta['companies'] ?? null],
+            [self::said($meta, 'Legal entity', 'الكيان القانوني'), $meta['entity'] ?? null],
+            [self::said($meta, 'Currency', 'العملة'), $meta['currency'] ?? null],
+            [self::said($meta, 'Rules used', 'القواعد المستخدمة'), $meta['rules'] ?? null],
+            [self::said($meta, 'Taxonomy', 'التصنيف'), $meta['taxonomy'] ?? null],
+            [self::said($meta, 'Generated', 'تاريخ الإصدار'), $meta['generated'] ?? null],
+            [self::said($meta, 'Data synced', 'آخر مزامنة'), $meta['synced'] ?? null],
+        ] as [$name, $value]) {
+            if ($value !== null && $value !== '') {
+                $facts[] = [$name, (string) $value];
+            }
+        }
+
+        return $facts;
     }
 
     /**
@@ -1068,19 +1082,16 @@ final class ReportWriter
          */
         $heading = e($title);
 
-        $subtitle = e(collect([
-            $meta['period'] ?? null,
-            $meta['companies'] ?? null,
-            $meta['entity'] ?? null,
-            $meta['currency'] ?? null,
-            $meta['rules'] ?? null,
-            $meta['taxonomy'] ?? null,
-            $meta['synced'] ?? null,
-        ])->filter()->implode(' · '));
+        // Each fact under its own name and fenced off from the next: a line of Latin names and dates
+        // run together is laid out from the wrong end on a page that reads from the right.
+        $subtitle = implode('', array_map(
+            static fn (array $fact): string => '<span><b>'.e($fact[0]).'</b> <bdi>'.self::prose($fact[1], $meta).'</bdi></span>',
+            self::facts($meta),
+        ));
 
         // Method and availability go under the title rather than in a footnote: a reader who
         // only looks at page one is exactly the reader who needs them.
-        $notes = self::noteLines([...self::standing($meta), ...(array) ($meta['notes'] ?? [])]);
+        $notes = self::noteLines([...self::standing($meta), ...(array) ($meta['notes'] ?? [])], $meta);
 
         // And on every page after it, because a page is printed and handed over on its own. One of
         // a few fixed phrases with nothing in it to escape.
@@ -1114,7 +1125,8 @@ final class ReportWriter
           }
           header { border-bottom: 2px solid #1e2a5a; padding-bottom: 8px; margin-bottom: 12px; }
           h1 { font-size: 15pt; margin: 0 0 3px; color: #1e2a5a; letter-spacing: -0.01em; }
-          .subtitle { font-size: 8pt; color: #5b6176; }
+          .subtitle { font-size: 8pt; color: #5b6176; display: flex; flex-wrap: wrap; gap: 2px 16px; }
+          .subtitle b { font-weight: 600; margin-inline-end: 3px; }
           .note { font-size: 7.5pt; color: #5b6176; margin: 4px 0 0; max-width: 150mm; }
           table { width: 100%; border-collapse: collapse; }
           thead { display: table-header-group; }
@@ -1153,14 +1165,23 @@ final class ReportWriter
         HTML;
     }
 
-    /** @param array<int, mixed> $notes */
-    private static function noteLines(array $notes): string
+    /** A sentence as it goes onto the page, with its figures the right way round. @param array<string, mixed> $meta */
+    private static function prose(string $text, array $meta): string
+    {
+        return e(self::languageOf($meta) === 'ar' ? Figures::inSentence($text) : $text);
+    }
+
+    /**
+     * @param  array<int, mixed>  $notes
+     * @param  array<string, mixed>  $meta
+     */
+    private static function noteLines(array $notes, array $meta): string
     {
         $lines = '';
 
         foreach ($notes as $note) {
             if (is_string($note) && $note !== '') {
-                $lines .= '<p class="note">'.e($note).'</p>';
+                $lines .= '<p class="note">'.self::prose($note, $meta).'</p>';
             }
         }
 
@@ -1191,13 +1212,14 @@ final class ReportWriter
         );
     }
 
-    private function pdfFoot(int $count): string
+    /** @param array<string, mixed> $meta */
+    private static function pdfFoot(int $count, array $meta): string
     {
-        $generated = now()->timezone(config('premier.business_timezone', 'Asia/Kuwait'))->format('Y-m-d H:i');
         $rows = number_format($count);
+        $said = self::prose(self::said($meta, "Rows: {$rows}. Made by Premier Dashboard.", "عدد الصفوف: {$rows}. صدر من Premier Dashboard."), $meta);
 
         return <<<HTML
-        <footer>{$rows} rows · generated {$generated} · Premier Dashboard</footer>
+        <footer>{$said}</footer>
         </body></html>
         HTML;
     }

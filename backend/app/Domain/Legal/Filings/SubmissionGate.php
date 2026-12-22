@@ -105,6 +105,13 @@ final class SubmissionGate
         $endpoint = self::endpointFor($filing);
         $document = FilingApproval::documentOf($filing);
         $payload = self::payload($filing, $document, $endpoint);
+        $bytes = (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $document->export?->file_path);
+
+        // Of the bytes in hand, and not of the ones that were looked at a moment ago.
+        if (hash('sha256', $bytes) !== $document->content_sha256) {
+            return [null, ['file_not_as_approved']];
+        }
+
         [$spent, $problems] = $this->approvals->consume((int) $this->approvalOf($filing)?->id, $by, $payload, 'filing:'.$filing->id);
 
         if ($spent === null) {
@@ -113,7 +120,7 @@ final class SubmissionGate
 
         try {
             $answered = $this->connectors->get((string) $endpoint->connector)->send($endpoint, new FilingEnvelope(
-                bytes: (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $document->export?->file_path),
+                bytes: $bytes,
                 format: (string) $document->format,
                 sha256: (string) $document->content_sha256,
                 about: $payload,

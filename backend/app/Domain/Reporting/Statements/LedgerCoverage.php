@@ -45,7 +45,7 @@ final readonly class LedgerCoverage
 
         return new self(
             everRead: $reads->contains('step_key', 'ledger_lines') || (new LedgerBalances)->holdsAnything($companyId),
-            heldFrom: HistoricalCoverage::importedFromSteps(['ledger_lines'], [$companyId]),
+            heldFrom: HistoricalCoverage::readBackTo(['ledger_lines'], [$companyId]),
             lastReadAt: $reads->pluck('step_key')->unique()->count() < count(self::STEPS) || $oldest === null
                 ? null
                 : CarbonImmutable::parse($oldest),

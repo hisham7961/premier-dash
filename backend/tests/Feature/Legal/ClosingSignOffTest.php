@@ -105,6 +105,62 @@ final class ClosingSignOffTest extends TestCase
         self::assertSame(ClosingLifecycle::APPROVED, $this->period($id)->status);
     }
 
+    /** The page offers what the server takes, to whoever it would take it from, and nothing else. */
+    #[Test]
+    public function what_a_reader_is_offered_is_what_they_may_do_next(): void
+    {
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [(int) $this->company->id]);
+        $id = $this->readyNovember();
+        $this->nameTheReviewer($id);
+
+        self::assertSame(['work', 'request_review'], $this->offeredTo($this->closer, $id));
+        self::assertCount(count(ChecklistRegistry::forScope(ClosingScope::MONTH)), $this->callAs($this->closer, 'GET', self::URL.$id)->json('data.may.steps'));
+
+        // What is not offered is refused, whoever tries it.
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertUnprocessable();
+
+        foreach ([$this->reviewer, $this->approver, $reader] as $person) {
+            self::assertSame([], $this->offeredTo($person, $id));
+
+            foreach (['review', 'approval', 'reopening'] as $act) {
+                $answer = $this->callAs($person, 'POST', self::URL.$id.'/'.$act, ['reason' => 'Trying']);
+                self::assertContains($answer->status(), [403, 422], $act);
+            }
+        }
+
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/review')->assertCreated();
+        self::assertSame(['work', 'decide_review'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['decide_review'], $this->offeredTo($this->reviewer, $id));
+        self::assertSame([], $this->offeredTo($this->approver, $id));
+        self::assertSame($this->waiting($id)->payload_digest, $this->callAs($this->reviewer, 'GET', self::URL.$id)->json('data.waiting.digest'));
+
+        $this->decide($this->reviewer, $id, 'review')->assertOk();
+        self::assertSame(['work', 'request_approval'], $this->offeredTo($this->closer, $id));
+
+        $this->callAs($this->closer, 'POST', self::URL.$id.'/approval')->assertCreated();
+        self::assertSame(['work'], $this->offeredTo($this->closer, $id));
+        self::assertSame(['decide_approval'], $this->offeredTo($this->approver, $id));
+        self::assertSame([], $this->offeredTo($reader, $id));
+        self::assertFalse($this->callAs($this->approver, 'GET', self::URL.$id)->json('data.waiting.overtaken'));
+
+        // The books move while the signature is awaited: what waits is about figures that are gone.
+        $this->document($this->company, '2026-11-21', '10.000', '0.500');
+        self::assertTrue($this->callAs($this->approver, 'GET', self::URL.$id)->json('data.waiting.overtaken'));
+    }
+
+    #[Test]
+    public function a_signed_period_offers_only_its_reopening(): void
+    {
+        $id = $this->signedNovember();
+        self::assertSame([], $this->offeredTo($this->closer, $id));
+        self::assertSame([], $this->callAs($this->closer, 'GET', self::URL.$id)->json('data.may.steps'));
+        self::assertSame(['reopen'], $this->offeredTo($this->approver, $id));
+
+        $this->callAs($this->approver, 'POST', self::URL.$id.'/reopening', ['reason' => 'A late invoice'], freshPassword: true)->assertOk();
+        self::assertSame(['work', 'request_review'], $this->offeredTo($this->closer, $id));
+        self::assertSame([], $this->offeredTo($this->approver, $id));
+    }
+
     #[Test]
     public function only_the_named_reviewer_or_a_holder_of_the_review_permission_may_review(): void
     {
@@ -499,6 +555,17 @@ final class ClosingSignOffTest extends TestCase
         return Approval::query()->withoutGlobalScopes()
             ->where('subject_type', ClosingPeriod::class)->where('subject_id', $id)
             ->where('status', Approval::PENDING)->orderByDesc('id')->firstOrFail();
+    }
+
+    /** @return list<string> what the page would let this person do */
+    private function offeredTo(User $person, int $id): array
+    {
+        $data = $this->callAs($person, 'GET', self::URL.$id)->assertOk()->json('data');
+
+        return [
+            ...array_keys(array_filter($data['may'], static fn (mixed $may): bool => $may === true)),
+            ...($data['waiting']['may_decide'] ?? false ? ['decide_'.$data['waiting']['stage']] : []),
+        ];
     }
 
     private function period(int $id): ClosingPeriod

@@ -37,7 +37,7 @@ final class ReportMeta
 
         return [
             'locale' => $locale,
-            'period' => $from !== null || $to !== null ? ($from ?? '…').' → '.($to ?? '…') : null,
+            'period' => self::period($from, $to, $locale),
             'companies' => Company::query()
                 ->whereIn('id', $companyIds)
                 ->get()
@@ -50,6 +50,19 @@ final class ReportMeta
             'synced' => self::syncedAt($companyIds),
             ...$about,
         ];
+    }
+
+    /** A span of days in words, or null where neither end is known. */
+    public static function period(?string $from, ?string $to, string $locale): ?string
+    {
+        $arabic = $locale === 'ar';
+
+        return match (true) {
+            $from !== null && $to !== null => $arabic ? "من {$from} إلى {$to}" : "{$from} to {$to}",
+            $from !== null => $arabic ? "من {$from}" : "from {$from}",
+            $to !== null => $arabic ? "حتى {$to}" : "up to {$to}",
+            default => null,
+        };
     }
 
     /**

@@ -130,6 +130,15 @@ Schedule::command('notifications:evaluate --type=legal_deadline_approaching')
     ->onOneServer()
     ->description('Warn about statutory deadlines on the risk register');
 
+// Beside the deadlines and after them: the day a filing is due and the close it is made from.
+Schedule::command('notifications:evaluate --type=legal_closing_unfinished')
+    ->dailyAt('07:08')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-closing-unfinished')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Say that a filing is due soon and its closing is not finished');
+
 Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
     ->dailyAt('07:10')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
