@@ -32,6 +32,7 @@ use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordAmount;
 use App\Models\ComplianceRecordDeadline;
 use App\Models\ComplianceRecordLink;
+use App\Models\ComplianceReportDefinition;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflow;
 use App\Models\ComplianceWorkflowRun;
@@ -158,6 +159,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'compliance workflow step' => [ComplianceWorkflowStep::class, 'legal_entity_id'];
         yield 'compliance workflow run' => [ComplianceWorkflowRun::class, 'legal_entity_id'];
         yield 'compliance workflow run step' => [ComplianceWorkflowRunStep::class, 'legal_entity_id'];
+        yield 'compliance report definition' => [ComplianceReportDefinition::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -1417,6 +1419,10 @@ final class LegalEntityIsolationTest extends TestCase
         ComplianceEvidence::query()->withoutLegalEntityScope()->create($id + [
             'legal_document_id' => $document->id, 'document_version' => 1, 'linked_at' => now(),
             'compliance_requirement_id' => $requirement->id,
+        ]);
+
+        ComplianceReportDefinition::query()->withoutLegalEntityScope()->create($id + [
+            'name' => 'Written by the isolation fixture', 'dataset' => 'registers', 'columns' => ['label'], 'filters' => [],
         ]);
 
         $workflow = ComplianceWorkflow::query()->withoutLegalEntityScope()->create($id + [

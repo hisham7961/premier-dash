@@ -86,7 +86,7 @@ final readonly class ModuleRules
                             topic: $topic,
                             rule: $rule,
                             version: $version,
-                            verdict: $this->evaluate($version, $asked),
+                            verdict: $this->verdictOf($version, $asked),
                             gaps: $missing,
                             activity: $activity,
                             recordId: $recordId,
@@ -287,7 +287,7 @@ final readonly class ModuleRules
     }
 
     /** @param  array<string, mixed>  $evidence */
-    private function evaluate(LegalRuleVersion $version, array $evidence): RuleVerdict
+    private function verdictOf(LegalRuleVersion $version, array $evidence): RuleVerdict
     {
         try {
             return $version->evaluate($evidence);

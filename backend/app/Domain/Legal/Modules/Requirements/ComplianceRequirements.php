@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Requirements;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Models\ComplianceAssessment;
@@ -534,7 +535,7 @@ final readonly class ComplianceRequirements
     {
         $problems = [];
 
-        if (filled($input['owner_user_id'] ?? null) && ! User::query()->whereKey((int) $input['owner_user_id'])->exists()) {
+        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes((int) $entity->id, (int) $input['owner_user_id'])) {
             $problems[] = 'unknown:owner_user_id';
         }
 

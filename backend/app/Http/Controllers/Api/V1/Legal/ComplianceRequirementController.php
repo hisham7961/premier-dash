@@ -18,7 +18,6 @@ use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
 use App\Models\Task;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -223,17 +222,7 @@ class ComplianceRequirementController extends Controller
     {
         $this->reachable($request, $entity, $requirement);
 
-        $data = $request->validate([
-            'assigned_to' => ['required', 'integer', 'exists:users,id'],
-            'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'detail' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ]);
-
-        [$task, $problems] = $this->tasks->openFor($requirement, Task::COMPLIANCE_REVIEW, [
-            'title' => (string) $requirement->title,
-            'detail' => $data['detail'] ?? null,
-            'target_on' => $data['target_on'] ?? null,
-        ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
+        [$task, $problems] = $this->openReviewTask($request, $entity, $requirement, (string) $requirement->title, $this->tasks);
 
         return $task === null
             ? $this->refused($problems)

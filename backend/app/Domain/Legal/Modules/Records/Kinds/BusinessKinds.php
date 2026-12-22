@@ -167,6 +167,7 @@ final class BusinessKinds
                 namesPeople: true,
                 decided: true,
                 expires: true,
+                answers: 'documents_held',
             ),
 
             new RecordKind(

@@ -47,6 +47,11 @@ class ComplianceEvidence extends Model
         return $this->belongsTo(ComplianceAssessment::class, 'compliance_assessment_id');
     }
 
+    public function step(): BelongsTo
+    {
+        return $this->belongsTo(ComplianceWorkflowRunStep::class, 'compliance_workflow_run_step_id');
+    }
+
     public function linker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'linked_by');

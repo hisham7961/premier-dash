@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Workflows\WorkflowVocabulary as Words;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
@@ -51,7 +52,7 @@ final readonly class ComplianceWorkflows
             return [null, ['unknown:legal_entity']];
         }
 
-        $problems = [...$this->problemsWith($input, everything: true), ...$this->problemsWithSteps($input['steps'] ?? [])];
+        $problems = [...$this->problemsWith((int) $entity->id, $input), ...$this->problemsWithSteps((int) $entity->id, $input['steps'] ?? [])];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -87,8 +88,8 @@ final readonly class ComplianceWorkflows
         }
 
         $problems = [
-            ...$this->problemsWith([...$workflow->only(['title', 'module_key', 'recurrence', 'starts_on']), ...$input], everything: true),
-            ...(array_key_exists('steps', $input) ? $this->problemsWithSteps($input['steps']) : []),
+            ...$this->problemsWith((int) $workflow->legal_entity_id, [...$workflow->only(['title', 'module_key', 'recurrence', 'starts_on']), ...$input]),
+            ...(array_key_exists('steps', $input) ? $this->problemsWithSteps((int) $workflow->legal_entity_id, $input['steps']) : []),
         ];
 
         if (isset($input['status']) && ! in_array($input['status'], Words::WORKFLOW_STATUSES, true)) {
@@ -426,11 +427,11 @@ final readonly class ComplianceWorkflows
      * @param  array<string, mixed>  $input
      * @return list<string>
      */
-    private function problemsWith(array $input, bool $everything): array
+    private function problemsWith(int $entityId, array $input): array
     {
         $problems = [];
 
-        if ($everything && blank($input['title'] ?? null)) {
+        if (blank($input['title'] ?? null)) {
             $problems[] = 'required:title';
         }
 
@@ -448,7 +449,7 @@ final readonly class ComplianceWorkflows
             $problems[] = 'required:starts_on';
         }
 
-        if (filled($input['owner_user_id'] ?? null) && ! User::query()->whereKey((int) $input['owner_user_id'])->exists()) {
+        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $input['owner_user_id'])) {
             $problems[] = 'unknown:owner_user_id';
         }
 
@@ -456,7 +457,7 @@ final readonly class ComplianceWorkflows
     }
 
     /** @return list<string> */
-    private function problemsWithSteps(mixed $steps): array
+    private function problemsWithSteps(int $entityId, mixed $steps): array
     {
         if (! is_array($steps) || $steps === []) {
             return ['required:steps'];
@@ -485,7 +486,7 @@ final readonly class ComplianceWorkflows
 
             $last = max($last, $offset);
 
-            if (filled($step['owner_user_id'] ?? null) && ! User::query()->whereKey((int) $step['owner_user_id'])->exists()) {
+            if (filled($step['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $step['owner_user_id'])) {
                 $problems[] = 'unknown:steps.'.$index.'.owner_user_id';
             }
         }

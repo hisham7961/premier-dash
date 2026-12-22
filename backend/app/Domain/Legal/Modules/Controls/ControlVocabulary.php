@@ -99,6 +99,30 @@ final class ControlVocabulary
         return RiskVocabulary::SEVERITIES;
     }
 
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function resultLabels(): array
+    {
+        return [
+            self::EFFECTIVE => ['en' => 'It worked', 'ar' => 'فعّال'],
+            self::INEFFECTIVE => ['en' => 'It did not work', 'ar' => 'غير فعّال'],
+            self::NOT_EVALUATED => ['en' => 'Could not be tested', 'ar' => 'تعذّر اختباره'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function frequencyLabels(): array
+    {
+        $words = [
+            'daily' => ['en' => 'Every day', 'ar' => 'يومياً'],
+            'weekly' => ['en' => 'Every week', 'ar' => 'أسبوعياً'],
+            'monthly' => ['en' => 'Every month', 'ar' => 'شهرياً'],
+            'quarterly' => ['en' => 'Every quarter', 'ar' => 'كل ربع سنة'],
+            'annual' => ['en' => 'Every year', 'ar' => 'سنوياً'],
+        ];
+
+        return array_intersect_key($words, array_flip(self::FREQUENCIES));
+    }
+
     /**
      * The five parts R24.26 requires of a control definition.
      *

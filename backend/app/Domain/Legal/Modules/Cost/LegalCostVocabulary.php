@@ -96,6 +96,27 @@ final class LegalCostVocabulary
      */
     public const HISTORY_MONTHS = 12;
 
+    /**
+     * What each category is called.
+     *
+     * @return list<array{value: string, label: string, label_ar: string}>
+     */
+    public static function categoryLabels(): array
+    {
+        $words = [
+            self::ADVISOR_FEE => ['Adviser fee', 'أتعاب مستشار'],
+            self::FILING_FEE => ['Filing fee', 'رسم تقديم'],
+            self::RENEWAL_FEE => ['Renewal fee', 'رسم تجديد'],
+            self::COURT_FEE => ['Court fee', 'رسم قضائي'],
+            self::PENALTY_PAID => ['Penalty paid', 'غرامة مدفوعة'],
+            self::TRANSLATION => ['Translation', 'ترجمة'],
+            self::NOTARISATION => ['Notarisation', 'توثيق'],
+            self::OTHER => ['Other', 'أخرى'],
+        ];
+
+        return array_map(static fn (string $key): array => ['value' => $key, 'label' => $words[$key][0], 'label_ar' => $words[$key][1]], self::CATEGORIES);
+    }
+
     /** Whether a state is money already gone rather than money owed. */
     public static function isSpent(string $state): bool
     {

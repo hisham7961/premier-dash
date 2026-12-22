@@ -12,6 +12,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
+use App\Domain\Legal\Modules\OnFile\EntityFile;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -63,6 +65,7 @@ class ComplianceModuleController extends Controller
         private readonly ModuleCoverage $coverage,
         private readonly RequiredVersusHeld $needed,
         private readonly DueItems $due,
+        private readonly EntityFile $file,
     ) {}
 
     /**
@@ -152,6 +155,7 @@ class ComplianceModuleController extends Controller
                 'required_and_held' => RequiredVersusHeld::answeringKind($declared) === null
                     ? null
                     : $this->needed->of($entity, $declared),
+                'on_file' => $this->onFile($entity, $declared, $reader),
             ],
             'meta' => [
                 'absence_note' => __('legal.modules_absence_is_not_compliance'),
@@ -160,6 +164,23 @@ class ComplianceModuleController extends Controller
                 ], array_keys(RequiredVersusHeld::stateLabels()), array_values(RequiredVersusHeld::stateLabels())),
             ],
         ]);
+    }
+
+    /**
+     * What the entity's own file holds that this module needs, each part only where it asks for it.
+     *
+     * @return array<string, mixed>
+     */
+    private function onFile(LegalEntity $entity, ComplianceModule $module, User $reader): array
+    {
+        $shows = static fn (string $panel): bool => in_array($panel, $module->panels, true);
+
+        return array_filter([
+            'registrations' => $shows(ComplianceModuleRegistry::PANEL_REGISTRATIONS) ? $this->file->registrations($entity, $module) : null,
+            'parties' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->parties($entity, $reader) : null,
+            'party_documents' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->partyDocuments($entity, $reader) : null,
+            'cases' => $shows(ComplianceModuleRegistry::PANEL_CASES) ? $this->file->cases($entity) : null,
+        ], static fn (?array $part): bool => $part !== null);
     }
 
     /** Every date of the registers, controls, cases and workflows of one entity, soonest first. */

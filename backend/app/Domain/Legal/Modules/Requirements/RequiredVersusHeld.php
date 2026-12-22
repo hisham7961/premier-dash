@@ -95,7 +95,7 @@ final readonly class RequiredVersusHeld
                     'type' => null, 'label' => null, 'label_ar' => null,
                     'jurisdiction' => $country['jurisdiction'],
                     'state' => self::UNKNOWN,
-                    'because' => ModuleCoverage::NO_APPROVED_RULE,
+                    ...self::reason(ModuleCoverage::NO_APPROVED_RULE),
                     'requirement_id' => null, 'activity_codes' => [], 'records' => [], 'lacking' => [],
                 ];
             }
@@ -104,6 +104,25 @@ final readonly class RequiredVersusHeld
         usort($lines, static fn (array $a, array $b): int => array_search($a['state'], self::STATES, true) <=> array_search($b['state'], self::STATES, true));
 
         return $lines;
+    }
+
+    /**
+     * Why a line is not known, or an entry does not answer it, in the words a reader sees.
+     *
+     * @return array{because: string|null, because_label: string|null, because_label_ar: string|null}
+     */
+    private static function reason(?string $because): array
+    {
+        $words = match ($because) {
+            null => null,
+            'not_known_whether_it_applies' => ['Whether this applies here has not been settled.', 'لم يُحسم هل ينطبق هذا هنا.'],
+            'the_rule_does_not_name_a_type' => ['The rule does not name which of these it needs.', 'لا تسمّي القاعدة النوع المطلوب.'],
+            'nobody_is_on_file' => ['Nobody is recorded yet, so there is nobody to check.', 'لم يُسجَّل أحد بعد، فلا يوجد من يُتحقَّق من مستنداته.'],
+            'the_entry_names_no_country' => ['The entry does not say which country it covers.', 'لا يذكر القيد الدولة التي يغطيها.'],
+            ModuleCoverage::NO_APPROVED_RULE => ['No approved rule covers this country, so what it needs is not known.', 'لا توجد قاعدة معتمدة لهذه الدولة، فالمطلوب فيها غير معروف.'],
+        };
+
+        return ['because' => $because, 'because_label' => $words[0] ?? null, 'because_label_ar' => $words[1] ?? null];
     }
 
     /** @return array<string, array{en: string, ar: string}> */
@@ -186,7 +205,7 @@ final readonly class RequiredVersusHeld
             'label_ar' => $option[1] ?? ($requirement->title_ar ?? $requirement->title),
             'jurisdiction' => RecordDisclosure::place($requirement->jurisdiction),
             'state' => $state,
-            'because' => $because,
+            ...self::reason($because),
             'requirement_id' => (int) $requirement->id,
             'activity_codes' => $requirement->activity_codes ?? [],
             'records' => $answering->map(static fn (ComplianceRecord $record): array => [

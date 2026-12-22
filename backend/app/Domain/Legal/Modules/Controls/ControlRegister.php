@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Controls;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
@@ -213,7 +214,7 @@ final readonly class ControlRegister
 
         $problems = [];
 
-        if (filled($input['owner_user_id'] ?? null) && ! User::query()->whereKey((int) $input['owner_user_id'])->exists()) {
+        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes((int) $exception->legal_entity_id, (int) $input['owner_user_id'])) {
             $problems[] = 'unknown:owner_user_id';
         }
 
@@ -320,7 +321,7 @@ final readonly class ControlRegister
             $problems[] = 'unknown:test_frequency';
         }
 
-        if (filled($input['owner_user_id'] ?? null) && ! User::query()->whereKey((int) $input['owner_user_id'])->exists()) {
+        if (filled($input['owner_user_id'] ?? null) && ! EntityPeople::includes($entityId, (int) $input['owner_user_id'])) {
             $problems[] = 'unknown:owner_user_id';
         }
 

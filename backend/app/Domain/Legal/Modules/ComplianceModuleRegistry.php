@@ -109,6 +109,8 @@ final class ComplianceModuleRegistry
 
     public const PANEL_REGISTRATIONS = 'registrations';
 
+    public const PANEL_PARTIES = 'parties';
+
     public const PANEL_REQUIRED_AND_HELD = 'required_and_held';
 
     public const PANEL_INVOICE_READINESS = 'invoice_readiness';
@@ -251,6 +253,7 @@ final class ComplianceModuleRegistry
                 about: 'The people and companies a bank asks about, the documents held for each, and who confirmed them.',
                 aboutAr: 'الأشخاص والشركات الذين يسأل عنهم البنك، والمستندات المحفوظة لكل منهم، ومَن أكدها.',
                 rulePrefixes: ['kyc'],
+                panels: [self::PANEL_PARTIES, self::PANEL_REQUIRED_AND_HELD],
             ),
             new ComplianceModule(
                 key: self::AML,

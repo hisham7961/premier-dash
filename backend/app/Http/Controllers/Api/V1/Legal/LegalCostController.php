@@ -4,12 +4,19 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Cost\LegalCostEntries;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Models\LegalCost;
 use App\Models\LegalEntity;
+use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,9 +44,12 @@ use Illuminate\Http\Request;
  */
 class LegalCostController extends Controller
 {
+    use AnswersForCompliance;
+
     public function __construct(
         private readonly LegalCostLedger $ledger,
         private readonly LegalCostOutlook $outlook,
+        private readonly LegalCostEntries $entries,
     ) {}
 
     /**
@@ -74,7 +84,7 @@ class LegalCostController extends Controller
         $to = CarbonImmutable::now();
         $from = $to->subMonths(LegalCostVocabulary::HISTORY_MONTHS)->startOfMonth();
 
-        $recorded = $this->ledger->recorded($currency, $from, $to->addYear());
+        $recorded = $this->ledger->recorded($currency, $from, $to->addYear(), (int) $entity->id);
         $horizon = max(1, min(12, $request->integer('horizon_months') ?: 3));
 
         return response()->json([
@@ -87,10 +97,10 @@ class LegalCostController extends Controller
                 'incurred' => $recorded['incurred'],
                 'committed' => $recorded['committed'],
                 'forecast' => $this->outlook->project(
-                    $this->ledger->monthlyIncurredHistory($currency, $from, $to),
+                    $this->ledger->monthlyIncurredHistory($currency, $from, $to, (int) $entity->id),
                     $currency,
                     $horizon,
-                    $this->ledger->monthsWithoutARate($currency, $from, $to),
+                    $this->ledger->monthsWithoutARate($currency, $from, $to, (int) $entity->id),
                 ),
             ],
             'meta' => [
@@ -101,5 +111,110 @@ class LegalCostController extends Controller
                 'separation_note' => __('legal.costs_are_never_one_number'),
             ],
         ]);
+    }
+
+    /** The entries the figures are added up from, newest first. */
+    public function entries(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'state' => ['sometimes', 'string', 'in:'.implode(',', LegalCostVocabulary::STATES)],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        $reader = $this->reader($request);
+
+        $page = LegalCost::query()
+            ->where('legal_entity_id', $entity->id)
+            ->when($data['state'] ?? null, static fn ($query, string $state) => $query->where('state', $state))
+            ->with(['obligation', 'legalCase', 'registration', 'recorder:id,name'])
+            ->orderByRaw('coalesce(incurred_on, due_on) desc')->orderByDesc('id')
+            ->paginate(50);
+
+        return response()->json([
+            'data' => array_map(fn (LegalCost $cost): array => $this->entry($cost, $reader), $page->items()),
+            'meta' => [
+                'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(),
+                'categories' => LegalCostVocabulary::categoryLabels(),
+            ],
+        ]);
+    }
+
+    public function store(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$cost, $problems] = $this->entries->record($entity, $this->input($request), $this->reader($request));
+
+        return $cost === null
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->entry($cost, $this->reader($request))], 201);
+    }
+
+    public function update(Request $request, LegalEntity $entity, LegalCost $cost): JsonResponse
+    {
+        $this->sameEntity($entity, $cost);
+        [$revised, $problems] = $this->entries->revise($cost, $this->input($request), $this->reader($request));
+
+        return $revised === null
+            ? $this->refused($problems)
+            : response()->json(['data' => $this->entry($revised, $this->reader($request))]);
+    }
+
+    public function destroy(Request $request, LegalEntity $entity, LegalCost $cost): JsonResponse
+    {
+        $this->sameEntity($entity, $cost);
+        $problems = $this->entries->remove($cost, $this->reader($request));
+
+        return $problems === [] ? response()->json(['data' => ['id' => (int) $cost->id, 'removed' => true]]) : $this->refused($problems);
+    }
+
+    /** @return array<string, mixed> Shape only. What the values have to be is the service's to say. */
+    private function input(Request $request): array
+    {
+        return $request->validate([
+            'category' => ['sometimes', 'nullable', 'string', 'max:24'],
+            'state' => ['sometimes', 'nullable', 'string', 'max:16'],
+            'amount' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'currency' => ['sometimes', 'nullable', 'string', 'max:3'],
+            'on_date' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'period_start' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'period_end' => ['sometimes', 'nullable', 'string', 'max:10'],
+            'reference' => ['sometimes', 'nullable', 'string', 'max:160'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'description_ar' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'legal_obligation_id' => ['sometimes', 'nullable', 'integer'],
+            'legal_case_id' => ['sometimes', 'nullable', 'integer'],
+            'legal_entity_registration_id' => ['sometimes', 'nullable', 'integer'],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function entry(LegalCost $cost, User $reader): array
+    {
+        // A case can be about a person, so its title costs what it costs on its own page.
+        $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
+        return [
+            'id' => (int) $cost->id,
+            'category' => $cost->category,
+            'state' => $cost->state,
+            'amount' => (string) BigDecimal::of((string) $cost->amount)->strippedOfTrailingZeros(),
+            'currency' => $cost->currency,
+            'on_date' => ($cost->incurred_on ?? $cost->due_on)?->toDateString(),
+            'period_start' => $cost->period_start?->toDateString(),
+            'period_end' => $cost->period_end?->toDateString(),
+            'reference' => $cost->reference,
+            'description' => $cost->description,
+            'description_ar' => $cost->description_ar,
+            'obligation' => $cost->obligation === null ? null : [
+                'id' => (int) $cost->obligation->id, 'title' => $cost->obligation->title, 'title_ar' => $cost->obligation->title_ar ?? $cost->obligation->title,
+            ],
+            'legal_case' => $cost->legalCase === null ? null : [
+                'id' => (int) $cost->legalCase->id,
+                'title' => $named ? $cost->legalCase->title : LegalFactKey::MASK,
+                'title_ar' => $named ? ($cost->legalCase->title_ar ?? $cost->legalCase->title) : LegalFactKey::MASK,
+                'withheld' => ! $named,
+            ],
+            'registration' => $cost->registration === null ? null : ['id' => (int) $cost->registration->id, 'kind' => $cost->registration->kind],
+            'recorded_by' => $cost->recorder?->name,
+            'recorded_at' => $cost->recorded_at?->toIso8601String(),
+        ];
     }
 }

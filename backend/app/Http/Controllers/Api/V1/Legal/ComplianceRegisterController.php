@@ -23,8 +23,6 @@ use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
-use App\Models\Task;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -217,18 +215,8 @@ class ComplianceRegisterController extends Controller
     {
         $this->reachable($request, $entity, $record);
 
-        $data = $request->validate([
-            'assigned_to' => ['required', 'integer', 'exists:users,id'],
-            'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'detail' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ]);
-
-        [$task, $problems] = $this->tasks->openFor($record, Task::COMPLIANCE_REVIEW, [
-            // The register's own name for a person's entry, never the person's.
-            'title' => (string) $record->label,
-            'detail' => $data['detail'] ?? null,
-            'target_on' => $data['target_on'] ?? null,
-        ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
+        // The register's own name for a person's entry, never the person's.
+        [$task, $problems] = $this->openReviewTask($request, $entity, $record, (string) $record->label, $this->tasks);
 
         return $task === null
             ? $this->refused($problems)

@@ -213,6 +213,7 @@ final class CombinedExportDownloadScopeTest extends TestCase
             ]],
             'budget variance' => ['budget_variance', [Permissions::TARGETS_VIEW]],
             'reorder list' => ['reorder', [Permissions::INVENTORY_VIEW]],
+            'compliance report' => ['compliance_report', [Permissions::LEGAL_VIEW]],
         ];
     }
 
@@ -276,7 +277,8 @@ final class CombinedExportDownloadScopeTest extends TestCase
     #[Test]
     public function every_view_a_controller_records_is_classified(): void
     {
-        $controllers = glob(__DIR__.'/../../../app/Http/Controllers/Api/V1/*.php') ?: [];
+        $at = __DIR__.'/../../../app/Http/Controllers/Api/V1';
+        $controllers = [...(glob($at.'/*.php') ?: []), ...(glob($at.'/*/*.php') ?: [])];
 
         self::assertNotSame([], $controllers);
 

@@ -29,7 +29,7 @@ final class ModuleIsolationTest extends TestCase
     use WorksWithComplianceModules;
 
     /** Every address these registers are reached at. */
-    private const AREAS = '~^api/v1/legal/entities/\{entity\}/(compliance-(modules|due-items|requirements|records|notices|workflows)|sanctions-(runs|matches)|internal-controls)~';
+    private const AREAS = '~^api/v1/legal/entities/\{entity\}/(compliance-(modules|due-items|requirements|records|notices|workflows|reports)|sanctions-(runs|matches)|internal-controls|invoice-readiness|legal-cost-entries|legal-knowledge|responsible-people)~';
 
     private LegalEntity $theirs;
 
@@ -69,7 +69,8 @@ final class ModuleIsolationTest extends TestCase
         $tried = 0;
 
         foreach ($this->addresses(['entity' => $this->theirs->id] + $ids) as [$method, $uri, $of]) {
-            if (substr_count($of, '{') < 2 || str_contains($of, '{module}')) {
+            // A module and a report are names every entity has, not rows of one.
+            if (substr_count($of, '{') < 2 || str_contains($of, '{module}') || str_contains($of, '{dataset}')) {
                 continue;
             }
 
@@ -86,11 +87,20 @@ final class ModuleIsolationTest extends TestCase
     {
         $this->oneOfEverything();
 
-        foreach (['compliance-records', 'compliance-requirements', 'compliance-workflows', 'internal-controls', 'sanctions-runs', 'compliance-due-items'] as $list) {
+        foreach (['compliance-records', 'compliance-requirements', 'compliance-workflows', 'internal-controls', 'sanctions-runs', 'compliance-due-items', 'legal-cost-entries'] as $list) {
             $theirs = $this->actingAs($this->neighbour)->getJson($this->url($list, $this->theirs))->assertOk();
             self::assertSame([], $theirs->json('data'), $list);
             self::assertStringNotContainsString('Fixture secret', (string) $theirs->getContent(), $list);
         }
+
+        foreach (['requirements', 'registers', 'dates', 'controls', 'evidence'] as $report) {
+            $theirs = $this->getJson($this->url("compliance-reports/{$report}", $this->theirs))->assertOk();
+            self::assertSame([[], 0, 0], [$theirs->json('data.rows'), $theirs->json('meta.total'), $theirs->json('meta.withheld')], $report);
+        }
+
+        self::assertSame([], $this->getJson($this->url('compliance-reports', $this->theirs))->assertOk()->json('data.saved'));
+        self::assertSame([], $this->getJson($this->url('legal-knowledge', $this->theirs).'?q=fixture')->assertOk()->json('data.documents'));
+        self::assertSame([$this->neighbour->id], array_column($this->getJson($this->url('responsible-people', $this->theirs))->json('data'), 'id'));
 
         // The directory of modules answers for ones own entity and has never heard of the next one.
         $this->getJson('/api/v1/legal/compliance-modules?workspace=technology&legal_entity_id='.$this->theirs->id)->assertOk();
@@ -210,11 +220,16 @@ final class ModuleIsolationTest extends TestCase
         ]);
         $this->fact(LegalFactKey::DIRECTOR, ['name' => 'Fixture secret person']);
         $match = $this->postJson($this->url('sanctions-runs'), ['everybody_on_file' => true])->assertCreated()->json('data.0.matches.0.id');
+        $report = $this->postJson($this->url('compliance-reports/saved'), ['name' => 'Fixture secret report', 'dataset' => 'registers'])->assertCreated()->json('data.id');
+        $payer = $this->person('payer', [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $cost = $this->actingAs($payer)->postJson($this->url('legal-cost-entries'), [
+            'category' => 'advisor_fee', 'state' => 'incurred', 'amount' => '10', 'currency' => 'AED', 'on_date' => '2026-05-10', 'description' => 'Fixture secret fee',
+        ])->assertCreated()->json('data.id');
 
         return [
             'entity' => $this->entity()->id, 'module' => 'privacy', 'record' => $breach, 'requirement' => $requirement, 'notice' => $notice,
             'workflow' => $workflow, 'run' => $run->json('data.id'), 'step' => $run->json('data.steps.0.id'), 'control' => $control, 'exception' => $failure,
-            'match' => $match, 'evidence' => (int) DB::table('compliance_evidence')->where('compliance_requirement_id', $requirement)->value('id'),
+            'match' => $match, 'report' => $report, 'cost' => $cost, 'dataset' => 'registers', 'evidence' => (int) DB::table('compliance_evidence')->where('compliance_requirement_id', $requirement)->value('id'),
         ];
     }
 }

@@ -6,9 +6,12 @@ namespace App\Http\Controllers\Api\V1\Legal\Concerns;
 
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\ProblemWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Domain\Legal\Work\TaskBoard;
 use App\Models\LegalEntity;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -52,6 +55,30 @@ trait AnswersForCompliance
             ComplianceModuleRegistry::every(),
             fn (ComplianceModule $module): bool => $this->mayRead($module, $reader),
         ));
+    }
+
+    /**
+     * Ask a colleague to review a requirement or an entry, on the one task board.
+     *
+     * @return array{0: Task|null, 1: list<string>}
+     */
+    private function openReviewTask(Request $request, LegalEntity $entity, Model $subject, string $title, TaskBoard $tasks): array
+    {
+        $data = $request->validate([
+            'assigned_to' => ['required', 'integer'],
+            'target_on' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'detail' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        if (! EntityPeople::includes((int) $entity->id, (int) $data['assigned_to'])) {
+            return [null, ['unknown:assigned_to']];
+        }
+
+        return $tasks->openFor($subject, Task::COMPLIANCE_REVIEW, [
+            'title' => $title,
+            'detail' => $data['detail'] ?? null,
+            'target_on' => $data['target_on'] ?? null,
+        ], $this->reader($request), User::query()->findOrFail((int) $data['assigned_to']));
     }
 
     /** @param  list<string>  $problems */

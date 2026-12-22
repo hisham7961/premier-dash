@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
 use App\Domain\Legal\Modules\Requirements\ModuleRules;
@@ -462,7 +463,7 @@ final readonly class ComplianceRecords
         $exists = [
             'jurisdiction_id' => static fn (int $id): bool => Jurisdiction::query()->whereKey($id)->exists(),
             'authority_id' => static fn (int $id): bool => LegalAuthority::query()->whereKey($id)->exists(),
-            'owner_user_id' => static fn (int $id): bool => User::query()->whereKey($id)->exists(),
+            'owner_user_id' => static fn (int $id): bool => EntityPeople::includes((int) ($entity->id ?? $existing?->legal_entity_id), $id),
             'legal_document_id' => fn (int $id): bool => $entity !== null && $this->evidence->documentOf((int) $entity->id, $id) !== null,
         ];
 

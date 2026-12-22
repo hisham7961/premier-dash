@@ -44,10 +44,12 @@ use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceEntityController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceNoticeController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRegisterController;
+use App\Http\Controllers\Api\V1\Legal\ComplianceReportController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
@@ -1866,6 +1868,34 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('entities/{entity}/compliance-due-items', [ComplianceModuleController::class, 'due'])
                     ->whereNumber('entity')->name('entities.compliance-due-items.index');
 
+                // What a module's page shows beside its registers: invoices short of a detail, the
+                // law and this entity's documents searched apart, and who can be given work.
+                Route::prefix('entities/{entity}')->whereNumber('entity')->name('entities.')->group(function (): void {
+                    Route::get('invoice-readiness', [ComplianceEntityController::class, 'invoices'])->name('invoice-readiness.show');
+                    Route::get('legal-knowledge', [ComplianceEntityController::class, 'knowledge'])
+                        ->middleware('throttle:search')->name('legal-knowledge.search');
+                    Route::get('responsible-people', [ComplianceEntityController::class, 'people'])->name('responsible-people.index');
+                });
+
+                /*
+                | Compliance reports: the question, a name to ask it again under, and the file. The
+                | file goes through the one export path, with its row, its token and its audit entry.
+                */
+                Route::prefix('entities/{entity}/compliance-reports')->whereNumber('entity')
+                    ->name('entities.compliance-reports.')->group(function (): void {
+                        Route::get('/', [ComplianceReportController::class, 'index'])->name('index');
+                        Route::get('{dataset}', [ComplianceReportController::class, 'show'])
+                            ->whereAlpha('dataset')->name('show');
+                        Route::post('exports', [ComplianceReportController::class, 'export'])
+                            ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('saved', [ComplianceReportController::class, 'store'])->name('saved.store');
+                            Route::delete('saved/{report}', [ComplianceReportController::class, 'destroy'])
+                                ->whereNumber('report')->name('saved.destroy');
+                        });
+                    });
+
                 /*
                 | The registers and requirements of every compliance module, one set of routes for
                 | all of them. What a register holds is declared on the server, so another register
@@ -2051,6 +2081,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('legalEntity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('legal-costs.show');
+
+                Route::prefix('entities/{entity}/legal-cost-entries')->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.legal-cost-entries.')->group(function (): void {
+                        Route::get('/', [LegalCostController::class, 'entries'])->name('index');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [LegalCostController::class, 'store'])->name('store');
+                            Route::patch('{cost}', [LegalCostController::class, 'update'])->whereNumber('cost')->name('update');
+                            Route::delete('{cost}', [LegalCostController::class, 'destroy'])->whereNumber('cost')->name('destroy');
+                        });
+                    });
 
                 /*
                  * §§10 and 12's tax position: what one entity's books recorded as tax over a

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
@@ -44,10 +45,12 @@ final class ExportController extends Controller
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
+        'compliance_report' => [Permissions::LEGAL_VIEW],
     ];
 
     public function __construct(
         private readonly CompanyContext $companies,
+        private readonly LegalEntityContext $entities,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -324,6 +327,7 @@ final class ExportController extends Controller
                 'message' => match ($reason) {
                     'company_revoked' => 'This file covers a company you no longer have access to.',
                     'combined_not_permitted' => 'This file covers several companies at once, and your role no longer includes combined reporting.',
+                    'legal_entity_revoked' => 'This file is about a legal entity you no longer have access to.',
                     default => 'Your role no longer includes the figures in this report.',
                 },
             ], 403);
@@ -422,6 +426,13 @@ final class ExportController extends Controller
             return 'combined_not_permitted';
         }
 
+        // A legal entity is granted on its own, so a file about one is refused with that grant.
+        $entity = $export->filters['legal_entity_id'] ?? null;
+
+        if ($entity !== null && ! $this->entities->isGranted((int) $entity)) {
+            return 'legal_entity_revoked';
+        }
+
         if ($export->report_key === ReportRunner::AD_HOC) {
             return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
         }
@@ -502,7 +513,10 @@ final class ExportController extends Controller
             return false;
         }
 
-        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
+        // A view whose rows needed more than its route did says so on the row, and that is asked again.
+        $needed = [...self::AD_HOC_VIEW_PERMISSIONS[$view], ...array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...))];
+
+        foreach ($needed as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }
