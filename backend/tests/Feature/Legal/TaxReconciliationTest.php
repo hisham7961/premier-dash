@@ -310,6 +310,7 @@ final class TaxReconciliationTest extends TestCase
 
         $this->callAs($reader, 'GET', $of.'/tax-settlements'.$asked)->assertNotFound();
         $this->callAs($reader, 'GET', $of.'/tax-lateness'.$asked)->assertNotFound();
+        $this->callAs($reader, 'GET', $of.'/tax-alternatives'.$asked)->assertNotFound();
         $this->callAs($reader, 'GET', $of.'/tax-withholding'.$asked)->assertNotFound();
         $this->callAs($reader, 'GET', $of.'/tax-working'.$asked.'&kind=vat_return')->assertNotFound();
         $this->callAs($reader, 'POST', $of.'/tax-workings', ['company_id' => $this->company->id, 'kind' => 'vat_return', 'from' => '2026-11-01', 'to' => '2026-11-30'])->assertNotFound();
@@ -321,7 +322,7 @@ final class TaxReconciliationTest extends TestCase
         $this->callAs($reader, 'POST', $of.'/tax-payments', $this->payment('1.000'))->assertUnprocessable()->assertJsonPath('problems', ['not_these_books']);
 
         // The same questions about the company they hold are answered.
-        foreach (['/tax-settlements', '/tax-lateness'] as $path) {
+        foreach (['/tax-settlements', '/tax-lateness', '/tax-alternatives'] as $path) {
             $this->callAs($reader, 'GET', $of.$path.str_replace('company_id='.$this->company->id, 'company_id='.$second->id, $asked))->assertOk();
         }
     }

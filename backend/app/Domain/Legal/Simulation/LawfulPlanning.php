@@ -8,7 +8,10 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 
@@ -74,7 +77,143 @@ final class LawfulPlanning
         .'القاعدة لا إثباتاً لتحققه، والاستحقاق يحتاج مستشاراً مؤهَّلاً يؤكّده بحسب الوقائع. ولا شيء '
         .'هنا مضمون.';
 
+    /** The record shows that every condition holds. A person still has to confirm that the business qualifies. */
+    public const RECORD_MEETS_IT = 'record_meets_it';
+
+    /** Something the conditions turn on is not on record. */
+    public const NOT_ESTABLISHED = 'not_established';
+
+    /** What is on record does not meet the conditions. */
+    public const RECORD_DOES_NOT_MEET_IT = 'record_does_not_meet_it';
+
+    /** What the record says of one condition. */
+    public const MEETS = 'meets';
+
+    public const DOES_NOT_MEET = 'does_not_meet';
+
+    public const NOT_RECORDED = 'not_recorded';
+
+    /** It is on record, and what decides the matter is something else. */
+    public const ON_RECORD = 'on_record';
+
+    public const REVIEW_REQUIRED = 'review_required';
+
     public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
+
+    /**
+     * One relief beside what a legal entity has on record, for a qualified person to look at.
+     *
+     * It says what the record shows of each condition and never that the business qualifies, which is
+     * why every one of them asks for a review, the ones the record meets included.
+     *
+     * @param  array<string, string>  $record  what the record says of each input the rule reads
+     * @return array<string, mixed>
+     */
+    public function besideTheRecord(LegalRule $rule, LegalRuleVersion $version, int $jurisdictionId, string $standing, array $record): array
+    {
+        $option = $this->option($rule, $version->loadMissing('sourceVersions'), $jurisdictionId);
+
+        return [
+            ...array_diff_key($option, ['is_full' => 0, 'reduced_rate_percent' => 0, 'verification' => 0, 'verification_ar' => 0, 'is_a_qualification_finding' => 0]),
+            'conditions' => array_map(static fn (array $one): array => [
+                'input' => $one['input'],
+                'label' => $one['label'],
+                'label_ar' => $one['label_ar'],
+                ...self::said($record[$one['input']] ?? self::ON_RECORD),
+            ], $option['conditions']),
+            ...self::standing($standing),
+        ];
+    }
+
+    /**
+     * Where an alternative stands, and that somebody has to look at it whichever way it stands.
+     *
+     * @return array<string, mixed>
+     */
+    public static function standing(string $standing): array
+    {
+        [$label, $labelAr] = match ($standing) {
+            self::RECORD_MEETS_IT => ['The record meets the conditions', 'السجل يستوفي الشروط'],
+            self::RECORD_DOES_NOT_MEET_IT => ['The record does not meet the conditions', 'السجل لا يستوفي الشروط'],
+            default => ['Not established', 'غير مثبت'],
+        };
+
+        return [
+            'standing' => $standing,
+            'standing_label' => $label,
+            'standing_label_ar' => $labelAr,
+            'review' => [
+                'state' => self::REVIEW_REQUIRED,
+                'label' => 'A qualified person has to review it before anybody relies on it',
+                'label_ar' => 'يلزم أن يراجعه شخص مؤهَّل قبل أن يُعتمد عليه',
+            ],
+        ];
+    }
+
+    /** @return array{record: string, record_label: string, record_label_ar: string} */
+    public static function said(string $record): array
+    {
+        [$label, $labelAr] = match ($record) {
+            self::MEETS => ['The record meets it', 'السجل يستوفيه'],
+            self::DOES_NOT_MEET => ['The record does not meet it', 'السجل لا يستوفيه'],
+            self::NOT_RECORDED => ['Not recorded', 'غير مسجَّل'],
+            default => ['On record', 'مسجَّل'],
+        };
+
+        return ['record' => $record, 'record_label' => $label, 'record_label_ar' => $labelAr];
+    }
+
+    /**
+     * What a verdict says of each input its rule read, by name and never by value.
+     *
+     * Where any one of several branches settles a question, only the branch that did is read: what the
+     * others say no longer matters.
+     *
+     * @return array<string, string>
+     */
+    public static function recordIn(RuleVerdict $verdict): array
+    {
+        $read = array_fill_keys($verdict->missing, self::NOT_RECORDED);
+
+        return $read + self::readIn($verdict->trace, true);
+    }
+
+    /**
+     * @param  array<string, mixed>  $node
+     * @return array<string, string>
+     */
+    private static function readIn(array $node, bool $asked): array
+    {
+        $answer = $node['answer'] ?? RuleEvaluator::UNKNOWN;
+        $wanted = $asked ? RuleEvaluator::YES : RuleEvaluator::NO;
+
+        if (is_string($node['input'] ?? null)) {
+            return [$node['input'] => match ($answer) {
+                RuleEvaluator::UNKNOWN => self::NOT_RECORDED,
+                $wanted => self::MEETS,
+                default => self::DOES_NOT_MEET,
+            }];
+        }
+
+        $op = $node['op'] ?? null;
+        $children = is_array($node['children'] ?? null) ? $node['children'] : [];
+        $oneIsEnough = $op === ($asked ? RuleExpression::ANY : RuleExpression::ALL);
+
+        if ($oneIsEnough && $answer === $wanted) {
+            $children = array_filter($children, static fn (array $child): bool => ($child['answer'] ?? null) === $wanted);
+        }
+
+        $read = [];
+
+        foreach ($children as $child) {
+            foreach (self::readIn($child, $op === RuleExpression::NOT ? ! $asked : $asked) as $input => $said) {
+                // Read twice, the worse answer of the two is what somebody has to look at.
+                $read[$input] = in_array($read[$input] ?? null, [self::NOT_RECORDED, self::DOES_NOT_MEET], true) ? $read[$input] : $said;
+            }
+        }
+
+        return $read;
+    }
 
     /**
      * The options in force for a scenario's jurisdictions on its date.

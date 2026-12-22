@@ -10,6 +10,7 @@ use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\RateTerms;
+use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
@@ -72,11 +73,12 @@ final readonly class RatesForEntity
      * entity out of the tax altogether.
      *
      * @param  array{0: string, 1: string}  $none  what it means that no approved rule states one
+     * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
      * @return Settled|Metric
      */
-    public function one(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none): array|Metric
+    public function one(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis, array $none, ?SupposedRelief $supposing = null): array|Metric
     {
-        $relief = $basis === null ? $this->reliefOn($entity, $jurisdictionId, $on, $tax) : null;
+        $relief = $basis === null ? $this->reliefOn($entity, $jurisdictionId, $on, $tax, supposing: $supposing) : null;
 
         if ($relief instanceof Metric) {
             return $relief;
@@ -114,7 +116,7 @@ final readonly class RatesForEntity
      *
      * @param  array<string, mixed>  $record  of the payment asked about, keyed by {@see RecordAttribute}
      */
-    public function reliefOn(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, array $record = []): TaxRelief|Metric|null
+    public function reliefOn(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, array $record = [], ?SupposedRelief $supposing = null): TaxRelief|Metric|null
     {
         $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::EXEMPTION], TaxRelief::from($tax));
         $covering = null;
@@ -128,11 +130,17 @@ final readonly class RatesForEntity
             $relief = TaxRelief::of($rule, $version);
             $verdict = self::askedOf($version, $entity, $on, $record);
 
-            if ($relief === null || $verdict->isNo()) {
+            if ($relief === null) {
                 continue;
             }
 
-            if ($verdict->isUnknown()) {
+            $answer = $supposing?->read($relief->key, $verdict->answer) ?? $verdict->answer;
+
+            if ($answer === RuleEvaluator::NO) {
+                continue;
+            }
+
+            if ($answer === RuleEvaluator::UNKNOWN) {
                 $doubt ??= self::notSettled(self::row($rule, $relief->key, null, $tax, $verdict->answer, $verdict->missing));
 
                 continue;

@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
+use App\Domain\Legal\Tax\SupposedRelief;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\VatReturn;
 use App\Domain\Legal\Tax\WithholdingReturn;
@@ -39,8 +40,11 @@ final readonly class RuleWorkings
         private CompanyContext $companies,
     ) {}
 
-    /** @param  bool  $naming  whether the working lists the records it read, for one that is kept */
-    public function of(string $kind, Company $book, string $from, string $to, bool $naming = false): TaxComputation
+    /**
+     * @param  bool  $naming  whether the working lists the records it read, for one that is kept
+     * @param  SupposedRelief|null  $supposing  a relief from the tax on profit to be taken another way
+     */
+    public function of(string $kind, Company $book, string $from, string $to, bool $naming = false, ?SupposedRelief $supposing = null): TaxComputation
     {
         $books = StatementBooks::of($book, $from, $to, balances: false);
 
@@ -66,7 +70,7 @@ final readonly class RuleWorkings
             SalesTaxByPlace::KIND => $this->salesTax->of($book, $entity, $from, $to, $naming),
             CorporateTaxComputation::KIND => $this->corporate->of($book, $entity, $from, $to, $this->finance->netProfit(
                 MetricContext::from($this->companies, DateRange::of($from, $to), (string) $books->currency)->withCompanies([(int) $book->id]),
-            )),
+            ), $supposing),
             WithholdingReturn::KIND => $this->withholding->of($book, $entity, $from, $to),
             default => throw new InvalidArgumentException("Nothing works out '{$kind}'."),
         };

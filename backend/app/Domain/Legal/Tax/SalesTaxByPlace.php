@@ -287,7 +287,8 @@ final class SalesTaxByPlace
         return $lines;
     }
 
-    private function madeTo(Builder $sales, Jurisdiction $place, string $country): Builder
+    /** Only the sales one place charges, by the address on the customer. `pa` is that customer. */
+    public function madeTo(Builder $sales, Jurisdiction $place, string $country): Builder
     {
         $column = self::READ_FROM[(string) $place->level] ?? null;
         $sales->whereRaw('upper(pa.country_code) = ?', [$country]);

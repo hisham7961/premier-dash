@@ -140,6 +140,7 @@ final class RateDecision
      *                                                place: `pa` is the customer on the document
      * @param  LegalEntity|null  $entity  whose recorded facts answer a rule that asks about the seller
      * @param  bool  $naming  whether each working names the lines it read, for one that is to be kept
+     * @param  SupposedRelief|null  $supposing  a relief to be taken another way, to see what it is worth
      * @return array{
      *     groups: list<array<string, mixed>>,
      *     attributes_read: list<string>,
@@ -161,6 +162,7 @@ final class RateDecision
         array $contestedReliefs = [],
         ?LegalEntity $entity = null,
         bool $naming = false,
+        ?SupposedRelief $supposing = null,
     ): array {
         $in = is_string($in) ? TaxCurrency::ofTheBooks($in, $to) : $in;
         $rates = $this->ratesAmong($rules);
@@ -211,7 +213,7 @@ final class RateDecision
 
         foreach ($sales as $group) {
             $answer['groups'][] = $noRate === null
-                ? $this->decide($group, $rates, $reliefs, $contested, $contestedReliefs, $known, $in)
+                ? $this->decide($group, $rates, $reliefs, $contested, $contestedReliefs, $known, $in, $supposing)
                 : $this->unsettled($group, [], self::NO_RULE_APPLIES, $noRate, (string) $noRateAr, $in);
         }
 
@@ -444,10 +446,10 @@ final class RateDecision
      * @param  array<int, array<string, mixed>>  $known
      * @return array<string, mixed>
      */
-    private function decide(array $group, array $rates, array $reliefs, array $contested, array $contestedReliefs, array $known, TaxCurrency $in): array
+    private function decide(array $group, array $rates, array $reliefs, array $contested, array $contestedReliefs, array $known, TaxCurrency $in, ?SupposedRelief $supposing): array
     {
         [$said, $gaps, $unanswered] = $this->ask($group, $rates, $contested, $known);
-        [$relieving, $reliefGaps, $mayRelieve] = $this->ask($group, array_map(get_object_vars(...), $reliefs), $contestedReliefs, $known);
+        [$relieving, $reliefGaps, $mayRelieve] = $this->ask($group, array_map(get_object_vars(...), $reliefs), $contestedReliefs, $known, $supposing);
         $gaps = [...$gaps, ...$reliefGaps];
 
         if ($relieving !== []) {
@@ -487,7 +489,7 @@ final class RateDecision
      * @param  array<int, array<string, mixed>>  $known
      * @return array{0: list<array<string, mixed>>, 1: array<string, Gap>, 2: array<string, list<string|null>>}
      */
-    private function ask(array $group, array $rules, array $contested, array $known): array
+    private function ask(array $group, array $rules, array $contested, array $known, ?SupposedRelief $supposing = null): array
     {
         $said = [];
         $gaps = [];
@@ -512,10 +514,10 @@ final class RateDecision
                 continue;
             }
 
-            if ($verdict->isYes()) {
-                $said[] = $rule;
+            $answer = $supposing?->read($rule['key'], $verdict->answer) ?? $verdict->answer;
 
-                continue;
+            if ($answer === RuleEvaluator::YES) {
+                $said[] = $rule;
             }
 
             if ($verdict->isUnknown()) {
@@ -525,6 +527,9 @@ final class RateDecision
                 // different remedies — record the attribute in Odoo, supply the input, or fix the
                 // evidence that was refused.
                 $gaps[$rule['key']] = self::gap($missing, $verdict->missing, $verdict->refused);
+            }
+
+            if ($answer === RuleEvaluator::UNKNOWN) {
                 $unanswered[$rule['key']] = [$rule['rate']];
             }
         }
