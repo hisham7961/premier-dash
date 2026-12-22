@@ -14,6 +14,7 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
+import 'searched_list.dart' show bothOf;
 
 const studyNeeds = ['residence_needed', 'premises_needed', 'warehousing_needed'];
 
@@ -40,10 +41,10 @@ String Function(String written) _orWritten(Strings strings) =>
 typedef StudyChoices = ({Json offered, List<Json> companies});
 
 Future<StudyChoices> studyChoices(ApiClient api) async {
-  final (offered, entities) = await (
+  final (offered, entities) = await bothOf(
     ExpansionRepository(api).choices(),
     LegalRepository(api).entities(),
-  ).wait;
+  );
 
   return (offered: offered, companies: rowsOf(entities['data']));
 }
@@ -204,7 +205,7 @@ typedef FindingChoices = ({Json offered, Json subjects});
 
 Future<FindingChoices> findingChoices(ApiClient api) async {
   final expansion = ExpansionRepository(api);
-  final (offered, subjects) = await (expansion.choices(), expansion.subjects()).wait;
+  final (offered, subjects) = await bothOf(expansion.choices(), expansion.subjects());
 
   return (offered: offered, subjects: subjects);
 }
