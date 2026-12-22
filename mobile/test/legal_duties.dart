@@ -213,6 +213,12 @@ Map<String, dynamic> dutyAnswer(
       'on': '2026-09-30',
     },
     'due_by_rule': {'title': 'Example date rule', 'title_ar': 'قاعدة موعد المثال'},
+    'due_by_version': {'id': 81, 'version_label': '2026.2'},
+    'due_day': {
+      'day': {...both('Working day', 'يوم عمل', 'working'), 'holiday': null},
+      'moved_from': null,
+      'says': null,
+    },
     'is_overdue': false,
     'owner': null,
     'missing': <dynamic>[],

@@ -155,6 +155,7 @@ class LegalObligation extends Model
             'period_start' => 'date',
             'period_end' => 'date',
             'due_on' => 'date',
+            'due_moved_from' => 'date',
             'determined_at' => 'datetime',
             'status_since' => 'immutable_datetime',
             'indicated_for' => 'date',

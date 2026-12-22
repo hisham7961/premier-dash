@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Legal\Calendar\WorkingDays;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Worded;
@@ -53,13 +54,17 @@ use Carbon\CarbonImmutable;
  * convention of every statute this platform has seen, but it *is* a convention, and §9's limitation
  * list carries it as one — a jurisdiction that rolls forward instead needs its own reviewed rule.
  *
- * ## No weekend or holiday shift
+ * ## A weekend or a holiday moves nothing by itself
  *
  * §9 forbids adjusting a deadline by "a generic holiday assumption", so the date this produces is the
  * date the rule states, even when it falls on a Friday in the Gulf or a public holiday anywhere. A
- * jurisdiction whose law moves a deadline off a non-working day states that in a rule, with a source,
- * and that rule produces the moved date. A calendar library guessing it would be this platform
- * asserting a legal fact nobody approved — and quietly making a filing look one day later than it is.
+ * jurisdiction whose law moves a deadline off a non-working day states that in the dating rule itself,
+ * as `on_a_day_off`, reviewed and cited like every other field of it, and that version is then named
+ * as the one that moved the date. A calendar library guessing it would be this platform asserting a
+ * legal fact nobody approved — and quietly making a filing look one day later than it is.
+ *
+ * Which days those are is read from what a person recorded for that place. Where nobody recorded the
+ * year, the date stays where the rule put it and the calendar says that it may move.
  *
  * ## The zone travels with the date
  *
@@ -84,6 +89,8 @@ final readonly class DeadlineResolver
         'period_end', 'period_start', 'financial_year_end',
         'registration_date', 'incorporation_date', 'fixed_date',
     ];
+
+    public function __construct(private WorkingDays $days = new WorkingDays) {}
 
     /**
      * The deadline for one filing obligation, or the reason it has none.
@@ -147,9 +154,40 @@ final readonly class DeadlineResolver
             return Deadline::none($fromReason ?? 'the_anchor_date_is_not_on_record:'.$anchor);
         }
 
-        $due = $this->apply($from, $outcome);
+        $stated = $this->apply($from, $outcome);
+        [$due, $because] = $this->offADayOff($stated, $outcome['on_a_day_off'] ?? null, $jurisdiction);
 
-        return Deadline::on($due, $zone, $this->basis($version, $key, $anchor, $from, $outcome, $zone), (int) $version->id);
+        return Deadline::on(
+            $due,
+            $zone,
+            $this->basis($version, $key, $anchor, $from, $outcome, $zone, $because),
+            (int) $version->id,
+            $due->equalTo($stated) ? null : $stated,
+        );
+    }
+
+    /**
+     * Where the rule puts a date that falls on a day off, and the sentence that is kept about it.
+     *
+     * @return array{0: CarbonImmutable, 1: string}
+     */
+    private function offADayOff(CarbonImmutable $stated, mixed $move, Jurisdiction $jurisdiction): array
+    {
+        if (! is_string($move)) {
+            return [$stated, 'No weekend or holiday shift applied.'];
+        }
+
+        $on = $stated->toDateString();
+        $found = $move === RuleOutcome::PREVIOUS_WORKING_DAY
+            ? $this->days->previousWorkingDay($jurisdiction, $on)
+            : $this->days->nextWorkingDay($jurisdiction, $on);
+        $which = str_replace('_', ' ', $move);
+
+        return match ($found['on']) {
+            null => [$stated, "This version moves it off a day off to the {$which}, and the days off there are not on record, so it was left."],
+            $on => [$stated, "This version moves it off a day off to the {$which}, and it is a working day there."],
+            default => [CarbonImmutable::parse($found['on'], $stated->timezone)->startOfDay(), "Moved from {$on}, a day off there, to the {$which}, as this version states."],
+        };
     }
 
     /**
@@ -333,6 +371,7 @@ final readonly class DeadlineResolver
         CarbonImmutable $from,
         array $outcome,
         string $zone,
+        string $daysOff,
     ): string {
         $parts = [];
 
@@ -345,7 +384,7 @@ final readonly class DeadlineResolver
         }
 
         return sprintf(
-            'Rule %s, version %s (#%d): %s from %s (%s), in %s. No weekend or holiday shift applied.',
+            'Rule %s, version %s (#%d): %s from %s (%s), in %s. %s',
             $key,
             (string) $version->version_label,
             (int) $version->id,
@@ -353,6 +392,7 @@ final readonly class DeadlineResolver
             $anchor,
             $from->toDateString(),
             $zone,
+            $daysOff,
         );
     }
 }

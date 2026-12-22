@@ -34,9 +34,11 @@ class LegalMonitoringRun extends Model
 
     public const BY_FACT = 'fact_change';
 
+    public const BY_DAYS_OFF = 'days_off_change';
+
     public const BY_REQUEST = 'asked';
 
-    public const CAUSES = [self::BY_SCHEDULE, self::BY_RULE, self::BY_SOURCE, self::BY_FACT, self::BY_REQUEST];
+    public const CAUSES = [self::BY_SCHEDULE, self::BY_RULE, self::BY_SOURCE, self::BY_FACT, self::BY_DAYS_OFF, self::BY_REQUEST];
 
     public const RUNNING = 'running';
 

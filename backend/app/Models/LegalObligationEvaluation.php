@@ -34,10 +34,12 @@ class LegalObligationEvaluation extends Model
 
     public const FACT_CHANGE = 'fact_change';
 
+    public const DAYS_OFF_CHANGE = 'days_off_change';
+
     /** @var list<string> */
     public const CAUSES = [
         self::FIRST, self::SCHEDULED, self::EVIDENCE, self::REVIEW,
-        self::OVERRIDE, self::RULE_CHANGE, self::FACT_CHANGE,
+        self::OVERRIDE, self::RULE_CHANGE, self::FACT_CHANGE, self::DAYS_OFF_CHANGE,
     ];
 
     public const UPDATED_AT = null;

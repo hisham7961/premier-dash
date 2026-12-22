@@ -464,6 +464,7 @@ return [
         'rule_change' => 'A rule was put in force or taken back',
         'source_change' => 'A change in the law was accepted',
         'fact_change' => 'A fact about the entity was recorded',
+        'days_off_change' => 'The days off of a place were recorded',
         'asked' => 'Somebody asked for it',
     ],
 
@@ -594,6 +595,7 @@ return [
         'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
         'nobody_knows_if_it_applies' => 'Nobody knows yet whether this duty applies.',
+        'it_may_move_off_a_day_off' => 'Its rule moves it off a day off, and nobody has recorded the days off there, so it may still move.',
         'nobody_recorded_a_date' => 'Nobody has recorded a date.',
         'no_last_day_is_on_record' => 'No last day is on record, so it could run out without anybody hearing.',
         'a_person_checked_it' => 'A person checked it.',
@@ -615,6 +617,14 @@ return [
         'weekend' => 'Weekend',
         'holiday' => 'Official holiday',
         'unknown' => 'Nobody has recorded whether this is a working day.',
+    ],
+
+    // What a day off does to a date that a rule worked out.
+    'day_off' => [
+        'moved_on' => 'It would have fallen on a day off there. The rule that dates it moves it to the next working day.',
+        'moved_back' => 'It would have fallen on a day off there. The rule that dates it brings it forward to the working day before.',
+        'stays' => 'This is a day off there. The rule that dates it does not say whether the date moves, so it has not been moved.',
+        'may_move' => 'The rule that dates it moves it off a day off, and nobody has recorded the days off there, so it may still move.',
     ],
 
     'registration' => [

@@ -9,12 +9,16 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Jobs\ReevaluateLegalEntity;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
+use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * Which entities have to be looked at again after something moved, and the queueing of it.
@@ -71,6 +75,26 @@ final readonly class ReEvaluation
             [(int) $entity->id],
             LegalMonitoringRun::BY_FACT,
             'fact:'.$factId.':'.now()->format('YmdHisv'),
+            $by,
+        );
+    }
+
+    /**
+     * The days off of a place were recorded or corrected. Only a date whose own rule moves it off one
+     * can be another date because of that, so nobody else is asked about.
+     */
+    public function afterDaysOff(Jurisdiction $place, User $by): int
+    {
+        $under = $this->entitiesUnder((int) $place->id);
+
+        return $this->ask(
+            $this->context->runUnscoped(fn (): array => LegalObligation::query()
+                ->whereIn('legal_entity_id', $under)
+                ->whereHas('dueByVersion', fn (Builder $version): Builder => $version->whereNotNull('outcome->on_a_day_off'))
+                ->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all()),
+            LegalMonitoringRun::BY_DAYS_OFF,
+            // Nothing on record numbers a recording, and recording the first list again is another one.
+            'days_off:'.$place->id.':'.Str::ulid(),
             $by,
         );
     }

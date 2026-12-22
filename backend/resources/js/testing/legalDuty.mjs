@@ -119,6 +119,8 @@ export function wholeDuty({ meta = {}, status = {}, ...over } = {}) {
             due_on: '2026-12-31', due_timezone: 'Asia/Kuwait', is_overdue: false,
             due_from: { anchor: worded('period_end', 'The end of the period', 'نهاية الفترة'), on: '2026-09-30' },
             due_by_rule: { id: 8, key: 'vat.return.due', title: 'Date of the return', title_ar: 'موعد الإقرار' },
+            due_by_version: { id: 81, legal_rule_id: 8, version_label: '2026.02', status: 'active', effective_from: '2026-01-01', effective_to: null },
+            due_day: { day: { ...worded('working', 'Working day', 'يوم عمل'), holiday: null }, moved_from: null, says: null },
             no_due_date_because: null, manual_provenance: null, closure_reason: null, recorded_by: null,
             owner: null, owner_id: null, missing: [], evidence: [], overrides: [], escalations: [], assignees: [],
             next_steps: ['submitted'], exceptions: [],

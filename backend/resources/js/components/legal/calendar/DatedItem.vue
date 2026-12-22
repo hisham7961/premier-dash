@@ -6,6 +6,7 @@
 import { computed } from 'vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
 import { comma, howFar, said } from '../../../lib/legalDuty.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -35,7 +36,10 @@ const distance = computed(() => {
     return props.entry.days_left === null ? null : howFar(props.entry.days_left, { t, tn });
 });
 
-const fallsOn = computed(() => ({ weekend: t('legal.calendar.onWeekend'), holiday: t('legal.calendar.onHoliday') }[props.entry.day?.code] ?? null));
+/** What the day is there, or the day off that its own rule moved it from. */
+const fallsOn = computed(() => (props.entry.moved_from
+    ? isolateFigures(t('legal.calendar.movedFrom', { date: formatDate(props.entry.moved_from, locale.value) }))
+    : { weekend: t('legal.calendar.onWeekend'), holiday: t('legal.calendar.onHoliday') }[props.entry.day?.code] ?? null));
 </script>
 
 <template>
@@ -48,7 +52,10 @@ const fallsOn = computed(() => ({ weekend: t('legal.calendar.onWeekend'), holida
       <p class="dated__line">{{ about }}</p>
       <p v-if="entry.on === null && entry.because" class="dated__line">{{ isolateFigures(said(entry.because, locale)) }}</p>
       <p v-if="entry.holder" class="dated__line">{{ t('legal.calendar.heldBy', { name: asWritten(entry.holder.name) }) }}</p>
-      <p v-if="fallsOn" class="dated__line">{{ fallsOn }}</p>
+      <p v-if="fallsOn" class="dated__line dated__day">
+        <span>{{ fallsOn }}</span>
+        <span v-if="entry.day_off?.needs_a_look" class="dated__look">{{ t('legal.calendar.needsALook') }}</span>
+      </p>
     </div>
     <div class="dated__when">
       <p v-if="distance" class="dated__far figures" :class="{ 'dated__far--passed': entry.is_missed }">{{ distance }}</p>
@@ -66,6 +73,8 @@ const fallsOn = computed(() => ({ weekend: t('legal.calendar.onWeekend'), holida
 .dated__title a:hover { color: var(--brand-ink); text-decoration: underline; }
 .dated__title--withheld { font-weight: 500; font-style: normal; color: var(--text-muted); }
 .dated__line { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
+.dated__day { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.dated__look { font-weight: 600; color: var(--warning-text); }
 .dated__far { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .dated__far--passed { color: var(--danger-text); }
 @media (min-width: 720px) {

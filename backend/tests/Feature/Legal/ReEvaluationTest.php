@@ -25,6 +25,7 @@ use App\Models\LegalSourceCheck;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\Test;
@@ -132,6 +133,41 @@ final class ReEvaluationTest extends TestCase
 
         Queue::assertPushed(ReevaluateLegalEntity::class, fn (ReevaluateLegalEntity $job): bool => $job->cause === LegalMonitoringRun::BY_FACT
             && $job->legalEntityId === (int) $this->entity()->id);
+    }
+
+    #[Test]
+    public function recording_the_days_off_of_a_place_works_out_again_only_the_dates_that_depend_on_them(): void
+    {
+        $place = $this->jurisdiction();
+        $place->forceFill(['timezone' => 'Asia/Dubai'])->save();
+        $this->approvedRule($place, RuleOutcome::DUE_DATE, ['anchor' => 'period_end', 'offset_days' => 1, 'on_a_day_off' => RuleOutcome::NEXT_WORKING_DAY], key: 'vat.return.due', publish: false);
+        $filing = $this->approvedRule($place, RuleOutcome::FILING_REQUIREMENT, ['form' => 'VAT-201', 'frequency' => 'quarter', 'dated_by' => 'vat.return.due'], key: 'vat.return');
+        $this->entity();
+        $this->pass($filing);
+        $duty = $this->obligations()->sole();
+        self::assertSame('2027-01-01', $duty->due_on?->toDateString());
+
+        // It owes the same, and the version that dates it says nothing of days off.
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Fixed Dates Ltd', 'country_code' => $place->country_code, 'jurisdiction_id' => $place->id]);
+        DB::table('legal_obligations')->insert(['legal_entity_id' => $other->id, 'due_rule_version_id' => $filing->id] + Arr::except($duty->getAttributes(), ['id']));
+
+        Queue::fake();
+        $curator = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_JURISDICTIONS]);
+        $on = '/api/v1/legal/jurisdictions/'.$place->id;
+        $this->actingAs($curator)->putJson($on.'/weekend', ['days' => [5, 6], 'source_reference' => 'Fixture decree'])->assertOk()->assertJsonPath('meta.entities_asked_again', 1);
+        $this->actingAs($curator)->putJson($on.'/holidays/2027', [
+            'is_complete' => true, 'source_reference' => 'Fixture decree', 'days' => [['on' => '2027-01-03', 'name' => 'Fixture day', 'name_ar' => 'يوم اختباري']],
+        ])->assertOk()->assertJsonPath('meta.entities_asked_again', 1);
+
+        $asked = Queue::pushed(ReevaluateLegalEntity::class);
+        self::assertSame([(int) $this->entity()->id], $asked->pluck('legalEntityId')->unique()->values()->all(), 'an entity whose dates no such rule moves is not asked about');
+        self::assertCount(2, $asked->pluck('slot')->unique(), 'each recording is worked through, and neither stands in for the other');
+
+        app()->call([$asked->last(), 'handle']);
+
+        self::assertSame(['2027-01-04', '2027-01-01'], [$duty->refresh()->due_on?->toDateString(), $duty->due_moved_from?->toDateString()]);
+        $run = LegalMonitoringRun::query()->withoutLegalEntityScope()->where('cause', LegalMonitoringRun::BY_DAYS_OFF)->sole();
+        self::assertSame((int) $curator->id, (int) $run->asked_by);
     }
 
     #[Test]
