@@ -9,6 +9,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
+import '../../theme/app_theme.dart';
 
 class ChoiceMenu<T> extends StatelessWidget {
   const ChoiceMenu({
@@ -50,37 +51,50 @@ class ChoiceMenu<T> extends StatelessWidget {
   );
 }
 
-/// The legal entities a reader may choose between, named the way the server named them.
-class EntityMenu extends StatelessWidget {
-  const EntityMenu({
-    super.key,
-    required this.entities,
-    required this.value,
-    required this.onChanged,
-    this.label,
-  });
+/// One of several things, chosen from a sheet: each with its name and, where a name does not tell
+/// it from the others, a line that does.
+Future<T?> showChoiceSheet<T>(
+  BuildContext context, {
+  required String title,
+  required T? value,
+  required List<(T, String, String?)> choices,
+}) => showModalBottomSheet<T>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (context) {
+    final colors = PremierColors.of(context);
 
-  /// The rows of `GET /legal/entities`, as they arrived.
-  final List<dynamic> entities;
-  final int? value;
-  final ValueChanged<int?>? onChanged;
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return ChoiceMenu<int>(
-      value: value,
-      label: label,
-      choices: [
-        for (final row in entities.whereType<Map<dynamic, dynamic>>())
-          if (row['id'] is num) ((row['id'] as num).toInt(), legalEntityName(strings, row)),
-      ],
-      onChanged: onChanged,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          ),
+          for (final (key, name, detail) in choices)
+            ListTile(
+              title: Text(name),
+              subtitle: detail == null ? null : Text(detail),
+              dense: true,
+              minTileHeight: 48,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              selected: key == value,
+              selectedColor: colors.brand,
+              selectedTileColor: colors.brand.withValues(alpha: 0.10),
+              trailing: key == value ? const Icon(Icons.check_rounded, size: 20) : null,
+              onTap: () => Navigator.of(context).pop(key),
+            ),
+        ],
+      ),
     );
-  }
-}
+  },
+);
 
 /// `display_name` is the server's: it has already picked the reader's language, with its own
 /// fallback. The pair below it is for an answer that carries no `display_name`.

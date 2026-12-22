@@ -57,6 +57,59 @@ class Loadable<T> {
   );
 }
 
+/// Asking the server one question and keeping its last answer.
+///
+/// Shared by a screen that is one answer ([AsyncView]) and by a page made of several
+/// ([AsyncSection]).
+mixin _Asks<T, W extends StatefulWidget> on State<W> {
+  /// Not `const Loadable()`. A constant cannot be generic over this state's `T`, so Dart
+  /// inferred `Loadable<Never>` — which is a subtype of `Loadable<T>`, so it compiled — and
+  /// then `ready(value)` on it took a `Never` and threw for every value that ever arrived.
+  /// Every screen built on AsyncView showed "something went wrong" over a perfectly good
+  /// answer. The regression test is in test/async_view_test.dart.
+  Loadable<T> _result = Loadable<T>();
+
+  /// Which question is current. Bumped by every [refresh]; an answer carrying anything older
+  /// is dropped.
+  ///
+  /// `if (!mounted)` was the only guard, and it answers a different question: it says the
+  /// screen is still there, not that the answer belongs to it. Two refreshes overlap on the
+  /// default path — the filter sheet's Apply fires one per mounted tab, and a reader who
+  /// pulls to refresh while a filter change is in flight does it by hand — and whichever
+  /// finished last was committed. The app bar's filter button repaints immediately, so the
+  /// end state was the previous company's revenue under the new company's name.
+  int _generation = 0;
+
+  Future<T> ask();
+
+  void answered(T value) {}
+
+  /// What is on screen now, if anything. A screen that waits for a queued job to finish has
+  /// to be able to ask whether it has.
+  T? get value => _result.hasValue ? _result.value as T : null;
+
+  /// Asks again and leaves the last answer on screen meanwhile.
+  Future<void> refresh() async {
+    final generation = ++_generation;
+    setState(() => _result = _result.loading());
+    try {
+      final value = await ask();
+      if (!mounted || generation != _generation) return;
+      setState(() => _result = _result.ready(value));
+      answered(value);
+    } on ApiException catch (cause) {
+      if (!mounted || generation != _generation) return;
+      setState(() => _result = _result.failed(cause));
+    } catch (cause) {
+      if (!mounted || generation != _generation) return;
+      setState(
+        () =>
+            _result = _result.failed(ApiException(status: 500, code: 'client', message: '$cause')),
+      );
+    }
+  }
+}
+
 /// Loads something once and rebuilds through its states.
 class AsyncView<T> extends StatefulWidget {
   const AsyncView({
@@ -76,54 +129,18 @@ class AsyncView<T> extends StatefulWidget {
   State<AsyncView<T>> createState() => AsyncViewState<T>();
 }
 
-class AsyncViewState<T> extends State<AsyncView<T>> {
-  /// Not `const Loadable()`. A constant cannot be generic over this state's `T`, so Dart
-  /// inferred `Loadable<Never>` — which is a subtype of `Loadable<T>`, so it compiled — and
-  /// then `ready(value)` on it took a `Never` and threw for every value that ever arrived.
-  /// Every screen built on AsyncView showed "something went wrong" over a perfectly good
-  /// answer. The regression test is in test/async_view_test.dart.
-  Loadable<T> _result = Loadable<T>();
-
-  /// Which question is current. Bumped by every [refresh]; an answer carrying anything older
-  /// is dropped.
-  ///
-  /// `if (!mounted)` was the only guard, and it answers a different question: it says the
-  /// screen is still there, not that the answer belongs to it. Two refreshes overlap on the
-  /// default path — the filter sheet's Apply fires one per mounted tab, and a reader who
-  /// pulls to refresh while a filter change is in flight does it by hand — and whichever
-  /// finished last was committed. The app bar's filter button repaints immediately, so the
-  /// end state was the previous company's revenue under the new company's name.
-  int _generation = 0;
-
+class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> {
   @override
   void initState() {
     super.initState();
     refresh();
   }
 
-  /// What is on screen now, if anything. A screen that waits for a queued job to finish has
-  /// to be able to ask whether it has.
-  T? get value => _result.hasValue ? _result.value as T : null;
+  @override
+  Future<T> ask() => widget.load();
 
-  Future<void> refresh() async {
-    final generation = ++_generation;
-    setState(() => _result = _result.loading());
-    try {
-      final value = await widget.load();
-      if (!mounted || generation != _generation) return;
-      setState(() => _result = _result.ready(value));
-      widget.onLoaded?.call(value);
-    } on ApiException catch (cause) {
-      if (!mounted || generation != _generation) return;
-      setState(() => _result = _result.failed(cause));
-    } catch (cause) {
-      if (!mounted || generation != _generation) return;
-      setState(
-        () =>
-            _result = _result.failed(ApiException(status: 500, code: 'client', message: '$cause')),
-      );
-    }
-  }
+  @override
+  void answered(T value) => widget.onLoaded?.call(value);
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +192,138 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
   }
 }
 
+/// A page whose regions load on their own. Pulling it down asks every one of them again.
+///
+/// A plain column and not a lazy list: a region scrolled out of a lazy list is thrown away, and
+/// it would ask its question again each time the reader scrolled back to it.
+class SectionedPage extends StatefulWidget {
+  const SectionedPage({super.key, required this.child, this.padding = pagePadding});
+
+  static const pagePadding = EdgeInsets.fromLTRB(16, 12, 16, 28);
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  /// Asks every region of the page around [context] again, after something on it was changed.
+  static Future<void> refresh(BuildContext context) async =>
+      context.findAncestorStateOfType<SectionedPageState>()?.refresh();
+
+  @override
+  State<SectionedPage> createState() => SectionedPageState();
+}
+
+class SectionedPageState extends State<SectionedPage> {
+  final _sections = <AsyncSectionState<dynamic>>{};
+
+  Future<void> refresh() => Future.wait([
+    for (final section in {..._sections}) section.refresh(),
+  ]);
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    onRefresh: refresh,
+    child: SingleChildScrollView(
+      // A page shorter than the screen can still be pulled down.
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: widget.padding,
+      child: SizedBox(width: double.infinity, child: widget.child),
+    ),
+  );
+}
+
+/// One region of a [SectionedPage]: its own question, its own skeleton, its own failure.
+///
+/// The answer belongs to the question it was asked for. Whatever the question depends on goes in
+/// the [key], so that a new question starts from nothing: figures left on screen while the next
+/// ones are fetched stand, for that moment, under another company's name or another period.
+///
+/// ```dart
+/// AsyncSection(
+///   key: ValueKey(status),
+///   load: () => repository.approvals(status: status),
+///   builder: (context, payload) => …,
+/// )
+/// ```
+class AsyncSection<T> extends StatefulWidget {
+  const AsyncSection({
+    super.key,
+    required this.load,
+    required this.builder,
+    this.initial,
+    this.rows = 3,
+    this.panel = false,
+  });
+
+  final Future<T> Function() load;
+  final Widget Function(BuildContext context, T value) builder;
+
+  /// An answer already in hand, drawn at once instead of asked for.
+  final T? initial;
+
+  /// The shape of what is coming: how many rows, and whether a large figure leads them.
+  final int rows;
+  final bool panel;
+
+  @override
+  State<AsyncSection<T>> createState() => AsyncSectionState<T>();
+}
+
+class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSection<T>> {
+  late final SectionedPageState? _page = context.findAncestorStateOfType<SectionedPageState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _page?._sections.add(this);
+
+    if (widget.initial case final known?) {
+      _result = Loadable<T>().ready(known);
+    } else {
+      refresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    _page?._sections.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Future<T> ask() => widget.load();
+
+  @override
+  Widget build(BuildContext context) {
+    final result = _result;
+
+    if (result.hasValue) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (result.isStale) ...[
+            StaleNotice(
+              state: result.state,
+              onRetry: result.state == LoadState.forbidden ? null : refresh,
+              margin: EdgeInsets.zero,
+            ),
+            const SizedBox(height: 12),
+          ],
+          widget.builder(context, result.value as T),
+        ],
+      );
+    }
+
+    if (result.isLoading || result.state == LoadState.idle) {
+      return PanelSkeleton(rows: widget.rows, panel: widget.panel, scrollable: false);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      child: StateBlock(state: result.state, onRetry: refresh),
+    );
+  }
+}
+
 /// What a reader sees *above* data that is no longer the answer to the question on the label.
 ///
 /// Distinct from [StateBlock], which replaces the content because there is no content: this
@@ -182,9 +331,15 @@ class AsyncViewState<T> extends State<AsyncView<T>> {
 /// of the two it is, because "not permitted" and "no connection" send a reader to look in
 /// completely different places.
 class StaleNotice extends StatelessWidget {
-  const StaleNotice({super.key, required this.state, this.onRetry});
+  const StaleNotice({
+    super.key,
+    required this.state,
+    this.onRetry,
+    this.margin = const EdgeInsets.fromLTRB(16, 10, 16, 0),
+  });
 
   final LoadState state;
+  final EdgeInsetsGeometry margin;
 
   /// Null for a refusal: asking again for something this account may not read is refused
   /// again, and a button that cannot work is worse than no button.
@@ -206,7 +361,7 @@ class StaleNotice extends StatelessWidget {
     };
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      margin: margin,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.10),

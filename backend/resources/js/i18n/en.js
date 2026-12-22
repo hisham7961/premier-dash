@@ -536,7 +536,7 @@ export default {
             noneBody: 'No legal entity in your scope matches this search. Clear it to see the register.',
             listLabel: 'Legal entities',
             unknownValue: 'Not recorded',
-            perCent: 'per cent recorded',
+            perCent: 'of the company recorded',
             withheld: 'Values withheld',
             kind: {
                 registered: 'Registered',
@@ -805,7 +805,7 @@ export default {
             },
         },
         threshold: {
-            title: 'Registration thresholds',
+            title: 'Registration limits',
             subtitle: 'What the law sets as a limit, and what this business has done against it.',
             none: 'No threshold on record',
             limit: 'Limit',
@@ -1488,6 +1488,10 @@ export default {
             no_legal_coverage: 'No compliance pack covers this scope — compliance is unknown, not complete',
             no_obligations_on_record: 'No obligations worked out for this scope yet',
             not_yet_measured: 'Not measured yet — left empty rather than shown as zero',
+            no_loss_relief_rule_in_force: 'No approved loss relief rule states how long a loss may be carried or how much of a profit it may absorb in this jurisdiction over this period, so the schedule stops rather than assume either. A missing expiry is not the same as no expiry.',
+            loss_relief_not_settled: 'The approved loss relief rules for this tax disagree, or whether one applies to this entity cannot be settled from what is recorded, so the schedule stops there. No rule is chosen on the business’s behalf.',
+            taxable_result_not_recorded: 'No approved taxable result covers part of this span, so what was carried through it is unknown. It is not taken as nought: a loss or a profit nobody recorded changes every balance after it.',
+            no_credit_on_register: 'No approved credit against this tax is on the register for this period, so none is applied. That means nothing has been recorded, not that nothing could be claimed.',
             no_rate_rule_in_force: 'No approved rule states a rate for this tax over this period, so nothing is estimated. The tax actually recorded is shown on its own.',
             nothing_to_compare: 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
             rate_not_settled: 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',

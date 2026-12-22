@@ -7,13 +7,10 @@
 /// recorded net is the one large figure, the estimate lives under its own heading with the
 /// sentence that says what it is not, and every estimate carries its badge and its basis.
 ///
-/// ## Why this screen has its own period, and no company filter
+/// ## Whose figures they are
 ///
-/// Every other screen takes the shared analytics range. A filing period is a calendar quarter or a
-/// calendar year, and "last 30 days" is not a period anybody files, so the chooser offers quarters
-/// and years and the chosen one is printed above the figures. The company selection is not sent at
-/// all: which companies count is the server's answer — only links somebody verified — and the
-/// count excluded as merely proposed travels with the figures, because a figure over three of five
+/// Which companies count is the server's answer — only links somebody verified — and the count
+/// excluded as merely proposed travels with the figures, because a figure over three of five
 /// companies that does not say so will be read as covering all five.
 ///
 /// ## What a withheld figure looks like
@@ -28,16 +25,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
 /// What the books recorded, in the order an owner reads it.
 ///
@@ -56,187 +54,45 @@ const _coverage = <(String, String)>[
   ('base_without_a_decided_rate', 'baseUndecided'),
 ];
 
-/// A filing period: a calendar quarter or a calendar year, never an analytics preset.
-class FilingPeriod {
-  const FilingPeriod({
-    required this.key,
-    required this.from,
-    required this.to,
-    required this.year,
-    this.quarter,
-  });
-
-  final String key;
-  final String from;
-  final String to;
-  final int year;
-  final int? quarter;
-
-  bool get isYear => quarter == null;
-
-  /// The last eight quarters and the last three years, newest first.
-  ///
-  /// Built from a date the caller passes rather than from the clock, so a test states the period
-  /// it means instead of depending on the day it runs — and so the golden pictures do not change
-  /// every quarter.
-  static List<FilingPeriod> around(DateTime now) {
-    String two(int n) => n.toString().padLeft(2, '0');
-
-    final year = now.year;
-    final quarter = (now.month - 1) ~/ 3;
-    final periods = <FilingPeriod>[];
-
-    for (var back = 0; back < 8; back++) {
-      final q = ((quarter - back) % 4 + 4) % 4;
-      final y = year + ((quarter - back) / 4).floor();
-      final first = q * 3 + 1;
-      final lastDay = DateTime.utc(y, first + 3, 0).day;
-
-      periods.add(
-        FilingPeriod(
-          key: '$y-Q${q + 1}',
-          from: '$y-${two(first)}-01',
-          to: '$y-${two(first + 2)}-${two(lastDay)}',
-          year: y,
-          quarter: q + 1,
-        ),
-      );
-    }
-
-    for (var back = 0; back < 3; back++) {
-      final y = year - back;
-      periods.add(FilingPeriod(key: '$y', from: '$y-01-01', to: '$y-12-31', year: y));
-    }
-
-    return periods;
-  }
-
-  /// A year is an identifier and never a quantity: `2026`, not `2,026`.
-  String label(Strings strings) => isYear
-      ? strings('legal.tax.periodYear', {'year': '$year'})
-      : strings('legal.tax.periodQuarter', {'quarter': '$quarter', 'year': '$year'});
-}
-
-class TaxPositionScreen extends StatefulWidget {
-  const TaxPositionScreen({
-    super.key,
-    required this.auth,
-    required this.now,
-    required this.filters,
-  });
+class TaxPositionScreen extends StatelessWidget {
+  const TaxPositionScreen({super.key, required this.auth, required this.filters, this.now});
 
   final AuthController auth;
-
-  /// Carried only so the module strip can hand it back to the Control Tower, which reads it.
-  /// This screen sends no company selection: which companies count is the server's answer, and
-  /// only verified links count. Required rather than optional, because a strip that appears or
-  /// not depending on what a caller remembered to pass is a navigation that works in the app and
-  /// vanishes in a picture — which is how a screen comes to be reviewed in a state nobody ships.
   final FiltersController filters;
 
-  /// Passed in rather than read from the clock, so a test and a golden state their own period.
-  final DateTime now;
+  /// Stated by a test and a picture, so that neither changes with the quarter it is run in.
+  final DateTime? now;
 
   @override
-  State<TaxPositionScreen> createState() => _TaxPositionScreenState();
-}
-
-class _TaxPositionScreenState extends State<TaxPositionScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  late final List<FilingPeriod> _periods = FilingPeriod.around(widget.now);
-
-  int? _entityId;
-  late String _periodKey = _periods.first.key;
-
-  FilingPeriod get _period => _periods.firstWhere((row) => row.key == _periodKey);
-
-  /// A tax figure drawn for the previous quarter, sitting under this quarter's heading, is the
-  /// most confidently wrong thing this screen could show — so a change of either choice re-reads
-  /// rather than leaving the figures where they were.
-  void _choose(void Function() change) {
-    setState(change);
-    _view.currentState?.refresh();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final repository = LegalRepository(widget.auth.api);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.tax.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 5),
-        load: () async {
-          final entities = listOf(mapOf(await repository.entities())['data']);
-
-          if (entities.isEmpty) return <String, dynamic>{'entities': const []};
-
-          _entityId ??= (mapOf(entities.first)['id'] as num?)?.toInt();
-
-          final position = await repository.taxPosition(
-            entityId: _entityId!,
-            from: _period.from,
-            to: _period.to,
-          );
-
-          return <String, dynamic>{'entities': entities, 'position': position};
-        },
-        builder: (context, payload, state) {
-          final entities = listOf(payload['entities']);
-
-          if (entities.isEmpty) {
-            return StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.tax.noEntity'),
-              body: strings('legal.tax.noEntityBody'),
-            );
-          }
-
-          final position = mapOf(payload['position']);
-
-          return _Body(
-            auth: widget.auth,
-            filters: widget.filters,
-            entities: entities,
-            entityId: _entityId,
-            periods: _periods,
-            period: _period,
-            onEntity: (id) => _choose(() => _entityId = id),
-            onPeriod: (key) => _choose(() => _periodKey = key),
-            data: mapOf(position['data']),
-            meta: mapOf(position['meta']),
-          );
-        },
+  Widget build(BuildContext context) => LegalPage(
+    module: LegalModule.taxPosition,
+    title: Strings.of(context)('legal.tax.title'),
+    auth: auth,
+    filters: filters,
+    entity: true,
+    period: true,
+    now: now,
+    regions: (context, subject) => [
+      AsyncSection<Map<String, dynamic>>(
+        rows: 4,
+        panel: true,
+        load: () => LegalRepository(
+          auth.api,
+        ).taxPosition(entityId: subject.entityId, from: subject.period.from, to: subject.period.to),
+        builder: (context, payload) => _Body(
+          period: subject.period,
+          data: mapOf(payload['data']),
+          meta: mapOf(payload['meta']),
+        ),
       ),
-    );
-  }
+    ],
+  );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.entities,
-    required this.entityId,
-    required this.periods,
-    required this.period,
-    required this.onEntity,
-    required this.onPeriod,
-    required this.data,
-    required this.meta,
-  });
+  const _Body({required this.period, required this.data, required this.meta});
 
-  final AuthController auth;
-  final FiltersController filters;
-  final List<dynamic> entities;
-  final int? entityId;
-  final List<FilingPeriod> periods;
   final FilingPeriod period;
-  final ValueChanged<int?> onEntity;
-  final ValueChanged<String> onPeriod;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
@@ -257,20 +113,9 @@ class _Body extends StatelessWidget {
         MetricTile(label: strings('legal.tax.$label'), metric: figure(key), dense: true),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LegalModuleStrip(current: LegalModule.taxPosition, auth: auth, filters: filters),
-        _Chooser(
-          entities: entities,
-          entityId: entityId,
-          periods: periods,
-          period: period,
-          onEntity: onEntity,
-          onPeriod: onPeriod,
-        ),
-        const SizedBox(height: 14),
-
         _Net(net: figure('tax_net'), period: period, basis: basis, note: meta['recorded_note']),
         const SizedBox(height: 18),
 
@@ -327,50 +172,6 @@ class _Body extends StatelessWidget {
 
         _Shapes(classification: classification),
       ],
-    );
-  }
-}
-
-/// The two choices this screen offers, and there are no others: the entity that files and the
-/// period it files for. Everything else is the server's answer rather than the reader's option.
-class _Chooser extends StatelessWidget {
-  const _Chooser({
-    required this.entities,
-    required this.entityId,
-    required this.periods,
-    required this.period,
-    required this.onEntity,
-    required this.onPeriod,
-  });
-
-  final List<dynamic> entities;
-  final int? entityId;
-  final List<FilingPeriod> periods;
-  final FilingPeriod period;
-  final ValueChanged<int?> onEntity;
-  final ValueChanged<String> onPeriod;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return SectionCard(
-      title: strings('legal.tax.entity'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
-          const SizedBox(height: 12),
-          ChoiceMenu<String>(
-            value: period.key,
-            label: strings('legal.tax.period'),
-            choices: [for (final row in periods) (row.key, row.label(strings))],
-            onChanged: (key) {
-              if (key != null) onPeriod(key);
-            },
-          ),
-        ],
-      ),
     );
   }
 }
@@ -609,16 +410,7 @@ class _Shape extends StatelessWidget {
                 tone: shape['state'] == 'decided' ? colors.text : colors.muted,
               ),
               const SizedBox(width: 8),
-              if (shape['rule_key'] != null)
-                Expanded(
-                  child: Text(
-                    '${shape['rule_key']}',
-                    style: theme.textTheme.bodySmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                )
-              else
-                const Spacer(),
+              Expanded(child: Text('${shape['rule_key'] ?? ''}', style: theme.textTheme.bodySmall)),
               if (base.isAvailable)
                 MoneyText(
                   base.raw,
@@ -628,15 +420,19 @@ class _Shape extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                )
-              else
-                Text(
-                  base.reasonText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
-                      strings('metric.unavailable'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
             ],
           ),
+          // On its own line, whole: a sentence beside the chip has no room to say why.
+          if (!base.isAvailable)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                base.reasonText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+                    strings('metric.unavailable'),
+                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ),
           const SizedBox(height: 4),
           for (final entry in attributes.entries)
             Padding(

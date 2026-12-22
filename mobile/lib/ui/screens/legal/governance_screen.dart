@@ -39,99 +39,49 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
-class GovernanceScreen extends StatefulWidget {
+class GovernanceScreen extends StatelessWidget {
   const GovernanceScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
-
-  /// Carried only so the module strip can hand it back. This screen sends no company selection:
-  /// a governance act belongs to a legal entity, and which entities a reader reaches is the
-  /// server's answer.
   final FiltersController filters;
 
   @override
-  State<GovernanceScreen> createState() => _GovernanceScreenState();
-}
-
-class _GovernanceScreenState extends State<GovernanceScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  int? _entityId;
-
-  @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final repository = LegalRepository(widget.auth.api);
+    final repository = LegalRepository(auth.api);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.governance.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () async {
-          final entities = listOf(mapOf(await repository.entities())['data']);
-
-          if (entities.isEmpty) return <String, dynamic>{'entities': const []};
-
-          _entityId ??= (mapOf(entities.first)['id'] as num?)?.toInt();
-
-          return <String, dynamic>{
-            'entities': entities,
-            'acts': await repository.governanceActs(_entityId!),
-            'standing': await repository.governanceStanding(_entityId!),
-          };
-        },
-        builder: (context, payload, state) {
-          final entities = listOf(payload['entities']);
-
-          if (entities.isEmpty) {
-            return StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.governance.noEntity'),
-              body: strings('legal.governance.noEntityBody'),
-            );
-          }
-
-          return _Body(
-            auth: widget.auth,
-            filters: widget.filters,
-            entities: entities,
-            entityId: _entityId,
-            onEntity: (id) {
-              setState(() => _entityId = id);
-              _view.currentState?.refresh();
-            },
-            acts: mapOf(payload['acts']),
-            standing: mapOf(payload['standing']),
-          );
-        },
-      ),
+    return LegalPage(
+      module: LegalModule.governance,
+      title: Strings.of(context)('legal.governance.title'),
+      auth: auth,
+      filters: filters,
+      entity: true,
+      regions: (context, subject) => [
+        AsyncSection<Map<String, dynamic>>(
+          rows: 2,
+          load: () => repository.governanceStanding(subject.entityId),
+          builder: (context, payload) => _Standing(standing: mapOf(payload['data'])),
+        ),
+        AsyncSection<Map<String, dynamic>>(
+          rows: 3,
+          load: () => repository.governanceActs(subject.entityId),
+          builder: (context, payload) =>
+              _Register(rows: listOf(payload['data']), meta: mapOf(payload['meta'])),
+        ),
+      ],
     );
   }
 }
 
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.entities,
-    required this.entityId,
-    required this.onEntity,
-    required this.acts,
-    required this.standing,
-  });
+/// What stands behind the company's existence, which is the question the register is read to
+/// answer, said before the owner tries a move and meets a refusal.
+class _Standing extends StatelessWidget {
+  const _Standing({required this.standing});
 
-  final AuthController auth;
-  final FiltersController filters;
-  final List<dynamic> entities;
-  final int? entityId;
-  final ValueChanged<int?> onEntity;
-  final Map<String, dynamic> acts;
   final Map<String, dynamic> standing;
 
   @override
@@ -140,83 +90,76 @@ class _Body extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
 
-    final existence = mapOf(mapOf(standing['data'])['existence']);
-    final lifecycle = mapOf(mapOf(standing['data'])['lifecycle']);
-    final rows = listOf(acts['data']);
-    final note = strings.isArabic ? mapOf(acts['meta'])['note_ar'] : mapOf(acts['meta'])['note'];
+    final existence = mapOf(standing['existence']);
+    final lifecycle = mapOf(standing['lifecycle']);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      children: [
-        LegalModuleStrip(current: LegalModule.governance, auth: auth, filters: filters),
-
-        if (entities.length > 1) ...[
-          _EntityChooser(entities: entities, entityId: entityId, onEntity: onEntity),
-          const SizedBox(height: 14),
-        ],
-
-        // What stands behind the company's existence, which is the question the register is read
-        // to answer, said before the owner tries a move and meets a refusal.
-        SectionCard(
-          title: strings('legal.governance.standing'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StatusChip(
-                existence['supported'] == true
-                    ? strings('legal.governance.existenceSupported')
-                    : strings('legal.governance.existenceUnsupported'),
-                tone: existence['supported'] == true ? colors.positive : colors.warning,
+    return SectionCard(
+      title: strings('legal.governance.standing'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StatusChip(
+            existence['supported'] == true
+                ? strings('legal.governance.existenceSupported')
+                : strings('legal.governance.existenceUnsupported'),
+            tone: existence['supported'] == true ? colors.positive : colors.warning,
+          ),
+          for (final problem in listOf(existence['problems'])) ...[
+            const SizedBox(height: 6),
+            Text(
+              strings.or('legal.governance.problem.$problem', '$problem'),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
+          if (lifecycle.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              strings('legal.governance.moves'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.muted,
+                fontWeight: FontWeight.w600,
               ),
-              for (final problem in listOf(existence['problems'])) ...[
-                const SizedBox(height: 6),
-                Text(
-                  strings.or('legal.governance.problem.$problem', '$problem'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ],
-              if (lifecycle.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Text(
-                  strings('legal.governance.moves'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                for (final entry in lifecycle.entries) ...[
-                  const SizedBox(height: 7),
-                  _Move(status: entry.key, readiness: mapOf(entry.value)),
-                ],
-              ],
+            ),
+            for (final entry in lifecycle.entries) ...[
+              const SizedBox(height: 7),
+              _Move(status: entry.key, readiness: mapOf(entry.value)),
             ],
-          ),
-        ),
+          ],
+        ],
+      ),
+    );
+  }
+}
 
-        const SizedBox(height: 14),
+class _Register extends StatelessWidget {
+  const _Register({required this.rows, required this.meta});
 
-        SectionCard(
-          title: strings('legal.governance.register'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (note is String && note.isNotEmpty)
-                Text(note, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-              if (rows.isEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  strings('legal.governance.noActs'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
-              ],
-              for (final raw in rows.whereType<Map>()) ...[
-                const SizedBox(height: 14),
-                _Act(act: raw.cast<String, dynamic>()),
-              ],
-            ],
-          ),
-        ),
-      ],
+  final List<dynamic> rows;
+  final Map<String, dynamic> meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: PremierColors.of(context).muted);
+    final note = strings.isArabic ? meta['note_ar'] : meta['note'];
+
+    return SectionCard(
+      title: strings('legal.governance.register'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (note is String && note.isNotEmpty) Text(note, style: small),
+          if (rows.isEmpty) ...[
+            const SizedBox(height: 10),
+            Text(strings('legal.governance.noActs'), style: small),
+          ],
+          for (final raw in rows.whereType<Map<dynamic, dynamic>>()) ...[
+            const SizedBox(height: 14),
+            _Act(act: raw.cast<String, dynamic>()),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -399,24 +342,6 @@ class _Fact extends StatelessWidget {
           Text(value, style: theme.textTheme.bodyMedium),
         ],
       ),
-    );
-  }
-}
-
-class _EntityChooser extends StatelessWidget {
-  const _EntityChooser({required this.entities, required this.entityId, required this.onEntity});
-
-  final List<dynamic> entities;
-  final int? entityId;
-  final ValueChanged<int?> onEntity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return SectionCard(
-      title: strings('legal.governance.entity'),
-      child: EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
     );
   }
 }

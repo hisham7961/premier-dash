@@ -50,11 +50,11 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
 /// §5's four kinds of entity, as the server's `sourceOf()` names them.
 const entitySources = <String>[
@@ -80,8 +80,7 @@ class Ownership {
 
     if (held is! Map) return const Ownership(state: 'absent');
 
-    if (held['withheld'] == true ||
-        EntityFact.all(entity).any((fact) => fact.masked)) {
+    if (held['withheld'] == true || EntityFact.all(entity).any((fact) => fact.masked)) {
       return const Ownership(state: 'withheld');
     }
 
@@ -92,6 +91,14 @@ class Ownership {
       total: held['total'] as String?,
       problem: problem,
     );
+  }
+
+  /// `85%`, and `33.3333%` where thirds are recorded. The server keeps four places for every total,
+  /// and zeros nothing needed read as a precision nobody claimed.
+  String get percent {
+    final digits = total ?? '';
+
+    return '${digits.contains('.') ? digits.replaceFirst(RegExp(r'\.?0+$'), '') : digits}%';
   }
 
   final String state;
@@ -127,10 +134,11 @@ class EntityFact {
     fields: mapOf(raw['value']).entries.map((e) => MapEntry(e.key, '${e.value}')).toList(),
   );
 
-  static List<EntityFact> all(Map<String, dynamic> entity) => listOf(entity['facts'])
-      .whereType<Map>()
-      .map((raw) => EntityFact.from(Map<String, dynamic>.from(raw)))
-      .toList();
+  static List<EntityFact> all(Map<String, dynamic> entity) =>
+      listOf(entity['facts'])
+          .whereType<Map>()
+          .map((raw) => EntityFact.from(Map<String, dynamic>.from(raw)))
+          .toList();
 
   final String key;
   final bool masked;
@@ -159,130 +167,53 @@ List<int> verifiedConnectionIds(Map<String, dynamic> entity) {
   return ids.toList()..sort();
 }
 
-class EntitiesScreen extends StatefulWidget {
+class EntitiesScreen extends StatelessWidget {
   const EntitiesScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
-
-  /// Carried only so the module strip can hand it back. No company selection is sent: which
-  /// companies an entity reaches is the server's answer and not the reader's option.
   final FiltersController filters;
 
   @override
-  State<EntitiesScreen> createState() => _EntitiesScreenState();
-}
-
-class _EntitiesScreenState extends State<EntitiesScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  int? _entityId;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final repository = LegalRepository(widget.auth.api);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.entity.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 4),
-        load: () async {
-          final directory = mapOf(await repository.entities());
-          final entities = listOf(directory['data']);
-
-          if (entities.isEmpty) return <String, dynamic>{'entities': const []};
-
-          _entityId ??= (mapOf(entities.first)['id'] as num?)?.toInt();
-
-          return <String, dynamic>{
-            'entities': entities,
-            'meta': mapOf(directory['meta']),
-            'detail': await repository.entity(_entityId!),
-          };
-        },
-        builder: (context, payload, state) {
-          final entities = listOf(payload['entities']);
-
-          if (entities.isEmpty) {
-            return StateBlock(
-              state: LoadState.empty,
-              title: strings('legal.entity.noEntity'),
-              body: strings('legal.entity.noEntityBody'),
-            );
-          }
-
-          return _Body(
-            auth: widget.auth,
-            filters: widget.filters,
-            entities: entities,
-            meta: mapOf(payload['meta']),
-            entityId: _entityId,
-            onEntity: (id) {
-              setState(() => _entityId = id);
-              _view.currentState?.refresh();
-            },
-            entity: mapOf(mapOf(payload['detail'])['data']),
-          );
-        },
+  Widget build(BuildContext context) => LegalPage(
+    module: LegalModule.entities,
+    title: Strings.of(context)('legal.entity.title'),
+    auth: auth,
+    filters: filters,
+    entity: true,
+    regions: (context, subject) => [
+      _Counts(meta: mapOf(subject.directory['meta'])),
+      AsyncSection<Map<String, dynamic>>(
+        rows: 4,
+        load: () => LegalRepository(auth.api).entity(subject.entityId),
+        builder: (context, payload) => _Body(entity: mapOf(payload['data'])),
       ),
-    );
-  }
+    ],
+  );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.entities,
-    required this.meta,
-    required this.entityId,
-    required this.onEntity,
-    required this.entity,
-  });
+  const _Body({required this.entity});
 
-  final AuthController auth;
-  final FiltersController filters;
-  final List<dynamic> entities;
-  final Map<String, dynamic> meta;
-  final int? entityId;
-  final ValueChanged<int?> onEntity;
   final Map<String, dynamic> entity;
 
   @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      children: [
-        LegalModuleStrip(auth: auth, filters: filters, current: LegalModule.entities),
-        const SizedBox(height: 12),
-        _Counts(meta: meta),
-        const SizedBox(height: 12),
-        _Chooser(entities: entities, entityId: entityId, onEntity: onEntity),
-        const SizedBox(height: 12),
-        _Identity(entity: entity),
-        const SizedBox(height: 12),
-        _Records(entity: entity),
-        const SizedBox(height: 12),
-        _Registrations(entity: entity),
-        const SizedBox(height: 12),
-        _Ownership(entity: entity),
-        const SizedBox(height: 12),
-        _Facts(entity: entity),
-        const SizedBox(height: 12),
-        _Places(entity: entity),
-        const SizedBox(height: 10),
-        Text(
-          strings('legal.entity.recordsNote'),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: PremierColors.of(context).muted,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 12,
+    children: [
+      _Identity(entity: entity),
+      _Records(entity: entity),
+      _Registrations(entity: entity),
+      _Ownership(entity: entity),
+      _Facts(entity: entity),
+      _Places(entity: entity),
+      Text(
+        Strings.of(context)('legal.entity.recordsNote'),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: PremierColors.of(context).muted),
+      ),
+    ],
+  );
 }
 
 /// How many entities there are, and what the count does NOT include.
@@ -334,21 +265,6 @@ class _Counts extends StatelessWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _Chooser extends StatelessWidget {
-  const _Chooser({required this.entities, required this.entityId, required this.onEntity});
-
-  final List<dynamic> entities;
-  final int? entityId;
-  final ValueChanged<int?> onEntity;
-
-  @override
-  Widget build(BuildContext context) {
-    return SectionCard(
-      child: EntityMenu(entities: entities, value: entityId, onChanged: onEntity),
     );
   }
 }
@@ -408,14 +324,9 @@ class _Identity extends StatelessWidget {
               decoration: BoxDecoration(
                 // Directional, not `Border(left:)`. Arabic is the default locale here, and a bar
                 // pinned to the physical left sits at the END of every Arabic line it marks.
-                border: BorderDirectional(
-                  start: BorderSide(color: colors.warning, width: 3),
-                ),
+                border: BorderDirectional(start: BorderSide(color: colors.warning, width: 3)),
               ),
-              child: Text(
-                strings('legal.entity.manySources'),
-                style: theme.textTheme.bodySmall,
-              ),
+              child: Text(strings('legal.entity.manySources'), style: theme.textTheme.bodySmall),
             ),
           ],
           const SizedBox(height: 12),
@@ -472,10 +383,7 @@ class _Field extends StatelessWidget {
         children: [
           SizedBox(
             width: 132,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -706,7 +614,7 @@ class _Ownership extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      '${held.total}',
+                      isolateFigure(held.percent),
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -786,11 +694,7 @@ class _Facts extends StatelessWidget {
                   // put it and a fact kind nobody anticipated still arrives whole.
                   for (final field in fact.fields)
                     _Field(
-                      label: _word(
-                        strings,
-                        'legal.entity.factField.${field.key}',
-                        field.key,
-                      ),
+                      label: _word(strings, 'legal.entity.factField.${field.key}', field.key),
                       value: field.value,
                     ),
                   Text(

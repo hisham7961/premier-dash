@@ -371,12 +371,8 @@ class _ShellScreenState extends State<ShellScreen> {
          * the web's side navigation puts it: after the records, before the tools. One entry and
          * not several, because §3 asks for one place an owner goes to find out what the business
          * owes and who is doing something about it, and forbids the same subject being reachable
-         * from two menu items.
-         *
-         * One module is reachable from a handset today — the Control Tower. The web draws a tab
-         * strip above the centre and hides it below two modules; there is nothing here for such a
-         * strip to draw, so there is none, rather than a strip of one tab that makes the centre
-         * look like it has more in it than it does.
+         * from two menu items. Its other pages are reached from inside it, by the navigation
+         * `LegalNav` draws at the top of each.
          */
         'nav.groupCompliance',
         [

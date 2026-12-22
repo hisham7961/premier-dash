@@ -426,7 +426,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    expect(hasText(tester, 'No legal entity has been set up yet.'), isTrue);
+    expect(find.text('No legal entity for these companies'), findsOneWidget);
     expect(
       client.paths.any((path) => path.endsWith('/governance-acts')),
       isFalse,
