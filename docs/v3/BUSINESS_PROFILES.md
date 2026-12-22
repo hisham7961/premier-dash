@@ -247,7 +247,7 @@ for the reason under the table:
 | Web keys | Built in | What the key is |
 |---|---|---|
 | `dimension.customer`, `dimension.product` | `AnalysisView.vue`, `ReportsPage.vue` | a dimension id |
-| `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `DashboardBuilderPage.vue` | a metric group id |
+| `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `DashboardBuilderPage.vue`, `CustomReportForm.vue` | a metric group id |
 | `insights.figure.customer`, `insights.figure.product` | `InsightsPage.vue` | a figure name chosen by the detector that measured it |
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
 | `exports.reports.products` | `ExportsPage.vue` | a report's key |

@@ -39,6 +39,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
     { to: '/legal/audit', key: 'audit', group: 'audit', permission: ['legal.view'] },
@@ -60,6 +61,9 @@ export const LEGAL_MODULES = [
 
     { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
     { to: '/legal/inbox', key: 'inbox', group: 'work', permission: ['legal.view'] },
+
+    { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
+
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
     { to: '/legal/monitoring', key: 'monitoring', group: 'work', permission: ['legal.view'] },
 

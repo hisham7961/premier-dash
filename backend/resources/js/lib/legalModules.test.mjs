@@ -29,6 +29,10 @@ test('every page and every group has a name in both languages', () => {
 test('every page the center lists is a route of the center, and every route of it is listed', () => {
     // A detail address (`/legal/risks/:risk`) belongs to its list and is not an entry of its own.
     const routed = [...router.matchAll(/path: '(\/legal[^']*)'/g)].map((m) => m[1]).filter((path) => !path.includes(':'));
+    // A module of several pages is one entry, and its own tabs lead to the rest of them.
+    const tabbed = readdirSync(tabsIn, { recursive: true }).filter((file) => file.endsWith('Tabs.vue'))
+        .flatMap((file) => [...readFileSync(new URL(file, tabsIn), 'utf8').matchAll(/to: '(\/legal[^']*)'/g)].map((m) => m[1]))
+        .filter((path) => legalModuleAt(path) !== null);
 
     // A module of several pages is one entry, and its own tabs lead to the rest of them.
     const tabbed = readdirSync(tabsIn, { recursive: true }).filter((file) => file.endsWith('Tabs.vue'))

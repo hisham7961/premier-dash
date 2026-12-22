@@ -757,7 +757,8 @@ final class OtherTaxPositionTest extends TestCase
 
         // The shape still answers: which permission, and what rules are in force, are the same
         // facts whoever is asking.
-        self::assertStringContainsString('finance.view_tax', (string) $withholding['base']->detail);
+        self::assertStringContainsString('View tax', (string) $withholding['base']->detail);
+        self::assertSame('finance.view_tax', $withholding['base']->meta['permission']);
     }
 
     /**

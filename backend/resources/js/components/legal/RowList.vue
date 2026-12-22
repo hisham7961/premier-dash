@@ -1,0 +1,90 @@
+<script setup>
+/*
+ * Things a line apart: what each is, what is known of it in a sentence or two, how it stands, and
+ * what may be done about it. For what is read and acted on one by one, where a table is for what is
+ * compared.
+ */
+import StatusChip from '../StatusChip.vue';
+import UiIcon from '../UiIcon.vue';
+import { isolateFigures } from '../figureText.js';
+import { useI18n } from '../../i18n/index.js';
+
+defineProps({
+    /**
+     * `{ key, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
+     * sentences, or `{ text, tone }` for one that wants attention; `quote` is what a person wrote;
+     * `done` gives the row a mark, ticked or not. `followed()` runs as the link in `to` is followed.
+     */
+    rows: { type: Array, required: true },
+});
+
+const { t } = useI18n();
+const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof line === 'string' ? { text: line } : line));
+</script>
+
+<template>
+  <ul class="rows">
+    <li v-for="row in rows" :key="row.key" class="rows__row">
+      <span v-if="row.done !== undefined" class="rows__mark" :class="{ 'rows__mark--done': row.done }">
+        <UiIcon v-if="row.done" name="check" :size="13" />
+        <span class="sr-only">{{ t(row.done ? 'legal.frame.done' : 'legal.frame.notDone') }}</span>
+      </span>
+      <div class="rows__text">
+        <p v-if="row.name" class="rows__name">
+          <router-link v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi>{{ row.name }}</bdi></router-link>
+          <bdi v-else>{{ row.name }}</bdi>
+        </p>
+        <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>
+        <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
+        <slot name="within" :row="row" />
+      </div>
+      <slot name="aside" :row="row" />
+      <StatusChip v-if="row.state" :tone="row.tone" :label="row.state" />
+      <div v-if="$slots.acts" class="rows__acts"><slot name="acts" :row="row" /></div>
+    </li>
+  </ul>
+</template>
+
+<style scoped>
+.rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+}
+.rows__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; padding: 12px 16px; }
+.rows__row + .rows__row { border-block-start: 1px solid var(--border); }
+.rows__mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-block-start: 2px;
+    color: var(--surface);
+    border: 1.5px solid var(--border-control);
+    border-radius: 50%;
+}
+.rows__mark--done { background: var(--positive-text); border-color: var(--positive-text); }
+.rows__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.rows__text p { margin: 0; line-height: 1.7; }
+.rows__name { font-size: 14px; font-weight: 600; color: var(--text); }
+.rows__name a { color: var(--brand-ink); text-decoration: none; }
+.rows__name a:hover { text-decoration: underline; }
+.rows__about { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
+.rows__name + .rows__about { margin-block-start: 1px; }
+.rows__about:only-child { font-size: 14px; color: var(--text); }
+.rows__about--late { font-weight: 600; color: var(--danger-text); }
+.rows__text .rows__quote {
+    max-width: 46rem;
+    margin-block-start: 6px;
+    padding-inline-start: 12px;
+    font-size: 13.5px;
+    color: var(--text);
+    border-inline-start: 2px solid var(--border-strong);
+}
+.rows__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rows__acts:empty { display: none; }
+</style>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Filings;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Support\ArtifactClass;
 use App\Models\LegalDocument;
@@ -48,7 +49,8 @@ final class FilingSubmissions
      */
     public function record(LegalFiling $filing, array $input, User $by): array
     {
-        $at = CarbonImmutable::parse($input['submitted_at']);
+        // A day on its own is a day where the business is. The column keeps no offset, so it is told UTC.
+        $at = CarbonImmutable::parse($input['submitted_at'], BusinessTime::zone())->utc();
         $receipt = $input['receipt_document_id'] ?? null;
         $approved = FilingApproval::approvedDocuments($filing);
         $document = isset($input['document_id']) ? $approved->firstWhere('id', (int) $input['document_id']) : $approved->first();
@@ -120,14 +122,14 @@ final class FilingSubmissions
     {
         /** @var LegalFiling $filing */
         $filing = $submission->filing;
-        $on = CarbonImmutable::parse($input['outcome_on']);
+        $on = CarbonImmutable::parse($input['outcome_on'])->toDateString();
         $paper = $input['document_id'] ?? null;
         $reason = self::textOrNull($input['outcome_reason'] ?? null);
 
         $problems = array_values(array_filter([
             $submission->outcome !== null ? 'outcome_already_recorded' : null,
-            $on->toDateString() < $submission->submitted_at->toDateString() ? 'outcome_before_submission' : null,
-            $on->isFuture() ? 'outcome_in_the_future' : null,
+            $on < $submission->submitted_at->setTimezone(BusinessTime::zone())->toDateString() ? 'outcome_before_submission' : null,
+            $on > BusinessTime::today()->toDateString() ? 'outcome_in_the_future' : null,
             $input['outcome'] === LegalFilingSubmission::REJECTED && $reason === null ? 'rejection_without_a_reason' : null,
             $input['source'] === LegalFilingSubmission::EVIDENCE && $paper === null && ($submission->acknowledgement['outcome'] ?? null) === null ? 'evidence_not_named' : null,
             $paper !== null && ! self::isOnFile($filing, (int) $paper) ? 'unknown:document' : null,
@@ -140,7 +142,7 @@ final class FilingSubmissions
         DB::transaction(function () use ($submission, $filing, $input, $on, $paper, $reason, $by): void {
             $submission->forceFill([
                 'outcome' => $input['outcome'],
-                'outcome_on' => $on->toDateString(),
+                'outcome_on' => $on,
                 'outcome_reason' => $reason,
                 'outcome_source' => $input['source'],
                 'outcome_document_id' => $paper === null ? null : (int) $paper,

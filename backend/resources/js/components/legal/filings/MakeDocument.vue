@@ -1,0 +1,70 @@
+<script setup>
+/*
+ * Making a document of a filing. A format written in a taxonomy asks which one, and offers only
+ * the versions of this authority that are approved for use here.
+ */
+import { computed, ref, watch } from 'vue';
+import ActDialog from '../ActDialog.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import { filings as api, taxonomies } from '../../../api/endpoints.js';
+import { useAct } from '../../../composables/useAct.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatName } from '../../../lib/filings.js';
+import { useI18n } from '../../../i18n/index.js';
+import { useUiStore } from '../../../stores/ui.js';
+
+const props = defineProps({
+    open: { type: Boolean, default: false },
+    one: { type: Object, required: true },
+});
+const emit = defineEmits(['close', 'done']);
+
+const { t, locale } = useI18n();
+const { busy, refusals, run, forget } = useAct();
+const format = ref('pdf');
+const taxonomy = ref('');
+const known = ref(null);
+
+const formats = computed(() => ['pdf', 'xlsx', 'csv', 'xml', 'json', 'xbrl', 'ixbrl']
+    .filter((key) => props.one.may.formats.includes(key))
+    .map((key) => ({ value: key, label: formatName(key) })));
+const inTaxonomy = computed(() => props.one.may.taxonomy_formats.includes(format.value));
+const versions = computed(() => (known.value ?? [])
+    .filter((row) => row.status === 'approved' && row.effective_from <= props.one.period_to && (row.effective_to === null || row.effective_to >= props.one.period_to))
+    .map((row) => ({ value: String(row.id), label: t('legal.filing.formVersion', { form: inLocale(row, 'title', locale.value), version: row.version }) })));
+
+watch(() => props.open, (open) => {
+    if (!open) return;
+    forget();
+    [format.value, taxonomy.value] = ['pdf', ''];
+});
+watch(inTaxonomy, async (asked) => {
+    if (!asked || known.value !== null) return;
+    if (!await run(async () => { known.value = (await taxonomies.list(props.one.authority_id)).data; })) return;
+    if (versions.value.length === 1) taxonomy.value = versions.value[0].value;
+});
+
+async function make() {
+    const body = { format: format.value, ...(inTaxonomy.value ? { taxonomy_id: Number(taxonomy.value) } : {}) };
+    if (!await run(() => api.make(props.one.id, body))) return;
+    useUiStore().toast(t('legal.filing.documents.said'), 'success');
+    emit('done');
+}
+</script>
+
+<template>
+  <ActDialog :open="open" :title="t('legal.filing.documents.make')" :action="t('legal.filing.documents.make')" :body="t('legal.filing.documents.makeBody')" :disabled="inTaxonomy && !taxonomy" :busy="busy" :refusals="refusals" @close="emit('close')" @done="make">
+    <UiField :label="t('legal.filing.documents.format')" for-id="filing-format"><UiSelect id="filing-format" v-model="format" :options="formats" /></UiField>
+    <template v-if="inTaxonomy && known !== null">
+      <UiField v-if="versions.length > 0" :label="t('legal.filing.documents.taxonomy')" for-id="filing-taxonomy" required>
+        <UiSelect id="filing-taxonomy" v-model="taxonomy" :options="versions" :placeholder="t('legal.frame.choose')" />
+      </UiField>
+      <p v-else class="note">{{ t('legal.filing.documents.noTaxonomy') }}</p>
+    </template>
+  </ActDialog>
+</template>
+
+<style scoped>
+.note { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+</style>

@@ -186,7 +186,7 @@ function ariaSort(column) {
                     >
                         <template v-if="index === 0 && totalsLabel">{{ totalsLabel }}</template>
                         <slot v-else :name="`cell-${column.key}`" :row="totals" :value="totals[column.key]" :is-total="true">
-                            <bdi>{{ totals[column.key] ?? '' }}</bdi>
+                            <bdi v-if="totals[column.key] != null">{{ totals[column.key] }}</bdi>
                         </slot>
                     </td>
                 </tr>
@@ -381,8 +381,12 @@ html[dir='rtl'] .table td.num { text-align: left; }
     html[dir='rtl'] .table td.num {
         flex-direction: row-reverse;
     }
+    html[dir='rtl'] .table td.num::before {
+        direction: rtl;
+    }
     .table td::before {
         content: attr(data-label);
+        text-align: start;
         /*
          * The page's own text face, not the cell's. A reference column is monospace because
          * an identifier should be read a character at a time — but a monospace face has no
@@ -446,6 +450,10 @@ html[dir='rtl'] .table td.num { text-align: left; }
         margin-block: 10px 0;
         border-color: var(--text-muted);
         background: var(--surface-sunken);
+    }
+    /* A column that is not added up has no total, and its label alone would read as a missing one. */
+    .table tfoot td:empty {
+        display: none;
     }
 }
 </style>

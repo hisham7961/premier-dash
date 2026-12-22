@@ -1,0 +1,416 @@
+/*
+ * The closing of the books, opened and read: the list of periods, and one period with everything
+ * it stands on.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LEGAL_MODULES } from '../../lib/legalModules.js';
+import { estimate, money, unavailable } from '../../testing/legal.mjs';
+import { inOrder, times, visit, written } from '../../testing/visit.mjs';
+
+/** The button of the form that is open. The page behind it may have one that says the same. */
+async function press(page, label) {
+    const form = page.all('div').find((piece) => piece.props.role === 'dialog');
+    const button = form?.all('button').find((piece) => piece.text().trim() === label);
+    assert.ok(button, `no open form has a button that says "${label}"`);
+    await page.fire(button, 'click');
+}
+
+const DISCLAIMER = { en: 'A finished checklist is not a filing.', ar: 'القائمة المكتملة ليست إقراراً.' };
+const filing = { due_on: '2099-01-30', obligation_id: 7, title: 'Example tax return', title_ar: 'إقرار ضريبي مثال' };
+
+const period = (id, name, name_ar, over = {}) => ({
+    id, company_id: 1, company: 'First Trading', scope: 'month', label: `M${id}`, name, name_ar,
+    period_start: `2026-${String(id).padStart(2, '0')}-01`, period_end: `2026-${String(id).padStart(2, '0')}-28`,
+    status: 'in_progress', status_label: 'In progress', status_label_ar: 'قيد العمل',
+    opened_by: 'Example accountant', opened_at: '2026-12-11T06:00:00Z', reopened_at: null, reopen_reason: null,
+    next_filing: null, open_work: { steps: 0, missing: 0 }, approved: null, ...over,
+});
+
+const october = period(10, 'October 2026', 'أكتوبر 2026', { next_filing: filing });
+const november = period(11, 'November 2026', 'نوفمبر 2026', { next_filing: filing, open_work: { steps: 3, missing: 1 } });
+const september = period(9, 'September 2026', 'سبتمبر 2026', {
+    status: 'approved', status_label: 'Approved', status_label_ar: 'معتمدة', open_work: null, approved: { by: 'Example owner', at: '2026-10-12T06:00:00Z' },
+});
+
+const list = (periods, meta = {}) => ({ data: { periods }, meta: { total: periods.length, disclaimer: DISCLAIMER, ...meta } });
+
+/* ── The list ─────────────────────────────────────────────────────────────────────────── */
+
+test('the next filing leads, then what each period still needs, then who signed the rest', async () => {
+    const answers = { '/legal/closing/periods': list([september, november, october]) };
+
+    inOrder(await visit('/legal/closing', answers),
+        'Next filing from books not closed yet', 'Jan 30, 2099', 'Example tax return', 'October 2026, November 2026',
+        'Not finished', 'October 2026', 'Every step is done', 'November 2026', '3 steps, 1 answer missing',
+        'Approved', 'September 2026', 'Example owner', 'Oct 12, 2026', DISCLAIMER.en);
+
+    inOrder(await visit('/legal/closing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
+        'أقرب إقرار من دفاتر لم تُقفَل بعد', 'إقرار ضريبي مثال', 'أكتوبر 2026 ونوفمبر 2026',
+        'لم تكتمل', '3 خطوات وإجابة واحدة ناقصة', 'معتمدة', 'سبتمبر 2026', DISCLAIMER.ar);
+});
+
+test('with nothing due the page leads with how many periods are left, and with none left it says so', async () => {
+    inOrder(await visit('/legal/closing', { '/legal/closing/periods': list([period(11, 'November 2026', 'نوفمبر 2026'), september]) }), 'Periods not finished', '1', 'None on record');
+
+    const done = await visit('/legal/closing', { '/legal/closing/periods': list([september]) });
+    assert.match(done, /Every period opened here is approved/);
+    assert.ok(!done.includes('Not finished'));
+});
+
+test('a period is opened from the list by somebody who may, for the books they are looking at', async () => {
+    const opening = {
+        '/legal/closing/periods': list([]),
+        '/legal/closing/catalogue': { data: { scopes: [{ scope: 'month', label: 'Month', label_ar: 'شهر' }, { scope: 'quarter', label: 'Quarter', label_ar: 'ربع سنة' }] }, meta: {} },
+        'POST /legal/closing/periods': { data: { id: 12 } },
+        '/legal/closing/periods/12': whole(period(12, 'December 2026', 'ديسمبر 2026')),
+    };
+
+    await visit('/legal/closing', opening, {}, async (page) => {
+        assert.match(page.text(), /No period has been opened yet/);
+        await page.click('Open a period');
+        assert.ok(!page.text().includes('Company'), 'one company is not a choice');
+        await page.fill('Length', 'quarter');
+        await page.fill('A day inside it', '2026-11-15');
+        await press(page, 'Open the period');
+
+        assert.deepEqual(written(page), [['POST /legal/closing/periods', { company_id: 1, scope: 'quarter', as_of: '2026-11-15' }]]);
+        assert.equal(page.where().path, '/legal/closing/12');
+    });
+
+    const reader = await visit('/legal/closing', { '/legal/closing/periods': list([november]) }, { permissions: ['legal.view'] });
+    assert.ok(!reader.includes('Open a period'));
+});
+
+test('periods of several companies each say whose they are', async () => {
+    const companies = [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }];
+    const text = await visit('/legal/closing', { '/legal/closing/periods': list([november, period(8, 'August 2026', 'أغسطس 2026', { company_id: 2, company: 'Second Trading' })]) }, { companies });
+
+    inOrder(text, 'Not finished', 'November 2026', 'First Trading', 'August 2026', 'Second Trading');
+});
+
+/* ── One period ───────────────────────────────────────────────────────────────────────── */
+
+const step = (key, label, over = {}) => ({
+    key, label, label_ar: `${label} (ع)`, evidence: `What shows it: ${key}.`, evidence_ar: `ما يثبتها: ${key}.`, responsibility: 'accountant',
+    blocking: true, complete: false, completed_by: null, completed_at: null, evidence_reference: null, note: null, ...over,
+});
+
+const bank = step('bank_and_cash_reconciled', 'Bank and cash accounts are reconciled');
+const bills = step('supplier_documents_entered', 'Supplier bills are entered', { complete: true, completed_by: 'Example accountant', completed_at: '2026-12-12T06:00:00Z', evidence_reference: 'Folder 11' });
+
+const asked = (over = {}) => ({
+    id: 5, subject: 'Statement of the bank', subject_ar: 'كشف حساب البنك', affects: 'The closing balance', affects_ar: 'رصيد الإقفال', requested_from: 'Example Bank',
+    due_on: '2026-01-10', status: 'open', blocking: true, answered_by: null, answered_at: null, answer: null, ...over,
+});
+
+const clean = (key, label) => ({ key, label, label_ar: `${label} (ع)`, method: `How ${key} is checked.`, method_ar: `كيف يُفحص ${key}.`, status: 'clean', examined: 57, affected: 0, amount: null, currency: null, decimals: null, evidence: [], evidence_capped: false, finding_digest: null, explanation: null, explained_before: null });
+const drafts = (over = {}) => ({
+    ...clean('unposted_documents', 'Documents left in draft'), status: 'found', affected: 2, amount: '56305.767000', currency: 'KWD', decimals: 3, finding_digest: 'd'.repeat(64),
+    evidence: [{ kind: 'invoice', reference: 'INV/2026/0007', date: '2026-11-23', total: '56305.767000', currency: 'KWD', decimals: 3 }], ...over,
+});
+
+const ledger = (over = {}) => ({ clean: true, checks_run: 1, findings: [clean('entries_balance', 'Journal entries balance')], not_checked: [], withheld: [], gaps: [], read_at: '2026-12-22T06:00:00Z', reason: null, reason_ar: null, ...over });
+const signature = (over = {}) => ({
+    id: 3, operation: 'legal.closing_period.review', status: 'approved', requested_by: 'Example accountant', requested_at: '2026-12-13T06:00:00Z', decided_by: 'Example reviewer', decided_at: '2026-12-14T06:00:00Z',
+    qualification: 'Outside accountant', note: null, binds_current_state: true, ...over,
+});
+
+const whole = (one, { readiness = {}, may = {}, waiting = null } = {}) => ({
+    data: {
+        ...one, waiting, may: { work: true, steps: ['bank_and_cash_reconciled', 'supplier_documents_entered'], request_review: false, request_approval: false, reopen: false, ...may },
+        readiness: {
+            state: 'blocked', holding_the_close: [], noticed_since_approval: [], checklist: { items: [bank, bills], retired: [] }, missing_data: [], reconciliation: ledger(),
+            approval: { standing: null, invalidated: false, chain: [], reviewer: null }, disclaimer: DISCLAIMER, ...readiness,
+        },
+    },
+    meta: {},
+});
+
+const at = '/legal/closing/periods/11';
+const hold = (reason, subject, detail, detail_ar = detail) => ({ reason, subject, detail, detail_ar });
+const held = {
+    holding_the_close: [
+        hold('books_not_read_since', 'ledger', 'The books have not been read since the period ended.', 'لم تُقرأ الدفاتر منذ انتهاء الفترة.'),
+        hold('checklist_item_outstanding', 'bank_and_cash_reconciled', 'Nobody has recorded this step.'),
+        hold('missing_data_unanswered', '5', 'An answer is missing.'),
+    ],
+    missing_data: [asked(), asked({ id: 6, subject: 'Rent agreement', subject_ar: 'عقد الإيجار', status: 'answered', answer: 'Paid in arrears.', answered_by: 'Example accountant', answered_at: '2026-12-15T06:00:00Z' })],
+};
+
+test('a period says how it stands and what holds it: the books, a step, somebody who has not answered', async () => {
+    const answers = { [at]: whole(november, { readiness: held }) };
+    const text = await visit('/legal/closing/11', answers);
+
+    inOrder(text, 'November 2026', 'Not ready for review', '3 things are holding it.', 'Jan 30, 2099', 'Example tax return',
+        'In the books', 'The books have not been read since the period ended.',
+        'Steps', '1 of 2 done', 'Bank and cash accounts are reconciled', 'What shows it: bank_and_cash_reconciled.', 'Supplier bills are entered', 'Done by Example accountant, Dec 12, 2026', 'Folder 11',
+        'Information asked for', 'Statement of the bank', 'Example Bank', 'Late: it was needed by Jan 10, 2026', 'Holds the close', 'Rent agreement', 'Paid in arrears.', 'Answered', DISCLAIMER.en);
+    assert.equal(times(text, 'Nobody has recorded this step.'), 0, 'a step is said once, as a step');
+
+    inOrder(await visit('/legal/closing/11', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])),
+        'نوفمبر 2026', 'غير جاهزة للمراجعة', '3 أمور توقفها.', 'لم تُقرأ الدفاتر منذ انتهاء الفترة.', 'اكتمل 1 من 2', 'كشف حساب البنك', 'يوقف الإقفال', DISCLAIMER.ar);
+});
+
+test('a step is recorded and taken back by whoever may do that step, and by nobody else', async () => {
+    const answers = {
+        [at]: whole(november, { may: { steps: ['bank_and_cash_reconciled'] } }),
+        [`PUT ${at}/checklist/bank_and_cash_reconciled`]: { data: {} },
+    };
+
+    await visit('/legal/closing/11', answers, {}, async (page) => {
+        assert.ok(!page.text().includes('Undo'), 'the other step is not theirs');
+        const before = page.asked.length;
+        await page.click('Mark as done');
+        await page.fill('Where the evidence is', 'Folder 12');
+        await press(page, 'Mark as done');
+
+        assert.deepEqual(written(page), [[`PUT ${at}/checklist/bank_and_cash_reconciled`, { evidence_reference: 'Folder 12' }]]);
+        assert.ok(page.asked.slice(before + 1).some(({ method, path }) => method === 'GET' && path === at), 'the period is read again');
+    });
+});
+
+test('information is asked for in both languages, and holds the close unless it may be done without', async () => {
+    await visit('/legal/closing/11', { [at]: whole(november), [`POST ${at}/missing-data`]: { data: {} } }, {}, async (page) => {
+        await page.click('Ask for something');
+        await page.fill('What is missing (In English)', 'A statement');
+        await page.fill('What is missing (In Arabic)', 'كشف');
+        await page.fill('What it is needed for (In English)', 'The balance');
+        await page.fill('What it is needed for (In Arabic)', 'الرصيد');
+        await press(page, 'Add to the list');
+
+        assert.deepEqual(written(page), [[`POST ${at}/missing-data`, {
+            subject: 'A statement', subject_ar: 'كشف', affects: 'The balance', affects_ar: 'الرصيد', blocking: true,
+        }]]);
+    });
+});
+
+/* ── Signing ──────────────────────────────────────────────────────────────────────────── */
+
+const waiting = (over = {}) => ({ id: 9, stage: 'approval', digest: 'a'.repeat(64), requested_by: 'Example accountant', requested_at: '2026-12-15T06:00:00Z', overtaken: false, may_decide: true, ...over });
+const reviewed = { state: 'review_recorded', approval: { standing: signature(), invalidated: false, chain: [signature()], reviewer: null } };
+
+test('the approval signs what the page showed, and a refusal says why in the reader\'s language', async () => {
+    const refusal = { message: 'The period changed.', error: 'conflict', problems: ['digest_mismatch'], details: [{ code: 'digest_mismatch', en: 'The period changed after you opened it.', ar: 'تغيّرت الفترة بعد أن فتحتها.' }] };
+    const answers = { [at]: whole(november, { readiness: reviewed, waiting: waiting() }), [`POST ${at}/approval/decision`]: () => new Response(JSON.stringify(refusal), { status: 409 }) };
+
+    await visit('/legal/closing/11', answers, {}, async (page) => {
+        inOrder(page.text(), 'Reviewed', 'Example accountant asked for the final approval on Dec 15, 2026.');
+        await page.click('Approve the period');
+        await page.fill('You sign as', 'Finance manager');
+        await press(page, 'Approve the period');
+
+        assert.deepEqual(written(page), [[`POST ${at}/approval/decision`, { decision: 'approve', seen_digest: 'a'.repeat(64), qualification: 'Finance manager' }]]);
+        assert.match(page.text(), /The period changed after you opened it\./);
+    });
+});
+
+test('a period that moved since it was asked about can be sent back and not signed', async () => {
+    const answers = { [at]: whole(november, { readiness: reviewed, waiting: waiting({ overtaken: true }) }), [`POST ${at}/approval/decision`]: { data: {} } };
+
+    await visit('/legal/closing/11', answers, {}, async (page) => {
+        assert.match(page.text(), /It has changed since then, so it can be sent back and not signed\./);
+        assert.ok(!page.text().includes('Approve the period'));
+        await page.click('Send it back');
+        await page.fill('What has to change', 'The rent bill is missing.');
+        await press(page, 'Send it back');
+
+        assert.deepEqual(written(page), [[`POST ${at}/approval/decision`, { decision: 'refuse', seen_digest: 'a'.repeat(64), note: 'The rent bill is missing.' }]]);
+    });
+
+    const other = await visit('/legal/closing/11', { [at]: whole(november, { readiness: reviewed, waiting: waiting({ may_decide: false }) }) });
+    assert.ok(!other.includes('Send it back'), 'somebody else decides');
+});
+
+test('a review is asked for once nothing holds the period, and not before', async () => {
+    const ready = { readiness: { state: 'ready_for_review' }, may: { request_review: true } };
+
+    await visit('/legal/closing/11', { [at]: whole(november, ready), [`POST ${at}/review`]: { data: {} } }, {}, async (page) => {
+        await page.click('Ask for a review');
+        await press(page, 'Ask for a review');
+        assert.deepEqual(written(page), [[`POST ${at}/review`, {}]]);
+    });
+
+    assert.ok(!(await visit('/legal/closing/11', { [at]: whole(november, { readiness: held, may: { request_review: true } }) })).includes('Ask for a review'));
+});
+
+test('an approved period names who approved it, and is opened again with a reason', async () => {
+    const approved = { readiness: { state: 'approval_recorded', approval: { standing: signature({ operation: 'legal.closing_period.approve', decided_by: 'Example owner' }), invalidated: false, chain: [], reviewer: null } }, may: { reopen: true, work: false, steps: [] } };
+
+    await visit('/legal/closing/9', { '/legal/closing/periods/9': whole(september, approved), 'POST /legal/closing/periods/9/reopening': { data: {} } }, {}, async (page) => {
+        assert.match(page.text(), /Approved\nExample owner approved it on Dec 14, 2026\./);
+        await page.click('Open it again');
+        await page.fill('Why it is opened again', 'A late supplier bill.');
+        await press(page, 'Open it again');
+        assert.deepEqual(written(page), [['POST /legal/closing/periods/9/reopening', { reason: 'A late supplier bill.' }]]);
+    });
+});
+
+const kinds = [{ kind: 'audit_package', label: 'Audit package', label_ar: 'حزمة التدقيق', problems: [], details: [] }, { kind: 'annual_report', label: 'Annual report', label_ar: 'التقرير السنوي', problems: ['not_a_year'], details: [{ code: 'not_a_year', en: 'This is a month.', ar: 'هذا شهر.' }] }];
+const made = (over = {}) => ({
+    id: 4, kind: 'audit_package', label: 'Audit package', label_ar: 'حزمة التدقيق', language: 'en', made_by: 'Example accountant', made_at: '2026-12-16T06:00:00Z', made_from_approved_figures: true, stands: true,
+    overtaken_because: null, overtaken_because_ar: null, bytes: 2048, kept: true, download_url: '/x', withheld: false, ...over,
+});
+const packages = (rows = [], may = kinds) => ({ data: { may_be_made: may, packages: rows, disclaimer: DISCLAIMER } });
+
+test('the signatures say whether they still cover the period, and a package whether it was overtaken', async () => {
+    const chain = [
+        signature({ id: 8, operation: 'legal.closing_period.approve', status: 'pending', decided_by: null, decided_at: null, qualification: null, binds_current_state: true }),
+        signature(),
+        signature({ id: 2, status: 'rejected', note: 'The rent bill is missing.', qualification: null, binds_current_state: false }),
+    ];
+    const answers = {
+        [at]: whole(november, { readiness: { ...reviewed, approval: { standing: signature(), invalidated: false, chain, reviewer: { id: 2, name: 'Example reviewer', assigned_by: 'Example accountant', assigned_at: '2026-12-11T06:00:00Z' } } } }),
+        [`${at}/packages`]: packages([made({ stands: false, overtaken_because: 'The period was opened again.', overtaken_because_ar: 'أُعيد فتح الفترة.' })]),
+    };
+    const text = await visit('/legal/closing/11?view=signing', answers);
+
+    inOrder(text, 'Reviewer', 'Example reviewer', 'Named by Example accountant', 'What has been signed', 'Final approval', 'Waiting', 'Review', 'Signed by Example reviewer', 'Signed as Outside accountant', 'Covers the period as it stands now',
+        'Sent back by Example reviewer', 'The rent bill is missing.', 'Evidence package', 'Audit package', 'English, 2 KB', 'The period was opened again.', 'Overtaken', 'Make the audit package');
+    assert.ok(!text.includes('This is a month.'), 'a month is no annual report, and nobody has to be told so');
+
+    inOrder(await visit('/legal/closing/11?view=signing', answers, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), [])), 'المراجِع', 'وقّعه', 'أُعيد فتح الفترة.', 'إعداد حزمة التدقيق');
+});
+
+test('a reviewer is named from the people who may review, two of one name told apart', async () => {
+    const answers = {
+        [at]: whole(november), [`${at}/packages`]: packages(),
+        [`${at}/reviewers`]: { data: [{ id: 2, name: 'Example reviewer', sign_in: 'first@example.test' }, { id: 3, name: 'Example reviewer', sign_in: 'second@example.test' }] },
+        [`PUT ${at}/reviewer`]: { data: {} },
+    };
+
+    await visit('/legal/closing/11?view=signing', answers, {}, async (page) => {
+        assert.match(page.text(), /Nobody is named\nUntil somebody is, anybody who may keep the closing may review it\./);
+        await page.click('Name a reviewer');
+        assert.match(page.text(), /Example reviewer \(second@example\.test\)/);
+        await page.fill('Reviewer', 3);
+        await press(page, 'Name a reviewer');
+        assert.deepEqual(written(page), [[`PUT ${at}/reviewer`, { reviewer_id: 3 }]]);
+    });
+});
+
+test('a package is made on request, and what stands in its way is said where it cannot be', async () => {
+    const stopped = [{ ...kinds[0], problems: ['books_never_read'], details: [{ code: 'books_never_read', en: 'The books were never read.', ar: 'لم تُقرأ الدفاتر قط.' }] }];
+    const text = await visit('/legal/closing/11?view=signing', { [at]: whole(november), [`${at}/packages`]: packages([], stopped) });
+    assert.match(text, /Audit package: The books were never read\./);
+    assert.ok(!text.includes('Make the audit package'));
+
+    await visit('/legal/closing/11?view=signing', { [at]: whole(november), [`${at}/packages`]: packages(), [`POST ${at}/packages`]: { data: {} } }, {}, async (page) => {
+        await page.click('Make the audit package');
+        assert.deepEqual(written(page), [[`POST ${at}/packages`, { kind: 'audit_package' }]]);
+    });
+});
+
+/* ── The figures ──────────────────────────────────────────────────────────────────────── */
+
+const what = { en: 'These are the balances the ledger records.', ar: 'هذه أرصدة دفتر الأستاذ.' };
+const figures = {
+    [`${at}/bank-and-cash`]: { data: { state: 'ok', currency: 'KWD', what_this_is: what, journals: [{ journal: 1, code: 'BNK1', name: 'Bank', name_ar: 'البنك', type: 'bank', opening: money('100.000'), money_in: money('50.000'), money_out: money('30.000'), recorded_balance: money('120.000'), not_matched_yet: money('0.000') }] } },
+    [`${at}/tax`]: { data: { legal_entity: { id: 1 }, recorded: { charged: money('89.382'), collected: estimate('11.364'), recoverable: money('0.000'), paid: money('0.000'), outstanding: money('872.969') }, modelled: { output_tax: unavailable('no_rate_rule_in_force') }, difference: { output_tax: unavailable('nothing_to_compare') } } },
+    [`${at}/tax-working-paper`]: {
+        data: {
+            state: 'ok', lines_agree_with_totals: true, register: { report: 'tax_working_paper', from: '2026-11-01', to: '2026-11-30' }, totals: { tax_net: money('79.382') },
+            lines: [{ direction: 'collected', tax: 'VAT 5%', recorded_rate: '5%', base: money('1787.641'), amount: money('89.382'), postings: 9 }, { direction: 'paid', tax: 'VAT 5%', recorded_rate: '5%', base: money('200.000'), amount: money('10.000'), postings: 1 }],
+        },
+    },
+};
+
+test('a finding shows its records and who answered for it, and a check that was not made is never a clean one', async () => {
+    const readiness = {
+        reconciliation: ledger({
+            findings: [drafts({ explanation: { id: 1, explanation: 'Drafts of a cancelled order.', explained_by: 'Example accountant', explained_at: '2026-12-16T06:00:00Z' } }), clean('entries_balance', 'Journal entries balance')],
+            not_checked: [{ key: 'exchange_rates_present', label: 'Exchange rates cover the period', label_ar: 'أسعار الصرف', reason: 'No rate was ever read.', reason_ar: 'لم يُقرأ أي سعر.', nothing_to_check: false }],
+        }),
+    };
+    const answers = { [at]: whole(november, { readiness }), ...figures, [`DELETE ${at}/findings/unposted_documents/explanation`]: { data: {} } };
+
+    const text = await visit('/legal/closing/11?view=figures', answers, {}, async (page) => {
+        await page.click('Withdraw it');
+        await press(page, 'Withdraw it');
+        assert.deepEqual(written(page), [[`DELETE ${at}/findings/unposted_documents/explanation`]]);
+    });
+    inOrder(text, 'Checks on the books', 'Exchange rates cover the period', 'No rate was ever read.', 'Not checked',
+        'Documents left in draft', 'Explained by Example accountant, Dec 16, 2026', 'Together 56,305.767 KWD', 'Explained', 'Drafts of a cancelled order.', 'INV/2026/0007', 'Nov 23, 2026',
+        'The other checks', '1 check', 'Nothing found');
+});
+
+test('a finding is explained as it was read, and the explanation carries which finding it was', async () => {
+    const answers = { [at]: whole(november, { readiness: { reconciliation: ledger({ findings: [drafts({ explained_before: { id: 1, explanation: 'About one of them.', explained_by: 'Example accountant', explained_at: '2026-12-16T06:00:00Z' } })] }) } }), ...figures, [`PUT ${at}/findings/unposted_documents/explanation`]: { data: {} } };
+
+    await visit('/legal/closing/11?view=figures', answers, {}, async (page) => {
+        assert.match(page.text(), /An earlier explanation was for a different finding: About one of them\./);
+        await page.click('Explain it');
+        await page.fill('Explanation', 'Both are cancelled.');
+        await press(page, 'Explain it');
+        assert.deepEqual(written(page), [[`PUT ${at}/findings/unposted_documents/explanation`, { finding_digest: 'd'.repeat(64), explanation: 'Both are cancelled.' }]]);
+    });
+});
+
+test('the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give', async () => {
+    const text = await visit('/legal/closing/11?view=figures', { [at]: whole(november), ...figures });
+
+    inOrder(text, 'Bank and cash', 'Bank', '120.000KWD', what.en, 'Tax recorded in the books', 'Charged to customers', '89.382KWD', 'What approved rates would give', 'Not available',
+        'Tax working paper', 'VAT 5%', 'On sales', 'On purchases', 'Sales less purchases', '79.382KWD');
+    assert.ok(!text.includes('Difference'), 'there is nothing to take the tax from');
+
+    await visit('/legal/closing/11?view=figures', { [at]: whole(november), ...figures }, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
+});
+
+test('a reader without the financial permissions is told so once for each part, and shown no figure', async () => {
+    const shut = unavailable('not_permitted', 'It needs the permission “View tax”.', 'يحتاج إلى صلاحية «عرض الضريبة».');
+    const kept = (en, ar) => ({ data: { state: 'withheld', reason: en, reason_ar: ar, journals: [], lines: [], what_this_is: what } });
+    const text = await visit('/legal/closing/11?view=figures', {
+        [at]: whole(november, { may: { work: false, steps: [] }, readiness: { reconciliation: ledger({ clean: null, findings: [], withheld: [{ key: 'entries_balance', label: 'Journal entries balance', label_ar: 'توازن القيود' }] }) } }),
+        [`${at}/bank-and-cash`]: kept('Balances are for people who may see them.', 'الأرصدة لمن يحق له.'),
+        [`${at}/tax`]: { data: { legal_entity: null, recorded: Object.fromEntries(['charged', 'collected', 'recoverable', 'paid', 'outstanding'].map((key) => [key, shut])), modelled: { output_tax: shut }, difference: { output_tax: shut } } },
+        [`${at}/tax-working-paper`]: kept('The paper is for people who may see tax.', 'الورقة لمن يحق له.'),
+    }, { permissions: ['legal.view'] });
+
+    inOrder(text, 'These checks were run, and their answers are for people who may see the figures: Journal entries balance.', 'Balances are for people who may see them.', 'View tax', 'The paper is for people who may see tax.');
+    assert.ok(!/\d ?KWD/.test(text));
+    assert.ok(!text.includes('Charged to customers'), 'five figures nobody may see are one sentence');
+});
+
+/* ── The documents ────────────────────────────────────────────────────────────────────── */
+
+test('a document is attached to a step, and one this reader may not open keeps its name to itself', async () => {
+    const documents = [
+        { id: 1, state: 'available', withheld: false, item_key: 'bank_and_cash_reconciled', name: 'statement.pdf', bytes: 1536000, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' },
+        { id: 2, state: 'withheld', withheld: true, item_key: null, name: null, bytes: null, attached_by: null, attached_at: null },
+    ];
+
+    await visit('/legal/closing/11?view=documents', { [at]: whole(november), [`${at}/documents`]: { data: documents }, [`POST ${at}/documents`]: { data: {} } }, {}, async (page) => {
+        inOrder(page.text(), 'statement.pdf', 'Bank and cash accounts are reconciled', '1.5 MB, attached by Example accountant, Dec 16, 2026', 'Withheld from your role', 'The period as a whole');
+        assert.equal(times(page.text(), 'Download'), 1);
+
+        await page.click('Attach a document');
+        const input = page.all('input').find((piece) => piece.props.type === 'file');
+        await page.fire(input, 'change', { target: { files: [new File(['Counted.'], 'count.txt')] } });
+        await page.fill('For which step', 'supplier_documents_entered');
+        await press(page, 'Attach a document');
+
+        const [[act, body]] = written(page);
+        assert.equal(act, `POST ${at}/documents`);
+        assert.equal(body.item_key, 'supplier_documents_entered');
+        assert.equal(body.file.name, 'count.txt');
+    });
+});
+
+/* ── Where the closing is found ───────────────────────────────────────────────────────── */
+
+test('a period of a company not being looked at is said not to be here', async () => {
+    const text = await visit('/legal/closing/11', { [at]: () => new Response('{}', { status: 404 }) });
+
+    assert.match(text, /This closing period is not here/);
+    assert.match(text, /All closing periods/);
+});
+
+test('the closing is reached through the one legal entry of the main menu', () => {
+    const menu = readFileSync(new URL('../../components/SideNav.vue', import.meta.url), 'utf8');
+    const entries = [...menu.matchAll(/\{ to: '([^']+)'/g)].map((found) => found[1]);
+
+    assert.deepEqual(entries.filter((to) => to.startsWith('/legal')), ['/legal']);
+    assert.deepEqual(entries.filter((to) => /closing|filing|tax/.test(to)), []);
+    assert.deepEqual(LEGAL_MODULES.filter(({ key }) => key === 'closing').map(({ to, group }) => [to, group]), [['/legal/closing', 'audit']]);
+});
