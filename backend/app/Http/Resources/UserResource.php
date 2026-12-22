@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -16,31 +17,17 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * Everything `toArray()` reads, ready for `$user->load(...)`.
+     * What `toArray()` reads off the model, ready for `$user->load(...)`.
      *
      * One definition, because the two paths that build this resource — `LoginController` and
      * `SessionController` — must load the same thing or `/auth/me` and the login response
-     * disagree about the same person. Both loaded `role` and `companies` and neither loaded
-     * `companies.connection`, so `CompanySummaryResource::connectionName()` fell through to
-     * its explicit query and issued one more per company on every login and every `/auth/me`.
+     * disagree about the same person.
      *
-     * The order is the owner's own `sequence`, as `CompanyContext::companies()` serves it:
-     * both clients read this list as the switcher's companies and group it under the Odoo
-     * account each belongs to, and a grouping presented in insertion order of a pivot table is
-     * presented in no order at all. Columns are named for the join's sake — the pivot carries
-     * an `id` too.
-     *
-     * @return array<int|string, mixed>
+     * @return list<string>
      */
     public static function relations(): array
     {
-        return [
-            'role',
-            'companies' => static fn ($query) => $query
-                ->with('connection:id,name')
-                ->orderBy('companies.sequence')
-                ->orderBy('companies.id'),
-        ];
+        return ['role'];
     }
 
     /**
@@ -48,6 +35,8 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $scope = app(ScopeSelection::class);
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -86,7 +75,15 @@ class UserResource extends JsonResource
                 'password_policy' => PasswordPolicy::current(),
                 'last_login_at' => $this->last_login_at?->toIso8601String(),
             ],
-            'companies' => CompanySummaryResource::collection($this->whenLoaded('companies')),
+            // What the switcher offers, under the Odoo account each belongs to.
+            'companies' => CompanySummaryResource::collection($scope->choicesFor($this->resource)),
+            /*
+             * Whose figures a request that names no company is answered with: the company this
+             * reader last chose, or their first. Said here because neither client could know.
+             * Both read "nothing chosen" as "every company" and wrote that over one company's
+             * figures.
+             */
+            'selected_company_ids' => $scope->resolve($this->resource, null) ?? [],
         ];
     }
 }

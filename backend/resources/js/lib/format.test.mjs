@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { sumDecimalStrings, formatNumber, progressWidth, formatList, formatBucket } = await import('./format.js');
+const { sumDecimalStrings, formatNumber, progressWidth, formatDateRange, formatList, formatBucket } = await import('./format.js');
 
 test('money is added in minor units, not in binary floats', () => {
     assert.equal(sumDecimalStrings(['0.1', '0.2'], 3), '0.300');
@@ -63,6 +63,18 @@ test('a list of companies is joined the way the reader writes lists', () => {
     assert.equal(formatList([], 'en'), '');
     assert.equal(formatList(null, 'en'), '');
     assert.equal(formatList(['Alpha', null, '', 'Beta'], 'en'), 'Alpha, Beta');
+});
+
+test('a range of dates is one phrase, earlier date first, in either language', () => {
+    // The runtime puts a thin space on either side of the dash, or an ordinary one.
+    const range = (...args) => formatDateRange(...args).replace(/\s/g, ' ');
+
+    assert.equal(range('2025-12-23', '2026-12-22', 'en'), 'Dec 23, 2025 – Dec 22, 2026');
+    assert.equal(range('2025-12-23', '2026-12-22', 'ar'), '23 ديسمبر 2025 – 22 ديسمبر 2026');
+
+    // One end that is not known leaves the other, and neither leaves a dash.
+    assert.equal(formatDateRange('2026-12-22', null, 'en'), 'Dec 22, 2026');
+    assert.equal(formatDateRange(null, null, 'en'), '—');
 });
 
 test('a time bucket is named at the grain it was aggregated to', () => {
