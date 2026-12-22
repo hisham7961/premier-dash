@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
@@ -1750,6 +1751,84 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('task')->name('assign');
                     });
                 });
+
+                /*
+                 * §12's closing workspace and §13's filing draft.
+                 *
+                 * Company-scoped, unlike the tax position next door: a close is of a set of books
+                 * and a book belongs to an Odoo company, while a filing names the legal entity. A
+                 * period outside this reader's company scope was never in the query, so `show`
+                 * answers 404 — the shape the directory and the obligations already use.
+                 *
+                 *   `legal.view`                  read the catalogue, the periods and one
+                 *                                 workspace. What a close asks for is a declared
+                 *                                 list, not anybody's data.
+                 *   the item's own permission     record a checklist item complete. Checked in
+                 *                                 `ClosingWorkspace` against the registry, not as
+                 *                                 middleware: the bank item costs what a bank
+                 *                                 balance costs on every other screen and the tax
+                 *                                 item what tax costs, so a close cannot be a
+                 *                                 cheaper address for either.
+                 *   `legal.manage_obligations`    open a period, raise and settle a missing-data
+                 *                                 entry, move the lifecycle, ask for a review.
+                 *   `legal.approve_actions`       ask for the final approval, and reopen an
+                 *                                 approved period. Undoing a sign-off costs what
+                 *                                 making it cost, and `reauth` sits on both.
+                 *
+                 * Nothing here submits anything. The approval stages are decided through the
+                 * existing `legal/approvals` routes, which is the one gate §2 allows; `ApprovalGate`
+                 * reads the deciding permission from the operation, so a middleware here would be a
+                 * second, coarser gate that could only ever disagree with it.
+                 */
+                Route::prefix('closing')->name('closing.')->group(function (): void {
+                    // Before `{period}`, so the literal segment is not read as an id.
+                    Route::get('catalogue', [ClosingController::class, 'catalogue'])->name('catalogue');
+                    Route::get('periods', [ClosingController::class, 'index'])->name('periods.index');
+                    Route::get('periods/{period}', [ClosingController::class, 'show'])
+                        ->whereNumber('period')->name('periods.show');
+
+                    Route::put('periods/{period}/checklist/{item}', [ClosingController::class, 'completeItem'])
+                        ->whereNumber('period')->name('checklist.complete');
+                    Route::delete('periods/{period}/checklist/{item}', [ClosingController::class, 'withdrawItem'])
+                        ->whereNumber('period')->name('checklist.withdraw');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('periods', [ClosingController::class, 'store'])->name('periods.store');
+                        Route::patch('periods/{period}', [ClosingController::class, 'moveState'])
+                            ->whereNumber('period')->name('periods.state');
+                        Route::post('periods/{period}/missing-data', [ClosingController::class, 'raiseMissingData'])
+                            ->whereNumber('period')->name('missing-data.store');
+                        Route::post('missing-data/{blocker}', [ClosingController::class, 'settleMissingData'])
+                            ->whereNumber('blocker')->name('missing-data.settle');
+                        Route::post('periods/{period}/review', [ClosingController::class, 'requestReview'])
+                            ->whereNumber('period')->name('review.request');
+                    });
+
+                    // The two that undo or precede a sign-off: the grant no shipped role carries,
+                    // and the password typed again.
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('periods/{period}/approval', [ClosingController::class, 'requestApproval'])
+                            ->whereNumber('period')->name('approval.request');
+                        Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
+                            ->whereNumber('period')->name('reopen');
+                    });
+                });
+
+                /*
+                 * §13's filing draft: the tax position shaped like a submission to an authority.
+                 *
+                 * A read, and deliberately a read: nothing is produced, stored or sent. Where a
+                 * figure the statement needs is unavailable the draft is refused with every missing
+                 * figure named — a government statement must never carry a nought that stands in for
+                 * an unknown. External submission is disabled and the payload says so.
+                 *
+                 * Under the entity, like the tax position it is built from, because the entity is
+                 * what files. The two figure permissions are resolved by `TaxDisclosure` rather than
+                 * applied as middleware, so a reader holding one half gets that half and the other
+                 * named: a figure that vanishes reads as nought.
+                 */
+                Route::get('entities/{entity}/filing-draft', [ClosingController::class, 'filingDraft'])
+                    ->whereNumber('entity')->name('entities.filing-draft');
 
                 // The closed grammar itself: operators, input types, outcome fields per kind. A
                 // catalogue of what a rule may say, not of anybody's data, so it costs nothing beyond

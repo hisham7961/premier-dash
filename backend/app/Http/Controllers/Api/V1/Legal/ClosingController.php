@@ -1,0 +1,448 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Closing\ArtifactClass;
+use App\Domain\Legal\Closing\ChecklistRegistry;
+use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingLifecycle;
+use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\ClosingScope;
+use App\Domain\Legal\Closing\ClosingWorkspace;
+use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\TaxPosition;
+use App\Http\Controllers\Controller;
+use App\Models\ClosingBlocker;
+use App\Models\ClosingPeriod;
+use App\Models\Company;
+use App\Models\LegalEntity;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * §12's closing workspace and §13's filing draft on the wire.
+ *
+ * Every write goes through {@see ClosingWorkspace}, which holds the grant checks, the lifecycle and
+ * the approval ordering. This controller validates shapes and turns a list of problem keys into a
+ * 422; it decides nothing.
+ *
+ * ## The scope is the global one
+ *
+ * A period is bound through `CompanyScope`, so a period belonging to a company this reader does not
+ * reach was never in the query and `show` answers 404 — the same shape the entity directory and the
+ * obligations use. No action drops the scope, which is why this controller is absent from
+ * `HttpCompanyScopeTest`'s allowlist: the only safe way to stay off that list is to never need to be
+ * on it.
+ *
+ * ## Reading costs `legal.view`, writing costs the item's own permission
+ *
+ * The route group already applies `legal.view`. Completing a checklist item costs what the figure
+ * behind it costs on every other screen — the bank item costs `finance.view_bank_balances`, the tax
+ * item `finance.view_tax` — and that is checked in the workspace against
+ * {@see ChecklistRegistry::mayComplete()}, not here, so a new route cannot forget it. §2's rule
+ * against a parallel system applied to a checklist: a close must not be a cheaper address for a
+ * disclosure gated elsewhere.
+ *
+ * ## The filing draft writes no file
+ *
+ * {@see FilingDraft} produces the content and the refusal; the bytes are `ReportWriter`'s (in
+ * `Domain\Reporting`) and the module boundary does not let `Legal` reach it today. So this
+ * endpoint answers the draft as JSON, with `may_be_exported` and, where false, every figure that is
+ * unavailable and why. A client must not render a file from a refused draft, and the server will not
+ * produce one either: see that class's docblock for what the Lead Architect has to add before the
+ * payload meets the writer.
+ */
+class ClosingController extends Controller
+{
+    public function __construct(
+        private readonly ClosingWorkspace $workspace,
+        private readonly ClosingReadiness $readiness,
+        private readonly CompanyContext $companies,
+        private readonly TaxPosition $tax = new TaxPosition,
+        private readonly FilingDraft $drafts = new FilingDraft,
+    ) {}
+
+    /**
+     * What a close asks for, per scope. A catalogue of declared steps, not of anybody's data, so it
+     * costs nothing beyond `legal.view`.
+     */
+    public function catalogue(): JsonResponse
+    {
+        $scopes = [];
+
+        foreach (ClosingScope::ALL as $scope) {
+            [$label, $labelAr] = ClosingScope::describe($scope) ?? [$scope, $scope];
+
+            $scopes[] = [
+                'scope' => $scope,
+                'label' => $label,
+                'label_ar' => $labelAr,
+                'needs_fiscal_anchor' => ClosingScope::needsAnAnchor($scope),
+                'items' => array_values(array_map(
+                    static fn ($item): array => $item->toArray(),
+                    ChecklistRegistry::forScope($scope),
+                )),
+            ];
+        }
+
+        return response()->json([
+            'data' => ['scopes' => $scopes],
+            'meta' => [
+                'lifecycle' => ClosingLifecycle::ALL,
+                'readiness_states' => ClosingReadiness::STATES,
+                'artifact_classes' => ArtifactClass::ALL,
+                'disclaimer' => ClosingReadiness::disclaimer(),
+                'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
+            ],
+        ]);
+    }
+
+    /** The periods within this reader's company selection, newest span first. */
+    public function index(Request $request): JsonResponse
+    {
+        $periods = ClosingPeriod::query()
+            ->with(['company', 'opener'])
+            ->orderByDesc('period_start')
+            ->orderBy('scope')
+            ->limit(100)
+            ->get();
+
+        return response()->json([
+            'data' => [
+                'periods' => $periods->map(fn (ClosingPeriod $p): array => $this->summarise($p))->all(),
+            ],
+            'meta' => [
+                'disclaimer' => ClosingReadiness::disclaimer(),
+            ],
+        ]);
+    }
+
+    /**
+     * Open the close of the period containing a date.
+     *
+     * The date is required and is not defaulted to today. A close is *of* a period, and a route that
+     * guessed which one would open the wrong three months for anybody working on last quarter — the
+     * tax position refuses to default its period for the same reason.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'company_id' => ['required', 'integer'],
+            'scope' => ['required', 'string', 'in:'.implode(',', ClosingScope::ALL)],
+            'as_of' => ['required', 'date'],
+        ]);
+
+        $company = Company::query()->whereKey((int) $data['company_id'])->first();
+
+        if (! $company instanceof Company) {
+            // The same answer as a company this reader does not hold. Distinguishing "no such
+            // company" from "not yours" is itself a disclosure.
+            return $this->refused(['unknown:company']);
+        }
+
+        [$period, $problems] = $this->workspace->open(
+            $company,
+            (string) $data['scope'],
+            CarbonImmutable::parse((string) $data['as_of']),
+            $this->user($request),
+        );
+
+        if ($period === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->summarise($period)], 201);
+    }
+
+    /** One period's whole workspace: readiness, checklist, register, reconciliation, approvals. */
+    public function show(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                ...$this->summarise($period),
+                'readiness' => $this->readiness->for($period),
+            ],
+            'meta' => [
+                'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
+            ],
+        ]);
+    }
+
+    /** Record that a declared checklist item was done. */
+    public function completeItem(Request $request, ClosingPeriod $period, string $item): JsonResponse
+    {
+        $data = $request->validate([
+            'evidence_reference' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = $this->workspace->complete(
+            $period,
+            $item,
+            $this->user($request),
+            $data['evidence_reference'] ?? null,
+            $data['note'] ?? null,
+        );
+
+        if ($row === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+    }
+
+    /** Take a completion back. */
+    public function withdrawItem(Request $request, ClosingPeriod $period, string $item): JsonResponse
+    {
+        [$done, $problems] = $this->workspace->uncomplete($period, $item, $this->user($request));
+
+        if (! $done) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+    }
+
+    /** Raise an entry in the register of what the accountant does not have. */
+    public function raiseMissingData(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:255'],
+            'subject_ar' => ['required', 'string', 'max:255'],
+            'affects' => ['required', 'string', 'max:4000'],
+            'affects_ar' => ['required', 'string', 'max:4000'],
+            'requested_from' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'due_on' => ['sometimes', 'nullable', 'date'],
+            'blocking' => ['sometimes', 'boolean'],
+        ]);
+
+        [$row, $problems] = $this->workspace->raise($period, $data, $this->user($request));
+
+        if ($row === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)], 201);
+    }
+
+    /** Record that the data arrived, or that the entry should not have been raised. */
+    public function settleMissingData(Request $request, ClosingBlocker $blocker): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', 'in:'.ClosingBlocker::ANSWERED.','.ClosingBlocker::WITHDRAWN],
+            'answer' => ['sometimes', 'nullable', 'string', 'max:4000'],
+        ]);
+
+        [$row, $problems] = $this->workspace->settle(
+            $blocker,
+            (string) $data['status'],
+            $this->user($request),
+            $data['answer'] ?? null,
+        );
+
+        if ($row === null) {
+            return $this->refused($problems);
+        }
+
+        $period = $row->period;
+
+        return response()->json([
+            'data' => $period instanceof ClosingPeriod ? $this->readiness->for($period) : [],
+        ]);
+    }
+
+    /**
+     * Raise the accountant-review stage, or the final approval stage.
+     *
+     * Two routes into one method because the only difference is which stage, and the ordering rule
+     * — an approval may not be raised before a review is standing against this exact state — lives
+     * in the workspace where a new stage would find it.
+     */
+    public function requestReview(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        return $this->stage($request, $period, ClosingApproval::REVIEW);
+    }
+
+    public function requestApproval(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        return $this->stage($request, $period, ClosingApproval::APPROVE);
+    }
+
+    /**
+     * Reopen an approved period — R12.13.
+     *
+     * The approvals that rested on it are kept and marked, never deleted. Costs the approval grant
+     * and a re-typed password: undoing a sign-off costs what making it cost.
+     */
+    public function reopen(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = $this->workspace->reopen($period, $this->user($request), (string) $data['reason']);
+
+        if ($row === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json([
+            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->for($row)],
+        ]);
+    }
+
+    /** Move the lifecycle by hand, within the declared transitions. */
+    public function moveState(Request $request, ClosingPeriod $period): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['required', 'string', 'in:'.implode(',', ClosingLifecycle::ALL)],
+        ]);
+
+        [$row, $problems] = $this->workspace->moveTo($period, (string) $data['status'], $this->user($request));
+
+        if ($row === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->summarise($row)]);
+    }
+
+    /**
+     * §13's filing draft for one legal entity and period — the tax position shaped like a submission.
+     *
+     * Answers 200 with `may_be_exported: false` and every unavailable figure named when the draft is
+     * refused, rather than 422: a refusal is the honest *answer* to the question, not a malformed
+     * request, and the client's job is to show the owner which figures are missing and why.
+     *
+     * The period is required and is not defaulted. `closing_period_id` optionally binds the draft to
+     * a close, which puts that period's label and state fingerprint on the artefact so a reader
+     * months later can tell which close the statement was taken from.
+     */
+    public function filingDraft(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+            'closing_period_id' => ['sometimes', 'nullable', 'integer'],
+        ]);
+
+        $user = $this->user($request);
+
+        $period = null;
+        $readiness = null;
+
+        if (($data['closing_period_id'] ?? null) !== null) {
+            $period = ClosingPeriod::query()->whereKey((int) $data['closing_period_id'])->first();
+
+            if (! $period instanceof ClosingPeriod) {
+                return $this->refused(['unknown:closing_period']);
+            }
+
+            /*
+             * The close's live state, carried onto the artefact. The fingerprint is what makes the
+             * draft checkable — a reader months later can take that hash back to the close and see
+             * whether the figures have moved since — and the readiness state is what says whether
+             * anything was outstanding when the statement was drawn.
+             */
+            $readiness = $this->readiness->for($period);
+        }
+
+        $position = $this->tax->for(
+            $entity,
+            CarbonImmutable::parse((string) $data['from'])->toDateString(),
+            CarbonImmutable::parse((string) $data['to'])->toDateString(),
+            // One answer to "which halves may this reader see", shared with the tax-position
+            // endpoint. Two spellings of it would be two screens disagreeing about one reader.
+            TaxDisclosure::visibleTo($user),
+        );
+
+        $draft = $this->drafts->from($position, $period, null, $readiness);
+
+        return response()->json([
+            'data' => $draft,
+            'meta' => [
+                // Said on the wire as well as on the file, because a client that only ever reads
+                // JSON would otherwise never see it.
+                'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
+                'refusal_note' => __('legal.closing_export_refused'),
+                'external_submission_enabled' => false,
+            ],
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function summarise(ClosingPeriod $period): array
+    {
+        [$scopeLabel, $scopeLabelAr] = ClosingScope::describe((string) $period->scope) ?? ['', ''];
+        [$stateLabel, $stateLabelAr] = ClosingLifecycle::describe((string) $period->status) ?? ['', ''];
+
+        return [
+            'id' => (int) $period->id,
+            'company_id' => (int) $period->company_id,
+            'company' => $period->company?->displayName(),
+            'scope' => (string) $period->scope,
+            'scope_label' => $scopeLabel,
+            'scope_label_ar' => $scopeLabelAr,
+            'label' => (string) $period->label,
+            'period_start' => $period->period_start?->toDateString(),
+            'period_end' => $period->period_end?->toDateString(),
+            'fiscal_year_start_month' => $period->fiscal_year_start_month,
+            'fiscal_year_start_day' => $period->fiscal_year_start_day,
+            'status' => (string) $period->status,
+            'status_label' => $stateLabel,
+            'status_label_ar' => $stateLabelAr,
+            'may_move_to' => ClosingLifecycle::TRANSITIONS[(string) $period->status] ?? [],
+            'opened_by' => $period->opener?->signInLabel(),
+            'opened_at' => $period->opened_at?->toIso8601String(),
+            'reopened_at' => $period->reopened_at?->toIso8601String(),
+            'reopen_reason' => $period->reopen_reason,
+            'source_fingerprint' => $period->source_fingerprint,
+        ];
+    }
+
+    private function stage(Request $request, ClosingPeriod $period, string $operation): JsonResponse
+    {
+        [$approval, $problems] = $this->workspace->requestStage($period, $operation, $this->user($request));
+
+        if ($approval === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json([
+            'data' => [
+                'approval_id' => (int) $approval->id,
+                'operation' => (string) $approval->operation,
+                'status' => (string) $approval->status,
+                'payload_digest' => (string) $approval->payload_digest,
+                // What the decider has to hold. Published so a screen can say who to ask rather
+                // than only that the reader cannot decide it themselves.
+                'decided_by_permission' => ApprovalOperation::permissionFor($operation),
+            ],
+        ], 201);
+    }
+
+    /**
+     * @param  list<string>  $problems
+     */
+    private function refused(array $problems): JsonResponse
+    {
+        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+    }
+
+    private function user(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $user;
+    }
+}
