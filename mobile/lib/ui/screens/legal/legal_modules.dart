@@ -28,6 +28,7 @@ import 'monitoring_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
+import 'simulator_screen.dart';
 import 'sources_screen.dart';
 import 'status_screen.dart';
 import 'tax_position_screen.dart';
@@ -76,6 +77,7 @@ enum LegalModule {
 
   crossBorder(LegalGroup.crossBorder, ['legal.view']),
   expansion(LegalGroup.crossBorder, ['legal.view']),
+  simulator(LegalGroup.crossBorder, ['legal.view']),
 
   risks(LegalGroup.risks, ['legal.view']),
   cases(LegalGroup.risks, ['legal.view']),
@@ -131,6 +133,7 @@ enum LegalModule {
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
     crossBorder => CrossBorderScreen(auth: auth, filters: filters),
     expansion => ExpansionScreen(auth: auth, filters: filters),
+    simulator => SimulatorScreen(auth: auth, filters: filters),
     correspondence => CorrespondenceScreen(auth: auth, filters: filters),
     calendar => CalendarScreen(auth: auth, filters: filters),
     inbox => InboxScreen(auth: auth, filters: filters),
