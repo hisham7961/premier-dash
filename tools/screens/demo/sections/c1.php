@@ -10,6 +10,7 @@ declare(strict_types=1);
  * trades with itself.
  */
 
+use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Models\Company;
 use App\Models\LegalRule;
 use App\Models\Product;
@@ -73,7 +74,10 @@ return static function (LegalDemoWorld $world): void {
         ['product.sheet', 'product_requirement', $asked('safety_document', 'required', 'safety_data_sheet'), 'Safety data sheet (example)', 'بيانات السلامة (مثال)', []],
         ['product.quota', 'product_requirement', $asked('import', 'quota'), 'Import quota (example)', 'حصة استيراد (مثال)', []],
         ['trade.return', 'filing_requirement', ['form' => 'EXAMPLE-IMPORTER-RETURN', 'frequency' => 'quarter'], 'Importer’s quarterly return (example)', 'إقرار المستورد الربعي (مثال)', $does('import_export', 'wholesale')],
+        ['trade.return.supplements', 'filing_requirement', ['form' => 'EXAMPLE-IMPORTER-RETURN', 'frequency' => 'quarter'], 'Importer’s return, supplements annex (example)', 'إقرار المستورد، ملحق المكمّلات (مثال)', $does('food_supplements')],
         ['supplements.records', 'record_keeping', ['years' => 5, 'from' => 'period_end', 'scope' => 'Batches of food supplements'], 'Supplement register (example)', 'سجل المكمّلات (مثال)', $does('food_supplements')],
+        ['stock.declaration', 'filing_requirement', ['form' => 'EXAMPLE-STOCK', 'frequency' => 'year'], 'Yearly stock declaration (example)', 'بيان المخزون السنوي (مثال)', []],
+        ['stock.declaration.exempt', 'exemption', ['scope' => 'Businesses that import what they sell', 'full' => true], 'Importers are exempt from the stock declaration (example)', 'إعفاء المستوردين من بيان المخزون (مثال)', $does('import_export')],
     ]);
     $rules($world->emirates, 'sector_specific', [
         ['product.registration', 'product_requirement', $asked('registration', 'required'), 'Registration before marketing (example)', 'التسجيل قبل التسويق (مثال)', []],
@@ -105,6 +109,10 @@ return static function (LegalDemoWorld $world): void {
 
     foreach ($titles as $key => [$title, $titleAr]) {
         LegalRule::query()->where('key', $key)->update(['title' => $title, 'title_ar' => $titleAr]);
+    }
+    // One return asked for by two rules, and one that a third rule lets somebody off.
+    foreach (['kw.trade.return' => ['kw.trade.return.supplements'], 'kw.stock.declaration' => ['kw.stock.declaration.exempt']] as $identity => $others) {
+        LegalRule::query()->whereIn('key', [$identity, ...$others])->update(['obligation_identity' => $identity]);
     }
 
     /*
@@ -325,4 +333,9 @@ return static function (LegalDemoWorld $world): void {
         'method_reason' => 'The same goods are sold to customers nobody is related to.', 'range_unit' => 'percent', 'range_low' => '18', 'range_high' => '26', 'tested_result' => '22',
         'conclusion' => 'The margin falls inside the range of comparable sales.', 'benchmark_source' => 'An invented study, for this example only.',
     ]);
+
+    // What all of the above brings, which a nightly job works out in the product.
+    foreach (['trading', 'emirates'] as $name) {
+        app(ObligationEngine::class)->evaluateEntity($world->entities[$name]->refresh());
+    }
 };

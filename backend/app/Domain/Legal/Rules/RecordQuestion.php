@@ -94,6 +94,8 @@ final class RecordQuestion
             $held[$name] = $value;
         }
 
+        $gaps = FactEvidence::outstanding($verdict, $gaps, $evidence);
+
         ksort($held);
         ksort($gaps);
 
