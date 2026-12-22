@@ -147,16 +147,11 @@ final readonly class AuditPeriod
     }
 
     /**
-     * The date whose law governs this period, where exactly one version has to be chosen.
+     * The first date whose law decides anything in this period.
      *
-     * The **first** day, not the last, and the difference matters. A rate that takes effect on the
-     * first of February governs February onward; resolving a January period at its last day would
-     * still find January's rate, but resolving a *February* period at its last day finds the new
-     * rate and would be right only by luck — it is right because the change happened to fall on the
-     * period boundary. Where it does not, {@see HistoricalAudit} reports the straddle rather than
-     * taking either end's answer, so this date is only ever used for a period the law did not move
-     * inside of, and the first day is the honest one: it is the day the period's obligations began
-     * to accrue.
+     * A version that takes over later in the period decides the sales from its own start
+     * ({@see HistoricalAudit}), so this is where the reading begins and not the one date it is made
+     * at.
      */
     public function governingDate(): string
     {

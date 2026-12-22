@@ -51,6 +51,11 @@ trait SupersedesAnApprovedRule
          * rule that changed from the day it changed.
          */
         ?string $packEffectiveFrom = null,
+        /*
+         * As in `BuildsAnApprovedRule`: publishing closes the pack version, so several rules replaced
+         * in one are recorded with `publish: false` until the last.
+         */
+        bool $publish = true,
     ): LegalRuleVersion {
         $rules = app(LegalRuleRegistry::class);
         $packs = app(CountryPackRegistry::class);
@@ -58,13 +63,20 @@ trait SupersedesAnApprovedRule
         /** @var CountryPack $pack */
         $pack = CountryPack::query()->whereKey($original->packVersion?->country_pack_id)->sole();
 
-        [$packVersion, $problems] = $packs->recordVersion($pack, [
-            'version_label' => $packVersionLabel,
-            'effective_from' => $packEffectiveFrom ?? $effectiveFrom,
-            'supersedes_id' => (int) ($original->packVersion?->id ?? 0),
-        ], $this->ruleCurator());
+        $packVersion = CountryPackVersion::query()
+            ->where('country_pack_id', $pack->id)
+            ->where('version_label', $packVersionLabel)
+            ->first();
 
-        self::assertSame([], $problems, var_export($problems, true));
+        if (! $packVersion instanceof CountryPackVersion) {
+            [$packVersion, $problems] = $packs->recordVersion($pack, [
+                'version_label' => $packVersionLabel,
+                'effective_from' => $packEffectiveFrom ?? $effectiveFrom,
+                'supersedes_id' => (int) ($original->packVersion?->id ?? 0),
+            ], $this->ruleCurator());
+
+            self::assertSame([], $problems, var_export($problems, true));
+        }
 
         /** @var CountryPackVersion $packVersion */
         [$successor, $problems] = $rules->recordVersion($original->rule, $packVersion, [
@@ -95,9 +107,34 @@ trait SupersedesAnApprovedRule
         );
 
         self::assertSame([], $problems, var_export($problems, true));
-        $this->publishPackVersion($packVersion);
+
+        if ($publish) {
+            $this->publishPackVersion($packVersion);
+        }
 
         /** @var LegalRuleVersion $active */
         return $active->fresh() ?? $active;
+    }
+
+    /**
+     * A second approved version of a rule claiming the same dates, neither having replaced the other.
+     *
+     * The registry refuses to make this: it records the link as it activates the successor. A data
+     * repair could still leave it behind, and that is what this does, by hand and in one place.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private function contestedBy(LegalRuleVersion $original, array $outcome, bool $publish = true): LegalRuleVersion
+    {
+        $second = $this->supersedeApprovedRule(
+            $original,
+            $outcome,
+            effectiveFrom: (string) $original->effective_from?->toDateString(),
+            publish: $publish,
+        );
+
+        LegalRuleVersion::query()->whereKey($original->id)->update(['superseded_by_id' => null]);
+
+        return $second;
     }
 }

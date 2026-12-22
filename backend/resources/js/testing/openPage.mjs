@@ -1,0 +1,346 @@
+/*
+ * A screen of this app, opened for real and read as text, with no browser.
+ *
+ *     const page = await openPage('/legal/other-taxes', {
+ *         answers: { '/legal/entities': directory, '/legal/entities/1/other-taxes': taxes },
+ *     });
+ *     assert.match(page.text(), /Withholding tax/);
+ *     await page.click('Try again');
+ *
+ * The path goes through the app's own routes, guard, stores and request layer. An answer is the
+ * body the server would send, or a function of the request that returns one or a `Response`. A
+ * request nobody answered fails the test when the page is closed, so a screen cannot pass while
+ * it shows an error.
+ *
+ * Nothing is laid out here. What a screen looks like is still for eyes: tools/screens/README.md.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { compileScript, parse } from 'vue/compiler-sfc';
+
+/* ── What the modules look for as they load ───────────────────────────────────────────── */
+
+const deaf = { addEventListener() {}, removeEventListener() {} };
+const storage = () => {
+    const held = new Map();
+
+    return {
+        getItem: (key) => held.get(key) ?? null,
+        setItem: (key, value) => held.set(key, String(value)),
+        removeItem: (key) => held.delete(key),
+        clear: () => held.clear(),
+    };
+};
+
+globalThis.sessionStorage = storage();
+globalThis.localStorage = storage();
+globalThis.location = { pathname: '/', search: '', hash: '', host: 'localhost', protocol: 'http:', origin: 'http://localhost', href: 'http://localhost/' };
+globalThis.history = { state: null, length: 1, replaceState() {}, pushState() {} };
+globalThis.addEventListener ??= () => {};
+globalThis.removeEventListener ??= () => {};
+globalThis.scrollTo = () => {};
+globalThis.matchMedia = () => ({ matches: false, ...deaf });
+globalThis.requestAnimationFrame = (then) => setTimeout(then, 0);
+globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
+globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
+globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+globalThis.IntersectionObserver = globalThis.ResizeObserver;
+globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
+globalThis.window = globalThis;
+globalThis.document = {
+    ...deaf,
+    activeElement: null,
+    documentElement: { style: { setProperty() {} }, dataset: {}, setAttribute() {}, removeAttribute() {}, classList: { add() {}, remove() {}, toggle() {} } },
+    head: { appendChild() {} },
+    body: { appendChild() {}, style: {}, classList: { add() {}, remove() {}, toggle() {} } },
+    createElement: () => ({ innerHTML: '', style: {}, content: { firstChild: null }, setAttribute() {} }),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    getElementById: () => null,
+};
+
+/* ── A component file, compiled as the build compiles it ──────────────────────────────── */
+
+registerHooks({
+    load(url, context, next) {
+        if (!url.endsWith('.vue')) return next(url, context);
+
+        const filename = fileURLToPath(url);
+        const { descriptor, errors } = parse(readFileSync(filename, 'utf8'), { filename });
+        if (errors.length > 0) throw errors[0];
+
+        const { content } = compileScript(descriptor, {
+            id: filename,
+            inlineTemplate: true,
+            templateOptions: { transformAssetUrls: false },
+        });
+
+        return { format: 'module', source: content, shortCircuit: true };
+    },
+});
+
+/* ── The page itself, as a tree that is never painted ─────────────────────────────────── */
+
+/** Tags that sit within a line of text; anything else begins a line of its own. */
+const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'bdo', 'code', 'em', 'i', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var']);
+const SILENT = new Set(['svg', 'style', 'script', '#comment']);
+
+class Piece {
+    constructor(tag, text = '') {
+        Object.assign(this, { tag, own: text, children: [], parent: null, props: {}, on: {}, style: {}, ...deaf });
+        this.classList = { add() {}, remove() {}, contains: () => false };
+        this.addEventListener = (name, act) => { (this.heard ??= {})[name] = act; };
+    }
+
+    get parentNode() { return this.parent; }
+    get ownerDocument() { return globalThis.document; }
+    get options() { return this.all('option'); }
+    get offsetHeight() { return 0; }
+    get offsetWidth() { return 0; }
+    getRootNode() { return globalThis.document; }
+    getAttribute(name) { return this.props[name] ?? null; }
+    setAttribute(name, value) { this.props[name] = value; }
+    removeAttribute(name) { delete this.props[name]; }
+    getBoundingClientRect() { return { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
+    contains(other) { for (let at = other; at; at = at.parent) if (at === this) return true; return false; }
+    focus() { globalThis.document.activeElement = this; }
+    blur() { globalThis.document.activeElement = null; }
+    scrollIntoView() {}
+    showModal() { this.props.open = true; }
+    close() { delete this.props.open; }
+
+    /** Every element beneath this one with that tag. */
+    all(tag) {
+        return this.children.flatMap((child) => [...(child.tag === tag ? [child] : []), ...child.all(tag)]);
+    }
+
+    raw() {
+        if (SILENT.has(this.tag) || this.style.display === 'none' || this.props['aria-hidden'] === 'true') return '';
+
+        const within = this.own + this.children.map((child) => child.raw()).join('');
+        const apart = this.tag === 'bdi' || /(^|\s)num(\s|$)/.test([this.props.class].flat().join(' '));
+        const said = apart ? `\u2068${within}\u2069` : within;
+
+        return this.tag === '#text' || INLINE.has(this.tag) ? said : `\n${said}\n`;
+    }
+
+    /** What it says, a line to each block of it, without the marks that isolate a figure. */
+    text() {
+        return this.raw().replace(/[\u2066-\u2069]/g, '').split('\n')
+            .map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+    }
+}
+
+/** A line without the runs that are kept apart from it, however deep one sits inside another. */
+function outsideIsolates(line) {
+    let depth = 0;
+    let out = '';
+
+    for (const character of line) {
+        if (/[\u2066-\u2068]/.test(character)) depth += 1;
+        else if (character === '\u2069') depth = Math.max(0, depth - 1);
+        else if (depth === 0) out += character;
+    }
+
+    return out;
+}
+
+function detach(piece) {
+    if (piece.parent) piece.parent.children.splice(piece.parent.children.indexOf(piece), 1);
+    piece.parent = null;
+}
+
+/** Where a dialog is drawn: at the end of whichever page is open. */
+let body = null;
+
+const surface = {
+    createElement: (tag) => new Piece(tag),
+    createText: (text) => new Piece('#text', text),
+    createComment: (text) => new Piece('#comment', text),
+    setText: (piece, text) => { piece.own = text; },
+    setElementText: (piece, text) => {
+        for (const child of [...piece.children]) detach(child);
+        piece.own = text;
+    },
+    insert(piece, parent, before = null) {
+        detach(piece);
+        parent.children.splice(before ? parent.children.indexOf(before) : parent.children.length, 0, piece);
+        piece.parent = parent;
+    },
+    remove: detach,
+    parentNode: (piece) => piece.parent,
+    nextSibling: (piece) => piece.parent?.children[piece.parent.children.indexOf(piece) + 1] ?? null,
+    querySelector: () => body,
+    setScopeId() {},
+    insertStaticContent(content, parent, before) {
+        const piece = new Piece('div', content.replace(/<[^>]+>/g, ' '));
+        surface.insert(piece, parent, before);
+
+        return [piece, piece];
+    },
+    patchProp(piece, name, before, value) {
+        if (/^on[A-Z]/.test(name)) piece.on[name.slice(2).toLowerCase()] = value;
+        else if (name === 'style') Object.assign(piece.style, value);
+        else if (value === null || value === undefined || (value === false && !name.startsWith('aria-'))) delete piece.props[name];
+        else piece.props[name] = value;
+
+        if (name === 'value') Object.assign(piece, { value: value ?? '', _value: value });
+        if (name === 'checked') piece.checked = Boolean(value);
+    },
+};
+
+/* ── Opening one ──────────────────────────────────────────────────────────────────────── */
+
+const reader = (over) => ({
+    id: 1,
+    name: 'Test reader',
+    is_owner: over.permissions === undefined,
+    permissions: over.permissions ?? [],
+    security: { must_change_password: false, two_factor_enabled: true },
+    preferences: { locale: over.locale, reporting_currency: 'KWD' },
+    companies: over.companies ?? [{ id: 1, name: 'First Trading' }],
+    selected_company_ids: (over.companies ?? [{ id: 1 }]).map((company) => company.id),
+});
+
+/**
+ * @param {string} path the address, with its query
+ * @param {{answers?: object, locale?: 'ar'|'en', permissions?: string[], companies?: object[]}} options
+ *     `permissions` makes the reader somebody who holds only those; without it they are the owner
+ */
+export async function openPage(path, { answers = {}, locale = 'en', permissions, companies } = {}) {
+    const asked = [];
+    const unanswered = [];
+    let waiting = 0;
+
+    globalThis.sessionStorage.clear();
+    globalThis.localStorage.clear();
+    globalThis.sessionStorage.setItem('premier.token', 'a-token');
+    globalThis.localStorage.setItem('premier.locale', locale);
+
+    const known = {
+        '/auth/me': { user: reader({ permissions, locale, companies }), demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
+        ...answers,
+    };
+
+    globalThis.fetch = async (address, options = {}) => {
+        const url = new URL(address, 'http://localhost');
+        const at = url.pathname.replace('/api/v1', '');
+        const method = options.method ?? 'GET';
+        const request = { method, path: at, query: url.searchParams, body: options.body ? JSON.parse(options.body) : null };
+        const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined);
+
+        asked.push(request);
+        waiting += 1;
+        try {
+            if (answer === undefined) {
+                unanswered.push(`${method} ${at}`);
+
+                return new Response(JSON.stringify({ message: `No answer for ${method} ${at}` }), { status: 500 });
+            }
+
+            const body = typeof answer === 'function' ? await answer(request) : answer;
+
+            return body instanceof Response ? body : new Response(JSON.stringify(body), { status: 200 });
+        } finally {
+            waiting -= 1;
+        }
+    };
+
+    const { createRenderer, h, nextTick, resolveComponent } = await import('vue');
+    const { createPinia } = await import('pinia');
+    const { createMemoryHistory, createRouter } = await import('vue-router');
+    const { i18nPlugin, setLocale } = await import('../i18n/index.js');
+    const { permissionGuard, routes } = await import('../router.js');
+
+    const faults = [];
+    const root = new Piece('#root');
+    body = root;
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    const app = createRenderer(surface).createApp({ render: () => h(resolveComponent('router-view')) });
+
+    app.config.errorHandler = (fault) => faults.push(fault);
+    app.config.warnHandler = (message) => faults.push(new Error(message));
+    app.use(createPinia());
+    app.use(i18nPlugin);
+    setLocale(locale, true);
+    router.beforeEach(permissionGuard);
+
+    /** Until every request is answered and what it changed has been drawn. */
+    async function settle() {
+        for (let quiet = 0; quiet < 3; quiet = waiting > 0 ? 0 : quiet + 1) {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            await nextTick();
+        }
+
+        if (faults.length > 0) throw faults[0];
+    }
+
+    await router.push(path);
+    app.use(router);
+    app.mount(root);
+    await settle();
+
+    const named = (piece) => (piece.props['aria-label'] ?? piece.text()).trim();
+
+    async function fire(piece, name, detail = {}) {
+        const event = {
+            type: name, target: piece, currentTarget: piece, button: 0, defaultPrevented: false,
+            preventDefault() { this.defaultPrevented = true; }, stopPropagation() { this.stopped = true; }, ...detail,
+        };
+
+        for (let at = piece; at && !event.stopped; at = at.parent) {
+            event.currentTarget = at;
+            for (const act of [at.on[name], at.heard?.[name]].flat().filter(Boolean)) act(event);
+        }
+        await settle();
+    }
+
+    return {
+        asked,
+        settle,
+        fire,
+        text: () => root.text(),
+        all: (tag) => root.all(tag),
+
+        /**
+         * The figures an Arabic sentence would rearrange: a sign, a per-cent sign or a currency code
+         * beside digits that nothing keeps apart from the words around them. Empty on a sound page.
+         */
+        driftingFigures: () => root.raw().split('\n')
+            .filter((line) => /[\u0600-\u06ff]/.test(line))
+            .map(outsideIsolates)
+            .flatMap((line) => line.match(/[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b/g) ?? []),
+
+        /** The route the reader is on now, after whatever the guard decided. */
+        where: () => router.currentRoute.value,
+
+        /** Press the button or follow the link that says exactly this. */
+        async click(label) {
+            const found = ['button', 'a', 'summary'].flatMap((tag) => root.all(tag)).find((piece) => named(piece) === label);
+            assert.ok(found, `nothing to press says "${label}"`);
+            await fire(found, 'click');
+        },
+
+        /** Fill in the field whose label begins with this; a choice is named by its value. */
+        async fill(label, value) {
+            const caption = root.all('label').find((piece) => piece.text().startsWith(label));
+            const fields = ['input', 'select', 'textarea'].flatMap((tag) => (caption ?? root).all(tag));
+            const field = fields[0]
+                ?? ['input', 'select', 'textarea'].flatMap((tag) => root.all(tag))
+                    .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
+            assert.ok(field, `there is no field labelled "${label}"`);
+
+            if (field.tag === 'select') field.options.forEach((option) => { option.selected = String(option._value ?? option.props.value) === String(value); });
+            Object.assign(field, { value, _value: value });
+            await fire(field, 'input');
+            await fire(field, 'change');
+        },
+
+        close() {
+            app.unmount();
+            assert.deepEqual([...new Set(unanswered)], [], 'the page asked for something the test does not answer');
+        },
+    };
+}

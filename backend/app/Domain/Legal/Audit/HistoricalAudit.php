@@ -33,22 +33,19 @@ use Illuminate\Support\Facades\DB;
  * Everything else here is scaffolding around that sentence. A tax position asked for 2024 **with
  * today's rate** is not a cautious answer or an approximate one; it is a confident figure about a
  * period, computed from a law that did not exist in it, and nothing on the screen would say so. The
- * owner would reconcile against it. So the period is the unit, each period resolves its own rules at
- * its own date through `RulesInForce::governingOn()`, and the version identifiers are written down
- * with the verdict.
+ * owner would reconcile against it. So every sale is judged by the rates that governed its own date
+ * ({@see TaxPosition}), and the version identifiers are written down with the verdict.
  *
  * Three ways that goes wrong, and all three are handled rather than hoped about:
  *
  * - **The old version is superseded.** The moment a curator activates the 2025 rate, the 2024 rate
- *   becomes `superseded`, and the live rule walk — the one every screen uses, correctly — stops
- *   returning it. A historical audit on the live walk would report 2024 as having no rule in force.
- *   `governingOn()` reads superseded versions; `forJurisdiction()` deliberately still does not.
+ *   becomes `superseded`. A reading that asked only for what is active now would report 2024 as
+ *   having no rule in force; {@see RulesInForce} asks which version governed the date.
  * - **The law moved inside a period.** A rate effective from 15 February governs neither the whole
- *   of February nor none of it. Apportioning by days would be this platform inventing an
- *   apportionment the statute may not make — a fabricated figure, which the owner's standing rules
- *   forbid outright. So the straddle is reported with the change date and both versions, and the
- *   period's estimate is withheld. A reader who needs the answer splits the period at the date they
- *   are given.
+ *   of February nor none of it. Dividing the period's total by days would be this platform inventing
+ *   an apportionment the statute may not make — a fabricated figure, which the owner's standing
+ *   rules forbid outright. Nothing is divided: the period is cut at the date the law moved, each
+ *   sale falls on one side of it, and the evidence names each version with the dates it governed.
  * - **Two versions cover one date and neither replaced the other.** Overlap alone is ordinary and is
  *   settled by the recorded supersession. Where that link is missing there is no fact of the matter
  *   about which was meant, so it is reported as a defect in the pack, with every competing version
@@ -130,10 +127,7 @@ final class HistoricalAudit
      */
     public const TOLERANCE = '0.0005';
 
-    public function __construct(
-        private readonly TaxPosition $position = new TaxPosition,
-        private readonly RulesInForce $rules = new RulesInForce,
-    ) {}
+    public function __construct(private readonly TaxPosition $position = new TaxPosition) {}
 
     /**
      * Open a sweep and enumerate every period it will cover, each as not attempted.
@@ -394,65 +388,15 @@ final class HistoricalAudit
             ]);
         }
 
-        // ── The law moved inside the period ──
+        // ── The period's own law ──
         //
-        // Checked BEFORE the rules are resolved, because once it has moved there is no single
-        // governing date to resolve them at and any answer taken from one end of the period would be
-        // right only by the accident of where the change fell.
-        $changes = $this->rules->changesWithin(
-            (int) $jurisdiction,
-            $period->start->toDateString(),
-            $period->end->toDateString(),
-            TaxPosition::RATE_KINDS,
-        );
-
-        if ($changes !== []) {
-            $this->record($run, $entity, $row, new AuditFinding(
-                type: FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD,
-                scope: $this->scopeOf($run),
-                evidence: array_map(
-                    static fn (array $change): array => [
-                        'kind' => 'rule_version',
-                        'rule_key' => $change['rule_key'],
-                        'rule_version_id' => $change['rule_version_id'],
-                        'effective_date' => $change['date'],
-                        'edge' => $change['edge'],
-                    ],
-                    $changes,
-                ),
-                methodologyByLocale: FindingType::describe(FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD),
-                confidence: FindingConfidence::ARITHMETIC,
-                affectedPeriods: [$period->key],
-                remediation: [
-                    'en' => 'Audit this period again as two or more shorter periods split at the dates named in the evidence, so that each part is judged against the single rule version that governed it. No apportioned figure was computed for the period as a whole.',
-                    'ar' => 'أعِد تدقيق هذه الفترة بوصفها فترتين أو أكثر مقسَّمة عند التواريخ المذكورة في الدليل، حتى يُحكَم على كل جزء بنسخة القاعدة الوحيدة التي حكمته. ولم يُحتسب رقم موزَّع للفترة ككل.',
-                ],
-                ruleVersionIds: array_values(array_unique(array_map(
-                    static fn (array $change): int => $change['rule_version_id'],
-                    $changes,
-                ))),
-            ));
-
-            // Examined, not not-checked: the audit looked, and what it found is that the period is
-            // the wrong shape to judge as one. That is a finding about the request, and recording it
-            // as "could not check" would bury it among the periods nobody reached.
-            return $this->examined($row, $period, array_values(array_unique(array_map(
-                static fn (array $change): int => $change['rule_version_id'],
-                $changes,
-            ))), 1);
-        }
-
-        // ── The period's own law, resolved at the period's own date ──
-        //
-        // `governingOn` rather than the live walk, and `$period->governingDate()` rather than today.
-        // This single argument is the difference between §11's requirement and a figure about 2024
-        // computed from 2026's statute.
+        // Each sale by the rates of its own date. This is the difference between §11's requirement
+        // and a figure about 2024 computed from 2026's statute.
         $reading = $this->position->for(
             $entity,
             $period->start->toDateString(),
             $period->end->toDateString(),
             new TaxDisclosure(recorded: true, modelled: true),
-            governingOn: $period->governingDate(),
         );
 
         $basis = $reading['basis'];
@@ -508,16 +452,21 @@ final class HistoricalAudit
         $undecided = (int) $basis['sale_shapes_undecided'];
 
         if ($undecided > 0) {
-            $this->recordUncoveredSales($run, $entity, $row, $period, $figures, $versionIds, $undecided, (int) $basis['sale_shapes']);
+            $this->recordUncoveredSales($run, $entity, $row, $period, $figures, $basis['rates_in_force'], $undecided, (int) $basis['sale_shapes']);
 
             return $this->examined($row, $period, $versionIds, 1);
         }
 
         if (! $figures['estimate_difference']->isAvailable()) {
             // The rates are known and the two figures still could not be set against each other. The
-            // reason belongs to whichever of them is missing, and it is carried rather than dropped:
-            // "examined, no findings" about a comparison nobody made is the one wrong answer here.
-            $missing = $figures['tax_estimated']->isAvailable() ? $figures['tax_collected'] : $figures['tax_estimated'];
+            // reason belongs to whichever of them is missing, or to the comparison itself where both
+            // are there, and it is carried rather than dropped: "examined, no findings" about a
+            // comparison nobody made is the one wrong answer here.
+            $missing = match (true) {
+                ! $figures['tax_estimated']->isAvailable() => $figures['tax_estimated'],
+                ! $figures['tax_collected']->isAvailable() => $figures['tax_collected'],
+                default => $figures['estimate_difference'],
+            };
             $said = Unavailable::describe((string) $missing->reason);
 
             return $this->notChecked($row, (string) $missing->reason, [
@@ -530,7 +479,7 @@ final class HistoricalAudit
             $row,
             $period,
             $versionIds,
-            $this->recordTaxDifference($run, $entity, $row, $period, $figures, $versionIds),
+            $this->recordTaxDifference($run, $entity, $row, $period, $figures, $basis['rates_in_force']),
         );
     }
 
@@ -563,7 +512,7 @@ final class HistoricalAudit
      * the opinion §11 forbids.
      *
      * @param  array<string, Metric>  $figures
-     * @param  list<int>  $versionIds
+     * @param  list<array<string, mixed>>  $rates  as `TaxPosition` publishes them in its basis
      */
     private function recordTaxDifference(
         LegalAuditRun $run,
@@ -571,7 +520,7 @@ final class HistoricalAudit
         LegalAuditPeriod $row,
         AuditPeriod $period,
         array $figures,
-        array $versionIds,
+        array $rates,
     ): int {
         $recorded = $figures['tax_collected'];
         $estimated = $figures['tax_estimated'];
@@ -595,7 +544,8 @@ final class HistoricalAudit
                 'kind' => 'period_comparison',
                 'period_key' => $period->key,
                 'rules_resolved_on' => $period->governingDate(),
-                'rule_version_ids' => $versionIds,
+                'rule_version_ids' => array_column($rates, 'rule_version_id'),
+                'rules' => self::whenEachGoverned($rates),
             ]],
             methodologyByLocale: FindingType::describe(FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE),
             confidence: FindingConfidence::RULE_APPLIED,
@@ -610,7 +560,7 @@ final class HistoricalAudit
                 'difference' => (string) $difference,
                 'sales_base' => $total->isAvailable() ? $total->decimal() : null,
             ], static fn (?string $value): bool => $value !== null),
-            ruleVersionIds: $versionIds,
+            ruleVersionIds: array_column($rates, 'rule_version_id'),
             currency: (string) $run->currency_code,
         ));
     }
@@ -628,7 +578,7 @@ final class HistoricalAudit
      * the amount would file that period as clean.
      *
      * @param  array<string, Metric>  $figures
-     * @param  list<int>  $versionIds
+     * @param  list<array<string, mixed>>  $rates  as `TaxPosition` publishes them in its basis
      */
     private function recordUncoveredSales(
         LegalAuditRun $run,
@@ -636,7 +586,7 @@ final class HistoricalAudit
         LegalAuditPeriod $row,
         AuditPeriod $period,
         array $figures,
-        array $versionIds,
+        array $rates,
         int $undecided,
         int $shapes,
     ): int {
@@ -652,7 +602,8 @@ final class HistoricalAudit
                 'sale_shapes_undecided' => $undecided,
                 'sale_shapes' => $shapes,
                 'rules_resolved_on' => $period->governingDate(),
-                'rule_version_ids' => $versionIds,
+                'rule_version_ids' => array_column($rates, 'rule_version_id'),
+                'rules' => self::whenEachGoverned($rates),
             ]],
             methodologyByLocale: FindingType::describe(FindingType::SALES_WITHOUT_A_DECIDED_RATE),
             confidence: FindingConfidence::INCOMPLETE_EVIDENCE,
@@ -665,9 +616,25 @@ final class HistoricalAudit
                 'sales_base_without_a_decided_rate' => $uncovered->isAvailable() ? $uncovered->decimal() : null,
                 'sales_base_at_a_decided_rate' => $covered->isAvailable() ? $covered->decimal() : null,
             ], static fn (?string $value): bool => $value !== null),
-            ruleVersionIds: $versionIds,
+            ruleVersionIds: array_column($rates, 'rule_version_id'),
             currency: (string) $run->currency_code,
         ));
+    }
+
+    /**
+     * Each rule version with the part of the period it governed, so a conclusion can be run again.
+     *
+     * @param  list<array<string, mixed>>  $rates
+     * @return list<array{rule_key: string, rule_version_id: int, from: string, to: string}>
+     */
+    private static function whenEachGoverned(array $rates): array
+    {
+        return array_map(static fn (array $rate): array => [
+            'rule_key' => (string) $rate['rule_key'],
+            'rule_version_id' => (int) $rate['rule_version_id'],
+            'from' => (string) $rate['from'],
+            'to' => (string) $rate['to'],
+        ], $rates);
     }
 
     /**
