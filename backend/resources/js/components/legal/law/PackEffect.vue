@@ -1,0 +1,94 @@
+<script setup>
+/*
+ * What a version would change for the reader's companies: the duties that begin, end or move, and
+ * what a new rate would have come to on a company's own past sales.
+ *
+ * Worked out when it is asked for and kept nowhere. Each company stands on its own, and nothing is
+ * added up across them.
+ */
+import { computed, ref } from 'vue';
+import FigureValue from '../../FigureValue.vue';
+import NothingYet from '../NothingYet.vue';
+import PageSection from '../../PageSection.vue';
+import ResourceState from '../../ResourceState.vue';
+import RowList from '../RowList.vue';
+import UiButton from '../../UiButton.vue';
+import { legalPacks as api } from '../../../api/endpoints.js';
+import { isolateFigures } from '../../figureText.js';
+import { inLocale } from '../../../lib/bilingual.js';
+import { formatDate, formatDateRange, formatList } from '../../../lib/format.js';
+import { said } from '../../../lib/legalDuty.js';
+import { useAuthStore } from '../../../stores/auth.js';
+import { useLegalEntityStore } from '../../../stores/legalEntities.js';
+import { useResource } from '../../../composables/useResource.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    pack: { type: Number, required: true },
+    version: { type: Number, required: true },
+});
+
+const TONES = { begins: 'warning', becomes_unknown: 'warning', date_moves: 'info', on_other_terms: 'info' };
+
+const { t, tn, locale } = useI18n();
+const directory = useLegalEntityStore();
+const day = (value) => formatDate(value, locale.value);
+
+/** Several companies in one answer are for whoever may see them side by side. */
+const asked = computed(() => (useAuthStore().can('reports.view_combined')
+    ? directory.rows.map(({ id }) => id)
+    : [directory.entity?.id].filter(Boolean)));
+
+const found = useResource((signal) => api.impact(props.pack, props.version, { entities: asked.value.join(',') }, signal));
+const looked = ref(false);
+async function look() {
+    looked.value = true;
+    await directory.ensure();
+    if (asked.value.length > 0) await found.load();
+}
+
+const lookedAt = computed(() => found.data.value?.data.looked_at ?? 0);
+const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
+    ...one,
+    key: one.entity.id,
+    name: inLocale(one.entity, 'name', locale.value),
+    duties: one.duties.map((duty) => ({
+        key: duty.rule.id,
+        name: inLocale(duty.rule, 'title', locale.value),
+        to: duty.version_id ? { name: 'legal.rule', params: { version: duty.version_id } } : undefined,
+        about: [
+            duty.due_was && duty.due_now && t('legal.law.dayMoves', { was: day(duty.due_was), now: day(duty.due_now) }),
+            duty.missing.length > 0 && t('legal.law.missing', { what: formatList(duty.missing.map((what) => said(what, locale.value)), locale.value) }),
+        ].filter(Boolean),
+        state: said(duty.move, locale.value),
+        tone: TONES[duty.move.code] ?? 'neutral',
+    })),
+})));
+</script>
+
+<template>
+  <PageSection :title="t('legal.law.effect')" :subtitle="t('legal.law.effectNote')">
+    <UiButton v-if="!looked" size="sm" @click="look">{{ t('legal.law.effectAsk') }}</UiButton>
+    <NothingYet v-else-if="asked.length === 0" :text="t('legal.frame.noEntity')" />
+    <ResourceState v-else :resource="found" :rows="3">
+      <p class="looked">{{ isolateFigures(lookedAt > 0 ? tn('legal.law.effectLooked', lookedAt) : t('legal.law.effectNobody')) }}</p>
+      <section v-for="one in rows" :key="one.key" class="one">
+        <h3><bdi>{{ one.name }}</bdi></h3>
+        <RowList v-if="one.duties.length > 0" :rows="one.duties" />
+        <p v-if="one.figure" class="money">
+          <span>{{ isolateFigures(t('legal.law.effectMoney', { period: formatDateRange(one.figure.period.from, one.figure.period.to, locale) })) }}</span>
+          <strong><FigureValue :metric="one.figure.total" signed /></strong>
+        </p>
+      </section>
+      <NothingYet v-if="rows.length === 0" :text="t('legal.law.effectNone')" />
+    </ResourceState>
+  </PageSection>
+</template>
+
+<style scoped>
+.looked { margin: 0 0 10px; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.one + .one { margin-block-start: 14px; }
+.one h3 { margin: 0 0 6px; font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.money { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 8px 4px 0; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.money strong { color: var(--text); }
+</style>

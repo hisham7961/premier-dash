@@ -1934,13 +1934,23 @@
   "landed": "M4"
  },
  "R11.7": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/UnreconciledItems.php finds what stays open on the clearing accounts between the ledger and the bank. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php answers that the bank side was not checked, and why, on every page and in every file.",
+  "state": "implemented",
+  "evidence": "app/Domain/Odoo/ModelRegistry.php asks Odoo for bank statements and their lines through the one registry, and app/Domain/Sync/Mappers/BankStatementLineMapper.php copies the day, the amount, the currency, the journal, the entry behind the line, whether it is matched and what is left of it. The payer, the account number and the words on the line are never asked for. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php holds the liquidity accounts against that for each company, journal and month that has ended: lines nobody matched, lines matched in part with what is left open, statements that do not add up or do not continue the one before, balances that differ with the month the difference arose in, and months with nothing from the bank. app/Domain/Intelligence/Audit/BankBalances.php works out both balances. Where the bank side is not here the check says that it was not made and why, and is never clean.",
   "tests": [
+   "where_the_bank_side_is_not_here_the_reason_is_said_and_it_is_never_clean",
    "the_bank_side_is_never_called_clean_because_no_statement_is_held",
+   "a_line_nobody_matched_and_one_matched_in_part_are_found_with_what_is_left_of_them",
+   "a_balance_that_differs_is_shown_with_the_month_it_arose_in_and_without_an_amount_to_add_up",
+   "a_statement_that_does_not_add_up_or_does_not_continue_the_one_before_is_found",
+   "a_month_with_nothing_from_the_bank_is_found_and_no_difference_is_claimed_for_it",
+   "months_in_which_both_sides_agree_are_clean",
+   "what_another_odoo_account_recorded_changes_no_balance_here",
+   "what_the_bank_recorded_is_copied_and_never_who_paid",
+   "nothing_private_is_ever_asked_of_odoo",
+   "an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day",
    "an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough"
   ],
-  "remaining": "Bank statements are not copied from Odoo, so nothing can be compared line by line with what the bank recorded. What is missing is a new read-only dataset, not a check: an entry in app/Domain/Odoo/ModelRegistry.php, a mapper, a table with its isolation and its retention, and a decision on who may see the payers named in it.",
+  "remaining": "The tests have not been run. No statement of a real Odoo has been read, so the figures have still to be held against real books.",
   "landed": "M4"
  },
  "R11.8": {
@@ -2083,12 +2093,20 @@
   "landed": "M4"
  },
  "R11.19": {
-  "state": "partial",
-  "evidence": "app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php counts the documents posted in the period, says how many they are and that not one of them could be assessed and why, and leaves the other two counts unknown rather than nought.",
+  "state": "implemented",
+  "evidence": "app/Domain/Sync/Mappers/DocumentPaperMapper.php copies from the attachments of Odoo only that a file hangs on an accounting document, on which one and since when. Its name, its type, its text and its contents are never asked for. app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php says for the period and for each month how many posted documents have a file, how many have none and how many could not be assessed and why, as counts and never a score, and names a file that was there and is gone. app/Providers/Audit/PapersGivenForFindings.php adds the papers somebody gave from this platform's own archive when they were asked for one. Where the list of files cannot be read, no document is said to have its paper or to lack it.",
   "tests": [
-   "no_coverage_of_evidence_is_stated_while_attachments_are_not_read"
+   "every_document_is_in_one_of_three_counts",
+   "where_nobody_could_ask_it_is_unknown_with_the_reason_and_never_clean",
+   "no_coverage_of_evidence_is_stated_while_attachments_are_not_read",
+   "a_file_that_was_there_and_is_gone_is_said_with_its_two_days",
+   "a_file_in_another_odoo_account_is_none_here",
+   "a_paper_given_from_the_archive_counts_and_a_record_without_one_does_not",
+   "only_that_a_file_hangs_on_a_document_is_copied_with_the_company_of_the_document",
+   "nothing_private_is_ever_asked_of_odoo",
+   "an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day"
   ],
-  "remaining": "The list of attachments is not copied from Odoo, so how many documents have their evidence cannot be counted. What is missing is a new read-only dataset, not a check: which documents have a file, never the files themselves, with an entry in app/Domain/Odoo/ModelRegistry.php, a mapper and a table.",
+  "remaining": "The tests have not been run, and no real Odoo has been asked for its attachments.",
   "landed": "M4"
  },
  "R11.20": {
@@ -6541,6 +6559,19 @@
   "state": "tested",
   "evidence": "An entity with no company link carries its facts through POST api/v1/legal/entities/{entity}/facts as dated versions with provenance. LegalEntityApiTest: 17 passed."
  },
+ "R31.11": {
+  "state": "implemented",
+  "evidence": "POST /legal/entities/{entity}/facts/from-file and /evidence/from-file, each with /look first (app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php, app/Domain/Legal/Intake/RecordsFile.php, app/Domain/Legal/Intake/RecordsImport.php): csv or xlsx, every row with everything that is wrong with it, nothing written by looking; taken in whole against the digest that was looked at, the file kept among the company's papers and named by every row; a row on record already is recognised; a row naming another company is refused in the same words whether it exists or not. pages/legal/EntityFilePage.vue. Tried by hand: 500 rows looked at in 2.2 s.",
+  "tests": [
+   "looking_at_a_file_tells_everything_that_is_wrong_with_every_row_and_writes_nothing",
+   "a_file_is_taken_in_whole_and_every_row_names_it",
+   "what_is_on_record_already_is_recognised_and_not_said_twice_from_two_days",
+   "names_and_accounts_are_taken_in_only_by_somebody_who_may_see_them",
+   "a_company_out_of_reach_is_not_there_and_each_kind_of_file_costs_its_own_permission",
+   "evidence_from_a_file_waits_to_be_accepted_like_any_other"
+  ],
+  "landed": "M9"
+ },
  "R31.12": {
   "state": "tested",
   "evidence": "Every act of the centre goes through the one audit logger, and a test holds every write a request makes to a line in the trail.",
@@ -6577,6 +6608,16 @@
  "R31.18": {
   "remaining": "Industry and product compliance does not exist yet (`grep -rn \"ProductCompliance|product_compliance|IndustryCompliance\" backend/app backend/database/migrations backend/tests` returns nothing), so there is nothing to read the ABC, forecasting or reorder engines — and ARCHITECTURE.md §2 gives `Legal` only Access, Approvals and Money, so when it is built the reuse will have to be composed in a controller as `LegalRiskController::forecast` already does.",
   "state": "planned"
+ },
+ "R31.26": {
+  "state": "implemented",
+  "evidence": "docs/v3/ODOO_COMPATIBILITY_MATRIX.md with what each way of reaching the law stands on, and docs/ODOO_INTEGRATION.md: 19.0 over JSON-2 is the one that was read; 17 and 18, the older protocols, Community, and each hosting type that was not tried are named as not tried. app/Domain/Odoo/ServerIdentity.php calls an account verified only over the protocol it was read by; it used to go by the series alone.",
+  "tests": [
+   "nineteen_over_json_two_is_the_verified_series",
+   "what_was_tried_over_one_protocol_says_nothing_about_another",
+   "an_earlier_series_is_unverified_and_the_sentence_says_why"
+  ],
+  "landed": "M9"
  },
  "R32.1": {
   "state": "verified",
@@ -7014,15 +7055,112 @@
   "remaining": "No V4 connector can submit, file or correspond externally, so the clauses have nothing to govern: there is no enable flag, no recorded approval naming an approver, nothing that sets 'submitted', and no retry exclusion. The only standing guard is tests/Architecture/ExternalActionBoundaryTest.php, which asserts the legal module currently has zero outward-acting routes.",
   "state": "planned"
  },
+ "R33.31": {
+  "state": "implemented",
+  "evidence": "scripts/backup.sh and scripts/restore.sh carry the stored files with the database, and the drill (scripts/tests/backup-restore.test.sh) was run against a database with the legal tables full: 272 tables and 97 files back, 1.7 s and 8 s. docs/UPGRADE.md records the way back over the new migrations. php artisan premier:after-restore (app/Console/Commands/SettleAfterRestore.php) names each lane, held place, sign-in and cut-off piece of work the old database left and puts them away with --write; docs/RUNBOOK.md §4 has them by name, the legal lane among them. The drill against containers was not run: there is no docker here.",
+  "tests": [
+   "without_being_told_to_it_changes_nothing",
+   "while_the_workers_run_it_refuses",
+   "a_held_place_is_let_go_and_a_session_beside_it_is_not_taken_for_one",
+   "every_sign_in_that_came_back_with_the_backup_is_ended",
+   "the_restore_procedure_clears_redis_before_bringing_the_stack_back"
+  ],
+  "landed": "M9"
+ },
+ "R34.1": {
+  "state": "implemented",
+  "evidence": "docs/v4/ARCHITECTURE_AND_REUSE.md: nine areas read off the code, each caveat that contradicts a document with its file and line. docs/v3/ODOO_COMPATIBILITY_MATRIX.md and docs/ODOO_INTEGRATION.md contradicted each other on whether a real Odoo was ever read; both now say what app/Domain/Odoo/ServerIdentity.php records.",
+  "tests": [],
+  "landed": "M0"
+ },
+ "R34.2": {
+  "state": "implemented",
+  "evidence": "docs/v4/ARCHITECTURE_AND_REUSE.md: 234 reusable capabilities with path, signature and use, and what each area lacks with the search that found nothing.",
+  "tests": [],
+  "landed": "M0"
+ },
+ "R34.3": {
+  "state": "implemented",
+  "evidence": "backend/tests/Architecture/ModuleBoundaryTest.php lets the legal module import Access, Approvals and Money and nothing else. Each thing there must be one of has its guard: backend/tests/Architecture/SharedServicesAreNotCopiedTest.php (no second version of a shared class, the model asked in three places), backend/tests/Architecture/OneDocumentPipelineTest.php (one uploader), backend/tests/Architecture/OneAuditEngineTest.php, backend/tests/Architecture/LegalSchemaScopeTest.php (no table that copies a mirrored record), and backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php for the read-only wall.",
+  "tests": [
+   "the_map_and_the_tree_hold_the_same_modules",
+   "a_module_imports_nothing_the_boundary_map_does_not_name",
+   "no_class_of_the_centre_is_another_version_of_a_shared_one",
+   "one_class_stores_what_somebody_uploads",
+   "no_table_of_the_centre_is_a_second_copy_of_a_mirrored_record",
+   "nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record"
+  ],
+  "landed": "M9"
+ },
+ "R34.7": {
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Capabilities/CapabilityRegister.php declares every part of the centre with its addresses, its unattended work and its notices; app/Domain/Legal/Capabilities/CapabilitySwitches.php keeps who put a part to sleep, for the installation, a place or one company, the nearest decision holding. An address of a part that is off answers 423 with a sentence and not 404, a company out of reach still answers 404, nothing recorded is lost, and both clients read the states from GET /legal/modules and the boot payload. components/legal/settings/PartsOfTheCenter.vue and mobile/lib/ui/screens/legal/what_it_needs.dart show them, and the first changes them.",
+  "tests": [
+   "every_address_of_the_centre_belongs_to_a_part_and_asks_whether_it_is_on",
+   "both_clients_draw_the_parts_that_are_declared_and_no_others",
+   "a_part_that_is_off_says_so_and_a_company_out_of_reach_still_does_not_exist",
+   "the_nearest_decision_holds_and_both_clients_are_told",
+   "nothing_works_by_itself_for_a_company_its_part_is_off_for"
+  ],
+  "landed": "M9"
+ },
+ "R34.9": {
+  "state": "implemented",
+  "evidence": "docs/UPGRADE.md: the dry run, the order for containers and for a host, how to go back, and each migration that cannot be undone with what to do then. Eleven ways back that failed or destroyed approved rules were repaired. Rehearsed on invented data: 306,002 rows of the release before, there, back and there again with the same schema and the same rows; and with 153 of the 169 new tables holding records, back in 1.2 s. Identity conflicts: docs/v4/DATA_MODEL_AND_MIGRATION.md. Odoo versions: docs/v3/ODOO_COMPATIBILITY_MATRIX.md.",
+  "tests": [
+   "a_second_run_changes_nothing",
+   "a_new_permission_is_brought_in_and_given_to_nobody",
+   "no_runbook_rolls_a_migration_back_by_a_step_count"
+  ],
+  "landed": "M9"
+ },
+ "R34.11": {
+  "state": "implemented",
+  "evidence": "backend/tests/Feature/Legal/LegalEntityIsolationTest.php asks every address of the centre for a stranger's record and every list for a stranger's number; backend/tests/Architecture/LegalSchemaScopeTest.php and backend/tests/Architecture/EveryTableIsIsolatedTest.php refuse a legal table whose company may be missing or that nothing holds. Amounts are decimal strings through app/Domain/Money/MoneySum.php, which adds nothing across currencies it cannot convert.",
+  "tests": [
+   "every_legal_scope_column_is_not_null",
+   "no_legal_scoped_model_declares_a_nullable_escape_hatch",
+   "every_table_is_held_by_its_model_or_is_written_down_here",
+   "a_private_legal_table_is_never_read_around_its_scope_without_saying_whose"
+  ],
+  "landed": "M9"
+ },
+ "R34.12": {
+  "state": "implemented",
+  "evidence": "php artisan premier:upgrade (app/Console/Commands/UpgradeInstallation.php): asks first (keys, extensions, locks, Redis, storage) and changes after, migrations, permissions and roles, duties due an evaluation, and tells the workers to start again; exit 0, 1 or 2; --dry-run changes nothing; a second run changes nothing. docs/UPGRADE.md has the commands in order. The compose file's migrate service runs it. docs/v4/ is the lead's to write into.",
+  "tests": [
+   "a_second_run_changes_nothing",
+   "a_key_that_opens_nothing_here_stops_it_before_anything_is_changed",
+   "every_extension_a_migration_installs_is_asked_for_first",
+   "the_containers_upgrade_with_the_command_that_asks",
+   "every_artisan_command_a_runbook_names_is_one_the_application_registers"
+  ],
+  "landed": "M9"
+ },
  "R34.15": {
-  "remaining": "No dependency register exists anywhere in the repository: nothing enumerates a capability's prerequisite category, who must supply it or what is blocked until then, and the matrix's own `externally blocked` rows are hand-written prose in docs/v4/REQUIREMENT_COMPLETION_MATRIX.md rather than readings from a register.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "docs/LEGAL_CAPABILITIES.md, written by php artisan premier:capabilities-doc from app/Domain/Legal/Capabilities/CapabilityRegister.php and app/Domain/Legal/Capabilities/Prerequisite.php: for each part what it waits for from outside, who has to bring it and what does not work until then. The settings page shows the same register with what this installation has.",
+  "tests": [
+   "the_document_is_the_one_the_registers_write",
+   "every_part_and_every_need_is_said_in_both_languages",
+   "both_clients_know_which_parts_need_nothing_from_outside"
+  ],
+  "landed": "M9"
  },
  "R34.16": {
-  "state": "partial",
-  "evidence": "A checked coverage vocabulary exists and a synthetic pack can reach none of it: Jurisdiction::COVERAGE holds §6's nine states with a CHECK and a default of 'unknown', backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() derives it from real packs only, and backend/tests/Architecture/CoverageIsDerivedTest.php proves the column has exactly one derivation, one default and no other way in — so a country whose packs are all synthetic reports `unknown`, never a coverage figure.",
-  "remaining": "The support-status vocabulary the requirement names does not exist: there is no `certified` or `software tested` state anywhere in backend/app or backend/database (only one prose comment uses the word), nothing links evidence of real rules or a real validated filing to a status, and docs/v4/FILING_VALIDATION_MATRIX.md has not been written.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Capabilities/PlaceSupport.php: five words for a place, worked out and never typed in. An invented pack reaches `software tested` at most; `certified` needs approved rules that cite an accepted text of a real source, a qualified signature and a filing its authority accepted. GET /legal/sources/coverage serves it. No place is certified today.",
+  "tests": [
+   "the_highest_word_for_a_place_needs_real_rules_a_signature_and_an_accepted_filing",
+   "the_column_has_exactly_one_derivation_and_one_default"
+  ],
+  "landed": "M9"
+ },
+ "R34.17": {
+  "state": "implemented",
+  "evidence": "docs/v4/REQUIREMENT_COMPLETION_MATRIX.md, rebuilt by tools/v4/build_requirement_matrix.py from what tools/v4/record.py accepts: 878 rows over the 35 sections, each with its state, proof and tests; a path or a test that does not exist is refused.",
+  "tests": [],
+  "landed": "M0"
  },
  "R35.1": {
   "state": "tested",
@@ -7078,6 +7216,20 @@
   "landed": "M9",
   "evidence": "Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4."
  },
+ "R35.9": {
+  "state": "implemented",
+  "evidence": "Every route of a record in resources/js/router.js names the list it belongs to and what it is (`meta.within`, `meta.label`). resources/js/lib/legalTrail.js adds `back` to the address when a reader follows a link into a record, keeps one step and not a chain, and leads only to a page of this application that exists and that the reader may open: another site, a missing page and the record itself are never offered, and the target asks for its permission like any other address. components/legal/LegalTrail.vue draws the list and the page before, above the title, from the one frame components/legal/LegalPage.vue, and a list is returned to as it was left. What was drawn by hand on a dozen record pages is gone. The handset goes back by its own stack.",
+  "tests": [
+   "a record says which list it belongs to, and nobody who opens the record is refused the list",
+   "a list is returned to as it was left, and a reload keeps the way",
+   "from elsewhere both are offered: the list, and the page before",
+   "one step is kept and not a chain, and going back is not coming from anywhere",
+   "another site, a page that is not there and the record itself are never offered",
+   "a page the reader may not open is not offered, and its address asks for the permission again"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
+ },
  "R35.10": {
   "state": "implemented",
   "evidence": "backend/resources/js/composables/useResource.js:19-33 aborts the previous AbortController whenever a newer load starts and discards any payload whose own request was abandoned (`if (mine.signal.aborted) return null`), and ControlTowerPage.vue:58 passes that signal into api.controlTower(). I EXECUTED the four tests in backend/resources/js/composables/useResource.test.mjs with `node --test` and all passed, including 'a payload that arrives after its own request was abandoned never becomes the data' — the exact clause about a late answer painting into the new scope.",
@@ -7085,14 +7237,36 @@
   "landed": "reconciliation"
  },
  "R35.11": {
-  "remaining": "No unified search exists inside the legal centre over its own records, so there is nothing to scope to the selected companies or to filter per permission group.",
-  "state": "planned"
+  "state": "implemented",
+  "evidence": "app/Domain/Legal/Workspace/LegalSearch.php searches the registers of the center: companies, places, duties, filings, documents, letters, cases, risks and the others that have a page. `GET /api/v1/legal/search` answers them grouped, and its `meta` names the groups that were searched and those that were not, with the reason: a permission that is missing, or a part of the center that is turned off. A group a reader may not open is not searched at all, and words a register withholds cannot be found by typing them. The box is in components/legal/LegalNav.vue on the web and in mobile/lib/ui/screens/legal/legal_nav.dart on the handset, and each hit opens its record.",
+  "tests": [
+   "the_centres_own_box_searches_its_records_and_nothing_else",
+   "every_register_answers_somebody_who_may_read_its_words_and_opens_the_record",
+   "words_a_register_keeps_back_cannot_be_found_by_typing_them",
+   "another_legal_persons_records_are_neither_found_nor_counted",
+   "a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it",
+   "a_part_of_the_centre_that_is_turned_off_is_not_searched",
+   "both_clients_have_a_name_for_every_kind_of_legal_record"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
  },
  "R35.12": {
-  "state": "partial",
-  "evidence": "One of the three surfaces is inside the centre: backend/resources/js/pages/legal/ApprovalsPage.vue is the approval queue at /legal/approvals, declared in LEGAL_MODULES and gated by legal.view at router.js:310-314.",
-  "remaining": "Assigned obligation tasks have server routes (LegalTaskController) but no screen in the centre, and deadline/change alerts are reachable only through the platform-wide /notifications destination outside it — so the three are still scattered rather than unified.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "evidence": "pages/legal/InboxPage.vue and mobile/lib/ui/screens/legal/inbox_screen.dart hold in one list the tasks given to the reader, the decisions they may take and what they were asked to step in on, with the unread alerts of the center above them (components/legal/work/CenterAlerts.vue). Each row opens the record it is about: app/Domain/Legal/RecordPage.php holds the address of every record, and app/Domain/Legal/Work/RequestedRecords.php leads a request to what was asked about where the reader may open it. The one entry of each menu shows how much waits, from app/Domain/Legal/Work/Inbox.php, counted over what the reader may open and over nothing else; a part that is turned off waits for nobody, and no nought is shown. pages/legal/ApprovalsPage.vue keeps every request with its history, and which alerts arrive is chosen on both clients.",
+  "tests": [
+   "the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else",
+   "the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read",
+   "a_request_leads_to_what_it_is_about_where_the_reader_may_open_that",
+   "work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown",
+   "what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again",
+   "a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere",
+   "only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open",
+   "every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page",
+   "the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
  },
  "R35.15": {
   "state": "implemented",
@@ -7106,6 +7280,20 @@
   "remaining": "I could not execute the server-half test (another process held the test database), and the Node tests I did run cover only the client guard, so no single executed test would fail if the server half were removed.",
   "landed": "reconciliation"
  },
+ "R35.18": {
+  "state": "implemented",
+  "evidence": "tests/Architecture/WordsOfCodesTest.php lists every family of keys that is put together at run time, 227 of them, takes the members of each from the one place that declares them and asks for words in both languages on each client that prints it: about 1,900 codes. A family that is put together from a record and is not listed there fails the test. resources/js/i18n/i18n.test.mjs and mobile/test/strings_parity_test.dart ask for every phrase a page names or puts together from its own words, and for the same keys in both languages. What they showed to be missing was written: the estimate of a risk, tax residence, sales tax, the history of a document.",
+  "tests": [
+   "every_code_has_words_on_each_client_that_prints_it",
+   "every_family_put_together_from_a_record_is_listed",
+   "every phrase a page puts together from its own words exists in both languages",
+   "every family of keys a page puts together is in both dictionaries",
+   "every English key has an Arabic one",
+   "every phrase a screen asks for has words in both languages"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
+ },
  "R35.20": {
   "state": "tested",
   "landed": "M9",
@@ -7115,5 +7303,31 @@
    "a page reached without its permission says so, and asks for nothing",
    "offers a page only to somebody who may open it, and no empty group"
   ]
+ },
+ "R35.22": {
+  "state": "implemented",
+  "evidence": "tests/Architecture/ModuleBoundaryTest.php keeps what the legal domain may use to three other modules, and what joins it to the rest stands in controllers, jobs and providers. pages/legal/sharedParts.test.mjs holds each module of lib/legalModules.js to a route and a page of its own (internal controls and technology are kept alike and share one) and no page or part to more than 320 lines; mobile/test/legal_shared_parts_test.dart does the same for the handset with 520 lines to a class. The longest of both were taken apart: the tax settings, the navigation, a document, a duty and the forms of a company.",
+  "tests": [
+   "every_module_named_in_the_boundary_map_exists_on_disk",
+   "the_map_and_the_tree_hold_the_same_modules",
+   "each module of the center is a page of its own",
+   "nothing in the center is longer than"
+  ],
+  "remaining": "The tests have not been run. No test draws a limit to the length of a service; the longest one of the domain has 1,572 lines (app/Domain/Legal/Governance/GovernanceRegistry.php).",
+  "landed": "M9"
+ },
+ "R35.23": {
+  "state": "implemented",
+  "evidence": "pages/legal/sharedParts.test.mjs reads the source of every page and part of the center and mobile/test/legal_shared_parts_test.dart that of the handset: no store or kept choice of their own, lists only in components/DataTable.vue (nine grids that compare are named with the reason), waiting, refused, offline and empty only from the shared blocks, no drawing, chart or colour of their own. lib/rawMarkup.test.mjs and lib/chartPalette.test.mjs hold raw markup and chart colours for the whole application. What the rule engine works out is read as a report in pages/ReportsPage.vue through components/AnalysisView.vue like every other report.",
+  "tests": [
+   "what a reader narrowed the center to is kept in the one scope store",
+   "a list of records is the one table",
+   "waiting, refused, offline and empty are drawn by the one state block",
+   "a chart is one of the application, in its colours",
+   "what a reader narrowed the center to is kept in one place",
+   "a list of records is rows, and only what is compared is a grid"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
  }
 }

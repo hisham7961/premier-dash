@@ -307,6 +307,7 @@ trait LegalRuleHarness
                 'version_label' => '2026.01',
                 'expression' => $expression,
                 'inputs' => self::inputsFor($expression),
+                'cases' => RuleCase::withNothingOnRecord($expression, self::inputsFor($expression)),
                 // An exemption states a scope rather than a form and a frequency; the spec says
                 // which kind of rule this is, and the default is the filing requirement every other
                 // caller wants.

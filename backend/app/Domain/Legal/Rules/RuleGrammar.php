@@ -40,6 +40,8 @@ final class RuleGrammar
             'sources' => RuleWords::offered('source', RuleInputs::SOURCES),
             'readings' => RuleWords::offered('reads', RuleInputs::READINGS),
             'order_ends' => RuleWords::offered('order_end', Ordering::ENDS),
+            // A sum of money is counted in a currency, which is typed beside it.
+            'units' => RuleWords::offered('unit', RuleInputs::UNITS),
             'windows' => array_map(static fn (string $one): array => ['code' => $one, ...RuleWords::period($one)], DerivedFigure::WINDOWS),
             'records' => [
                 RuleInputs::FROM_FACT => self::facts(),

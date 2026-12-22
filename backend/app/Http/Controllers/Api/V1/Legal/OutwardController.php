@@ -11,6 +11,7 @@ use App\Domain\Legal\Outward\OutwardDoor;
 use App\Domain\Legal\Outward\OutwardOutcomes;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureRecentAuthentication;
+use App\Http\Support\OutwardRecords;
 use App\Http\Support\OutwardView;
 use App\Http\Support\Refusal;
 use App\Jobs\CarryOutwardAct;
@@ -19,6 +20,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -38,6 +40,17 @@ final class OutwardController extends Controller
     public function index(Request $request, LegalEntity $entity, OutwardView $view): JsonResponse
     {
         return response()->json($view->of($entity, self::reader($request)));
+    }
+
+    /** The records an act can be about, for whoever is asking to find one by typing. */
+    public function records(Request $request, LegalEntity $entity, OutwardRecords $records): JsonResponse
+    {
+        $asked = $request->validate([
+            'kind' => ['required', Rule::in(OutwardRecords::kinds())],
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
+        ]);
+
+        return response()->json($records->of($entity, (string) $asked['kind'], (string) ($asked['q'] ?? ''), self::reader($request)));
     }
 
     /** Ask for somebody to be allowed to do exactly this, once. */

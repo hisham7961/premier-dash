@@ -167,8 +167,8 @@ final class BooksAuditEngineTest extends AuditTestCase
         $report = $this->audit([$this->home]);
 
         self::assertSame(AuditCoverage::PARTIAL, $report['coverage'][0]['state']);
-        self::assertStringContainsString('2026-03-05', $report['coverage'][0]['note']);
-        self::assertStringContainsString('2026-03-05', $report['coverage'][0]['note_ar']);
+        self::assertStringContainsString('5 March 2026', $report['coverage'][0]['note']);
+        self::assertStringContainsString('5 مارس 2026', $report['coverage'][0]['note_ar']);
         self::assertSame(1, $this->finding($report, 'posting_dates')['examined']);
     }
 

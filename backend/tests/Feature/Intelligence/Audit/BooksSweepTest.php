@@ -672,7 +672,7 @@ final class BooksSweepTest extends AuditTestCase
         $sweep = $this->finish($this->sweeps()->openRecent((int) $this->home->id));
         $found = $this->units($sweep)->where('state', BooksAuditUnit::FOUND)->pluck('check_key')->all();
         $kept = $this->findings()->distinct()->pluck('check_key')->all();
-        $waiting = ['related_party_transactions', 'deduction_candidates', 'intercompany_mirrors', 'bank_statement_agreement', 'evidence_coverage'];
+        $waiting = ['related_party_transactions', 'deduction_candidates', 'intercompany_mirrors'];
 
         self::assertEqualsCanonicalizing($found, $kept);
         self::assertSame([], array_values(array_diff(

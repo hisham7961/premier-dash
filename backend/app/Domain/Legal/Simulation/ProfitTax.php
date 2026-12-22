@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -166,8 +167,8 @@ final class ProfitTax
             if ($band['currency'] !== null && ! self::isAWholeYear($from, $to)) {
                 return SimulatedBasis::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
-                    'The bands of this tax are for a year and these figures cover '.$from->toDateString().' to '.$to->toDateString().'. Choose a whole year.',
-                    'شرائح هذه الضريبة لسنة كاملة وهذه الأرقام عن المدة من '.$from->toDateString().' إلى '.$to->toDateString().'. اختر سنة كاملة.',
+                    'The bands of this tax are for a year and these figures cover '.PeriodName::between($from->toDateString(), $to->toDateString(), 'en', within: true).'. Choose a whole year.',
+                    'شرائح هذه الضريبة لسنة كاملة وهذه الأرقام تغطي '.PeriodName::between($from->toDateString(), $to->toDateString(), 'ar').'. اختر سنة كاملة.',
                 );
             }
         }

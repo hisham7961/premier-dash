@@ -83,7 +83,7 @@ final class TaxMissingDataTest extends TestCase
         $item = $this->only($this->answer(), Missing::BOOKS);
 
         self::assertSame([Unavailable::BEFORE_COVERAGE, (string) $this->book->displayName()], [$item['reason'], $item['company']]);
-        self::assertStringContainsString('2026-02-01', $item['detail']);
+        self::assertStringContainsString('1 February 2026', $item['detail']);
     }
 
     #[Test]

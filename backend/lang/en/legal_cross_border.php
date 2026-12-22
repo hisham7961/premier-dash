@@ -96,11 +96,11 @@ return [
         'it_has_been_replaced' => 'A newer record has replaced this one.',
         'it_has_already_ended' => 'This has already ended.',
         'a_document_is_corrected_and_not_ended' => 'What is recorded about a document is about its own date. Correct it instead of ending it.',
-        'say_what_it_was_checked_against' => 'Say which paper you checked it against.',
+        'say_what_it_was_checked_against' => 'Say which document you checked it against.',
 
         // Related parties
         'the_basis_is_not_one_of_ours' => 'Choose why the two are related from the list.',
-        'give_its_name_in_law' => 'Give the name as it is written on its papers.',
+        'give_its_name_in_law' => 'Give the name as it is written on its documents.',
         'the_counterparty_is_not_in_these_books' => 'That contact is not in the books you can open for this legal entity.',
         'the_other_entity_was_not_found' => 'Choose another legal entity that you can open.',
         'it_is_already_on_the_register' => 'This party is already on the register for part of that time. Correct that entry instead.',

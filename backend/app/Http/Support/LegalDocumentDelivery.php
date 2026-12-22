@@ -7,6 +7,10 @@ namespace App\Http\Support;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportWriter;
+use App\Domain\Support\Pdf\PdfRefused;
+use App\Domain\Support\Pdf\StampedPdf;
 use App\Models\LegalDocument;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -74,21 +78,67 @@ final class LegalDocumentDelivery
     }
 
     /**
+     * A copy with a stamp on every page, for somebody a room was opened to. Never the original.
+     *
+     * The file is held to the digest that was agreed to, so that what goes out is the version somebody
+     * said yes to and not one that took its place. The caller has let the guest through to it, and
+     * writes down what became of the copy.
+     *
+     * @param  array<string, mixed>  $via
+     * @return array{0: string|null, 1: string|null} the bytes, or why there are none
+     *
+     * @throws MissingPdfBrowser
+     */
+    public function stamped(LegalDocument $document, string $agreed, RoomStamp $stamp, array $via): array
+    {
+        $attachment = $document->attachment;
+
+        if ($attachment === null) {
+            return [null, 'paper_has_no_file'];
+        }
+
+        [$bytes, $problems] = $this->register->openOriginal($document);
+
+        if ($bytes === null) {
+            $this->noteAFinding($document, null, $problems, $via);
+
+            return [null, 'paper_is_not_the_one_kept'];
+        }
+
+        if (! hash_equals($agreed, hash('sha256', $bytes))) {
+            return [null, 'paper_is_not_the_one_kept'];
+        }
+
+        try {
+            return [StampedPdf::of(PaperPages::of($attachment, $bytes), ReportWriter::printed($stamp->html())), null];
+        } catch (PdfRefused $refused) {
+            return [null, 'paper_'.$refused->why];
+        }
+    }
+
+    /**
      * @param  list<string>  $problems
      * @param  array<string, mixed>  $via
      */
     private function refused(LegalDocument $document, User $reader, array $problems, array $via): JsonResponse
     {
-        [$problem] = $problems;
+        $this->noteAFinding($document, $reader, $problems, $via);
 
-        if (StoredFile::isAFinding($problem)) {
+        return StoredFile::refused($problems[0]);
+    }
+
+    /**
+     * @param  list<string>  $problems
+     * @param  array<string, mixed>  $via
+     */
+    private function noteAFinding(LegalDocument $document, ?User $reader, array $problems, array $via): void
+    {
+        if (StoredFile::isAFinding($problems[0])) {
             $this->audit->log('legal.document.integrity_failed', $document, [], [
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'problems' => $problems,
                 ...$via,
             ], $reader);
         }
-
-        return StoredFile::refused($problem);
     }
 }

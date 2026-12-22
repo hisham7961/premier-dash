@@ -44,6 +44,10 @@ final class PenaltyScheduleTest extends TestCase
             [...$late, 'base' => ['7300.500', 'KWD']], '96.007', '96.007',
         ];
 
+        // 33.350 x 7 / 100 = 2.3345 and 33.50 x 7 / 100 = 2.345: each exactly between two units.
+        yield 'a percentage once, on the half of a fils' => [['rate' => '7', 'unit' => 'percent'], ['base' => ['33.350', 'KWD']], '2.335', '2.335'];
+        yield 'a percentage once, on the half in two places' => [['rate' => '7', 'unit' => 'percent'], ['base' => ['33.50', 'AED']], '2.35', '2.35'];
+
         yield 'a percentage by the month, capped as a percentage' => [
             ['rate' => '5', 'unit' => 'percent', 'per' => 'month', 'cap' => '8'],
             [...$late, 'base' => ['1000', 'AED']], '50.00', '80.00',

@@ -14,6 +14,7 @@ return [
         'decision' => 'A decision',
         'filing' => 'A return',
         'paper' => 'A document',
+        'review' => 'A review by the executives',
     ],
 
     'kinds' => [
@@ -22,6 +23,7 @@ return [
         'decision' => 'Decisions',
         'filing' => 'Returns',
         'paper' => 'Documents',
+        'review' => 'Reviews',
     ],
 
     'event' => [
@@ -36,6 +38,7 @@ return [
         'decision_asked' => 'A decision was asked for',
         'decision_made' => 'A decision was made',
         'company_decided' => 'The company decided',
+        'executives_reviewed' => 'The executives went through it together',
     ],
 
     'paper' => [

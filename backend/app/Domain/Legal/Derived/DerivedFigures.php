@@ -250,7 +250,9 @@ final class DerivedFigures
     ): array {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+        $formation = $this->formationDate($entity);
 
+        // The same keys as an answer with a series, because the coverage is stated either way.
         $empty = [
             'buckets' => [],
             'currency' => $currency,
@@ -260,7 +262,7 @@ final class DerivedFigures
             'months_before_formation' => 0,
             'months_with_no_rows' => 0,
             'imported_from' => $importedFrom?->toDateString(),
-            'formation_date' => $this->formationDate($entity)?->toDateString(),
+            'formation_date' => $formation?->toDateString(),
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
@@ -334,8 +336,6 @@ final class DerivedFigures
          * here. An entity with no recorded formation date is left exactly as it was — this floors
          * the span, it does not require the date.
          */
-        $formation = $this->formationDate($entity);
-
         while ($cursor->lessThanOrEqualTo($last)) {
             $bucket = $cursor->format('Y-m');
             $inSpan++;

@@ -124,6 +124,12 @@ final class DefectiveBooks
             },
             'related_party_transactions' => static fn (MirroredBooks $books) => $books->invoice('INV/1', '2026-03-10', ['partner' => $books->partner('Fixture Holding', ['odoo_id' => 4444 + ($books->company->sequence === 1 ? 0 : 1)])]),
             'subscription_revenue' => static fn (MirroredBooks $books) => $books->subscription('SUB/1', ['2026-01-01' => [SubscriptionState::RUNNING, '50.000']]),
+            'bank_statement_agreement' => static fn (MirroredBooks $books) => $books->read('bank_statements', 'bank_statement_lines')
+                ->statement($books->bankJournal('BNK1'), '0', [['2026-03-10', '10.000', ['is_reconciled' => false, 'amount_residual' => '-10.000']]]),
+            'evidence_coverage' => static function (MirroredBooks $books): void {
+                $books->bill('BILL/1', '2026-03-10');
+                $books->readPapers();
+            },
         ];
     }
 }

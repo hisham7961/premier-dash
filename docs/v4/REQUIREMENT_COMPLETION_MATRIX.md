@@ -40,9 +40,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 121 |
-| `partial` | 125 |
-| `implemented` | 58 |
+| `planned` | 112 |
+| `partial` | 115 |
+| `implemented` | 77 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -50,16 +50,16 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | 14 | 33 | 6 | 45 | 37 | — | 135 |
-| M2 | 2 | 16 | 11 | 35 | 15 | 4 | 83 |
-| M3 | 6 | 20 | 31 | 29 | 21 | 1 | 108 |
-| M4 | 7 | 12 | 3 | 52 | 42 | — | 116 |
+| M1 | 12 | 29 | 12 | 45 | 37 | — | 135 |
+| M2 | 1 | 15 | 13 | 35 | 15 | 4 | 83 |
+| M3 | 5 | 19 | 33 | 29 | 21 | 1 | 108 |
+| M4 | 7 | 10 | 5 | 52 | 42 | — | 116 |
 | M5 | 1 | 1 | 1 | 15 | 78 | — | 96 |
 | M6 | 5 | 1 | 3 | 65 | 18 | — | 92 |
 | M7 | 25 | 7 | 1 | 2 | 43 | 4 | 82 |
 | M8 | 36 | 25 | 1 | 14 | 18 | — | 94 |
-| M9 | 23 | 2 | 1 | 2 | 31 | — | 59 |
-| M10 | 2 | 8 | — | 2 | — | 1 | 13 |
+| M9 | 19 | 2 | 5 | 2 | 31 | — | 59 |
+| M10 | 1 | 6 | 3 | 2 | — | 1 | 13 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**39** now `partial`, **52** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 659 of 878 sub-capabilities.
+**36** now `partial`, **71** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 675 of 878 sub-capabilities.
 
 ## Index
 
@@ -3784,7 +3784,7 @@ milestones.
 
 Owner §11 asks for a continuous financial and accounting audit that runs over seventeen named areas of the books — sales and invoices, purchases and expenses, missing invoices, undocumented payments, bank reconciliations, ledger-versus-sales differences, unusual entries, duplicates, owner and partner transfers, loans and dividends, taxes collected and paid, possibly deductible expenses, deferred revenue, subscription revenue, cross-border and related-party transactions, and the quality of accounting evidence. Each finding must record its type, scope, evidence, methodology, confidence, affected periods and remediation, and the audit must be runnable retroactively from the company's formation, resolving the law in force at each transaction's own date and disclosing wherever historical coverage is incomplete. The audit reads only: it may not edit source entries or touch Odoo, may not treat an anomaly as fraud or a candidate deduction as settled, and may not present its results as an audit opinion.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 2 | 17 | 7 |
 
@@ -3796,7 +3796,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.4` | M4 | `tested` ⟵ | Audit purchases and expenses: checks over posted supplier documents and expense postings (purchase order vs invoice vs payment agreement, expenses posted to unclassified accounts, supplier documents with no counterparty), using the company's own expense-account classification rather than inferring one from an account name. |
 | `R11.5` | M4 | `tested` ⟵ | Detect missing invoices: delivered or fulfilled sales (and received purchases) with no corresponding posted invoice, and gaps in document numbering sequences, reported as a count with the affected documents as evidence. |
 | `R11.6` | M4 | `tested` ⟵ | Detect undocumented payments: posted payments with no matched invoice or reconciliation, and payments whose counterparty or supporting document reference is absent, distinguished from payments that are merely still open. |
-| `R11.7` | M4 | `partial` | Bank reconciliation checks: compare liquidity-account movement in the ledger against the bank side, reporting unreconciled bank items, items reconciled with a residual, and periods where the bank side cannot be read at all. |
+| `R11.7` | M4 | `implemented` ⟵ | Bank reconciliation checks: compare liquidity-account movement in the ledger against the bank side, reporting unreconciled bank items, items reconciled with a residual, and periods where the bank side cannot be read at all. |
 | `R11.8` | M4 | `tested` ⟵ | Detect differences between the accounts and sales: reconcile revenue recognised in the general ledger against invoiced sales for the same company, currency and period, reporting the difference with both figures rather than asserting which side is right. |
 | `R11.9` | M4 | `tested` ⟵ | Detect unusual accounting entries: manual journal entries in automated journals, entries posted outside business hours or dated before the period they belong to, round-number postings at material amounts, and period totals that the measured series does not explain. |
 | `R11.10` | M4 | `tested` ⟵ | Detect duplicate transactions: the same invoice, bill or payment entered twice — matching counterparty, amount, currency and date within a stated window — reported as candidate duplicates with every leg as evidence, never merged or suppressed. |
@@ -3808,7 +3808,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.16` | M4 | `tested` ⟵ | Audit subscription revenue: recurring billing against what was actually invoiced and collected — subscriptions billed without an invoice, invoices without a subscription, plan amount versus billed amount, and periods the subscription history does not cover. |
 | `R11.17` | M4 | `tested` ⟵ | Audit cross-border transactions: posted documents whose counterparty, place of supply or currency crosses a border, listed with the jurisdictions involved and the tax treatment recorded, flagged where the recorded treatment and the counterparty's country disagree. |
 | `R11.18` | M4 | `tested` ⟵ | Audit related-party transactions: documents whose counterparty is a related party, listed per company and period with the relationship basis recorded, and cross-entity links shown only where an authorised relationship exists and the viewer reaches both sides. |
-| `R11.19` | M4 | `partial` ⟵ | Assess the quality of accounting evidence and documents: for each audited period report how many posted documents carry supporting evidence, which carry none, and which could not be assessed, as coverage rather than a score. |
+| `R11.19` | M4 | `implemented` ⟵ | Assess the quality of accounting evidence and documents: for each audited period report how many posted documents carry supporting evidence, which carry none, and which could not be assessed, as coverage rather than a score. |
 | `R11.20` | M4 | `verified` ⟵ | Run the audit retroactively from the company's formation date, not only over a requested period: the audit accepts a from-formation scope, walks it in bounded resumable passes, and records per-period results so an incomplete sweep can be continued rather than restarted. |
 | `R11.21` | M4 | `verified` ⟵ | Resolve the law in force at each transaction's own date for every historical finding, and attach the approved rule version used to that finding, so a historical conclusion is reproducible against the rules that applied then rather than the rules that apply now. |
 | `R11.22` | M4 | `verified` ⟵ | Show incomplete historical coverage explicitly: for every audited period state how far back the data actually reaches, which checks could not run and why, and never report a check that could not run as clean or a period with no data as having nothing wrong. |
@@ -3892,15 +3892,17 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* Source columns already exist: App\Models\Payment casts is_reconciled and is_internal_transfer; App\Models\AccountingReconciliation mirrors account.partial.reconcile with max_date so 'was this still open as of date X' is answerable. An unmatched payment is not by itself misconduct — the finding wording is bound by R11.21.
 
-**`R11.7` — M4 · `partial`**
+**`R11.7` — M4 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* A bank-reconciliation check appears in BooksAudit::checks() and returns CheckResult::NOT_CHECKED with a stated reason when no bank-statement data is mirrored, FOUND with statement-line evidence when it is; a Feature test covers both branches.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/UnreconciledItems.php finds what stays open on the clearing accounts between the ledger and the bank. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php answers that the bank side was not checked, and why, on every page and in every file.
+*Evidence.* app/Domain/Odoo/ModelRegistry.php asks Odoo for bank statements and their lines through the one registry, and app/Domain/Sync/Mappers/BankStatementLineMapper.php copies the day, the amount, the currency, the journal, the entry behind the line, whether it is matched and what is left of it. The payer, the account number and the words on the line are never asked for. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php holds the liquidity accounts against that for each company, journal and month that has ended: lines nobody matched, lines matched in part with what is left open, statements that do not add up or do not continue the one before, balances that differ with the month the difference arose in, and months with nothing from the bank. app/Domain/Intelligence/Audit/BankBalances.php works out both balances. Where the bank side is not here the check says that it was not made and why, and is never clean.
 
-*Tests.* `the_bank_side_is_never_called_clean_because_no_statement_is_held`, `an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough`
+*Tests.* `where_the_bank_side_is_not_here_the_reason_is_said_and_it_is_never_clean`, `the_bank_side_is_never_called_clean_because_no_statement_is_held`, `a_line_nobody_matched_and_one_matched_in_part_are_found_with_what_is_left_of_them`, `a_balance_that_differs_is_shown_with_the_month_it_arose_in_and_without_an_amount_to_add_up`, `a_statement_that_does_not_add_up_or_does_not_continue_the_one_before_is_found`, `a_month_with_nothing_from_the_bank_is_found_and_no_difference_is_claimed_for_it`, `months_in_which_both_sides_agree_are_clean`, `what_another_odoo_account_recorded_changes_no_balance_here`, `what_the_bank_recorded_is_copied_and_never_who_paid`, `nothing_private_is_ever_asked_of_odoo`, `an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day`, `an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough`
 
-*Remaining.* Bank statements are not copied from Odoo, so nothing can be compared line by line with what the bank recorded. What is missing is a new read-only dataset, not a check: an entry in app/Domain/Odoo/ModelRegistry.php, a mapper, a table with its isolation and its retention, and a decision on who may see the payers named in it.
+*Remaining.* The tests have not been run. No statement of a real Odoo has been read, so the figures have still to be held against real books.
 
 *Notes.* The statement side has NO source today: app/Domain/Odoo/ModelRegistry.php mirrors account.move, account.move.line, account.payment and account.partial.reconcile but NOT account.bank.statement or account.bank.statement.line. A genuine bank reconciliation therefore needs a new read-only sync step first — and every new table carrying odoo_connection_id must be added to the right constant in app/Domain/Odoo/ConnectionRetention.php or ConnectionRetentionTest fails by design. Until then this check must say NOT_CHECKED, not clean.
 
@@ -4042,17 +4044,17 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* grep -rli 'related.party|related_party' over app/ returns only incidental hits (AccountingEntryLine docblock, KpiService, FinanceMetrics, ReportCatalogue, IntercompanyTransfers) — there is no related-party register and no relationship table. The counterparty-masking isolation requirement is §29/§35's and is the harder half of this row. IntercompanyTransfers' rule that a pair is never matched across Odoo connections is the isolation precedent to keep.
 
-**`R11.19` — M4 · `partial`**
+**`R11.19` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An evidence-coverage finding stating documents examined, documents with evidence, documents without, and documents not assessable, with the reason for the last; the check returns UNKNOWN (never healthy) where no attachment source is available.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php counts the documents posted in the period, says how many they are and that not one of them could be assessed and why, and leaves the other two counts unknown rather than nought.
+*Evidence.* app/Domain/Sync/Mappers/DocumentPaperMapper.php copies from the attachments of Odoo only that a file hangs on an accounting document, on which one and since when. Its name, its type, its text and its contents are never asked for. app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php says for the period and for each month how many posted documents have a file, how many have none and how many could not be assessed and why, as counts and never a score, and names a file that was there and is gone. app/Providers/Audit/PapersGivenForFindings.php adds the papers somebody gave from this platform's own archive when they were asked for one. Where the list of files cannot be read, no document is said to have its paper or to lack it.
 
-*Tests.* `no_coverage_of_evidence_is_stated_while_attachments_are_not_read`
+*Tests.* `every_document_is_in_one_of_three_counts`, `where_nobody_could_ask_it_is_unknown_with_the_reason_and_never_clean`, `no_coverage_of_evidence_is_stated_while_attachments_are_not_read`, `a_file_that_was_there_and_is_gone_is_said_with_its_two_days`, `a_file_in_another_odoo_account_is_none_here`, `a_paper_given_from_the_archive_counts_and_a_record_without_one_does_not`, `only_that_a_file_hangs_on_a_document_is_copied_with_the_company_of_the_document`, `nothing_private_is_ever_asked_of_odoo`, `an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day`
 
-*Remaining.* The list of attachments is not copied from Odoo, so how many documents have their evidence cannot be counted. What is missing is a new read-only dataset, not a check: which documents have a file, never the files themselves, with an entry in app/Domain/Odoo/ModelRegistry.php, a mapper and a table.
+*Remaining.* The tests have not been run, and no real Odoo has been asked for its attachments.
 
 *Notes.* Hard prerequisite: Odoo attachments are NOT mirrored — app/Domain/Odoo/ModelRegistry.php lists 33 models and ir.attachment is not among them, and no invoice/payment migration carries an attachment or evidence column. docs/v4/ARCHITECTURE_AND_REUSE.md:2815 states fetching attachment bytes is 'the one case in V4 where a genuinely new provider method may be needed' — and such a method must be mirrored in Json2OdooProvider, MockOdooProvider, RecordingProvider, TableOdooProvider and Odoo19KeysetProvider, and must not be a generic call()/execute() (ReadOnlyGuaranteeTest::the_provider_interface_offers_no_write_method forbids those names).
 
@@ -10673,7 +10675,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 15 | 5 | 2 | 4 |
+| 13 | 5 | 4 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -10687,7 +10689,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.8` | M1 | `planned` | Implement one shared, reusable approval/workflow primitive — a proposed operation bound to an immutable serialised payload and its digest, with explicit one-way transitions, an authorised decider who is re-checked against company scope, and an audit row on every transition — and use it for legal review and obligation execution rather than a legal-only workflow engine. |
 | `R31.9` | M1 | `partial` | Preserve the existing Odoo connection policy unchanged: legal onboarding and legal evidence reads must function with a minimal read-only integration user, must demand no additional Odoo permission or model access beyond what the existing model registry declares, and must not assume write permissions exist. |
 | `R31.10` | M1 | `tested` ⟵ | Let a company with no Odoo link carry its legal facts by manual entry, as dated fact versions with effective-date and recorded-date semantics, an explicit provenance (declared / observed / AI-proposed / verified), the person who recorded it, and a refusal to mark anything verified without a named verifier. |
-| `R31.11` | M1 | `planned` | Provide Excel and CSV import of legal facts and evidence for companies with no Odoo link, with per-row validation reported in full rather than stopping at the first bad row, a preview before commit, recorded provenance for the imported file, deduplication against rows already present, and a hard refusal to assign a row to a legal entity the importer cannot reach. |
+| `R31.11` | M1 | `implemented` ⟵ | Provide Excel and CSV import of legal facts and evidence for companies with no Odoo link, with per-row validation reported in full rather than stopping at the first bad row, a preview before commit, recorded provenance for the imported file, deduplication against rows already present, and a hard refusal to assign a row to a legal entity the importer cannot reach. |
 | `R31.12` | M1 | `tested` ⟵ | Write every legal state change through the existing audit logger with its secret redaction, actor, subject, company and IP capture, rather than a legal-only audit table, and keep private record content out of the audit payload. |
 | `R31.13` | M3 | `planned` | Add legal evidence-coverage, source-coverage and legal-readiness diagnostics as new declarative checks inside the existing Data Quality Center registry, returning the same nine-field finding shape with bilingual remediation, instead of a separate compliance-diagnostics module. |
 | `R31.14` | M3 | `partial` ⟵ | Raise every legal alert — deadline approaching, obligation overdue, licence renewal, regulatory change, pending approval — as a Candidate yielded by a new Detector registered in the existing notification provider binding, so it passes the one funnel that already enforces per-type permission, per-company access, thresholds, daily caps, quiet hours and database-enforced deduplication. |
@@ -10702,7 +10704,7 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 | `R31.23` | M8 | `planned` | Add legal and compliance evaluation cases to the existing AI benchmark corpus and its categories and measures, so CLCO answer quality, citation discipline and privacy compliance are scored by the machinery that already scores the other specialists, rather than a separate legal evaluation harness. |
 | `R31.24` | M9 | `planned` | Render the Global Legal Control Tower and any authorised legal widget on shared dashboards through the existing dashboard builder, widget catalogue, renderer and chart components, adding legal widget kinds to the existing catalogue rather than a legal-only dashboard engine. |
 | `R31.25` | M9 | `planned` | Keep every existing finance, sales, reporting, tax, AI and business screen and deep link working, with authorised summary widgets and alerts in those screens deep-linking into the legal center through the shared drilldown vocabulary and permission system, and no duplicate legal or tax workspace implemented outside the center. |
-| `R31.26` | M10 | `planned` | Publish an updated Odoo compatibility matrix covering, per transport, which Odoo series, editions, hosting types and custom-domain configurations the platform has actually been run against plus which legal source modes depend on each, and show that V4 regresses none of the approved V3 integration. |
+| `R31.26` | M10 | `implemented` ⟵ | Publish an updated Odoo compatibility matrix covering, per transport, which Odoo series, editions, hosting types and custom-domain configurations the platform has actually been run against plus which legal source modes depend on each, and show that V4 regresses none of the approved V3 integration. |
 
 <details>
 <summary>Acceptance and evidence for §31</summary>
@@ -10795,9 +10797,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* Uncommitted and unrun. `source_note` is a free-text note standing in until §8's source registry arrives in M2 — the migration says so explicitly, so M2 must replace it with a source_id and not leave both.
 
-**`R31.11` — M1 · `planned`**
+**`R31.11` — M1 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* An import route accepts a .csv/.xlsx, returns a preview with a per-row problem list and no rows written, a second confirm call writes the rows with provenance pointing at the stored file, re-importing the same file writes nothing new, and a row naming an out-of-scope legal_entity_id is refused rather than filed.
+
+*Evidence.* POST /legal/entities/{entity}/facts/from-file and /evidence/from-file, each with /look first (app/Http/Controllers/Api/V1/Legal/EntityIntakeController.php, app/Domain/Legal/Intake/RecordsFile.php, app/Domain/Legal/Intake/RecordsImport.php): csv or xlsx, every row with everything that is wrong with it, nothing written by looking; taken in whole against the digest that was looked at, the file kept among the company's papers and named by every row; a row on record already is recognised; a row naming another company is refused in the same words whether it exists or not. pages/legal/EntityFilePage.vue. Tried by hand: 500 rows looked at in 2.2 s.
+
+*Tests.* `looking_at_a_file_tells_everything_that_is_wrong_with_every_row_and_writes_nothing`, `a_file_is_taken_in_whole_and_every_row_names_it`, `what_is_on_record_already_is_recognised_and_not_said_twice_from_two_days`, `names_and_accounts_are_taken_in_only_by_somebody_who_may_see_them`, `a_company_out_of_reach_is_not_there_and_each_kind_of_file_costs_its_own_permission`, `evidence_from_a_file_waits_to_be_accepted_like_any_other`
 
 *Notes.* No inbound import path exists anywhere in the backend: `grep -rniE 'Importer|ImportRow|fgetcsv|parse.*csv'` over app/ returns nothing, and openspout/openspout (composer.json:23) is used only by the export writer. The parsing pieces to build on, not duplicate, are app/Domain/Ai/Attachments/Readers/DelimitedReader.php (delimiter sniffing plus the inbound formula-injection guard) and WorkbookReader.php — but both return text for an AI to read, not structured rows, so a row-level import layer over the same readers is genuinely new work. LegalEntityDirectory::problemsWith() already returns a problem list specifically so an import can report every bad row.
 
@@ -10911,13 +10919,15 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 *Notes.* The single-entry rule itself is owner §35's and is catalogued there; what belongs to §31 is that reuse must not cost an existing feature. Reuse targets: backend/app/Domain/Navigation/DrilldownRegistry.php and DrilldownTarget.php (12 targets today), backend/resources/js/components/SideNav.vue, and the single global permission beforeEach guard described in the Vue area. Existing tax routes keep finance.view_tax deliberately — routes/api.php records that re-gating a screen a reader already holds would be a silent revocation dressed as a reorganisation.
 
-**`R31.26` — M10 · `planned`**
+**`R31.26` — M10 · `implemented`**
 
-> Corrected by the verification pass from `partial`.
+> Moved from `planned` (M9).
 
 *Acceptance.* docs/v3/ODOO_COMPATIBILITY_MATRIX.md (or its V4 successor) is extended with a legal-source-mode column and the verified-series table still matches App\Domain\Odoo\ServerIdentity::VERIFIED exactly, with every unverified series, edition and hosting type named as unverified rather than omitted; the multi-connection benchmark and the Odoo compatibility suite pass on the release SHA.
 
-*Evidence.* The named V3 substrate exists exactly as described: docs/v3/ODOO_COMPATIBILITY_MATRIX.md has the 8 sections claimed (Transports, Hosting and edition, Models, Methods, Subscriptions, What protects the connection, What has not been verified, account.payment.state) and backend/app/Domain/Odoo/ServerIdentity.php carries VERIFIED = ['json2' => ['19.0']] (:44-46), HOSTING_TYPES (:49) and EDITIONS (:52) verbatim; the four cited tests all exist under backend/tests/Feature/Odoo/. But no part of the V4 requirement has been started: `git status docs/v3/ODOO_COMPATIBILITY_MATRIX.md` returns nothing (the file is unmodified on this branch), `grep -in 'legal' ODOO_COMPATIBILITY_MATRIX.md` returns 0 hits, so there is no legal-source-mode column; no V4 successor document exists (docs/v4/ holds only ARCHITECTURE_AND_REUSE.md, IMPLEMENTATION_TRACKER.md, RESUME_HERE.md); and `grep -rln 'ODOO_COMPATIBILITY_MATRIX' tests/ app/` finds only app/Models/Payment.php — no test holds the matrix's verified-series table against ServerIdentity::VERIFIED, so the acceptance's "still matches exactly" clause is asserted by nothing.
+*Evidence.* docs/v3/ODOO_COMPATIBILITY_MATRIX.md with what each way of reaching the law stands on, and docs/ODOO_INTEGRATION.md: 19.0 over JSON-2 is the one that was read; 17 and 18, the older protocols, Community, and each hosting type that was not tried are named as not tried. app/Domain/Odoo/ServerIdentity.php calls an account verified only over the protocol it was read by; it used to go by the series alone.
+
+*Tests.* `nineteen_over_json_two_is_the_verified_series`, `what_was_tried_over_one_protocol_says_nothing_about_another`, `an_earlier_series_is_unverified_and_the_sentence_says_why`
 
 *Notes.* The V3 matrix and the per-connection fields for version, edition, hosting type and host approval already exist, so owner §31's Odoo-breadth ask is largely inherited rather than new. What the matrix must keep saying is that only Odoo 19.0 over JSON-2 has been exercised, that 17.0/18.0 and Community have not been run against, and that docs/ODOO_INTEGRATION.md §1 states live authentication has never been attempted. Adding a series to ServerIdentity::VERIFIED without a test that exercises it is the claim V3 §10 forbids — extending the matrix must not become extending the claim.
 
@@ -11389,9 +11399,9 @@ milestones.
 
 The owner requires the whole V4 legal/compliance module to be founded at enterprise production-ready level, and lists twenty-one named reliability pillars: eleven test families (unit, integration, end-to-end, tax calculation, historical rule, jurisdiction, AI evaluation, tenant isolation, authorization, approval workflow, document security, API security, filing validation, XBRL validation, regression) plus monitoring and observability, error handling, retry policies, idempotency, auditability and disaster recovery. Two closing demands sit above the list: calculation accuracy must be verifiable and every result reproducible from the original rules and rule versions, and no untested or unapproved legal rule may ever be activated in production. The normative English section (spec §31) makes each of these concrete — independently derived expected answers over synthetic multi-connection datasets, a named battery of boundary and edge cases, a seventeen-item security scenario list, structured logs/metrics/alerts for eleven named subjects, dead-letter and review flows, benchmarks that keep the V3 budgets visible, and the honesty rules that synthetic rule packs never certify real law and an HTTP 200 is not an accepted filing.
 
-| `planned` | `partial` | `tested` |
-|---|---|---|
-| 7 | 24 | 1 |
+| `planned` | `partial` | `implemented` | `tested` |
+|---|---|---|---|
+| 7 | 23 | 1 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11425,7 +11435,7 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 | `R33.28` | M10 | `partial` | The whole existing backend, web and Flutter suite passes unchanged alongside V4, no approved V1–V3 feature is removed, every pre-V4 deep link still resolves, and the actual commands, results and exact head SHA are recorded rather than asserted. |
 | `R33.29` | M10 | `partial` | docs/v4/SECURITY_TEST_MATRIX.md enumerates every scenario spec §31 requires — unauthorised company ids in requests, direct URLs, group permission bypass, jurisdiction filters, scoped search and sort, data-room link expiry and revocation, file substitution, stale approvals, repeated external action attempts, scope-switch stale responses, queue scope changes, revoked AI memory permissions, prompt injection in official-source text and uploads, cache isolation, cross-source id collisions, exports and backups — each row naming the test that proves it. |
 | `R33.30` | M10 | `partial` | Benchmark realistic multi-company legal queries, evidence retrieval, exports, the Control Tower dashboard and a large evidence package against the same synthetic multi-connection dataset the V3 benchmark used, publish p95 per case against a declared budget, and re-publish the V3 cases so a V4 regression is visible rather than averaged away. |
-| `R33.31` | M10 | `partial` | The existing encrypted backup and restore drill is run with the V4 tables and data present, every V4 migration is proved reversible or its forward-only nature documented with a restore procedure, and the post-restore residuals — queued legal jobs popped against rolled-back ids, held concurrency slots — are named and cleared by lane. |
+| `R33.31` | M10 | `implemented` ⟵ | The existing encrypted backup and restore drill is run with the V4 tables and data present, every V4 migration is proved reversible or its forward-only nature documented with a restore procedure, and the post-restore residuals — queued legal jobs popped against rolled-back ids, held concurrency slots — are named and cleared by lane. |
 | `R33.32` | M10 | `partial` | One published table of every V4 operational ceiling — rows per export, time budget per streamed export, page sizes, maximum dimensions and metrics per query, concurrency slots, retention windows, evidence package size, retrieval corpus size and the number of queue lanes — each with its config key and what happens when it is hit. |
 
 <details>
@@ -11699,11 +11709,15 @@ The owner requires the whole V4 legal/compliance module to be founded at enterpr
 
 *Notes.* No legal cases exist in tools/bench/api.php. The one case already sitting on its budget is `query: product × month` at 1021.0 ms against a 1,000 ms budget — that is the baseline to watch, not a new regression. PERFORMANCE_RESULTS.md records that nothing in it was measured against live data and that V3 §52/§53 forbid pointing a development environment at the owner's Odoo; a benchmark is exactly the workload that must never be aimed at a production account.
 
-**`R33.31` — M10 · `partial`**
+**`R33.31` — M10 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* A recorded run of scripts/tests/backup-restore.test.sh against a database carrying the V4 tables, a migrate:rollback rehearsal over the four-plus V4 migrations, and a V4 section in the rollback runbook naming the legal queue in the clear-by-name list, with DeploymentDocumentTest and RunbookCommandTest still green.
 
-*Evidence.* Confirmed: scripts/backup.sh, restore.sh, _db.sh and scripts/tests/backup-restore.test.sh all exist; the drill's skip path is lines 35-36 ('SKIP: ${tool} is not installed; the backup drill cannot be exercised here.' then exit 0), and it asserts the two pinned defects (check 'does not exit 0 — nothing was compared' expecting 7 at line 143, and 'zero tables compared is not a match' at 161). docs/RUNBOOK.md line 199 names the lanes exactly as claimed: sync sync-2 sync-3 sync-4 notifications exports default, with the comment that queue:clear on its own clears only `default`. backend/tests/Architecture/DeploymentDocumentTest.php (5 tests) and RunbookCommandTest.php (10 tests, incl. the_documented_exit_codes_are_the_ones_restore_sh_returns and no_runbook_rolls_a_migration_back_by_a_step_count) are substantive. docs/v4/DEPLOYMENT_AND_ROLLBACK.md does not exist. TWO CORRECTIONS: there are five V4 migrations to rehearse a rollback over, not four (the fifth is 2026_12_30_094000 approvals); and all four tools the drill skips on — psql, pg_dump, age, age-keygen — are installed at /usr/bin in this container, with Postgres accepting connections on /var/run/postgresql:5432.
+*Evidence.* scripts/backup.sh and scripts/restore.sh carry the stored files with the database, and the drill (scripts/tests/backup-restore.test.sh) was run against a database with the legal tables full: 272 tables and 97 files back, 1.7 s and 8 s. docs/UPGRADE.md records the way back over the new migrations. php artisan premier:after-restore (app/Console/Commands/SettleAfterRestore.php) names each lane, held place, sign-in and cut-off piece of work the old database left and puts them away with --write; docs/RUNBOOK.md §4 has them by name, the legal lane among them. The drill against containers was not run: there is no docker here.
+
+*Tests.* `without_being_told_to_it_changes_nothing`, `while_the_workers_run_it_refuses`, `a_held_place_is_let_go_and_a_session_beside_it_is_not_taken_for_one`, `every_sign_in_that_came_back_with_the_backup_is_ended`, `the_restore_procedure_clears_redis_before_bringing_the_stack_back`
 
 *Notes.* The drill exits 0 with a SKIP message when psql, pg_dump, age or age-keygen is absent, so a container run can report SKIP rather than pass — read the output, do not trust the exit code alone. The runbook's lane list is sync/sync-2/sync-3/sync-4/notifications/exports/default, so R33.16's legal lane means editing that list and the two architecture tests above are what catch config/doc drift. No V4 migration has been rolled back even once; docs/v4/DEPLOYMENT_AND_ROLLBACK.md, required by spec §34, does not exist.
 
@@ -11755,27 +11769,27 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 | `planned` | `partial` | `implemented` |
 |---|---|---|
-| 4 | 11 | 2 |
+| 1 | 6 | 10 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
 | `R34.1` | M1 | `implemented` | Produce a written review of the existing architecture, plan and shipped features read off the actual code, in which every place the repository's own documentation disagrees with the code is recorded with the code's reading taken as authoritative. |
 | `R34.2` | M1 | `implemented` | Maintain a reuse inventory that names, for every reusable engine and service, its actual file path, the literal call signature a V4 caller invokes, and the intended V4 usage, plus a per-area list of what V4 needs that does not exist with the searches that failed to find it. |
-| `R34.3` | M1 | `partial` | Land V4 as bounded modules inside the existing Laravel monolith with a machine-checked dependency boundary, introducing no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store or permissions implementation. |
+| `R34.3` | M1 | `implemented` ⟵ | Land V4 as bounded modules inside the existing Laravel monolith with a machine-checked dependency boundary, introducing no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store or permissions implementation. |
 | `R34.4` | M1 | `partial` | Register, before implementation, every conflict between V4 and previously approved V2.1/V3 decisions and every missing or contradictory owner requirement, with the stricter security or read-only boundary preserved and the conflict escalated for owner resolution. |
 | `R34.5` | M1 | `partial` | Publish the foundation design artifacts — data model and migration, isolation and permissions, architecture and reuse, and the integration surface — before or with the code of the milestone that depends on them, one authoritative copy each. |
 | `R34.6` | M1 | `partial` | Split delivery into the interlinked phases M0–M10 and give each phase a tracked entry in the existing implementation tracker naming its predecessor, the tested changes it committed and its open blockers. |
-| `R34.7` | M1 | `planned` | Found every future capability so it can be activated progressively: a capability/feature-flag registry that lets an unfinished V4 module ship dormant and be enabled per company or jurisdiction without a code change or a deploy. |
+| `R34.7` | M1 | `implemented` ⟵ | Found every future capability so it can be activated progressively: a capability/feature-flag registry that lets an unfinished V4 module ship dormant and be enabled per company or jurisdiction without a code change or a deploy. |
 | `R34.8` | M1 | `partial` | Attach to every phase an acceptance criterion and a quality gate that a machine can check, so a milestone is closed by a named command whose result is recorded, not by judgement. |
-| `R34.9` | M1 | `partial` | Produce a migration and compatibility plan for existing data and functions: additive migrations that are reversible or documented as deliberately irreversible, a dry run, backup and rollback, identity-conflict detection, no silent inference of legal facts from ERP labels, and a published Odoo-version / legal-source-mode compatibility matrix. |
+| `R34.9` | M1 | `implemented` ⟵ | Produce a migration and compatibility plan for existing data and functions: additive migrations that are reversible or documented as deliberately irreversible, a dry run, backup and rollback, identity-conflict detection, no silent inference of legal facts from ERP labels, and a published Odoo-version / legal-source-mode compatibility matrix. |
 | `R34.10` | M10 | `partial` | Preserve every previously approved feature and decision — V4 adds one module and replaces nothing — proven by the existing regression and contract suites staying green and by no route, permission or screen being removed or silently re-gated. |
-| `R34.11` | M1 | `partial` | Give isolation, security and arithmetic correctness absolute priority: isolation tests written before the feature they protect, fail-closed scope on every legal record including non-Odoo entities, NOT NULL scope columns with no nullable escape hatch, and exact decimal money arithmetic. |
-| `R34.12` | M10 | `partial` | Provide one comprehensive, idempotent, non-interactive execution path matched to the repository's existing conventions that brings a live installation to a V4-ready state — migrations, permission rows, jurisdiction registry, feature-flag and rule activation, worker restarts, backup and rollback — with no reliance on a seeder that production never runs. |
+| `R34.11` | M1 | `implemented` ⟵ | Give isolation, security and arithmetic correctness absolute priority: isolation tests written before the feature they protect, fail-closed scope on every legal record including non-Odoo entities, NOT NULL scope columns with no nullable escape hatch, and exact decimal money arithmetic. |
+| `R34.12` | M10 | `implemented` ⟵ | Provide one comprehensive, idempotent, non-interactive execution path matched to the repository's existing conventions that brings a live installation to a V4-ready state — migrations, permission rows, jurisdiction registry, feature-flag and rule activation, worker restarts, backup and rollback — with no reliance on a seeder that production never runs. |
 | `R34.13` | M9 | `planned` | Ship no dashboard shell, mock dataset or cosmetic feature: every V4 screen is backed by a real API route and renders loading, empty, error, unknown and blocked states, and any fixture used for screenshots is drift-checked against the live contract. |
 | `R34.14` | M10 | `partial` | Deliver real engines rather than descriptions: every V4 capability lands as a server-side service with automated tests and, where it serves a screen or a report, a benchmark case run under representative multi-company, multi-connection load. |
-| `R34.15` | M2 | `planned` | State for every capability what it depends on externally — approved legal sources, paid subscriptions, government integrations, qualified human review — as an explicit blocker, so an implemented interface is never reported as a completed capability. |
-| `R34.16` | M2 | `partial` ⟵ | Never treat a country, a tax model or a government integration as supported without actual proof and tests: support status is a checked vocabulary in which 'certified' requires linked evidence of real rules and a real validated filing, and a synthetic rule pack can only ever reach 'software tested'. |
-| `R34.17` | M9 | `planned` | Maintain a traceability matrix with one entry per owner §1–35 and per sub-capability, carrying state (planned, implemented, tested, verified, partial, externally blocked), implementation evidence, dependencies and blocked prerequisites, with real legal-source coverage recorded separately from software feature coverage. |
+| `R34.15` | M2 | `implemented` ⟵ | State for every capability what it depends on externally — approved legal sources, paid subscriptions, government integrations, qualified human review — as an explicit blocker, so an implemented interface is never reported as a completed capability. |
+| `R34.16` | M2 | `implemented` ⟵ | Never treat a country, a tax model or a government integration as supported without actual proof and tests: support status is a checked vocabulary in which 'certified' requires linked evidence of real rules and a real validated filing, and a synthetic rule pack can only ever reach 'software tested'. |
+| `R34.17` | M9 | `implemented` ⟵ | Maintain a traceability matrix with one entry per owner §1–35 and per sub-capability, carrying state (planned, implemented, tested, verified, partial, externally blocked), implementation evidence, dependencies and blocked prerequisites, with real legal-source coverage recorded separately from software feature coverage. |
 
 <details>
 <summary>Acceptance and evidence for §34</summary>
@@ -11784,7 +11798,7 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Acceptance.* docs/v4/ARCHITECTURE_AND_REUSE.md covers all nine subsystems and carries measured 'Caveat' entries that contradict existing docs (e.g. the budget_overspent notification documented as shipped but never raised by any scheduler entry, line 3833; the two opposite meanings of an empty companies list, line 2922), each traceable to a named file and line.
 
-*Evidence.* docs/v4/ARCHITECTURE_AND_REUSE.md — exactly 4,287 lines; nine subsystem sections at lines 35, 558, 890, 1381, 1968, 2401, 2880, 3374, 3856; 233 '**Caveat.**' blocks; 234 capability blocks (234 '**Where**' / '**Entry point**' / '**V4 usage**' each) and 94 '*Searched for, not found*' gaps, matching the header's '234 reusable capabilities and 94 gaps ... produced at milestone M0'. The two cited caveats are at the exact lines claimed and I re-verified both against the code rather than the doc: line 3833 (and the companion caveat at 3528) on budget_overspent — `grep -rn budget_overspent routes/` returns nothing, `grep -oE '\-\-type=[a-z_]+' routes/console.php` yields exactly eleven types none of which is budget_overspent, while BudgetDetector is constructed at app/Providers/NotificationServiceProvider.php:59 and BUDGET_OVERSPENT is declared at app/Domain/Notifications/NotificationTypes.php:38; line 2922 on the two opposite meanings of an empty companies list. docs/pre-v4-review/{FINDINGS_REGISTER.md,DECISIONS.md,FINAL_REPORT_AR.md,REFUTATION_LOG.md} all exist. ARCHITECTURE.md §2 module table (line 76 onward) is held against the tree by backend/tests/Architecture/ModuleBoundaryTest.php.
+*Evidence.* docs/v4/ARCHITECTURE_AND_REUSE.md: nine areas read off the code, each caveat that contradicts a document with its file and line. docs/v3/ODOO_COMPATIBILITY_MATRIX.md and docs/ODOO_INTEGRATION.md contradicted each other on whether a real Odoo was ever read; both now say what app/Domain/Odoo/ServerIdentity.php records.
 
 *Notes.* Covers the pre-existing system. The separate review of the V4 plan against approved V3 decisions — conflicts needing owner resolution — is R34.4 and is not done.
 
@@ -11792,15 +11806,19 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Acceptance.* Each inventory entry carries a 'Where' path, an 'Entry point' signature block and a 'V4 usage' paragraph; each area ends in a 'Gaps in this area' section where every gap states the exact grep that returned nothing (verifiable at docs/v4/ARCHITECTURE_AND_REUSE.md lines 493, 840, 1326, 1923, 2341, 2825, 3304, 3796, 4234).
 
-*Evidence.* docs/v4/ARCHITECTURE_AND_REUSE.md — 234 entries each carrying '**Where**', '**Entry point**' and '**V4 usage**'; nine '### Gaps in this area' sections at exactly lines 493, 840, 1326, 1923, 2341, 2825, 3304, 3796, 4234 as claimed. Line 44 names `App\Domain\Ai\Attachments\Attachments::store(AiConversation, User, CompanyContext, UploadedFile): AiAttachment` with four sibling signatures, and line 477 records it as the one upload path with the AiConversation coupling a legal document set would break (the file exists at backend/app/Domain/Ai/Attachments/Attachments.php, store() at :57). All six named gaps are present in area 1 with a failed search and a reuse proposal: OCR, malware quarantine/scanning, immutable original versions, legal hold and retention, encryption at rest, short-lived revocable scoped share links. Nine references to REQUIREMENT_COMPLETION_MATRIX.md, which does not exist.
+*Evidence.* docs/v4/ARCHITECTURE_AND_REUSE.md: 234 reusable capabilities with path, signature and use, and what each area lacks with the search that found nothing.
 
 *Notes.* Spec §2 also asks for tables and dependencies per capability; the inventory names classes, paths and signatures well, tables less consistently. Gap entries defer to docs/v4/REQUIREMENT_COMPLETION_MATRIX.md, which does not exist yet (R34.17).
 
-**`R34.3` — M1 · `partial`**
+**`R34.3` — M1 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* tests/Architecture/ModuleBoundaryTest.php declares `'Legal' => ['Access']` and fails both on an undeclared import and on a declared dependency the module no longer has; `the_map_and_the_tree_hold_the_same_modules` forces every new Domain directory to be declared; the legal scope is built from CompanyContext rather than a second scope resolver.
 
-*Evidence.* backend/tests/Architecture/ModuleBoundaryTest.php:81 — `'Legal' => ['Access']` (NOT line 68); the same map also now carries `'Approvals' => ['Access']` at line 71. The test does fail in both directions (`a_module_imports_nothing_the_boundary_map_does_not_name` and `a_module_still_has_every_dependency_the_map_claims`), and `the_map_and_the_tree_hold_the_same_modules` asserts scandir(app/Domain) equals array_keys(BOUNDARIES), so a new Domain directory must be declared. ARCHITECTURE.md adds both a `Legal` row (line 84) and an `Approvals` row (line 79) in the §2 table, confirmed by git diff. The request-scoped binding is at backend/app/Providers/OdooServiceProvider.php:42-45 (NOT 36-44), constructed from the existing CompanyContext resolved at line 34. The class is `App\Domain\Access\LegalEntityContext` at backend/app/Domain/Access/LegalEntityContext.php — there is no `App\Domain\Legal\LegalEntityContext`. Eleven legal keys confirmed added to the existing backend/app/Domain/Access/Permissions.php (LEGAL_VIEW, LEGAL_VIEW_SENSITIVE_PARTIES, LEGAL_VIEW_FINANCIAL_EXPOSURE, LEGAL_MANAGE_ENTITIES, LEGAL_MANAGE_JURISDICTIONS, LEGAL_APPROVE_RULES, LEGAL_MANAGE_OBLIGATIONS, LEGAL_APPROVE_ACTIONS, LEGAL_MANAGE_DOCUMENTS, LEGAL_MANAGE_ADVISORS, LEGAL_MANAGE_SETTINGS, lines 320-449), not a new catalogue. backend/tests/Architecture/LegalBoundaryTest.php contains five tests, none about Odoo writes — the no-Odoo-write rule for Legal is indeed only implied by `'Legal' => ['Access']` plus MethodAllowlist.
+*Evidence.* backend/tests/Architecture/ModuleBoundaryTest.php lets the legal module import Access, Approvals and Money and nothing else. Each thing there must be one of has its guard: backend/tests/Architecture/SharedServicesAreNotCopiedTest.php (no second version of a shared class, the model asked in three places), backend/tests/Architecture/OneDocumentPipelineTest.php (one uploader), backend/tests/Architecture/OneAuditEngineTest.php, backend/tests/Architecture/LegalSchemaScopeTest.php (no table that copies a mirrored record), and backend/tests/Architecture/LegalCodeNeverReachesOdooTest.php for the read-only wall.
+
+*Tests.* `the_map_and_the_tree_hold_the_same_modules`, `a_module_imports_nothing_the_boundary_map_does_not_name`, `no_class_of_the_centre_is_another_version_of_a_shared_one`, `one_class_stores_what_somebody_uploads`, `no_table_of_the_centre_is_a_second_copy_of_a_mirrored_record`, `nothing_in_the_centre_names_what_speaks_to_odoo_or_a_method_that_changes_a_record`
 
 *Notes.* Only the M1 identity slice exists (uncommitted working tree). The specific duplications the inventory warns about — a second uploader, a second document store, a second notification path — have no guard yet; spec §2 also asks for an architecture test prohibiting Odoo writes from legal modules, which today is implied by the import boundary plus the global MethodAllowlist rather than asserted for Legal.
 
@@ -11828,9 +11846,15 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* docs/IMPLEMENTATION_TRACKER.md (161 KB, V1–V3) contains no occurrence of 'V4' at all, though spec §0 requires a planned V4 entry; PROJECT_STATUS.md likewise. The M1 code now in the working tree is uncommitted and unrecorded.
 
-**`R34.7` — M1 · `planned`**
+**`R34.7` — M1 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A declared flag registry exists with a test asserting every V4 module route and navigation entry consults it, and the flag state reaches the web client in the boot payload and the Flutter client through the same contract; a disabled module answers blocked, not 404.
+
+*Evidence.* app/Domain/Legal/Capabilities/CapabilityRegister.php declares every part of the centre with its addresses, its unattended work and its notices; app/Domain/Legal/Capabilities/CapabilitySwitches.php keeps who put a part to sleep, for the installation, a place or one company, the nearest decision holding. An address of a part that is off answers 423 with a sentence and not 404, a company out of reach still answers 404, nothing recorded is lost, and both clients read the states from GET /legal/modules and the boot payload. components/legal/settings/PartsOfTheCenter.vue and mobile/lib/ui/screens/legal/what_it_needs.dart show them, and the first changes them.
+
+*Tests.* `every_address_of_the_centre_belongs_to_a_part_and_asks_whether_it_is_on`, `both_clients_draw_the_parts_that_are_declared_and_no_others`, `a_part_that_is_off_says_so_and_a_company_out_of_reach_still_does_not_exist`, `the_nearest_decision_holds_and_both_clients_are_told`, `nothing_works_by_itself_for_a_company_its_part_is_off_for`
 
 *Notes.* Nothing general exists: only ad hoc env booleans (backend/config/premier.php:193 fcm_enabled, :257 AI_BREAKER_ENABLED). The inventory names the place a legal flag belongs — the first-paint boot payload and its FALLBACK in boot.js (docs/v4/ARCHITECTURE_AND_REUSE.md:3242). Spec §34 also requires feature flags and rule activation in the deployment instructions, so R34.12 depends on this.
 
@@ -11842,11 +11866,15 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* The criteria are prose in the spec and the CI jobs answer a commit, not a milestone; no artifact maps one to the other, and no V4 gate has been run or recorded.
 
-**`R34.9` — M1 · `partial`**
+**`R34.9` — M1 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* docs/v4/DATA_MODEL_AND_MIGRATION.md states the dry-run and rollback procedure and the compatibility matrix; every V4 migration either has a working down() or a comment saying why not; a rehearsal on a copy of a populated database is recorded with its command and outcome.
 
-*Evidence.* There are FIVE V4 migrations, not four. All five are additive and explicit about reversal: 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php:171 drops legal_authorities and jurisdictions; ...092000_legal_entities_the_canonical_identity_odoo_does_not_hold.php:266 drops user_legal_entity_access, legal_entity_companies, legal_entities; ...093000_dated_legal_facts_establishments_and_registrations.php:260 drops legal_entity_registrations, legal_entity_establishments, legal_entity_facts; ...094000_approvals_the_one_record_an_official_act_hangs_on.php:188 drops approval_events and approvals; and ...090000_the_eleven_legal_permissions_on_a_live_database.php:84 has a deliberately empty down() reading '// Nothing. See the note above: a code rollback does not revoke a grant.' Identity conflict is enforced in the schema and tested: backend/tests/Feature/Legal/LegalEntityIsolationTest.php:366 the_database_refuses_a_second_live_link_on_one_company, and backend/tests/Feature/Legal/LegalEntityApiTest.php:334 a_company_already_claimed_by_another_entity_is_a_conflict. Backup/rollback tooling confirmed present and unmodified: scripts/backup.sh, scripts/restore.sh, scripts/tests/backup-restore.test.sh, docs/RUNBOOK.md §2 'Rolling back' (line 61) and §4 'When a rollback is really a restore' (line 158), DEPLOYMENT.md §6 'Backups' (line 319). Still missing: docs/v4/DATA_MODEL_AND_MIGRATION.md, the Odoo-version / legal-source-mode compatibility matrix, and migration coverage beyond the identity+approvals slice.
+*Evidence.* docs/UPGRADE.md: the dry run, the order for containers and for a host, how to go back, and each migration that cannot be undone with what to do then. Eleven ways back that failed or destroyed approved rules were repaired. Rehearsed on invented data: 306,002 rows of the release before, there, back and there again with the same schema and the same rows; and with 153 of the 169 new tables holding records, back in 1.2 s. Identity conflicts: docs/v4/DATA_MODEL_AND_MIGRATION.md. Odoo versions: docs/v3/ODOO_COMPATIBILITY_MATRIX.md.
+
+*Tests.* `a_second_run_changes_nothing`, `a_new_permission_is_brought_in_and_given_to_nobody`, `no_runbook_rolls_a_migration_back_by_a_step_count`
 
 *Notes.* Missing: the plan document, a dry run against live-shaped data, the compatibility matrix for Odoo versions and legal source modes, and migration coverage for every V4 table beyond the identity slice.
 
@@ -11858,19 +11886,27 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* No V4 regression result exists yet; the M1 slice is uncommitted and has no CI run. The tax deep-link compatibility redirects spec §3 requires are not built, so navigation consolidation has not yet been proved non-destructive.
 
-**`R34.11` — M1 · `partial`**
+**`R34.11` — M1 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* tests/Feature/Legal/LegalEntityIsolationTest.php and tests/Architecture/LegalSchemaScopeTest.php pass and fail closed: a caller with no grants reads nothing, a grant on one Odoo account does not reach another account's entity, a standalone entity is invisible without a direct grant, and every legal-scoped model is rejected at the architecture level if its scope column is missing or nullable.
 
-*Evidence.* backend/tests/Feature/Legal/LegalEntityIsolationTest.php has 15 #[Test] methods (two of them data-provided, so more cases than methods; docs/v4/IMPLEMENTATION_TRACKER.md §6 states '15 methods, 23 cases'). All four named cases exist: a_caller_with_no_legal_entities_reads_nothing (:95), a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity (:147), a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one (:235), the_cache_fingerprint_separates_two_readers_of_the_same_entity_set (:344). backend/tests/Architecture/LegalSchemaScopeTest.php has its four tests at exactly lines 64, 93, 121, 157 as claimed. backend/app/Models/Scopes/LegalEntityScope.php fails closed to `whereRaw('1 = 0')` at line 66, with backend/app/Models/Concerns/LegalEntityScoped.php and no nullable variant. Odoo read-only: backend/app/Domain/Odoo/MethodAllowlist.php:23 READ_ONLY, proved by backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php. Exact arithmetic: backend/composer.json:15 `"ext-bcmath": "*"` and :17 `"brick/math": "^0.14|^1.0"` — both line references exact — with backend/tests/Architecture/RecordPrecisionTest.php. docs/v4/SECURITY_TEST_MATRIX.md does not exist.
+*Evidence.* backend/tests/Feature/Legal/LegalEntityIsolationTest.php asks every address of the centre for a stranger's record and every list for a stranger's number; backend/tests/Architecture/LegalSchemaScopeTest.php and backend/tests/Architecture/EveryTableIsIsolatedTest.php refuse a legal table whose company may be missing or that nothing holds. Amounts are decimal strings through app/Domain/Money/MoneySum.php, which adds nothing across currencies it cannot convert.
+
+*Tests.* `every_legal_scope_column_is_not_null`, `no_legal_scoped_model_declares_a_nullable_escape_hatch`, `every_table_is_held_by_its_model_or_is_written_down_here`, `a_private_legal_table_is_never_read_around_its_scope_without_saying_whose`
 
 *Notes.* Proven only for the entity/fact/registration slice; every later legal module needs its own isolation case, and docs/v4/SECURITY_TEST_MATRIX.md does not exist. Treat the state as partial rather than tested — none of these V4 tests has a recorded run in this repository.
 
-**`R34.12` — M10 · `partial`**
+**`R34.12` — M10 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* docs/v4/DEPLOYMENT_AND_ROLLBACK.md lists the exact commands in order, every command it names exists (the rule tests/Architecture/RunbookCommandTest.php already enforces for the runbook), and re-running the sequence changes nothing the second time.
 
-*Evidence.* backend/database/migrations/2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php carries its own data change for the documented reason at line 16 — verbatim 'the production entrypoint is `php artisan migrate --force` with no seeder' — inserts only the keys the permissions table does not already hold, and its down() at line 84 is deliberately empty. Verification commands follow the existing shape of backend/app/Console/Commands/HealthCheck.php and OdooVerifyReadonly.php, both present. backend/tests/Architecture/RunbookCommandTest.php (19,281 bytes, unmodified from baseline) already fails when a documented command does not exist. docs/v4/DEPLOYMENT_AND_ROLLBACK.md does not exist; docs/v4/ holds only ARCHITECTURE_AND_REUSE.md, IMPLEMENTATION_TRACKER.md and RESUME_HERE.md. The jurisdiction registry is still seeded by migration (2026_12_30_091000 inserts rows at ~line 168), with no live activation path.
+*Evidence.* php artisan premier:upgrade (app/Console/Commands/UpgradeInstallation.php): asks first (keys, extensions, locks, Redis, storage) and changes after, migrations, permissions and roles, duties due an evaluation, and tells the workers to start again; exit 0, 1 or 2; --dry-run changes nothing; a second run changes nothing. docs/UPGRADE.md has the commands in order. The compose file's migrate service runs it. docs/v4/ is the lead's to write into.
+
+*Tests.* `a_second_run_changes_nothing`, `a_key_that_opens_nothing_here_stops_it_before_anything_is_changed`, `every_extension_a_migration_installs_is_asked_for_first`, `the_containers_upgrade_with_the_command_that_asks`, `every_artisan_command_a_runbook_names_is_one_the_application_registers`
 
 *Notes.* No V4 deployment document, no live path for seeding the jurisdiction registry (public legal knowledge is created by migration/seeder today), no flag or rule activation step because R34.7 does not exist. Spec §34 requires these instructions to be owner-approved before use.
 
@@ -11888,29 +11924,37 @@ Owner §34 is the meta-section that governs how V4 is built rather than what it 
 
 *Notes.* No V4 benchmark case exists. The tracker's standing V3 result — 29 of 90 cases over a target set at half the real volume — carries into V4 and must not be hidden by averaging or by shrinking the dataset.
 
-**`R34.15` — M2 · `planned`**
+**`R34.15` — M2 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A register lists each dependent capability with its prerequisite category, who must supply it and what is blocked until then; the completion matrix's 'externally blocked' state reads from it, and no capability is marked implemented while its register row is open.
 
-*Remaining.* No dependency register exists anywhere in the repository: nothing enumerates a capability's prerequisite category, who must supply it or what is blocked until then, and the matrix's own `externally blocked` rows are hand-written prose in docs/v4/REQUIREMENT_COMPLETION_MATRIX.md rather than readings from a register.
+*Evidence.* docs/LEGAL_CAPABILITIES.md, written by php artisan premier:capabilities-doc from app/Domain/Legal/Capabilities/CapabilityRegister.php and app/Domain/Legal/Capabilities/Prerequisite.php: for each part what it waits for from outside, who has to bring it and what does not work until then. The settings page shows the same register with what this installation has.
+
+*Tests.* `the_document_is_the_one_the_registers_write`, `every_part_and_every_need_is_said_in_both_languages`, `both_clients_know_which_parts_need_nothing_from_outside`
 
 *Notes.* The categories are named in owner §34's closing paragraph and in spec §33's closing rules, but nothing in the repository enumerates them per capability. Every externally blocked row catalogued for the other owner sections depends on this register existing.
 
-**`R34.16` — M2 · `partial`**
+**`R34.16` — M2 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M9).
 
 *Acceptance.* A coverage matrix distinguishes software feature coverage from real legal-source coverage per country/subjurisdiction, and a test fails if any row claims certification without a linked source version and filing-validation record — 'country added' cannot render as 'country certified'.
 
-*Evidence.* A checked coverage vocabulary exists and a synthetic pack can reach none of it: Jurisdiction::COVERAGE holds §6's nine states with a CHECK and a default of 'unknown', backend/app/Domain/Legal/CountryPackRegistry.php::coverageFor() derives it from real packs only, and backend/tests/Architecture/CoverageIsDerivedTest.php proves the column has exactly one derivation, one default and no other way in — so a country whose packs are all synthetic reports `unknown`, never a coverage figure.
+*Evidence.* app/Domain/Legal/Capabilities/PlaceSupport.php: five words for a place, worked out and never typed in. An invented pack reaches `software tested` at most; `certified` needs approved rules that cite an accepted text of a real source, a qualified signature and a filing its authority accepted. GET /legal/sources/coverage serves it. No place is certified today.
 
-*Remaining.* The support-status vocabulary the requirement names does not exist: there is no `certified` or `software tested` state anywhere in backend/app or backend/database (only one prose comment uses the word), nothing links evidence of real rules or a real validated filing to a status, and docs/v4/FILING_VALIDATION_MATRIX.md has not been written.
+*Tests.* `the_highest_word_for_a_place_needs_real_rules_a_signature_and_an_accepted_filing`, `the_column_has_exactly_one_derivation_and_one_default`
 
 *Notes.* docs/v4/COUNTRY_RULE_COVERAGE.md and docs/v4/FILING_VALIDATION_MATRIX.md do not exist. The house pattern for a vocabulary a test keeps honest is already here — tests/Architecture/StatusVocabularyCoverageTest.php and UnavailableReasonCoverageTest.php — and should be reused. Reaching 'certified' for any real jurisdiction needs official sources and human legal sign-off, so the mechanism is buildable here but the top state is not.
 
-**`R34.17` — M9 · `planned`**
+**`R34.17` — M9 · `implemented`**
+
+> Moved from `planned` (M0).
 
 *Acceptance.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md maps all 35 owner sections with every row citing code, a test name, a rendered screen or a verified artifact, and M9's acceptance 'all 35 requirements mapped' can be answered by reading it.
+
+*Evidence.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md, rebuilt by tools/v4/build_requirement_matrix.py from what tools/v4/record.py accepts: 878 rows over the 35 sections, each with its state, proof and tests; a path or a test that does not exist is refused.
 
 *Notes.* The file is already referenced as the authority by docs/v4/ARCHITECTURE_AND_REUSE.md ('a proposal is not a commitment: the milestone that reaches it decides, and REQUIREMENT_COMPLETION_MATRIX.md records what was actually built') but does not exist. This cataloguing pass is producing its content for §34; the states it records must never read tested or verified until a V4 test has actually been run and its output recorded against a head SHA.
 
@@ -11948,9 +11992,9 @@ milestones.
 
 The owner requires every legal, tax, regulatory and governance capability of owner §§1–34 to live behind exactly one main-menu destination called `Legal & Compliance Center`, whose landing view is the Global Legal Control Tower, with its own internal grouped navigation, internal pages/tabs per module, a unified company selector, country/jurisdiction filters, scoped search, a unified notifications-tasks-approvals centre, one AI Legal Workspace and its own legal/tax settings. Selected company, jurisdiction, as-of and return context must survive navigation between internal pages, and the whole centre must be responsive in Arabic RTL and English LTR on Vue and Flutter. The centre is integrated with Premier Dash at code, data and service level — modular internally, unified externally — so other sections may show legal indicators with deep links but may never duplicate legal functions, and no earlier capability may be lost to UI consolidation.
 
-| `planned` | `partial` | `implemented` | `tested` |
-|---|---|---|---|
-| 11 | 2 | 8 | 4 |
+| `planned` | `implemented` | `tested` |
+|---|---|---|
+| 7 | 14 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11962,21 +12006,21 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
 | `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
 | `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
-| `R35.9` | M9 | `planned` | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
+| `R35.9` | M9 | `implemented` ⟵ | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
-| `R35.11` | M3 | `planned` | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
-| `R35.12` | M3 | `partial` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
+| `R35.11` | M3 | `implemented` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
+| `R35.12` | M3 | `implemented` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
 | `R35.13` | M9 | `planned` | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
 | `R35.14` | M9 | `planned` | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
 | `R35.15` | M3 | `implemented` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `planned` | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
-| `R35.18` | M9 | `planned` | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
+| `R35.18` | M9 | `implemented` ⟵ | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
 | `R35.19` | M9 | `planned` | Every screen of the centre renders correctly responsive on Vue and Flutter, in Arabic RTL and English LTR, in light, dark and system themes, with accessible contrast, small readable explanations and real API-backed loading/empty/error/unknown/blocked states — not a mock-only dashboard. |
 | `R35.20` | M9 | `tested` ⟵ | The Flutter handset gains one Legal Center entry in the navigation sheet with the centre's own internal navigation inside it, gated by a single permission check applied both to the navigation row and at the top of the screen's build. |
 | `R35.21` | M9 | `planned` | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
-| `R35.22` | M1 | `partial` | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
-| `R35.23` | M9 | `planned` | The centre's screens are built from the shared Premier Dash presentation layer — the one table, state block, analysis renderer, chart palette, page header, company chip and scope store — and introduce no legal-only duplicate of any of them. |
+| `R35.22` | M1 | `implemented` ⟵ | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
+| `R35.23` | M9 | `implemented` ⟵ | The centre's screens are built from the shared Premier Dash presentation layer — the one table, state block, analysis renderer, chart palette, page header, company chip and scope store — and introduce no legal-only duplicate of any of them. |
 | `R35.24` | M1 | `implemented` | Every legal API route lives under one `api/v1/legal/` prefix and nothing legal is reachable outside it, with pre-V4 tax and privacy surfaces listed explicitly as migrating exceptions — the server-side expression of "one unified workspace". |
 | `R35.25` | M10 | `planned` | No earlier capability is lost to the consolidation: the pre-V4 finance, sales, reports, tax, AI and business navigation and their deep links still resolve after the centre ships, and all 35 owner sections are mapped in the completion matrix. |
 
@@ -12069,9 +12113,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* Do not copy the seven V3 record pages (InvoicesPage, OrdersPage, PaymentsPage, DeliveriesPage, ProductsPage, StockPage, PurchaseOrdersPage): they never read `useFilterStore`, so a company switch does not refetch them — App.vue keys `<router-view>` on `current.path`, so a query-only change does not remount. The reacting pattern to copy is pages/SalesPage.vue:98, FinancePage.vue:119, CustomersPage.vue:148.
 
-**`R35.9` — M9 · `planned`**
+**`R35.9` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A Breadcrumbs component (or equivalent) renders the trail on legal detail routes from the parent chain plus a `back` query parameter; a test asserts the trail survives a reload of the detail URL and that the back target revalidates permissions like any other route.
+
+*Evidence.* Every route of a record in resources/js/router.js names the list it belongs to and what it is (`meta.within`, `meta.label`). resources/js/lib/legalTrail.js adds `back` to the address when a reader follows a link into a record, keeps one step and not a chain, and leads only to a page of this application that exists and that the reader may open: another site, a missing page and the record itself are never offered, and the target asks for its permission like any other address. components/legal/LegalTrail.vue draws the list and the page before, above the title, from the one frame components/legal/LegalPage.vue, and a list is returned to as it was left. What was drawn by hand on a dozen record pages is gone. The handset goes back by its own stack.
+
+*Tests.* `a record says which list it belongs to, and nobody who opens the record is refused the list`, `a list is returned to as it was left, and a reload keeps the way`, `from elsewhere both are offered: the list, and the page before`, `one step is kept and not a chain, and going back is not coming from anywhere`, `another site, a page that is not there and the record itself are never offered`, `a page the reader may not open is not offered, and its address asks for the permission again`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* `grep -rn breadcrumb backend/resources/js` → zero; `backTo` matches only the in-panel `trail__step` buttons of components/RankingPanel.vue:266. There is no `meta.parent`, no `router.afterEach` and no `document.title`. The scope half already survives because stores/filters.js is global — only the trail is missing. Spec §32 wants drilldowns from group → country → company → obligation → rule → evidence → record → source.
 
@@ -12087,23 +12139,31 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The mechanism exists and only needs to be used: backend/resources/js/composables/useResource.js:20-33 creates an AbortController per load and discards an aborted answer, and api/client.js accepts `{signal}`. On Flutter the equivalent is a generation guard rather than true cancellation (all 16 repositories share one api_client), which must be stated as the mobile answer rather than solved inside the legal module.
 
-**`R35.11` — M3 · `planned`**
+**`R35.11` — M3 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A search endpoint under `api/v1/legal/` returns grouped legal results with a meta block naming the groups searched and skipped; a search box inside the centre renders them; tests/Architecture/SearchIndexCoverageTest.php still passes (every new leading-wildcard ILIKE column has a GIN trigram index).
 
-*Remaining.* No unified search exists inside the legal centre over its own records, so there is nothing to scope to the selected companies or to filter per permission group.
+*Evidence.* app/Domain/Legal/Workspace/LegalSearch.php searches the registers of the center: companies, places, duties, filings, documents, letters, cases, risks and the others that have a page. `GET /api/v1/legal/search` answers them grouped, and its `meta` names the groups that were searched and those that were not, with the reason: a permission that is missing, or a part of the center that is turned off. A group a reader may not open is not searched at all, and words a register withholds cannot be found by typing them. The box is in components/legal/LegalNav.vue on the web and in mobile/lib/ui/screens/legal/legal_nav.dart on the handset, and each hit opens its record.
+
+*Tests.* `the_centres_own_box_searches_its_records_and_nothing_else`, `every_register_answers_somebody_who_may_read_its_words_and_opens_the_record`, `words_a_register_keeps_back_cannot_be_found_by_typing_them`, `another_legal_persons_records_are_neither_found_nor_counted`, `a_filing_is_found_by_its_form_and_by_nobody_who_does_not_reach_it`, `a_part_of_the_centre_that_is_turned_off_is_not_searched`, `both_clients_have_a_name_for_every_kind_of_legal_record`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* backend/app/Domain/.../GlobalSearch (reached by app/Http/Controllers/Api/V1/SearchController.php, route `api/v1/search`, throttle:search) holds seven definitions — sales orders, invoices, customers, suppliers, purchase orders, products, ledger lines — and none is legal. Decide deliberately whether legal records join the global box, the centre's scoped box, or both; SearchIndexCoverageTest reads `ilike` call sites out of the source, so an unindexed legal search column fails CI.
 
-**`R35.12` — M3 · `partial`**
+**`R35.12` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M9).
 
 *Acceptance.* An internal route inside the centre lists legal notifications, tasks and pending approvals with their counts; each row deep-links to the record it concerns; a pending count is surfaced on the one sidebar entry.
 
-*Evidence.* One of the three surfaces is inside the centre: backend/resources/js/pages/legal/ApprovalsPage.vue is the approval queue at /legal/approvals, declared in LEGAL_MODULES and gated by legal.view at router.js:310-314.
+*Evidence.* pages/legal/InboxPage.vue and mobile/lib/ui/screens/legal/inbox_screen.dart hold in one list the tasks given to the reader, the decisions they may take and what they were asked to step in on, with the unread alerts of the center above them (components/legal/work/CenterAlerts.vue). Each row opens the record it is about: app/Domain/Legal/RecordPage.php holds the address of every record, and app/Domain/Legal/Work/RequestedRecords.php leads a request to what was asked about where the reader may open it. The one entry of each menu shows how much waits, from app/Domain/Legal/Work/Inbox.php, counted over what the reader may open and over nothing else; a part that is turned off waits for nobody, and no nought is shown. pages/legal/ApprovalsPage.vue keeps every request with its history, and which alerts arrive is chosen on both clients.
 
-*Remaining.* Assigned obligation tasks have server routes (LegalTaskController) but no screen in the centre, and deadline/change alerts are reachable only through the platform-wide /notifications destination outside it — so the three are still scattered rather than unified.
+*Tests.* `the_menu_counts_what_waits_in_all_a_reader_may_open_and_in_nothing_else`, `the_alerts_of_the_centre_stand_beside_the_work_until_they_are_read`, `a_request_leads_to_what_it_is_about_where_the_reader_may_open_that`, `work_of_an_entity_they_are_not_looking_at_is_counted_and_not_shown`, `what_waits_in_a_part_that_is_off_waits_for_nobody_until_it_is_on_again`, `a_request_about_a_letter_the_reader_lost_does_not_wait_for_them_and_leads_nowhere`, `only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open`, `every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page`, `the_legal_inbox_is_one_place_and_the_notifications_page_is_still_its_own`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* `grep -rn 'approval|Approval' backend/resources/js` → zero (server-side `OdooHostApproval` is an outbound-host allowlist, not a business approval). No unread or badge affordance exists anywhere in the shell: SideNav's notifications entry is a plain router-link and TopBar has no bell. The approval primitive itself is spec §28/M8 — the client side must be one dialog layered on UiModal reusing the existing `403 / error: 'reauth_required'` step-up, not a second password prompt.
 
@@ -12153,9 +12213,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The mechanism is in place and the server half covers the routes that exist; what is missing is any legal client route to gate, plus the child-route meta question in R35.3. Do not add a second guard or a per-page `if (!auth.can(...))` — router.test.mjs asserts exactly one beforeEach.
 
-**`R35.18` — M9 · `planned`**
+**`R35.18` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* resources/js/i18n/i18n.test.mjs passes with the new legal section (parity + literal-key scan) and carries an explicit enumeration test for each runtime-built legal key family, modelled on the existing `metric.reason.*` test; mobile/test/strings_parity_test.dart passes with the legal keys two-space-indented in both maps.
+
+*Evidence.* tests/Architecture/WordsOfCodesTest.php lists every family of keys that is put together at run time, 227 of them, takes the members of each from the one place that declares them and asks for words in both languages on each client that prints it: about 1,900 codes. A family that is put together from a record and is not listed there fails the test. resources/js/i18n/i18n.test.mjs and mobile/test/strings_parity_test.dart ask for every phrase a page names or puts together from its own words, and for the same keys in both languages. What they showed to be missing was written: the estimate of a risk, tax residence, sales tax, the history of a document.
+
+*Tests.* `every_code_has_words_on_each_client_that_prints_it`, `every_family_put_together_from_a_record_is_listed`, `every phrase a page puts together from its own words exists in both languages`, `every family of keys a page puts together is in both dictionaries`, `every English key has an Arabic one`, `every phrase a screen asks for has words in both languages`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* `grep -i legal` in backend/resources/js/i18n/en.js → zero. en.js is 3113 lines and ar.js 3292, one flat `export default {}` each with 65 top-level sections, both in the main bundle; do not split them (the parity tests import `en`/`ar` directly). Arabic is the default locale on both clients. On Flutter, counts go through `strings.plural(key, n)` (never `{'n': '$n'}`, which the parity test forbids) and server codes through `strings.or(key, fallback)`. Backend lang files already exist: backend/lang/en/legal.php and lang/ar/legal.php.
 
@@ -12183,17 +12251,31 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* docs/v3/FEATURE_PARITY_MATRIX.md exists with no legal row and is already stale ('Administration destinations | 15 | 0' while OdooAccountsScreen, DataQualityScreen and UsersScreen are reachable on the handset; no reauth row). Real-device and iOS build verification cannot be done here and must be reported separately (spec §32).
 
-**`R35.22` — M1 · `partial`**
+**`R35.22` — M1 · `implemented`**
+
+> Moved from `partial` (M9).
 
 *Acceptance.* tests/Architecture/ModuleBoundaryTest.php and LayeringTest.php pass with `Legal`'s declared allowed dependencies; no single legal service or page exceeds the boundary the architecture tests draw; each internal module is its own route record and its own component file.
 
-*Evidence.* LINE CORRECTED: `'Legal' => ['Access']` is at backend/tests/Architecture/ModuleBoundaryTest.php:81, not :68 (`'Approvals' => ['Access']` is at :76); both rows are in the uncommitted diff, as the notes say. ModuleBoundaryTest.php and LayeringTest.php both pass (45 tests, 84 assertions). tests/Architecture/LegalSchemaScopeTest.php, app/Models/Concerns/LegalEntityScoped.php and app/Models/Scopes/LegalEntityScope.php all exist. COUNT CORRECTED: app/Domain/Legal/ holds TWO classes, not three — LegalEntityDirectory.php and LegalFactKey.php. LegalEntityContext is at backend/app/Domain/Access/LegalEntityContext.php, namespace App\Domain\Access. LIVE BUG: backend/app/Domain/Legal/LegalEntityDirectory.php imports `App\Domain\Access\CompanyContext` (line 7) but NOT LegalEntityContext, while its constructor at line 45 type-hints `private readonly LegalEntityContext $entities` — PHP resolves that to the non-existent `App\Domain\Legal\LegalEntityContext`, so the container throws `Target class [App\Domain\Legal\LegalEntityContext] does not exist` whenever LegalEntityController is built. `./vendor/bin/phpunit tests/Feature/Legal/LegalEntityApiTest.php` → 17 tests, 15 failures, every one from this. ModuleBoundaryTest is green precisely BECAUSE the import is missing, so the declared-dependency control passes over an unloadable module. CLIENT HALF ABSENT: resources/js/pages/legal/ does not exist, so 'one component per internal module' is 0% done; only one internal module (entities) has route records.
+*Evidence.* tests/Architecture/ModuleBoundaryTest.php keeps what the legal domain may use to three other modules, and what joins it to the rest stands in controllers, jobs and providers. pages/legal/sharedParts.test.mjs holds each module of lib/legalModules.js to a route and a page of its own (internal controls and technology are kept alike and share one) and no page or part to more than 320 lines; mobile/test/legal_shared_parts_test.dart does the same for the handset with 520 lines to a class. The longest of both were taken apart: the tax settings, the navigation, a document, a duty and the forms of a company.
+
+*Tests.* `every_module_named_in_the_boundary_map_exists_on_disk`, `the_map_and_the_tree_hold_the_same_modules`, `each module of the center is a page of its own`, `nothing in the center is longer than`
+
+*Remaining.* The tests have not been run. No test draws a limit to the length of a service; the longest one of the domain has 1,572 lines (app/Domain/Legal/Governance/GovernanceRegistry.php).
 
 *Notes.* The declared dependency list will have to widen as legal modules reuse Money, Tax, Reporting, Ai and Notifications — widening it deliberately in ModuleBoundaryTest is the control, and the uncommitted modification to that file is where it happens. The client-side half (one component per internal module under resources/js/pages/legal/) does not exist yet.
 
-**`R35.23` — M9 · `planned`**
+**`R35.23` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A source-scan test over resources/js/pages/legal/ and components/legal/ asserts no second `defineStore` for scope, no second table or state-block component, no local chart colour array, and no `v-html`/`innerHTML` outside the reviewed allow-list; the legal rule engine's analysis payload renders through the existing AnalysisView envelope.
+
+*Evidence.* pages/legal/sharedParts.test.mjs reads the source of every page and part of the center and mobile/test/legal_shared_parts_test.dart that of the handset: no store or kept choice of their own, lists only in components/DataTable.vue (nine grids that compare are named with the reason), waiting, refused, offline and empty only from the shared blocks, no drawing, chart or colour of their own. lib/rawMarkup.test.mjs and lib/chartPalette.test.mjs hold raw markup and chart colours for the whole application. What the rule engine works out is read as a report in pages/ReportsPage.vue through components/AnalysisView.vue like every other report.
+
+*Tests.* `what a reader narrowed the center to is kept in the one scope store`, `a list of records is the one table`, `waiting, refused, offline and empty are drawn by the one state block`, `a chart is one of the application, in its colours`, `what a reader narrowed the center to is kept in one place`, `a list of records is rows, and only what is compared is a grid`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* Named reuse targets with their paths: components/DataTable.vue (the one table, funnels forbidden/offline/error into StateBlock.vue), components/AnalysisView.vue + lib/analysis.js + lib/series.js (the `{rows, totals, metrics, total_groups}` + meta envelope, including unavailable-reason vocabulary), lib/chartPalette.js (policed by chartPalette.test.mjs), components/CompanyChip.vue + composables/companyChips.js, components/PageHeader.vue. Two deliberate scope-summary functions exist — lib/scope.js `scopeNaming` (server answer, empty = nothing asked) and companyChips.js `scopeSummary` (switcher, empty = every company I may see): pick the right one per call site, do not write a third, do not unify them.
 

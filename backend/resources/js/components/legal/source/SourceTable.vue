@@ -24,24 +24,17 @@ const props = defineProps({
 });
 
 const { t, tn, locale } = useI18n();
-const { filters, set } = useAddressFilters(['state', 'place', 'kind']);
+const { filters, set } = useAddressFilters(['state', 'kind']);
 
 const placeOf = (row) => placeName(row, locale.value);
-const idOf = (row) => row.jurisdiction?.code ?? row.country_code;
 const nameOf = (row) => inLocale(row, 'name', locale.value);
 
-const places = computed(() => [
-    { value: '', label: t('legal.source.everywhere') },
-    ...[...new Map(props.sources.map((row) => [idOf(row), placeOf(row)]))].map(([value, label]) => ({ value, label }))
-        .sort((a, b) => String(a.label).localeCompare(String(b.label), locale.value)),
-]);
 /** Only what some source is: a menu that finds nothing is a question nobody asked. */
 const used = (options, codeOf) => options.filter(({ value }) => props.sources.some((row) => codeOf(row) === value));
 const kinds = computed(() => [{ value: '', label: t('legal.source.anyKind') }, ...used(choicesOf(props.worded.kinds, locale.value), (row) => row.kind)]);
 const states = computed(() => [{ value: '', label: t('legal.source.anyState') }, ...used(choicesOf(props.worded.health, locale.value), (row) => row.health.code)]);
 
 const rows = computed(() => byUrgency(props.sources.filter((row) => (filters.value.state === '' || row.health.code === filters.value.state)
-    && (filters.value.place === '' || idOf(row) === filters.value.place)
     && (filters.value.kind === '' || row.kind === filters.value.kind)), locale.value));
 
 const columns = computed(() => [
@@ -57,9 +50,6 @@ const addressOf = (row) => ({ name: 'legal.source', params: { source: row.id } }
   <FilterBar class="menus">
     <UiField :label="t('legal.source.state')" for-id="source-state">
       <UiSelect id="source-state" :model-value="filters.state" :options="states" @update:model-value="set({ state: $event })" />
-    </UiField>
-    <UiField :label="t('legal.source.place')" for-id="source-place">
-      <UiSelect id="source-place" :model-value="filters.place" :options="places" @update:model-value="set({ place: $event })" />
     </UiField>
     <UiField :label="t('legal.source.kind')" for-id="source-kind">
       <UiSelect id="source-kind" :model-value="filters.kind" :options="kinds" @update:model-value="set({ kind: $event })" />

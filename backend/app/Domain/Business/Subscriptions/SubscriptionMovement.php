@@ -13,6 +13,7 @@ use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
 use App\Domain\Support\Figures;
+use App\Domain\Support\PeriodName;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -328,9 +329,9 @@ final class SubscriptionMovement
             ],
             ...$this->rates($totals, $customers, $counts),
             'unconvertible' => self::listUnconvertible($unconvertible),
-            'basis' => 'Measured from what this platform observed on '.$from.' and on '.$to
+            'basis' => 'Measured from what this platform observed on '.PeriodName::day($from, 'en').' and on '.PeriodName::day($to, 'en')
                 .', both converted at the closing date\'s exchange rate so that currency movement is not reported as expansion.',
-            'basis_ar' => 'مقيس مما لاحظته هذه المنصة في '.$from.' وفي '.$to
+            'basis_ar' => 'مقيس مما لاحظته هذه المنصة في '.PeriodName::day($from, 'ar').' وفي '.PeriodName::day($to, 'ar')
                 .'، وكلاهما محوَّل بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة على أنه توسّع.',
         ];
     }

@@ -140,7 +140,7 @@ final class ComparisonMatrixTest extends TestCase
         // The as-of date is the thing a reader weighs the figure with, and it travels.
         self::assertSame('2026-06-01', $cell['as_of']);
         self::assertSame('2026-06-01', $cell['figure']->meta['as_of'] ?? null);
-        self::assertStringContainsString('2026-06-01', (string) $cell['figure']->basis);
+        self::assertStringContainsString('1 June 2026', (string) $cell['figure']->basis);
 
         // Its own currency, and the items behind the total — R19.8.
         self::assertSame('KWD', $cell['figure']->meta['native_currency'] ?? null);
@@ -631,7 +631,7 @@ final class ComparisonMatrixTest extends TestCase
 
         self::assertSame('750.000', $breakdown['total']->decimal());
         self::assertSame('2024-03-15', $breakdown['oldest_as_of'], 'the total is as old as its oldest item');
-        self::assertStringContainsString('2024-03-15', (string) $breakdown['total']->basis);
+        self::assertStringContainsString('15 March 2024', (string) $breakdown['total']->basis);
 
         // The cell's own date is the day the cell was read, and the two are deliberately different.
         self::assertSame('2026-11-01', $cell['as_of']);

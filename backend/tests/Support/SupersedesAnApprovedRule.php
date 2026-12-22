@@ -84,6 +84,7 @@ trait SupersedesAnApprovedRule
             'expression' => ['always' => true],
             'inputs' => [],
             'outcome' => $outcome,
+            'cases' => RuleCase::withNothingOnRecord(),
             'effective_from' => $effectiveFrom,
             'supersedes_id' => (int) $original->id,
         ], $this->ruleCurator());

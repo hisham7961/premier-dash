@@ -9,6 +9,7 @@ use App\Domain\Legal\Monitoring\RuleConflicts;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Worded;
 use App\Http\Controllers\Controller;
 use App\Models\CountryPack;
@@ -69,8 +70,8 @@ final class RuleStandingController extends Controller
         $on = $asked['on'] ?? BusinessTime::today()->toDateString();
         $places = Jurisdiction::query()
             ->when($asked['jurisdiction_id'] ?? null,
-                fn ($q, $id) => $q->whereKey((int) $id),
-                fn ($q) => $q->whereIn('id', CountryPack::query()->real()->select('jurisdiction_id')))
+                fn ($q, $id) => $q->whereKey(Jurisdiction::idsWithin((int) $id)))
+            ->whereIn('id', CountryPack::query()->real()->select('jurisdiction_id'))
             ->orderBy('code')
             ->get();
         $found = [];
@@ -110,6 +111,9 @@ final class RuleStandingController extends Controller
             'activated_at' => $version->activated_at?->toIso8601String(),
             'superseded_at' => $version->superseded_at?->toIso8601String(),
             'outcome' => $version->outcome,
+            'kind_name' => $rule === null ? null : RuleWords::say('kind.'.$rule->kind),
+            // What it says where it applies, in the words its own page uses.
+            'gives' => $rule === null ? [] : RuleWords::outcome((string) $rule->kind, (array) ($version->outcome ?? [])),
             'trust' => $trust[(int) $version->id] ?? null,
         ];
     }

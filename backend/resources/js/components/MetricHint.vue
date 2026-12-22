@@ -87,7 +87,7 @@ const rows = computed(() => {
         ['aggregation', row.aggregation
             ? t(`hint.aggregation.${row.aggregation}`, {}, row.aggregation.replace(/_/g, ' '))
             : null],
-        ['permission', row.permission],
+        ['permission', pick('permission')],
         // Only the dashboard's own definitions carry these two; §29 asks for availability
         // limitations, and a caution is the sentence that stops a figure being read as more
         // than it is. Absent from a registry metric, so absent from its rows.

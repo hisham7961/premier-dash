@@ -1,0 +1,49 @@
+<script setup>
+/* The rules of one version of a pack, by the kind of thing each decides, and what each waits for. */
+import { computed } from 'vue';
+import NothingYet from '../NothingYet.vue';
+import PageSection from '../../PageSection.vue';
+import RowList from '../RowList.vue';
+import { inLocale } from '../../../lib/bilingual.js';
+import { inOneLine, said } from '../../../lib/legalDuty.js';
+import { sureness, VERSION_TONES } from '../../../lib/legalLaw.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    rules: { type: Array, required: true },
+    pack: { type: Number, required: true },
+    version: { type: Number, required: true },
+    /** A rule can still be written into it. */
+    open: { type: Boolean, default: false },
+});
+
+const { t, tn, locale } = useI18n();
+const rows = computed(() => props.rules.map((rule) => ({
+    key: rule.version_id,
+    name: inLocale(rule, 'title', locale.value),
+    to: { name: 'legal.rule', params: { version: rule.version_id } },
+    about: [
+        inOneLine([
+            said(rule.kind, locale.value),
+            rule.provenance === 'ai_proposed' && t('legal.law.byModel', { sure: sureness(rule.confidence, locale.value) }),
+            rule.cases > 0 ? tn('legal.law.cases', rule.cases) : t('legal.law.noCasesYet'),
+        ], locale.value),
+        rule.next && said(rule.next, locale.value),
+    ],
+    state: said(rule.standing, locale.value),
+    tone: VERSION_TONES[rule.standing.code] ?? 'neutral',
+})));
+const writing = computed(() => ({ name: 'legal.rule.write', params: { pack: props.pack }, query: { version: props.version } }));
+</script>
+
+<template>
+  <PageSection :title="t('legal.place.rules')">
+    <template v-if="open" #actions><router-link :to="writing" class="write">{{ t('legal.law.writeRule') }}</router-link></template>
+    <RowList v-if="rows.length > 0" :rows="rows" />
+    <NothingYet v-else :text="t('legal.law.noRulesInIt')" />
+  </PageSection>
+</template>
+
+<style scoped>
+.write { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; color: var(--brand-ink); }
+</style>

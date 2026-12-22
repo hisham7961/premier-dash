@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
@@ -106,7 +107,10 @@ final class PlaceRegister
      */
     public static function warehousesOf(LegalEntity $entity): Collection
     {
-        return Warehouse::query()->whereIn('company_id', EntityBooks::verifiedCompanies($entity))->orderBy('name')->get();
+        $books = app(ReadableBooks::class);
+
+        return $books->opened($books->of($entity), static fn (): Collection => Warehouse::query()
+            ->whereIn('company_id', EntityBooks::verifiedCompanies($entity))->orderBy('name')->get());
     }
 
     /**
@@ -195,7 +199,7 @@ final class PlaceRegister
             return [];
         }
 
-        $warehouse = Warehouse::query()->whereKey($given['warehouse_id'])->first();
+        $warehouse = app(ReadableBooks::class)->opened(null, static fn (): ?Warehouse => Warehouse::query()->whereKey($given['warehouse_id'])->first());
 
         if (! $warehouse instanceof Warehouse) {
             return ['unknown:warehouse_id'];

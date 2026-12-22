@@ -71,4 +71,35 @@ final readonly class Folded
 
         return mb_substr($this->original, $start, ($at[$from + $count] ?? mb_strlen($this->original)) - $start);
     }
+
+    /**
+     * The original with the characters behind some parts of the folded text left out of it.
+     *
+     * @param  list<array{int, int}>  $parts  where each starts in {@see $text} and how long it is, in bytes, in
+     *                                        order and none reaching into the next
+     */
+    public function without(array $parts, string $instead): string
+    {
+        $characters = [];
+
+        foreach (mb_str_split($this->original) as $character) {
+            // A mark goes with the letter before it, so none is left standing where a word was.
+            if (preg_match(self::DROPPED, $character) === 1 && $characters !== []) {
+                $characters[count($characters) - 1] .= $character;
+            } elseif (preg_match(self::DROPPED, $character) !== 1) {
+                $characters[] = $character;
+            }
+        }
+
+        [$left, $at, $byte] = ['', 0, 0];
+
+        foreach ($parts as [$start, $length]) {
+            $from = $at + mb_strlen(substr($this->text, $byte, $start - $byte));
+            $left .= implode('', array_slice($characters, $at, $from - $at)).$instead;
+            $at = $from + mb_strlen(substr($this->text, $start, $length));
+            $byte = $start + $length;
+        }
+
+        return $left.implode('', array_slice($characters, $at));
+    }
 }

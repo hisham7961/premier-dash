@@ -2,7 +2,7 @@
 ///
 /// The app's menu holds one entry for all of this; every other page is reached from inside. The
 /// groups, their order and the names are the web's (`resources/js/lib/legalModules.js`), and
-/// `legal_modules_test.dart` holds the two lists to each other.
+/// `legal_frame_test.dart` holds the two lists to each other.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -25,10 +25,12 @@ import 'governance_screen.dart';
 import 'guardrails_screen.dart';
 import 'inbox_screen.dart';
 import 'industries_screen.dart';
+import 'jurisdictions_screen.dart';
 import 'monitoring_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
+import 'rules_screen.dart';
 import 'simulator_screen.dart';
 import 'sources_screen.dart';
 import 'status_screen.dart';
@@ -65,6 +67,10 @@ enum LegalModule {
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
 
+  jurisdictions(LegalGroup.rules, ['legal.view']),
+  // Read here. Writing a rule stays at a desk: its conditions, the text it rests on and the cases it
+  // has to pass are weighed side by side, and a slip in any of them would be every company's.
+  rules(LegalGroup.rules, ['legal.view']),
   sources(LegalGroup.rules, ['legal.view']),
 
   taxPosition(LegalGroup.tax, ['legal.view']),
@@ -124,6 +130,8 @@ enum LegalModule {
     status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
+    jurisdictions => JurisdictionsScreen(auth: auth, filters: filters),
+    rules => RulesScreen(auth: auth, filters: filters),
     sources => SourcesScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
@@ -164,8 +172,9 @@ const legalWebOnly = <String, String>{
       'the monitoring, and a menu without the parts that are off.',
   'onboarding':
       'Entering a company from nothing goes part by part with its documents at hand, and so do '
-      'forming or closing one, writing its decisions down and taking in its books. This app shows '
-      'every part of a company, names what it lacks and takes single changes to it.',
+      'forming or closing one, writing its decisions down, taking in its books and bringing its '
+      'records or its evidence in from a spreadsheet. This app shows every part of a company, names '
+      'what it lacks and takes single changes to it.',
 };
 
 /// What this reader can open, group by group, without the pages that are turned [off] for every

@@ -108,9 +108,9 @@ final class RecordedTax
 
         return Metric::unavailable(
             Unavailable::BEFORE_COVERAGE,
-            'The tax on this company\'s documents has only been read back to '.$day.', so part of this period is missing.',
+            'The tax on this company\'s documents has only been read back to '.PeriodName::day($day, 'en').', so part of this period is missing.',
             ['held_from' => $day],
-            'لم تُقرأ الضريبة على مستندات هذه الشركة إلا رجوعاً إلى '.$day.'، فجزء من هذه الفترة ناقص.',
+            'لم تُقرأ الضريبة على مستندات هذه الشركة إلا رجوعاً إلى '.PeriodName::day($day, 'ar').'، فجزء من هذه الفترة ناقص.',
         );
     }
 
