@@ -8,11 +8,14 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
+import '../../../core/money.dart' show Decimal;
 import '../../../data/repositories.dart';
+import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/filing_period.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
+import '../../../models/papers.dart' show rowsOf, titleOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
@@ -23,6 +26,12 @@ import '../../widgets/states.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
+import 'market_pieces.dart' show WaysOn;
+import 'tax_alternatives_screen.dart';
+import 'tax_pieces.dart';
+import 'tax_position_pieces.dart';
+import 'tax_reconciliation_screen.dart';
+import 'tax_workings_screen.dart';
 
 class TaxPositionScreen extends StatelessWidget {
   const TaxPositionScreen({super.key, required this.auth, required this.filters, this.now});
@@ -42,27 +51,49 @@ class TaxPositionScreen extends StatelessWidget {
     entity: true,
     period: true,
     now: now,
-    regions: (context, subject) => [
-      AsyncSection<Map<String, dynamic>>(
-        rows: 4,
-        panel: true,
-        load: () => LegalRepository(
-          auth.api,
-        ).taxPosition(entityId: subject.entityId, from: subject.period.from, to: subject.period.to),
-        builder: (context, payload) => _Position(
-          period: subject.period,
-          data: mapOf(payload['data']),
-          meta: mapOf(payload['meta']),
+    regions: (context, subject) {
+      final desk = TaxDesk(auth, filters, subject);
+
+      return [
+        AsyncSection<Map<String, dynamic>>(
+          rows: 4,
+          panel: true,
+          load: () => LegalRepository(auth.api).taxPosition(
+            entityId: subject.entityId,
+            from: subject.period.from,
+            to: subject.period.to,
+          ),
+          builder: (context, payload) =>
+              _Position(desk: desk, data: mapOf(payload['data']), meta: mapOf(payload['meta'])),
         ),
-      ),
-    ],
+        if (desk.book case final book?) TaxReports(desk, book),
+        WaysOn([
+          for (final (title, page) in [
+            (
+              'legal.taxWork.tabs.compare',
+              () => TaxReconciliationScreen(auth: auth, filters: filters),
+            ),
+            // Both are figures worked out from rules, which not every reader may see.
+            if (desk.mayReadModelled) ...[
+              ('legal.taxWork.tabs.working', () => TaxWorkingsScreen(auth: auth, filters: filters)),
+              (
+                'legal.taxWork.tabs.alternatives',
+                () => TaxAlternativesScreen(auth: auth, filters: filters),
+              ),
+            ],
+            ('legal.taxWork.openLedger', () => LegalModule.taxLedger.screen(auth, filters)),
+          ])
+            (title: Strings.of(context)(title), figure: null, signal: Signal.none, page: page),
+        ]),
+      ];
+    },
   );
 }
 
 class _Position extends StatelessWidget {
-  const _Position({required this.period, required this.data, required this.meta});
+  const _Position({required this.desk, required this.data, required this.meta});
 
-  final FilingPeriod period;
+  final TaxDesk desk;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
@@ -83,6 +114,10 @@ class _Position extends StatelessWidget {
       for (final key in listOf(basis['sale_attributes_read'])) strings('legal.tax.attribute.$key'),
     ];
 
+    final relieved = Metric.from(figures['base_relieved']);
+    final yours = mapOf(data['in_your_currency']);
+    final missing = rowsOf(data['missing_data']);
+
     Figure figure(String key, String label) =>
         Figure(strings('legal.tax.$label'), Metric.from(figures[key]));
 
@@ -94,7 +129,7 @@ class _Position extends StatelessWidget {
           label: strings('legal.tax.netLabel'),
           metric: Metric.from(figures['tax_net']),
           scope: [
-            Text(period.label(strings), style: theme.textTheme.titleMedium),
+            Text(desk.period.label(strings), style: theme.textTheme.titleMedium),
             for (final line in _scope(strings, formats, basis))
               ProseText(line, style: theme.textTheme.bodySmall),
           ],
@@ -116,9 +151,31 @@ class _Position extends StatelessWidget {
             figure('tax_estimated', 'estimated'),
             figure('estimate_difference', 'difference'),
             figure('base_at_a_decided_rate', 'baseDecided'),
+            if (relieved.isAvailable && !(Decimal.tryParse(relieved.raw)?.isZero ?? true))
+              figure('base_relieved', 'baseRelieved'),
             figure('base_without_a_decided_rate', 'baseUndecided'),
           ],
         ),
+        // The same figures in the reader's own currency, where the law works the tax out in another.
+        if (yours.isNotEmpty)
+          FigureStrip(
+            title: strings('legal.tax.inYours.title', {'currency': yours['currency']}),
+            subtitle: strings('legal.tax.inYours.body', {
+              'on': isolated(formats.date('${yours['on']}')),
+            }),
+            figures: [
+              for (final (key, label) in const [
+                ('tax_collected', 'collected'),
+                ('tax_paid', 'paid'),
+                ('tax_net', 'netLabel'),
+                ('tax_estimated', 'estimated'),
+                ('estimate_difference', 'difference'),
+              ])
+                if (mapOf(yours['figures'])[key] case final shown?)
+                  Figure(strings('legal.tax.$label'), Metric.from(shown)),
+            ],
+          ),
+        if (missing.isNotEmpty) MissingData(desk, missing),
         SectionCard(
           title: strings('legal.tax.ratesInForce'),
           subtitle: changed.isEmpty
@@ -155,6 +212,11 @@ class _Position extends StatelessWidget {
       if (count('sale_shapes_decided_without_a_value') > 0)
         strings('legal.tax.shapesWithoutValue', {
           'n': formats.count(count('sale_shapes_decided_without_a_value')),
+        }),
+      if (data['books_currency'] case final books? when books != data['currency'])
+        strings('legal.tax.workedIn', {
+          'law': isolated('${data['currency']}'),
+          'books': isolated('$books'),
         }),
     ];
   }
@@ -220,10 +282,15 @@ class _Kind extends StatelessWidget {
     final base = Metric.from(kind['base']);
     final attributes = mapOf(kind['attributes']);
     final agreed = [for (final rule in listOf(kind['agreed_with'])) isolated('$rule')];
+    final relief = mapOf(kind['relief']);
     final settled = kind['state'] == 'decided';
 
     final remarks = [
       if (dated) formats.range(kind['from'] as String?, kind['to'] as String?),
+      if (relief.isNotEmpty)
+        strings('legal.tax.treatment.${relief['treatment']}', {
+          'title': isolated(titleOf(strings, relief) ?? '${relief['rule_key']}'),
+        }),
       (strings.isArabic ? kind['reason_ar'] : null) ?? kind['reason'],
       base.refusalText(strings.isArabic, strings.or, strings('metric.unavailable')),
       if (agreed.isNotEmpty) strings('legal.tax.agreedWith', {'rules': formats.list(agreed)}),
@@ -248,11 +315,7 @@ class _Kind extends StatelessWidget {
                     text: '${strings('legal.tax.attribute.$name')}  ',
                     style: TextStyle(color: colors.muted),
                   ),
-                  TextSpan(
-                    text: value == null || '$value'.isEmpty
-                        ? strings('legal.tax.attributeMissing')
-                        : isolated('$value'),
-                  ),
+                  TextSpan(text: _valueOf(strings, name, value)),
                 ],
               ),
               style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
@@ -271,7 +334,11 @@ class _Kind extends StatelessWidget {
                     style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 if (!settled)
-                  StatusChip(strings('legal.tax.state.${kind['state']}'), tone: colors.warning),
+                  StatusChip(
+                    strings('legal.tax.state.${kind['state']}'),
+                    // A sale the law takes the tax off is answered: nothing about it waits.
+                    tone: kind['state'] == 'relieved' ? null : colors.warning,
+                  ),
               ],
             ),
           ),
@@ -286,3 +353,12 @@ class _Kind extends StatelessWidget {
     );
   }
 }
+
+/// What a sale carries, as its reader would say it.
+String _valueOf(Strings strings, String attribute, Object? value) => switch (value) {
+  null || '' => strings('legal.tax.attributeMissing'),
+  final bool answer => strings('legal.crossBorder.${answer ? 'yes' : 'no'}'),
+  _ => isolated(
+    attribute.endsWith('_country') ? countryName(strings, value) ?? '$value' : '$value',
+  ),
+};

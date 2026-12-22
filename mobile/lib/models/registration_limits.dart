@@ -2,10 +2,21 @@
 /// this business has done against it.
 library;
 
+import '../l10n/strings.dart';
 import 'json.dart';
 import 'metric.dart';
 
-enum LimitState { crossed, under, unknown }
+enum LimitState { crossed, near, under, unknown }
+
+/// Over what a limit is measured, in words. The law sets windows of any length, so a number of
+/// months is read out of the window's own name and is not a list kept here.
+String windowText(Strings strings, Object? window) {
+  final months = RegExp(r'^rolling_(\d+)_months$').firstMatch('$window')?.group(1);
+
+  return months == null
+      ? strings('legal.threshold.window.$window')
+      : strings.plural('legal.threshold.rolling', int.parse(months));
+}
 
 class RegistrationLimit {
   const RegistrationLimit._(this._row, this._projected);
@@ -53,13 +64,33 @@ class RegistrationLimit {
 
   Metric get limit => _amount(_row['amount']);
 
-  bool get _compared => _row['crossed'] is bool && figure.isAvailable;
-
-  LimitState get state => !_compared
+  /// The server says where a limit stands, and from which share of it on it calls it near.
+  LimitState get state => !figure.isAvailable
       ? LimitState.unknown
-      : _row['crossed'] == true
-      ? LimitState.crossed
-      : LimitState.under;
+      : switch (_row['position']) {
+          'below' => LimitState.under,
+          'approaching' => LimitState.near,
+          'crossed' => LimitState.crossed,
+          _ => LimitState.unknown,
+        };
+
+  bool get _compared => state != LimitState.unknown;
+
+  /// Which tax it is a limit of, and where. A rule may leave the tax out.
+  String? whose(Strings strings) {
+    String? called(String of, String name) {
+      final row = mapOf(_row[of]);
+
+      return ((strings.isArabic ? row['${name}_ar'] : null) ?? row[name]) as String?;
+    }
+
+    final tax = called('tax', 'label');
+    final place = called('jurisdiction', 'name');
+
+    return tax != null && place != null
+        ? strings('legal.threshold.ofTax', {'tax': tax, 'place': place})
+        : tax ?? place;
+  }
 
   /// The figure is past the limit, and not merely at it.
   bool get over => _compared && '${_row['headroom'] ?? ''}'.startsWith('-');
@@ -74,12 +105,7 @@ class RegistrationLimit {
 
   /// How much of the limit has been used, as a percentage. For a bar and a rounded label; null where
   /// the two were not compared, which is not the same as none of it.
-  double? get share {
-    final of = double.tryParse('${_row['amount']}') ?? 0;
-    final done = double.tryParse('${figure.raw}');
-
-    return _compared && of > 0 && done != null ? done / of * 100 : null;
-  }
+  double? get share => _compared ? double.tryParse('${_row['share_used']}') : null;
 
   /// What the forecast says of it: a month, so many months examined, or a reason. All null while the
   /// forecast is not here.

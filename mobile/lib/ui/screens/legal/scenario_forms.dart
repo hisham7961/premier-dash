@@ -15,6 +15,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance_forms.dart' show figureTyped;
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../../models/registration_limits.dart' show windowText;
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
@@ -632,9 +633,7 @@ FormSheet answerSheet(
     final label = questionInWords(strings, one);
     final hint = [
       if (one['period'] != null)
-        strings('legal.scenario.askedOver', {
-          'window': strings('legal.threshold.window.${one['period']}'),
-        }),
+        strings('legal.scenario.askedOver', {'window': windowText(strings, one['period'])}),
       askedBy(strings, one),
     ].join(' ');
     final suggested = [
