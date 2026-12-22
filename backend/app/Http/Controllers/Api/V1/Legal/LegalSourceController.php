@@ -5,12 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Monitoring\SourceChanges;
+use App\Domain\Legal\Monitoring\SourceHealth;
 use App\Domain\Legal\SourceDigest;
 use App\Domain\Legal\SourceRegistry;
+use App\Domain\Legal\Worded;
+use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Models\LegalSource;
+use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceVersion;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -36,6 +43,8 @@ use Illuminate\Http\Request;
  */
 class LegalSourceController extends Controller
 {
+    use SaysWhyRefused;
+
     public function __construct(
         private readonly SourceRegistry $registry,
         private readonly AuditLogger $audit,
@@ -51,7 +60,7 @@ class LegalSourceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = LegalSource::query()
-            ->with(['jurisdiction:id,code,level,name,name_ar,country_code', 'authority:id,jurisdiction_id,name,name_ar'])
+            ->with(['jurisdiction:id,code,level,name,name_ar,country_code', 'authority:id,jurisdiction_id,name,name_ar', 'reader:id,name'])
             ->withCount('versions');
 
         if ($request->string('country')->isNotEmpty()) {
@@ -70,7 +79,14 @@ class LegalSourceController extends Controller
             $query->where('monitoring_state', '!=', 'not_monitored');
         }
 
-        $sources = $query->orderBy('country_code')->orderBy('name')->get();
+        $sources = $query
+            ->withCount(['changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
+            ->orderBy('country_code')->orderBy('name')->get();
+
+        // Worked out from the row and not stored, so a source turns overdue by itself.
+        if ($request->boolean('overdue')) {
+            $sources = $sources->filter(SourceHealth::isStale(...))->values();
+        }
 
         return response()->json([
             'data' => $sources->map(fn (LegalSource $s): array => $this->present($s))->all(),
@@ -79,6 +95,7 @@ class LegalSourceController extends Controller
                 'trust_tiers' => LegalSource::TRUST_TIERS,
                 'review_states' => LegalSource::REVIEW_STATES,
                 'monitoring_states' => LegalSource::MONITORING_STATES,
+                'health' => Worded::all('source_health', SourceHealth::ALL),
                 // Said plainly, because a registry that lists a country can be mistaken for a
                 // country that is covered. §6 and §8 both insist on the difference.
                 'coverage_note' => __('legal.source_registry_is_not_coverage'),
@@ -87,10 +104,12 @@ class LegalSourceController extends Controller
     }
 
     /** One source with its whole version history, newest effective date first. */
-    public function show(int $source): JsonResponse
+    public function show(Request $request, int $source): JsonResponse
     {
         $row = LegalSource::query()
+            ->withCount(['changes as undecided_changes_count' => fn ($q) => $q->where('state', LegalSourceChange::OPEN)])
             ->with([
+                'reader:id,name',
                 'jurisdiction:id,code,level,name,name_ar,country_code',
                 'authority:id,jurisdiction_id,name,name_ar',
                 'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
@@ -108,7 +127,37 @@ class LegalSourceController extends Controller
                     ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v))
                     ->all(),
             ],
+            'meta' => [
+                // Only for somebody who may name one: a list of colleagues is not public knowledge.
+                'possible_readers' => $request->user()?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true
+                    ? User::query()->where('is_active', true)->with(['role.permissions', 'permissionOverrides'])->orderBy('name')->get()
+                        ->filter(SourceChanges::mayReadChanges(...))->map->only(['id', 'name'])->values()->all()
+                    : [],
+            ],
         ]);
+    }
+
+    /** Name the person who reads what changes in this source. The work a scheduled look opens goes to them. */
+    public function nameReader(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::query()->find($source);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $data = $request->validate(['user_id' => ['present', 'nullable', 'integer', 'exists:users,id']]);
+        $reader = $data['user_id'] === null ? null : User::query()->findOrFail((int) $data['user_id']);
+
+        [$named, $problems] = $this->registry->nameReader($row, $reader, $request->user());
+
+        if ($named === null) {
+            return $this->refused($problems);
+        }
+
+        $this->audit->log('legal.source.reader_named', $named, ['reader_id'], ['reader_id' => $reader?->id], $request->user());
+
+        return response()->json(['data' => $this->present($named)]);
     }
 
     public function store(Request $request): JsonResponse
@@ -658,6 +707,10 @@ class LegalSourceController extends Controller
             'consecutive_failures' => (int) $source->consecutive_failures,
             'last_failure_reason' => $source->last_failure_reason,
             'is_stale' => $source->isStale(),
+            // One word for all of the above: whether it can still be relied on to say what is on record.
+            'health' => Worded::of('source_health', SourceHealth::of($source)),
+            'undecided_changes' => (int) ($source->undecided_changes_count ?? 0),
+            'reader' => $source->relationLoaded('reader') ? $source->reader?->only(['id', 'name']) : null,
             'review_state' => $source->review_state,
             'review_note' => $source->review_note,
             'reviewed_at' => $source->reviewed_at?->toIso8601String(),
@@ -717,6 +770,9 @@ class LegalSourceController extends Controller
             'superseded_by_id' => $version->superseded_by_id === null ? null : (int) $version->superseded_by_id,
             'change_kind' => $version->change_kind,
             'status' => $version->status,
+            // Whether the words were read, uploaded or typed, and which kept copy they are.
+            'text_came_from' => $version->text_came_from,
+            'legal_source_text_id' => $version->legal_source_text_id === null ? null : (int) $version->legal_source_text_id,
             'approval_id' => $version->approval_id === null ? null : (int) $version->approval_id,
             'is_frozen' => $version->isFrozen(),
             'is_citable' => $version->isCitable(),

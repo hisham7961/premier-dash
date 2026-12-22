@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Monitoring\ReEvaluation;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Rules\Ordering;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -82,12 +84,13 @@ class LegalRuleController extends Controller
             ->where('status', LegalRuleVersion::ACTIVE)
             ->get()
             ->keyBy('legal_rule_id');
+        $trust = RuleProvenance::of($active->pluck('id'));
 
         return response()->json([
             'data' => $rules->map(fn (LegalRule $rule): array => $this->present($rule) + [
                 'active_version' => ($live = $active->get($rule->id)) === null
                     ? null
-                    : $this->presentVersion($live),
+                    : $this->presentVersion($live, trust: $trust),
             ])->all(),
             'meta' => [
                 'kinds' => LegalRule::KINDS,
@@ -110,11 +113,12 @@ class LegalRuleController extends Controller
             ->with(['citations'])
             ->orderByDesc('id')
             ->get();
+        $trust = RuleProvenance::of($versions->modelKeys());
 
         return response()->json([
             'data' => $this->present($row) + [
                 'versions' => $versions
-                    ->map(fn (LegalRuleVersion $version): array => $this->presentVersion($version, true))
+                    ->map(fn (LegalRuleVersion $version): array => $this->presentVersion($version, true, $trust))
                     ->all(),
             ],
             'meta' => ['outcome_fields' => $row->outcomeFields()],
@@ -425,7 +429,7 @@ class LegalRuleController extends Controller
     }
 
     /** Put a rule in force, on an approval granted for exactly this expression. */
-    public function activate(Request $request, int $pack, int $rule, int $version): JsonResponse
+    public function activate(Request $request, int $pack, int $rule, int $version, ReEvaluation $again): JsonResponse
     {
         $row = $this->versionOf($pack, $rule, $version);
 
@@ -453,7 +457,11 @@ class LegalRuleController extends Controller
 
         return response()->json([
             'data' => $this->presentVersion($active),
-            'meta' => ['note' => __('legal.legal_rule_version_is_now_frozen')],
+            'meta' => [
+                'note' => __('legal.legal_rule_version_is_now_frozen'),
+                // How many entities are being worked out again because of it, on the queue.
+                'entities_to_look_at_again' => $again->afterRule($active, $request->user()),
+            ],
         ]);
     }
 
@@ -668,8 +676,11 @@ class LegalRuleController extends Controller
         ];
     }
 
-    /** @return array<string, mixed> */
-    private function presentVersion(LegalRuleVersion $version, bool $withCitations = false): array
+    /**
+     * @param  array<int, array<string, mixed>>|null  $trust  worked out once by a caller listing many
+     * @return array<string, mixed>
+     */
+    private function presentVersion(LegalRuleVersion $version, bool $withCitations = false, ?array $trust = null): array
     {
         $presented = [
             'id' => (int) $version->id,
@@ -702,6 +713,8 @@ class LegalRuleController extends Controller
             // A stored expression whose digest stopped matching is a corruption report, and a reader
             // deciding whether to trust a figure needs to see it rather than have it quietly repaired.
             'digest_matches' => $version->digestMatches(),
+            // How far the texts it quotes were checked, and whether one is overdue or has changed.
+            'trust' => ($trust ?? RuleProvenance::of([(int) $version->id]))[(int) $version->id] ?? null,
         ];
 
         if ($withCitations && $version->relationLoaded('citations')) {

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use Illuminate\Support\ServiceProvider;
@@ -12,8 +14,8 @@ use Illuminate\Support\ServiceProvider;
 /**
  * The Legal & Compliance Center's own bindings and model guards.
  *
- * Today it holds two `deleting` listeners and nothing else. They are registered here rather than in
- * the models' own `booted()` for the reason `OdooServiceProvider` gives for the connection guard: a
+ * Two `deleting` listeners, and the readers a source's text goes through. The listeners are
+ * registered here rather than in the models' own `booted()` for the reason `OdooServiceProvider` gives for the connection guard: a
  * model may not import a domain layer (ARCHITECTURE.md rule 1, enforced by `LayeringTest`), and a
  * guard that has to count rows in eight tables belongs to the domain.
  *
@@ -23,6 +25,13 @@ use Illuminate\Support\ServiceProvider;
  */
 class LegalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // The one set of file readers and the one screen for text that addresses an assistant, both of
+        // which belong to the uploader's module. `Domain\Legal` names what it needs and not where it is.
+        $this->app->bind(ReadsSourceText::class, LegalTextReader::class);
+    }
+
     public function boot(): void
     {
         /*

@@ -6,10 +6,20 @@ namespace Tests\Architecture;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Fetch\FetchOutcome;
+use App\Domain\Legal\Monitoring\ChangeRecommendations;
+use App\Domain\Legal\Monitoring\Restatements;
+use App\Domain\Legal\Monitoring\RuleConflicts;
+use App\Domain\Legal\Monitoring\RuleProvenance;
+use App\Domain\Legal\Monitoring\SourceChanges;
+use App\Domain\Legal\Monitoring\SourceCoverage;
+use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Monitoring\SourceTexts;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\EvidenceStanding;
 use App\Domain\Legal\Status\MissingFacts;
@@ -18,8 +28,14 @@ use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Status\StatusOverrides;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Reporting\Definition\StatusLabels;
+use App\Models\LegalChangeImpact;
+use App\Models\LegalChangeRecommendation;
+use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalRestatement;
+use App\Models\LegalSourceChange;
+use App\Models\LegalSourceText;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -104,7 +120,10 @@ final class LegalStatusVocabularyTest extends TestCase
     {
         $codes = (new ReflectionClass(WorkHolder::class))->getConstants();
 
-        foreach ([EvidenceRegister::class, StatusOverrides::class, ObligationDesk::class, ObligationRegistry::class, ApprovalGate::class] as $class) {
+        foreach ([
+            EvidenceRegister::class, StatusOverrides::class, ObligationDesk::class, ObligationRegistry::class, ApprovalGate::class,
+            SourceRegistry::class, SourceChanges::class, SourceTexts::class, SourceCoverage::class, ChangeRecommendations::class, Restatements::class,
+        ] as $class) {
             $source = self::source($class);
 
             // `[null, ['code']]`, `? 'code' : null`, `$problems[] = 'code'` and `['code:'.$detail]`.
@@ -121,10 +140,16 @@ final class LegalStatusVocabularyTest extends TestCase
             $codes[] = 'evidence_is_already_'.$state;
         }
 
+        foreach (array_diff(LegalSourceText::STATES, LegalSourceText::COMPARABLE) as $state) {
+            $codes[] = 'the_text_is_'.$state;
+        }
+
         $codes = array_values(array_unique(array_diff($codes, [
-            'evidence_is_', 'evidence_is_already_', 'evidence_is_already_awaiting',
+            'evidence_is_', 'evidence_is_already_', 'evidence_is_already_awaiting', 'the_text_is_',
             // Answers of the evaluation run itself, which no person is refused with.
             'already_filed', 'left_as_filed', 'no_obligation_answers_to',
+            // A column the registry names, not something it says.
+            'legal_source_text_id',
         ])));
 
         self::assertGreaterThan(50, count($codes));
@@ -135,6 +160,42 @@ final class LegalStatusVocabularyTest extends TestCase
         }
 
         self::assertSame(array_keys(self::said('en')['refusal']), array_keys(self::said('ar')['refusal']));
+    }
+
+    #[Test]
+    public function every_word_about_a_source_and_a_change_is_bilingual(): void
+    {
+        $unreadable = array_diff(LegalSourceText::STATES, LegalSourceText::COMPARABLE);
+
+        foreach ([
+            'source_health' => SourceHealth::ALL,
+            'verification' => RuleProvenance::STATES,
+            'change_kind' => [LegalSourceChange::UNCLASSIFIED, ...LegalSourceChange::KINDS],
+            'change_state' => LegalSourceChange::STATES,
+            'found_by' => [LegalSourceChange::BY_MONITORING, LegalSourceChange::BY_UPLOAD, LegalSourceChange::BY_TYPING],
+            'text_state' => LegalSourceText::STATES,
+            'why_asked' => [...FetchOutcome::REASONS, ...$unreadable],
+            'impact' => LegalChangeImpact::REASONS,
+            'recommendation' => LegalChangeRecommendation::KINDS,
+            'recommendation_state' => [LegalChangeRecommendation::PROPOSED, LegalChangeRecommendation::ACCEPTED, LegalChangeRecommendation::REJECTED],
+            'recommendation_from' => [LegalChangeRecommendation::DERIVED, LegalChangeRecommendation::PERSON, LegalChangeRecommendation::AI_PROPOSED],
+            'conflict' => [RuleConflicts::TWO_VERSIONS, RuleConflicts::TWO_RULES],
+            'certification' => SourceCoverage::STATES,
+            'restatement' => [LegalRestatement::OPEN, ...LegalRestatement::ANSWERS],
+            'run_state' => LegalMonitoringRun::STATES,
+            'run_cause' => LegalMonitoringRun::CAUSES,
+            'research' => LegalMonitoringRun::RESEARCH,
+        ] as $group => $codes) {
+            $en = self::said('en')[$group];
+            $ar = self::said('ar')[$group];
+            self::assertEqualsCanonicalizing($codes, array_keys($en), $group);
+            self::assertSame(array_keys($en), array_keys($ar), $group);
+
+            foreach ($ar as $code => $sentence) {
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $sentence, "{$group}.{$code}");
+                self::assertDoesNotMatchRegularExpression('/[٠-٩]/u', $sentence, "{$group}.{$code}");
+            }
+        }
     }
 
     #[Test]

@@ -12,6 +12,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -62,9 +63,12 @@ class LegalThresholdController extends Controller
         // everybody and withhold the figures from the readers entitled to them.
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
+        $position = $this->thresholds->for($entity, CarbonImmutable::now(), $mayReadFigures);
+
         return response()->json([
-            'data' => $this->thresholds->for($entity, CarbonImmutable::now(), $mayReadFigures),
+            'data' => $position,
             'meta' => [
+                'rule_trust' => (object) RuleProvenance::of(array_column($position['thresholds'] ?? [], 'rule_version_id')),
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
                 'no_forecast_note' => __('legal.threshold_has_no_forecast'),
                 'may_read_figures' => $mayReadFigures,

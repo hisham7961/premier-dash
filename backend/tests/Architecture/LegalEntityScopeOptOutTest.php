@@ -140,6 +140,42 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
         ],
+        'Jobs/EvaluateLegalObligations.php::failed' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A pass that was cut off has to say so on its own run record, and the queue that '
+                .'reports the failure runs as nobody. The entity id is the one the job was given, and '
+                .'the lift covers finding that entity\'s record for the day and closing it.',
+        ],
+        'Jobs/ReevaluateLegalEntity.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A rule, a source or a fact moved and one entity is looked at again on the queue, '
+                .'which has no signed-in reader. The entity id came with the job, the lift covers the '
+                .'lookup of that one entity, and the engine scopes everything after it.',
+        ],
+        'Jobs/ReevaluateLegalEntity.php::failed' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A pass that was cut off has to say so on its own run record, and the queue that '
+                .'reports the failure runs as nobody. The entity id is the one the job was given, and '
+                .'the lift covers finding that entity\'s record for the event and closing it.',
+        ],
+        'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A rule put in force applies to every entity in its jurisdiction, whoever approved '
+                .'it. The approver may not reach all of them, so the ids are read without the scope and '
+                .'one job each is queued. Only how many there are goes back to the approver.',
+        ],
+        'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The entities a changed text concerns were worked out when it was noticed. Whoever '
+                .'accepts the change may not reach all of them, so the ids are read without the scope and '
+                .'one job each is queued. Only how many there are goes back to that person.',
+        ],
+        'Domain/Legal/Monitoring/ChangeImpact.php::entitiesConcerned' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A source is read on a schedule by nobody, and which entities a change in it concerns '
+                .'has to be complete or a missing one would read as unconcerned. The rows it leads to '
+                .'carry their entity, and a reader sees them only through their own grant.',
+        ],
     ];
 
     /** @var list<string> */

@@ -263,6 +263,8 @@ return [
     'approval_operation' => [
         'legal.rule_version.activate' => 'وضع نسخة قاعدة مراجَعة موضع التنفيذ',
         'legal.source_version.accept' => 'اعتماد نسخة مصدر كنصّ يجوز للقاعدة الاستشهاد به',
+        'legal.source_change.accept' => 'اعتماد اختلاف في نص رسمي تغييرًا في القانون',
+        'legal.jurisdiction.certify' => 'التوقيع على ما هو مسجَّل لنطاق قانوني',
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
         'legal.obligation_evidence.accept' => 'قبول دليل على الوفاء بالتزام أو عدم الوفاء به',

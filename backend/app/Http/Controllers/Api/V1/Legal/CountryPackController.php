@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Http\Controllers\Controller;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -311,7 +312,7 @@ class CountryPackController extends Controller
     }
 
     /** Publish a version, on an approval granted for exactly these rules. */
-    public function publish(Request $request, int $pack, int $version): JsonResponse
+    public function publish(Request $request, int $pack, int $version, ReEvaluation $again): JsonResponse
     {
         $row = $this->versionOf($pack, $version);
 
@@ -339,7 +340,10 @@ class CountryPackController extends Controller
 
         return response()->json([
             'data' => $this->presentVersion($published),
-            'meta' => ['note' => __('legal.country_pack_version_is_now_live')],
+            'meta' => [
+                'note' => __('legal.country_pack_version_is_now_live'),
+                'entities_to_look_at_again' => $again->afterPack($published, $request->user()),
+            ],
         ]);
     }
 
@@ -350,7 +354,7 @@ class CountryPackController extends Controller
      * what changes is that nothing new may, and a reader asking why coverage dropped gets an answer
      * rather than a gap.
      */
-    public function withdrawVersion(Request $request, int $pack, int $version): JsonResponse
+    public function withdrawVersion(Request $request, int $pack, int $version, ReEvaluation $again): JsonResponse
     {
         $row = $this->versionOf($pack, $version);
 
@@ -376,7 +380,10 @@ class CountryPackController extends Controller
 
         return response()->json([
             'data' => $this->presentVersion($withdrawn),
-            'meta' => ['note' => __('legal.country_pack_version_withdrawal_is_recorded_not_erased')],
+            'meta' => [
+                'note' => __('legal.country_pack_version_withdrawal_is_recorded_not_erased'),
+                'entities_to_look_at_again' => $again->afterPack($withdrawn, $request->user()),
+            ],
         ]);
     }
 

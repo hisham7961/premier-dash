@@ -653,12 +653,14 @@ final class LegalRuleRegistry
                 $live->forceFill([
                     'status' => LegalRuleVersion::SUPERSEDED,
                     'superseded_by_id' => $version->id,
+                    'superseded_at' => now(),
                 ])->save();
             }
 
             $version->forceFill([
                 'status' => LegalRuleVersion::ACTIVE,
                 'approval_id' => $consumed->id,
+                'activated_at' => now(),
             ])->save();
         });
 

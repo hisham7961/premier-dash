@@ -59,6 +59,12 @@ final class ApprovalOperation
     /** Accept a researched version of an official source as the text a rule may cite. */
     public const SOURCE_ACCEPT = 'legal.source_version.accept';
 
+    /** Decide that a difference in an official source is a change in the law. It moves no rule. */
+    public const SOURCE_CHANGE_ACCEPT = 'legal.source_change.accept';
+
+    /** Sign that what is recorded for a jurisdiction was reviewed by somebody qualified to say so. */
+    public const JURISDICTION_CERTIFY = 'legal.jurisdiction.certify';
+
     /** Publish a country compliance pack, making its rules available to activate. */
     public const COUNTRY_PACK_PUBLISH = 'legal.country_pack.publish';
 
@@ -274,6 +280,22 @@ final class ApprovalOperation
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => false,
                 'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::SOURCE_CHANGE_ACCEPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+            // Somebody puts their name and their qualification to a country's file as it stands. It
+            // lapses the moment the file is not that file any more.
+            self::JURISDICTION_CERTIFY => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],

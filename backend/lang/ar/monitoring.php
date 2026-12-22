@@ -112,6 +112,181 @@ return [
         'state_the_time_zone' => 'سجّل المنطقة الزمنية لهذا النطاق القضائي.',
     ],
 
+    // How far a source can still be relied on.
+    'source_health' => [
+        'current' => 'قُرئ في موعده، وما زال يقول ما هو مسجَّل.',
+        'not_watched' => 'لا أحد يراقبه، فلن ينتبه أحد إن تغيّر.',
+        'overdue' => 'كان ينبغي أن يُقرأ من جديد قبل الآن، فربما تغيّر.',
+        'out_of_reach' => 'تعذّرت قراءته في المرات الأخيرة.',
+        'withdrawn' => 'لم يعد منشورًا.',
+        'never_read' => 'هو في القائمة ولم يُقرأ قط.',
+    ],
+
+    // How far a text or a rule was checked.
+    'verification' => [
+        'human_verified' => 'قارنه شخص بالنص الرسمي.',
+        'machine_checked' => 'قارنته آلة، ولم يقارنه شخص.',
+        'unverified' => 'لم يقارنه أحد بالنص الرسمي.',
+        'unknown' => 'لا شيء مسجَّل عن مصدره ولا عمّن راجعه.',
+        'disputed' => 'هناك من يعترض على أن هذا ما يقوله النص الرسمي.',
+    ],
+
+    // What kind of difference it is, once a person has read it.
+    'change_kind' => [
+        'unclassified' => 'لم يقرأه أحد بعد',
+        'amendment' => 'عُدّل النص',
+        'repeal' => 'أُلغي النص',
+        'new_instrument' => 'نص جديد',
+        'future_effective' => 'أُعلن ولم يبدأ العمل به بعد',
+        'correction' => 'تصحيح خطأ',
+        'reissue' => 'القانون نفسه صدر من جديد',
+    ],
+
+    'change_state' => [
+        'open' => 'بانتظار قرار',
+        'accepted' => 'اعتُمد تغييرًا في القانون',
+        'refused' => 'رُفض. ليس تغييرًا في القانون',
+    ],
+
+    'found_by' => [
+        'monitoring' => 'وجدته القراءة المجدولة',
+        'upload' => 'وُجد في ملف رفعه أحدهم',
+        'typed' => 'وُجد في نص كتبه أحدهم',
+    ],
+
+    // What came of reading a copy of an official text.
+    'text_state' => [
+        'read' => 'قُرئت الكلمات وحُفظت.',
+        'not_kept' => 'قُرئت الكلمات. لا يسمح المصدر بنسخها، فحُفظت بصمتها وحدها.',
+        'no_text_layer' => 'الملف صورة لصفحة، فلا كلمات فيه تُقرأ.',
+        'unreadable_text' => 'في الملف نص لا يمكن تمييزه.',
+        'empty' => 'لا كلمات في الملف.',
+        'unsupported' => 'لا قارئ هنا لهذا النوع من الملفات.',
+        'failed' => 'تعذّرت قراءة الملف.',
+    ],
+
+    // Why somebody is asked to bring a text themselves.
+    'why_asked' => [
+        'not_authorised' => 'لم يسمح أحد بقراءة هذا المصدر آليًا.',
+        'host_not_allowed' => 'عنوان هذا المصدر ليس في قائمة العناوين المسموح بقراءتها.',
+        'host_moved' => 'انتقل المصدر إلى عنوان لم يسمح به أحد.',
+        'not_encrypted' => 'العنوان غير آمن، فلا يُقرأ.',
+        'host_does_not_resolve' => 'تعذّر العثور على عنوان هذا المصدر.',
+        'address_is_not_public' => 'يقود العنوان إلى مكان غير عام.',
+        'too_many_redirects' => 'ظلّ المصدر يحيل القراءة إلى مكان آخر.',
+        'redirect_without_a_target' => 'أحال المصدر القراءة إلى مكان آخر دون أن يسمّيه.',
+        'not_found' => 'يقول المصدر إن هذه الصفحة غير موجودة.',
+        'refused_by_the_server' => 'رفض المصدر عرض الصفحة.',
+        'server_error' => 'كان المصدر متوقفًا وقت القراءة.',
+        'too_large' => 'الصفحة أكبر مما تقرؤه هذه المنصة.',
+        'not_a_document' => 'ما وصل ليس مستندًا.',
+        'did_not_complete' => 'لم تكتمل القراءة.',
+        'no_text_layer' => 'ما وصل صورة لصفحة، ولا كلمات فيها تُقرأ.',
+        'unreadable_text' => 'في ما وصل نص لا يمكن تمييزه.',
+        'empty' => 'لا كلمات في ما وصل.',
+        'unsupported' => 'لا قارئ هنا لما وصل.',
+        'failed' => 'تعذّرت قراءة ما وصل.',
+    ],
+
+    // Why a change in the law concerns an entity.
+    'impact' => [
+        'in_the_jurisdiction' => 'للكيان وجود حيث يسري هذا القانون.',
+        'a_rule_in_force_there_quotes_it' => 'قاعدة سارية حيث يوجد الكيان تستند إلى هذا النص.',
+        'owes_under_a_rule_that_cites_it' => 'عليه التزامات قررتها قاعدة تستشهد بهذا النص.',
+        'carries_on_an_activity_it_names' => 'يمارس نشاطًا تسمّيه تلك القاعدة.',
+    ],
+
+    // What could be done about a change.
+    'recommendation' => [
+        'review_rule' => 'اقرأ هذه القاعدة من جديد، فهي تستشهد بالنص الذي تغيّر',
+        'amend_rule' => 'عدّل هذه القاعدة',
+        'end_rule' => 'أنهِ العمل بهذه القاعدة',
+        'new_rule' => 'اكتب قاعدة جديدة',
+        'record_text' => 'سجّل النص الجديد نسخةً من المصدر',
+    ],
+
+    'recommendation_state' => [
+        'proposed' => 'مقترحة',
+        'accepted' => 'مقبولة',
+        'rejected' => 'لم يؤخذ بها',
+    ],
+
+    'recommendation_from' => [
+        'derived' => 'استُنتجت من القواعد التي تستشهد بالنص',
+        'person' => 'اقترحها شخص',
+        'ai_proposed' => 'صاغها المساعد ولم يؤكدها شخص',
+    ],
+
+    // Where two approved rules disagree.
+    'conflict' => [
+        'two_versions_of_one_rule' => 'تغطي هذا اليوم نسختان معتمدتان من قاعدة واحدة، ولا شيء يبيّن أيّهما حلّت محل الأخرى.',
+        'two_rules_for_one_question' => 'تجيب قاعدتان معتمدتان عن السؤال نفسه إجابتين مختلفتين لهذا اليوم.',
+    ],
+
+    // Whether anybody qualified signed for what is on record for a jurisdiction.
+    'certification' => [
+        'unknown' => 'لا مصدر رسميًا مسجَّل، فلا يمكن لأحد أن يقول ما الذي يسري هنا.',
+        'uncertified' => 'المصادر مسجَّلة ولم يوقّع عليها شخص مؤهل.',
+        'certified' => 'وقّع شخص مؤهل على النصوص والقواعد كما هي الآن.',
+        'lapsed' => 'سبق التوقيع عليها، ثم تغيّر نص أو قاعدة. لم يعد التوقيع يشملها.',
+    ],
+
+    // What a scheduled pass looks at.
+    'subject' => [
+        're_evaluation' => 'إعادة حساب ما عليه',
+        'regulatory_changes' => 'تغييرات القانون',
+        'sales' => 'المبيعات',
+        'tax_thresholds' => 'الحدود الضريبية',
+        'critical_risks' => 'المخاطر الحرجة',
+        'transactions' => 'المعاملات',
+        'missing_invoices' => 'الفواتير الناقصة',
+        'missing_documents' => 'المستندات الناقصة',
+        'reconciliations' => 'التسويات',
+        'obligations' => 'الالتزامات',
+        'financial_readiness' => 'الجاهزية المالية',
+        'risk' => 'المخاطر المفتوحة',
+        'tax' => 'الوضع الضريبي',
+        'international_transactions' => 'المعاملات الدولية',
+        'filings' => 'الإقرارات السنوية',
+        'renewals' => 'التجديدات',
+        'annual_audit' => 'التدقيق السنوي',
+    ],
+
+    // What came of one pass over one entity.
+    'run_state' => [
+        'running' => 'جارٍ',
+        'finished' => 'اكتمل',
+        'failed' => 'لم يكتمل',
+        'refused' => 'لم يُسمح بتشغيله',
+    ],
+
+    'run_why' => [
+        'it_did_not_finish' => 'توقف قبل أن يكتمل، فلا يُعرف ما كان سيجده.',
+    ],
+
+    'run_cause' => [
+        'schedule' => 'في موعده',
+        'rule_change' => 'بدأ العمل بقاعدة أو سُحبت',
+        'source_change' => 'اعتُمد تغيير في القانون',
+        'fact_change' => 'سُجّلت حقيقة عن الكيان',
+        'asked' => 'طلبه أحدهم',
+    ],
+
+    'research' => [
+        'off' => 'البحث المدفوع متوقف، فلم يُبحث عن شيء خارج هذه المنصة.',
+        'not_needed' => 'لم يكن هناك ما يحتاج إلى بحث.',
+        'done' => 'أُجري البحث المدفوع ضمن ميزانيته.',
+        'stopped_at_the_ceiling' => 'توقف البحث المدفوع عند ميزانيته، فبقيت أسئلة بلا بحث.',
+        'unavailable' => 'البحث المدفوع مفعَّل وتعذّر الوصول إليه.',
+    ],
+
+    // What was settled under a version of a rule that another now governs.
+    'restatement' => [
+        'open' => 'سُوّي بموجب نسخة من القاعدة لم تعد تحكم تواريخه. يلزم أن يقرر أحدهم هل يبقى كما هو.',
+        'left_as_it_was' => 'قرر أحدهم أن يبقى كما هو.',
+        'to_be_corrected' => 'قرر أحدهم وجوب تصحيحه لدى الجهة المختصة.',
+    ],
+
     'refusal' => [
         'something_else' => 'رُفض لسبب لا تملك هذه الشاشة صيغة له.',
         'evidence_not_found' => 'هذا الدليل غير مسجَّل هنا.',
@@ -183,5 +358,44 @@ return [
         'idempotency_key_holds_another_payload' => 'يوجد طلب مختلف بانتظار القرار في الأمر نفسه.',
         'empty' => 'حدّد المطلوب.',
         'scope_mismatch' => 'يخصّ هذا الطلب شركة أو كيانًا آخر.',
+        'missing' => 'تُرك حقل مطلوب فارغًا.',
+        'not_a_date' => 'هذا ليس تاريخًا.',
+        'already' => 'سبق أن بتّ أحدهم في هذا.',
+        'already_in_effect' => 'التغيير الذي لم يبدأ بعد يحتاج يومًا في المستقبل.',
+        'text_not_permitted_for_this_source' => 'لا تسمح الشروط المسجَّلة لهذا المصدر بحفظ نسخة من نصه.',
+        'not_this_sources_file' => 'هذا الملف يخصّ مصدرًا آخر.',
+        'the_text_is_empty' => 'لا كلمات فيه.',
+        'the_text_is_unreadable_text' => 'لا يمكن تمييز الكلمات فيه.',
+        'nobody_has_said_what_kind_of_change_it_is' => 'اقرأ التغيير وحدّد نوعه أولًا.',
+        'the_change_was_refused' => 'رُفض هذا التغيير، فلا يُبنى عليه شيء.',
+        'already_recorded_as_a_version' => 'سُجّل النص الجديد من قبل نسخةً من المصدر.',
+        'names_no_rule' => 'حدّد نسخة القاعدة المقصودة.',
+        'the_change_has_not_been_accepted' => 'لا تتغير قاعدة إلا بعد اعتماد التغيير نفسه.',
+        'names_no_pack_version' => 'حدّد مسودة الحزمة التي تُضاف إليها نسخة القاعدة الجديدة.',
+        'two_texts_for_one_version' => 'أدخل الكلمات أو حدّد النسخة المحفوظة، لا الاثنين معًا.',
+        'the_kept_text_has_been_altered' => 'لم تعد النسخة المحفوظة كما قُرئت، فلا يمكن استخدامها.',
+        'the_kept_text_has_no_words' => 'لا كلمات محفوظة لهذه النسخة، فلا تصلح نصًا.',
+        'no_accepted_text_to_sign_for' => 'لا نص معتمدًا مسجَّل لهذا النطاق، فلا شيء يُوقَّع عليه.',
+        'cites_nothing' => 'أدخل كلمات النص أو مرجعًا له.',
+        'period_out_of_order' => 'يومه الأخير يسبق يومه الأول.',
+        'not_a_language_code' => 'أدخل اللغة بحرفين.',
+        'translation_and_its_language_go_together' => 'أدخل الترجمة ولغتها معًا.',
+        'confidence_is_only_for_a_machine_reading' => 'درجة الثقة للقراءة الآلية وحدها.',
+        'effective_before_publication_must_be_declared_a_correction' => 'يبدأ العمل به قبل نشره. سجّله تصحيحًا إن كان ذلك صحيحًا.',
+        'supersedes_another_source' => 'يحلّ محل نسخة من مصدر آخر.',
+        'the_person_may_not_decide_a_change' => 'لا يملك هذا الشخص صلاحية البتّ في تغيير نص رسمي، فلا يُسند إليه.',
+        'no_host_to_fetch' => 'لا عنوان لهذا المصدر، فلا يمكن قراءته تلقائيًا.',
+        'source_not_accepted' => 'لم يعتمد أحد هذا المصدر بعد، فلا يُقرأ منه شيء.',
+        'not_a_draft' => 'لم يعد هذا الإصدار مسودة، فلا يمكن تغييره. سجّل إصدارًا جديدًا.',
+        'not_awaiting_acceptance' => 'هذا الإصدار لا ينتظر اعتمادًا.',
+        'another_version_is_already_in_force_from_that_date' => 'يبدأ إصدار معتمد آخر في اليوم نفسه. حدّد أيّهما يحلّ محلّ الآخر.',
+        'not_accepted' => 'لم يُعتمد هذا الإصدار قط، فلا شيء يُسحب.',
+        'no_change_was_detected' => 'لم تجد تلك القراءة فرقًا، فلا شيء يُراجَع.',
+        'already_reviewed' => 'راجعه أحدهم من قبل.',
+        'not_a_country_code' => 'هذا ليس رمز دولة من حرفين.',
+        'not_a_url' => 'هذا ليس عنوان موقع.',
+        'the_text_is_no_text_layer' => 'هو صورة لصفحة، فلا كلمات تُقارن. ارفع ملفًا فيه نص.',
+        'the_text_is_unsupported' => 'لا يوجد هنا قارئ لهذا النوع من الملفات.',
+        'the_text_is_failed' => 'تعذّرت قراءة الملف.',
     ],
 ];

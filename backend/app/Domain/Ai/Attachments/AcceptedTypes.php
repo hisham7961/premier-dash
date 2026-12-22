@@ -93,7 +93,9 @@ final class AcceptedTypes
      * @var array<string, list<string>>
      */
     public const SNIFFED = [
-        Kinds::TEXT => ['text/', 'application/json', 'application/csv', 'inode/x-empty'],
+        // fileinfo takes a text whose first word is "Article" for a newsgroup post, and that is how
+        // most laws begin.
+        Kinds::TEXT => ['text/', 'message/news', 'application/json', 'application/csv', 'inode/x-empty'],
         Kinds::DELIMITED => ['text/', 'application/json', 'application/csv', 'inode/x-empty'],
         Kinds::WORKBOOK => ['application/zip', 'application/vnd.openxmlformats', 'application/vnd.oasis'],
         Kinds::DOCUMENT => ['application/zip', 'application/vnd.openxmlformats'],

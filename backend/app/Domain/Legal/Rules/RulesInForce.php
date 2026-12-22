@@ -9,6 +9,7 @@ use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 
 /**
  * Which approved rules speak on a date — the one walk from a jurisdiction to the rule versions
@@ -155,15 +156,22 @@ final class RulesInForce
      * where the starts are equal the pair is returned as ambiguous. Choosing by id or by the order
      * rows came back in would be this platform deciding which law applied by an accident of storage.
      *
+     * ## Two clocks
+     *
+     * `$date` is when the law speaks. `$knownAt` is when this platform is asked: given a past
+     * instant, the answer is the one it would have given then, before whatever it has learned since.
+     * Both are needed to explain an old filing, because "that was the law" and "that was what we
+     * knew of the law" are different defences.
+     *
      * @param  list<string>  $kinds  `RuleOutcome` kinds the caller can act on
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
-    public function governingOn(int $jurisdictionId, string $date, array $kinds): array
+    public function governingOn(int $jurisdictionId, string $date, array $kinds, ?CarbonInterface $knownAt = null): array
     {
-        return $this->settledOn($this->historyOf($jurisdictionId, $kinds), $date);
+        return $this->settledOn($this->historyOf($jurisdictionId, $kinds, $knownAt), $date);
     }
 
     /**
@@ -251,15 +259,22 @@ final class RulesInForce
      * every version of these rules, readable or not, because a chain with a link missing in the
      * middle is two chains, and two chains is an ambiguity nobody created.
      *
+     * With an instant, whatever was put in force after it is left out, and so is every replacement
+     * and withdrawal made after it. A version whose day of activation nobody recorded was not known
+     * on any past day this can vouch for, so it is left out as well.
+     *
      * @param  list<string>  $kinds
      * @return array{
      *     packs: array<int, CountryPackVersion>,
+     *     pack_replaced_by: array<int, ?int>,
+     *     withdrawn: array<int, bool>,
      *     rules: list<LegalRuleVersion>,
      *     replaced_by: array<int, ?int>,
      * }
      */
-    private function historyOf(int $jurisdictionId, array $kinds): array
+    private function historyOf(int $jurisdictionId, array $kinds, ?CarbonInterface $knownAt = null): array
     {
+        $known = static fn (mixed $at): bool => $knownAt === null || ($at !== null && $at <= $knownAt);
         $packs = [];
 
         $packVersions = CountryPackVersion::query()
@@ -269,7 +284,9 @@ final class RulesInForce
             ->get();
 
         foreach ($packVersions as $packVersion) {
-            $packs[(int) $packVersion->id] = $packVersion;
+            if ($known($packVersion->activated_at)) {
+                $packs[(int) $packVersion->id] = $packVersion;
+            }
         }
 
         $rules = [];
@@ -282,31 +299,47 @@ final class RulesInForce
             ->get();
 
         foreach ($versions as $version) {
-            if ($version->rule instanceof LegalRule && in_array($version->rule->kind, $kinds, true)) {
+            if ($version->rule instanceof LegalRule && in_array($version->rule->kind, $kinds, true) && $known($version->activated_at)) {
                 $rules[] = $version;
             }
         }
 
-        $replacedBy = [];
-
-        $links = LegalRuleVersion::query()
+        $chain = LegalRuleVersion::query()
             ->whereIn('legal_rule_id', array_unique(array_map(
                 static fn (LegalRuleVersion $version): int => (int) $version->legal_rule_id,
                 $rules,
             )))
-            ->pluck('superseded_by_id', 'id');
+            ->get(['id', 'superseded_by_id', 'activated_at'])
+            ->keyBy('id');
 
-        foreach ($links as $id => $successor) {
-            $replacedBy[(int) $id] = $successor === null ? null : (int) $successor;
+        $replacedBy = [];
+
+        foreach ($chain as $link) {
+            $successor = $link->superseded_by_id === null ? null : (int) $link->superseded_by_id;
+            $replacedBy[(int) $link->id] = $successor !== null && $known($chain->get($successor)?->activated_at) ? $successor : null;
         }
 
-        return ['packs' => $packs, 'rules' => $rules, 'replaced_by' => $replacedBy];
+        $packReplacedBy = $withdrawn = [];
+
+        foreach ($packs as $id => $pack) {
+            $successor = $pack->superseded_by_id === null ? null : (int) $pack->superseded_by_id;
+            $packReplacedBy[$id] = $successor !== null && ($knownAt === null || isset($packs[$successor])) ? $successor : null;
+            $withdrawn[$id] = $pack->wasWithdrawn() && $known($pack->withdrawn_at);
+        }
+
+        return [
+            'packs' => $packs,
+            'pack_replaced_by' => $packReplacedBy,
+            'withdrawn' => $withdrawn,
+            'rules' => $rules,
+            'replaced_by' => $replacedBy,
+        ];
     }
 
     /**
      * One date, answered from a history already read.
      *
-     * @param  array{packs: array<int, CountryPackVersion>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
+     * @param  array{packs: array<int, CountryPackVersion>, pack_replaced_by: array<int, ?int>, withdrawn: array<int, bool>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
@@ -314,11 +347,6 @@ final class RulesInForce
      */
     private function settledOn(array $history, string $date): array
     {
-        $packLinks = array_map(
-            static fn (CountryPackVersion $pack): ?int => $pack->superseded_by_id === null ? null : (int) $pack->superseded_by_id,
-            $history['packs'],
-        );
-
         /** @var array<int, array<int, true>> $carried which rules each pack version carries */
         $carried = [];
 
@@ -337,7 +365,7 @@ final class RulesInForce
                 continue;
             }
 
-            foreach (self::successorsOf((int) $pack->id, $packLinks) as $later) {
+            foreach (self::successorsOf((int) $pack->id, $history['pack_replaced_by']) as $later) {
                 $replacement = $history['packs'][$later] ?? null;
 
                 if ($replacement?->spokeOn($date) === true && ! isset($carried[$later][$rule])) {
@@ -385,7 +413,7 @@ final class RulesInForce
                 continue;
             }
 
-            if (! $history['packs'][(int) $leaders[0]->country_pack_version_id]->wasWithdrawn()) {
+            if (! $history['withdrawn'][(int) $leaders[0]->country_pack_version_id]) {
                 $governing[] = [$rule, $leaders[0]];
             }
         }

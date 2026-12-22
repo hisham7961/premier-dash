@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Models\LegalEntity;
+use App\Models\LegalMonitoringRun;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Work out what one legal entity owes, on a schedule.
@@ -62,7 +65,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         return 300;
     }
 
-    public function handle(ObligationEngine $engine, LegalEntityContext $context): void
+    public function handle(ObligationEngine $engine, LegalEntityContext $context, MonitoringRuns $runs): void
     {
         // The queue runs as nobody, so the entity this job was given could not be read at all under
         // the scope. Lifted around the lookup only; the engine lifts again around its own walk, and
@@ -80,10 +83,16 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             return;
         }
 
+        $run = $context->runUnscoped(fn (): LegalMonitoringRun => $runs->begin(
+            $entity, LegalMonitoringRun::RE_EVALUATION, $this->slot(), LegalMonitoringRun::BY_SCHEDULE,
+        ));
+
         $summary = $engine->evaluateEntity(
             $entity,
             $this->asOf === null ? null : CarbonImmutable::parse($this->asOf),
         );
+
+        $context->runUnscoped(fn () => $runs->finish($run, $summary['recorded'] + $summary['refreshed'], []));
 
         if ($summary['declined'] !== []) {
             // Every refusal to derive is worth a line: a rule stating no period, a fiscal year for an
@@ -126,5 +135,27 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             // answer is no is a flag that has to be noticed to be read.
             'complete' => $summary['complete'],
         ]);
+    }
+
+    /** An evaluation that was cut off is on record as one, for whoever asks why a status is old. */
+    public function failed(?Throwable $e): void
+    {
+        app(LegalEntityContext::class)->runUnscoped(function (): void {
+            $run = LegalMonitoringRun::query()
+                ->where('legal_entity_id', $this->legalEntityId)
+                ->where('subject', LegalMonitoringRun::RE_EVALUATION)
+                ->where('slot', $this->slot())
+                ->where('state', LegalMonitoringRun::RUNNING)
+                ->first();
+
+            if ($run instanceof LegalMonitoringRun) {
+                app(MonitoringRuns::class)->fail($run);
+            }
+        });
+    }
+
+    private function slot(): string
+    {
+        return 'day:'.($this->asOf ?? CarbonImmutable::now()->toDateString());
     }
 }

@@ -7,11 +7,17 @@ namespace App\Domain\Legal;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Fetch\FetchOutcome;
+use App\Domain\Legal\Monitoring\EvidenceRequests;
+use App\Domain\Legal\Monitoring\SourceChanges;
+use App\Domain\Legal\Monitoring\SourceTexts;
+use App\Models\AiAttachment;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalSource;
+use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +60,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class SourceRegistry
 {
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(
+        private readonly ApprovalGate $approvals,
+        private readonly SourceTexts $texts,
+        private readonly SourceChanges $changes,
+        private readonly EvidenceRequests $requests,
+    ) {}
 
     /**
      * What is wrong with a proposed source, or an empty list.
@@ -293,6 +304,26 @@ final class SourceRegistry
     }
 
     /**
+     * Name the person who reads what changes in this source, or nobody.
+     *
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function nameReader(LegalSource $source, ?User $reader, User $by): array
+    {
+        if ($reader !== null && ! SourceChanges::mayReadChanges($reader)) {
+            return [null, ['the_person_may_not_decide_a_change']];
+        }
+
+        $source->forceFill([
+            'reader_id' => $reader?->id,
+            'reader_named_by' => $reader === null ? null : $by->id,
+            'reader_named_at' => $reader === null ? null : now(),
+        ])->save();
+
+        return [$source->fresh(['reader', 'readerNamer']), []];
+    }
+
+    /**
      * Record the result of a monitoring check. §8's "Monitor source outages/staleness".
      *
      * A failure does not reset `last_succeeded_at`: staleness is measured from the last time the
@@ -368,9 +399,22 @@ final class SourceRegistry
 
         $text = isset($attributes['original_text']) ? trim((string) $attributes['original_text']) : '';
         $evidence = isset($attributes['evidence_reference']) ? trim((string) $attributes['evidence_reference']) : '';
+        $kept = $attributes['legal_source_text_id'] ?? null;
 
-        if ($text === '' && $evidence === '') {
+        if ($text === '' && $evidence === '' && $kept === null) {
             $problems[] = 'cites_nothing';
+        }
+
+        if ($kept !== null) {
+            $copy = LegalSourceText::query()->where('legal_source_id', $source->id)->find((int) $kept);
+
+            $problems = [...$problems, ...match (true) {
+                $copy === null => ['unknown:source_text'],
+                $text !== '' => ['two_texts_for_one_version'],
+                ! $copy->isIntact() => ['the_kept_text_has_been_altered'],
+                $copy->body === null => ['the_kept_text_has_no_words'],
+                default => [],
+            }];
         }
 
         // §8's "terms/licensing respect", enforced where the text would be stored rather than
@@ -470,10 +514,25 @@ final class SourceRegistry
 
         $text = isset($attributes['original_text']) ? trim((string) $attributes['original_text']) : '';
         $evidence = isset($attributes['evidence_reference']) ? trim((string) $attributes['evidence_reference']) : '';
+        $kept = isset($attributes['legal_source_text_id'])
+            ? LegalSourceText::query()->find((int) $attributes['legal_source_text_id'])
+            : null;
+
+        if ($text !== '') {
+            [$kept, $problems] = $this->texts->keepTyped($source, $text, $by);
+
+            if ($kept === null) {
+                return [null, $problems];
+            }
+        }
+
+        $text = (string) $kept?->words();
         $digestSubject = $text !== '' ? $text : $evidence;
 
         $version = LegalSourceVersion::query()->create([
             'legal_source_id' => $source->id,
+            'legal_source_text_id' => $kept?->id,
+            'text_came_from' => $kept->came_from ?? LegalSourceText::TYPED,
             'version_label' => trim((string) $attributes['version_label']),
             'document_identifier' => isset($attributes['document_identifier'])
                 ? trim((string) $attributes['document_identifier']) ?: null
@@ -647,6 +706,7 @@ final class SourceRegistry
                 $predecessor->forceFill([
                     'status' => LegalSourceVersion::SUPERSEDED,
                     'superseded_by_id' => $version->id,
+                    'superseded_at' => now(),
                 ])->save();
             }
         });
@@ -746,33 +806,32 @@ final class SourceRegistry
      * `legal_source_checks_change_is_answerable`, so a later caller cannot write `false` onto a
      * refused check even by mistake.
      *
+     * ## What it is compared with
+     *
+     * The words are compared, never the page: a menu or a date in a footer is not law. They are
+     * compared with the version in force where that version was itself read from the source, and
+     * otherwise with the last copy that was, because one article somebody typed and the whole page
+     * it came from differ every day without anything having changed.
+     *
      * @return array{0: ?LegalSourceCheck, 1: list<string>}
      */
     public function recordFetch(LegalSource $source, FetchOutcome $outcome): array
     {
-        $comparedTo = null;
-        $changed = null;
-        $contentDigest = null;
-        $normalisedDigest = null;
+        $reading = $this->texts->readingOf($outcome);
+        $words = $reading?->words;
+        $body = (string) $outcome->body;
+        $inForce = $this->currentVersion($source);
+        $copy = $this->texts->lastComparable($source, LegalSourceText::FETCHED);
 
-        if ($outcome->ok && $outcome->body !== null) {
-            $contentDigest = SourceDigest::content($outcome->body);
-            $normalisedDigest = SourceDigest::normalised($outcome->body);
-            $comparedTo = $this->currentVersion($source);
+        [$version, $against] = $words === null ? [null, null] : $this->comparedWith($inForce, $copy);
+        $digest = $words === null ? null : SourceDigest::normalised($words);
+        $changed = match (true) {
+            $version !== null => $version->normalised_digest !== $digest,
+            $against !== null => $against->normalised_digest !== $digest,
+            default => null,
+        };
 
-            if ($comparedTo !== null) {
-                $changed = $comparedTo->normalised_digest !== $normalisedDigest;
-            }
-        }
-
-        $check = DB::transaction(function () use (
-            $source,
-            $outcome,
-            $comparedTo,
-            $changed,
-            $contentDigest,
-            $normalisedDigest,
-        ): LegalSourceCheck {
+        [$check, $change] = DB::transaction(function () use ($source, $outcome, $reading, $body, $version, $against, $inForce, $copy, $digest, $changed): array {
             $check = LegalSourceCheck::query()->create([
                 'legal_source_id' => $source->id,
                 'checked_at' => now(),
@@ -782,9 +841,11 @@ final class SourceRegistry
                 'bytes' => $outcome->ok ? $outcome->bytes : null,
                 'redirect_hops' => $outcome->hops,
                 'final_url' => $outcome->finalUrl,
-                'content_digest' => $contentDigest,
-                'normalised_digest' => $normalisedDigest,
-                'compared_to_version_id' => $comparedTo?->id,
+                'content_digest' => $reading === null ? null : SourceDigest::content($body),
+                // A document nobody could read is known by its bytes alone.
+                'normalised_digest' => $reading === null ? null : ($digest ?? SourceDigest::content($body)),
+                'compared_to_version_id' => $version?->id,
+                'compared_to_text_id' => $against?->id,
                 'changed' => $changed,
             ]);
 
@@ -792,10 +853,127 @@ final class SourceRegistry
             // history can never disagree about whether a check happened.
             $this->recordCheck($source, $outcome->ok, $outcome->reason);
 
-            return $check;
+            if ($reading === null) {
+                $this->requests->askAfter($source, $check, null);
+
+                return [$check, null];
+            }
+
+            $isNew = $digest === null || $copy?->normalised_digest !== $digest;
+            $text = $isNew ? $this->texts->keepFetched($source, $check, $outcome, $reading) : $copy;
+            $this->requests->askAfter($source, $check, $text);
+
+            return [$check, $changed === true
+                ? $this->changes->notice($source, $text, $inForce, $isNew ? $copy : null, LegalSourceChange::BY_MONITORING, $check)
+                : null];
         });
 
+        // Outside the transaction: what a change means is worked out from it, and a failure there
+        // must not lose the observation it was worked out from.
+        if ($change !== null) {
+            $this->changes->follow($change);
+        }
+
         return [$check->fresh(), []];
+    }
+
+    /**
+     * A text a person brought, uploaded or typed, compared the same way a fetched one is.
+     *
+     * @return array{0: ?LegalSourceText, 1: list<string>, 2: ?LegalSourceChange}
+     */
+    public function recordText(LegalSource $source, AiAttachment|string $given, User $by): array
+    {
+        $inForce = $this->currentVersion($source);
+        $typed = is_string($given);
+        $copy = $this->texts->lastComparable($source, $typed ? LegalSourceText::TYPED : LegalSourceText::UPLOADED);
+
+        [$text, $problems, $change] = DB::transaction(function () use ($source, $given, $by, $typed, $inForce, $copy): array {
+            [$text, $problems] = $typed
+                ? $this->texts->keepTyped($source, $given, $by)
+                : $this->texts->keepUploaded($source, $given, $by);
+
+            if (! $text instanceof LegalSourceText) {
+                return [null, $problems, null];
+            }
+
+            $this->requests->answerWith($text, $by);
+
+            if ($text->normalised_digest === null) {
+                return [$text, [], null];
+            }
+
+            [$version, $against] = $this->comparedWith($inForce, $copy);
+            $before = $version->normalised_digest ?? $against?->normalised_digest;
+
+            return [$text, [], $before !== null && $before !== $text->normalised_digest
+                ? $this->changes->notice($source, $text, $inForce, $against, $typed ? LegalSourceChange::BY_TYPING : LegalSourceChange::BY_UPLOAD, null, $by)
+                : null];
+        });
+
+        if ($change !== null) {
+            $this->changes->follow($change);
+        }
+
+        return [$text, $problems, $change];
+    }
+
+    /**
+     * Put the new words of a change forward as the source's next version. A draft, like any other.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function recordVersionFrom(LegalSourceChange $change, array $attributes, User $by): array
+    {
+        if ($change->state === LegalSourceChange::REFUSED) {
+            return [null, ['the_change_was_refused']];
+        }
+
+        if ($change->recorded_version_id !== null) {
+            return [null, ['already_recorded_as_a_version']];
+        }
+
+        if (! $change->isRead()) {
+            return [null, ['nobody_has_said_what_kind_of_change_it_is']];
+        }
+
+        /** @var LegalSource $source */
+        $source = $change->source;
+        $kept = $change->afterText?->state === LegalSourceText::READ;
+
+        return DB::transaction(function () use ($change, $attributes, $by, $source, $kept): array {
+            [$version, $problems] = $this->recordVersion($source, [
+                'change_kind' => $change->change_kind === 'new_instrument' ? 'initial' : $change->change_kind,
+                'effective_from' => $change->takes_effect_on?->toDateString(),
+                'supersedes_id' => $change->before_version_id,
+                'retrieved_at' => $change->afterText?->obtained_at,
+                ...$attributes,
+                ...($kept ? ['legal_source_text_id' => $change->after_text_id, 'original_text' => null] : []),
+            ], $by);
+
+            if ($version !== null) {
+                $change->forceFill(['recorded_version_id' => $version->id])->save();
+            }
+
+            return [$version, $problems];
+        });
+    }
+
+    /**
+     * @return array{0: ?LegalSourceVersion, 1: ?LegalSourceText} at most one of the two
+     */
+    private function comparedWith(?LegalSourceVersion $inForce, ?LegalSourceText $copy): array
+    {
+        $hasWords = $inForce?->original_text !== null;
+
+        if ($hasWords && ($copy === null
+            || $inForce->text_came_from !== LegalSourceText::TYPED
+            || $inForce->normalised_digest === $copy->normalised_digest)) {
+            return [$inForce, null];
+        }
+
+        return [null, $copy];
     }
 
     /**

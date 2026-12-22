@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Work;
 
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceChange;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -363,6 +365,20 @@ final class TaskBoard
                     // whichever jurisdiction holds id 1.
                     'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
                 ],
+                [],
+            ];
+        }
+
+        // The law is the same for everybody, so work on reading it belongs to nobody's company. What a
+        // change means for one entity is worked out separately and read through that entity.
+        if ($subject instanceof LegalSourceChange || $subject instanceof LegalRuleVersion) {
+            $jurisdictionId = $subject instanceof LegalSourceChange
+                ? $subject->source?->jurisdiction_id
+                : $subject->packVersion?->pack?->jurisdiction_id;
+
+            return [
+                Task::SCOPE_GLOBAL,
+                ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
                 [],
             ];
         }

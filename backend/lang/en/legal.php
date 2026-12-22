@@ -312,6 +312,8 @@ return [
     'approval_operation' => [
         'legal.rule_version.activate' => 'Put a reviewed rule version in force',
         'legal.source_version.accept' => 'Accept a source version as the text a rule may cite',
+        'legal.source_change.accept' => 'Accept a difference in an official text as a change in the law',
+        'legal.jurisdiction.certify' => 'Sign for what is on record for a jurisdiction',
         'legal.country_pack.publish' => 'Publish a country pack version',
         'legal.obligation.close' => 'Close an obligation',
         'legal.obligation_evidence.accept' => 'Accept evidence that an obligation was met or was not',

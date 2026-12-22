@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal\Concerns;
 
-use App\Domain\Legal\Refusal;
 use App\Domain\Legal\Status\StatusView;
 use App\Models\LegalObligation;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +14,8 @@ use Illuminate\Http\JsonResponse;
  */
 trait AnswersForAnObligation
 {
+    use SaysWhyRefused;
+
     /** Through the model's own scope, so one belonging to an entity out of reach is simply not there. */
     private function obligation(int $id): ?LegalObligation
     {
@@ -24,16 +25,6 @@ trait AnswersForAnObligation
     private function notThere(): JsonResponse
     {
         return response()->json(['message' => __('legal.obligation_not_found')], 404);
-    }
-
-    /** @param  list<string>  $problems */
-    private function refused(array $problems): JsonResponse
-    {
-        return response()->json([
-            'message' => __('monitoring.it_was_refused'),
-            'problems' => $problems,
-            'reasons' => Refusal::explain($problems),
-        ], in_array('not_permitted', $problems, true) ? 403 : 422);
     }
 
     /** @return array<string, mixed> */

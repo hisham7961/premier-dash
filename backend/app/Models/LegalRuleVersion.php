@@ -103,6 +103,9 @@ class LegalRuleVersion extends Model
             'effective_to' => 'date',
             'reviewed_at' => 'datetime',
             'recorded_at' => 'datetime',
+            // When this platform started and stopped answering with it, which is not when the law did.
+            'activated_at' => 'immutable_datetime',
+            'superseded_at' => 'immutable_datetime',
             // A string, not a float, for the reason `LegalSourceVersion::$confidence` is one.
             'confidence' => 'decimal:3',
         ];

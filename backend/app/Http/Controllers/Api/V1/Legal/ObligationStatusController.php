@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Status\ConfirmedCritical;
 use App\Domain\Legal\Status\EvaluationReplay;
 use App\Domain\Legal\Status\MissingFacts;
@@ -43,9 +44,18 @@ final class ObligationStatusController extends Controller
             'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
         ]);
 
+        $report = $this->report->of($legalEntity, $only);
+
         return response()->json([
-            'data' => $this->report->of($legalEntity, $only),
-            'meta' => StatusReport::method() + ['limit' => StatusReport::LIMIT],
+            'data' => $report,
+            'meta' => StatusReport::method() + [
+                'limit' => StatusReport::LIMIT,
+                // How far the texts behind each rule were checked, once per rule version.
+                'rule_trust' => (object) RuleProvenance::of(array_map(
+                    static fn (array $row): ?int => $row['rule_version']['id'] ?? null,
+                    $report['rows'],
+                )),
+            ],
         ]);
     }
 

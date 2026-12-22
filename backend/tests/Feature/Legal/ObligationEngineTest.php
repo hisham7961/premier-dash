@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationPeriod;
@@ -1607,7 +1608,7 @@ final class ObligationEngineTest extends TestCase
         $other = $this->secondEntity();
 
         (new EvaluateLegalObligations((int) $entity->id, '2026-12-20'))
-            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class));
+            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class), app(MonitoringRuns::class));
 
         self::assertSame(1, LegalObligation::query()->withoutLegalEntityScope()->count());
         self::assertSame(
@@ -1632,7 +1633,7 @@ final class ObligationEngineTest extends TestCase
         // job directly, or an entity was registered when the job was queued and planned by the time
         // it ran. Both are ordinary, and the guard belongs in the job because the job is what writes.
         (new EvaluateLegalObligations((int) $planned->id))
-            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class));
+            ->handle(app(ObligationEngine::class), app(LegalEntityContext::class), app(MonitoringRuns::class));
 
         self::assertSame(
             0,
@@ -1653,7 +1654,7 @@ final class ObligationEngineTest extends TestCase
         self::assertFalse($context->isUnscoped(), 'the scope was already lifted before the job ran');
 
         (new EvaluateLegalObligations((int) $entity->id))
-            ->handle(app(ObligationEngine::class), $context);
+            ->handle(app(ObligationEngine::class), $context, app(MonitoringRuns::class));
 
         // `runUnscoped` restores the previous state in a `finally`, and this is the assertion that
         // says so: a job that left the scope lifted would hand the next request in the same worker

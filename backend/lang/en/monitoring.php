@@ -117,6 +117,181 @@ return [
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
     ],
 
+    // How far a source can still be relied on.
+    'source_health' => [
+        'current' => 'Read on time, and it still says what is on record.',
+        'not_watched' => 'Nobody watches it, so nobody would notice if it changed.',
+        'overdue' => 'It should have been read again by now, so it may have changed.',
+        'out_of_reach' => 'It could not be read the last several times.',
+        'withdrawn' => 'It is no longer published.',
+        'never_read' => 'It is on the list and has never been read.',
+    ],
+
+    // How far a text or a rule was checked.
+    'verification' => [
+        'human_verified' => 'A person compared it with the official text.',
+        'machine_checked' => 'A machine compared it. No person has.',
+        'unverified' => 'Nobody has compared it with the official text.',
+        'unknown' => 'Nothing is recorded about where it came from or whether anybody checked it.',
+        'disputed' => 'Somebody disputes that this is what the official text says.',
+    ],
+
+    // What kind of difference it is, once a person has read it.
+    'change_kind' => [
+        'unclassified' => 'Nobody has read it yet',
+        'amendment' => 'The text was amended',
+        'repeal' => 'The text was repealed',
+        'new_instrument' => 'A new text',
+        'future_effective' => 'Announced, and not in force yet',
+        'correction' => 'A correction of a mistake',
+        'reissue' => 'The same law, issued again',
+    ],
+
+    'change_state' => [
+        'open' => 'Waiting for a decision',
+        'accepted' => 'Accepted as a change in the law',
+        'refused' => 'Refused. It is not a change in the law',
+    ],
+
+    'found_by' => [
+        'monitoring' => 'Found by the scheduled reading',
+        'upload' => 'Found in a file somebody uploaded',
+        'typed' => 'Found in a text somebody typed',
+    ],
+
+    // What came of reading a copy of an official text.
+    'text_state' => [
+        'read' => 'The words were read and are kept.',
+        'not_kept' => 'The words were read. The source does not allow a copy, so only their fingerprint is kept.',
+        'no_text_layer' => 'The file is a picture of a page, so there are no words to read in it.',
+        'unreadable_text' => 'The file holds text that cannot be made out.',
+        'empty' => 'The file holds no words.',
+        'unsupported' => 'There is no reader here for this kind of file.',
+        'failed' => 'The file could not be read.',
+    ],
+
+    // Why somebody is asked to bring a text themselves.
+    'why_asked' => [
+        'not_authorised' => 'Nobody has allowed this source to be read automatically.',
+        'host_not_allowed' => 'The address of this source is not on the list that may be read.',
+        'host_moved' => 'The source moved to an address nobody has allowed.',
+        'not_encrypted' => 'The address is not a secure one, so it is not read.',
+        'host_does_not_resolve' => 'The address of this source could not be found.',
+        'address_is_not_public' => 'The address leads somewhere that is not public.',
+        'too_many_redirects' => 'The source kept sending the reader somewhere else.',
+        'redirect_without_a_target' => 'The source sent the reader elsewhere without saying where.',
+        'not_found' => 'The source says that this page is not there.',
+        'refused_by_the_server' => 'The source refused to show the page.',
+        'server_error' => 'The source was not working when it was read.',
+        'too_large' => 'The page is larger than this platform reads.',
+        'not_a_document' => 'What came back is not a document.',
+        'did_not_complete' => 'The reading did not finish.',
+        'no_text_layer' => 'What came back is a picture of a page, with no words to read.',
+        'unreadable_text' => 'What came back holds text that cannot be made out.',
+        'empty' => 'What came back holds no words.',
+        'unsupported' => 'There is no reader here for what came back.',
+        'failed' => 'What came back could not be read.',
+    ],
+
+    // Why a change in the law concerns an entity.
+    'impact' => [
+        'in_the_jurisdiction' => 'The entity is present where this law applies.',
+        'a_rule_in_force_there_quotes_it' => 'A rule in force where the entity is quotes this text.',
+        'owes_under_a_rule_that_cites_it' => 'It has duties decided by a rule that quotes this text.',
+        'carries_on_an_activity_it_names' => 'It carries on an activity that such a rule names.',
+    ],
+
+    // What could be done about a change.
+    'recommendation' => [
+        'review_rule' => 'Read this rule again. It quotes the text that changed',
+        'amend_rule' => 'Change this rule',
+        'end_rule' => 'End this rule',
+        'new_rule' => 'Write a new rule',
+        'record_text' => 'Record the new text as a version of the source',
+    ],
+
+    'recommendation_state' => [
+        'proposed' => 'Proposed',
+        'accepted' => 'Accepted',
+        'rejected' => 'Not followed',
+    ],
+
+    'recommendation_from' => [
+        'derived' => 'Worked out from which rules quote the text',
+        'person' => 'Proposed by a person',
+        'ai_proposed' => 'Drafted by the assistant. No person has confirmed it',
+    ],
+
+    // Where two approved rules disagree.
+    'conflict' => [
+        'two_versions_of_one_rule' => 'Two approved versions of one rule cover this day, and nothing says which replaced which.',
+        'two_rules_for_one_question' => 'Two approved rules answer the same question differently for this day.',
+    ],
+
+    // Whether anybody qualified signed for what is on record for a jurisdiction.
+    'certification' => [
+        'unknown' => 'No official source is recorded, so nobody can say what applies here.',
+        'uncertified' => 'Sources are recorded and no qualified person has signed for them.',
+        'certified' => 'A qualified person signed for the texts and rules as they stand.',
+        'lapsed' => 'It was signed for, and a text or a rule has changed since. The signature no longer covers it.',
+    ],
+
+    // What a scheduled pass looks at.
+    'subject' => [
+        're_evaluation' => 'What it owes, worked out again',
+        'regulatory_changes' => 'Changes in the law',
+        'sales' => 'Sales',
+        'tax_thresholds' => 'Tax thresholds',
+        'critical_risks' => 'Critical risks',
+        'transactions' => 'Transactions',
+        'missing_invoices' => 'Missing invoices',
+        'missing_documents' => 'Missing documents',
+        'reconciliations' => 'Reconciliations',
+        'obligations' => 'Obligations',
+        'financial_readiness' => 'Financial readiness',
+        'risk' => 'Open risks',
+        'tax' => 'Tax position',
+        'international_transactions' => 'International transactions',
+        'filings' => 'Annual filings',
+        'renewals' => 'Renewals',
+        'annual_audit' => 'Annual audit',
+    ],
+
+    // What came of one pass over one entity.
+    'run_state' => [
+        'running' => 'Running',
+        'finished' => 'Finished',
+        'failed' => 'Did not finish',
+        'refused' => 'Was not allowed to run',
+    ],
+
+    'run_why' => [
+        'it_did_not_finish' => 'It stopped before it finished. Nothing it would have found is known.',
+    ],
+
+    'run_cause' => [
+        'schedule' => 'On schedule',
+        'rule_change' => 'A rule was put in force or taken back',
+        'source_change' => 'A change in the law was accepted',
+        'fact_change' => 'A fact about the entity was recorded',
+        'asked' => 'Somebody asked for it',
+    ],
+
+    'research' => [
+        'off' => 'Paid research is turned off, so nothing was looked up outside this platform.',
+        'not_needed' => 'Nothing needed looking up.',
+        'done' => 'Paid research was done within its budget.',
+        'stopped_at_the_ceiling' => 'Paid research stopped at its budget, so some questions were not looked up.',
+        'unavailable' => 'Paid research is turned on and could not be reached.',
+    ],
+
+    // What was settled under a version of a rule that another now governs.
+    'restatement' => [
+        'open' => 'It was settled under a version of the rule that no longer governs its dates. Somebody has to say whether it stands.',
+        'left_as_it_was' => 'Somebody decided that it stands as it was.',
+        'to_be_corrected' => 'Somebody decided that it has to be corrected with the authority.',
+    ],
+
     // Why something was refused, by the code the server answers with.
     'refusal' => [
         'something_else' => 'It was refused for a reason this screen has no words for.',
@@ -189,5 +364,44 @@ return [
         'idempotency_key_holds_another_payload' => 'A different request is already waiting for this.',
         'empty' => 'Say what is being asked for.',
         'scope_mismatch' => 'The request belongs to another company or entity.',
+        'missing' => 'Something needed here was left blank.',
+        'not_a_date' => 'That is not a date.',
+        'already' => 'Somebody already decided this.',
+        'already_in_effect' => 'A change that is still to come needs a day in the future.',
+        'text_not_permitted_for_this_source' => 'The terms recorded for this source do not allow a copy of its text to be kept.',
+        'not_this_sources_file' => 'That file belongs to another source.',
+        'the_text_is_empty' => 'There are no words in it.',
+        'the_text_is_unreadable_text' => 'The words in it cannot be made out.',
+        'nobody_has_said_what_kind_of_change_it_is' => 'Read the change and say what kind it is first.',
+        'the_change_was_refused' => 'This change was refused, so nothing more is done with it.',
+        'already_recorded_as_a_version' => 'The new text is already recorded as a version of the source.',
+        'names_no_rule' => 'Name the rule version it is about.',
+        'the_change_has_not_been_accepted' => 'A rule is changed only after the change itself has been accepted.',
+        'names_no_pack_version' => 'Name the draft pack version the new rule version goes into.',
+        'two_texts_for_one_version' => 'Give the words or name the kept copy, not both.',
+        'the_kept_text_has_been_altered' => 'The kept copy is no longer what was read, so it cannot be used.',
+        'the_kept_text_has_no_words' => 'No words are kept for that copy, so it cannot stand as the text.',
+        'no_accepted_text_to_sign_for' => 'No accepted text is on record for this jurisdiction, so there is nothing to sign for.',
+        'cites_nothing' => 'Give the words of the text, or a reference to it.',
+        'period_out_of_order' => 'Its last day is before its first.',
+        'not_a_language_code' => 'Give the language as two letters.',
+        'translation_and_its_language_go_together' => 'Give the translation and its language together.',
+        'confidence_is_only_for_a_machine_reading' => 'Only a machine reading carries a confidence.',
+        'effective_before_publication_must_be_declared_a_correction' => 'It takes effect before it was published. Record it as a correction if that is right.',
+        'supersedes_another_source' => 'It replaces a version of a different source.',
+        'the_person_may_not_decide_a_change' => 'That person may not decide a change in an official text, so it cannot be left with them.',
+        'no_host_to_fetch' => 'This source has no address to read, so it cannot be read automatically.',
+        'source_not_accepted' => 'Nobody has accepted this source yet, so nothing may be read from it.',
+        'not_a_draft' => 'This version is no longer a draft, so it cannot be changed. Record a new version.',
+        'not_awaiting_acceptance' => 'This version is not waiting to be accepted.',
+        'another_version_is_already_in_force_from_that_date' => 'Another accepted version starts on the same day. Say which one it replaces.',
+        'not_accepted' => 'This version was never accepted, so there is nothing to take back.',
+        'no_change_was_detected' => 'That reading found no difference, so there is nothing to review.',
+        'already_reviewed' => 'Somebody has already reviewed it.',
+        'not_a_country_code' => 'That is not a two-letter country code.',
+        'not_a_url' => 'That is not a web address.',
+        'the_text_is_no_text_layer' => 'It is a picture of a page, so there are no words to compare. Upload a file with text in it.',
+        'the_text_is_unsupported' => 'There is no reader here for that kind of file.',
+        'the_text_is_failed' => 'The file could not be read.',
     ],
 ];

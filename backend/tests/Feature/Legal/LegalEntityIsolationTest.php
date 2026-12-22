@@ -34,6 +34,7 @@ use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
+use App\Models\LegalChangeImpact;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
@@ -44,6 +45,7 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEscalation;
@@ -51,10 +53,14 @@ use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalSource;
+use App\Models\LegalSourceChange;
+use App\Models\LegalSourceText;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
@@ -111,6 +117,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation override' => [LegalObligationOverride::class, 'legal_entity_id'];
         yield 'obligation evaluation' => [LegalObligationEvaluation::class, 'legal_entity_id'];
         yield 'obligation escalation' => [LegalObligationEscalation::class, 'legal_entity_id'];
+        yield 'change impact' => [LegalChangeImpact::class, 'legal_entity_id'];
+        yield 'monitoring run' => [LegalMonitoringRun::class, 'legal_entity_id'];
+        yield 'restatement' => [LegalRestatement::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
@@ -195,6 +204,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationEvaluationFor($obligation);
         $this->obligationOverrideFor($obligation);
         $this->obligationEscalationFor($obligation);
+        $this->monitoringFor($obligation);
         $this->riskEvidenceFor($this->riskFor($entity));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
@@ -239,6 +249,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationEvaluationFor($obligation);
             $this->obligationOverrideFor($obligation);
             $this->obligationEscalationFor($obligation);
+            $this->monitoringFor($obligation);
             $this->riskEvidenceFor($this->riskFor($entity));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
@@ -1014,6 +1025,43 @@ final class LegalEntityIsolationTest extends TestCase
             'period_key' => $obligation->period_key,
             'basis' => [],
             'basis_digest' => str_repeat('a', 64),
+        ]);
+    }
+
+    /** A changed text that concerns the entity, a pass over what it owes, and a question about it. */
+    private function monitoringFor(LegalObligation $obligation): void
+    {
+        $was = $this->ruleVersionForIsolation();
+        $now = $was->replicate();
+        $now->forceFill(['version_label' => 'later-'.bin2hex(random_bytes(3))])->save();
+
+        $source = LegalSource::query()->create([
+            'country_code' => 'KW', 'kind' => 'tax_authority', 'name' => 'Isolation source', 'original_language' => 'en',
+            'url' => 'https://tax.example.gov/'.bin2hex(random_bytes(4)), 'trust_tier' => 'official',
+        ]);
+        $texts = array_map(static fn (string $body): LegalSourceText => LegalSourceText::query()->create([
+            'legal_source_id' => $source->id, 'came_from' => LegalSourceText::TYPED, 'obtained_at' => now(), 'bytes' => strlen($body),
+            'file_digest' => hash('sha256', $body), 'state' => LegalSourceText::READ, 'body' => $body,
+            'body_digest' => hash('sha256', $body), 'normalised_digest' => hash('sha256', $body), 'created_at' => now(),
+        ]), ['before', 'after']);
+        $change = LegalSourceChange::query()->create([
+            'legal_source_id' => $source->id, 'detected_at' => now(), 'found_by' => LegalSourceChange::BY_TYPING,
+            'before_text_id' => $texts[0]->id, 'after_text_id' => $texts[1]->id, 'after_digest' => $texts[1]->normalised_digest,
+            'comparison' => ['unit' => 'lines', 'passages' => []],
+        ]);
+        $entity = ['legal_entity_id' => $obligation->legal_entity_id];
+
+        LegalChangeImpact::query()->withoutLegalEntityScope()->create($entity + [
+            'legal_source_change_id' => $change->id, 'reasons' => [['code' => LegalChangeImpact::IN_THE_JURISDICTION]],
+            'activities' => [], 'rule_version_ids' => [], 'assessed_at' => now(),
+        ]);
+        LegalMonitoringRun::query()->withoutLegalEntityScope()->create($entity + [
+            'subject' => LegalMonitoringRun::RE_EVALUATION, 'slot' => 'day:2026-12-20', 'cause' => LegalMonitoringRun::BY_SCHEDULE,
+            'state' => LegalMonitoringRun::RUNNING, 'started_at' => now(),
+        ]);
+        LegalRestatement::query()->withoutLegalEntityScope()->create($entity + [
+            'subject_type' => LegalRestatement::OBLIGATION, 'subject_id' => $obligation->id,
+            'was_under_version_id' => $was->id, 'now_under_version_id' => $now->id, 'noticed_at' => now(),
         ]);
     }
 

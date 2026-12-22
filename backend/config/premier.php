@@ -387,6 +387,10 @@ return [
             // how an installation gets itself rate-limited by a tax authority.
             'batch_size' => (int) env('LEGAL_MONITORING_BATCH_SIZE', 25),
 
+            // How long somebody has to read a changed text before the task to do so is late. Chosen
+            // here, not by any law.
+            'days_to_read_a_change' => (int) env('LEGAL_DAYS_TO_READ_A_CHANGE', 7),
+
             // How long after a check a source is due for another one.
             //
             // Deliberately NOT `staleness_days`, which is the easy conflation to make here.
