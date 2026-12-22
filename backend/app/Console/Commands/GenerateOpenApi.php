@@ -468,6 +468,7 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.correspondence.drafts.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.correspondence.reply' => ['201' => 'Envelope'],
         'api.v1.legal.entities.correspondence.requirements.store' => ['201' => 'Envelope'],
+        'api.v1.legal.entities.correspondence.sources' => 'What a statement in a reply may rest on: the letter being answered, the current documents of the legal entity, newest first, and the rules in force where the authority is. A list to choose from. Each source is looked at again when the words are saved.',
         'api.v1.legal.entities.correspondence.revision' => ['201' => 'Envelope'],
         'api.v1.legal.entities.correspondence.tasks.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.documents.clauses.obligation' => ['201' => 'Envelope'],

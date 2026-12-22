@@ -191,6 +191,37 @@ final class CorrespondenceReplyTest extends TestCase
     }
 
     #[Test]
+    public function what_a_statement_may_rest_on_is_offered_and_nothing_else_is(): void
+    {
+        $this->cedarFollowsALaw();
+        $place = Jurisdiction::query()->where('code', 'ZZ')->firstOrFail();
+        $rule = $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent'], key: 'zz.rate', packCode: 'ZZ.pack', publish: false);
+        $this->approvedRule($place, RuleOutcome::RATE, ['rate' => '9', 'unit' => 'percent'], key: 'zz.later', packCode: 'ZZ.pack', effectiveFrom: '2027-06-01');
+
+        $notice = $this->letterArrives(null, ['jurisdiction_id' => $place->id]);
+        $reply = (int) $this->onLetter($notice['id'], 'reply')->assertCreated()->json('data.id');
+        $old = $this->file($this->licencePaper('2027-01-31'), 'old.pdf', ['title' => 'Old licence'])['id'];
+        $new = $this->file($this->licencePaper('2028-01-31'), 'new.pdf', ['title' => 'New licence', 'supersedes_id' => $old])['id'];
+        $lost = $this->file($this->pdf(['Something else']), 'lost.pdf')['id'];
+        // It arrived under a second company as well, and the reader does not reach that one.
+        DB::table('ai_attachments')
+            ->where('id', DB::table('legal_documents')->where('id', $lost)->value('ai_attachment_id'))
+            ->update(['company_ids' => json_encode([(int) $this->cedarBooks->id, (int) $this->harbourBooks->id])]);
+
+        $offered = $this->onLetter($reply, 'sources', [], null, 'GET')->assertOk();
+        self::assertTrue($offered->json('data.letter'));
+        self::assertSame([$new, $notice['legal_document_id']], array_column($offered->json('data.documents'), 'id'));
+        self::assertSame([(int) $rule->id], array_column($offered->json('data.rules'), 'rule_version_id'));
+        self::assertFalse($offered->json('meta.more_documents'));
+
+        // A letter that answers nothing has no letter to rest on, and one that names no place has no law.
+        $ours = $this->onLetter($this->letterRecorded()['id'], 'sources', [], null, 'GET')->assertOk();
+        self::assertFalse($ours->json('data.letter'));
+        self::assertSame([], $ours->json('data.rules'));
+        $this->onLetter($reply, 'sources', [], $this->onlooker(), 'GET')->assertForbidden();
+    }
+
+    #[Test]
     public function another_legal_persons_paper_cannot_be_cited_and_is_not_said_to_exist(): void
     {
         $reply = $this->openReply();

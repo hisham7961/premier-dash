@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Documents\Correspondence\ReplyDrafts;
+use App\Domain\Legal\Documents\Correspondence\ReplySources;
 use App\Domain\Legal\Documents\Correspondence\StatementSupport;
+use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -66,6 +69,28 @@ final class LegalReplyController extends Controller
         );
 
         return $this->view->answer([$draft === null ? null : $correspondence->fresh(), $problems], $request->user(), 201);
+    }
+
+    /** What a statement may rest on, for the person choosing. Each is looked at again on saving. */
+    public function sources(ReplySources $sources, Request $request, LegalEntity $entity, LegalCorrespondence $correspondence): JsonResponse
+    {
+        $this->view->admit($entity, $correspondence);
+
+        $documents = $sources->documents($correspondence);
+        $disclosure = DocumentDisclosure::visibleTo($request->user());
+
+        return response()->json([
+            'data' => [
+                'letter' => $correspondence->replies_to_id !== null,
+                'documents' => $documents
+                    ->take(ReplySources::MOST_DOCUMENTS)
+                    ->map(static fn (LegalDocument $document): array => $disclosure->mention($document))
+                    ->values()
+                    ->all(),
+                'rules' => $sources->rules($correspondence),
+            ],
+            'meta' => ['more_documents' => $documents->count() > ReplySources::MOST_DOCUMENTS],
+        ]);
     }
 
     /** Take back an approved reply, to change it as a new one that needs its own approval. */

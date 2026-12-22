@@ -65,6 +65,31 @@ final class CorrespondenceInboxTest extends TestCase
     }
 
     #[Test]
+    public function the_letter_to_answer_next_is_named_whatever_the_list_is_narrowed_to(): void
+    {
+        self::assertNull($this->inbox()->json('meta.next_to_answer'));
+
+        $this->letterArrives();
+        self::assertNull($this->inbox()->json('meta.next_to_answer'), 'a day nobody confirmed is not a day to answer by');
+
+        $later = $this->letterRecorded()['id'];
+        $next = $this->letterRecorded(['subject' => 'The nearest one'])['id'];
+        $this->deadlineConfirmed($later, '2027-02-10');
+        $this->deadlineConfirmed($next, '2027-01-25');
+
+        $named = $this->inbox(['classification' => 'summons'])->assertJsonPath('data', [])->json('meta.next_to_answer');
+        self::assertSame([$next, 'The nearest one', '2027-01-25', 5], [
+            $named['id'], $named['subject'], $named['deadline']['on'], $named['deadline']['days_remaining']['value'],
+        ]);
+
+        // One whose company the reader has lost is not named, and neither is one that is settled.
+        DB::table('legal_correspondence')->where('id', $next)->update(['company_id' => $this->harbourBooks->id]);
+        self::assertSame($later, $this->inbox()->json('meta.next_to_answer.id'));
+        $this->onLetter($later, 'state', ['to' => 'closed'])->assertOk();
+        self::assertNull($this->inbox()->json('meta.next_to_answer'));
+    }
+
+    #[Test]
     public function each_filter_keeps_what_it_names_and_the_count_is_of_what_it_kept(): void
     {
         $office = $this->taxOffice();

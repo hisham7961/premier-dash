@@ -344,9 +344,9 @@ final class LegalDocumentController extends Controller
                 ->map(function (LegalDocument $document) use ($reader, $window, $filters): array {
                     $row = $this->view->row($document, $reader, $window);
 
-                    return isset($filters['q']) && ! isset($row['withheld'])
-                        ? $row + ['matched_in' => self::matchedIn($document)]
-                        : $row;
+                    return isset($row['withheld']) ? $row : $row
+                        + ['to_check' => DocumentSearch::toCheck($document)]
+                        + (isset($filters['q']) ? ['matched_in' => self::matchedIn($document)] : []);
                 })
                 ->all(),
             'meta' => [

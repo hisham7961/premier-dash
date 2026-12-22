@@ -213,6 +213,28 @@ final class DocumentSearchTest extends TestCase
     }
 
     #[Test]
+    public function each_row_says_how_much_of_the_paper_waits_for_somebody(): void
+    {
+        $contract = $this->file($this->contractPaper(), 'agreement.pdf', ['classification' => DocumentCategory::CONTRACT]);
+        $found = array_values(array_filter($contract['clauses'], static fn (array $clause): bool => $clause['found']));
+        self::assertGreaterThan(0, count($contract['clauses']) - count($found), 'the paper has to lack a clause that was looked for');
+
+        $waiting = fn (): int => $this->search([])['data'][0]['to_check'];
+        // A clause that is not in the paper asks nothing of anybody.
+        self::assertSame(count($contract['values']) + count($found), $waiting());
+
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl().'/'.$contract['id'].'/clauses/'.$found[0]['id'].'/review', ['confirmed' => false])
+            ->assertOk();
+        self::assertSame(count($contract['values']) + count($found) - 1, $waiting());
+
+        // A kind that was only suggested is one more thing to settle.
+        $guessed = $this->file($this->pdf(["TRADE LICENCE\nLicence No: EX-9"]), 'guessed.pdf');
+        self::assertTrue($guessed['classification_is_suggested']);
+        self::assertSame(count($guessed['values']) + 1, $waiting());
+    }
+
+    #[Test]
     public function a_reader_without_the_legal_centre_is_refused(): void
     {
         $this->file($this->licencePaper(), 'licence.pdf');

@@ -280,6 +280,7 @@ final class LegalCorrespondenceController extends Controller
         $companies = $this->companies->grantedIds();
         $disclosure = DocumentDisclosure::visibleTo($reader);
         $found = $this->search->page($filters, $disclosure, $companies, $entityId, $page, $perPage);
+        $next = $this->search->next($companies, $entityId);
 
         return response()->json([
             'data' => $found['rows']
@@ -302,6 +303,10 @@ final class LegalCorrespondenceController extends Controller
                 'not_searched_count' => $found['not_searched'],
                 'parties_visible' => $disclosure->parties,
                 'summary' => $this->search->summary($companies, $entityId),
+                'next_to_answer' => $next === null ? null : array_intersect_key(
+                    $this->view->row($next, $reader),
+                    array_flip(['id', 'legal_entity_id', 'subject', 'subject_ar', 'masked', 'authority', 'deadline', 'severity']),
+                ),
                 'transmission' => 'blocked',
             ],
         ]);

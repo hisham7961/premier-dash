@@ -79,6 +79,10 @@ final class DocumentSearch
 
         $total = (clone $query)->count();
 
+        $query
+            ->selectSub(self::proposedValues()->selectRaw('count(*)'), 'values_to_check')
+            ->selectSub(self::unreviewedClauses()->selectRaw('count(*)'), 'clauses_to_check');
+
         isset($filters['expiry']) || isset($filters['expiring_within_days'])
             ? $query->orderBy('legal_documents.expires_on')
             : $query->orderByDesc('legal_documents.id');
@@ -252,15 +256,41 @@ final class DocumentSearch
     {
         return $query->where(static fn (Builder $either): Builder => $either
             ->whereNotNull('legal_documents.classification_method')
-            ->orWhereExists(LegalEntityFact::query()
-                ->selectRaw('1')
-                ->whereColumn('legal_entity_facts.legal_document_id', 'legal_documents.id')
-                ->where('provenance', LegalFactKey::AI_PROPOSED)
-                ->whereNull('superseded_by_id')
-                ->whereNull('rejected_at'))
-            ->orWhereExists(LegalDocumentFinding::query()
-                ->selectRaw('1')
-                ->whereColumn('legal_document_findings.legal_document_id', 'legal_documents.id')
-                ->awaitingReview()));
+            ->orWhereExists(self::proposedValues()->selectRaw('1'))
+            ->orWhereExists(self::unreviewedClauses()->selectRaw('1')));
+    }
+
+    /** @return Builder<LegalEntityFact> what was read out of one document and nobody has settled */
+    private static function proposedValues(): Builder
+    {
+        return LegalEntityFact::query()
+            ->whereColumn('legal_entity_facts.legal_document_id', 'legal_documents.id')
+            ->where('provenance', LegalFactKey::AI_PROPOSED)
+            ->whereNull('superseded_by_id')
+            ->whereNull('rejected_at');
+    }
+
+    /**
+     * The passages of one document nobody has agreed with or refused.
+     *
+     * A clause that was looked for and not found is kept on record and asks nothing of anybody:
+     * there is no passage to agree with.
+     *
+     * @return Builder<LegalDocumentFinding>
+     */
+    private static function unreviewedClauses(): Builder
+    {
+        return LegalDocumentFinding::query()
+            ->whereColumn('legal_document_findings.legal_document_id', 'legal_documents.id')
+            ->where('found', true)
+            ->awaitingReview();
+    }
+
+    /** How many things about a document of {@see page()} are waiting for a person. */
+    public static function toCheck(LegalDocument $document): int
+    {
+        return ($document->classification_method === null ? 0 : 1)
+            + (int) $document->getAttribute('values_to_check')
+            + (int) $document->getAttribute('clauses_to_check');
     }
 }

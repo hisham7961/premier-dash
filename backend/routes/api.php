@@ -1497,6 +1497,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('correspondence')->name('reply');
                             Route::post('{correspondence}/drafts', [LegalReplyController::class, 'save'])
                                 ->whereNumber('correspondence')->name('drafts.store');
+                            Route::get('{correspondence}/sources', [LegalReplyController::class, 'sources'])
+                                ->whereNumber('correspondence')->name('sources');
                             Route::post('{correspondence}/revision', [LegalReplyController::class, 'revise'])
                                 ->whereNumber('correspondence')->name('revision');
 

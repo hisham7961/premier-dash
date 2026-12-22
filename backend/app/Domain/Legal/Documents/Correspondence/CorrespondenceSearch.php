@@ -58,21 +58,7 @@ final class CorrespondenceSearch
 
         $total = (clone $query)->count();
 
-        // What has to be answered next comes first. A date nobody confirmed does not, because it
-        // may not be the date.
-        $query
-            ->orderByRaw('CASE WHEN legal_correspondence.response_due_reviewed_at IS NOT NULL
-                AND legal_correspondence.response_due_at IS NOT NULL
-                AND legal_correspondence.state NOT IN (?, ?)
-                AND legal_correspondence.direction = ?
-                AND NOT EXISTS (
-                    SELECT 1 FROM legal_correspondence reply
-                    JOIN legal_correspondence_events sent ON sent.legal_correspondence_id = reply.id AND sent.to_state = ?
-                    WHERE reply.replies_to_id = legal_correspondence.id
-                ) THEN legal_correspondence.response_due_at END ASC NULLS LAST', [
-                ...CorrespondenceVocabulary::TERMINAL, CorrespondenceVocabulary::INCOMING, CorrespondenceVocabulary::SENT,
-            ])
-            ->orderByDesc('legal_correspondence.id');
+        self::nextFirst($query);
 
         return [
             'rows' => $query->withAnswered()->forPage($page, $perPage)->get(),
@@ -103,6 +89,48 @@ final class CorrespondenceSearch
                 ->whereIn('state', [CorrespondenceVocabulary::INTERNAL_DRAFT, CorrespondenceVocabulary::APPROVED])
                 ->count(),
         ];
+    }
+
+    /**
+     * The letter to answer first: the one whose confirmed day is nearest, or furthest past.
+     *
+     * Asked over everything the reader reaches and not over a page, because what is most pressing
+     * does not change with a filter.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function next(array $companyIds, ?int $entityId = null): ?LegalCorrespondence
+    {
+        $open = $this->reached($entityId, $companyIds)
+            ->unanswered()
+            ->whereNotNull('response_due_reviewed_at')
+            ->whereNotNull('response_due_at');
+
+        return self::nextFirst($open)->withAnswered()->first();
+    }
+
+    /**
+     * What has to be answered next comes first. A date nobody confirmed does not, because it may
+     * not be the date.
+     *
+     * @param  Builder<LegalCorrespondence>  $query
+     * @return Builder<LegalCorrespondence>
+     */
+    private static function nextFirst(Builder $query): Builder
+    {
+        return $query
+            ->orderByRaw('CASE WHEN legal_correspondence.response_due_reviewed_at IS NOT NULL
+                AND legal_correspondence.response_due_at IS NOT NULL
+                AND legal_correspondence.state NOT IN (?, ?)
+                AND legal_correspondence.direction = ?
+                AND NOT EXISTS (
+                    SELECT 1 FROM legal_correspondence reply
+                    JOIN legal_correspondence_events sent ON sent.legal_correspondence_id = reply.id AND sent.to_state = ?
+                    WHERE reply.replies_to_id = legal_correspondence.id
+                ) THEN legal_correspondence.response_due_at END ASC NULLS LAST', [
+                ...CorrespondenceVocabulary::TERMINAL, CorrespondenceVocabulary::INCOMING, CorrespondenceVocabulary::SENT,
+            ])
+            ->orderByDesc('legal_correspondence.id');
     }
 
     /** @return Builder<LegalCorrespondence> */
