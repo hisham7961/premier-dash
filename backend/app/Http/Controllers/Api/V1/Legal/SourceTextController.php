@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Attachments\AcceptedTypes;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Legal\Capabilities\PlaceSupport;
 use App\Domain\Legal\Monitoring\ChangeView;
 use App\Domain\Legal\Monitoring\SourceCoverage;
 use App\Domain\Legal\SourceRegistry;
@@ -128,11 +129,18 @@ final class SourceTextController extends Controller
     }
 
     /** What is on record for each jurisdiction, how far it was checked, and who signed for it. */
-    public function coverage(SourceCoverage $coverage): JsonResponse
+    public function coverage(SourceCoverage $coverage, PlaceSupport $support): JsonResponse
     {
+        $earned = $support->ofAll();
+
         return response()->json([
-            'data' => $coverage->report(),
-            'meta' => ['states' => Worded::all('certification', SourceCoverage::STATES)],
+            'data' => array_map(static fn (array $row): array => $row + [
+                'support' => ['level' => PlaceSupport::worded($earned[$row['jurisdiction']['id']]['level'])] + $earned[$row['jurisdiction']['id']],
+            ], $coverage->report()),
+            'meta' => [
+                'states' => Worded::all('certification', SourceCoverage::STATES),
+                'support_levels' => array_map(PlaceSupport::worded(...), PlaceSupport::LEVELS),
+            ],
         ]);
     }
 

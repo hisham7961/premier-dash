@@ -21,6 +21,7 @@ import '../filter_sheet.dart';
 import 'legal_modules.dart';
 import 'legal_nav.dart';
 import 'legal_view.dart';
+import 'what_it_needs.dart';
 
 /// What a page is about: the legal entity and the filing period its reader chose, and what its
 /// registers are narrowed to.
@@ -134,6 +135,11 @@ class _LegalPageState extends State<LegalPage> {
     return reader != null && widget.module.permissions.every(reader.can);
   }
 
+  /// Turned off for everything this reader can open. An alert or a link still reaches the page.
+  bool get _isOff => widget.auth.user?.partsOff.contains(widget.module.name) ?? false;
+
+  bool get _isOpen => _permitted && !_isOff;
+
   Future<Map<String, dynamic>> _directory() async {
     final companies = {..._companies};
     final answer = await LegalRepository(widget.auth.api).entities();
@@ -147,20 +153,20 @@ class _LegalPageState extends State<LegalPage> {
     appBar: AppBar(
       title: ScreenTitle(widget.title),
       actions: [
-        if (_permitted) ...widget.actions,
+        if (_isOpen) ...widget.actions,
         ScopePill(filters: widget.filters, compact: true),
       ],
     ),
-    floatingActionButton: _permitted ? widget.floatingAction : null,
+    floatingActionButton: _isOpen ? widget.floatingAction : null,
     body: SectionedPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           LegalNav(current: widget.module, auth: widget.auth, filters: widget.filters),
-          if (!_permitted)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 28),
-              child: StateBlock(state: LoadState.forbidden),
+          if (!_isOpen)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 28),
+              child: StateBlock(state: _permitted ? LoadState.off : LoadState.forbidden),
             )
           else if (widget.entity)
             AsyncSection<Map<String, dynamic>>(
@@ -208,6 +214,8 @@ class _LegalPageState extends State<LegalPage> {
   }) {
     final period = widget.period ? _scope.periodIn(_periods) : null;
     final view = _scope.viewFor(widget.follows);
+    // One company can be without a part of the center that the next one has.
+    final isOff = listOf(entity?['parts_off']).contains(widget.module.name);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,8 +239,19 @@ class _LegalPageState extends State<LegalPage> {
           key: ValueKey('$_companiesKey/${entity?['id']}/${period?.key}/$view'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 14,
-          children: widget.regions(context, LegalSubject._(entity, period, directory, view)),
+          children: isOff
+              ? const [
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 28),
+                    child: StateBlock(state: LoadState.off),
+                  ),
+                ]
+              : widget.regions(context, LegalSubject._(entity, period, directory, view)),
         ),
+        if (!isOff && !needNothing.contains(widget.module)) ...[
+          const SizedBox(height: 14),
+          WhatItNeeds(module: widget.module, auth: widget.auth, filters: widget.filters),
+        ],
       ],
     );
   }

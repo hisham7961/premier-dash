@@ -939,6 +939,13 @@ export const legalSettings = {
     change: (body) => api.patch('/legal/settings', body),
 };
 
+/** The parts of the center: which are on, and what each needs from outside. */
+export const legalParts = {
+    all: (signal) => api.get('/legal/modules', { signal }),
+    /** `on` is true, false, or null to take the decision back. For one place or one entity when it is named. */
+    decide: (part, body) => api.put(`/legal/modules/${part}`, body),
+};
+
 /** Where the law is published, what was read there, and the texts recorded from it. */
 export const legalSources = {
     all: (signal) => api.get('/legal/sources', { signal }),

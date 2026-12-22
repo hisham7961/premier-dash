@@ -7,7 +7,8 @@
  * has no room for that column: it shows the group, the pages beside the current one, and the whole
  * list behind a button.
  *
- * A page the reader may not open is absent, as it is from the main menu. What is listed, in which
+ * A page the reader may not open is absent, as it is from the main menu, and so is one that is turned
+ * off for every company they can open. What is listed, in which
  * group and for whom, is `lib/legalModules.js`.
  */
 import { computed, ref, watch } from 'vue';
@@ -25,7 +26,7 @@ const { t } = useI18n();
 const open = ref(false);
 const siblings = ref(null);
 
-const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path));
+const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path, auth.user?.legal_parts_off));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 

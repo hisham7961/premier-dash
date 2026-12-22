@@ -1188,6 +1188,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
                 Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
 
+                // The parts of the centre and what each needs from outside before what it says can be
+                // relied on. Every page draws its own line of this, so it costs what the centre costs.
+                Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+
                 // The same precedent for §18's twenty-five kinds: what each one requires, which of
                 // them are masked, and the five vocabularies a form needs. A client cannot render
                 // the form without it, and a screen needs it to name a masked act by its kind.
@@ -2081,9 +2085,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('settings', [LegalSettingsController::class, 'show'])->name('settings.show');
                     Route::middleware('reauth')->patch('settings', [LegalSettingsController::class, 'update'])->name('settings.update');
 
-                    // Which parts of the centre are on, for everybody, a place or one company, and what
-                    // each needs from outside before what it says can be relied on.
-                    Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+                    // Turning a part of the centre off or on, for everybody, a place or one company.
                     Route::middleware('reauth')->put('modules/{module}', [LegalModuleController::class, 'update'])->name('modules.update');
                 });
 

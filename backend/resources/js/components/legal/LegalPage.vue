@@ -7,12 +7,15 @@
  * to show for nobody. See `README.md` beside this file.
  */
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import EntityPicker from './EntityPicker.vue';
 import PeriodPicker from './PeriodPicker.vue';
 import ViewPicker from './ViewPicker.vue';
 import PageBody from '../PageBody.vue';
 import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
+import WhatItNeeds from './WhatItNeeds.vue';
+import { legalModuleAt, NEEDS_NOTHING } from '../../lib/legalModules.js';
 import { useLegalEntityStore } from '../../stores/legalEntities.js';
 import { useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
@@ -30,6 +33,7 @@ const props = defineProps({
 
 const { t } = useI18n();
 const directory = useLegalEntityStore();
+const route = useRoute();
 
 if (props.entity) useLegalEntity();
 
@@ -39,6 +43,11 @@ const waiting = computed(() => {
 
     return directory.state === 'idle' ? 'loading' : directory.state;
 });
+
+/** The part of the center this page is, which can be turned off for one entity and on for the next. */
+const part = legalModuleAt(route.path);
+const isOff = computed(() => props.entity && (directory.entity?.parts_off ?? []).includes(part?.key));
+const saysWhatItNeeds = part !== null && route.path === part.to && !NEEDS_NOTHING.includes(part.key);
 </script>
 
 <template>
@@ -64,7 +73,11 @@ const waiting = computed(() => {
         <slot name="choices" />
       </div>
 
-      <slot />
+      <StateBlock v-if="isOff" state="off" :body="t('states.offBody')" />
+      <template v-else>
+        <slot />
+        <WhatItNeeds v-if="saysWhatItNeeds" :part="part.key" />
+      </template>
     </template>
   </PageBody>
 </template>

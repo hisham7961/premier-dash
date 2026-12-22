@@ -12,6 +12,7 @@ use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Expansion\ExpansionReading;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Workspace\GroundingGate;
@@ -38,6 +39,7 @@ final class LegalExpansionTool implements AiTool
     public function __construct(
         private readonly ExpansionReading $reading,
         private readonly StudyLibrary $studies,
+        private readonly CapabilityStates $parts,
     ) {}
 
     public function key(): string
@@ -86,6 +88,10 @@ final class LegalExpansionTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        if (in_array('expansion', $this->parts->offForReader($context->user), true)) {
+            throw ToolRefused::notTurnedOn();
+        }
+
         $study = Argument::whole($arguments, 'study', 0, 0, PHP_INT_MAX);
         $codes = $this->codes($arguments);
 

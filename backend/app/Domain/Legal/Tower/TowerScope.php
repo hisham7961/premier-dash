@@ -59,6 +59,19 @@ final class TowerScope
         );
     }
 
+    /**
+     * The same question without some of the companies.
+     *
+     * @param  list<int>  $ids
+     */
+    public function without(array $ids): self
+    {
+        return $ids === [] ? $this : new self(
+            $this->everyone->reject(static fn (LegalEntity $entity): bool => in_array((int) $entity->id, $ids, true)),
+            $this->now, $this->reader, $this->seesExposure, $this->placeId, $this->clock,
+        );
+    }
+
     /** @return list<int> the companies present in the place */
     public function ids(): array
     {
