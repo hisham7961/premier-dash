@@ -21,10 +21,26 @@ import en from './en.js';
 
 const dictionaries = { ar, en };
 
-export const LOCALES = [
-    { key: 'ar', label: 'العربية', dir: 'rtl' },
-    { key: 'en', label: 'English', dir: 'ltr' },
-];
+/*
+ * The two compiled in. These are the FLOOR: a language the owner adds from the dashboard layers
+ * over them and never replaces them, so the app renders a complete screen before it has reached
+ * the server at all and no row the owner deletes can empty one.
+ */
+export const BUILT_IN = ['ar', 'en'];
+
+export const LOCALES = reactive([
+    { key: 'ar', label: 'العربية', dir: 'rtl', builtIn: true, coverage: null },
+    { key: 'en', label: 'English', dir: 'ltr', builtIn: true, coverage: null },
+]);
+
+/*
+ * Messages the server sent, by locale. Merged at lookup time rather than into `dictionaries`,
+ * which keeps the two sources distinguishable: `t()` asks the served layer first, then the
+ * compiled one, then English. A language that is 2% written therefore renders the other 98% in
+ * English rather than as a page of keys — and the coverage figure on the language menu is what
+ * tells the reader that is what they are looking at.
+ */
+const served = reactive({});
 
 /*
  * The reader's own choice of language, remembered on this device.
@@ -43,7 +59,11 @@ const LOCALE_KEY = 'premier.locale';
 function chosenLocale() {
     try {
         const kept = localStorage.getItem(LOCALE_KEY);
-        if (kept === 'ar' || kept === 'en') return kept;
+
+        // Any well-formed tag, not just the two built in: a reader who chose Persian must still be
+        // reading Persian after a reload. If the owner later withdraws it, `adoptServedLocales()`
+        // puts the reader back on the default rather than leaving them on a language that is gone.
+        if (typeof kept === 'string' && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(kept)) return kept;
     } catch {
         // No storage — a private window with it disabled. The server's locale stands.
     }
@@ -64,7 +84,9 @@ function interpolate(template, values) {
 }
 
 export function t(key, values = {}, fallback = null) {
-    const found = lookup(dictionaries[state.locale], key) ?? lookup(dictionaries.en, key);
+    const found = served[state.locale]?.[key]
+        ?? lookup(dictionaries[state.locale], key)
+        ?? lookup(dictionaries.en, key);
     if (found === undefined || typeof found === 'object') {
         return fallback ?? key;
     }
@@ -86,6 +108,13 @@ export function tn(key, count, values = {}) {
     const rules = (plurals[state.locale] ??= new Intl.PluralRules(state.locale));
     const number = Number.isFinite(count) ? count : 0;
 
+    /*
+     * Counted nouns are NOT taken from the served layer. A plural form is an object keyed by CLDR
+     * category, and the served bundle is a flat map of strings — a served value here would be one
+     * form standing in for all six, which reads as "1 شركات" on the screen. The owner translating
+     * a counted noun needs the form-aware editor the dashboard has yet to grow; until then the
+     * compiled dictionary governs, which is correct for the two languages that have one.
+     */
     const forms = lookup(dictionaries[state.locale], key) ?? lookup(dictionaries.en, key);
     if (forms === null || typeof forms !== 'object') {
         // Not written as a counted noun: fall back to the plain lookup rather than the key.
@@ -105,7 +134,9 @@ export function tn(key, count, values = {}) {
  *   preference is applied and not written down, so it cannot overwrite a choice.
  */
 export function setLocale(locale, chosen = false) {
-    if (!dictionaries[locale]) return;
+    // A language is switchable if it is compiled in OR the server offered it. Checking only
+    // `dictionaries` is what would make an owner's new language un-selectable after it arrived.
+    if (!dictionaries[locale] && !LOCALES.some((l) => l.key === locale)) return;
 
     // A stored preference must not undo a choice made on this device. `auth.refresh()` and
     // `auth.acceptToken()` both call this on every boot, which is what used to flip the
@@ -141,7 +172,16 @@ export function applyDocumentLocale() {
 }
 
 export const locale = computed(() => state.locale);
-export const direction = computed(() => (state.locale === 'ar' ? 'rtl' : 'ltr'));
+
+/*
+ * Read from the language's own entry rather than from `locale === 'ar'`. The hardcoded comparison
+ * was right while there were two languages and would silently render Persian or Urdu as a
+ * left-to-right page in a right-to-left script — which is the one i18n bug a reader cannot work
+ * around.
+ */
+export const direction = computed(
+    () => LOCALES.find((l) => l.key === state.locale)?.dir ?? 'ltr',
+);
 
 /** Injected into every component as `$t` / `$locale`. */
 export const i18nPlugin = {
@@ -164,3 +204,76 @@ export const i18nPlugin = {
 export function useI18n() {
     return { t, tn, locale, direction, setLocale: (next) => setLocale(next, true) };
 }
+
+/**
+ * Take the languages the server offers, and switch away from one it has withdrawn.
+ *
+ * Called with the `locales` list from `/platform/state`. The built-in two are never removed from the
+ * menu whatever arrives — their words are in this bundle, so denying them would be denying a
+ * language the screen is already rendering.
+ *
+ * @param {Array<{code: string, native_name: string, direction: string, is_built_in: boolean}>} list
+ */
+export function adoptServedLocales(list) {
+    if (!Array.isArray(list)) return;
+
+    const next = [];
+
+    for (const entry of list) {
+        if (typeof entry?.code !== 'string') continue;
+
+        next.push({
+            key: entry.code,
+            label: entry.native_name || entry.code,
+            dir: entry.direction === 'rtl' ? 'rtl' : 'ltr',
+            builtIn: Boolean(entry.is_built_in) || BUILT_IN.includes(entry.code),
+            coverage: entry.coverage ?? null,
+        });
+    }
+
+    // Whatever the server said, the compiled languages stay on the menu.
+    for (const code of BUILT_IN) {
+        if (!next.some((l) => l.key === code)) {
+            next.push({
+                key: code,
+                label: code === 'ar' ? 'العربية' : 'English',
+                dir: code === 'ar' ? 'rtl' : 'ltr',
+                builtIn: true,
+                coverage: null,
+            });
+        }
+    }
+
+    LOCALES.splice(0, LOCALES.length, ...next);
+
+    /*
+     * A reader sitting on a language the owner has just withdrawn. Moved to Arabic rather than left
+     * where they are: the alternative is a reader whose screen half-reverts as each served string
+     * stops resolving, which looks like the app breaking rather than like a language being removed.
+     */
+    if (!LOCALES.some((l) => l.key === state.locale)) {
+        forgetChosenLocale();
+        setLocale('ar', false);
+    }
+}
+
+/**
+ * Merge a served dictionary in.
+ *
+ * Replaces that locale's served layer rather than merging into it, so a key the owner DELETED stops
+ * being served — a merge would leave the removed translation in memory until the next reload, and
+ * the owner correcting a mistranslation by deleting it would watch nothing happen.
+ *
+ * @param {string} code
+ * @param {Record<string, string>} messages
+ */
+export function adoptServedMessages(code, messages) {
+    if (typeof code !== 'string' || !messages || typeof messages !== 'object') return;
+
+    served[code] = { ...messages };
+}
+
+/** What the reader is reading, for a screen that wants to say so. */
+export const activeLocaleEntry = computed(
+    () => LOCALES.find((l) => l.key === state.locale) ?? LOCALES[0],
+);

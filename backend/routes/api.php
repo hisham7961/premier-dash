@@ -64,6 +64,8 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\Platform\ErrorExplorerController;
 use App\Http\Controllers\Api\V1\Platform\IntegrationController;
+use App\Http\Controllers\Api\V1\Platform\LocaleController;
+use App\Http\Controllers\Api\V1\Platform\PlatformStateController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReorderController;
@@ -2042,6 +2044,22 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{provider}/verify', [IntegrationController::class, 'verify'])->name('verify');
                     });
 
+                /*
+                | Languages the owner adds themselves. `admin.manage_settings`, because it changes
+                | what every reader on the platform sees — but not `admin.manage_integrations`,
+                | which is about data leaving the building and is a different kind of consequence.
+                */
+                Route::prefix('locales')->name('locales.')
+                    ->middleware('permission:admin.manage_settings')
+                    ->group(function (): void {
+                        Route::get('/', [LocaleController::class, 'index'])->name('index');
+                        Route::post('/', [LocaleController::class, 'store'])->name('store');
+                        Route::put('{locale}/messages', [LocaleController::class, 'write'])
+                            ->whereNumber('locale')->name('messages');
+                        Route::put('{locale}/offered', [LocaleController::class, 'setOffered'])
+                            ->whereNumber('locale')->name('offered');
+                    });
+
                 Route::prefix('errors')->name('errors.')->group(function (): void {
                     Route::get('/', [ErrorExplorerController::class, 'index'])
                         ->middleware('permission:admin.view_errors')->name('index');
@@ -2051,6 +2069,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('permission:admin.triage_errors')->whereNumber('group')->name('triage');
                 });
             });
+
+        /*
+        |----------------------------------------------------------------------------------------
+        | What every client needs to configure itself — V4-OPS
+        |----------------------------------------------------------------------------------------
+        |
+        | No permission beyond being signed in. A reader cannot be asked for a grant to learn what
+        | language the interface is in, and a client cannot draw its sign-in buttons without knowing
+        | which providers are live — a button for a provider that is off is a dead end on the one
+        | screen a reader cannot get past.
+        |
+        | `state` is for a client that has been asleep. While a client is being used it hears about
+        | changes for free: every API response carries the version in a header, so there is nothing
+        | to poll.
+        */
+        Route::get('platform/state', [PlatformStateController::class, 'show'])->name('platform.state');
+
+        Route::prefix('platform/locales')->name('platform.locales.')->group(function (): void {
+            Route::get('/', [LocaleController::class, 'offered'])->name('offered');
+
+            // Served with an ETag: a dictionary is the largest thing either client fetches, and a
+            // correction to one key would otherwise cost every handset the whole file.
+            Route::get('{code}', [LocaleController::class, 'bundle'])->name('bundle');
+        });
 
         /*
          * A client reporting its own crash.

@@ -1436,6 +1436,226 @@
                 }
             }
         },
+        "/api/v1/admin/locales": {
+            "get": {
+                "operationId": "adminLocalesIndex",
+                "summary": "Every language, offered or not, with its coverage against the keys the clients ask for. A language in the middle of being translated is listed and not offered, because the owner needs somewhere to keep it while they work — otherwise they do the work in a spreadsheet and lose it. Coverage is counted against the keys the CLIENTS ask for rather than the rows that exist: the question a reader has is whether they will see English on an Arabic screen, and a percentage of rows written would answer a different one.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.view, admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminLocalesStore",
+                "summary": "Add a language: its tag, its English and native names, and which way it runs. Created switched OFF, because a language with no messages in it would otherwise appear in the menu the moment it exists and the first reader to pick it would get an entirely English screen under its native name.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.view, admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/locales/{locale}/messages": {
+            "put": {
+                "operationId": "adminLocalesMessages",
+                "summary": "Write messages into a language. A key the clients do not know is refused BY NAME, so the owner learns they are translating something that no longer exists rather than discovering it as a label that never changes however many times they correct it. An empty value removes the row rather than storing a blank: an empty translation renders as an empty label, while a missing one falls back to text that reads. A built-in language is refused entirely — correcting Arabic or English is a code change, which is also where the review happens, and a row here would create two sources for one string with the server's copy silently winning on a surface nobody tested.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.view, admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/locales/{locale}/offered": {
+            "put": {
+                "operationId": "adminLocalesOffered",
+                "summary": "Offer a language to readers, or withdraw it. A language with nothing translated cannot be offered, because that is an entirely English screen under a native name. A built-in language can never be withdrawn: its dictionary is compiled into every client, so the server would be denying a language the screen is already rendering.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "locale",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_settings"
+                ],
+                "description": "Requires: admin.view, admin.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/odoo": {
             "get": {
                 "operationId": "adminOdooIndex",
@@ -19714,6 +19934,137 @@
                     "finance.view"
                 ],
                 "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/platform/locales": {
+            "get": {
+                "operationId": "platformLocalesOffered",
+                "summary": "The languages a client may offer a reader, with the direction each one runs in and how much of it is written. Direction is stored rather than guessed from the code: a maintained list of right-to-left language codes would render the first language it did not know as a left-to-right page in a right-to-left script. Coverage is rounded down, because 99.6% is not 100% and a screen claiming 100% while one label is still English has told the owner the work is finished. A built-in language reports no coverage figure at all rather than 100%, since its words are compiled into the client and this server cannot see them.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/platform/locales/{code}": {
+            "get": {
+                "operationId": "platformLocalesBundle",
+                "summary": "One language's messages, which a client MERGES over its own compiled dictionary rather than replacing it. Three consequences, all of them wanted: every client works offline and on first run before it has ever reached this endpoint; the owner cannot empty a screen by deleting rows, because the built-in text is always underneath; and the key list stays owned by the code, which is right — a new key means new interface, and new interface is a release whatever happens to its wording. A built-in language's bundle is deliberately EMPTY: the client already has every word of it, and sending them again would be sending the largest payload on the platform to say what the client already knew. Served with an ETag, so a client that already holds this dictionary spends one 304 rather than a megabyte.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "304": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/platform/state": {
+            "get": {
+                "operationId": "platformState",
+                "summary": "What a client asks for when it resumes: the platform's state version, a hash per area, the languages on offer with their direction, whether monitoring is on and the ingest address if it is, and which sign-in providers are live. Most of the time a client needs none of this — every API response carries the version in a header, so a client being used at all hears about a change on its next ordinary request and refetches only the area whose hash moved. This route is for the client that has been asleep: a handset back from the background, a tab left open overnight. Open to any signed-in reader, because needing a permission to learn what language the interface is in would be a permission check standing between a reader and the interface. The monitoring DSN is here by design — it is a write-only ingest address embedded in every browser bundle and app binary, not a credential — which is what lets the owner turn monitoring on from the dashboard and have a browser pick it up on its next request rather than its next deploy. The auth token, which IS a secret, is served nowhere.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
                 "x-rate-limit": "api"
             }
         },

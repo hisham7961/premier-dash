@@ -16,6 +16,18 @@ class Strings {
 
   bool get isArabic => locale.languageCode == 'ar';
 
+  /// Whether this language's words are compiled into this binary.
+  ///
+  /// Arabic and English are; anything the owner adds from the dashboard is not, and is served as a
+  /// layer over them. Three consequences, all of them wanted: the app renders a complete screen
+  /// before it has reached the server at all, no row the owner deletes can empty one, and the key
+  /// list stays owned by this binary — a new KEY means new interface, which is a release whatever
+  /// happens to its wording.
+  bool get isBuiltIn => builtIn.contains(locale.languageCode);
+
+  /// The two compiled in.
+  static const Set<String> builtIn = {'ar', 'en'};
+
   static const LocalizationsDelegate<Strings> delegate = _StringsDelegate();
 
   static Strings of(BuildContext context) =>
@@ -86,7 +98,23 @@ class Strings {
 
   String call(String key, [Map<String, Object?>? args]) {
     final table = isArabic ? _ar : _en;
-    var value = table[key] ?? _en[key] ?? key;
+
+    /*
+     * Served first, then this language's own table, then English, then the key. A language the
+     * owner added has only the words they have written so far — the rest falls through to English,
+     * which is a readable screen rather than a page of keys, and the coverage figure on the
+     * language menu is what tells the reader that is what they are looking at.
+     *
+     * The served layer is consulted ONLY for a language that is not compiled in. The server refuses
+     * to store a row against Arabic or English, but this client does not take that on trust: a
+     * stale bundle cached from an older server, or any response that is not what it should be,
+     * would otherwise silently replace reviewed Arabic with text nobody read. Two sources for one
+     * string is the problem; the floor holding is the answer.
+     */
+    var value = (isBuiltIn ? null : ServedStrings.lookup(locale.languageCode, key))
+        ?? table[key]
+        ?? _en[key]
+        ?? key;
     if (args != null) {
       args.forEach((name, replacement) {
         value = value.replaceAll('{$name}', '$replacement');
@@ -96,11 +124,70 @@ class Strings {
   }
 }
 
+/// Languages the owner added, as served by this platform.
+///
+/// Held in a static rather than in a provider because [Strings.call] is called from every build
+/// method in the app and has no access to one — and threading a provider through it would mean
+/// touching every widget that renders a word, for a layer that is empty in the common case.
+///
+/// Nothing here is persisted by this class. The caller writes the bundle to disk and hands it back
+/// on the next launch, so a handset that starts offline still shows the language it was last using
+/// rather than reverting to Arabic while it waits for a network.
+class ServedStrings {
+  const ServedStrings._();
+
+  static final Map<String, Map<String, String>> _messages = <String, Map<String, String>>{};
+
+  static final Map<String, String> _directions = <String, String>{};
+
+  /// Replace one language's served words.
+  ///
+  /// REPLACES rather than merges, so a translation the owner deleted stops being served. A merge
+  /// would leave the removed string in memory until the app was restarted, and the owner correcting
+  /// a mistranslation by deleting it would watch nothing happen.
+  static void adopt(String code, Map<String, String> messages, {String direction = 'ltr'}) {
+    if (code.isEmpty) return;
+
+    _messages[code] = Map<String, String>.from(messages);
+    _directions[code] = direction == 'rtl' ? 'rtl' : 'ltr';
+  }
+
+  /// Forget a language the owner withdrew.
+  static void withdraw(String code) {
+    _messages.remove(code);
+    _directions.remove(code);
+  }
+
+  /// Forget every served language. Used when signing out, and by tests.
+  static void clear() {
+    _messages.clear();
+    _directions.clear();
+  }
+
+  static String? lookup(String code, String key) => _messages[code]?[key];
+
+  static bool offers(String code) => _messages.containsKey(code);
+
+  /// Which way a served language runs.
+  ///
+  /// Taken from the server rather than guessed from the code. A guess would be a list of
+  /// right-to-left language codes maintained in this binary, and the first language the list did
+  /// not know would render as a left-to-right page in a right-to-left script — the one localisation
+  /// bug a reader cannot work around.
+  static TextDirection directionOf(String code) =>
+      _directions[code] == 'rtl' ? TextDirection.rtl : TextDirection.ltr;
+
+  /// Every served language's code, for a language menu.
+  static List<String> get codes => _messages.keys.toList(growable: false)..sort();
+}
+
 class _StringsDelegate extends LocalizationsDelegate<Strings> {
   const _StringsDelegate();
 
   @override
-  bool isSupported(Locale locale) => locale.languageCode == 'ar' || locale.languageCode == 'en';
+  bool isSupported(Locale locale) =>
+      Strings.builtIn.contains(locale.languageCode) ||
+      ServedStrings.offers(locale.languageCode);
 
   @override
   Future<Strings> load(Locale locale) async => Strings(locale);

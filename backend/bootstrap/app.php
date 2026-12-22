@@ -16,6 +16,7 @@ use App\Http\Middleware\ResolveCompanyContext;
 use App\Http\Middleware\ResolveLegalEntityContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
+use App\Http\Middleware\StampPlatformState;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -51,6 +52,14 @@ return Application::configure(basePath: dirname(__DIR__))
             before: AuthenticatesRequests::class,
             prepend: ApiContract::class,
         );
+
+        /*
+         * On every API response, so a client hears what the dashboard changed without polling for
+         * it. Appended to the group rather than prioritised: it only reads a cached version and
+         * writes a header, so it does not matter where in the chain it sits — and it must run on
+         * error responses too, which it does because it wraps whatever came back.
+         */
+        $middleware->appendToGroup('api', StampPlatformState::class);
 
         // Behind authentication, for the opposite reason: it has to know who the caller is
         // before it can ask whether that account is still allowed in. Group middleware
