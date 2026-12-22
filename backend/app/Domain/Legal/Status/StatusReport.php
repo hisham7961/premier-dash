@@ -43,6 +43,8 @@ final readonly class StatusReport
      */
     public function overview(): array
     {
+        $confirmed = $this->critical->perEntity();
+
         return [
             'confirmed_critical' => $this->critical->findings(),
             'entities' => LegalEntity::query()
@@ -55,6 +57,7 @@ final readonly class StatusReport
                     'name' => $entity->displayName('en'),
                     'name_ar' => $entity->displayName('ar'),
                     'planned' => $entity->isPlanned(),
+                    'confirmed' => $confirmed[(int) $entity->id] ?? 0,
                     ...$this->rollUp($entity),
                 ])
                 ->all(),

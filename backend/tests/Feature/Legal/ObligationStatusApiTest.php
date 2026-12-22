@@ -18,6 +18,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalSource;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -115,7 +116,12 @@ final class ObligationStatusApiTest extends TestCase
             ->assertJsonPath('meta.boundary.en', LegalObligation::BOUNDARY['en'])
             ->assertJsonPath('meta.boundary.ar', LegalObligation::BOUNDARY['ar'])
             ->assertJsonPath('data.evidence', [])
-            ->assertJsonPath('data.escalations', []);
+            ->assertJsonPath('data.escalations', [])
+            // The rule can be followed to the text it quotes and to how far that text was checked.
+            ->assertJsonPath('data.contributions.0.sources.0.source_version.source.name', LegalSource::query()->firstOrFail()->name)
+            ->assertJsonPath('meta.rule_trust.is_stale', false)
+            ->assertJsonPath('data.applies_because.code', 'its_conditions_are_met')
+            ->assertJsonPath('data.contributions.0.applies_because.code', 'its_conditions_are_met');
     }
 
     #[Test]
@@ -185,6 +191,7 @@ final class ObligationStatusApiTest extends TestCase
         self::assertSame('confirmed_critical', array_key_first($body));
         self::assertSame((int) $row->id, $body['confirmed_critical']['items'][0]['id']);
         self::assertSame(1, $body['counts'][LegalObligation::NON_COMPLIANT]);
+        self::assertSame(1, $this->actingAs($this->person())->getJson('/api/v1/legal/status')->json('data.entities.0.confirmed'));
 
         $line = $body['rows'][0];
         self::assertSame((int) $evidence->id, $line['rests_on']['id']);

@@ -6,7 +6,9 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
@@ -158,6 +160,7 @@ class LegalObligationController extends Controller
                 'legalEntity:id,name,name_ar,short_name,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                'dueByVersion.rule:id,key,title,title_ar',
                 'owner:id,name',
                 'recorder:id,name',
                 ...StatusView::LOADS,
@@ -171,6 +174,7 @@ class LegalObligationController extends Controller
                     'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                     'ruleVersion.citations:id,legal_rule_version_id,legal_source_version_id,article_note',
                     'ruleVersion.citations.sourceVersion:id,legal_source_id,version_label,status',
+                    'ruleVersion.citations.sourceVersion.source:id,name,name_ar',
                 ])->orderBy('id'),
                 // §15's R15.11: the approved exemptions standing against it. An exempt obligation
                 // stays on record and this is what says why.
@@ -189,9 +193,13 @@ class LegalObligationController extends Controller
         return response()->json([
             'data' => $this->present($row) + [
                 'applicability_reason' => $row->applicability_reason ?? [],
+                'applies_because' => StatusView::appliesBecause($row->applicability, $row->applicability_reason, $row->origin === LegalObligation::MANUAL),
                 'unread_inputs' => $row->unreadInputs(),
                 'determined_by_version' => $this->presentVersion($row->determinedByVersion),
                 'due_by_version' => $this->presentVersion($row->dueByVersion),
+                'due_by_rule' => $row->dueByVersion?->rule?->only(['id', 'key', 'title', 'title_ar']),
+                // The day the deadline was counted from, and what that day is.
+                'due_from' => DeadlineResolver::countedFrom($row->due_basis),
                 'manual_provenance' => $row->manual_provenance,
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
@@ -265,6 +273,7 @@ class LegalObligationController extends Controller
                                 'source_version' => $citation->sourceVersion === null ? null : [
                                     'id' => (int) $citation->sourceVersion->id,
                                     'legal_source_id' => (int) $citation->sourceVersion->legal_source_id,
+                                    'source' => $citation->sourceVersion->source?->only(['id', 'name', 'name_ar']),
                                     'version_label' => $citation->sourceVersion->version_label,
                                     'status' => $citation->sourceVersion->status,
                                 ],
@@ -277,6 +286,7 @@ class LegalObligationController extends Controller
                         'activity_code' => $line->activity_code,
                         'applicability' => $line->applicability,
                         'applicability_reason' => $line->applicability_reason ?? [],
+                        'applies_because' => StatusView::appliesBecause($line->applicability, $line->applicability_reason),
                         'determined_at' => $line->determined_at?->toJSON(),
                     ])
                     ->values()
@@ -291,6 +301,8 @@ class LegalObligationController extends Controller
                 // What separates a breach from something that may become one, in one sentence.
                 'boundary' => LegalObligation::BOUNDARY,
                 'running_out_days' => StatusView::RUNNING_OUT_DAYS,
+                // How far the texts behind the rule were checked.
+                'rule_trust' => RuleProvenance::of([$row->determined_rule_version_id])[(int) $row->determined_rule_version_id] ?? null,
                 // §15: every activity of this entity's that brought a contributing rule in.
                 'contributing_activities' => ObligationMerge::activities($row->contributions),
                 // The order the lines are combined in, so a client can explain the obligation's own

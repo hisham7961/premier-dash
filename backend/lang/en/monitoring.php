@@ -15,6 +15,29 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // The day a deadline is counted from.
+    'anchor' => [
+        'period_end' => 'The end of the period',
+        'period_start' => 'The start of the period',
+        'financial_year_end' => 'The end of the financial year',
+        'event_date' => 'The day it happened',
+        'registration_date' => 'The day of registration',
+        'notice_date' => 'The day of the notice',
+        'invoice_date' => 'The day of the invoice',
+        'incorporation_date' => 'The day of formation',
+        'fixed_date' => 'A fixed day of the year',
+    ],
+
+    // Why a rule's answer about an entity is what it is.
+    'applies_because' => [
+        'the_rule_names_everybody' => 'The rule sets no condition. It applies to every entity in this place.',
+        'its_conditions_are_met' => 'What is recorded about this entity meets the conditions of the rule.',
+        'its_conditions_are_not_met' => 'What is recorded about this entity does not meet the conditions of the rule.',
+        'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
+        'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
+        'recorded_by_hand' => 'Somebody recorded it by hand. No rule was asked.',
+    ],
+
     // What a compliance share leaves out, and why there is none.
     'share' => [
         'no_place' => 'No place is in scope.',

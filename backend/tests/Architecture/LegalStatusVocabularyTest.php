@@ -30,6 +30,7 @@ use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Obligations\ObligationDesk;
 use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Status\EvidenceRegister;
 use App\Domain\Legal\Status\EvidenceStanding;
@@ -37,6 +38,7 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\RuleStanding;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Status\StatusOverrides;
+use App\Domain\Legal\Status\StatusView;
 use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\StandingTasks;
 use App\Domain\Legal\Work\WorkHolder;
@@ -113,6 +115,8 @@ final class LegalStatusVocabularyTest extends TestCase
             self::assertEqualsCanonicalizing(array_keys(MissingFacts::GAPS), array_keys($said['gap']), $locale);
             self::assertEqualsCanonicalizing(array_keys(MissingFacts::NO_DATE), array_keys($said['no_date']), $locale);
             self::assertEqualsCanonicalizing(MissingFacts::REMEDIES, array_keys($said['remedy']), $locale);
+            self::assertEqualsCanonicalizing(RuleOutcome::ANCHORS, array_keys($said['anchor']), $locale);
+            self::assertEqualsCanonicalizing(StatusView::APPLIES_BECAUSE, array_keys($said['applies_because']), $locale);
         }
     }
 

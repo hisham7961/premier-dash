@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What has gone wrong, for certain, ahead of any figure about how well things are going.
@@ -29,19 +31,8 @@ final class ConfirmedCritical
      */
     public function findings(?array $legalEntityIds = null): array
     {
-        $breaches = LegalObligation::query()
-            ->where('compliance_status', LegalObligation::NON_COMPLIANT)
-            ->when($legalEntityIds !== null, fn ($q) => $q->whereIn('legal_entity_id', $legalEntityIds));
-
-        $risks = LegalRisk::query()
-            ->authoritative()
-            ->stillOpen()
-            ->where('severity', RiskVocabulary::CRITICAL)
-            ->whereIn('determination', RiskVocabulary::SETTLED)
-            // A risk about an obligation already listed as breached is the same finding again.
-            ->where(fn ($q) => $q->whereNull('legal_obligation_id')
-                ->orWhereNotIn('legal_obligation_id', $breaches->clone()->select('id')))
-            ->when($legalEntityIds !== null, fn ($q) => $q->whereIn('legal_entity_id', $legalEntityIds));
+        $breaches = self::breaches($legalEntityIds);
+        $risks = self::risks($legalEntityIds);
 
         $items = [
             ...$breaches->clone()
@@ -55,6 +46,7 @@ final class ConfirmedCritical
                     'id' => (int) $row->id,
                     'legal_entity' => self::named($row->legalEntity),
                     'jurisdiction' => $row->jurisdiction?->code,
+                    'place' => self::placed($row->jurisdiction),
                     'title' => $row->called(),
                     'period_key' => (string) $row->period_key,
                     'due_on' => $row->due_on?->toDateString(),
@@ -64,7 +56,7 @@ final class ConfirmedCritical
                 ])
                 ->all(),
             ...$risks->clone()
-                ->with(['legalEntity:id,name,name_ar,short_name', 'jurisdiction:id,code'])
+                ->with(['legalEntity:id,name,name_ar,short_name', 'jurisdiction:id,code,name,name_ar'])
                 ->orderBy('id')
                 ->limit(self::LIMIT)
                 ->get()
@@ -73,6 +65,7 @@ final class ConfirmedCritical
                     'id' => (int) $risk->id,
                     'legal_entity' => self::named($risk->legalEntity),
                     'jurisdiction' => $risk->jurisdiction?->code,
+                    'place' => self::placed($risk->jurisdiction),
                     'title' => null,
                     'determination' => (string) $risk->determination,
                     'since' => $risk->created_at?->toIso8601String(),
@@ -84,7 +77,7 @@ final class ConfirmedCritical
         $items = array_slice($items, 0, self::LIMIT);
 
         return [
-            'count' => $breaches->clone()->count() + $risks->clone()->count(),
+            'count' => array_sum($this->perEntity($legalEntityIds)),
             'listed' => count($items),
             'items' => $items,
             'what_it_is' => [
@@ -92,6 +85,59 @@ final class ConfirmedCritical
                 'ar' => 'التزامات يُظهر دليل مقبول أو تقدير معتمد عدم الوفاء بها، ومخاطر حرجة قائمة أكّدها شخص أو جهة رسمية.',
             ],
         ];
+    }
+
+    /**
+     * How many of them each entity has. One with none is not in it.
+     *
+     * @param  list<int>|null  $legalEntityIds
+     * @return array<int, int>
+     */
+    public function perEntity(?array $legalEntityIds = null): array
+    {
+        $found = [];
+
+        foreach ([self::breaches($legalEntityIds), self::risks($legalEntityIds)] as $kind) {
+            foreach ($kind->toBase()->selectRaw('legal_entity_id, count(*) as found')->groupBy('legal_entity_id')->pluck('found', 'legal_entity_id') as $id => $count) {
+                $found[(int) $id] = ($found[(int) $id] ?? 0) + (int) $count;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  list<int>|null  $legalEntityIds
+     * @return Builder<LegalObligation>
+     */
+    private static function breaches(?array $legalEntityIds): Builder
+    {
+        return LegalObligation::query()
+            ->where('compliance_status', LegalObligation::NON_COMPLIANT)
+            ->when($legalEntityIds !== null, fn ($q) => $q->whereIn('legal_entity_id', $legalEntityIds));
+    }
+
+    /**
+     * @param  list<int>|null  $legalEntityIds
+     * @return Builder<LegalRisk>
+     */
+    private static function risks(?array $legalEntityIds): Builder
+    {
+        return LegalRisk::query()
+            ->authoritative()
+            ->stillOpen()
+            ->where('severity', RiskVocabulary::CRITICAL)
+            ->whereIn('determination', RiskVocabulary::SETTLED)
+            // A risk about an obligation already listed as breached is the same finding again.
+            ->where(fn ($q) => $q->whereNull('legal_obligation_id')
+                ->orWhereNotIn('legal_obligation_id', self::breaches($legalEntityIds)->select('id')))
+            ->when($legalEntityIds !== null, fn ($q) => $q->whereIn('legal_entity_id', $legalEntityIds));
+    }
+
+    /** @return array{name: string, name_ar: string}|null */
+    private static function placed(?Jurisdiction $place): ?array
+    {
+        return $place === null ? null : ['name' => $place->displayName('en'), 'name_ar' => $place->displayName('ar')];
     }
 
     /** @return array{id: int, name: string, name_ar: string}|null */
