@@ -17,6 +17,7 @@ use App\Models\LegalRiskEvidence;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
@@ -511,6 +512,38 @@ final class LegalRiskApiTest extends TestCase
             ->getJson($this->url().'?'.http_build_query($filter));
 
         $drilled->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function a_cell_of_open_risks_opens_the_risks_it_counted(): void
+    {
+        $this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY]);
+        $this->close($this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY]));
+
+        $filter = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&open=1')->assertOk()
+            ->assertJsonPath('data.cells.0.count', 1)->json('data.cells.0.filter');
+
+        $this->getJson($this->url().'?'.http_build_query($filter))->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    #[Test]
+    public function a_deadline_passes_when_the_day_ends_where_the_business_is(): void
+    {
+        $this->risk(['severity' => RiskVocabulary::HIGH, 'likelihood' => RiskVocabulary::LIKELY, 'detected_on' => '2026-11-02', 'statutory_deadline' => '2026-12-01']);
+        $reader = $this->fullReader();
+
+        // 02:00 on the second in Kuwait, and still the first by the server's clock.
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 23:00:00', 'UTC'));
+
+        $this->actingAs($reader)->getJson($this->url().'?overdue=1')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_overdue', true);
+        $this->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31')->assertOk()->assertJsonPath('data.cells.0.overdue', 1);
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 20:00:00', 'UTC'));
+
+        $this->getJson($this->url().'?overdue=1')->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31')->assertOk()->assertJsonPath('data.cells.0.overdue', 0);
     }
 
     #[Test]
@@ -1136,6 +1169,11 @@ final class LegalRiskApiTest extends TestCase
         self::assertTrue($response->json('data.projection.available'));
         self::assertNotNull($response->json('data.projection.method'));
         self::assertNotSame([], $response->json('data.projection.considered'));
+
+        // The rules the amounts rest on, by name as well as by number.
+        self::assertSame([$version], array_column($response->json('data.rules'), 'rule_version_id'));
+        self::assertNotEmpty($response->json('data.rules.0.title'));
+        self::assertNotEmpty($response->json('data.rules.0.title_ar'));
 
         foreach ($response->json('data.projection.considered') as $candidate) {
             self::assertArrayHasKey('method', $candidate);

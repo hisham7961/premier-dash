@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
@@ -23,6 +24,7 @@ use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRuleVersion;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -198,7 +200,7 @@ final class LegalRiskController extends Controller
             ->when(
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->whereNotNull('statutory_deadline')
-                    ->whereDate('statutory_deadline', '<', now()->toDateString())
+                    ->whereDate('statutory_deadline', '<', BusinessTime::today()->toDateString())
                     ->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES),
             )
             ->with(self::RELATIONS)
@@ -681,6 +683,9 @@ final class LegalRiskController extends Controller
                 // R21.21's "rule versions used". Not a courtesy: it is what makes the figure
                 // checkable, and what shows a later reader which law it was computed under.
                 'rule_versions' => $series['rule_versions'],
+                'rules' => LegalRuleVersion::query()->with('rule:id,title,title_ar')
+                    ->whereKey($series['rule_versions'])->orderBy('id')->get()
+                    ->map(fn (LegalRuleVersion $version): array => $this->named($version))->all(),
 
                 // The weakest stratum there is. Nothing downstream may read this as a measurement.
                 'stratum' => Stratum::ASSUMED,
@@ -859,12 +864,7 @@ final class LegalRiskController extends Controller
             'legal_obligation_id' => $risk->legal_obligation_id === null ? null : (int) $risk->legal_obligation_id,
 
             // Which approved rule the penalty was worked out from. Public law, so nobody is refused it.
-            'penalty_rule' => $risk->penaltyRuleVersion === null ? null : [
-                'rule_version_id' => (int) $risk->penaltyRuleVersion->id,
-                'rule_version_label' => $risk->penaltyRuleVersion->version_label,
-                'title' => $risk->penaltyRuleVersion->rule?->title,
-                'title_ar' => $risk->penaltyRuleVersion->rule?->title_ar,
-            ],
+            'penalty_rule' => $risk->penaltyRuleVersion === null ? null : $this->named($risk->penaltyRuleVersion),
 
             // ── The money, behind its own grant ──
             'penalty' => $disclosure->exposure
@@ -998,6 +998,17 @@ final class LegalRiskController extends Controller
         }
 
         return 'case severity '.implode(' ', $cases).' else 99 end';
+    }
+
+    /** @return array{rule_version_id: int, rule_version_label: string|null, title: string|null, title_ar: string|null} */
+    private function named(LegalRuleVersion $version): array
+    {
+        return [
+            'rule_version_id' => (int) $version->id,
+            'rule_version_label' => $version->version_label,
+            'title' => $version->rule?->title,
+            'title_ar' => $version->rule?->title_ar,
+        ];
     }
 
     /**

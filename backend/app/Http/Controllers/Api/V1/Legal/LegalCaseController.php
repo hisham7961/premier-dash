@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Cases\CaseVocabulary;
@@ -116,7 +117,7 @@ final class LegalCaseController extends Controller
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->stillOpen()
                     ->whereNotNull('action_deadline')
-                    ->whereDate('action_deadline', '<', now()->toDateString()),
+                    ->whereDate('action_deadline', '<', BusinessTime::today()->toDateString()),
             )
             ->when(
                 array_key_exists('authoritative', $data),

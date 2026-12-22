@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -255,6 +256,6 @@ class LegalRisk extends Model
         }
 
         return $this->statutory_deadline->toDateString()
-            < ($asOf ?? CarbonImmutable::now())->toDateString();
+            < ($asOf ?? BusinessTime::today())->toDateString();
     }
 }

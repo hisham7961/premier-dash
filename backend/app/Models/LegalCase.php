@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -123,7 +124,7 @@ class LegalCase extends Model
         }
 
         return $this->action_deadline->toDateString()
-            < ($asOf ?? CarbonImmutable::now())->toDateString();
+            < ($asOf ?? BusinessTime::today())->toDateString();
     }
 
     /**
