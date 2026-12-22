@@ -360,8 +360,8 @@ class PagedRows extends StatefulWidget {
     required this.first,
     required this.page,
     required this.row,
-    required this.notes,
-    required this.empty,
+    this.notes,
+    this.empty,
   });
 
   /// The first page as it was answered: `data` and `meta`.
@@ -371,10 +371,10 @@ class PagedRows extends StatefulWidget {
 
   /// What has to be said about these rows, given all of them. An answer with no rows needs it the
   /// most: finding nothing among papers nobody could look through is not finding that it is in none.
-  final List<String> Function(List<Json> rows) notes;
+  final List<String> Function(List<Json> rows)? notes;
 
-  /// In place of the rows, where there are none.
-  final Widget empty;
+  /// In place of the rows, where there are none. Null where whoever holds this list has said so.
+  final Widget? empty;
 
   @override
   State<PagedRows> createState() => _PagedRowsState();
@@ -407,8 +407,8 @@ class _PagedRowsState extends State<PagedRows> with Acts {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      if (_rows.isEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: widget.empty),
+      if (widget.empty case final said? when _rows.isEmpty)
+        Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 28), child: said),
       for (final row in _rows) ...[const Divider(), widget.row(row)],
       if (_page < _of('last_page')) ...[
         const Divider(),
@@ -420,7 +420,7 @@ class _PagedRowsState extends State<PagedRows> with Acts {
       ],
       if (refusals.isNotEmpty)
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
-      if (widget.notes(_rows) case final said when said.isNotEmpty) ...[
+      if (widget.notes?.call(_rows) case final said? when said.isNotEmpty) ...[
         const Divider(),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
