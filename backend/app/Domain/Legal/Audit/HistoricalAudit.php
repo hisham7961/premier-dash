@@ -551,8 +551,8 @@ final class HistoricalAudit
             confidence: FindingConfidence::RULE_APPLIED,
             affectedPeriods: [$period->key],
             remediation: [
-                'en' => 'Compare this period\'s recorded tax with the returns actually filed for it, and check the rule version named here against the published text it cites. A difference can come from either side: this engine compares two figures and does not establish which is correct.',
-                'ar' => 'قارِن الضريبة المسجَّلة لهذه الفترة بالإقرارات المقدَّمة عنها فعلاً، وراجِع نسخة القاعدة المذكورة هنا مقابل النص المنشور الذي تستند إليه. وقد يأتي الفرق من أي من الجانبين: يقارن هذا المحرِّك رقمين ولا يُثبِت أيّهما الصحيح.',
+                'en' => 'Compare this period\'s recorded tax with the returns actually filed for it, and check the rule version named here against the published text it cites. A difference can come from either side: the two figures are set beside each other, and neither is said to be the right one.',
+                'ar' => 'قارِن الضريبة المسجَّلة لهذه الفترة بالإقرارات المقدَّمة عنها فعلاً، وراجِع نسخة القاعدة المذكورة هنا مقابل النص المنشور الذي تستند إليه. وقد يأتي الفرق من أي من الجانبين: يوضع الرقمان جنباً إلى جنب ولا يُقال أيّهما الصحيح.',
             ],
             figures: array_filter([
                 'tax_recorded' => $recorded->decimal(),

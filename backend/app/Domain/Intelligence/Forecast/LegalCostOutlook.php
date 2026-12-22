@@ -45,6 +45,18 @@ use Brick\Math\BigDecimal;
  */
 final readonly class LegalCostOutlook
 {
+    /** What each method is called where a person reads it: in English, then in Arabic. */
+    private const METHODS = [
+        ForecastMethod::NAIVE => ['the last value repeated', 'تكرار آخر قيمة'],
+        ForecastMethod::SEASONAL_NAIVE => ['the same period of the last cycle', 'الفترة نفسها من الدورة السابقة'],
+        ForecastMethod::MOVING_AVERAGE => ['a moving average', 'المتوسط المتحرك'],
+        ForecastMethod::LINEAR_TREND => ['a straight-line trend', 'الاتجاه الخطي'],
+        ForecastMethod::SEASONAL_TREND => ['a trend with a season', 'الاتجاه مع الموسمية'],
+        ForecastMethod::EXPONENTIAL_SMOOTHING => ['exponential smoothing', 'التنعيم الأسّي'],
+        ForecastMethod::CROSTON => ['intermittent demand (Croston)', 'الطلب المتقطّع (كروستون)'],
+        ForecastMethod::CROSTON_SBA => ['intermittent demand, corrected for bias', 'الطلب المتقطّع (مصحَّح الانحياز)'],
+    ];
+
     public function __construct(private ForecastEngine $engine = new ForecastEngine) {}
 
     /**
@@ -83,7 +95,11 @@ final readonly class LegalCostOutlook
         if (! $projection->available) {
             return Metric::unavailable(
                 Unavailable::INSUFFICIENT_HISTORY,
-                (string) $projection->reason,
+                sprintf(
+                    'Months in a row with a cost recorded: %d are needed, and the record ends with %d.',
+                    $projection->needs,
+                    $projection->has,
+                ),
                 [
                     'observations_needed' => $projection->needs,
                     'observations_available' => $projection->has,
@@ -93,7 +109,11 @@ final readonly class LegalCostOutlook
                         .'nothing. Record legal spend for more months, or read the recorded '
                         .'incurred and committed figures instead.',
                 ],
-                (string) $projection->reasonAr,
+                sprintf(
+                    'الأشهر المتتالية التي سُجِّلت فيها تكلفة: المطلوب %d، والمتوفر في نهاية السجل %d.',
+                    $projection->needs,
+                    $projection->has,
+                ),
             );
         }
 
@@ -116,21 +136,23 @@ final readonly class LegalCostOutlook
             $projection->considered,
         );
 
+        [$method, $methodAr] = self::METHODS[$projection->method] ?? [(string) $projection->method, (string) $projection->method];
+
         $basis = sprintf(
-            'Projected over %d month(s) by %s, fitted to %d month(s) of recorded incurred legal '
-            .'spend. An estimate of future spend, kept apart from the committed and already-'
-            .'incurred figures and never added to them.',
+            'What the next months may cost: %d. Worked out from the months with a recorded cost: %d. '
+            .'Method: %s. An estimate, kept apart from what was spent and what is owed, and never '
+            .'added to them.',
             $horizonMonths,
-            (string) $projection->method,
             count($monthlyHistory),
+            $method,
         );
 
         $basisAr = sprintf(
-            'توقُّع لمدة %d شهر بطريقة %s، مبنيّ على %d شهراً من الإنفاق القانوني المتكبَّد المسجَّل. '
-            .'وهو تقدير لإنفاق مستقبلي، منفصل عن الرقمين الملتزَم به والمتكبَّد ولا يُجمع إليهما.',
+            'ما قد تكلّفه الأشهر القادمة، وعددها: %d. محسوب من الأشهر التي سُجِّلت فيها تكلفة، وعددها: %d. '
+            .'الطريقة: %s. وهو تقدير، منفصل عمّا أُنفق وعمّا هو مستحق، ولا يُجمع إليهما.',
             $horizonMonths,
-            (string) $projection->method,
             count($monthlyHistory),
+            $methodAr,
         );
 
         if ($monthsWithoutARate !== []) {

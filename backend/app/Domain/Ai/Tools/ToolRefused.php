@@ -28,6 +28,12 @@ final class ToolRefused extends \RuntimeException
     /** The tool broke rather than refused. A bug here, not a mistake in the arguments. */
     public const FAILED = 'tool_failed';
 
+    /** A policy asks for a person before this may be read. */
+    public const HELD = 'guardrail_held';
+
+    /** A policy refuses it. */
+    public const BLOCKED = 'guardrail_blocked';
+
     public function __construct(
         public readonly string $reason,
         string $message,
@@ -82,6 +88,22 @@ final class ToolRefused extends \RuntimeException
         return new self(self::FAILED, 'The tool '.$name.' failed while running.', [
             'en' => 'That lookup could not be completed.',
             'ar' => 'تعذّر إتمام عملية البحث تلك.',
+        ]);
+    }
+
+    public static function held(): self
+    {
+        return new self(self::HELD, 'A compliance guardrail holds this lookup.', [
+            'en' => 'A compliance guardrail holds this lookup until somebody with the authority releases it.',
+            'ar' => 'تعلّق ضوابط الامتثال هذا البحث إلى أن يأذن به من يملك الصلاحية.',
+        ]);
+    }
+
+    public static function blocked(): self
+    {
+        return new self(self::BLOCKED, 'A compliance guardrail refuses this lookup.', [
+            'en' => 'A compliance guardrail refuses this lookup.',
+            'ar' => 'ترفض ضوابط الامتثال هذا البحث.',
         ]);
     }
 

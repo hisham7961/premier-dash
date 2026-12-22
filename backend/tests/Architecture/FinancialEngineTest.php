@@ -62,6 +62,10 @@ final class FinancialEngineTest extends TestCase
         // the same narrow path, for the same reason — a statutory threshold compared against
         // a figure a float rounded is the one case where being nearly right is being wrong.
         'Domain/Legal/Derived',
+        // Loan interest, shared costs and tax withheld on a payment to a related party, and the
+        // two ledgers of a pair compared currency by currency. Interest is the case a float gets
+        // wrong by a coin a month and nobody notices until two entities disagree.
+        'Domain/Legal/CrossBorder',
         'Domain/Reconciliation',
     ];
 

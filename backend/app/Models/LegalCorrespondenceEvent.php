@@ -5,18 +5,16 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
+use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * One move a correspondence thread made, and what authorised it — V4 §23, R23.14 and R23.15.
  *
- * There is no `LegalEntityScoped` here and the omission is deliberate: the row carries
- * `legal_entity_id` only so the composite foreign key can pin it to its thread's legal person, and
- * it is reached through `LegalCorrespondence::events()`, which is already scoped. Adding the trait
- * would mean a second global scope resolving the same context on a relation query, and
- * `LegalSchemaScopeTest` would then require the column to behave as a scope column rather than as
- * the foreign-key half it is.
+ * Scoped by itself and not only through its thread. A move says who wrote to which authority about
+ * what, so a query that reached one without going through the thread has to come back empty for
+ * somebody who may not read that legal person.
  *
  * ## Why the proof is here and not on the thread
  *
@@ -28,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LegalCorrespondenceEvent extends Model
 {
+    use LegalEntityScoped;
+
     protected $table = 'legal_correspondence_events';
 
     protected $guarded = ['id'];
@@ -50,7 +50,7 @@ class LegalCorrespondenceEvent extends Model
         return $this->belongsTo(User::class, 'acted_by');
     }
 
-    /** The approval this move was spent against. Only a send has one — R23.16. */
+    /** The decision this move rests on: a reply becoming approved, and the send that spends it. */
     public function approval(): BelongsTo
     {
         return $this->belongsTo(Approval::class, 'approval_id');

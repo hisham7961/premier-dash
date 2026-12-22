@@ -1,0 +1,46 @@
+<script setup>
+/* Every version of one paper, newest first. An older one keeps its file and its page. */
+import { computed } from 'vue';
+import PageSection from '../../PageSection.vue';
+import { formatDate, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ document: { type: Object, required: true } });
+
+const { t, locale } = useI18n();
+const versions = computed(() => [...props.document.version_chain].reverse());
+const nameOf = (version) => isolateFigures(t('legal.document.versions.name', { n: formatNumber(version.version, { locale: locale.value }) }));
+</script>
+
+<template>
+  <PageSection v-if="versions.length > 1" :title="t('legal.document.versions.title')">
+    <ul class="versions">
+      <li v-for="version in versions" :key="version.id">
+        <span v-if="version.id === document.id" class="versions__here" aria-current="page">{{ nameOf(version) }}</span>
+        <router-link v-else :to="{ name: 'legal.document', params: { document: version.id }, query: { entity: document.legal_entity_id } }">{{ nameOf(version) }}</router-link>
+        <div class="versions__when">
+          <div>{{ isolateFigures(t('legal.document.versions.added', { date: formatDate(version.recorded_at, locale) })) }}</div>
+          <div v-if="version.id === document.id">{{ t('legal.document.versions.open') }}</div>
+        </div>
+      </li>
+    </ul>
+  </PageSection>
+</template>
+
+<style scoped>
+.versions { display: grid; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.7; }
+.versions li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 14px;
+    padding-block: 7px;
+    border-block-end: 1px solid var(--border);
+}
+.versions li:last-child { border-block-end: 0; }
+.versions a { font-weight: 600; color: var(--brand-ink); }
+.versions__here { font-weight: 600; }
+.versions__when { display: inline-flex; flex-wrap: wrap; gap: 0 10px; font-size: 13px; color: var(--text-muted); }
+</style>

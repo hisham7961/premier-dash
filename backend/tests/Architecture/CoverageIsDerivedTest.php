@@ -99,6 +99,14 @@ final class CoverageIsDerivedTest extends TestCase
                     .'knows which country to commission a pack for. Read straight from the column '
                     .'after the registry derived it; the Tower writes nothing anywhere.',
             ],
+        'Domain/Legal/Status/UncoveredRegister.php::'
+            ."'coverage_status' => (string) \$place->coverage_status," => [
+                'kind' => 'echoes',
+                'times' => 1,
+                'why' => 'The register of what no approved rule covers names each place an entity '
+                    .'answers to, with the word the packs earned it beside the subjects that are '
+                    .'missing. Read from the column and written nowhere.',
+            ],
         'Domain/Legal/CountryPackRegistry.php::'
             ."\$jurisdiction->forceFill(['coverage_status' => \$derived])->save();" => [
                 'kind' => 'derives',

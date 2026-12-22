@@ -22,8 +22,8 @@ use App\Models\CompanyTaxSetting;
  */
 final class TaxReportVisibility
 {
-    /** The Reports Centre section this setting governs. */
-    public const CATEGORY = 'tax';
+    /** The Reports Centre sections this setting governs: what was recorded, and what the rules make of it. */
+    public const CATEGORIES = ['tax', 'returns'];
 
     /**
      * True only when EVERY company in scope has its tax reports hidden.

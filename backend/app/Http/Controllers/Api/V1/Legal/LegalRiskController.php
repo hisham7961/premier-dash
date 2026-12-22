@@ -19,6 +19,7 @@ use App\Domain\Legal\Risk\RiskProblems;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RecordTrail;
@@ -417,9 +418,9 @@ final class LegalRiskController extends Controller
      *
      * `admin.view_audit_log` is a different authority: it opens every subject in the platform, and
      * a compliance officer reading one risk's history should not need it. So this reads the same
-     * table filtered to one subject — and the filtering is safe precisely because the subject was
-     * resolved through the scoped model first. `audit_logs` carries no `legal_entity_id` of its
-     * own, so a route that took a risk id straight off the URL would read any entity's history.
+     * table filtered to one subject — and the filtering is safe because the subject was resolved
+     * through the scoped model first. An entry about a risk is found by the risk's number, so a
+     * route that took one straight off the URL would read any entity's history.
      *
      * Two guards, and each catches what the other does not. Route-model binding resolves `{risk}`
      * through `LegalEntityScope`, which refuses a risk of an entity this reader cannot see.
@@ -481,7 +482,7 @@ final class LegalRiskController extends Controller
      * assigns in one transaction: an action with nobody named is a plan that says something will be
      * done by no one, and the database refuses it too.
      */
-    public function openAction(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    public function openAction(Request $request, LegalEntity $entity, LegalRisk $risk, TaskTrail $trail): JsonResponse
     {
         $this->belongsTo($risk, $entity);
 
@@ -520,6 +521,8 @@ final class LegalRiskController extends Controller
             return $this->refused($problems);
         }
 
+        $trail->opened($task, $this->user($request), ['legal_risk_id' => (int) $risk->id]);
+
         // The subject is the risk in hand, so it is set rather than loaded: `statutoryDueOn()`
         // reads the date through it, and lazy loading is disabled in this repository.
         $task->setRelation('subject', $risk);
@@ -536,7 +539,7 @@ final class LegalRiskController extends Controller
      * The board owns the transitions and what each state insists on — `blocked` needs a reason,
      * `done` needs a moment and a person — so this validates the shape and hands over.
      */
-    public function moveAction(Request $request, LegalEntity $entity, LegalRisk $risk, Task $task): JsonResponse
+    public function moveAction(Request $request, LegalEntity $entity, LegalRisk $risk, Task $task, TaskTrail $trail): JsonResponse
     {
         $this->belongsTo($risk, $entity);
         $this->actionBelongsTo($task, $risk);
@@ -547,6 +550,7 @@ final class LegalRiskController extends Controller
             'percent' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
         ]);
 
+        $before = $trail->of($task);
         [$moved, $problems] = $this->tasks->move(
             $task,
             (string) $data['state'],
@@ -574,6 +578,7 @@ final class LegalRiskController extends Controller
         }
 
         $fresh = $moved->fresh() ?? $moved;
+        $trail->changed($fresh, $before, $this->user($request));
         $fresh->setRelation('subject', $risk);
 
         return response()->json([

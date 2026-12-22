@@ -24,6 +24,8 @@ final class MetricContext
         public readonly string $reportingCurrency,
         public readonly ?User $user,
         public readonly bool $includeTax = false,
+        /** A record of the books rather than an answer to somebody. See `CompanyContext::runOver()`. */
+        private readonly bool $onNobodysBehalf = false,
     ) {}
 
     public static function from(
@@ -42,12 +44,13 @@ final class MetricContext
                 ?? (string) config('premier.default_reporting_currency', 'KWD')),
             $user,
             $includeTax,
+            $companies->answersOnNobodysBehalf(),
         );
     }
 
     public function withRange(DateRange $range): self
     {
-        return new self($this->companyIds, $range, $this->reportingCurrency, $this->user, $this->includeTax);
+        return new self($this->companyIds, $range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf);
     }
 
     /**
@@ -66,13 +69,13 @@ final class MetricContext
             ? $this->companyIds
             : array_values(array_intersect($this->companyIds, $wanted));
 
-        return new self($narrowed, $this->range, $this->reportingCurrency, $this->user, $this->includeTax);
+        return new self($narrowed, $this->range, $this->reportingCurrency, $this->user, $this->includeTax, $this->onNobodysBehalf);
     }
 
     /** Report in a different currency, same scope and period. */
     public function withCurrency(string $currency): self
     {
-        return new self($this->companyIds, $this->range, strtoupper($currency), $this->user, $this->includeTax);
+        return new self($this->companyIds, $this->range, strtoupper($currency), $this->user, $this->includeTax, $this->onNobodysBehalf);
     }
 
     /** The comparable earlier period, same scope and currency. */
@@ -86,14 +89,21 @@ final class MetricContext
         return $this->companyIds !== [];
     }
 
+    /** Whether this is being worked out for a set of books, with no reader to check. */
+    public function answersOnNobodysBehalf(): bool
+    {
+        return $this->onNobodysBehalf;
+    }
+
     public function can(string $permission): bool
     {
-        return $this->user?->hasPermission($permission) ?? false;
+        return $this->onNobodysBehalf || ($this->user?->hasPermission($permission) ?? false);
     }
 
     /**
      * Cache key fragment. Includes the scope, the range, the currency and the tax basis, so
-     * two different questions can never share an answer.
+     * two different questions can never share an answer. A figure computed on nobody's behalf
+     * is kept apart as well, so it is never handed to a reader who may not see it.
      */
     public function fingerprint(string ...$extra): string
     {
@@ -105,6 +115,7 @@ final class MetricContext
             $this->range->key(),
             $this->reportingCurrency,
             $this->includeTax ? 'incl' : 'excl',
+            ...($this->onNobodysBehalf ? ['for the books'] : []),
             ...$extra,
         ])), 0, 24);
     }

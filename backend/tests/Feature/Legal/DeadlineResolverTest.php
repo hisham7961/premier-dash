@@ -106,6 +106,12 @@ final class DeadlineResolverTest extends TestCase
         self::assertStringContainsString('vat.return.due', (string) $obligation->due_basis);
         self::assertStringContainsString('period_end', (string) $obligation->due_basis);
         self::assertStringContainsString('2026-12-31', (string) $obligation->due_basis);
+        self::assertSame(
+            ['anchor' => ['code' => 'period_end', 'en' => 'The end of the period', 'ar' => 'نهاية الفترة'], 'on' => '2026-12-31'],
+            DeadlineResolver::countedFrom($obligation->due_basis),
+            'what a reader is told is read back out of the sentence that was stored',
+        );
+        self::assertNull(DeadlineResolver::countedFrom(null));
     }
 
     #[Test]

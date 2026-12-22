@@ -108,7 +108,7 @@ final class LegalCostAndCriticalRiskTest extends TestCase
         foreach (['incurred', 'committed'] as $key) {
             self::assertSame(Metric::UNAVAILABLE, $recorded[$key]->state, $key);
             self::assertNull($recorded[$key]->value, $key);
-            self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $recorded[$key]->reason, $key);
+            self::assertSame(Unavailable::NO_ACTIVITY, $recorded[$key]->reason, $key);
             self::assertStringContainsString('not the same as nothing spent', (string) $recorded[$key]->detail);
         }
     }

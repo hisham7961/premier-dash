@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Closing;
 
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalDigest;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingChecklistItem;
+use App\Models\ClosingExplanation;
 use App\Models\ClosingPeriod;
+use App\Models\Company;
+use App\Models\User;
 
 /**
  * Whether a period is ready, what is holding it, and the sentence that keeps the answer honest —
@@ -28,10 +34,16 @@ use App\Models\ClosingPeriod;
  * the default for anything nobody has touched is *holding the close back*.
  *
  * **Unknown never reads as clear.** A check that was not run is not a check that found nothing.
- * {@see LedgerReview} returns `BooksAudit`'s shape, where `clean` is `$ran > 0 && $found === []`,
- * and this class treats `checks_run === 0` as its own blocking reason rather than as an empty
- * findings list. §35: "unknown is not compliant, missing is not zero, and incomplete evidence is not
- * confirmed compliance."
+ * {@see LedgerReview} says of every check whether it ran and what it found, and this class treats
+ * `checks_run === 0` as its own blocking reason rather than as an empty findings list. §35: "unknown
+ * is not compliant, missing is not zero, and incomplete evidence is not confirmed compliance."
+ *
+ * ## One state for everybody, shown to each reader as far as they may see
+ *
+ * {@see self::for()} is the whole answer: the state, what holds it and the digest an approval binds
+ * to are worked out from everything, so they are the same whoever asks. It is for this module's own
+ * use. {@see self::readFor()} is the only form that leaves the server, and takes out what the reader
+ * may not see without changing the state it reports.
  *
  * ## No score, no percentage
  *
@@ -102,7 +114,9 @@ final class ClosingReadiness
     }
 
     /**
-     * The readiness of one period.
+     * The whole readiness of one period, the same whoever is asking.
+     *
+     * Not for a response: it holds every total the checks read. {@see self::readFor()} is.
      *
      * @return array<string, mixed>
      */
@@ -110,31 +124,205 @@ final class ClosingReadiness
     {
         $checklist = $this->checklist($period);
         $blockers = $this->blockers($period);
-        $ledger = $this->ledger->for($period);
+        $ledger = $this->explained($period, $this->ledger->for($period));
 
         $holding = [
+            ...$this->calendarHolds($period),
             ...$this->checklistHolds($checklist),
             ...$this->blockerHolds($blockers),
-            ...$this->ledgerHolds($ledger),
         ];
+        $noticed = $this->ledgerHolds($ledger);
 
-        $fingerprint = $this->fingerprint($period, $checklist, $blockers, $ledger);
+        $fingerprint = $this->fingerprint($period, $ledger);
         $approval = $this->approvalFor($period, $fingerprint);
+        $signed = $this->isSignedOff($approval);
+
+        /*
+         * What the checks report about a period already signed off on these same figures is news, not
+         * a hold. A customer paying a November invoice in January can leave a November line looking
+         * inconsistent without moving a single November figure, and that does not undo November. It
+         * is listed on its own so nobody reads the approval as covering it.
+         */
+        if (! $signed) {
+            $holding = [...$holding, ...$noticed];
+        }
 
         return [
-            'state' => $this->state($holding, $approval),
+            'state' => $signed ? self::APPROVAL_RECORDED : $this->state($holding, $approval),
             // Named, every one of them, in both languages. R12.16: "the blocking reason is named".
-            'holding_the_close' => $holding,
+            'holding_the_close' => $signed ? [] : $holding,
+            'noticed_since_approval' => $signed ? $noticed : [],
             'checklist' => $checklist,
             'missing_data' => $blockers,
             'reconciliation' => $ledger,
             'approval' => $approval,
-            // R12.14's artifact key, as far as this workstream can honestly produce one. See
-            // `fingerprint()` for what it does and does not cover.
             'source_fingerprint' => $fingerprint,
-            'how_this_was_measured' => $this->howMeasured($holding, $checklist, $blockers, $ledger),
+            'how_this_was_measured' => $this->howMeasured($signed ? [] : $holding, $checklist, $blockers, $ledger),
             'disclaimer' => self::disclaimer(),
         ];
+    }
+
+    /**
+     * The same readiness as far as one reader may see it.
+     *
+     * Every ledger check costs the financial permission, so a reader without it is told that the
+     * checks exist, that something in them is holding the close if it is, and what they would need
+     * to read it. The state itself is not changed: a close that is held is held for everybody.
+     *
+     * @return array<string, mixed>
+     */
+    public function readFor(ClosingPeriod $period, User $reader): array
+    {
+        $readiness = $this->for($period);
+
+        // The totals behind the digest, account by account. Never in a response.
+        unset($readiness['reconciliation']['figures']);
+
+        if ($reader->hasPermission(Permissions::FINANCE_VIEW)) {
+            $readiness['reconciliation']['findings'] = array_map(
+                static fn (array $finding): array => self::toPrint($finding, $period->company),
+                $readiness['reconciliation']['findings'],
+            );
+
+            return $readiness;
+        }
+
+        $ledger = $readiness['reconciliation'];
+
+        $readiness['reconciliation'] = [
+            'clean' => null,
+            'checks_run' => null,
+            'findings' => [],
+            'not_checked' => [],
+            'withheld' => array_map(
+                static fn (array $row): array => [
+                    'key' => $row['key'] ?? null,
+                    'label' => $row['label'] ?? null,
+                    'label_ar' => $row['label_ar'] ?? null,
+                ],
+                [...$ledger['findings'], ...$ledger['not_checked'], ...$ledger['withheld']],
+            ),
+            'gaps' => $ledger['gaps'] ?? [],
+            'read_at' => $ledger['read_at'] ?? null,
+            'reason' => 'What these checks found is shown to people who may see the company\'s financial figures.',
+            'reason_ar' => 'تظهر نتائج هذه الفحوص لمن يملك صلاحية الاطلاع على الأرقام المالية للشركة.',
+        ];
+
+        foreach (['holding_the_close', 'noticed_since_approval'] as $list) {
+            $readiness[$list] = self::withoutWhatChecksSaid($readiness[$list]);
+        }
+
+        $readiness['how_this_was_measured']['reconciliation_checks_run'] = null;
+        $readiness['how_this_was_measured']['findings_explained'] = null;
+        $readiness['how_this_was_measured']['reasons_holding_the_close'] = count($readiness['holding_the_close']);
+
+        return $readiness;
+    }
+
+    /**
+     * A finding with the number of decimals its currency is written in, on it and on each record
+     * behind it. Added for a screen and after the digest, which is of what was found.
+     *
+     * @param  array<string, mixed>  $finding
+     * @return array<string, mixed>
+     */
+    private static function toPrint(array $finding, ?Company $books): array
+    {
+        $scaled = static fn (array $row): array => [
+            ...$row,
+            'decimals' => ($row['currency'] ?? '') === '' ? null : CurrencyPrecision::for((string) $row['currency'], $books),
+        ];
+
+        return $scaled([...$finding, 'evidence' => array_map($scaled, $finding['evidence'] ?? [])]);
+    }
+
+    /**
+     * The digest that identifies one finding: which check, and what it found.
+     *
+     * Not how many records it looked at. A correct entry posted later raises that number and leaves
+     * the finding exactly as it was.
+     *
+     * @param  array<string, mixed>  $finding
+     */
+    public static function findingDigest(array $finding): string
+    {
+        return ApprovalDigest::of([
+            'check' => (string) ($finding['key'] ?? ''),
+            'status' => (string) ($finding['status'] ?? ''),
+            'affected' => $finding['affected'] ?? null,
+            'amount' => $finding['amount'] ?? null,
+            'currency' => $finding['currency'] ?? null,
+            'evidence' => $finding['evidence'] ?? [],
+        ]);
+    }
+
+    /**
+     * The same findings, each with the explanation somebody gave for it.
+     *
+     * An explained finding is still a finding: it keeps its status and its evidence and is never
+     * reported as clean. It stops holding the close, and only while it is the finding that was
+     * explained. One that has changed since carries the earlier words beside it, unanswered.
+     *
+     * @param  array<string, mixed>  $ledger
+     * @return array<string, mixed>
+     */
+    private function explained(ClosingPeriod $period, array $ledger): array
+    {
+        $given = ClosingExplanation::query()
+            ->where('closing_period_id', '=', $period->id)
+            ->with('explainer')
+            ->orderByDesc('explained_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $said = static fn (?ClosingExplanation $row): ?array => $row === null ? null : [
+            'id' => (int) $row->id,
+            'explanation' => (string) $row->explanation,
+            'explained_by' => $row->explainer?->name,
+            'explained_at' => $row->explained_at?->toIso8601String(),
+        ];
+
+        $ledger['findings'] = array_map(static function (array $finding) use ($given, $said): array {
+            if (($finding['status'] ?? null) === LedgerReview::CLEAN) {
+                return [...$finding, 'finding_digest' => null, 'explanation' => null, 'explained_before' => null];
+            }
+
+            $digest = self::findingDigest($finding);
+            $forCheck = $given->where('check_key', (string) ($finding['key'] ?? ''));
+            $match = $forCheck->firstWhere('finding_digest', $digest);
+
+            return [
+                ...$finding,
+                'finding_digest' => $digest,
+                'explanation' => $said($match),
+                'explained_before' => $match === null ? $said($forCheck->first()) : null,
+            ];
+        }, $ledger['findings']);
+
+        return $ledger;
+    }
+
+    /**
+     * Every hold that came from what a check read, folded into one that says only that.
+     *
+     * @param  list<array<string, mixed>>  $holds
+     * @return list<array<string, mixed>>
+     */
+    private static function withoutWhatChecksSaid(array $holds): array
+    {
+        $fromChecks = static fn (array $hold): bool => str_starts_with((string) $hold['reason'], 'reconciliation_');
+        $rest = array_values(array_filter($holds, static fn (array $hold): bool => ! $fromChecks($hold)));
+
+        if (count($rest) === count($holds)) {
+            return $rest;
+        }
+
+        return [...$rest, [
+            'reason' => 'reconciliation_withheld',
+            'subject' => 'ledger',
+            'detail' => 'The ledger checks have something to say about this period. Reading it needs permission to see financial figures.',
+            'detail_ar' => 'لدى فحوص دفتر الأستاذ ما تقوله عن هذه الفترة، والاطلاع عليه يحتاج صلاحية رؤية الأرقام المالية.',
+        ]];
     }
 
     /**
@@ -163,7 +351,7 @@ final class ClosingReadiness
             $items[] = [
                 ...$definition->toArray(),
                 'complete' => $row !== null,
-                'completed_by' => $row?->completer?->signInLabel(),
+                'completed_by' => $row?->completer?->name,
                 'completed_at' => $row?->completed_at?->toIso8601String(),
                 'evidence_reference' => $row?->evidence_reference,
                 'note' => $row?->note,
@@ -183,7 +371,7 @@ final class ClosingReadiness
         foreach ($completions as $key => $row) {
             $retired[] = [
                 'key' => (string) $key,
-                'completed_by' => $row->completer?->signInLabel(),
+                'completed_by' => $row->completer?->name,
                 'completed_at' => $row->completed_at?->toIso8601String(),
             ];
         }
@@ -215,13 +403,46 @@ final class ClosingReadiness
                 'due_on' => $row->due_on?->toDateString(),
                 'status' => (string) $row->status,
                 'blocking' => (bool) $row->blocking,
-                'raised_by' => $row->raiser?->signInLabel(),
+                'raised_by' => $row->raiser?->name,
                 'raised_at' => $row->raised_at?->toIso8601String(),
-                'answered_by' => $row->answerer?->signInLabel(),
+                'answered_by' => $row->answerer?->name,
                 'answered_at' => $row->answered_at?->toIso8601String(),
                 'answer' => $row->answer,
             ])
             ->all();
+    }
+
+    /**
+     * How much of what a person has to do is still open in each period: steps nobody has recorded as
+     * done, and information that was asked for and has not come. Only what holds the close, and
+     * without running the checks on the ledger, so a list of periods can say it.
+     *
+     * @param  iterable<ClosingPeriod>  $periods
+     * @return array<int, array{steps: int, missing: int}> by period
+     */
+    public function openWork(iterable $periods): array
+    {
+        $periods = collect($periods);
+        $ids = $periods->pluck('id')->all();
+
+        $done = ClosingChecklistItem::query()
+            ->whereIn('closing_period_id', $ids)
+            ->get(['closing_period_id', 'item_key'])
+            ->groupBy('closing_period_id');
+        $missing = ClosingBlocker::query()
+            ->whereIn('closing_period_id', $ids)
+            ->where('status', '=', ClosingBlocker::OPEN)
+            ->where('blocking', '=', true)
+            ->get(['closing_period_id'])
+            ->countBy('closing_period_id');
+
+        return $periods->mapWithKeys(static fn (ClosingPeriod $period): array => [(int) $period->id => [
+            'steps' => count(array_filter(
+                array_diff_key(ChecklistRegistry::forScope((string) $period->scope), ($done->get($period->id) ?? collect())->keyBy('item_key')->all()),
+                static fn (ChecklistItem $item): bool => $item->blocking,
+            )),
+            'missing' => (int) ($missing[$period->id] ?? 0),
+        ]])->all();
     }
 
     /**
@@ -280,7 +501,35 @@ final class ClosingReadiness
     }
 
     /**
-     * What the ledger checks are holding back — including, first, their not having run.
+     * A period that has not ended yet.
+     *
+     * Not a formality: every figure in it is still moving, and a signature on a month with days to
+     * run is a signature on something else by the time anybody reads it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function calendarHolds(ClosingPeriod $period): array
+    {
+        $end = $period->period_end?->toDateString();
+
+        if ($end !== null && $end < BusinessTime::today()->toDateString()) {
+            return [];
+        }
+
+        return [[
+            'reason' => 'period_not_over',
+            'subject' => 'calendar',
+            'detail' => 'This period runs to the end of '.$end.', so it cannot be signed off yet.',
+            'detail_ar' => 'تمتد هذه الفترة حتى نهاية يوم '.$end.'، فلا يمكن اعتمادها بعد.',
+        ]];
+    }
+
+    /**
+     * What the ledger is holding back: where the books fall short, checks that did not run, and
+     * checks that found something.
+     *
+     * A check that ran and found nothing is in `findings` too, and holds nothing. Neither does one
+     * whose finding has been explained. A row that does not say it is clean is a finding.
      *
      * @param  array<string, mixed>  $ledger
      * @return list<array<string, mixed>>
@@ -289,7 +538,31 @@ final class ClosingReadiness
     {
         $holds = [];
 
-        if ((int) $ledger['checks_run'] === 0) {
+        /** @var list<array{key: string, reason: string, reason_ar: string}> $gaps */
+        $gaps = $ledger['gaps'] ?? [];
+
+        foreach ($gaps as $gap) {
+            $hold = [
+                'reason' => $gap['key'],
+                'subject' => 'ledger',
+                'detail' => $gap['reason'],
+                'detail_ar' => $gap['reason_ar'],
+            ];
+
+            // Books nobody has read explain every check that could not run, so they are said once.
+            if ($gap['key'] === LedgerReview::NEVER_READ) {
+                return [$hold];
+            }
+
+            $holds[] = $hold;
+        }
+
+        /** @var list<array<string, mixed>> $notChecked */
+        $notChecked = $ledger['not_checked'];
+        $empty = array_filter($notChecked, static fn (array $row): bool => ($row['nothing_to_check'] ?? false) === true);
+
+        // A company that did nothing all month was looked at, and there was nothing to find.
+        if ((int) $ledger['checks_run'] === 0 && $empty === []) {
             $holds[] = [
                 'reason' => 'reconciliation_not_checked',
                 'subject' => 'ledger',
@@ -302,33 +575,54 @@ final class ClosingReadiness
         $findings = $ledger['findings'];
 
         foreach ($findings as $finding) {
+            if (($finding['status'] ?? null) === LedgerReview::CLEAN || ($finding['explanation'] ?? null) !== null) {
+                continue;
+            }
+
+            $label = (string) ($finding['label'] ?? 'A reconciliation check');
+            $labelAr = (string) ($finding['label_ar'] ?? 'فحص تسوية');
+            $counted = isset($finding['affected'], $finding['examined']);
+
             $holds[] = [
                 'reason' => 'reconciliation_finding',
                 'subject' => (string) ($finding['key'] ?? 'unknown'),
-                'detail' => (string) ($finding['label'] ?? 'A reconciliation check found something.'),
-                'detail_ar' => (string) ($finding['label_ar'] ?? 'وجد فحص تسوية أمراً يستدعي النظر.'),
+                'detail' => $counted
+                    ? $label.': '.$finding['affected'].' of '.$finding['examined'].' records need a look.'
+                    : $label.' found something that needs a look.',
+                'detail_ar' => $counted
+                    ? $labelAr.': '.$finding['affected'].' من أصل '.$finding['examined'].' سجل تحتاج إلى مراجعة.'
+                    : $labelAr.': وجد الفحص ما يحتاج إلى مراجعة.',
+            ];
+        }
+
+        foreach ($notChecked as $row) {
+            // It looked, and the period holds nothing of the kind it examines. Nothing is missing.
+            if (($row['nothing_to_check'] ?? false) === true) {
+                continue;
+            }
+
+            $holds[] = [
+                'reason' => 'reconciliation_not_checked',
+                'subject' => (string) ($row['key'] ?? 'unknown'),
+                'detail' => (string) ($row['reason'] ?? $row['label'] ?? 'This check did not produce a result.'),
+                'detail_ar' => (string) ($row['reason_ar'] ?? $row['label_ar'] ?? 'لم يُنتج هذا الفحص نتيجة.'),
             ];
         }
 
         /*
-         * A check that could not run for want of data, and a check withheld from this reader, each
-         * hold the close back in their own right. The second is not a disclosure: the reader is told
-         * that a check exists and was not shown to them, which they can already infer from the
-         * permission catalogue, and the alternative is a close that reads as reconciled because the
-         * reader could not see the one check that failed.
+         * A check the review itself could not show anybody. Held in its own right, because the
+         * alternative is a close that reads as reconciled for want of the one check that failed.
          */
-        foreach (['not_checked' => 'reconciliation_not_checked', 'withheld' => 'reconciliation_withheld'] as $key => $reason) {
-            /** @var list<array<string, mixed>> $rows */
-            $rows = $ledger[$key];
+        /** @var list<array<string, mixed>> $withheld */
+        $withheld = $ledger['withheld'];
 
-            foreach ($rows as $row) {
-                $holds[] = [
-                    'reason' => $reason,
-                    'subject' => (string) ($row['key'] ?? 'unknown'),
-                    'detail' => (string) ($row['said']['detail'] ?? $row['label'] ?? 'This check did not produce a result.'),
-                    'detail_ar' => (string) ($row['said']['detail_ar'] ?? $row['label_ar'] ?? 'لم يُنتج هذا الفحص نتيجة.'),
-                ];
-            }
+        foreach ($withheld as $row) {
+            $holds[] = [
+                'reason' => 'reconciliation_withheld',
+                'subject' => (string) ($row['key'] ?? 'unknown'),
+                'detail' => (string) ($row['label'] ?? 'One check').' was not shown to this review.',
+                'detail_ar' => (string) ($row['label_ar'] ?? 'أحد الفحوص').' لم يُعرض على هذه المراجعة.',
+            ];
         }
 
         return $holds;
@@ -349,6 +643,7 @@ final class ClosingReadiness
         /** @var list<Approval> $rows */
         $rows = Approval::query()
             ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->with(['requester', 'decider'])
             ->orderByDesc('id')
             ->get()
             ->all();
@@ -374,8 +669,15 @@ final class ClosingReadiness
                 'id' => (int) $row->id,
                 'operation' => (string) $row->operation,
                 'status' => (string) $row->status,
+                'requested_by' => $row->requester?->name,
+                'requested_at' => $row->requested_at?->toIso8601String(),
+                'decided_by' => $row->decider?->name,
                 'decided_at' => $row->decided_at?->toIso8601String(),
                 'qualification' => $row->decider_qualification ?? null,
+                'note' => $row->decision_note,
+                // What was shown to whoever decided, and which stored figures it was drawn from.
+                'payload_digest' => (string) $row->payload_digest,
+                'figures_digest' => $row->payload['figures_digest'] ?? null,
                 // The comparison R12.13 turns on. An approved row whose digest no longer matches the
                 // period is kept and marked, never deleted — §12 is explicit about that.
                 'binds_current_state' => $matches,
@@ -394,61 +696,67 @@ final class ClosingReadiness
             'standing' => $standing,
             'invalidated' => $standing === null && $hadOne !== [],
             'chain' => $chain,
+            'reviewer' => $period->reviewer === null ? null : [
+                'id' => (int) $period->reviewer->id,
+                'name' => $period->reviewer->name,
+                'assigned_by' => $period->reviewerAssigner?->name,
+                'assigned_at' => $period->reviewer_assigned_at?->toIso8601String(),
+            ],
         ];
     }
 
     /**
-     * The state, which is a function of the holding list first and the approval chain second.
+     * Whether the final approval stands against this exact state.
      *
-     * Order matters and is the requirement: a blocking item outstanding holds the state at
-     * {@see self::BLOCKED} *even where an approval is on the row*. An approval that outlived the
-     * thing it approved is the failure §12's reopening rule exists to prevent, and letting the
-     * approval win here would be that failure with extra steps.
+     * @param  array<string, mixed>  $approval
+     */
+    private function isSignedOff(array $approval): bool
+    {
+        return ($approval['standing']['operation'] ?? null) === ClosingApproval::APPROVE;
+    }
+
+    /**
+     * The state of a period that is not signed off: what holds it first, the review second.
+     *
+     * An outstanding item keeps the state at {@see self::BLOCKED} whatever has been reviewed. A
+     * sign-off that no longer matches is {@see self::APPROVAL_INVALIDATED}, because a reader is owed
+     * the difference between "nobody has approved this" and "this was approved and something moved".
      *
      * @param  list<array<string, mixed>>  $holding
      * @param  array<string, mixed>  $approval
      */
     private function state(array $holding, array $approval): string
     {
-        if ($holding !== []) {
-            return $approval['invalidated'] === true ? self::APPROVAL_INVALIDATED : self::BLOCKED;
-        }
-
-        if ($approval['standing'] !== null) {
-            return $approval['standing']['operation'] === ClosingApproval::APPROVE
-                ? self::APPROVAL_RECORDED
-                : self::REVIEW_RECORDED;
-        }
-
-        return $approval['invalidated'] === true ? self::APPROVAL_INVALIDATED : self::READY_FOR_REVIEW;
+        return match (true) {
+            $approval['invalidated'] === true => self::APPROVAL_INVALIDATED,
+            $holding !== [] => self::BLOCKED,
+            $approval['standing'] !== null => self::REVIEW_RECORDED,
+            default => self::READY_FOR_REVIEW,
+        };
     }
 
     /**
      * The digest of the state an approval is taken on — R12.13, R12.14.
      *
-     * What it covers: the period's identity and exact bounds, the fiscal anchor those bounds were
-     * resolved from, every checklist completion with who recorded it, every register entry with its
-     * status, and the ledger-check outcome. An approval binds to this, so reopening the period,
-     * un-completing an item, raising a new blocking entry, or a sync that moves a figure the ledger
-     * checks read all change the digest and the approval stops standing.
+     * It covers the period's identity and bounds, the fiscal anchor they were resolved from, every
+     * checklist completion with who recorded it, every register entry with its status, every
+     * explanation given, and every total the ledger checks read. So reopening, un-completing, a new
+     * entry in the register and an invoice posted into the month each change it, and the approval
+     * stops standing.
      *
-     * What it does **not** cover, said plainly because the Lead Architect merges on this: the
-     * closing figures themselves. Reading a balance or a tax position would mean importing
-     * `Analytics` or `Intelligence`, which `ARCHITECTURE.md` §2 does not give this module. The
-     * figures reach the digest *through* the ledger-check outcome once a {@see LedgerReview} adapter
-     * is bound, because a check's result changes when its inputs do — and until one is bound the
-     * outcome says "not checked", which holds the close at {@see self::BLOCKED} anyway. So the
-     * digest is never claiming to have seen figures it has not.
+     * It does not cover how the checks came out. A finding can appear on figures nobody has touched,
+     * and `noticed_since_approval` is where that is said.
+     *
+     * Everything in it is read from the rows and not from what was prepared for display: a person
+     * who changes the name they sign in with has not un-reviewed anything, and an installation that
+     * later asks for one more step has not reopened last year.
      *
      * `ApprovalDigest` rather than a local `hash()`: one canonicalisation, recursively key-sorted,
-     * floats refused outright. Two spellings of "the digest of this payload" is how an approval comes
-     * to be invalidated by the order somebody built an array in.
+     * floats refused outright.
      *
-     * @param  array<string, mixed>  $checklist
-     * @param  list<array<string, mixed>>  $blockers
      * @param  array<string, mixed>  $ledger
      */
-    public function fingerprint(ClosingPeriod $period, array $checklist, array $blockers, array $ledger): string
+    public function fingerprint(ClosingPeriod $period, array $ledger): string
     {
         return ApprovalDigest::of([
             'closing_period_id' => (int) $period->id,
@@ -459,43 +767,70 @@ final class ClosingReadiness
             'fiscal_year_start_month' => $period->fiscal_year_start_month,
             'fiscal_year_start_day' => $period->fiscal_year_start_day,
             /*
-             * `status` is deliberately NOT in here, and the reason is a bug this nearly shipped
-             * with. The lifecycle column is workflow metadata, not a figure — and if it were part
-             * of the digest then the very act of marking a period approved would change the digest
-             * and invalidate the approval that authorised the move. Every approval would be stale
-             * the instant it was acted on.
-             *
-             * `reopened_at` is in here, because that one is not metadata: it is the record that the
-             * ground moved under a sign-off, and §12 requires exactly that to invalidate it. It also
-             * stops a reopened-then-re-reviewed period landing back on a digest an earlier approval
-             * already holds.
+             * `status` is deliberately NOT in here: marking a period approved would change the
+             * digest and invalidate the approval that authorised it. `reopened_at` is, because that
+             * one records that the ground moved under a sign-off, and it stops a reopened and
+             * re-reviewed period landing back on a digest an earlier approval already holds.
              */
             'reopened_at' => $period->reopened_at?->toIso8601String(),
-            'checklist' => array_map(
-                static fn (array $i): array => [
-                    'key' => $i['key'],
-                    'complete' => $i['complete'],
-                    'completed_at' => $i['completed_at'],
-                    'completed_by' => $i['completed_by'],
-                ],
-                $checklist['items'],
-            ),
-            'missing_data' => array_map(
-                static fn (array $b): array => [
-                    'id' => $b['id'],
-                    'status' => $b['status'],
-                    'blocking' => $b['blocking'],
-                ],
-                $blockers,
-            ),
-            'reconciliation' => [
-                'clean' => $ledger['clean'],
-                'checks_run' => $ledger['checks_run'],
-                'findings' => count($ledger['findings']),
-                'not_checked' => count($ledger['not_checked']),
-                'withheld' => count($ledger['withheld']),
-            ],
+            'checklist' => ClosingChecklistItem::query()
+                ->where('closing_period_id', '=', $period->id)
+                ->orderBy('item_key')
+                ->get()
+                ->map(static fn (ClosingChecklistItem $row): array => [
+                    'key' => (string) $row->item_key,
+                    'completed_at' => $row->completed_at?->toIso8601String(),
+                    'completed_by' => $row->completed_by === null ? null : (int) $row->completed_by,
+                ])
+                ->all(),
+            'missing_data' => ClosingBlocker::query()
+                ->where('closing_period_id', '=', $period->id)
+                ->orderBy('id')
+                ->get()
+                ->map(static fn (ClosingBlocker $row): array => [
+                    'id' => (int) $row->id,
+                    'status' => (string) $row->status,
+                    'blocking' => (bool) $row->blocking,
+                ])
+                ->all(),
+            // Which findings somebody has answered for. Whether a check still reports one is not in
+            // here, for the reason above.
+            'explanations' => ClosingExplanation::query()
+                ->where('closing_period_id', '=', $period->id)
+                ->orderBy('check_key')
+                ->orderBy('finding_digest')
+                ->get()
+                ->map(static fn (ClosingExplanation $row): array => [
+                    'check' => (string) $row->check_key,
+                    'finding' => (string) $row->finding_digest,
+                    'explained_by' => $row->explained_by === null ? null : (int) $row->explained_by,
+                ])
+                ->all(),
+            // Null where the figures could not be read, which is a different state from having read
+            // them and found nothing posted.
+            'figures' => $ledger['figures'] ?? null,
         ]);
+    }
+
+    /**
+     * Whether the final approval of a period still matches its figures, without running the checks.
+     *
+     * For whoever looks at many periods at once. A signed period's checklist and register cannot be
+     * edited, so the figures are the only part of the digest that can move under it.
+     */
+    public function approvalStillStands(ClosingPeriod $period): bool
+    {
+        return $this->isSignedOff($this->approvalFor($period, $this->stateNow($period)));
+    }
+
+    /**
+     * The fingerprint of the period as it is at this moment, without running the checks.
+     *
+     * Equal to the one something was made or signed on exactly when nothing has moved since.
+     */
+    public function stateNow(ClosingPeriod $period): string
+    {
+        return $this->fingerprint($period, ['figures' => $this->ledger->figures($period)]);
     }
 
     /**
@@ -529,6 +864,10 @@ final class ClosingReadiness
                 static fn (array $b): bool => $b['status'] === ClosingBlocker::OPEN,
             )),
             'reconciliation_checks_run' => (int) $ledger['checks_run'],
+            'findings_explained' => count(array_filter(
+                $ledger['findings'],
+                static fn (array $finding): bool => ($finding['explanation'] ?? null) !== null,
+            )),
             'reasons_holding_the_close' => count($holding),
             'score' => null,
             'why_no_score' => 'No readiness score is published. A single number would average the part '

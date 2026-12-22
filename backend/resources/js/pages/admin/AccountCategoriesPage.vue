@@ -20,6 +20,8 @@
  * sentence of the note the API returns and the last line on the page.
  */
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import AccountRoleSheet from '../../components/AccountRoleSheet.vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -41,18 +43,22 @@ const { t, locale } = useI18n();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-/* The two sides of the same mapping. `expenses` first: it is the one with a disclosure in it. */
-const side = ref('expenses');
-const sideOptions = computed(() => [
-    { value: 'expenses', label: t('accounts.side.expenses') },
-    { value: 'revenues', label: t('accounts.side.revenues') },
-]);
+/*
+ * The sides of the same mapping. `expenses` first: it is the one with a disclosure in it. `roles` is
+ * the rest of the chart, which has its own sheet: those accounts have no category to fall back on.
+ * The audit sends its reader straight to it, about the company it was reading.
+ */
+const SIDES = ['expenses', 'revenues', 'roles'];
+const { query } = useRoute();
+const side = ref(SIDES.includes(query.side) ? query.side : 'expenses');
+const sideOptions = computed(() => SIDES.map((value) => ({ value, label: t(`accounts.side.${value}`) })));
+const askedAbout = /^\d+$/.test(query.company ?? '') ? Number(query.company) : null;
 
 const sheet = useResource(
     (signal) => (side.value === 'expenses' ? classification.expenses({}, signal) : classification.revenues({}, signal)),
-    { immediate: true },
+    { immediate: side.value !== 'roles' },
 );
-watch(side, () => sheet.load());
+watch(side, () => { if (side.value !== 'roles') sheet.load(); });
 
 const data = computed(() => sheet.data.value?.data ?? null);
 const meta = computed(() => sheet.data.value?.meta ?? null);
@@ -159,7 +165,7 @@ async function discover() {
     <PageBody>
         <PageHeader :title="t('accounts.title')" :subtitle="t('accounts.subtitle')">
             <template #actions>
-                <UiButton v-if="canManage" variant="ghost" :loading="discovering" @click="discover">
+                <UiButton v-if="canManage && side !== 'roles'" variant="ghost" :loading="discovering" @click="discover">
                     {{ t('accounts.discover') }}
                 </UiButton>
             </template>
@@ -167,7 +173,9 @@ async function discover() {
 
         <SegmentedTabs v-model="side" :options="sideOptions" :aria-label="t('accounts.sideLabel')" />
 
-        <StateBlock v-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="5" @retry="sheet.load()" />
+        <AccountRoleSheet v-if="side === 'roles'" :company-id="askedAbout" :may-change="canManage" />
+
+        <StateBlock v-else-if="sheet.state.value !== 'ready'" :state="sheet.state.value" :rows="5" @retry="sheet.load()" />
 
         <template v-else-if="data">
             <!-- Which company's chart of accounts this is. Two companies number their accounts

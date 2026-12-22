@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Monitoring;
+
+use App\Models\LegalSourceText;
+
+/**
+ * What came out of a document: its words made safe to keep, or the reason there are none.
+ */
+final readonly class SourceReading
+{
+    /**
+     * @param  string  $state  one of the states of `LegalSourceText`, never `not_kept`
+     * @param  list<string>  $flags  what the text tried to say to an assistant
+     */
+    private function __construct(
+        public string $state,
+        public ?string $words,
+        public array $flags = [],
+        public bool $truncated = false,
+        public ?int $pages = null,
+    ) {}
+
+    /** @param  list<string>  $flags */
+    public static function read(string $words, array $flags = [], bool $truncated = false, ?int $pages = null): self
+    {
+        $words = trim($words);
+
+        return $words === ''
+            ? new self(LegalSourceText::EMPTY, null, $flags, $truncated, $pages)
+            : new self(LegalSourceText::READ, $words, $flags, $truncated, $pages);
+    }
+
+    public static function unread(string $state, ?int $pages = null): self
+    {
+        return new self($state, null, [], false, $pages);
+    }
+}

@@ -94,8 +94,8 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
         '/legal/jurisdictions': { data: [] },
         '/legal/entities/1/risks/people': { data: [] },
         '/legal/entities/1/risks': { data: [{ id: 7, title: 'The return was late', title_ar: 'تأخّر الإقرار', masked: false }], meta: {} },
-        'POST /legal/entities/1/cases': ({ body }) => (body.contests_risk_id ? { data: row() } : new Response(JSON.stringify({
-            error: 'unprocessable', problems: ['a_contest_names_what_it_contests'], details: [{ code: 'x', en: 'Say which decision or which risk this contests.', ar: 'اذكر القرار.' }],
+        'POST /legal/entities/1/cases': ({ body }) => (body.description_ar ? { data: row() } : new Response(JSON.stringify({
+            error: 'unprocessable', problems: ['missing:description_ar'], details: [{ code: 'missing:description_ar', en: 'Say it in Arabic as well.', ar: 'اذكره بالعربية أيضاً.' }],
         }), { status: 422 })),
     });
 
@@ -104,15 +104,26 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
         assert.ok(!page.text().includes('What it contests'), 'asked of a case that contests nothing');
         await page.fill('Kind of case', 'objection');
         await page.click('Open it');
-        assert.match(page.text(), /Say which decision or which risk this contests\./);
+        assert.match(page.text(), /Still needed: Which side we are on, What it contests, Title, What it is about, Where it is heard\./);
+        assert.equal(sent(page), undefined, 'sent only to be refused');
 
         assert.match(page.text(), /The penalty for "The return was late"/);
         assert.match(page.text(), /Dispute: Rent increase/);
+        await page.fill('Which side we are on', 'brought_by_us');
         await page.fill('What it contests', 'risk:7');
+        await page.fill('Title (In English)', 'Against the penalty');
+        await page.fill('What it is about (In English)', 'The return was on time.');
         await page.fill('Where it is heard', 'authority');
         await page.fill('Name of the authority or the court', 'Example Tax Authority');
         await page.click('Open it');
-        assert.deepEqual(sent(page).body, { type: 'objection', contests_risk_id: 7, forum: 'authority', forum_name: 'Example Tax Authority' });
+        assert.match(page.text(), /Say it in Arabic as well\./, 'the server’s own reason is not shown');
+
+        await page.fill('What it is about (In Arabic)', 'قُدِّم الإقرار في موعده.');
+        await page.click('Open it');
+        assert.deepEqual(sent(page).body, {
+            type: 'objection', posture: 'brought_by_us', contests_risk_id: 7, title: 'Against the penalty',
+            description: 'The return was on time.', description_ar: 'قُدِّم الإقرار في موعده.', forum: 'authority', forum_name: 'Example Tax Authority',
+        });
         assert.equal(page.where().path, '/legal/cases/3', 'the new case is not opened');
     });
 });
@@ -148,8 +159,13 @@ test('a decided case says what was decided, and the next step against it opens a
         assert.ok(!page.text().includes('Record what happened next'), 'a closed case is offered another stage');
         await page.click('Appeal this decision');
         await page.fill('Title (In English)', 'Second appeal');
+        await page.fill('What it is about (In English)', 'The first court did not read the receipt.');
+        await page.fill('Where it is heard', 'between_the_parties');
         await page.click('Open it');
-        assert.deepEqual(sent(page).body, { type: 'appeal', posture: 'brought_by_us', contests_case_id: 3, title: 'Second appeal', counterparty: 'Example Tax Authority', jurisdiction_id: '1' });
+        assert.deepEqual(sent(page).body, {
+            type: 'appeal', posture: 'brought_by_us', contests_case_id: 3, title: 'Second appeal', description: 'The first court did not read the receipt.',
+            forum: 'between_the_parties', counterparty: 'Example Tax Authority', jurisdiction_id: '1',
+        });
     });
 });
 

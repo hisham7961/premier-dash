@@ -186,7 +186,7 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
     const given = answers({
         '/legal/jurisdictions': { data: [{ id: 1, name: 'Kuwait', name_ar: 'الكويت', parent: null }] },
         '/legal/entities/1/risks/people': { data: [{ id: 9, name: 'Reviewer' }] },
-        'POST /legal/entities/1/risks': ({ body }) => (body.severity ? { data: risk() } : new Response(JSON.stringify({
+        'POST /legal/entities/1/risks': ({ body }) => (body.severity !== 'none' ? { data: risk() } : new Response(JSON.stringify({
             error: 'unprocessable', problems: ['unknown:severity'], details: [{ code: 'unknown:severity', en: 'Choose how serious it is.', ar: 'اختر درجة الخطورة.' }],
         }), { status: 422 })),
     });
@@ -198,13 +198,23 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
         await page.fill('Is the penalty known?', 'actual');
         await page.fill('Penalty', '١٬٢٥٠٫٥');
         await page.click('Record it');
+        // Said by the form itself, before anything is sent.
+        assert.match(page.text(), /Still needed: What is wrong, or may be, How serious it is, How likely it is\./);
+        assert.ok(!page.asked.some(({ method }) => method === 'POST'), 'a risk nobody finished was sent');
+
+        await page.fill('What is wrong, or may be (In English)', 'The October tax was paid after the last day.');
+        await page.fill('How likely it is', 'likely');
+        // And what the server refuses is still said where it was typed.
+        await page.fill('How serious it is', 'none');
+        await page.click('Record it');
         assert.match(page.text(), /Choose how serious it is\./);
 
         await page.fill('How serious it is', 'high');
         await page.click('Record it');
         const { body } = page.asked.filter(({ method }) => method === 'POST').at(-1);
         assert.deepEqual(body, {
-            title: 'Paid late', title_ar: 'سداد متأخر', severity: 'high', provenance: 'observed', detected_on: body.detected_on,
+            title: 'Paid late', title_ar: 'سداد متأخر', description: 'The October tax was paid after the last day.', severity: 'high', likelihood: 'likely',
+            provenance: 'observed', detected_on: body.detected_on,
             penalty_basis: 'actual', penalty_amount: '1250.5', penalty_currency: 'KWD',
         });
         assert.ok(!page.text().includes('Record it'), 'the form is still open');

@@ -33,7 +33,10 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: with it on the framework registers a route that hands out files from this disk
+            // to whoever holds a signed address. Everything here is an upload or an export, and
+            // each leaves through a controller that asks who is reading.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

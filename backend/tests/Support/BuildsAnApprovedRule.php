@@ -77,6 +77,8 @@ trait BuildsAnApprovedRule
          * `publish: false` and lets the last call close it.
          */
         bool $publish = true,
+        /** The last day it is the law, for one that was repealed. */
+        ?string $effectiveTo = null,
     ): LegalRuleVersion {
         static $sequence = 0;
         $sequence++;
@@ -130,6 +132,7 @@ trait BuildsAnApprovedRule
             'inputs' => $inputs,
             'outcome' => $outcome,
             'effective_from' => $effectiveFrom,
+            'effective_to' => $effectiveTo,
         ], $this->ruleCurator());
 
         $this->assertNoProblems($problems, 'recordVersion(rule)');

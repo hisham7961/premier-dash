@@ -6,15 +6,18 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportRunRequest;
 use App\Http\Support\RequestedRange;
@@ -25,12 +28,13 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ExportController extends Controller
 {
+    use SendsExportedFiles;
+
     /**
      * The ad-hoc views that are not engine questions, and what their own route demands.
      *
@@ -41,13 +45,17 @@ final class ExportController extends Controller
      * @var array<string, list<string>>
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
+        'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
+        'audit_findings' => [Permissions::LEGAL_VIEW],
+        'compliance_report' => [Permissions::LEGAL_VIEW],
     ];
 
     public function __construct(
         private readonly CompanyContext $companies,
+        private readonly LegalEntityContext $entities,
         private readonly AuditLogger $audit,
     ) {}
 
@@ -136,6 +144,15 @@ final class ExportController extends Controller
                 'error' => 'not_permitted',
                 'message' => 'Your role does not include the figures in this report.',
             ], 403);
+        }
+
+        // Not every report has a shape a program can rely on, so not every one offers them all.
+        if (! in_array($data['format'], $report->formats, true)) {
+            return response()->json([
+                'error' => 'format_not_offered',
+                'message' => 'This report is not available in that format.',
+                'formats' => $report->formats,
+            ], 422);
         }
 
         if ($this->companies->isEmpty()) {
@@ -317,13 +334,13 @@ final class ExportController extends Controller
         if (($reason = $this->noLongerPermitted($export, $request->user())) !== null) {
             return response()->json([
                 'error' => $reason,
-                // Three reasons, three sentences. They used to be two, and the combined case
-                // was told the first one — that a company had been taken away from them, when
-                // every company was still theirs and only the permission to see them in one
-                // figure had gone.
+                // A sentence for each reason. The combined case used to be told the first one,
+                // that a company had been taken away from them, when every company was still
+                // theirs and only the permission to see them in one figure had gone.
                 'message' => match ($reason) {
                     'company_revoked' => 'This file covers a company you no longer have access to.',
-                    'combined_not_permitted' => 'This file covers several companies at once, and your role no longer includes combined reporting.',
+                    'entity_revoked' => 'This file is about a legal entity you no longer have access to.',
+                    'combined_not_permitted' => 'This file covers several companies or legal entities at once, and your role no longer includes combined reporting.',
                     default => 'Your role no longer includes the figures in this report.',
                 },
             ], 403);
@@ -344,42 +361,29 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.self::extensionOf($export);
+        $companies = array_values((array) ($export->filters['companies'] ?? []));
 
-        if (! $disk->exists($export->file_path)) {
-            return response()->json([
-                'error' => 'file_missing',
-                'message' => 'The file is no longer in storage. Run the report again.',
-            ], 410);
-        }
-
-        $this->audit->log('export.downloaded', $export, context: [
-            'report' => $export->report_key,
-            'format' => $export->format,
-        ]);
-
-        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.$export->format;
-
-        return $disk->download($export->file_path, $filename, [
-            'Content-Type' => match ($export->format) {
-                'csv' => 'text/csv; charset=utf-8',
-                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'pdf' => 'application/pdf',
-                default => 'application/octet-stream',
-            },
-        ]);
+        return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
+            'export.downloaded',
+            $export,
+            context: ['report' => $export->report_key, 'format' => $export->format],
+            // Named on the entry when the file is about one company, so its own trail shows it.
+            companyId: count($companies) === 1 ? (int) $companies[0] : null,
+        ));
     }
 
     /**
      * Why this reader may no longer have this file, or null if they still may.
      *
-     * Two questions, because access can be withdrawn in two ways. The companies: the file
+     * Three questions, because access can be withdrawn in three ways. The companies: the file
      * covers a fixed set, recorded when it was written, and every one of them must still be in
      * the reader's scope — the same all-or-nothing rule `AiMessage::stillReadableBy()` applies
      * to a stored turn, for the same reason, since a file cannot be partially handed over.
-     * And the report: a role that no longer includes the subject matter no longer includes a
-     * file made of it. A report key the catalogue has since dropped is treated as withdrawn
-     * rather than permitted, because nothing left can say who may read it.
+     * The legal entities it is about, by the same rule. And the report: a role that no longer
+     * includes the subject matter no longer includes a file made of it. A report key the catalogue
+     * has since dropped is treated as withdrawn rather than permitted, because nothing left can say
+     * who may read it.
      *
      * A view the reader assembled themselves is not in the catalogue and never will be, so it
      * is judged on what it actually asked for: the metrics recorded on its own audit row, each
@@ -410,6 +414,14 @@ final class ExportController extends Controller
             return 'company_revoked';
         }
 
+        // A file about a legal entity is that entity's, whatever report it came from. Holding its
+        // company is not holding it, and access to it may have been personal and may have ended.
+        $about = $export->legalEntityIds();
+
+        if (array_diff($about, $this->entities->grantedIds()) !== []) {
+            return 'entity_revoked';
+        }
+
         /*
          * The grant alone is not the whole question for a file spanning several companies:
          * combining them is §8's own permission, and a reader who has lost it must not keep
@@ -418,12 +430,18 @@ final class ExportController extends Controller
          * says a company left their access, the second says the companies are still theirs and
          * putting them in one figure is not.
          */
-        if (count($covered) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+        if (max(count($covered), count($about)) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
             return 'combined_not_permitted';
         }
 
         if ($export->report_key === ReportRunner::AD_HOC) {
             return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
+        }
+
+        if (ReportPackages::has($export->report_key)) {
+            $carries = array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)));
+
+            return ReportPackages::permits($export->report_key, $user, $carries) ? null : 'not_permitted';
         }
 
         if (! ReportCatalogue::has($export->report_key)) {
@@ -502,7 +520,10 @@ final class ExportController extends Controller
             return false;
         }
 
-        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
+        // A view whose rows needed more than its route did says so on the row, and that is asked again.
+        $needed = [...self::AD_HOC_VIEW_PERMISSIONS[$view], ...array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...))];
+
+        foreach ($needed as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }
@@ -536,6 +557,10 @@ final class ExportController extends Controller
             'filters' => $export->filters,
             'error' => $export->error,
             'expires_at' => $export->expires_at?->toIso8601String(),
+            // Kept past the retention window because something rests on it.
+            'held' => $export->held_for !== null,
+            'artifact_class' => $export->artifact_class,
+            'sha256' => $export->content_sha256,
             'created_at' => $export->created_at?->toIso8601String(),
             // No link for a file this reader may no longer have: the list is what the client
             // draws its download buttons from, and a button that answers 403 teaches the

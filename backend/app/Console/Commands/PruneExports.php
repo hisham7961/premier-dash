@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * Exports contain financial detail, so they are not kept indefinitely. The database row is
  * retained (marked expired) so the audit trail still shows that an export was produced,
- * by whom and with which filters — only the file itself goes.
+ * by whom and with which filters — only the file itself goes. A held file is the exception.
  */
 class PruneExports extends Command
 {
@@ -35,6 +35,8 @@ class PruneExports extends Command
             // matched nothing, no file was ever deleted, and the 48-hour retention the
             // product promises was not kept. `ReportExport` now holds the one vocabulary.
             ->whereIn('status', ReportExport::HOLDS_A_FILE)
+            // A file a signed close or a filing rests on stays for as long as that does.
+            ->whereNull('held_for')
             ->where(function ($q) use ($cutoff) {
                 $q->where('expires_at', '<', CarbonImmutable::now())
                     ->orWhere('created_at', '<', $cutoff);

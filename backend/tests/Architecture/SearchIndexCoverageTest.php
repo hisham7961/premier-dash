@@ -6,6 +6,7 @@ namespace Tests\Architecture;
 
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
+use App\Models\LegalEntity;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Product;
@@ -48,6 +49,8 @@ final class SearchIndexCoverageTest extends TestCase
      */
     private const SOURCES = [
         'app/Domain/Business/GlobalSearch.php',
+        'app/Domain/Legal/Workspace/LegalSearch.php',
+        'app/Http/Controllers/Api/V1/Legal/LegalEntityController.php',
         'app/Http/Controllers/Api/V1/DeliveryController.php',
         'app/Http/Controllers/Api/V1/InventoryController.php',
         'app/Http/Controllers/Api/V1/InvoiceController.php',
@@ -86,6 +89,7 @@ final class SearchIndexCoverageTest extends TestCase
     private const MODELS = [
         'DeliveryController' => Shipment::class,
         'InvoiceController' => Invoice::class,
+        'LegalEntityController' => LegalEntity::class,
         'LedgerController' => AccountingEntryLine::class,
         'OrderController' => SalesOrder::class,
         'PaymentController' => Payment::class,
@@ -99,11 +103,10 @@ final class SearchIndexCoverageTest extends TestCase
     {
         $pairs = $this->searchedPairs();
 
-        // Not vacuous. Eleven pairs were missing when this test was written and the five
-        // record lists plus the global search come to twenty-eight in all; a scan that found a
-        // handful has stopped reading the sources.
+        // Not vacuous. The record lists and the two halves of the global search come to more than
+        // fifty in all; a scan that found a handful has stopped reading the sources.
         self::assertGreaterThanOrEqual(
-            25,
+            50,
             count($pairs),
             'the source scan found too few ilike call sites to be reading the application',
         );
@@ -171,7 +174,8 @@ final class SearchIndexCoverageTest extends TestCase
 
             // The leading wildcard is what makes a btree useless, so only those count. Every
             // search box in this application builds it the same way.
-            if (! str_contains($source, "'%'.")) {
+            // `LegalSearch` is handed its pattern by `GlobalSearch`, wildcards and all.
+            if (! str_contains($source, "'%'.") && $class !== 'LegalSearch') {
                 continue;
             }
 
@@ -179,10 +183,11 @@ final class SearchIndexCoverageTest extends TestCase
                 "/->(?:or)?[wW]here(?:Has)?\(\s*'([A-Za-z_.]+)'\s*,\s*'ilike'/",
                 $source,
                 $matches,
+                PREG_OFFSET_CAPTURE,
             );
 
-            foreach ($matches[1] as $reference) {
-                $pairs[] = $this->resolve($class, $source, $reference);
+            foreach ($matches[1] as [$reference, $at]) {
+                $pairs[] = $this->resolve($class, $source, $reference, $at);
             }
 
             // `orWhereHas('partner', fn ($p) => $p->where('name', 'ilike', …))` searches the
@@ -212,7 +217,7 @@ final class SearchIndexCoverageTest extends TestCase
     /**
      * @return array{0: string, 1: string}
      */
-    private function resolve(string $class, string $source, string $reference): array
+    private function resolve(string $class, string $source, string $reference, int $at): array
     {
         // `products.name` names its table outright — a joined query.
         if (str_contains($reference, '.')) {
@@ -221,9 +226,9 @@ final class SearchIndexCoverageTest extends TestCase
             return [$table, $column];
         }
 
-        // GlobalSearch declares its own model per block; the controllers have one model each.
-        if ($class === 'GlobalSearch') {
-            return [$this->globalSearchTableFor($source, $reference), $reference];
+        // The two halves of the global search name a model per block; the controllers have one each.
+        if (in_array($class, ['GlobalSearch', 'LegalSearch'], true)) {
+            return [$this->tableAbove($source, $at, $reference), $reference];
         }
 
         // The lots endpoint is the one controller that searches a second model.
@@ -238,27 +243,17 @@ final class SearchIndexCoverageTest extends TestCase
     }
 
     /**
-     * Which of `GlobalSearch`'s blocks a column belongs to.
+     * Which block of a search registry a column belongs to: the model queried nearest above it.
      *
-     * The file is one `definitions()` method of per-model blocks, each naming its model, so
-     * the nearest `Model::class` above a column is its table.
+     * By where the column stands, not by its name. Looked up by name, `title` on six registers was
+     * six questions about the first of them.
      */
-    private function globalSearchTableFor(string $source, string $column): string
+    private function tableAbove(string $source, int $at, string $column): string
     {
-        $position = strpos($source, "'".$column."', 'ilike'");
-        self::assertIsInt($position);
+        preg_match_all('/([A-Za-z]+)::query\(\)/', substr($source, 0, $at), $models);
+        self::assertNotEmpty($models[1], 'no model precedes '.$column.' in the search registry');
 
-        preg_match_all('/App\\\\Models\\\\([A-Za-z]+)::class/', substr($source, 0, $position), $models, PREG_OFFSET_CAPTURE);
-
-        if ($models[1] === []) {
-            preg_match_all('/([A-Za-z]+)::query\(\)/', substr($source, 0, $position), $models, PREG_OFFSET_CAPTURE);
-        }
-
-        self::assertNotEmpty($models[1], 'no model precedes '.$column.' in GlobalSearch');
-
-        $last = end($models[1]);
-        $class = 'App\\Models\\'.$last[0];
-
+        $class = 'App\\Models\\'.end($models[1]);
         self::assertTrue(class_exists($class), $class.' does not exist');
 
         return (new $class)->getTable();

@@ -448,7 +448,11 @@ class AiChatController extends Controller
     }
 
     /**
-     * This reader's own file, still inside their own scope.
+     * This reader's own file on a conversation, still inside their own scope.
+     *
+     * The same store holds the originals of legal documents, of published texts and of a close.
+     * Those answer to their own registers, with their own permission, audit row and retention, and
+     * having uploaded one is no way round them: here such a file is not found.
      *
      * A file belonging to somebody else is a 404 rather than a 403, like a conversation: the
      * existence of it is not theirs to learn. A file inside a company scope they have lost is
@@ -457,7 +461,7 @@ class AiChatController extends Controller
      */
     private function myFile(Request $request, AiAttachment $attachment): AiAttachment
     {
-        abort_unless($attachment->user_id === $request->user()->id, 404);
+        abort_unless($attachment->ai_conversation_id !== null && $attachment->user_id === $request->user()->id, 404);
         abort_unless($attachment->stillReadableBy($this->scope($request)->ids()), 403);
 
         return $attachment;

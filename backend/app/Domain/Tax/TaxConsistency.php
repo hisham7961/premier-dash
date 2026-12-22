@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Tax;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\FiscalPosition;
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +56,18 @@ final class TaxConsistency
     /** The owner's registration number is not one Odoo holds on any fiscal position. */
     public const REGISTRATION_NUMBER_UNKNOWN_TO_ODOO = 'registration_number_unknown_to_odoo';
 
+    /** Tax of a country was charged, and no registration in that country is on record. */
+    public const RECORDED_WHERE_NOT_REGISTERED = 'recorded_tax_where_not_registered';
+
+    /** Tax of a country was charged on days the registration held there does not cover. */
+    public const RECORDED_OUTSIDE_REGISTRATION_THERE = 'tax_recorded_outside_the_registration_there';
+
+    /** A registration was in force in a country and none of its tax was charged in the period. */
+    public const NONE_RECORDED_WHERE_REGISTERED = 'no_tax_recorded_where_registered';
+
+    /** The number on a registration is not the one Odoo holds for that country. */
+    public const REGISTRATION_NUMBER_NOT_HELD_THERE = 'registration_number_not_held_for_that_country';
+
     /** Taxes that have been used but never assigned a reporting category. */
     public const UNMAPPED_TAXES = 'taxes_without_a_reporting_category';
 
@@ -61,8 +77,12 @@ final class TaxConsistency
     /** How many names a finding carries as an illustration. Never the count. */
     private const EXAMPLES = 20;
 
+    /** The registrations a tax on sales is charged under, as the register names them. */
+    public const ON_SALES = ['vat', 'gst', 'sales_tax'];
+
     public function __construct(
         private readonly CompanyContext $companies,
+        private readonly LegalEntityContext $entities,
     ) {}
 
     /**
@@ -88,9 +108,278 @@ final class TaxConsistency
             foreach ($this->forCompany((int) $company->id, (string) $company->name, $range) as $finding) {
                 $findings[] = $finding;
             }
+
+            // A registration is a legal record, so it opens to whoever may read the entity it is of.
+            $entity = self::entityBehind((int) $company->id);
+
+            if ($entity !== null && $this->entities->user()?->hasPermission(Permissions::LEGAL_VIEW) === true && $this->entities->isGranted($entity)) {
+                array_push($findings, ...$this->registrationFindings((int) $company->id, (string) $company->name, $range));
+            }
         }
 
         return $findings;
+    }
+
+    /**
+     * The same findings for one named company, for a caller with no reader behind it.
+     *
+     * A scheduled audit runs as nobody, so the ambient scope is empty and `findings()` would answer
+     * for no company at all. Every query below names this company, which is the boundary that
+     * matters; who may read the answer is the caller's question.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findingsFor(int $companyId, DateRange $range): array
+    {
+        $company = Company::query()->find($companyId, ['id', 'name']);
+
+        return $company === null ? [] : $this->forCompany($companyId, (string) $company->name, $range);
+    }
+
+    /**
+     * Where a company charged tax beside where its legal entity is registered for it, country by
+     * country.
+     *
+     * The settings hold one statement about a company and no country, so they cannot say that tax of
+     * one country was charged under a registration in another. The register of registrations can. Its
+     * silence about the company's own country is not a finding while the settings answer for it:
+     * that is judged above, and saying it twice would not make it twice as true.
+     *
+     * Who may read the answer is the caller's question. Every query here names this company, or the
+     * one entity its books are verified as.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function registrationFindings(int $companyId, string $name, DateRange $range): array
+    {
+        $entity = self::entityBehind($companyId);
+
+        if ($entity === null) {
+            return [];
+        }
+
+        $home = strtoupper((string) DB::table('companies')->where('id', $companyId)->value('country_code'));
+        $settings = CompanyTaxSetting::forCompany($companyId);
+        $held = $this->registrationsByCountry($entity);
+        $charged = $this->chargedByCountry($companyId);
+        $currency = DB::table('companies')->where('id', $companyId)->value('currency_code');
+        [$first, $last] = [$range->start->toDateString(), $range->end->toDateString()];
+        $out = [];
+
+        foreach ($charged as $country => $days) {
+            $windows = $held[$country] ?? [];
+
+            if ($country === '' || ($windows === [] && $country === $home && $settings->registration_state !== CompanyTaxSetting::UNKNOWN)) {
+                continue;
+            }
+
+            if ($windows === []) {
+                $found = self::added(array_filter($days, static fn (string $day): bool => $day >= $first && $day <= $last, ARRAY_FILTER_USE_KEY));
+
+                if ($found['lines'] > 0) {
+                    $out[] = $this->finding(
+                        self::RECORDED_WHERE_NOT_REGISTERED, 'high', $companyId, $name,
+                        'Tax is recorded for a country with no registration on record',
+                        'توجد ضريبة مسجَّلة لدولة لا يوجد فيها تسجيل',
+                        "Odoo posted {$found['lines']} tax line(s) of {$country} for {$name} in this period, and its legal record holds no tax registration there. Either the registration is missing from the record or the tax was charged by mistake.",
+                        "سجَّل أودو {$found['lines']} سطراً ضريبياً يخص {$country} لـ«{$name}» في هذه الفترة، ولا يتضمن سجلها القانوني تسجيلاً ضريبياً هناك. فإما أن التسجيل ناقص من السجل وإما أن الضريبة حُمِّلت خطأً.",
+                        [...$found, 'currency' => $currency, 'country' => $country, ...self::scanned($range)],
+                    );
+                }
+
+                continue;
+            }
+
+            $outside = self::added(array_filter(
+                $days, static fn (string $day): bool => ! self::isCovered($windows, $day), ARRAY_FILTER_USE_KEY,
+            ));
+
+            if ($outside['lines'] > 0) {
+                $spans = implode(', ', array_map(static fn (array $one): string => ($one['from'] ?? '…').' - '.($one['until'] ?? '…'), $windows));
+
+                $out[] = $this->finding(
+                    self::RECORDED_OUTSIDE_REGISTRATION_THERE, 'high', $companyId, $name,
+                    'Tax is recorded outside the dates of the registration there',
+                    'توجد ضريبة مسجَّلة خارج مدة التسجيل في تلك الدولة',
+                    "Odoo posted {$outside['lines']} tax line(s) of {$country} for {$name} on days its registration there does not cover ({$spans}). Either the dates or the documents need review.",
+                    "سجَّل أودو {$outside['lines']} سطراً ضريبياً يخص {$country} لـ«{$name}» في أيام لا يغطيها تسجيلها هناك ({$spans}). تحتاج التواريخ أو المستندات إلى مراجعة.",
+                    [
+                        ...$outside, 'currency' => $currency, 'country' => $country,
+                        'scanned' => 'every mirrored document, not only this period',
+                        'scanned_ar' => 'كل مستند مُرحَّل، لا هذه الفترة وحدها',
+                    ],
+                );
+            }
+        }
+
+        foreach ($held as $country => $windows) {
+            $inForce = array_filter($windows, static fn (array $one): bool => ($one['from'] === null || $one['from'] <= $last) && ($one['until'] === null || $one['until'] >= $first));
+            $within = static fn (array $days): array => self::added(array_filter($days, static fn (string $day): bool => $day >= $first && $day <= $last, ARRAY_FILTER_USE_KEY));
+
+            // A line that names no country may be this country's, so nothing is said of its absence.
+            $unplaced = $within($charged[''] ?? []);
+
+            if ($inForce !== [] && $unplaced['lines'] === 0 && $within($charged[$country] ?? [])['lines'] === 0
+                && ! ($country === $home && $settings->registration_state === CompanyTaxSetting::REGISTERED)) {
+                $out[] = $this->finding(
+                    self::NONE_RECORDED_WHERE_REGISTERED, 'medium', $companyId, $name,
+                    'No tax was recorded for a country with a registration',
+                    'لا توجد ضريبة مسجَّلة لدولة يوجد فيها تسجيل',
+                    "{$name}'s legal entity is registered for tax in {$country}, and Odoo recorded no tax of that country for it in this period. That is ordinary where nothing was sold there, and worth checking otherwise.",
+                    "الكيان القانوني لـ«{$name}» مسجَّل ضريبياً في {$country}، ولم يسجِّل أودو له ضريبة تخص تلك الدولة في هذه الفترة. هذا معتاد إن لم يُبع شيء هناك، ويستحق المراجعة فيما عدا ذلك.",
+                    ['lines' => 0, 'amount' => '0', 'currency' => $currency, 'country' => $country, ...self::scanned($range)],
+                );
+            }
+
+            $known = $this->numbersHeldFor($companyId, $country, $home);
+            $strangers = array_values(array_filter(
+                array_unique(array_column($windows, 'number')),
+                static fn (string $number): bool => $number !== '' && $known !== [] && ! in_array($number, $known, true),
+            ));
+
+            if ($strangers !== []) {
+                $out[] = $this->finding(
+                    self::REGISTRATION_NUMBER_NOT_HELD_THERE, 'medium', $companyId, $name,
+                    'The registration number is not the one Odoo holds for that country',
+                    'رقم التسجيل ليس الرقم المحفوظ في أودو لتلك الدولة',
+                    "The legal record gives {$name}'s legal entity a tax number in {$country} that Odoo does not hold for that country. Both are kept; neither has been changed.",
+                    "يعطي السجل القانوني لكيان «{$name}» رقماً ضريبياً في {$country} لا يحمله أودو لتلك الدولة. يُحتفظ بالاثنين، ولم يُغيَّر أيٌّ منهما.",
+                    ['known_to_odoo' => count($known), 'country' => $country],
+                );
+            }
+        }
+
+        return $out;
+    }
+
+    /** The one legal entity somebody verified a company's books as, or null where nobody has. */
+    private static function entityBehind(int $companyId): ?int
+    {
+        $entity = DB::table('legal_entity_companies')
+            ->where('company_id', $companyId)->where('link_state', 'verified')
+            ->value('legal_entity_id');
+
+        return $entity === null ? null : (int) $entity;
+    }
+
+    /**
+     * The entity's registrations for a tax on sales, by country, with the days each covers.
+     *
+     * One that ended on a day nobody recorded covers nothing that can be stated, so it is left out
+     * and not taken as open.
+     *
+     * @return array<string, list<array{from: string|null, until: string|null, number: string}>>
+     */
+    private function registrationsByCountry(int $entityId): array
+    {
+        $rows = DB::table('legal_entity_registrations as r')
+            ->join('jurisdictions as j', 'j.id', '=', 'r.jurisdiction_id')
+            ->where('r.legal_entity_id', $entityId)
+            ->whereIn('r.tax_domain', self::ON_SALES)
+            ->whereNotNull('j.country_code')
+            ->where(static fn ($q) => $q
+                ->whereIn('r.status', ['active', 'suspended'])
+                ->orWhere(static fn ($ended) => $ended->whereIn('r.status', ['deregistered', 'expired'])->whereNotNull('r.effective_to')))
+            ->orderBy('r.effective_from')->orderBy('r.id')
+            ->selectRaw('j.country_code, coalesce(r.effective_from, r.registered_on) as effective_from, r.effective_to, r.number')
+            ->get();
+
+        $held = [];
+
+        foreach ($rows as $row) {
+            $held[strtoupper((string) $row->country_code)][] = [
+                'from' => $row->effective_from, 'until' => $row->effective_to, 'number' => self::normalised($row->number),
+            ];
+        }
+
+        return $held;
+    }
+
+    /**
+     * Every posted tax line of the company, by the country its tax belongs to and by day.
+     *
+     * The country is the one Odoo gives the tax, or its group where the tax gives none. A line with
+     * neither is under an empty name, which is not the company's own country.
+     *
+     * @return array<string, array<string, array{lines: int, amount: string}>>
+     */
+    private function chargedByCountry(int $companyId): array
+    {
+        $rows = DB::table('invoice_taxes as t')
+            ->leftJoin('taxes as x', 'x.id', '=', 't.tax_id')
+            ->leftJoin('tax_groups as g', 'g.id', '=', 't.tax_group_id')
+            ->where('t.company_id', $companyId)
+            ->whereNull('t.removed_at')
+            ->where('t.move_state', 'posted')
+            ->whereIn('t.move_type', ['out_invoice', 'out_refund', 'out_receipt'])
+            ->whereNotNull('t.invoice_date')
+            ->selectRaw("upper(coalesce(x.country_code, g.country_code, '')) as country, t.invoice_date as day, count(*) as lines, coalesce(sum(t.tax_amount_company * t.sign), 0) as amount")
+            ->groupBy('country', 't.invoice_date')
+            ->orderBy('t.invoice_date')
+            ->get();
+
+        $charged = [];
+
+        foreach ($rows as $row) {
+            $charged[(string) $row->country][(string) $row->day] = ['lines' => (int) $row->lines, 'amount' => (string) $row->amount];
+        }
+
+        return $charged;
+    }
+
+    /** @return list<string> */
+    private function numbersHeldFor(int $companyId, string $country, string $home): array
+    {
+        $numbers = FiscalPosition::query()->withoutGlobalScopes()
+            ->where('company_id', $companyId)
+            ->whereNull('removed_at')->where('active', true)
+            ->where('country_code', $country)->whereNotNull('foreign_vat')
+            ->pluck('foreign_vat')->all();
+
+        if ($country === $home) {
+            $numbers[] = DB::table('companies')->where('id', $companyId)->value('vat');
+        }
+
+        return array_values(array_filter(array_map(self::normalised(...), $numbers), static fn (string $one): bool => $one !== ''));
+    }
+
+    /** @param  list<array{from: string|null, until: string|null}>  $windows */
+    private static function isCovered(array $windows, string $day): bool
+    {
+        foreach ($windows as $one) {
+            if (($one['from'] === null || $one['from'] <= $day) && ($one['until'] === null || $one['until'] >= $day)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, array{lines: int, amount: string}>  $days
+     * @return array{lines: int, amount: string}
+     */
+    private static function added(array $days): array
+    {
+        $amount = BigDecimal::zero();
+
+        foreach ($days as $day) {
+            $amount = $amount->plus($day['amount']);
+        }
+
+        return ['lines' => array_sum(array_column($days, 'lines')), 'amount' => (string) $amount];
+    }
+
+    /** @return array{scanned: string, scanned_ar: string} */
+    private static function scanned(DateRange $range): array
+    {
+        return ['scanned' => self::scannedRange($range, null, null), 'scanned_ar' => self::scannedRangeAr($range, null, null)];
+    }
+
+    /** One number, however somebody spaced it. */
+    private static function normalised(?string $number): string
+    {
+        return strtoupper((string) preg_replace('/[^\p{L}\p{N}]+/u', '', (string) $number));
     }
 
     /** @return list<array<string, mixed>> */
@@ -168,6 +457,7 @@ final class TaxConsistency
 
         if ($settings->registration_number !== null && $settings->registration_number !== '') {
             $known = FiscalPosition::query()
+                ->withoutGlobalScopes()
                 ->where('company_id', $companyId)
                 ->whereNull('removed_at')
                 ->whereNotNull('foreign_vat')
@@ -298,6 +588,12 @@ final class TaxConsistency
     private function unmappedTaxes(int $companyId): array
     {
         return $this->uncategorised($companyId);
+    }
+
+    /** How many of a company's taxes nobody has placed on a line of a return. */
+    public function unsortedTaxes(int $companyId): int
+    {
+        return $this->unmappedTaxes($companyId)['count'];
     }
 
     /** @return array{count: int, examples: list<string>} */

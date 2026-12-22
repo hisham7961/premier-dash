@@ -4,14 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\Permissions;
 use App\Domain\Legal\Modules\Adapters\ExternalSource;
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Legal\Modules\Due\DueItem;
+use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
+use App\Domain\Legal\Modules\ModuleStanding;
+use App\Domain\Legal\Modules\OnFile\EntityFile;
+use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
+use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
+use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
+use App\Domain\Legal\Modules\Requirements\RequirementSummary;
+use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -46,7 +58,15 @@ use Illuminate\Http\Request;
  */
 class ComplianceModuleController extends Controller
 {
-    public function __construct(private readonly ModuleApplicability $applicability) {}
+    use AnswersForCompliance;
+
+    public function __construct(
+        private readonly ModuleApplicability $applicability,
+        private readonly ModuleCoverage $coverage,
+        private readonly RequiredVersusHeld $needed,
+        private readonly DueItems $due,
+        private readonly EntityFile $file,
+    ) {}
 
     /**
      * The nineteen modules, each with its state, and — where an entity is named — its applicability.
@@ -64,13 +84,27 @@ class ComplianceModuleController extends Controller
             $entity = LegalEntity::query()->whereKey($entityId)->firstOrFail();
         }
 
-        $applicability = $entity === null ? [] : $this->applicability->forEntity($entity);
+        // The nineteen unless a page names the workspace it is drawing.
+        $workspace = (string) $request->string('workspace');
+        $shown = in_array($workspace, ComplianceModule::WORKSPACES, true)
+            ? ComplianceModuleRegistry::in($workspace)
+            : ComplianceModuleRegistry::all();
+
+        $applicability = $entity === null ? [] : $this->applicability->forEntity($entity, null, $shown);
         $sources = ExternalSourceRegistry::all();
+
+        // Not even how many: a count of a module this reader may not open is something about it.
+        $standing = $entity === null || ! $user instanceof User
+            ? []
+            : ModuleStanding::of($entity, array_values(array_intersect(array_keys($shown), $this->readableModules($user))));
 
         $modules = [];
 
-        foreach (ComplianceModuleRegistry::all() as $key => $module) {
-            $modules[] = $this->entry($module, $applicability[$key] ?? null, $sources, $user);
+        foreach ($shown as $key => $module) {
+            $modules[] = [
+                ...$this->entry($module, $applicability[$key] ?? null, $sources, $user),
+                'standing' => $standing[$key] ?? null,
+            ];
         }
 
         return response()->json([
@@ -83,13 +117,131 @@ class ComplianceModuleController extends Controller
             ],
             'meta' => [
                 'module_count' => count($modules),
-                'modules_with_a_record_store' => count(ComplianceModuleRegistry::withARecordStore()),
+                'modules_with_a_record_store' => count(array_filter(
+                    $shown,
+                    static fn (ComplianceModule $module): bool => $module->hasRecordStore(),
+                )),
                 'external_sources_configured' => ExternalSourceRegistry::anyConfigured(),
                 // Said once, in the envelope, rather than repeated on nineteen tiles.
                 'absence_note' => __('legal.modules_absence_is_not_compliance'),
                 'applicability_note' => __('legal.modules_unknown_is_not_not_applicable'),
             ],
         ]);
+    }
+
+    /**
+     * One module for one entity: where it applies and why, what is required, and the registers it keeps.
+     */
+    public function show(Request $request, LegalEntity $entity, string $module): JsonResponse
+    {
+        $declared = $this->moduleOr404($module);
+        $reader = $this->reader($request);
+
+        if (! $this->mayRead($declared, $reader)) {
+            abort(403);
+        }
+
+        $applicability = $this->applicability->forEntity($entity, null, [$declared->key => $declared])[$declared->key];
+        $requirements = ComplianceRequirement::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('module_key', $declared->key)
+            ->current()
+            ->get(['id', 'source_class', 'status']);
+
+        return response()->json([
+            'data' => [
+                ...$this->entry($declared, $applicability, ExternalSourceRegistry::all(), $reader),
+                'legal_entity_id' => (int) $entity->id,
+                'applicability_lines' => $this->applicability->lines($entity, $declared),
+                'coverage' => $this->coverage->of($entity, $declared),
+                'requirements' => [
+                    'total' => $requirements->count(),
+                    'by_status' => RequirementSummary::counts($requirements),
+                    'by_source' => RequirementSummary::bySource($requirements),
+                ],
+                'registers' => $this->registers($entity, $declared),
+                'required_and_held' => RequiredVersusHeld::answeringKind($declared) === null
+                    ? null
+                    : $this->needed->of($entity, $declared),
+                'on_file' => $this->onFile($entity, $declared, $reader),
+            ],
+            'meta' => [
+                'absence_note' => __('legal.modules_absence_is_not_compliance'),
+                'held_states' => array_map(static fn (string $state, array $words): array => [
+                    'value' => $state, 'label' => $words['en'], 'label_ar' => $words['ar'],
+                ], array_keys(RequiredVersusHeld::stateLabels()), array_values(RequiredVersusHeld::stateLabels())),
+            ],
+        ]);
+    }
+
+    /**
+     * What the entity's own file holds that this module needs, each part only where it asks for it.
+     *
+     * @return array<string, mixed>
+     */
+    private function onFile(LegalEntity $entity, ComplianceModule $module, User $reader): array
+    {
+        $shows = static fn (string $panel): bool => in_array($panel, $module->panels, true);
+
+        return array_filter([
+            'regime' => $shows(ComplianceModuleRegistry::PANEL_REGIME) ? PrivacyRegime::of($entity) : null,
+            'registrations' => $shows(ComplianceModuleRegistry::PANEL_REGISTRATIONS) ? $this->file->registrations($entity, $module) : null,
+            'parties' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->parties($entity, $reader) : null,
+            'party_documents' => $shows(ComplianceModuleRegistry::PANEL_PARTIES) ? $this->file->partyDocuments($entity, $reader) : null,
+            'cases' => $shows(ComplianceModuleRegistry::PANEL_CASES) ? $this->file->cases($entity) : null,
+        ], static fn (?array $part): bool => $part !== null);
+    }
+
+    /** The countries and regions a register accepts. Geography: it says nothing about any law. */
+    public function places(): JsonResponse
+    {
+        return response()->json(['data' => Places::options()]);
+    }
+
+    /** Every date of the registers, controls, cases and workflows of one entity, soonest first. */
+    public function due(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'within_days' => ['sometimes', 'integer', 'min:0', 'max:1095'],
+            'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
+            'workspace' => ['sometimes', 'string', 'in:'.implode(',', ComplianceModule::WORKSPACES)],
+        ]);
+
+        $within = (int) ($data['within_days'] ?? DueItems::DEFAULT_DAYS);
+        $readable = $this->readableModules($this->reader($request));
+        $wanted = match (true) {
+            isset($data['module']) => [$data['module']],
+            isset($data['workspace']) => array_keys(ComplianceModuleRegistry::in($data['workspace'])),
+            default => array_keys(ComplianceModuleRegistry::every()),
+        };
+
+        ['items' => $items, 'not_confirmed' => $notConfirmed] = $this->due->of($entity, $within);
+        $items = array_filter($items, static fn (DueItem $item): bool => in_array($item->module, $wanted, true));
+        $shown = array_filter($items, static fn (DueItem $item): bool => in_array($item->module, $readable, true));
+
+        return response()->json([
+            'data' => array_values(array_map(static fn (DueItem $item): array => $item->toArray(), $shown)),
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'within_days' => $within,
+                'count' => count($shown),
+                'overdue' => count(array_filter($shown, static fn (DueItem $item): bool => $item->isOverdue())),
+                // Dates of a module this reader may not open: how many, and nothing about them.
+                'withheld' => count($items) - count($shown),
+                'not_confirmed' => $notConfirmed,
+            ],
+        ]);
+    }
+
+    /** @return list<array<string, mixed>> Each register with how many entries it holds and how many ran out. */
+    private function registers(LegalEntity $entity, ComplianceModule $module): array
+    {
+        $entries = ModuleStanding::entries($entity, [$module->key]);
+
+        return array_values(array_map(static fn (RecordKind $kind): array => [
+            ...$kind->toArray(),
+            ...($entries[$kind->key][2] ?? ModuleStanding::NONE),
+        ], $module->kinds()));
     }
 
     /**

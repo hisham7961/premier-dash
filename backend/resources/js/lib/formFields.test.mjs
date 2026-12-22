@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openWith, plainNumber, sendable } from './formFields.js';
+import { openWith, plainNumber, sendable, stillNeeded } from './formFields.js';
 
 test('a figure typed on an Arabic keyboard or pasted with commas is one plain decimal', () => {
     assert.equal(plainNumber('١٢٬٣٤٥٫٦٧٨'), '12345.678');
@@ -45,6 +45,31 @@ test('what a record holds is shown in its box, and a box emptied is taken away r
     Object.assign(values, { confidence: '', documents: [], penalty: '' });
     const body = sendable(fields, values, held);
     assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
+});
+
+test('a record that was picked is sent as the server named it, and one let go is taken away', () => {
+    const asked = [{ key: 'party_id', type: 'pick', search: async () => [{ value: 7, label: 'Example Trading' }] }];
+    const values = openWith(asked);
+    assert.deepEqual(sendable(asked, values), {});
+
+    values.party_id = 7;
+    assert.deepEqual(sendable(asked, values), { party_id: 7 });
+    assert.deepEqual(sendable(asked, { party_id: '' }, { party_id: 7 }), { party_id: null });
+});
+
+test('what must be filled in and is not is named by its label, and only while it is asked for', () => {
+    const asked = [
+        { key: 'title', type: 'both', label: 'Title', required: true },
+        { key: 'kind', type: 'choice', label: 'Kind', required: true },
+        { key: 'rows', type: 'rows', label: 'Ingredients', required: true, of: [{ key: 'name', type: 'text' }] },
+        { key: 'standard', type: 'text', label: 'Standard', required: true, when: ({ kind }) => kind === 'certificate' },
+        { key: 'note', type: 'text', label: 'Note' },
+    ];
+    const values = openWith(asked);
+    assert.deepEqual(stillNeeded(asked, values), ['Title', 'Kind', 'Ingredients']);
+
+    Object.assign(values, { title_ar: 'عنوان', kind: 'certificate', rows: [{ name: 'Water' }] });
+    assert.deepEqual(stillNeeded(asked, values), ['Standard'], 'one language is a title');
 });
 
 test('words are sent as they were chosen, a percentage as it is written, and a row nobody filled in not at all', () => {

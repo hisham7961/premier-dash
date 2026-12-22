@@ -28,6 +28,7 @@ use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Navigation\DrilldownRegistry;
 use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\MissingPdfBrowser;
+use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
@@ -310,7 +311,7 @@ class AnalyticsController extends Controller
             ],
             [
                 'locale' => app()->getLocale(),
-                'period' => $range->start->toDateString().' → '.$range->end->toDateString(),
+                'period' => ReportMeta::period($range->start->toDateString(), $range->end->toDateString(), app()->getLocale()),
                 'companies' => Company::query()
                     ->whereIn('id', $companies->ids())
                     ->get()

@@ -158,7 +158,7 @@ final class GovernanceRegistryTest extends TestCase
         $delegation = $this->recorded([
             'kind' => GovernanceActKind::DELEGATION_OF_AUTHORITY,
             'title' => 'Delegation to the manager',
-            'particulars' => ['scope' => 'Day-to-day banking, to the general manager'],
+            'particulars' => ['scope' => 'Day-to-day banking', 'delegate' => 'The general manager'],
             'operative_from' => '2026-01-01',
             'operative_to' => '2026-02-28',
         ]);

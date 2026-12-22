@@ -6,10 +6,12 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Rules\SetCompleteness;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -20,11 +22,11 @@ use Carbon\CarbonImmutable;
 /**
  * What this platform actually knows about an entity, in the shape a rule may read.
  *
- * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied` or `sale` -
- * and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
+ * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied`, `sale` or
+ * `record` - and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
  * evidence for {@see RuleEvaluator}, and it hands a `derived` input to {@see DerivedFigures}, which
  * adds up what the entity's books say over the window the rule named. `supplied` belongs to whoever
- * is asking (a simulator), and `sale` is not a question asked of an entity at all.
+ * is asking (a simulator), and neither `sale` nor `record` is a question asked of an entity at all.
  *
  * ## An input nobody can answer is left out, deliberately
  *
@@ -135,6 +137,10 @@ final class FactEvidence
             RuleInputs::STRING => 'classification',
             RuleInputs::COUNTRY_CODE => 'jurisdiction_code',
         ],
+        LegalFactKey::TAX_RESIDENCY => [
+            RuleInputs::STRING => 'basis',
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
         LegalFactKey::FISCAL_PERIOD => [
             RuleInputs::INTEGER => 'start_month',
         ],
@@ -219,6 +225,14 @@ final class FactEvidence
                 continue;
             }
 
+            if ($source === RuleInputs::FROM_RECORD) {
+                // The same for a field of one recorded row: `RecordQuestion` reads the row and
+                // answers it, and there is no row here to pick one from.
+                $gaps[$name] = 'this_question_is_asked_of_a_record';
+
+                continue;
+            }
+
             if ($source === RuleInputs::FROM_DERIVED) {
                 [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? new DerivedFigures);
 
@@ -235,16 +249,70 @@ final class FactEvidence
 
             [$value, $gap] = self::answer($entity, $input, $asOf);
 
+            // Both, for a set some of whose rows could not be given.
             if ($gap !== null) {
                 $gaps[$name] = $gap;
-
-                continue;
             }
 
-            $evidence[$name] = $value;
+            if ($value !== null) {
+                $evidence[$name] = $value;
+            }
         }
 
         return [$evidence, $gaps];
+    }
+
+    /**
+     * Which dated rows the declared inputs were answered from, by id.
+     *
+     * What an evaluation keeps so that somebody can find the facts it rested on. Ids and kinds
+     * only: the kind says where to look, and what the row holds is read there by somebody allowed
+     * to. A kind that is itself disclosive names no rows, because a list of four ids says how many
+     * shareholders there are.
+     *
+     * @param  array<string, mixed>  $declared
+     * @return list<array{input: string, fact_key: string, fact_ids: list<int>, withheld: bool}>
+     */
+    public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf): array
+    {
+        $read = [];
+
+        foreach ($declared as $name => $input) {
+            $key = is_array($input) ? (string) ($input['fact_key'] ?? '') : '';
+
+            if (! is_string($name) || $key === '' || ($input['source'] ?? '') !== RuleInputs::FROM_FACT || ! LegalFactKey::exists($key)) {
+                continue;
+            }
+
+            $withheld = LegalFactKey::isSensitive($key);
+
+            $read[] = [
+                'input' => $name,
+                'fact_key' => $key,
+                'fact_ids' => $withheld ? [] : array_map(
+                    static fn (LegalEntityFact $fact): int => (int) $fact->id,
+                    self::factsFor($entity, $key, $asOf),
+                ),
+                'withheld' => $withheld,
+            ];
+        }
+
+        return $read;
+    }
+
+    /**
+     * The gaps still worth telling somebody once the rule has answered.
+     *
+     * A row left out of a set may settle a question the others left open. It changes nothing about
+     * one they have settled, and naming it there would ask for work that alters no answer.
+     *
+     * @param  array<string, string>  $gaps
+     * @param  array<string, mixed>  $evidence
+     * @return array<string, string>
+     */
+    public static function outstanding(RuleVerdict $verdict, array $gaps, array $evidence): array
+    {
+        return $verdict->isUnknown() ? $gaps : array_diff_key($gaps, $evidence);
     }
 
     /**
@@ -277,6 +345,12 @@ final class FactEvidence
 
         if (! is_string($key) || $key === '') {
             return [null, 'the_rule_does_not_say_which_figure_it_means'];
+        }
+
+        if (OwnershipFigure::exists($key)) {
+            [$share, $gap] = OwnershipFigure::of($entity, $key, $asOf);
+
+            return $gap === null ? [['value' => $share, 'unit' => OwnershipFigure::UNIT], null] : [null, $gap];
         }
 
         if (! is_string($window) || $window === '') {
@@ -325,26 +399,33 @@ final class FactEvidence
         /*
          * §15's verification standard, before anything is read.
          *
-         * Asked first, and of the whole kind rather than of what survived the filter, because of
-         * the half-verified case. An entity with a verified `trading` and an asserted `cosmetics`
-         * would otherwise hand a rule a set containing only `trading`, and a rule asking whether
-         * any of its activities is a cosmetics activity would answer **no** — a `no` reached by
-         * ignoring something the owner had told us, which is exactly the implicit conversion of
-         * unknown into not-applicable that §9 forbids. The set a rule is given is the entity's
-         * set or it is nothing.
+         * Asked of the whole kind rather than of what survived the filter, because of the
+         * half-verified case. An entity with a verified `trading` and an asserted `cosmetics`,
+         * read as one value, would answer `trading`, and a rule asking whether that is a cosmetics
+         * activity would say **no** — a `no` reached by ignoring something the owner had told us,
+         * which is exactly the implicit conversion of unknown into not-applicable that §9 forbids.
          *
-         * So one unverified activity makes every activity question unknown, and the reason says
-         * which door to knock on. "Nobody recorded it" sends a reader to onboarding; "recorded,
-         * not verified" sends them to the person who can check it against the licence.
+         * A set is another matter. It says of itself that the record is open, so no rule can reach
+         * a `no` by what is not in it, and what is in it has been checked. Withholding all of it
+         * would make one unchecked claim take away every duty the confirmed activities bring.
+         *
+         * The reason says which door to knock on. "Nobody recorded it" sends a reader to
+         * onboarding; "recorded, not verified" sends them to the person who can check it against
+         * the licence.
          */
-        if (LegalFactKey::needsVerification($key) && self::hasUnverified($entity, $key, $asOf)) {
-            return [null, 'recorded_but_not_verified'];
+        $unchecked = LegalFactKey::needsVerification($key) && self::hasUnverified($entity, $key, $asOf)
+            ? 'recorded_but_not_verified'
+            : null;
+        $isASet = ($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET;
+
+        if ($unchecked !== null && ! $isASet) {
+            return [null, $unchecked];
         }
 
         $facts = self::factsFor($entity, $key, $asOf);
 
         if ($facts === []) {
-            return [null, 'nobody_recorded_it'];
+            return [null, $unchecked ?? 'nobody_recorded_it'];
         }
 
         if (($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_ORDERED_SET) {
@@ -367,8 +448,8 @@ final class FactEvidence
             return [null, 'the_record_states_no_order_for_this_kind'];
         }
 
-        if (($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
-            return self::set($key, $type, $facts, $input);
+        if ($isASet) {
+            return self::set($key, $type, $facts, $input, $unchecked);
         }
 
         if ($type === RuleInputs::INTEGER && ! isset(self::ANSWERS[$key][RuleInputs::INTEGER])) {
@@ -424,15 +505,16 @@ final class FactEvidence
      * `RuleEvaluator` enforces the same restriction a second time from the declared source, because
      * `LegalRuleRegistry::simulate()` never comes through here at all.
      *
-     * One unrenderable row refuses the whole set, which is what the scalar path does with one
-     * unrenderable row and for the same reason: an activity with no code dropped from the set would
-     * let a rule answer over the rows that happened to be complete and call that the entity.
+     * A row that cannot be put into the set — an activity recorded by name, with no code a rule
+     * could compare — is left out and named beside it. The open claim is what makes that safe: the
+     * rows given can establish that a rule reaches the entity, and never that it does not.
      *
      * @param  list<LegalEntityFact>  $facts
      * @param  array<string, mixed>  $input
+     * @param  ?string  $left  why some rows of this kind are not among `$facts`, if any are not
      * @return array{0: mixed, 1: string|null}
      */
-    private static function set(string $key, string $type, array $facts, array $input): array
+    private static function set(string $key, string $type, array $facts, array $input, ?string $left = null): array
     {
         if (LegalFactKey::recordsOneStateOverTime($key)) {
             // Refused at authoring by `RuleInputs::problemsWithReading()`, so this is a row changed
@@ -452,22 +534,22 @@ final class FactEvidence
             /** @var array<string, mixed> $value */
             $value = is_array($fact->value) ? $fact->value : [];
 
-            if (! array_key_exists($field, $value) || $value[$field] === null) {
-                return [null, 'the_recorded_fact_does_not_answer_this_input'];
-            }
-
-            [$member, $gap] = self::render($type, $field, $value[$field], $input);
+            [$member, $gap] = ($value[$field] ?? null) === null
+                ? [null, 'the_recorded_fact_does_not_answer_this_input']
+                : self::render($type, $field, $value[$field], $input);
 
             if ($gap !== null) {
-                return [null, $gap];
+                $left ??= $gap;
+
+                continue;
             }
 
             $members[] = (string) $member;
         }
 
         return [
-            (new HeldSet($members, SetCompleteness::THE_RECORD_IS_OPEN))->toEvidence(),
-            null,
+            $members === [] ? null : (new HeldSet($members, SetCompleteness::THE_RECORD_IS_OPEN))->toEvidence(),
+            $left,
         ];
     }
 

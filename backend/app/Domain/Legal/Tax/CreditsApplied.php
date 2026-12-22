@@ -105,6 +105,9 @@ final class CreditsApplied
      *
      * @param  ?string  $currency  what a figure about this entity is stated in, where the liability
      *                             itself is unavailable and so cannot say
+     * @param  ?int  $place  the jurisdiction the liability is owed in, where it is not the entity's own
+     * @param  list<int>|null  $elsewhere  jurisdictions whose credits are listed with a liability of
+     *                                     their own; null where every other one's are
      * @return array{
      *     liability_before_credits: Metric, credits_applied: Metric, liability_after_credits: Metric,
      *     credit_unused: Metric, counted: ?list<array<string, mixed>>,
@@ -120,8 +123,11 @@ final class CreditsApplied
         Metric $liability,
         ?string $currency,
         TaxDisclosure $disclosure,
+        ?int $place = null,
+        ?array $elsewhere = [],
     ): array {
-        [$note, $noteAr] = $tax === TaxType::VAT ? self::SALES_TAX_NOTE : [null, null];
+        $place ??= $entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id;
+        [$note, $noteAr] = in_array($tax, TaxType::VALUE_ADDED, true) ? self::SALES_TAX_NOTE : [null, null];
 
         if (! $disclosure->modelled) {
             $withheld = TaxDisclosure::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
@@ -151,7 +157,13 @@ final class CreditsApplied
         $claimed = [];
 
         foreach ($this->creditsOn($entity, $tax, $from, $to) as $credit) {
-            $reasons = self::reasonsAgainst($credit, $entity, $from, $to, $currency);
+            $in = (int) $credit->jurisdiction_id;
+
+            if ($in !== $place && ($elsewhere === null || in_array($in, $elsewhere, true))) {
+                continue;
+            }
+
+            $reasons = self::reasonsAgainst($credit, $place, $from, $to, $currency);
             $row = self::publish($credit, $reasons);
 
             if ($reasons === []) {
@@ -312,7 +324,7 @@ final class CreditsApplied
      */
     private static function reasonsAgainst(
         LegalTaxCredit $credit,
-        LegalEntity $entity,
+        ?int $place,
         string $from,
         string $to,
         ?string $currency,
@@ -327,7 +339,7 @@ final class CreditsApplied
 
         return array_values(array_filter([
             $eligibility,
-            (int) $credit->jurisdiction_id === (int) $entity->jurisdiction_id ? null : self::ANOTHER_JURISDICTION,
+            (int) $credit->jurisdiction_id === $place ? null : self::ANOTHER_JURISDICTION,
             match (true) {
                 $currency === null => self::LIABILITY_CURRENCY_UNKNOWN,
                 strtoupper((string) $credit->currency_code) !== $currency => self::ANOTHER_CURRENCY,

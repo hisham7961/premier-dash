@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -205,7 +206,9 @@ final class SuppositionName
             LegalFactKey::SUPPLIER_COUNTRY => ['en' => 'Supplier countries', 'ar' => 'دول المورّدين'],
             LegalFactKey::EMPLOYEE_COUNT => ['en' => 'Employees', 'ar' => 'عدد الموظفين'],
             LegalFactKey::TAX_CLASSIFICATION => ['en' => 'Tax classification', 'ar' => 'التصنيف الضريبي'],
+            LegalFactKey::TAX_RESIDENCY => ['en' => 'Tax residence', 'ar' => 'الإقامة الضريبية'],
             LegalFactKey::FISCAL_PERIOD => ['en' => 'Fiscal year', 'ar' => 'السنة المالية'],
+            LegalFactKey::REGISTERED_ADDRESS => ['en' => 'Registered address', 'ar' => 'العنوان المسجَّل'],
             LegalFactKey::LICENCE => ['en' => 'Licences', 'ar' => 'الرخص'],
             LegalFactKey::CERTIFICATE => ['en' => 'Certificates', 'ar' => 'الشهادات'],
             LegalFactKey::RELATED_PARTY => ['en' => 'Related parties', 'ar' => 'الأطراف ذات العلاقة'],
@@ -254,7 +257,8 @@ final class SuppositionName
             return [$known['en'], $known['ar']];
         }
 
-        $figure = DerivedFigure::catalogue()[(string) ($spec['derived_key'] ?? '')] ?? null;
+        $key = (string) ($spec['derived_key'] ?? '');
+        $figure = DerivedFigure::catalogue()[$key] ?? OwnershipFigure::catalogue()[$key] ?? null;
 
         if ($figure !== null) {
             return [$figure['label'], $figure['label_ar']];

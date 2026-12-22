@@ -10,6 +10,7 @@ return [
     'entity_rejected' => 'تعذّر حفظ هذا الكيان القانوني.',
     'link_rejected' => 'تعذّر تغيير هذا الربط.',
     'fact_rejected' => 'تعذّر تسجيل هذه الواقعة.',
+    'scenario_name_taken' => 'لديك سيناريو بهذا الاسم من قبل، وقد يكون عن كيان قانوني لم يعد بإمكانك فتحه.',
 
     // سجل المصادر في البند ٨. المصدر غير الموجود والمصدر غير المسجَّل بعد لهما الجواب نفسه هنا،
     // لأن أياً منهما ليس واقعة تخص عمل أحد: هذان الجدولان يحملان معرفة قانونية عامة.
@@ -47,6 +48,7 @@ return [
     'authority_rejected' => 'لم تُحفظ الجهة.',
     'authority_is_in_use' => 'لا يمكن حذف هذه الجهة ما دامت سجلات أخرى تسمّيها، إذ يبقى '
         .'كلٌّ منها بلا جهة مُصدِرة إطلاقًا. أعِد إسنادها أولًا.',
+    'in_use_by_records_out_of_reach' => 'وبعضها يخص شركات لا يمكنك فتحها، فلا يدخل في العدد المعروض هنا.',
     // --- حزم الامتثال، البند ٦ --------------------------------------------------------------------
     'rule_merge_review_not_found' => 'لا توجد مراجعة دمج بهذا المعرّف في هذه الحزمة.',
     'rule_merge_review_rejected' => 'رُفضت مراجعة الدمج هذه.',
@@ -162,6 +164,41 @@ return [
     'rule_trace_every_child_agrees' => 'اتفقت الفروع كلها.',
     'rule_trace_unknown_operator' => 'يستعمل التعبير المحفوظ شيئًا لا يعرفه هذا المحرّك. ولم '
         .'يُحسب منه شيء.',
+    // Why a rule's question could not be answered from what is recorded.
+    'rule_gap_nobody_recorded_it' => 'لم يسجّل أحد هذه المعلومة بعد.',
+    'rule_gap_recorded_but_not_verified' => 'سُجّلت هذه المعلومة ولم يتحقق منها أحد بعد.',
+    'rule_gap_nobody_supplied_it' => 'لم تُذكر هذه المعلومة مع السؤال.',
+    'rule_gap_this_question_is_not_asked_of_a_sale' => 'يخص هذا السؤال عملية بيع بعينها، ولا توجد هنا عملية بيع يُقرأ منها.',
+    'rule_gap_this_question_is_asked_of_a_record' => 'يخص هذا السؤال سجلاً بعينه، ولا يوجد هنا سجل يُقرأ منه.',
+    'rule_gap_the_rule_does_not_say_which_figure_it_means' => 'لا تحدد القاعدة أي رقم محسوب تقصد.',
+    'rule_gap_the_rule_does_not_say_over_what_window' => 'لا تحدد القاعدة الفترة التي يُحسب الرقم عنها.',
+    'rule_gap_no_computed_figure_answers_this_type' => 'لا يوجد رقم تحسبه المنصة يجيب القاعدة بالصيغة التي تطلبها.',
+    'rule_gap_the_figure_could_not_be_computed' => 'تعذّر حساب الرقم من السجلات المتاحة هنا.',
+    'rule_gap_input_declares_no_known_fact_key' => 'تذكر القاعدة معلومة لا تسجّلها هذه المنصة.',
+    'rule_gap_the_record_states_no_order_for_this_kind' => 'لا تبيّن السجلات أيّ هذه العناصر يأتي أولاً.',
+    'rule_gap_the_recorded_fact_does_not_answer_this_input' => 'المسجَّل لا يجيب عن السؤال الذي تطرحه القاعدة.',
+    'rule_gap_no_recorded_fact_answers_this_type' => 'لا توجد معلومة مسجَّلة تجيب القاعدة بالصيغة التي تطلبها.',
+    'rule_gap_the_entity_has_several_and_the_rule_reads_one' => 'سُجّل أكثر من واحد، والقاعدة تقرأ واحداً فقط.',
+    'rule_gap_this_kind_records_one_state_and_not_a_set' => 'تُسجَّل قيمة واحدة في كل مرة، والقاعدة تطلب قائمة.',
+    'rule_gap_no_recorded_fact_states_this_unit' => 'الرقم المسجَّل بوحدة تختلف عن الوحدة التي تستخدمها القاعدة.',
+    'rule_gap_the_recorded_figure_is_not_exact' => 'الرقم المسجَّل ليس دقيقاً بما يكفي للمقارنة.',
+    'rule_gap_this_platform_does_not_compute_that_figure' => 'لا تحسب هذه المنصة ذلك الرقم.',
+    'rule_gap_this_platform_cannot_place_that_window_on_a_date' => 'لا يمكن تحديد الفترة التي تذكرها القاعدة على التقويم.',
+    'rule_gap_this_entity_records_no_country' => 'لا يسجّل هذا الكيان دولة، فلا يُعرف ما هو خارجها.',
+    'rule_gap_nobody_has_recorded_who_owns_it' => 'لم يسجّل أحد مَن يملك هذا الكيان.',
+    'rule_gap_the_holdings_are_in_several_classes' => 'الحصص موزعة على فئات أسهم متعددة، وكل نسبة تخص فئتها وحدها.',
+    'rule_gap_a_holder_has_no_country_on_record' => 'أحد المالكين بلا دولة مسجَّلة.',
+    'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'لا يبلغ مجموع الحصص المسجَّلة 100%.',
+    'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا توجد شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+    'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدد هذا الكيان عملة، وشركاته تمسك دفاترها بعملات مختلفة.',
+    'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'تعذّر التعبير عن كل الأرقام بعملة واحدة.',
+    'rule_gap_no_formation_date_is_recorded_for_this_entity' => 'لم يُسجَّل تاريخ تأسيس لهذا الكيان القانوني.',
+    'rule_gap_no_fiscal_period_is_recorded_for_this_entity' => 'لم تُسجَّل سنة مالية لهذا الكيان القانوني.',
+    'rule_gap_the_rule_asks_for_a_field_this_record_does_not_have' => 'تطلب القاعدة معلومة لا مكان لها في هذا السجل.',
+    'rule_gap_this_record_is_not_the_kind_the_rule_asks_about' => 'تخص القاعدة نوعاً آخر من السجلات.',
+    'rule_gap_the_recorded_value_is_not_readable' => 'لا يمكن قراءة المسجَّل هنا كإجابة عن القاعدة.',
+    'rule_gap_the_recorded_figure_is_in_another_unit' => 'الرقم المسجَّل بوحدة تختلف عن الوحدة التي تستخدمها القاعدة.',
+
     /*
      * §8's monitoring. Every one of these sentences is holding the same line: a check is an
      * observation, a difference is a candidate, and neither is a finding that the law changed.
@@ -208,6 +245,15 @@ return [
         .'ولا مسيَّرات رواتب، ولا قيم جمركية ولا بنود تعريفية، ولا ربح خاضع للضريبة، وهو غير الربح '
         .'المحاسبي في الدفاتر، لا لأن مزامنة أخفقت. وتبقى القواعد السارية لها مدرجة، لتكون النسبة '
         .'التي لا تستطيع المنصة تطبيقها ظاهرة لا صامتة.',
+    'tax_domains_not_covered_is_not_not_required' => '«غير مشمول» تعني أن أحداً لم يعتمد قاعدة بشأنه هنا، ولا تعني أنه لا يوجد شيء مطلوب.',
+    'tax_standing_is_for_a_person_to_conclude' => 'قد تشير القواعد المعتمدة إلى مكان إقامة هذا الكيان الضريبية أو خضوعه. أما الحكم بذلك فلمستشار مؤهَّل، ويبقى غير معروف حتى يصدر عنه.',
+    // What a sale is waiting for before digital services tax can be worked out on it.
+    'digital_services_waiting' => [
+        'nobody_has_said_what_was_sold' => '{1} مستند واحد يبيع خدمة لم يصنّفها أحد، فلا يُعرف هل قُدِّمت عبر الإنترنت.|{2} مستندان يبيعان خدمة لم يصنّفها أحد، فلا يُعرف هل قُدِّمت عبر الإنترنت.|[3,10] :count مستندات تبيع خدمة لم يصنّفها أحد، فلا يُعرف هل قُدِّمت عبر الإنترنت.|[11,*] :count مستنداً تبيع خدمة لم يصنّفها أحد، فلا يُعرف هل قُدِّمت عبر الإنترنت.',
+        'the_customers_country_is_not_recorded' => '{1} مستند واحد لعميل لم تُسجَّل دولته.|{2} مستندان لعملاء لم تُسجَّل دولهم.|[3,10] :count مستندات لعملاء لم تُسجَّل دولهم.|[11,*] :count مستنداً لعملاء لم تُسجَّل دولهم.',
+        'the_place_of_supply_has_not_been_asked' => '{1} مستند واحد لم يسأل أحد القواعد المعتمدة عن الدولة التي تفرض ضريبته.|{2} مستندان لم يسأل أحد القواعد المعتمدة عن الدولة التي تفرض ضريبتهما.|[3,10] :count مستندات لم يسأل أحد القواعد المعتمدة عن الدولة التي تفرض ضريبتها.|[11,*] :count مستنداً لم يسأل أحد القواعد المعتمدة عن الدولة التي تفرض ضريبتها.',
+        'the_place_of_supply_is_not_settled' => '{1} الدولة التي تفرض ضريبة مستند واحد لم تُحسم.|{2} الدولة التي تفرض ضريبة مستندين لم تُحسم.|[3,10] الدولة التي تفرض ضريبة :count مستندات لم تُحسم.|[11,*] الدولة التي تفرض ضريبة :count مستنداً لم تُحسم.',
+    ],
     'other_taxes_residence_is_approximated_by_country' => 'وعاء الاستقطاع هو مستندات الموردين '
         .'الذين تختلف دولة شريكهم المسجَّلة عن دولة هذا الكيان. والدولة مؤشِّر على الإقامة الضريبية '
         .'لا الاختبار القانوني: فالمورّد المؤسَّس في الخارج وله منشأة دائمة هنا مقيمٌ لا تراه '
@@ -266,14 +312,20 @@ return [
     'approval_operation' => [
         'legal.rule_version.activate' => 'وضع نسخة قاعدة مراجَعة موضع التنفيذ',
         'legal.source_version.accept' => 'اعتماد نسخة مصدر كنصّ يجوز للقاعدة الاستشهاد به',
+        'legal.source_change.accept' => 'اعتماد اختلاف في نص رسمي تغييرًا في القانون',
+        'legal.jurisdiction.certify' => 'التوقيع على ما هو مسجَّل لنطاق قانوني',
         'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
         'legal.obligation.close' => 'إغلاق التزام',
         'legal.risk.close' => 'إغلاق خطر',
+        'legal.obligation_evidence.accept' => 'قبول دليل على الوفاء بالتزام أو عدم الوفاء به',
+        'legal.obligation_status.override' => 'إحلال تقدير شخص محل حالة الالتزام المحسوبة',
         'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
         'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
         'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
         'legal.payment.authorise' => 'اعتماد دفعة',
         'legal.policy.enforcement_activate' => 'تحويل سياسة من إرشادية إلى مُلزِمة',
+        'legal.policy.change' => 'تغيير سياسة ضوابط لا توقف شيئًا',
+        'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',
         'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
         'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
         'legal.governance_act.record' => 'تسجيل قرار من قرارات الحوكمة',
@@ -284,9 +336,24 @@ return [
         'legal.tax_provision.approve' => 'اعتماد مخصّص ضريبي وحمله',
         'legal.tax_credit.approve' => 'اعتماد ائتمان ضريبي في السجل',
         'legal.tax_period_result.approve' => 'اعتماد النتيجة الخاضعة للضريبة عن فترة',
+        'legal.tax_ledger.release' => 'رفع رقم ضريبي معتمد من سجله',
         'legal.closing_period.review' => 'تسجيل مراجعة محاسب لفترة إقفال',
         'legal.closing_period.approve' => 'اعتماد فترة إقفال',
+        'legal.compliance_record.decide' => 'البتّ في سجل امتثال',
+        'legal.compliance_notice.release' => 'اعتماد النص الحرفي لإخطار',
+        'legal.workflow_step.approve' => 'اعتماد خطوة منجزة في مسار',
+        'legal.filing.review' => 'تسجيل مراجعة إقرار',
+        'legal.filing.approve' => 'اعتماد إقرار',
+        'legal.filing_form.adopt' => 'اعتماد وصف نموذج تصدره جهة',
+        'legal.taxonomy.adopt' => 'اعتماد تصنيف للتقارير',
         'legal.planning_scenario.approve' => 'اعتماد سيناريو تخطيطي أساساً للتخطيط',
+        'legal.product_claim.decide' => 'البتّ في موقف السوق من ادعاء تسويقي',
+        'legal.product_recall_text.approve' => 'اعتماد نص أُعدّ عن استدعاء ليستخدمه شخص',
+        'legal.intercompany_relationship.approve' => 'السماح بقراءة كيانين من كياناتك جنباً إلى جنب',
+        'legal.transfer_pricing_workpaper.approve' => 'اعتماد ورقة عمل لأسعار التحويل',
+        'legal.treaty_version.activate' => 'وضع نسخة معاهدة متحقَّق منها موضع التنفيذ',
+        'legal.permanent_establishment.conclude' => 'تسجيل خلاصة بشأن وجود منشأة دائمة',
+        'legal.tax_standing.conclude' => 'تسجيل خلاصة بشأن الإقامة الضريبية أو الارتباط الاقتصادي أو الاستفادة من معاهدة',
     ],
     'closing_is_not_a_filing' => 'قائمة الإقفال المكتملة ليست إقراراً مستوفياً للنظام وليست قوائم مالية مُدقَّقة.',
     'closing_period_rejected' => 'تعذّر تغيير فترة الإقفال هذه. الأسباب مذكورة.',
@@ -368,14 +435,18 @@ return [
     'audit_remediation_is_a_request_only' => 'سُجِّل هذا في هذه المنصة فحسب. ولم يُرسَل شيء إلى '
         .'المصدر المحاسبي ولم يُغيَّر أي مستند.',
 
+    'audit_remediation_rejected' => 'تعذّر تسجيل هذا الطلب، والأسباب مذكورة.',
+    'audit_review_task_title' => 'مراجعة ما وجدته الفحوص في دفاتر :company',
+    'audit_review_task_detail' => 'وجدت الفحوص اليومية ما لا ينبغي أن ينتظر ولم يره التشغيل السابق. افتح صفحة التدقيق لمعرفة السجلات المعنيّة وما يلزم فعله في أودو.',
+    'audit_step_refused' => 'تعذّر إجراء ذلك، والأسباب مذكورة.',
     'audit_run_rejected' => 'تعذَّر فتح هذا التدقيق. والأسباب مذكورة.',
     'audit_run_not_found' => 'لا يوجد تدقيق بهذا المعرِّف لهذا الكيان القانوني.',
     'audit_finding_not_found' => 'لا توجد نتيجة تدقيق بهذا المعرِّف لهذا الكيان القانوني.',
     'audit_window_ends_before_it_starts' => 'نهاية نافذة التدقيق قبل بدايتها.',
 
     // §24's additional compliance modules, and §4's legal cost outlook.
-    'modules_absence_is_not_compliance' => 'الوحدة التي لا يوجد خلفها شيء تقول ذلك. وغياب مخزن السجلات ليس دليلاً على عدم وجود ما يُسجَّل.',
-    'modules_unknown_is_not_not_applicable' => 'الوحدة التي لم يبحثها أحد تُقرأ على أنها غير معروفة. وهذا ليس كمن بحثها ووجد أنها لا تنطبق.',
+    'modules_absence_is_not_compliance' => 'المجال الذي لا شيء فيه يذكر ذلك صراحة. والسجل الفارغ لا يدل على أنه لا يوجد ما يُسجَّل.',
+    'modules_unknown_is_not_not_applicable' => 'المجال الذي لم يبحثه أحد يظهر على أنه غير معروف. وهذا يختلف عن أن يكون قد بُحث وتبيّن أنه لا ينطبق.',
     'screening_needs_the_parties_key' => 'حُجب موقف الفحص: فهو يحتاج صلاحية الاطلاع على الأطراف الحسّاسة.',
     'screening_is_never_clear_without_a_dated_list' => 'يُبلَّغ عن الفحص مقابل قائمة مجهولة التاريخ على أنه قديم، لا على أنه خالٍ. ولا تنشر هذه المنصة أي استنتاج هوية من عندها.',
     'controls_incomplete_is_not_ineffective' => 'الضابط الذي ينقصه جزء من تعريفه لا يُحتسب فعّالاً ولا مخفقاً. بل يُبلَّغ عنه على أنه غير مكتمل، مع بيان الأجزاء الناقصة.',
@@ -395,6 +466,10 @@ return [
         'changed' => 'تغيّرت قاعدة بعد اعتمادها، فلا يُبنى عليها شيء حتى تُعتمد من جديد: :rules.|تغيّرت قاعدة بعد اعتمادها، فلا يُبنى عليها شيء حتى تُعتمد من جديد: :rules.|تغيّرت قاعدتان بعد اعتمادهما، فلا يُبنى عليهما شيء حتى تُعتمدا من جديد: :rules.|تغيّرت :count قواعد بعد اعتمادها، فلا يُبنى عليها شيء حتى تُعتمد من جديد: :rules.|تغيّرت :count قاعدة بعد اعتمادها، فلا يُبنى عليها شيء حتى تُعتمد من جديد: :rules.|تغيّرت :count قاعدة بعد اعتمادها، فلا يُبنى عليها شيء حتى تُعتمد من جديد: :rules.',
     ],
 
+    // سجلات الامتثال وقوائم العقوبات والإخطارات.
+    'notice_is_never_delivered_from_here' => 'لا يُسلَّم شيء من هنا. بعد اعتماد النص بعينه يسلّمه شخص إلى من وُجّه إليه، ثم يسجّل أنه فعل.',
+    'sanctions_lists_come_from_people' => 'لا توجد خدمة قوائم عقوبات مرتبطة. تُقارن الأسماء فقط بالقوائم التي حمّلها أحدهم من ناشرها ثم رفعها هنا.',
+    'sanctions_list_has_no_names' => 'هذه القائمة مسجلة من دون الأسماء الواردة فيها، فلا يمكن المقارنة بها.',
     // السطر الذي يبدأ به جواب السيناريو.
     'scenario_says' => [
         'label' => [
@@ -463,4 +538,6 @@ return [
         'nothing_settled' => 'لم يُبَتّ في شيء بعد',
         'no_rule_speaks' => 'لا قاعدة معتمدة تقول شيئاً عن هذا',
     ],
+
+    'tax_working_not_permitted' => 'تظهر ورقة احتساب الضريبة هذه لمن يملك فتح التقرير الذي يحمل اسمها.',
 ];

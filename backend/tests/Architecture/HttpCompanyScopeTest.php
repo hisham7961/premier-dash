@@ -45,6 +45,12 @@ final class HttpCompanyScopeTest extends TestCase
      * @var array<string, array{kind: string, why: string}>
      */
     private const ALLOWED = [
+        'Controllers/Api/V1/Legal/LegalTaxRegistrationController.php::answers' => [
+            'kind' => 'narrowed',
+            'why' => 'The names of the suppliers a treaty claim is about. Bounded by the connections '
+                .'and the companies of the entity that this reader is granted, both read explicitly, '
+                .'because the page is about the entity\'s books and not the company selected.',
+        ],
         'Controllers/Api/V1/TaxController.php::assignCategory' => [
             'kind' => 'rechecks',
             'why' => 'A configuration control offered for every granted company. Binding through '
@@ -59,6 +65,10 @@ final class HttpCompanyScopeTest extends TestCase
         'Controllers/Api/V1/Admin/ExpenseCategoryController.php::update' => [
             'kind' => 'rechecks',
             'why' => 'Same shape as the revenue categories.',
+        ],
+        'Controllers/Api/V1/Admin/AccountRoleController.php::update' => [
+            'kind' => 'rechecks',
+            'why' => 'Same shape again: one account, and `isGranted` on its company.',
         ],
         'Controllers/Api/V1/TaxController.php::settings' => [
             'kind' => 'narrowed',
@@ -150,6 +160,65 @@ final class HttpCompanyScopeTest extends TestCase
             ."caller was granted its company. That check is the boundary once the scope is gone:\n"
             .implode("\n", $missing),
         );
+    }
+
+    /**
+     * `CompanyContext::runOver()` answers for named companies on nobody's behalf.
+     *
+     * That is right for the state a closing approval is bound to, which has to be the same for every
+     * reader, and it is a way past the grant for anything else. A request never needs it: whoever
+     * calls it has to decide what the reader may be shown, and that decision belongs in the domain.
+     *
+     * `LegalEntityContext::runOnly()` does the same for one legal entity. `LegalMonitoringBoundaryTest`
+     * says which files may call it.
+     */
+    #[Test]
+    public function the_http_layer_never_answers_on_nobodys_behalf(): void
+    {
+        $callers = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php'
+                && preg_match('/->runOver\s*\(/', (string) file_get_contents($file->getPathname())) === 1) {
+                $callers[] = str_replace(app_path().'/', '', $file->getPathname());
+            }
+        }
+
+        // Named one by one. Whatever joins this list holds figures nobody's permission was checked
+        // for, and has to say who decides what a reader is shown.
+        $allowed = [
+            // Hands back findings; `ClosingReadiness::readFor()` withholds them.
+            'Domain/Intelligence/Audit/BooksAudit.php',
+            // Stores what a close was signed on. A package is written only for a reader who may
+            // see every section in it.
+            'Providers/Legal/BooksSnapshot.php',
+            // Answers nobody: it compares a signed close with its figures and moves it to review.
+            'Jobs/RecheckApprovedClose.php',
+            // Puts an operation nobody answered in front of more people, in the one company it was
+            // held in. It reads the decision and no figure.
+            'Jobs/EscalateGuardrailHold.php',
+            // Audits the one company its run is about, and keeps what each check read. A finding is
+            // shown only to whoever holds every permission that check costs.
+            'Jobs/RunBooksAudit.php',
+            // Looks on a schedule. What it finds is kept as a kind and a count, names the permission
+            // it costs, and is told and shown only to whoever holds that.
+            'Jobs/WatchLegalEntity.php',
+            'Providers/Legal/BooksForMonitoring.php',
+            // The same for one filing, over the one company and the one entity it is of.
+            'Jobs/RecheckFiling.php',
+            // Writes notices. Each names what it costs to be told, which the dispatcher asks of every
+            // recipient and the notification centre asks again of whoever opens it.
+            'Providers/Legal/CentreNotices.php',
+            // Counts what a close still has open, for an alert. It names nothing that is missing, and
+            // it is told to whoever holds the alert's permission and may open that company.
+            'Providers/Legal/ClosingDeadlineDetector.php',
+        ];
+
+        $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
+        $this->assertSame([], array_values(array_diff($callers, $allowed)));
     }
 
     /**

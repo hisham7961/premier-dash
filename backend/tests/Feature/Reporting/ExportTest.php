@@ -342,9 +342,9 @@ final class ExportTest extends TestCase
     #[Test]
     public function every_report_can_be_produced_in_every_format(): void
     {
-        // The catalogue promises three formats for every declared report. A format that
-        // throws for one of them is a download button that does nothing, which is only ever
-        // discovered by the person who needed the file.
+        // The catalogue promises the formats each report lists. A format that throws for one of
+        // them is a download button that does nothing, which is only ever discovered by the
+        // person who needed the file.
         $user = $this->userWith(
             [
                 Permissions::REPORTS_EXPORT,
@@ -352,6 +352,12 @@ final class ExportTest extends TestCase
                 Permissions::FINANCE_VIEW,
                 Permissions::FINANCE_VIEW_RECEIVABLES,
                 Permissions::FINANCE_VIEW_EXPENSES,
+                // A trial balance shows every account, so it takes the key of every part of the
+                // ledger that has one.
+                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                Permissions::FINANCE_VIEW_PROFIT,
+                Permissions::FINANCE_VIEW_PAYABLES,
+                Permissions::FINANCE_VIEW_BANK_BALANCES,
                 Permissions::INVENTORY_VIEW,
                 Permissions::PRODUCTS_VIEW,
                 Permissions::PURCHASES_VIEW,
@@ -378,6 +384,10 @@ final class ExportTest extends TestCase
                 Permissions::DASHBOARD_VIEW,
                 Permissions::DASHBOARD_VIEW_FORECASTS,
                 Permissions::FINANCE_VIEW_SIMULATIONS,
+                // The returns are worked out from approved rules, and that is an estimate of a
+                // liability.
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
             ],
             [$this->companyId],
         );
@@ -388,7 +398,7 @@ final class ExportTest extends TestCase
         $this->withoutMiddleware(ThrottleRequests::class);
 
         foreach (ReportCatalogue::ids() as $report) {
-            foreach (ReportDefinition::FORMATS as $format) {
+            foreach (ReportCatalogue::get($report)->formats as $format) {
                 $this->app['auth']->forgetGuards();
 
                 $response = $this->actingAs($user)->postJson('/api/v1/exports', [
@@ -429,6 +439,8 @@ final class ExportTest extends TestCase
                     'csv' => self::assertStringStartsWith("\u{FEFF}", $bytes, 'CSV needs its BOM for Excel to read Arabic'),
                     'xlsx' => self::assertStringStartsWith('PK', $bytes, "{$report}.xlsx is not a workbook"),
                     'pdf' => self::assertStringStartsWith('%PDF', $bytes, "{$report}.pdf is not a PDF"),
+                    'xml' => self::assertStringStartsWith('<?xml', $bytes, "{$report}.xml is not XML"),
+                    'json' => self::assertJson($bytes, "{$report}.json is not JSON"),
                     default => self::fail("unknown format {$format}"),
                 };
             }

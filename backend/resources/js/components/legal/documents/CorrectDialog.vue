@@ -1,0 +1,79 @@
+<script setup>
+/* Writing what a paper really says, where the reading got it wrong. */
+import { computed, ref, watch } from 'vue';
+import ActDialog from '../ActDialog.vue';
+import UiField from '../../UiField.vue';
+import UiInput from '../../UiInput.vue';
+import UiSelect from '../../UiSelect.vue';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** The value being corrected, or null while the dialog is closed. */
+    row: { type: Object, default: null },
+    readAs: { type: String, default: null },
+    busy: { type: Boolean, default: false },
+    refusals: { type: Array, default: () => [] },
+});
+const emit = defineEmits(['close', 'corrected']);
+
+const { t } = useI18n();
+
+const typed = ref({});
+/** Which of a value's parts a person writes: a number, a day, a name, or a period in its three parts. */
+const part = computed(() => ['date', 'days', 'number', 'name'].find((name) => props.row?.value?.[name] !== undefined) ?? 'number');
+const ready = computed(() => String(typed.value[part.value] ?? '').trim() !== '');
+
+watch(() => props.row, (row) => {
+    if (row) typed.value = { day_type: 'unstated', runs_from: 'unstated', ...row.value };
+}, { immediate: true });
+
+const DAY_TYPES = ['calendar', 'working', 'unstated'];
+const STARTS = ['receipt', 'issue', 'unstated'];
+const listed = (keys, family) => keys.map((key) => ({ value: key, label: t(`legal.document.${family}.${key}`) }));
+
+function done() {
+    emit('corrected', part.value === 'days'
+        ? { days: Number(typed.value.days), day_type: typed.value.day_type, runs_from: typed.value.runs_from }
+        : { [part.value]: String(typed.value[part.value]).trim() });
+}
+</script>
+
+<template>
+  <ActDialog
+    :open="row !== null"
+    :title="t('legal.document.values.correctTitle')"
+    :action="t('legal.document.values.confirm')"
+    size="sm"
+    :busy="busy"
+    :refusals="refusals"
+    :disabled="!ready"
+    @close="emit('close')"
+    @done="done"
+  >
+    <template v-if="row">
+      <p class="as">
+        <span>{{ t('legal.document.values.asRead') }}</span>
+        <bdi>{{ readAs }}</bdi>
+      </p>
+      <template v-if="part === 'days'">
+        <UiField :label="t('legal.document.values.days')" for-id="correct-days">
+          <UiInput id="correct-days" v-model="typed.days" inputmode="numeric" numeric />
+        </UiField>
+        <UiField :label="t('legal.document.values.dayType')" for-id="correct-type">
+          <UiSelect id="correct-type" v-model="typed.day_type" :options="listed(DAY_TYPES, 'dayType')" />
+        </UiField>
+        <UiField :label="t('legal.document.values.runsFrom')" for-id="correct-from">
+          <UiSelect id="correct-from" v-model="typed.runs_from" :options="listed(STARTS, 'runsFrom')" />
+        </UiField>
+      </template>
+      <UiField v-else :label="t('legal.document.values.shouldBe')" for-id="correct-value">
+        <UiInput id="correct-value" v-model="typed[part]" :type="part === 'date' ? 'date' : 'text'" dir="auto" />
+      </UiField>
+    </template>
+  </ActDialog>
+</template>
+
+<style scoped>
+.as { display: grid; gap: 2px; margin: 0; font-size: 13.5px; color: var(--text-muted); }
+.as bdi { font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+</style>

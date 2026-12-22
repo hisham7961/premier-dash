@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting\Statements;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\FinanceMetrics;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Metric;
+use App\Models\AccountingEntryLine;
+use App\Models\Company;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+
+/**
+ * What one company earned and spent over a span, beside the span before it.
+ *
+ * The totals are the finance screen's own figures, asked of the same place, so this statement and
+ * the dashboard cannot disagree about what the business made. The accounts under them are the
+ * ledger's. Where the two do not add up to each other the statement says by how much.
+ *
+ * Read for one reader, because those figures are: a total they may not see is not stated.
+ */
+final class ProfitAndLoss
+{
+    public const COLUMNS = ['amount', 'prior'];
+
+    public function __construct(
+        private readonly LedgerBalances $ledger,
+        private readonly FinanceMetrics $metrics,
+        private readonly CompanyContext $companies,
+    ) {}
+
+    public function for(Company $company, string $from, string $to): Statement
+    {
+        $books = StatementBooks::of($company, $from, $to, balances: false);
+
+        if ($books->problem !== null) {
+            return $books->withheld('profit_and_loss', $from, $to, self::COLUMNS);
+        }
+
+        $range = DateRange::of($from, $to);
+        $before = self::comparable($range);
+        $priorBooks = StatementBooks::of($company, $before->startDate(), $before->endDate(), balances: false);
+        $priorKnown = $priorBooks->problem === null && $priorBooks->currency === $books->currency;
+
+        $current = $this->totals($company, $range, (string) $books->currency);
+        $prior = $priorKnown ? $this->totals($company, $before, (string) $books->currency) : [];
+
+        $now = $this->byAccount($company, $range);
+        $then = $priorKnown ? $this->byAccount($company, $before) : [];
+
+        $lines = [];
+
+        foreach (self::sections() as $section => [$heading, $headingAr, $total, $label, $labelAr]) {
+            $lines[] = new StatementLine('heading:'.$section, StatementLine::HEADING, $heading, $headingAr);
+            $listed = BigDecimal::zero();
+
+            foreach (self::accountsOf($section, $now, $then) as $key => $account) {
+                $amount = isset($now[$key]) ? self::signed($now[$key]) : BigDecimal::zero();
+                $listed = $listed->plus($amount);
+                $lines[] = Accounts::line($account, [
+                    'amount' => $amount,
+                    'prior' => $priorKnown ? (isset($then[$key]) ? self::signed($then[$key]) : BigDecimal::zero()) : null,
+                ]);
+            }
+
+            $lines[] = self::total($total, $label, $labelAr, $current[$total], $prior[$total] ?? null);
+
+            $stated = self::figure($current[$total]);
+
+            if ($stated !== null && ! $stated->isEqualTo($listed)) {
+                $lines[] = new StatementLine(
+                    'difference:'.$section, StatementLine::TOTAL,
+                    'Not accounted for by the accounts above', 'غير مفسَّر بالحسابات أعلاه',
+                    ['amount' => $stated->minus($listed), 'prior' => null],
+                );
+            }
+
+            if ($section === 'cost_of_sales') {
+                $lines[] = self::total('gross_profit', 'Gross profit', 'مجمل الربح', $current['gross_profit'], $prior['gross_profit'] ?? null);
+            }
+        }
+
+        $lines[] = self::total('net_profit', 'Net profit', 'صافي الربح', $current['net_profit'], $prior['net_profit'] ?? null);
+
+        $lines[] = new StatementLine(
+            'compared_with', StatementLine::HEADING,
+            'Compared with '.$before->startDate().' to '.$before->endDate(),
+            'مقارنةً بالفترة من '.$before->startDate().' إلى '.$before->endDate(),
+            note: $priorKnown ? null : ($priorBooks->problem['en'] ?? 'The books were kept in another currency then.'),
+            noteAr: $priorKnown ? null : ($priorBooks->problem['ar'] ?? 'كانت الدفاتر ممسوكة بعملة أخرى حينها.'),
+        );
+
+        return $books->drawn('profit_and_loss', $from, $to, self::COLUMNS, $lines);
+    }
+
+    /**
+     * The span to stand beside this one: the same number of whole months where the span is made of
+     * whole months, and otherwise as many days ending the day before.
+     *
+     * Thirty days before a thirty-day November is mostly October and a day of September, and nobody
+     * reading a statement would call that the month before.
+     */
+    public static function comparable(DateRange $range): DateRange
+    {
+        $start = CarbonImmutable::parse($range->startDate());
+        $end = CarbonImmutable::parse($range->endDate());
+
+        if ($start->day !== 1 || ! $end->isSameDay($end->endOfMonth())) {
+            return $range->previous();
+        }
+
+        $months = ($end->year - $start->year) * 12 + $end->month - $start->month + 1;
+
+        return DateRange::of($start->subMonthsNoOverflow($months)->toDateString(), $start->subDay()->toDateString());
+    }
+
+    /** @return array<string, Metric> */
+    private function totals(Company $company, DateRange $range, string $currency): array
+    {
+        $context = MetricContext::from($this->companies, $range, $currency)->withCompanies([(int) $company->id]);
+
+        return [
+            'revenue' => $this->metrics->ledgerRevenue($context),
+            'cost_of_sales' => $this->metrics->costOfSales($context),
+            'gross_profit' => $this->metrics->grossProfit($context),
+            'operating_expenses' => $this->metrics->operatingExpenses($context),
+            'net_profit' => $this->metrics->netProfit($context),
+        ];
+    }
+
+    /** @return array<string, AccountBalance> */
+    private function byAccount(Company $company, DateRange $range): array
+    {
+        $accounts = [];
+
+        foreach ($this->ledger->accounts((int) $company->id, $range->startDate(), $range->endDate()) as $account) {
+            if (Accounts::isResult($account) && $account->lines > 0) {
+                $accounts[$account->accountOdooId.'|'.$account->code.'|'.$account->type] = $account;
+            }
+        }
+
+        return $accounts;
+    }
+
+    /**
+     * The accounts of one section in either span, in chart order.
+     *
+     * @param  array<string, AccountBalance>  $now
+     * @param  array<string, AccountBalance>  $then
+     * @return array<string, AccountBalance>
+     */
+    private static function accountsOf(string $section, array $now, array $then): array
+    {
+        $both = array_filter(
+            $now + $then,
+            static fn (AccountBalance $account): bool => self::sectionOf($account) === $section,
+        );
+
+        uasort($both, static fn (AccountBalance $a, AccountBalance $b): int => [$a->code, $a->accountOdooId] <=> [$b->code, $b->accountOdooId]);
+
+        return $both;
+    }
+
+    private static function sectionOf(AccountBalance $account): string
+    {
+        return match (true) {
+            $account->group === 'income' => 'income',
+            in_array($account->type, AccountingEntryLine::COGS_TYPES, true) => 'cost_of_sales',
+            default => 'operating_expenses',
+        };
+    }
+
+    /** Income reads credit less debit, a cost debit less credit, so both print positive. */
+    private static function signed(AccountBalance $account): BigDecimal
+    {
+        return $account->group === 'income' ? $account->movement()->negated() : $account->movement();
+    }
+
+    private static function figure(Metric $metric): ?BigDecimal
+    {
+        return $metric->money()?->amount;
+    }
+
+    /**
+     * One of the finance screen's figures, with the reason where there is none.
+     *
+     * The reason is the figure's own. Where only the span before is missing its figure, the note says
+     * it is that one, so it is not read as being about the number beside it.
+     */
+    private static function total(string $key, string $label, string $labelAr, Metric $metric, ?Metric $prior): StatementLine
+    {
+        $missing = $metric->isAvailable() ? $prior : $metric;
+        $said = $missing === null || $missing->isAvailable() ? null : $missing->jsonSerialize();
+        $ofPrior = $said !== null && $metric->isAvailable();
+
+        return new StatementLine(
+            $key,
+            StatementLine::TOTAL,
+            $label,
+            $labelAr,
+            ['amount' => self::figure($metric), 'prior' => $prior === null ? null : self::figure($prior)],
+            note: $said === null ? null : ($ofPrior ? 'Period before: ' : '').$said['detail'],
+            noteAr: $said === null ? null : ($ofPrior ? 'الفترة السابقة: ' : '').$said['detail_ar'],
+        );
+    }
+
+    /** @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: string}> */
+    private static function sections(): array
+    {
+        return [
+            'income' => ['Income', 'الإيرادات', 'revenue', 'Total income', 'إجمالي الإيرادات'],
+            'cost_of_sales' => ['Cost of sales', 'تكلفة المبيعات', 'cost_of_sales', 'Total cost of sales', 'إجمالي تكلفة المبيعات'],
+            'operating_expenses' => ['Operating expenses', 'المصروفات التشغيلية', 'operating_expenses', 'Total operating expenses', 'إجمالي المصروفات التشغيلية'],
+        ];
+    }
+}

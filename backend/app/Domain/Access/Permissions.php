@@ -452,6 +452,18 @@ final class Permissions
     public const LEGAL_APPROVE_ACTIONS = 'legal.approve_actions';
 
     /**
+     * The final word on a financial close: sign off a month, quarter or year an accountant has
+     * already reviewed, and reopen one that was signed.
+     *
+     * A key of its own, attached to no role, so nobody can sign a close until the owner decides who.
+     * It is not `legal.approve_actions`: that one lets something leave this platform, and a person
+     * who may close the books is not, for that reason, a person who may file them.
+     *
+     * Sensitive.
+     */
+    public const LEGAL_APPROVE_CLOSING = 'legal.approve_closing';
+
+    /**
      * §22's document centre: upload, classify, version and retire legal documents, contracts,
      * licences and the immutable evidence attached to an obligation.
      *
@@ -483,6 +495,18 @@ final class Permissions
      * belongs with the administrative keys rather than the reading ones.
      */
     public const LEGAL_MANAGE_SETTINGS = 'legal.manage_settings';
+
+    /**
+     * Who was hurt by a product, who reported it and what happened to them.
+     *
+     * Its own key because no other one means it. An owner's shareholding and a patient's symptoms
+     * are both personal and there is no reason the person cleared for one is cleared for the other.
+     * Without it a reader still sees that a report exists, about which product and market, on what
+     * date and how serious: everything that decides whether a recall is needed, and nobody's name.
+     *
+     * Sensitive.
+     */
+    public const LEGAL_VIEW_ADVERSE_EVENTS = 'legal.view_adverse_events';
 
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
@@ -528,6 +552,7 @@ final class Permissions
             // `legal.view`, enforced here rather than at each of the centre's many routes.
             self::LEGAL_VIEW_SENSITIVE_PARTIES => self::LEGAL_VIEW,
             self::LEGAL_VIEW_FINANCIAL_EXPOSURE => self::LEGAL_VIEW,
+            self::LEGAL_VIEW_ADVERSE_EVENTS => self::LEGAL_VIEW,
             self::LEGAL_VIEW_PRIVILEGED => self::LEGAL_VIEW,
         ];
     }
@@ -608,9 +633,11 @@ final class Permissions
             self::LEGAL_APPROVE_RULES => ['legal', 'Activate reviewed rules', 'تفعيل القواعد المراجَعة', true, 'Put a reviewed rule version into force, supersede it or roll it back. Every statutory calculation downstream is computed from what this decides.', 'وضع نسخة قاعدة مراجَعة موضع التنفيذ أو إحلالها أو التراجع عنها. وكل حساب نظامي لاحق يُحتسب مما يقرره هذا.'],
             self::LEGAL_MANAGE_OBLIGATIONS => ['legal', 'Manage obligations', 'إدارة الالتزامات', false, 'Create, assign, progress and close an obligation and its tasks, and record the evidence that closes one.', 'إنشاء الالتزام ومهامه وإسنادها ومتابعتها وإغلاقها، وتسجيل الدليل الذي يُغلقه.'],
             self::LEGAL_APPROVE_ACTIONS => ['legal', 'Approve external legal actions', 'اعتماد الإجراءات القانونية الخارجية', true, 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it.', 'اعتماد إجراء له أثر خارج هذه المنصة: إقرار أو تقديم أو مراسلة. ولا يخرج شيء بدونها.'],
+            self::LEGAL_APPROVE_CLOSING => ['legal', 'Approve a financial close', 'اعتماد الإقفال المالي', true, 'Sign off a month, quarter or year that has been reviewed, and reopen one. Nobody holds it until the owner grants it.', 'اعتماد إقفال شهر أو ربع أو سنة بعد مراجعته، وإعادة فتحه. ولا يملكها أحد حتى يمنحها المالك.'],
             self::LEGAL_MANAGE_DOCUMENTS => ['legal', 'Manage legal documents', 'إدارة المستندات القانونية', false, 'Upload, classify, version and retire legal documents, contracts, licences and obligation evidence.', 'رفع المستندات القانونية والعقود والرخص وأدلة الالتزامات وتصنيفها وإصدارها وإخراجها من الخدمة.'],
             self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
             self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],
+            self::LEGAL_VIEW_ADVERSE_EVENTS => ['legal', 'View who was harmed by a product', 'الاطلاع على هوية من تضرّر من منتج', true, 'The names, contact details and medical description in a report of harm. Without it a reader sees the product, the market, the date and how serious it was, and nobody\'s name.', 'الأسماء وبيانات الاتصال والوصف الطبي في بلاغ الضرر. وبدونها يرى القارئ المنتج والسوق والتاريخ ودرجة الخطورة، ولا يرى اسم أحد.'],
         ];
     }
 

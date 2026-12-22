@@ -10,7 +10,6 @@ use App\Domain\Notifications\NotificationTypes;
 use App\Models\LegalRisk;
 use App\Models\Scopes\LegalEntityScope;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A risk's statutory deadline is approaching, or has passed — V4 §21 R21.10.
@@ -52,6 +51,7 @@ use Illuminate\Support\Facades\DB;
 final class LegalDeadlineDetector implements Detector
 {
     use BidiText;
+    use ReadsVerifiedLinks;
 
     /**
      * How far ahead to look.
@@ -181,30 +181,8 @@ final class LegalDeadlineDetector implements Detector
                  */
                 ageExempt: true,
                 announceOnFirstRun: true,
+                legalEntityId: (int) $risk->legal_entity_id,
             );
         }
-    }
-
-    /**
-     * One company per legal entity, for the dispatcher to decide an audience with.
-     *
-     * The lowest verified company id, chosen for stability rather than for meaning: an entity
-     * verified against three companies would otherwise raise its deadline under whichever one the
-     * database happened to return first, and the dedupe key would then let the same deadline
-     * through again under a different company tomorrow.
-     *
-     * @return array<int, int>
-     */
-    private function companiesByEntity(): array
-    {
-        return DB::table('legal_entity_companies')
-            ->where('link_state', 'verified')
-            ->groupBy('legal_entity_id')
-            ->select(['legal_entity_id', DB::raw('min(company_id) as company_id')])
-            ->get()
-            ->mapWithKeys(static fn (object $row): array => [
-                (int) $row->legal_entity_id => (int) $row->company_id,
-            ])
-            ->all();
     }
 }

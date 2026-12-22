@@ -99,6 +99,63 @@ final class ControlVocabulary
         return RiskVocabulary::SEVERITIES;
     }
 
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function resultLabels(): array
+    {
+        return [
+            self::EFFECTIVE => ['en' => 'It worked', 'ar' => 'فعّال'],
+            self::INEFFECTIVE => ['en' => 'It did not work', 'ar' => 'غير فعّال'],
+            self::NOT_EVALUATED => ['en' => 'Could not be tested', 'ar' => 'تعذّر اختباره'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function frequencyLabels(): array
+    {
+        $words = [
+            'daily' => ['en' => 'Every day', 'ar' => 'يومياً'],
+            'weekly' => ['en' => 'Every week', 'ar' => 'أسبوعياً'],
+            'monthly' => ['en' => 'Every month', 'ar' => 'شهرياً'],
+            'quarterly' => ['en' => 'Every quarter', 'ar' => 'كل ربع سنة'],
+            'annual' => ['en' => 'Every year', 'ar' => 'سنوياً'],
+        ];
+
+        return array_intersect_key($words, array_flip(self::FREQUENCIES));
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function severityLabels(): array
+    {
+        return [
+            RiskVocabulary::CRITICAL => ['en' => 'Critical', 'ar' => 'حرجة'],
+            RiskVocabulary::HIGH => ['en' => 'High', 'ar' => 'عالية'],
+            RiskVocabulary::MEDIUM => ['en' => 'Medium', 'ar' => 'متوسطة'],
+            RiskVocabulary::LOW => ['en' => 'Low', 'ar' => 'منخفضة'],
+            RiskVocabulary::NONE => ['en' => 'No effect', 'ar' => 'بلا أثر'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function exceptionLabels(): array
+    {
+        return [
+            self::EXCEPTION_OPEN => ['en' => 'Not put right yet', 'ar' => 'لم يُعالَج بعد'],
+            self::EXCEPTION_CLOSED => ['en' => 'Put right', 'ar' => 'عولج'],
+        ];
+    }
+
+    /** @return array<string, array{en: string, ar: string}> What a control has to state before it counts. */
+    public static function partLabels(): array
+    {
+        return [
+            'objective' => ['en' => 'What it is for', 'ar' => 'الغرض منه'],
+            'addresses_a_risk_or_obligation' => ['en' => 'The risk or duty it answers', 'ar' => 'الخطر أو الواجب الذي يعالجه'],
+            'owner' => ['en' => 'Who is responsible for it', 'ar' => 'المسؤول عنه'],
+            'required_evidence' => ['en' => 'What a test has to look at', 'ar' => 'ما يفحصه الاختبار'],
+            'test_frequency' => ['en' => 'How often it is tested', 'ar' => 'عدد مرات اختباره'],
+        ];
+    }
+
     /**
      * The five parts R24.26 requires of a control definition.
      *

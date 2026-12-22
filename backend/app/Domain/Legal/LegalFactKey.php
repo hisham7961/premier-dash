@@ -61,7 +61,18 @@ final class LegalFactKey
 
     public const TAX_CLASSIFICATION = 'tax_classification';
 
+    /**
+     * One place that treats the entity as its tax resident, and on what basis.
+     *
+     * A row each, because two countries may both claim it for the same year and neither claim is a
+     * correction of the other. `legal_entities.tax_residency_country` holds one and cannot say so.
+     */
+    public const TAX_RESIDENCY = 'tax_residency';
+
     public const FISCAL_PERIOD = 'fiscal_period';
+
+    /** Where the law writes to the company, which is often not where it works. */
+    public const REGISTERED_ADDRESS = 'registered_address';
 
     public const LICENCE = 'licence';
 
@@ -77,6 +88,27 @@ final class LegalFactKey
      * and a history of revisions, not several capitals.
      */
     public const SHARE_CAPITAL = 'share_capital';
+
+    /**
+     * What a document says about itself: a number printed on it, a date, a name, a length of time.
+     *
+     * Rows of the same table and not of this catalogue. They are statements about a piece of paper
+     * and not about the company, so they are never offered on the entity's own form, `problemsWith()`
+     * refuses one written there, and `isSensitive()` answers yes for each because it says yes to
+     * anything this catalogue does not hold. {@see self::documentShape()} is their shape.
+     */
+    public const DOCUMENT_IDENTIFIER = 'document_identifier';
+
+    public const DOCUMENT_DATE = 'document_date';
+
+    public const DOCUMENT_PARTY = 'document_party';
+
+    public const DOCUMENT_PERIOD = 'document_period';
+
+    /** @var list<string> */
+    public const READ_FROM_DOCUMENTS = [
+        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD,
+    ];
 
     /** Provenances, in the order §5 lists them. See the migration for why they stay apart. */
     public const OBSERVED = 'observed';
@@ -151,37 +183,45 @@ final class LegalFactKey
         return [
             // §5's protected four. A shareholding, a beneficial owner, a bank account and an
             // advisor: who owns this business, where its money is, and who advises it.
-            self::SHAREHOLDER => [true, ['name', 'percentage'], ['share_class', 'country', 'is_entity', 'identifier']],
-            self::ULTIMATE_BENEFICIAL_OWNER => [true, ['name'], ['percentage', 'nationality', 'identifier', 'basis']],
+            self::SHAREHOLDER => [true, ['name', 'percentage'], ['share_class', 'country', 'is_entity', 'identifier', 'holder_entity_id']],
+            // The threshold is named by the approved rule that states it. There is no figure here to
+            // type one into.
+            self::ULTIMATE_BENEFICIAL_OWNER => [true, ['name'], ['percentage', 'nationality', 'identifier', 'control', 'basis', 'threshold_rule_version_id']],
             self::DIRECTOR => [true, ['name'], ['role', 'nationality', 'appointed_on', 'identifier']],
-            self::BANK_ACCOUNT => [true, ['bank_name'], ['account_label', 'country', 'currency', 'iban_last4']],
+            self::BANK_ACCOUNT => [true, ['bank_name'], ['account_label', 'country', 'jurisdiction_code', 'currency', 'identifier', 'iban_last4', 'status']],
             self::ACCOUNTING_SOURCE => [true, ['label'], ['kind', 'note']],
-            self::ASSIGNED_ADVISOR => [true, ['name'], ['firm', 'discipline', 'email', 'engaged_on']],
+            self::ASSIGNED_ADVISOR => [true, ['name'], ['role', 'user_id', 'firm', 'discipline', 'email', 'engaged_on']],
 
             // Everything else: what the business does and where. Disclosive in aggregate, which is
             // why the entity itself is behind `legal.view`, but not the kind of fact §5 singles out
             // for masking.
-            self::LICENSED_ACTIVITY => [false, ['label'], ['code', 'classification', 'authority']],
-            self::ACTUAL_ACTIVITY => [false, ['label'], ['code', 'classification', 'evidence']],
-            self::MARKET => [false, ['country'], ['channel', 'since']],
-            self::CUSTOMER_COUNTRY => [false, ['country'], ['share_note']],
-            self::SUPPLIER_COUNTRY => [false, ['country'], ['share_note']],
+            self::LICENSED_ACTIVITY => [false, ['label'], ['code', 'classification', 'authority', 'jurisdiction_code']],
+            self::ACTUAL_ACTIVITY => [false, ['label'], ['code', 'classification', 'evidence', 'jurisdiction_code']],
+            // A region inside the country, by the code the jurisdiction registry gives it: an
+            // emirate or a free zone can ask for what the country above it does not.
+            self::MARKET => [false, ['country'], ['jurisdiction_code', 'channel', 'since']],
+            self::CUSTOMER_COUNTRY => [false, ['country'], ['jurisdiction_code', 'share_note']],
+            self::SUPPLIER_COUNTRY => [false, ['country'], ['jurisdiction_code', 'share_note']],
             self::EMPLOYEE_COUNT => [false, ['count'], ['basis', 'jurisdiction_code']],
             self::TAX_CLASSIFICATION => [false, ['classification'], ['authority', 'basis', 'jurisdiction_code']],
-            self::FISCAL_PERIOD => [false, ['start_month', 'start_day'], ['basis']],
-            self::LICENCE => [false, ['label'], ['number', 'authority', 'issued_on', 'expires_on']],
-            self::CERTIFICATE => [false, ['label'], ['number', 'authority', 'issued_on', 'expires_on']],
+            self::TAX_RESIDENCY => [false, ['country'], ['basis', 'jurisdiction_code']],
+            // `first_from` and `first_to` are the bounds of the first period where they are not a
+            // full year: a company formed in June, or one that chose eighteen months.
+            self::FISCAL_PERIOD => [false, ['start_month', 'start_day'], ['basis', 'grain', 'first_from', 'first_to']],
+            self::REGISTERED_ADDRESS => [false, ['address'], ['address_ar', 'country', 'jurisdiction_code']],
+            self::LICENCE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
+            self::CERTIFICATE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
             self::RELATED_PARTY => [false, ['name'], ['relationship', 'country', 'identifier']],
 
             // Sensitive: the issued capital of a privately held company, beside the ownership
             // register it is divided by, is the company's valuation arithmetic. Both halves are
-            // masked or neither is worth masking.
+            // masked or neither is worth masking. `amount` is the issued capital of the class.
             //
             // Deliberately absent from `FactEvidence::ANSWERS`: a rule cannot threshold on it yet,
             // because the figure's unit is the company's own currency and `FIELD_UNITS` fixes one
             // unit per field. A rule asking for it is answered with a named gap rather than a
             // figure whose currency nobody checked, which is the whole standard that table holds.
-            self::SHARE_CAPITAL => [true, ['amount', 'currency'], ['class', 'paid_up_amount', 'shares']],
+            self::SHARE_CAPITAL => [true, ['amount', 'currency'], ['class', 'authorised_amount', 'paid_up_amount', 'shares', 'nominal_value']],
         ];
     }
 
@@ -202,7 +242,41 @@ final class LegalFactKey
         self::TAX_CLASSIFICATION,
         self::FISCAL_PERIOD,
         self::SHARE_CAPITAL,
+        self::REGISTERED_ADDRESS,
     ];
+
+    /**
+     * What tells one state from another, for the kinds that record one.
+     *
+     * A company has one capital for each class of share and one tax classification in each place, so
+     * a new row of the same class or place replaces the last and a row of another does not.
+     */
+    private const ONE_STATE_FOR_EACH = [
+        self::EMPLOYEE_COUNT => ['jurisdiction_code'],
+        self::TAX_CLASSIFICATION => ['jurisdiction_code'],
+        self::SHARE_CAPITAL => ['class'],
+    ];
+
+    /**
+     * Whether these two values are of one state, so that the later replaces the earlier.
+     *
+     * @param  array<string, mixed>  $one
+     * @param  array<string, mixed>  $other
+     */
+    public static function isTheSameState(string $key, array $one, array $other): bool
+    {
+        if (! self::recordsOneStateOverTime($key)) {
+            return false;
+        }
+
+        foreach (self::ONE_STATE_FOR_EACH[$key] ?? [] as $field) {
+            if (mb_strtolower(trim((string) ($one[$field] ?? ''))) !== mb_strtolower(trim((string) ($other[$field] ?? '')))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /**
      * What stands in a protected value's place, everywhere one is withheld.
@@ -217,6 +291,22 @@ final class LegalFactKey
     public static function all(): array
     {
         return array_keys(self::catalogue());
+    }
+
+    /**
+     * The fields a value read off a document carries, or null for a key that is not one of those.
+     *
+     * @return list<string>|null
+     */
+    public static function documentShape(string $key): ?array
+    {
+        return match ($key) {
+            self::DOCUMENT_IDENTIFIER => ['kind', 'number'],
+            self::DOCUMENT_DATE => ['kind', 'date'],
+            self::DOCUMENT_PARTY => ['role', 'name'],
+            self::DOCUMENT_PERIOD => ['kind', 'days', 'day_type', 'runs_from'],
+            default => null,
+        };
     }
 
     /** Whether this kind's rows are revisions of one state rather than one row per thing. */
@@ -285,35 +375,9 @@ final class LegalFactKey
             }
         }
 
-        // A percentage is a percentage. §5 asks for "dated ownership percentages" and an ownership
-        // table that sums to 140% is the kind of error that is obvious in a list and invisible in a
-        // total, so the bound is checked where the value is written rather than where it is added
-        // up. The sum across shareholders is a separate check, in the directory: it needs every row.
-        foreach (['percentage'] as $field) {
-            if (! array_key_exists($field, $value) || $value[$field] === null) {
-                continue;
-            }
-
-            if (! is_numeric($value[$field]) || (float) $value[$field] < 0 || (float) $value[$field] > 100) {
-                $problems[] = 'out_of_range:'.$field;
-            }
-        }
-
-        foreach (['country', 'nationality'] as $field) {
-            if (! array_key_exists($field, $value) || $value[$field] === null || $value[$field] === '') {
-                continue;
-            }
-
-            if (preg_match('/^[A-Z]{2}$/', (string) $value[$field]) !== 1) {
-                $problems[] = 'not_a_country_code:'.$field;
-            }
-        }
-
-        if (array_key_exists('count', $value) && $value['count'] !== null) {
-            if (! is_numeric($value['count']) || (int) $value['count'] < 0) {
-                $problems[] = 'out_of_range:count';
-            }
-        }
+        // Whether each value is one its field can hold. The sum across shareholders is a separate
+        // question, asked where every holding is known.
+        array_push($problems, ...FactField::problemsWith($key, $value));
 
         return array_values(array_unique($problems));
     }

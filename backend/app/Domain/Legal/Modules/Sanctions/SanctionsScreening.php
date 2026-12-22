@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\Adapters\SourceOutcome;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+use App\Domain\Support\Figures;
 use App\Models\SanctionsListVersion;
 use App\Models\SanctionsPotentialMatch;
 use App\Models\SanctionsScreeningRun;
@@ -16,28 +17,15 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Recording a sanctions screening honestly — V4 §24 (R24.10, R24.11).
+ * Comparing a name with a list somebody holds, and recording what that amounted to.
  *
- * ## What this class refuses to do
+ * No feed is connected, so the only lists are the ones a person uploaded. Without one the run is
+ * recorded as blocked with its reason, and the count of similar names stays empty rather than
+ * nought: "nothing found" is a result only where something was searched. A list too old to rely on
+ * is searched and the run is marked stale.
  *
- * It will not produce a screening result. There is no configured list anywhere in this
- * installation — {@see ExternalSourceRegistry} binds the unconfigured driver to every source — so
- * {@see self::screen()} records a `blocked` run naming the adapter's own reason, and the count of
- * potential matches on that row is NULL rather than nought.
- *
- * That is the deliverable rather than a limitation. §24 is explicit: *"never fabricate a live
- * screening, filing or official-verification outcome in its absence."* The way that rule gets
- * broken is an adapter returning an empty list and a screen rendering "no matches found", which
- * is a screening result produced by a screening that never happened — and it is indistinguishable
- * on the page from a real clean result.
- *
- * ## What it will do, against a list somebody really has
- *
- * Record which list version was searched, with that list's publisher and publication date; refuse
- * the criteria outright if any of them is a protected characteristic; mark the run `stale` rather
- * than `completed` where the list's age is unknown or past the bound; and write every potential
- * match as `pending` for a named person to adjudicate. The platform publishes no identity
- * conclusion of its own at any point in that sequence.
+ * What it finds are similar names. Each waits for a named person to say whether it is the same
+ * party, and nothing here says so for them. A protected characteristic is refused as a criterion.
  */
 final readonly class SanctionsScreening
 {
@@ -60,6 +48,7 @@ final readonly class SanctionsScreening
         ?int $ranBy = null,
         ?SanctionsListVersion $list = null,
         ?CarbonImmutable $asOf = null,
+        ?int $subjectFactId = null,
     ): SanctionsScreeningRun {
         $asOf ??= CarbonImmutable::now();
 
@@ -84,10 +73,17 @@ final readonly class SanctionsScreening
         // The list this installation could actually use, where the caller named none.
         $list ??= $this->mostRecentList();
 
-        [$outcome, $reason] = $this->outcomeFor($list, $asOf);
+        [$outcome, $reason] = $this->outcomeFor($list, $subjectLabel, $asOf);
+        $alike = $list !== null && $outcome !== SanctionsVocabulary::BLOCKED
+            ? NameComparison::against($list, $subjectLabel)
+            : ['found' => [], 'left_out' => 0];
+
+        // How it was compared travels with the run, so what it could have missed can be judged later.
+        // An old list is compared too: a likeness on it is worth a look, and only its silence is not.
+        $criteria += ['name' => true, 'likeness_from' => NameComparison::LIKENESS_FROM, 'left_out' => $alike['left_out']];
 
         return DB::transaction(function () use (
-            $legalEntityId, $subjectKind, $subjectLabel, $criteria, $ranBy, $list, $asOf, $outcome, $reason
+            $legalEntityId, $subjectKind, $subjectLabel, $subjectFactId, $criteria, $ranBy, $list, $asOf, $outcome, $reason, $alike
         ): SanctionsScreeningRun {
             /** @var SanctionsScreeningRun $run */
             $run = SanctionsScreeningRun::query()->create([
@@ -99,6 +95,7 @@ final readonly class SanctionsScreening
                     : $list?->id,
                 'subject_kind' => $subjectKind,
                 'subject_label' => $subjectLabel,
+                'subject_fact_id' => $subjectFactId,
                 'criteria' => $criteria,
                 'outcome' => $outcome,
                 'blocked_reason' => $reason === null ? null : $reason['en'],
@@ -110,8 +107,49 @@ final readonly class SanctionsScreening
                 'ran_by' => $ranBy,
             ]);
 
-            return $run;
+            foreach ($alike['found'] as $entry) {
+                $this->recordPotentialMatch($run, $entry['reference'], $entry['name'], ['name'], $entry['likeness']);
+            }
+
+            return $run->refresh();
         });
+    }
+
+    /**
+     * Compare one name with the latest version of every list held, one run for each.
+     *
+     * Several lists because a name absent from one publisher's list can be on another's. With none
+     * held there is one run, and it is blocked.
+     *
+     * @return list<SanctionsScreeningRun>
+     */
+    public function screenAgainstEveryList(
+        int $legalEntityId,
+        string $subjectKind,
+        string $subjectLabel,
+        ?int $ranBy = null,
+        ?int $subjectFactId = null,
+    ): array {
+        $lists = $this->latestOfEachList();
+
+        if ($lists === []) {
+            return [$this->screen($legalEntityId, $subjectKind, $subjectLabel, [], $ranBy, subjectFactId: $subjectFactId)];
+        }
+
+        return array_map(fn (SanctionsListVersion $list): SanctionsScreeningRun => $this->screen(
+            $legalEntityId, $subjectKind, $subjectLabel, [], $ranBy, $list, subjectFactId: $subjectFactId,
+        ), $lists);
+    }
+
+    /** @return list<SanctionsListVersion> */
+    public function latestOfEachList(): array
+    {
+        return array_values(SanctionsListVersion::query()
+            ->orderByRaw('list_key, published_at DESC NULLS LAST, retrieved_at DESC')
+            ->withCount('entries')
+            ->get()
+            ->unique('list_key')
+            ->all());
     }
 
     /**
@@ -129,7 +167,7 @@ final readonly class SanctionsScreening
         array $matchedOn,
         ?string $similarity = null,
     ): SanctionsPotentialMatch {
-        if (! $run->isASearch()) {
+        if ($run->outcome === SanctionsVocabulary::BLOCKED) {
             throw new \LogicException(
                 'A potential match cannot be recorded against a run that searched nothing — its '
                 .'outcome is "'.(string) $run->outcome.'".',
@@ -148,9 +186,12 @@ final readonly class SanctionsScreening
                 'adjudication' => SanctionsVocabulary::PENDING,
             ]);
 
-            // Recounted from the rows rather than incremented, for the reason the rest of this
-            // platform recomputes a derived figure: an increment is right until two matches are
-            // written in the same request and wrong for as long as the run exists.
+            if (! $run->isASearch()) {
+                // An out-of-date list has likenesses and no count: a number would read as the whole.
+                return $match;
+            }
+
+            // Recounted from the rows rather than incremented, so two written together stay right.
             SanctionsScreeningRun::query()
                 ->whereKey($run->id)
                 ->update([
@@ -229,22 +270,14 @@ final readonly class SanctionsScreening
 
         if ($searched === 0) {
             return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 $notSearched === 0
-                    ? 'No sanctions screening has been attempted for this entity.'
-                    : sprintf(
-                        '%d screening(s) were attempted and none reached a usable list, so there is '
-                        .'no screening position to report — not a clear one.',
-                        $notSearched,
-                    ),
+                    ? 'No name has been compared with a sanctions list for this entity.'
+                    : sprintf('Names tried: %d. None reached a usable list, so there is no result, and not a clear one.', $notSearched),
                 $meta,
                 $notSearched === 0
-                    ? 'لم تُجرَ أي محاولة فحص عقوبات لهذا الكيان.'
-                    : sprintf(
-                        'جرت %d محاولة فحص ولم تصل أي منها إلى قائمة صالحة، فلا توجد نتيجة فحص '
-                        .'تُعرض — وليست نتيجة خالية من المطابقات.',
-                        $notSearched,
-                    ),
+                    ? 'لم يُقارَن أي اسم بقائمة عقوبات لهذا الكيان.'
+                    : sprintf('الأسماء التي جرت محاولة فحصها: %d. ولم يُقارَن أي منها بقائمة صالحة، فلا توجد نتيجة، وليست نتيجة خالية من المطابقات.', $notSearched),
             );
         }
 
@@ -254,31 +287,45 @@ final readonly class SanctionsScreening
     }
 
     /**
-     * Whether this run could be a real search, and why not where it could not.
+     * Whether anything can be compared at all, and whether the list is young enough to say much.
      *
      * @return array{0: string, 1: array{en: string, ar: string}|null}
      */
-    private function outcomeFor(?SanctionsListVersion $list, CarbonImmutable $asOf): array
+    private function outcomeFor(?SanctionsListVersion $list, string $subjectLabel, CarbonImmutable $asOf): array
     {
         if ($list === null) {
             $refusal = ExternalSourceRegistry::for(ComplianceModuleRegistry::SOURCE_SANCTIONS_LISTS)
                 ->query(['purpose' => 'screening']);
 
-            // The adapter's own sentence rather than one written here, so the reason a reader sees
-            // is the reason the seam actually gave and the two can never drift.
+            // The adapter's own sentence, so the reason a reader sees is the reason the seam gave.
             return [SanctionsVocabulary::BLOCKED, [
                 'en' => (string) $refusal->detail,
                 'ar' => (string) $refusal->detailAr,
             ]];
         }
 
-        $staleness = $list->stalenessReason($asOf);
-
-        if ($staleness !== null) {
-            return [SanctionsVocabulary::STALE, $staleness];
+        if ($list->entries()->doesntExist()) {
+            return [SanctionsVocabulary::BLOCKED, [
+                'en' => sprintf('The %s list is on record without its names, so nothing could be compared.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('قائمة %s مسجلة من دون الأسماء الواردة فيها، فلم تُجرَ أي مقارنة.', Figures::name((string) $list->list_key)),
+            ]];
         }
 
-        return [SanctionsVocabulary::COMPLETED, null];
+        if (! NameComparison::canCompare($list, $subjectLabel)) {
+            return [SanctionsVocabulary::BLOCKED, NameComparison::isArabic($subjectLabel) ? [
+                'en' => sprintf('The %s list holds no names written in Arabic, so this name could not be compared. Try it as written in English.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('لا تتضمن قائمة %s أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالإنجليزية.', Figures::name((string) $list->list_key)),
+            ] : [
+                'en' => sprintf('The %s list holds only names written in Arabic, so this name could not be compared. Try it as written in Arabic.', Figures::name((string) $list->list_key)),
+                'ar' => sprintf('لا تتضمن قائمة %s إلا أسماء مكتوبة بالعربية، فتعذّرت مقارنة هذا الاسم. جرّب كتابته بالعربية.', Figures::name((string) $list->list_key)),
+            ]];
+        }
+
+        $staleness = $list->stalenessReason($asOf);
+
+        return $staleness !== null
+            ? [SanctionsVocabulary::STALE, $staleness]
+            : [SanctionsVocabulary::COMPLETED, null];
     }
 
     /**

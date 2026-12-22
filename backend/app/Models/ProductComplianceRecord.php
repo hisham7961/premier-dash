@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -50,6 +51,15 @@ class ProductComplianceRecord extends Model
         ];
     }
 
+    /** Papers an authority decided for, and whose expiry therefore costs something. */
+    public function scopeDecidedInFavour(Builder $query): Builder
+    {
+        return $query->whereIn($query->qualifyColumn('status'), array_values(array_filter(
+            ProductComplianceVocabulary::RECORD_STATUSES,
+            ProductComplianceVocabulary::isDecidedInFavour(...),
+        )));
+    }
+
     public function profile(): BelongsTo
     {
         return $this->belongsTo(ProductComplianceProfile::class, 'product_compliance_profile_id');
@@ -64,6 +74,17 @@ class ProductComplianceRecord extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** The composition the authority was shown, where the approval says which one. */
+    public function grantedForFormulation(): BelongsTo
+    {
+        return $this->belongsTo(ProductFormulation::class, 'granted_for_formulation_id');
+    }
+
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
     }
 
     /**

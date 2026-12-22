@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Access\GroupView;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\User;
 use Closure;
@@ -31,15 +32,17 @@ use Symfony\Component\HttpFoundation\Response;
  * preference, and the Legal Center's own selector — M3, with the rest of §3's shell — will be a
  * route of its own that does.
  *
- * `?entities=` accepts ids or `all`. `all` and a list of more than one are a group view, which §3
- * puts behind "explicit selection and permission"; the permission check arrives with the selector
- * in M3, and until then a group request from a reader without it resolves to what they may reach
- * anyway, because {@see LegalEntityContext::resolve()} intersects. There is no disclosure in the
- * gap — only a figure that spans entities a reader already reads individually.
+ * `?entities=` accepts ids or `all`. `all` and a list of more than one are a group view, which is
+ * its own authority: the same `reports.view_combined` that combining companies costs, because it is
+ * the same question. It is refused and not narrowed, with the code a client already falls back on,
+ * and {@see GroupView} writes down each one that was taken.
  */
 class ResolveLegalEntityContext
 {
-    public function __construct(private readonly LegalEntityContext $context) {}
+    public function __construct(
+        private readonly LegalEntityContext $context,
+        private readonly GroupView $group,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -49,17 +52,19 @@ class ResolveLegalEntityContext
         if (! $request->has('entities')) {
             $this->context->resolve($user);
 
-            return $next($request);
+            return $this->group->recording($request, $next($request));
         }
 
         $raw = $request->input('entities');
 
         if (is_string($raw) && strtolower(trim($raw)) === 'all') {
+            $this->group->allow($user);
+
             // Everything this reader may reach, and nothing past it: `resolveAll()` takes the
             // grant itself as the scope, so for a reader with no grants it is still empty.
             $this->context->resolveAll($user);
 
-            return $next($request);
+            return $this->group->recording($request, $next($request));
         }
 
         $values = is_array($raw) ? $raw : explode(',', (string) $raw);
@@ -74,10 +79,14 @@ class ResolveLegalEntityContext
         // entities; the honest answer to a set that contains none of them is none, not "here is
         // everything you would have seen anyway". `resolve()` reads an empty array as the default,
         // so the empty case is sent explicitly as a scope of nothing.
+        if (count($requested) > 1) {
+            $this->group->allow($user);
+        }
+
         $requested === []
             ? $this->context->resolve($user, [-1])
             : $this->context->resolve($user, $requested);
 
-        return $next($request);
+        return $this->group->recording($request, $next($request));
     }
 }

@@ -214,6 +214,7 @@ final class OdooConnectionController extends Controller
                     ? 'Purge the data first, then delete the connection. Both steps need your password and the '
                         .'connection name typed back.'
                     : 'This connection holds nothing. It can be deleted directly.',
+                'legal_records_warning' => ConnectionRetention::whyItIsKept($connection),
                 'local_configuration_warning' => $inventory['local_configuration_total'] > 0
                     ? 'Purging also deletes work that is yours, not Odoo\'s: '
                         .implode(', ', array_keys($inventory['local_configuration']))
@@ -256,6 +257,14 @@ final class OdooConnectionController extends Controller
                 'message' => 'Disable this connection before purging its data, or the next scheduled sync will '
                     .'begin re-importing it while the purge is still running.',
             ], 422);
+        }
+
+        if (($why = ConnectionRetention::whyItIsKept($connection)) !== null) {
+            return response()->json([
+                'error' => 'connection_holds_legal_records',
+                'message' => $why,
+                'data' => ConnectionRetention::inventory($connection),
+            ], 409);
         }
 
         $removed = ConnectionRetention::purge($connection);

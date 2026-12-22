@@ -130,6 +130,10 @@ integration user the right to manage keys, which is a larger permission than rea
 
 - HTTPS only. HSTS, `X-Content-Type-Options`, `X-Frame-Options`, a restrictive CSP and
   `Referrer-Policy` are set by middleware.
+- With `APP_ENV=production` the session cookie is always `Secure` and every address the
+  platform writes is `https`, whatever the environment file says or leaves out. Every place that
+  opens a connection to another machine is listed, with what holds it to https, in
+  `EncryptedInTransitTest`.
 - CORS is restricted to the dashboard's own origin. The mobile app is not a browser and sends
   no `Origin`.
 - CSRF applies to the session-authenticated web surface; the token-authenticated API does not
@@ -156,7 +160,14 @@ integration user the right to manage keys, which is a larger permission than rea
 Every sign-in, sign-out, permission change, role change, user change, key installation, key
 removal, provider switch, export and sync run is recorded with the actor, the subject, the IP
 and the change. The log is **append-only**: there is no endpoint that edits or deletes an
-entry, because a trail someone can tidy up is not a trail.
+entry, because a trail someone can tidy up is not a trail. The database refuses it as well.
+
+Somebody who holds the database can still get past that, so a change is also **found**. Every entry
+carries a mark made with a key, and every five minutes the new ones are sealed in a batch that
+answers for the one before it. Every night the whole log is read again. An entry that was changed,
+removed or put there by hand is counted on the audit page, written to the security log and reported
+to the owner. `AUDIT_SEAL_KEY` is that key. Keep a copy of it, and keep it away from the database's
+backups. [docs/RUNBOOK.md](docs/RUNBOOK.md) §7 says what to do when something was found.
 
 ---
 
@@ -222,12 +233,14 @@ process. If you have been given access and you find something, tell the owner di
 ## 11. Hardening checklist for the server
 
 - [ ] `APP_DEBUG=false`, `APP_ENV=production`
-- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`, with the warning on
-      its own line, and the session cookie travels over plain HTTP until it is changed
+- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`. A server whose
+      `APP_ENV` is `production` ignores it and never sends the session cookie over plain HTTP;
+      one that still says `local` does what this says
 - [ ] `LOG_LEVEL=warning` — the development template ships `debug`, which writes query-level
       detail about real records once the mirror holds any
 - [ ] `PREMIER_DEMO_MODE=false`
 - [ ] `APP_KEY` generated on the server, not copied from anywhere
+- [ ] `AUDIT_SEAL_KEY` generated on the server, with a copy kept where the database's backups are not
 - [ ] `.env` readable only by the application user (`chmod 600`)
 - [ ] PostgreSQL listening on localhost or a private network only
 - [ ] Redis password-protected and not exposed
@@ -237,3 +250,15 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] The Odoo integration user verified read-only by the connection test
 - [ ] The owner's own account on 2FA
 - [ ] `php artisan premier:reset-password` used to set the first real password, not a default
+
+---
+
+## 12. What could go wrong with the legal records
+
+Two documents say it, and a test holds each to the code:
+
+- [docs/V4_THREAT_MODEL.md](docs/V4_THREAT_MODEL.md): eleven threats, what answers each, the test
+  that proves it and what is left.
+- [docs/V4_ISOLATION_MATRIX.md](docs/V4_ISOLATION_MATRIX.md): every way to reach a record, and the
+  test that shows it is closed to whoever should not. `scripts/isolation-gate.sh` runs exactly those.
+  Run it before a release.

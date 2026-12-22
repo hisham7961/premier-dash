@@ -35,6 +35,18 @@ class LegalObligationException extends Model
     /** An exempting rule that reads no activity fact records its line under this, not under null. */
     public const NO_ACTIVITY = '';
 
+    /** Why an exemption ended: its rule was replaced or withdrawn, or its own dates ran out. */
+    public const RULE_NOT_IN_FORCE = 'the_rule_behind_it_is_no_longer_in_force';
+
+    /** Its rule was asked again and says this entity is not exempt. */
+    public const NO_LONGER_APPLIES = 'the_rule_no_longer_exempts_this_entity';
+
+    /** Its rule was asked again and could not answer, which is not a permission not to file. */
+    public const CANNOT_BE_CONFIRMED = 'the_exemption_can_no_longer_be_confirmed';
+
+    /** @var list<string> */
+    public const ENDINGS = [self::RULE_NOT_IN_FORCE, self::NO_LONGER_APPLIES, self::CANNOT_BE_CONFIRMED];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -43,6 +55,7 @@ class LegalObligationException extends Model
             'is_full' => 'boolean',
             'effective_from' => 'date',
             'effective_to' => 'date',
+            'ended_on' => 'date',
             'determined_at' => 'datetime',
         ];
     }
@@ -62,13 +75,9 @@ class LegalObligationException extends Model
         return $this->belongsTo(LegalRuleVersion::class, 'legal_rule_version_id');
     }
 
-    /** Whether this exemption was in force on a date — the legal clock, not the system one. */
-    public function coversDate(string $date): bool
+    /** Whether it still excuses the duty. One that ended stays on record and excuses nothing. */
+    public function isStanding(): bool
     {
-        if ($this->effective_from?->toDateString() > $date) {
-            return false;
-        }
-
-        return $this->effective_to === null || $this->effective_to->toDateString() >= $date;
+        return $this->ended_on === null;
     }
 }

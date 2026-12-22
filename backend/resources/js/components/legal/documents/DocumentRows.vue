@@ -1,0 +1,113 @@
+<script setup>
+/*
+ * Papers, a row each: what it is, when it ends, whether its file was read, and how much of it still
+ * waits for somebody.
+ */
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
+import DataTable from '../../DataTable.vue';
+import StatusChip from '../../StatusChip.vue';
+import { endsIn, fileKey, inLanguage, kindText, nameOf, titleOf } from '../../../lib/legalWords.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineProps({ rows: { type: Array, required: true } });
+
+const { t, tn, locale } = useI18n();
+const words = useLegalVocabulary();
+const route = useRoute();
+
+const columns = computed(() => [
+    { key: 'title', label: t('legal.document.column.name'), primary: true, prose: true },
+    { key: 'ends', label: t('legal.document.column.ends') },
+    { key: 'file', label: t('legal.document.column.file') },
+    { key: 'to_check', label: t('legal.document.column.toCheck'), numeric: true, width: '104px' },
+]);
+
+/** A paper this reader may not open stays where it is when its row is pressed. */
+const open = (row) => (row.withheld
+    ? route.fullPath
+    : { name: 'legal.document', params: { document: row.id }, query: { entity: row.legal_entity_id } });
+
+const kindOf = (row) => kindText(row, words.label('documents', 'category_labels', row.classification), t);
+
+/** A file that was read and has nothing else to say for itself. */
+const usual = (row) => fileKey(row) === 'extracted' && !row.legal_hold && !row.content_flags?.length && row.state === 'active';
+const foundIn = (row) => t('legal.document.matched', {
+    places: formatList(row.matched_in.map((place) => t(`legal.document.matchedIn.${place}`)), locale.value),
+});
+const ending = (row) => endsIn(row.expiry, { t, tn });
+/** An audit report has no end date to be missing, so its row does not say that it lacks one. */
+const mayEnd = (row) => row.expiry?.expires_on || (words.read('documents')?.expirable_categories ?? []).includes(row.classification);
+</script>
+
+<template>
+  <DataTable :columns="columns" :rows="rows" :row-to="open">
+    <template #cell-title="{ row }">
+      <p v-if="row.withheld" class="withheld">{{ inLanguage(locale, row.reason, row.reason_ar) }}</p>
+      <template v-else>
+        <router-link :to="open(row)" class="name" @click.stop>
+          <bdi v-if="titleOf(row, locale)">{{ titleOf(row, locale) }}</bdi>
+          <template v-else>{{ t('legal.document.nameWithheld') }}</template>
+        </router-link>
+        <div class="about">
+          <div>{{ kindOf(row) }}</div>
+          <div v-if="row.reference && !row.masked"><bdi>{{ row.reference }}</bdi></div>
+          <div v-if="row.authority"><bdi>{{ nameOf(row.authority, locale) }}</bdi></div>
+        </div>
+        <p v-if="row.matched_in?.length" class="about">{{ foundIn(row) }}</p>
+      </template>
+    </template>
+
+    <template #cell-ends="{ row }">
+      <div v-if="!row.withheld && mayEnd(row)" class="stack">
+        <div v-if="row.expiry?.expires_on" class="figures">{{ isolateFigures(formatDate(row.expiry.expires_on, locale)) }}</div>
+        <div class="figures quiet" :class="ending(row).tone ? `tone--${ending(row).tone}` : null">{{ isolateFigures(ending(row).text) }}</div>
+      </div>
+      <span v-else class="quiet usual" aria-hidden="true">{{ row.withheld ? '' : '—' }}</span>
+    </template>
+
+    <template #cell-file="{ row }">
+      <span v-if="row.withheld" class="usual" />
+      <div v-else class="stack" :class="{ usual: usual(row) }">
+        <StatusChip v-if="row.extraction_state === 'quarantined'" tone="danger" :label="t('legal.document.file.quarantined')" />
+        <div v-else :class="{ quiet: fileKey(row) === 'extracted' }">{{ t(`legal.document.file.${fileKey(row)}`) }}</div>
+        <StatusChip v-if="row.legal_hold" tone="info" :label="t('legal.document.file.held')" />
+        <StatusChip v-if="row.content_flags?.length" tone="warning" :label="t('legal.document.file.instructions')" />
+        <StatusChip v-if="row.state !== 'active'" :label="t(`legal.document.state.${row.state}`)" />
+      </div>
+    </template>
+
+    <template #cell-to_check="{ row }">
+      <span v-if="row.to_check > 0" class="tone--warning">{{ formatNumber(row.to_check, { locale }) }}</span>
+      <span v-else class="quiet usual">{{ row.withheld ? '' : formatNumber(0, { locale }) }}</span>
+    </template>
+  </DataTable>
+</template>
+
+<style scoped>
+.name { font-weight: 600; color: var(--text); text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 450;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+.withheld { margin: 0; font-size: 13.5px; font-weight: 450; color: var(--text-muted); }
+.stack { display: grid; justify-items: start; gap: 4px; }
+.quiet { color: var(--text-muted); }
+.tone--danger { font-weight: 600; color: var(--danger-text); }
+.tone--warning { font-weight: 600; color: var(--warning-text); }
+@media (max-width: 640px) {
+    .stack { justify-items: end; text-align: end; }
+    /* A card on a phone keeps the lines that say something about this paper and not about most. */
+    :deep(td:has(.usual)) { display: none; }
+}
+</style>

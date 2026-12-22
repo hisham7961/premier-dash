@@ -88,6 +88,43 @@ class ProductComplianceProfile extends Model
         return $this->hasMany(ProductComplianceRecord::class, 'product_compliance_profile_id');
     }
 
+    /** The composition the product has now, as this market's file knows it. */
+    public function formulation(): BelongsTo
+    {
+        return $this->belongsTo(ProductFormulation::class, 'product_formulation_id');
+    }
+
+    public function parties(): HasMany
+    {
+        return $this->hasMany(ProductMarketParty::class, 'product_compliance_profile_id');
+    }
+
+    public function labels(): HasMany
+    {
+        return $this->hasMany(ProductLabel::class, 'product_compliance_profile_id');
+    }
+
+    public function claimVerdicts(): HasMany
+    {
+        return $this->hasMany(ProductClaimVerdict::class, 'product_compliance_profile_id');
+    }
+
+    public function safetyDocuments(): HasMany
+    {
+        return $this->hasMany(ProductSafetyDocument::class, 'product_compliance_profile_id');
+    }
+
+    public function importRestrictions(): HasMany
+    {
+        return $this->hasMany(ProductImportRestriction::class, 'product_compliance_profile_id');
+    }
+
+    /** The site certificates somebody read as reaching this product in this market. */
+    public function siteCertificateCoverages(): HasMany
+    {
+        return $this->hasMany(ProductSiteCertificateCoverage::class, 'product_compliance_profile_id');
+    }
+
     /**
      * Whether anybody has established what this market requires.
      *

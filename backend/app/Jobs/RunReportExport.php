@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
@@ -58,7 +59,7 @@ class RunReportExport implements ShouldQueue
         );
     }
 
-    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection): void
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities): void
     {
         $export = ReportExport::query()->with('user')->find($this->exportId);
 
@@ -118,6 +119,18 @@ class RunReportExport implements ShouldQueue
             return;
         }
 
+        // Access to the legal entity a report is about can end while it waits, and a scope without
+        // the entity would read nothing and hand over a file that says there is nothing.
+        if (array_diff($export->legalEntityIds(), LegalEntityContext::grantedTo($export->user)) !== []) {
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                'error' => 'The legal entity this report is about is no longer available to this account.',
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            return;
+        }
+
         if ($companies->isEmpty()) {
             $export->forceFill([
                 'status' => ReportExport::FAILED,
@@ -127,6 +140,9 @@ class RunReportExport implements ShouldQueue
 
             return;
         }
+
+        // The legal entities behind those companies, for a report that needs to know whose they are.
+        $entities->resolve($export->user);
 
         try {
             $runner->run(

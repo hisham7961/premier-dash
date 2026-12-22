@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit\Checks;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\Freshness;
-use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\CheckResult;
-use App\Domain\Intelligence\Audit\LedgerCheck;
+use App\Domain\Intelligence\Audit\CompanyBooks;
+use App\Domain\Intelligence\Audit\CompanyCheck;
+use App\Domain\Intelligence\Audit\Fact;
+use App\Domain\Intelligence\Audit\Link;
+use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
+use App\Domain\Quality\Finding;
 use App\Models\AccountingEntryLine;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Lines whose settlement flag and whose remaining balance tell different stories.
@@ -30,7 +33,7 @@ use Illuminate\Support\Facades\DB;
  * sync that stopped halfway. The amount at issue is the residual, because that is the figure
  * a receivables total would be wrong by.
  */
-final class ReconciliationConsistency implements LedgerCheck
+final class ReconciliationConsistency extends CompanyCheck
 {
     private const TOLERANCE = '0.0005';
 
@@ -41,19 +44,19 @@ final class ReconciliationConsistency implements LedgerCheck
 
     public function title(): array
     {
-        return ['en' => 'Settlement flags agree with balances', 'ar' => 'اتساق التسوية مع الأرصدة'];
+        return self::said('Settlement flags agree with balances', 'اتساق التسوية مع الأرصدة');
     }
 
     public function method(): array
     {
-        return [
-            'en' => 'Posted receivable and payable lines in the period are read for two '
+        return self::said(
+            'Posted receivable and payable lines in the period are read for two '
                 .'contradictions: marked reconciled while a residual above 0.0005 remains, and '
                 .'carrying a full-reconcile reference while not marked reconciled.',
-            'ar' => 'تُقرأ سطور الذمم المدينة والدائنة المُرحَّلة في المدة بحثًا عن تناقضين: سطر '
+            'تُقرأ سطور الذمم المدينة والدائنة المُرحَّلة في المدة بحثًا عن تناقضين: سطر '
                 .'موسوم بالتسوية ولا يزال عليه متبقٍ يتجاوز 0.0005، وسطر يحمل مرجع تسوية كاملة '
                 .'وهو غير موسوم بالتسوية.',
-        ];
+        );
     }
 
     public function severity(): string
@@ -61,73 +64,84 @@ final class ReconciliationConsistency implements LedgerCheck
         return Insight::NOTABLE;
     }
 
+    public function confidence(): string
+    {
+        return Finding::CONFIRMED;
+    }
+
+    public function remediation(): array
+    {
+        return self::said(
+            'Open the document in Odoo and compare its payment status with its amount due. If Odoo is consistent, run a full synchronisation of the journal lines and the reconciliations. If it is not, undo the reconciliation in Odoo and make it again.',
+            'افتح المستند في أودو وقارن حالة السداد بالمبلغ المستحق. فإن كان أودو متسقاً فشغّل مزامنة كاملة لسطور القيود والتسويات. وإن لم يكن كذلك فألغِ التسوية في أودو ثم أعد إجراءها.',
+        );
+    }
+
     public function permission(): ?string
     {
         return Permissions::FINANCE_VIEW;
     }
 
-    public function examine(AuditScope $scope): CheckResult
+    protected function examineBooks(CompanyBooks $books): CheckResult
     {
-        if (! Freshness::hasEverSynced(['reconciliations'], $scope->companyIds)) {
-            return CheckResult::notChecked([
-                'en' => 'Reconciliations have never been synchronised, so settlement cannot be checked.',
-                'ar' => 'لم تُزامَن التسويات قط، فلا يمكن فحص حالة السداد.',
-            ]);
+        if (! $books->hasRead('reconciliations')) {
+            return CheckResult::notChecked(self::said(
+                'Reconciliations have never been synchronised, so settlement cannot be checked.',
+                'لم تُزامَن التسويات قط، فلا يمكن فحص حالة السداد.',
+            ), CheckResult::NEVER_SYNCHRONISED);
         }
 
-        $base = DB::table('accounting_entry_lines')
-            ->whereIn('company_id', $scope->companyIds)
-            ->where('move_state', 'posted')
-            ->whereNull('removed_at')
-            ->whereIn('account_type', [
-                AccountingEntryLine::RECEIVABLE_TYPE,
-                AccountingEntryLine::PAYABLE_TYPE,
-            ])
-            ->whereBetween('date', [$scope->range->startDate(), $scope->range->endDate()]);
+        $lines = $books->during($books->table('accounting_entry_lines', 'l'), 'l.date')
+            ->where('l.move_state', 'posted')
+            ->whereIn('l.account_type', [AccountingEntryLine::RECEIVABLE_TYPE, AccountingEntryLine::PAYABLE_TYPE]);
 
-        $examined = (clone $base)->count();
+        $examined = (clone $lines)->count();
 
-        $suspect = (clone $base)->where(static function ($query): void {
-            $query
-                ->where(static fn ($settled) => $settled
-                    ->where('reconciled', true)
-                    ->whereRaw('abs(amount_residual::numeric) > ?', [self::TOLERANCE]))
-                ->orWhere(static fn ($matched) => $matched
-                    ->whereNotNull('full_reconcile_odoo_id')
-                    ->where('reconciled', false));
-        });
-
-        $affected = (clone $suspect)->count();
-
-        if ($affected === 0) {
-            return CheckResult::clean($examined);
+        if ($examined === 0) {
+            return CheckResult::nothingToExamine(self::said(
+                'No receivable or payable line was posted in this period.',
+                'لم يُرحَّل أي سطر ذمم مدينة أو دائنة في هذه الفترة.',
+            ));
         }
 
-        $rows = (clone $suspect)
-            ->orderByRaw('abs(amount_residual::numeric) desc')
-            ->limit($scope->evidenceLimit)
-            ->get(['move_name', 'company_id', 'date', 'amount_residual', 'company_currency_code', 'reconciled']);
+        $settled = (clone $lines)
+            ->where('l.reconciled', true)
+            ->whereRaw('abs(l.amount_residual::numeric) > ?', [self::TOLERANCE]);
+        $matched = (clone $lines)
+            ->whereNotNull('l.full_reconcile_odoo_id')
+            ->where('l.reconciled', false);
 
-        $total = (clone $suspect)->selectRaw('sum(abs(amount_residual::numeric)) as total')->value('total');
+        $affected = (clone $settled)->count() + (clone $matched)->count();
 
-        return CheckResult::found(
-            examined: $examined,
-            affected: $affected,
-            evidence: $rows->map(static fn (object $row): array => [
-                'kind' => 'ledger_line',
-                'reference' => (string) ($row->move_name ?? ''),
-                'company_id' => (int) $row->company_id,
-                'date' => (string) $row->date,
-                'residual' => (string) $row->amount_residual,
-                'currency' => (string) $row->company_currency_code,
-                'contradiction' => $row->reconciled
-                    ? 'marked settled with a residual'
-                    : 'matched but not marked settled',
-            ])->all(),
-            evidenceCapped: $affected > $scope->evidenceLimit,
-            amount: $total === null ? null : (string) $total,
-            currency: (string) ($rows->first()->company_currency_code ?? ''),
-            figures: ['contradictory_lines' => $affected, 'lines_examined' => $examined],
-        );
+        return (new Suspects($books))
+            ->add('settled_with_a_balance', 'ledger_line', self::said(
+                'This line is marked settled and still has a balance.',
+                'هذا السطر موسوم بالتسوية ولا يزال عليه رصيد.',
+            ), self::rows($settled), self::describe('marked settled with a residual'))
+            ->add('matched_and_not_settled', 'ledger_line', self::said(
+                'This line is fully matched and is not marked settled.',
+                'هذا السطر مطابَق بالكامل وغير موسوم بالتسوية.',
+            ), self::rows($matched), self::describe('matched but not marked settled'))
+            ->result($examined, ['contradictory_lines' => $affected, 'lines_examined' => $examined]);
+    }
+
+    private static function rows(Builder $query): Builder
+    {
+        return $query->selectRaw('l.id as record_id, l.odoo_id, l.move_name as reference, l.date as on_date')
+            ->selectRaw('l.amount_residual as amount, l.company_currency_code as currency')
+            ->selectRaw('l.balance, l.invoice_id');
+    }
+
+    private static function describe(string $contradiction): \Closure
+    {
+        return static fn (object $row): array => [
+            'residual' => (string) $row->amount,
+            'contradiction' => $contradiction,
+            'values' => [
+                Fact::money('Amount of the line', 'مبلغ السطر', $row->balance, (string) $row->currency),
+                Fact::money('Balance left on it', 'الرصيد المتبقي عليه', $row->amount, (string) $row->currency),
+            ],
+            'link' => Link::invoice($row->invoice_id),
+        ];
     }
 }

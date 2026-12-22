@@ -24,10 +24,20 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\FixedProviderFactory;
+use Tests\Support\LegalWritesLeaveATrace;
 use Tests\Support\PerConnectionProviderFactory;
 
 abstract class TestCase extends BaseTestCase
 {
+    use LegalWritesLeaveATrace;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->watchTheTrail();
+    }
+
     /**
      * Build a user with exactly the permissions named and nothing else.
      *

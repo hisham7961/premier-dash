@@ -221,6 +221,27 @@ final class ActivityRegistryTest extends TestCase
     }
 
     #[Test]
+    public function an_activity_opens_the_pages_that_answer_for_what_it_deals_in(): void
+    {
+        foreach (ActivityRegistry::all() as $activity) {
+            // What an activity brings is one page for all of them: that is where the owner checks it.
+            self::assertContains('industries', $activity->legalSections, "[{$activity->key}] cannot see what it brings");
+
+            // Goods held in stock are allowed or not allowed in each market by name.
+            self::assertSame(
+                in_array('inventory', $activity->metricGroups, true),
+                in_array('products', $activity->legalSections, true),
+                "[{$activity->key}] holds goods and does not open their market files, or the reverse",
+            );
+
+            // Customs, and tax kept back from a payment abroad, are answered nowhere else.
+            if (array_intersect(['customs_and_trade', 'withholding_tax'], $activity->obligationFamilies) !== []) {
+                self::assertContains('crossBorder', $activity->legalSections, "[{$activity->key}] deals abroad and cannot see what crossed");
+            }
+        }
+    }
+
+    #[Test]
     public function every_activity_asks_at_least_one_question_of_the_law(): void
     {
         // §15's point. An activity with no families declared would put a legal dimension on the

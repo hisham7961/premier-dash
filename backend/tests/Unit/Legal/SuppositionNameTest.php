@@ -9,7 +9,6 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Legal\Tax\SaleAttribute;
 use PHPUnit\Framework\Attributes\Test;
-use ReflectionClass;
 use Tests\TestCase;
 
 /** What a rule is waiting for is asked in words, whichever of four places the words come from. */
@@ -45,12 +44,11 @@ final class SuppositionNameTest extends TestCase
     #[Test]
     public function every_fact_a_rule_can_read_has_a_name(): void
     {
-        $keys = array_diff(
-            array_filter((new ReflectionClass(LegalFactKey::class))->getConstants(), 'is_string'),
-            [...LegalFactKey::PROVENANCES, LegalFactKey::MASK],
-        );
+        // The catalogue, which is what a rule's inputs are checked against. What a document says about
+        // itself is a statement about a piece of paper, and no rule may ask for it.
+        self::assertSame([], array_intersect(LegalFactKey::all(), LegalFactKey::READ_FROM_DOCUMENTS));
 
-        foreach ($keys as $key) {
+        foreach (LegalFactKey::all() as $key) {
             [$en, $ar] = SuppositionName::called('anything', ['fact_key' => $key]);
 
             self::assertNotSame('anything', $en, $key.' has no name');

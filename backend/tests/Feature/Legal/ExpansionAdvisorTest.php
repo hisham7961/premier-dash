@@ -91,7 +91,9 @@ final class ExpansionAdvisorTest extends TestCase
 
         $states = array_column($cell['rules']['groups'], 'state', 'tax');
 
-        self::assertSame(['vat' => 'stated', 'corporate_income' => 'silent', 'withholding' => 'silent', 'payroll' => 'silent', 'customs' => 'silent'], $states);
+        self::assertSame(['vat' => 'stated', ...array_fill_keys(
+            ['sales_tax', 'gst', 'digital_services', 'corporate_income', 'withholding', 'payroll', 'customs'], 'silent',
+        )], $states);
 
         // Never nought for want of a rule.
         foreach ($cell['rules']['groups'] as $group) {

@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting\Definition;
+
+use App\Domain\Access\Permissions;
+use App\Models\User;
+
+/**
+ * The exports that are not one table: packages of several, and filings.
+ *
+ * A report names what a reader needs in order to have it, and a download is checked against that a
+ * second time. These are put together outside this module, from parts of it and parts of others, so
+ * what each one takes is declared here. A key that is not here cannot be exported at all.
+ */
+final class ReportPackages
+{
+    /** Everything behind a close: the statements, the checks, the tax, the rules, who signed. */
+    public const AUDIT = 'audit_package';
+
+    /** A year's statements with the facts about the entity they belong to. */
+    public const ANNUAL = 'annual_report';
+
+    /** One rendering of one version of a filing. */
+    public const FILING = 'filing_document';
+
+    /** @var list<string> */
+    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING];
+
+    public static function has(string $key): bool
+    {
+        return in_array($key, self::ALL, true);
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function label(string $key): array
+    {
+        return match ($key) {
+            self::AUDIT => ['en' => 'Audit package', 'ar' => 'حزمة التدقيق'],
+            self::ANNUAL => ['en' => 'Annual report', 'ar' => 'التقرير السنوي'],
+            self::FILING => ['en' => 'Filing', 'ar' => 'الإقرار'],
+        };
+    }
+
+    /**
+     * Whether somebody may have the whole of it.
+     *
+     * The whole or nothing: a package is one file, and a file with some of its tables taken out for
+     * one reader would be a different package under the same name.
+     *
+     * @param  list<string>  $carries  the reports whose figures this one happens to hold, where that
+     *                                 is not the same for every one of its kind
+     */
+    public static function permits(string $key, User $user, array $carries = []): bool
+    {
+        if (! self::has($key)) {
+            return false;
+        }
+
+        foreach (self::permissions($key) as $permission) {
+            if (! $user->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        // The reports whose figures it carries have the last word, whatever they take today.
+        foreach ([...self::reports($key), ...$carries] as $report) {
+            if (! ReportCatalogue::has($report) || ! ReportCatalogue::get($report)->permits($user)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Whether everybody who may have it is known to hold a grant, so what the grant guards may be in it. */
+    public static function takes(string $key, string $permission): bool
+    {
+        return in_array($permission, self::permissions($key), true);
+    }
+
+    /** @return list<string> */
+    private static function permissions(string $key): array
+    {
+        $always = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT];
+
+        return match ($key) {
+            self::AUDIT => [
+                ...$always,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_PROFIT,
+                Permissions::FINANCE_VIEW_EXPENSES,
+                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW_PAYABLES,
+                Permissions::FINANCE_VIEW_BANK_BALANCES,
+                Permissions::FINANCE_VIEW_TAX,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            ],
+            // Names directors and owners.
+            self::ANNUAL => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
+            self::FILING => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+        };
+    }
+
+    /** @return list<string> the reports whose figures it carries */
+    private static function reports(string $key): array
+    {
+        return match ($key) {
+            self::AUDIT => ['trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
+            self::ANNUAL => ['balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
+            self::FILING => [],
+        };
+    }
+}

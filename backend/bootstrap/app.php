@@ -7,6 +7,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
 use App\Http\Middleware\ApiContract;
+use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => EnsurePermission::class,
             'reauth' => EnsureRecentAuthentication::class,
             'two_factor' => EnsureTwoFactorConfirmed::class,
+            'guardrail' => EnforceGuardrail::class,
         ]);
 
         // Ahead of authentication on purpose. A build too old for this server should be told

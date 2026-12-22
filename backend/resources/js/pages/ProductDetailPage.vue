@@ -30,10 +30,12 @@ import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import CompanyChip from '../components/CompanyChip.vue';
+import ProductMarketsCard from '../components/legal/products/ProductMarketsCard.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useCompanyChips } from '../composables/companyChips.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatBucket, formatList, formatNumber, formatDate } from '../lib/format.js';
@@ -41,6 +43,7 @@ import { formatPercent } from '../lib/money.js';
 import { changeChannel, isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
+const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, locale } = useI18n();
 
@@ -488,6 +491,8 @@ watch(() => route.params.id, () => load());
                     </p>
                 </template>
             </UiCard>
+
+            <ProductMarketsCard v-if="auth.can('legal.view')" :product-id="product.id" />
 
             <UiCard :title="t('products.catalogue')">
                 <dl class="facts">

@@ -6,6 +6,8 @@ namespace App\Domain\Ai\Attachments;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Attachments\Scanning\FileScanner;
+use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\User;
@@ -26,10 +28,13 @@ use Throwable;
  *     bytes are. Both have to agree, and the client's own content-type header is consulted
  *     nowhere.
  *  4. **Stored on the private disk**, under a generated name. The reader's file name is kept
- *     as a label and is never part of a path: *that* is where a `../` goes somewhere.
- *  5. **Read by the reader for its kind**, which executes nothing.
- *  6. **Scanned and defused**, so the application's own markers cannot be forged and the
- *     reader is told if the file tried to address the assistant.
+ *     as a label and is never part of a path: *that* is where a `../` goes somewhere. A legal
+ *     document is sealed on the way in, so what lies on the disk is not what was uploaded.
+ *  5. **Scanned**, where a scanner is connected. What it refuses is kept aside unread; where none
+ *     is connected the row says that nobody looked.
+ *  6. **Read by the reader for its kind**, which executes nothing.
+ *  7. **Defused**, so the application's own markers cannot be forged and the reader is told if
+ *     the file tried to address the assistant.
  *
  * What this class never does is let an upload touch business data. *"Uploaded files are
  * supplementary analysis material. They must not overwrite imported Odoo records."* There is
@@ -42,8 +47,10 @@ final class Attachments
     private array $readers = [];
 
     /** @param iterable<Reader> $readers */
-    public function __construct(iterable $readers = [])
-    {
+    public function __construct(
+        iterable $readers = [],
+        private readonly FileScanner $scanner = new NoFileScanner,
+    ) {
         foreach ($readers as $reader) {
             $this->readers[$reader->kind()] = $reader;
         }
@@ -114,6 +121,92 @@ final class Attachments
             $companyIds,
             sprintf('legal-documents/%d', $legalEntityId),
             ['legal_entity_id' => $legalEntityId],
+            asRecord: true,
+        );
+    }
+
+    /**
+     * Read a stored file again, from the bytes that arrived.
+     *
+     * Nothing on the row changes: the caller keeps each reading beside the one before, and the
+     * original is opened, checked against its hash and closed. A file whose bytes are gone or no
+     * longer match is not read at all, because a second reading of different bytes would be filed
+     * as a second reading of the same document.
+     *
+     * @return array{extraction: Extraction, text: ?string, flags: list<string>, source_sha256: string}|null
+     */
+    public function readAgain(AiAttachment $attachment): ?array
+    {
+        if ($attachment->isQuarantined()) {
+            return null;
+        }
+
+        [$bytes] = $attachment->originalBytes();
+
+        if ($bytes === null || ! hash_equals((string) $attachment->sha256, hash('sha256', $bytes))) {
+            return null;
+        }
+
+        // A reader needs a file to open. This is the one moment the plain bytes are on a disk after
+        // the upload itself, in this process's own temporary file, removed whatever happens next.
+        $path = tempnam(sys_get_temp_dir(), 'premier-read-');
+
+        if ($path === false) {
+            return null;
+        }
+
+        try {
+            file_put_contents($path, $bytes);
+            $extraction = $this->extract($path, (string) $attachment->kind, (string) $attachment->extension);
+        } finally {
+            @unlink($path);
+        }
+
+        [$text, $flags] = $this->inspect($extraction->text);
+
+        return [
+            'extraction' => $extraction,
+            'text' => $text,
+            'flags' => $flags,
+            'source_sha256' => (string) $attachment->sha256,
+        ];
+    }
+
+    /**
+     * Take in an official text somebody downloaded themselves, and attach it to its legal source.
+     *
+     * The same intake as every other file. A published law belongs to no company, so the row names
+     * none and everybody who may read the source may read it.
+     *
+     * @throws AttachmentRefused
+     */
+    public function storeForLegalSource(int $legalSourceId, User $user, UploadedFile $file): AiAttachment
+    {
+        return $this->ingest(
+            $file,
+            $user,
+            [],
+            sprintf('legal-sources/%d', $legalSourceId),
+            ['legal_source_id' => $legalSourceId],
+        );
+    }
+
+    /**
+     * Take a file that supports the close of one company's books.
+     *
+     * Same pipeline, same refusals. It belongs to the book and not to a legal entity, because the
+     * company may not be linked to one yet, and it is readable by whoever still reaches the company.
+     *
+     * @throws AttachmentRefused
+     */
+    public function storeForClosingPeriod(int $closingPeriodId, User $user, int $companyId, UploadedFile $file): AiAttachment
+    {
+        return $this->ingest(
+            $file,
+            $user,
+            [$companyId],
+            sprintf('closing-documents/%d', $closingPeriodId),
+            ['closing_period_id' => $closingPeriodId],
         );
     }
 
@@ -121,9 +214,13 @@ final class Attachments
      * The one path from an uploaded file to bytes on the private disk and a row describing them.
      *
      * Every step either refuses or records, in the order the class docblock sets out. `$owner` is
-     * the only thing that differs between the two callers, and a database CHECK requires exactly
+     * the only thing that differs between the callers, and a database CHECK requires exactly
      * one owner column to be set — a row with neither would be a file nothing reaches and
      * nothing deletes, and a row with both would be a file reachable through two grants.
+     *
+     * `$asRecord` marks a file kept as an original rather than carried on a question. It changes two
+     * things: a picture is accepted, because the photograph of a notice is the notice even where
+     * nothing can read it, and the bytes are sealed before they reach the disk.
      *
      * @param  list<int>  $companyIds
      * @param  array<string, mixed>  $owner
@@ -136,6 +233,7 @@ final class Attachments
         array $companyIds,
         string $directory,
         array $owner,
+        bool $asRecord = false,
     ): AiAttachment {
         if (! $file->isValid()) {
             throw AttachmentRefused::upload();
@@ -154,16 +252,16 @@ final class Attachments
         $name = $this->safeName($file->getClientOriginalName());
         $extension = mb_strtolower($file->getClientOriginalExtension() ?: (string) pathinfo($name, PATHINFO_EXTENSION));
 
-        $refusal = AcceptedTypes::refusalFor($extension);
+        $refusal = AcceptedTypes::refusalFor($extension, $asRecord);
 
         if ($refusal !== null) {
-            throw AttachmentRefused::type($extension, $refusal);
+            throw AttachmentRefused::type($extension, $refusal, $asRecord);
         }
 
-        $kind = AcceptedTypes::kindFor($extension);
+        $kind = AcceptedTypes::kindFor($extension, $asRecord);
 
         if ($kind === null) {
-            throw AttachmentRefused::type($extension, 'not_accepted');
+            throw AttachmentRefused::type($extension, 'not_accepted', $asRecord);
         }
 
         // What the bytes are, not what the client said they are.
@@ -181,13 +279,17 @@ final class Attachments
             $extension,
         );
 
-        Storage::disk($this->disk())->put($path, (string) file_get_contents($file->getRealPath()), 'private');
+        $plain = (string) file_get_contents($file->getRealPath());
 
-        $extraction = $this->extract(
-            Storage::disk($this->disk())->path($path),
-            $kind,
-            $extension,
-        );
+        Storage::disk($this->disk())->put($path, $asRecord ? AiAttachment::seal($plain) : $plain, 'private');
+        unset($plain);
+
+        // Scanned and read from the upload's own temporary file: what is on the disk is sealed.
+        $verdict = $this->scanner->scan($file->getRealPath());
+
+        $extraction = $verdict->isQuarantined()
+            ? Extraction::unread(AiAttachment::QUARANTINED, 'malware_found')
+            : $this->extract($file->getRealPath(), $kind, $extension);
 
         [$text, $flags] = $this->inspect($extraction->text);
 
@@ -212,6 +314,8 @@ final class Attachments
             'truncated' => $extraction->truncated,
             'summary' => $extraction->summary === [] ? null : $extraction->summary,
             'flags' => $flags === [] ? null : $flags,
+            'encryption' => $asRecord ? AiAttachment::SEALED_WITH_APP_KEY : null,
+            ...$verdict->columns(),
             'created_at' => now(),
         ]);
     }
@@ -232,11 +336,12 @@ final class Attachments
         }
 
         try {
-            return $reader->read($path, $extension);
+            return $reader->read($path, $extension)->readBy($reader->kind(), $reader->version());
         } catch (Throwable $e) {
             report($e);
 
-            return Extraction::unread(AiAttachment::FAILED, 'reader_error', ['error' => class_basename($e)]);
+            return Extraction::unread(AiAttachment::FAILED, 'reader_error', ['error' => class_basename($e)])
+                ->readBy($reader->kind(), $reader->version());
         }
     }
 

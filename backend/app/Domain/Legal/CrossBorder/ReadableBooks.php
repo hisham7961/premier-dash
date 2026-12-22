@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\CrossBorder;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\EntityBooks;
+use App\Models\Company;
+use App\Models\Invoice;
+use App\Models\LegalEntity;
+use App\Models\Partner;
+use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * The books of a legal entity that one reader may open.
+ *
+ * Two grants meet here: the reader's to the entity, which the scope has already settled, and the
+ * reader's to each company. A document carries a customer's name and an amount, so holding the
+ * entity is not enough to read one.
+ */
+final readonly class ReadableBooks
+{
+    public function __construct(private CompanyContext $companies) {}
+
+    /** @return list<int> the entity's verified companies this reader holds */
+    public function of(LegalEntity $entity): array
+    {
+        return array_values(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds()));
+    }
+
+    /** One of those companies, or nothing where the entity or the reader does not hold it. */
+    public function one(LegalEntity $entity, int $companyId): ?Company
+    {
+        return in_array($companyId, $this->of($entity), true) ? Company::query()->find($companyId) : null;
+    }
+
+    /** Whether every company behind the entity is one this reader holds. */
+    public function areWhole(LegalEntity $entity): bool
+    {
+        $verified = EntityBooks::verifiedCompanies($entity);
+
+        return $verified !== [] && array_diff($verified, $this->companies->grantedIds()) === [];
+    }
+
+    /** @return list<int> the Odoo accounts those companies keep their books in */
+    public function connections(LegalEntity $entity): array
+    {
+        return Company::query()->whereKey($this->of($entity))
+            ->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all();
+    }
+
+    /** An invoice or a bill in those companies' books, whichever of them somebody is looking at. */
+    public function document(LegalEntity $entity, int $invoiceId): ?Invoice
+    {
+        return Invoice::query()->withoutCompanyScope()->whereIn('company_id', $this->of($entity))->find($invoiceId);
+    }
+
+    /**
+     * A product one of those companies could have sold. An account shares a product between its
+     * companies by leaving the company empty, so the account decides where the company does not.
+     */
+    public function product(LegalEntity $entity, int $productId): ?Product
+    {
+        $companies = $this->of($entity);
+
+        return Product::query()->withoutCompanyScope()
+            ->whereIn('odoo_connection_id', $this->connections($entity))
+            ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies))
+            ->find($productId);
+    }
+
+    /**
+     * The contacts of the accounts these books are kept in, on the same terms.
+     *
+     * @return Builder<Partner>
+     */
+    public function counterparties(LegalEntity $entity): Builder
+    {
+        $companies = $this->of($entity);
+
+        return Partner::query()->withoutCompanyScope()
+            ->whereIn('odoo_connection_id', $this->connections($entity))
+            ->where(static fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $companies));
+    }
+
+    /** Whom a contact stands for: the business itself, and not one of its people or addresses. */
+    public function counterparty(LegalEntity $entity, int $partnerId): ?Partner
+    {
+        $contact = $this->counterparties($entity)->find($partnerId);
+
+        return $contact === null || $contact->commercial_partner_odoo_id === null
+            || (int) $contact->commercial_partner_odoo_id === (int) $contact->odoo_id
+                ? $contact
+                : $this->counterparties($entity)
+                    ->where('odoo_connection_id', $contact->odoo_connection_id)
+                    ->where('odoo_id', $contact->commercial_partner_odoo_id)
+                    ->first() ?? $contact;
+    }
+}

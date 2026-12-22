@@ -54,10 +54,10 @@ final class ComplianceModuleRouteTest extends TestCase
         $modules = collect($response->json('data.modules'))->keyBy('key');
 
         // A module with nowhere to put records says so, in both languages.
-        $aml = $modules[ComplianceModuleRegistry::AML];
-        self::assertNull($aml['record_model']);
-        self::assertNotNull($aml['absent_because']);
-        self::assertNotNull($aml['absent_because_ar']);
+        $reports = $modules[ComplianceModuleRegistry::COMPLIANCE_REPORTS];
+        self::assertNull($reports['record_model']);
+        self::assertNotNull($reports['absent_because']);
+        self::assertNotNull($reports['absent_because_ar']);
 
         // And one with a store does not carry a reason for being absent.
         $controls = $modules[ComplianceModuleRegistry::INTERNAL_CONTROLS];

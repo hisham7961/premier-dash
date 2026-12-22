@@ -148,6 +148,7 @@ function restore() {
         if (saved.tax && !TAX_PRESENTATIONS.includes(saved.tax)) delete saved.tax;
         if (!Number.isInteger(saved.entity)) delete saved.entity;
         if (typeof saved.filingPeriod !== 'string') delete saved.filingPeriod;
+        if (!Number.isInteger(saved.booksCompany)) delete saved.booksCompany;
 
         return saved;
     } catch {
@@ -212,6 +213,12 @@ export const useFilterStore = defineStore('filters', {
          */
         entity: null,
         filingPeriod: null,
+        /*
+         * Whose books are being read, where the entity answers for more than one company. Two
+         * companies' books are never read as one, so this is one of them and not a selection. Null
+         * is the entity's first.
+         */
+        booksCompany: null,
         ...(restore() ?? {}),
         // A period named in the link wins over the one saved from an earlier page.
         ...(fromUrl() ?? {}),
@@ -306,6 +313,11 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        setBooksCompany(id) {
+            this.booksCompany = Number.isInteger(id) ? id : null;
+            this.persist();
+        },
+
         setFilingPeriod(key) {
             this.filingPeriod = key || null;
             this.persist();
@@ -386,6 +398,7 @@ export const useFilterStore = defineStore('filters', {
                     tax: this.tax,
                     entity: this.entity,
                     filingPeriod: this.filingPeriod,
+                    booksCompany: this.booksCompany,
                 }),
             );
         },

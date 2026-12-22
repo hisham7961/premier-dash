@@ -9,7 +9,6 @@ use App\Domain\Access\LegalEntityContext;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
-use App\Models\LegalEntityFact;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -104,9 +103,13 @@ final class LegalEntityDirectory
         }
 
         // §30: "detect identity conflicts". `legal_entities_registration_unique` already refuses two
-        // registered entities sharing a registration number in one country, and a unique-index
-        // violation reaches the owner as a 500 with a constraint name in it. Reported here so the
-        // answer is a sentence instead.
+        // registered entities sharing a number on one register, and a unique-index violation reaches
+        // the owner as a 500 with a constraint name in it. Reported here so the answer is a sentence
+        // instead.
+        //
+        // One register, and not one country: two free zones each number their own companies from one.
+        // Where either entity does not say which register it is on, the same number in the same
+        // country is taken to be the same company until somebody says otherwise.
         //
         // The query is **unscoped on purpose**, because the index is: the conflicting entity is
         // often one this reader cannot see, and that is precisely the case a 500 would have hidden.
@@ -115,12 +118,16 @@ final class LegalEntityDirectory
         // identifier, and that this installation already holds it is what the owner needs in order
         // to resolve a genuine duplicate; who holds it is not.
         $registration = $attributes['registration_number'] ?? $existing?->registration_number ?? null;
+        $register = $attributes['jurisdiction_id'] ?? $existing?->jurisdiction_id ?? null;
 
         if ($registration !== null && trim((string) $registration) !== '' && $country !== '') {
             $taken = LegalEntity::query()
                 ->withoutLegalEntityScope()
                 ->where('country_code', '=', mb_strtoupper(trim($country)))
                 ->where('registration_number', '=', trim((string) $registration))
+                ->when(is_numeric($register), fn ($q) => $q->where(
+                    fn ($same) => $same->whereNull('jurisdiction_id')->orWhere('jurisdiction_id', (int) $register),
+                ))
                 ->when($existing !== null, fn ($q) => $q->whereKeyNot($existing?->id))
                 ->exists();
 
@@ -192,28 +199,6 @@ final class LegalEntityDirectory
     }
 
     /**
-     * Edit an entity the caller reaches. Null when they do not reach it.
-     *
-     * @param  array<string, mixed>  $attributes
-     */
-    public function update(int $entityId, array $attributes, User $by): ?LegalEntity
-    {
-        if (! $this->entities->allows($entityId)) {
-            return null;
-        }
-
-        $entity = LegalEntity::query()->whereKey($entityId)->first();
-
-        if ($entity === null) {
-            return null;
-        }
-
-        $entity->forceFill($this->writable($attributes))->save();
-
-        return $entity->fresh();
-    }
-
-    /**
      * Claim that a company and a legal entity are the same legal person.
      *
      * Refuses unless the caller reaches **both** sides, and unless the company is free: the partial
@@ -277,9 +262,9 @@ final class LegalEntityDirectory
      *
      * @return array{0: ?LegalEntityCompany, 1: list<string>}
      */
-    public function verify(int $linkId, User $by): array
+    public function verify(int $entityId, int $linkId, User $by): array
     {
-        $link = $this->reachableLink($linkId);
+        $link = $this->reachableLink($entityId, $linkId);
 
         if ($link === null) {
             return [null, ['unknown:link']];
@@ -310,9 +295,9 @@ final class LegalEntityDirectory
      *
      * @return array{0: ?LegalEntityCompany, 1: list<string>}
      */
-    public function unlink(int $linkId, User $by, ?string $reason = null): array
+    public function unlink(int $entityId, int $linkId, User $by, ?string $reason = null): array
     {
-        $link = $this->reachableLink($linkId);
+        $link = $this->reachableLink($entityId, $linkId);
 
         if ($link === null) {
             return [null, ['unknown:link']];
@@ -333,143 +318,15 @@ final class LegalEntityDirectory
     }
 
     /**
-     * Record a dated fact. Supersedes the row it replaces rather than editing it.
+     * That legal person's link, where the caller reaches it, or null.
      *
-     * @param  array<string, mixed>  $value
-     * @return array{0: ?LegalEntityFact, 1: list<string>}
+     * Both numbers, because verifying a link hands every reader of the company the legal person's
+     * records. Somebody who holds two of them and has one open must not grant the other by a number.
      */
-    public function recordFact(
-        int $entityId,
-        string $key,
-        array $value,
-        string $provenance,
-        string $effectiveFrom,
-        User $by,
-        ?int $supersedes = null,
-        ?string $sourceNote = null,
-        ?string $confidence = null,
-    ): array {
-        if (! $this->entities->allows($entityId)) {
-            return [null, ['unknown:legal_entity']];
-        }
-
-        $problems = LegalFactKey::problemsWith($key, $value);
-
-        if (! in_array($provenance, LegalFactKey::PROVENANCES, true)) {
-            $problems[] = 'unknown:provenance';
-        }
-
-        // A person recording a fact through this service is asserting or verifying it. Nothing here
-        // may write `ai_proposed`: that provenance means "a model extracted this and no person has
-        // looked", and a human-initiated write carrying it would be a false statement about where
-        // the fact came from — the one thing §5's four-way split exists to prevent. The extraction
-        // pipeline in M7 writes proposals through its own path, with no user attached.
-        if ($provenance === LegalFactKey::AI_PROPOSED) {
-            $problems[] = 'not_recordable_by_a_person:ai_proposed';
-        }
-
-        if ($problems !== []) {
-            return [null, array_values(array_unique($problems))];
-        }
-
-        return [DB::transaction(function () use (
-            $entityId, $key, $value, $provenance, $effectiveFrom, $by, $supersedes, $sourceNote, $confidence
-        ): LegalEntityFact {
-            $now = CarbonImmutable::now();
-
-            /** @var LegalEntityFact $fact */
-            $fact = LegalEntityFact::query()->withoutLegalEntityScope()->create([
-                'legal_entity_id' => $entityId,
-                'fact_key' => $key,
-                'value' => $value,
-                'provenance' => $provenance,
-                'confidence' => $confidence,
-                'effective_from' => $effectiveFrom,
-                'recorded_at' => $now,
-                'recorded_by' => $by->id,
-                'source_note' => $sourceNote,
-                'verified_by' => $provenance === LegalFactKey::VERIFIED ? $by->id : null,
-                'verified_at' => $provenance === LegalFactKey::VERIFIED ? $now : null,
-            ]);
-
-            if ($supersedes !== null) {
-                // Scoped to the same entity, so a caller cannot close a fact belonging to another
-                // entity by naming its id — the scope on the model would already refuse an entity
-                // out of scope, and this refuses one in scope but not the one being written.
-                LegalEntityFact::query()
-                    ->where('legal_entity_id', $entityId)
-                    ->whereKey($supersedes)
-                    ->whereNull('superseded_by_id')
-                    ->update([
-                        'superseded_by_id' => $fact->id,
-                        'effective_to' => CarbonImmutable::parse($effectiveFrom)->subDay()->toDateString(),
-                        'updated_at' => $now,
-                    ]);
-            }
-
-            return $fact;
-        }), []];
-    }
-
-    /**
-     * Whether an entity's recorded shareholdings add up, as of a date.
-     *
-     * §5 asks for "dated ownership percentages", and a cap table summing to 140% is the error that
-     * is obvious row by row and invisible in a total. Reported rather than refused: a partial cap
-     * table is a legitimate intermediate state during onboarding, and refusing the second
-     * shareholder because the first does not yet sum to 100 would make the table unenterable. The
-     * Control Tower reads this as a data-completeness signal, which is §4's "data completeness"
-     * rather than a validation error.
-     *
-     * Returns null when the entity records no shareholding at all: nothing to add up is not the
-     * same as adding up wrongly, and §9's rule that unknown is not compliant applies here too.
-     *
-     * @return array{total: string, problem: ?string}|null
-     */
-    public function shareholdingTotal(int $entityId, ?CarbonImmutable $asOf = null): ?array
-    {
-        if (! $this->entities->allows($entityId)) {
-            return null;
-        }
-
-        $on = ($asOf ?? CarbonImmutable::now())->toDateString();
-
-        $rows = LegalEntityFact::query()
-            ->where('legal_entity_id', $entityId)
-            ->ofKind(LegalFactKey::SHAREHOLDER)
-            ->authoritative()
-            ->current()
-            ->effectiveOn($on)
-            ->get();
-
-        if ($rows->isEmpty()) {
-            return null;
-        }
-
-        // bcmath, not floats. The platform's own rule, and a cap table is exactly where three
-        // holdings of 33.33 must not come to 99.99000000000001.
-        $total = '0';
-
-        foreach ($rows as $row) {
-            $total = bcadd($total, (string) ($row->value['percentage'] ?? '0'), 4);
-        }
-
-        $problem = null;
-
-        if (bccomp($total, '100', 4) > 0) {
-            $problem = 'over_one_hundred';
-        } elseif (bccomp($total, '100', 4) < 0) {
-            $problem = 'under_one_hundred';
-        }
-
-        return ['total' => $total, 'problem' => $problem];
-    }
-
-    /** A link on an entity the caller reaches, or null. */
-    private function reachableLink(int $linkId): ?LegalEntityCompany
+    private function reachableLink(int $entityId, int $linkId): ?LegalEntityCompany
     {
         /** @var LegalEntityCompany|null $link */
-        $link = LegalEntityCompany::query()->whereKey($linkId)->first();
+        $link = LegalEntityCompany::query()->whereKey($linkId)->where('legal_entity_id', $entityId)->first();
 
         return $link;
     }
@@ -484,7 +341,7 @@ final class LegalEntityDirectory
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
-    private function writable(array $attributes): array
+    public function writable(array $attributes): array
     {
         $allowed = [
             'kind', 'status', 'name', 'name_ar', 'short_name', 'country_code', 'jurisdiction_id',

@@ -326,7 +326,7 @@ final class MarketStatusResolver
         // not filed is still a registration, and a product whose regulatory class nobody has
         // researched is still registered if a regulator registered it.
         if ($records->contains(fn (ProductComplianceRecord $record): bool => ProductComplianceVocabulary::isDecidedInFavour((string) $record->status)
-            && $record->document_reference === null)) {
+            && $record->document_reference === null && $record->legal_document_id === null)) {
             $caveats[] = 'the_document_behind_an_approval_is_not_held';
         }
 

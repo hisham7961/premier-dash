@@ -295,7 +295,7 @@ final class ScenarioTypesTest extends TestCase
             ],
         ]);
 
-        $entity = $this->entityOf('Changing Co', $this->here, $this->companyIds[0], 'KWD');
+        $entity = $this->entityIn('Changing Co', $this->here, $this->companyIds[0], 'KWD');
         $planner = $this->planner($this->companyIds);
         $id = $this->saved($planner, LegalScenarioType::STRUCTURE_CHANGE, [
             'jurisdiction_ids' => [$this->here->id],

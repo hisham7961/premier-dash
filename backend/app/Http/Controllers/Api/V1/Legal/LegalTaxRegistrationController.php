@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
+use App\Domain\Legal\CrossBorder\DeterminationView;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\Tax\DomainCoverage;
+use App\Domain\Legal\Tax\FormsAskedFor;
+use App\Domain\Legal\Tax\TaxRegistrations;
+use App\Domain\Legal\Tax\TaxStanding;
+use App\Domain\Legal\Tax\UsClassification;
+use App\Domain\Tax\TaxConsistency;
+use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
+use App\Models\CrossBorderDetermination;
+use App\Models\LegalEntity;
+use App\Models\Partner;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Where an entity is registered for which tax, how far each matter of the tax centre is covered, and
+ * the questions about its standing that only a qualified person may answer.
+ *
+ * The registrations are read here and written where the entity's own record is. What Odoo posted
+ * beside them is compared for a reader who may see tax, and said to be withheld from one who may not.
+ */
+final class LegalTaxRegistrationController extends Controller
+{
+    private const CATALOGUE = LegalCrossingController::CATALOGUE;
+
+    public function __construct(
+        private readonly TaxRegistrations $registrations,
+        private readonly DomainCoverage $coverage,
+        private readonly FormsAskedFor $forms,
+        private readonly ReadableBooks $books,
+    ) {}
+
+    public function show(Request $request, LegalEntity $entity, TaxConsistency $consistency): JsonResponse
+    {
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
+        $on = CarbonImmutable::parse($data['as_of'] ?? 'today');
+        $reader = $request->user();
+        $mayReadTax = $reader->hasPermission(Permissions::FINANCE_VIEW) && $reader->hasPermission(Permissions::FINANCE_VIEW_TAX);
+        $forms = $this->forms->of($entity, $on);
+
+        return response()->json([
+            'data' => [
+                'registrations' => $this->registrations->of($entity, $on),
+                'companies' => $this->registrations->statedByTheOwner($entity, $on),
+                'domains' => $this->coverage->of($entity, $on),
+                'us_classification' => UsClassification::of($entity, $on),
+                'forms' => $forms['forms'],
+                'determinations' => $this->answers($entity, $reader),
+                'findings' => $mayReadTax ? $this->findings($entity, $consistency, $on) : null,
+            ],
+            'meta' => [
+                'as_of' => $on->toDateString(),
+                'reads_every_book' => $this->registrations->readsEveryBook($entity),
+                'may_read_recorded' => $mayReadTax,
+                'may_ask' => $reader->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS),
+                'may_conclude' => $reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS),
+                'rules_contested' => $forms['ambiguous'],
+                'us_classifications' => array_map(static fn (string $one): array => [
+                    'key' => $one, 'label' => UsClassification::label($one), 'label_ar' => UsClassification::labelAr($one),
+                ], UsClassification::ALL),
+                'findings_period' => ['from' => $on->subYear()->addDay()->toDateString(), 'to' => $on->toDateString()],
+                'coverage_note' => __('legal.tax_domains_not_covered_is_not_not_required', locale: 'en'),
+                'coverage_note_ar' => __('legal.tax_domains_not_covered_is_not_not_required', locale: 'ar'),
+                'standing_note' => __('legal.tax_standing_is_for_a_person_to_conclude', locale: 'en'),
+                'standing_note_ar' => __('legal.tax_standing_is_for_a_person_to_conclude', locale: 'ar'),
+            ],
+        ]);
+    }
+
+    /**
+     * Put a question to the approved rules and keep what they indicate: one question about one
+     * country or one supplier, or residence and nexus everywhere the entity is or deals.
+     */
+    public function ask(Request $request, LegalEntity $entity, TaxStanding $standing): JsonResponse
+    {
+        $data = $request->validate([
+            'question' => ['sometimes', 'string', 'in:'.implode(',', CrossBorderVocabulary::STANDING)],
+            'jurisdiction_id' => ['required_if:question,'.implode(',', TaxStanding::OF_A_COUNTRY), 'prohibits:partner_id', 'integer'],
+            'partner_id' => ['required_if:question,'.CrossBorderVocabulary::TREATY_ENTITLEMENT, 'integer'],
+        ]);
+        $today = CarbonImmutable::today();
+
+        if (! isset($data['question'])) {
+            $standing->askEverywhere($entity, $today, $request->user());
+
+            return response()->json(['data' => $this->answers($entity, $request->user())]);
+        }
+
+        $about = (int) ($data['question'] === CrossBorderVocabulary::TREATY_ENTITLEMENT ? $data['partner_id'] : $data['jurisdiction_id']);
+        [, $problems] = $standing->ask($entity, $data['question'], $about, $today, $request->user());
+
+        return $problems !== []
+            ? Refusal::because($problems, self::CATALOGUE)
+            : response()->json(['data' => $this->answers($entity, $request->user())]);
+    }
+
+    /**
+     * Every standing answer, with the supplier each treaty claim is about for whoever may read names.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function answers(LegalEntity $entity, User $reader): array
+    {
+        $rows = CrossBorderDetermination::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereIn('question', [...CrossBorderVocabulary::STANDING, CrossBorderVocabulary::PERMANENT_ESTABLISHMENT])
+            ->standing()->orderBy('question')->orderBy('jurisdiction_id')->orderBy('id')->get();
+
+        $suppliers = $rows->where('subject_type', CrossBorderVocabulary::ABOUT_A_SUPPLIER)->pluck('subject_id')->all();
+        $mayReadNames = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $names = ! $mayReadNames || $suppliers === [] ? collect() : Partner::query()->withoutCompanyScope()
+            ->whereKey($suppliers)->whereIn('odoo_connection_id', $this->books->connections($entity))
+            ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $this->books->of($entity)))
+            ->pluck('name', 'id');
+
+        return array_map(static fn (array $row): array => [
+            ...$row,
+            'supplier' => $row['about']['type'] !== CrossBorderVocabulary::ABOUT_A_SUPPLIER ? null : [
+                'id' => $row['about']['id'], 'name' => $names->get($row['about']['id']), 'name_withheld' => ! $mayReadNames,
+            ],
+        ], DeterminationView::many($rows));
+    }
+
+    /**
+     * What Odoo posted that a registration does not explain, over the year behind the day.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function findings(LegalEntity $entity, TaxConsistency $consistency, CarbonImmutable $on): array
+    {
+        $range = DateRange::of($on->subYear()->addDay(), $on);
+
+        return DB::table('companies')->whereIn('id', $this->books->of($entity))->orderBy('id')->get(['id', 'name'])
+            ->flatMap(static fn (\stdClass $company): array => $consistency->registrationFindings((int) $company->id, (string) $company->name, $range))
+            ->values()->all();
+    }
+}

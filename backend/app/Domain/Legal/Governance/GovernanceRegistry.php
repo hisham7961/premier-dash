@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Governance;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
@@ -65,7 +66,10 @@ final class GovernanceRegistry
     /** A settlement reason this short is a full stop, which `btrim(…) <> ''` accepts. */
     private const REASON_FLOOR = 10;
 
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(
+        private readonly ApprovalGate $approvals,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /**
      * Every CHECK and trigger on `legal_governance_acts` restated as a readable key.
@@ -119,6 +123,7 @@ final class GovernanceRegistry
         $problems = [
             ...$problems,
             ...$this->subjectProblems($attributes, $entityId),
+            ...ActReferences::problemsWith($entityId, $attributes),
             ...$this->dateProblems($attributes),
             ...$this->relativeProblems($attributes, $entityId, $existing),
         ];
@@ -163,6 +168,8 @@ final class GovernanceRegistry
             'content_digest' => GovernanceActKind::digestOf($columns),
         ]);
 
+        $this->onTheTrail('drafted', $act, $by);
+
         return [$act, []];
     }
 
@@ -206,6 +213,7 @@ final class GovernanceRegistry
             }
 
             $act->forceFill([...$columns, 'content_digest' => $digest])->save();
+            $this->onTheTrail('revised', $act, $by, ['fields' => array_keys($act->getChanges())]);
         });
 
         return [$act->fresh(), []];
@@ -236,6 +244,7 @@ final class GovernanceRegistry
             }
 
             $act->delete();
+            $this->onTheTrail('discarded', $act, $by);
         });
 
         return [true, []];
@@ -379,6 +388,8 @@ final class GovernanceRegistry
             return [null, ['the_draft_changed_while_it_was_being_recorded']];
         }
 
+        $this->onTheTrail('recorded', $act, $by, ['approval_id' => (int) $consumed->id]);
+
         return [$act->fresh(), []];
     }
 
@@ -446,7 +457,7 @@ final class GovernanceRegistry
             return [null, array_values(array_unique($problems))];
         }
 
-        return $this->approvals->request(
+        return $this->asked($act, $reason, $this->approvals->request(
             ApprovalOperation::GOVERNANCE_ACT_WITHDRAW,
             $by,
             $this->withdrawalPayload($act, $reason),
@@ -455,7 +466,22 @@ final class GovernanceRegistry
             subjectId: (int) $act->id,
             subjectVersion: (string) $act->content_digest,
             idempotencyKey: 'governance_act:'.$act->id.':withdraw:'.hash('sha256', trim($reason)),
-        );
+        ));
+    }
+
+    /**
+     * Keep the words of a request beside the record they are about. The request holds their digest.
+     *
+     * @param  array{0: ?Approval, 1: list<string>}  $answer
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    private function asked(LegalGovernanceAct|LegalGovernanceActRegistration $record, string $reason, array $answer): array
+    {
+        if ($answer[0] !== null) {
+            $record->forceFill(['withdrawal_asked_because' => trim($reason)])->save();
+        }
+
+        return $answer;
     }
 
     /**
@@ -499,6 +525,8 @@ final class GovernanceRegistry
             'settled_by' => $by->id,
             'settled_at' => CarbonImmutable::now(),
         ])->save();
+
+        $this->onTheTrail('withdrawn', $act, $by, ['was_recorded' => $recorded]);
 
         return [$act->fresh(), []];
     }
@@ -565,6 +593,8 @@ final class GovernanceRegistry
             'settled_at' => CarbonImmutable::now(),
         ])->save();
 
+        $this->onTheTrail('superseded', $act, $by, ['superseded_by_act_id' => (int) $successor->id]);
+
         return [$act->fresh(), []];
     }
 
@@ -621,6 +651,9 @@ final class GovernanceRegistry
             'legal_entity_registration_id' => $id('legal_entity_registration_id'),
             'legal_entity_establishment_id' => $id('legal_entity_establishment_id'),
             'supersedes_registration_id' => $id('supersedes_registration_id'),
+            // The paper itself. Named only where there is one, so that a request made before a
+            // proof could carry its paper still matches what it asked for.
+            ...($id('evidence_document_id') === null ? [] : ['evidence_document_id' => $id('evidence_document_id')]),
         ];
     }
 
@@ -713,6 +746,23 @@ final class GovernanceRegistry
     }
 
     /**
+     * What a request to enter a proof of this decision said, for whoever carries it out.
+     *
+     * @return array<string, mixed> empty where the request is about something else
+     */
+    public function askedToAttest(LegalGovernanceAct $act, int $approvalId): array
+    {
+        $payload = Approval::query()
+            ->forOperation(ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST)
+            ->where('subject_type', 'legal_governance_act')
+            ->where('subject_id', $act->id)
+            ->whereKey($approvalId)
+            ->first()?->payload;
+
+        return is_array($payload) ? $payload : [];
+    }
+
+    /**
      * Write the proof.
      *
      * The approval is consumed BEFORE the insert, because the insert trigger demands
@@ -763,6 +813,7 @@ final class GovernanceRegistry
             'authority_reference' => $payload['authority_reference'],
             'instrument_kind' => $payload['instrument_kind'],
             'evidence_reference' => $payload['evidence_reference'],
+            'evidence_document_id' => $payload['evidence_document_id'] ?? null,
             'legal_entity_registration_id' => $payload['legal_entity_registration_id'],
             'legal_entity_establishment_id' => $payload['legal_entity_establishment_id'],
             'supersedes_registration_id' => $payload['supersedes_registration_id'],
@@ -771,6 +822,8 @@ final class GovernanceRegistry
             'recorded_by' => $by->id,
             'recorded_at' => CarbonImmutable::now(),
         ]);
+
+        $this->onTheTrail('proof_recorded', $act, $by, ['proof_id' => (int) $proof->id, 'outcome' => (string) $proof->outcome]);
 
         return [$proof, []];
     }
@@ -879,7 +932,7 @@ final class GovernanceRegistry
             return [null, $problems];
         }
 
-        return $this->approvals->request(
+        return $this->asked($proof, $reason, $this->approvals->request(
             ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW,
             $by,
             $this->proofWithdrawalPayload($proof, $reason),
@@ -887,7 +940,7 @@ final class GovernanceRegistry
             subjectType: 'legal_governance_act_registration',
             subjectId: (int) $proof->id,
             idempotencyKey: 'governance_registration:'.$proof->id.':withdraw:'.hash('sha256', trim($reason)),
-        );
+        ));
     }
 
     /**
@@ -932,7 +985,25 @@ final class GovernanceRegistry
             'withdrawal_reason' => trim($reason),
         ])->save();
 
+        $this->audit->log('legal.governance_act.proof_withdrawn', $proof, context: [
+            'legal_governance_act_id' => (int) $proof->legal_governance_act_id,
+            'was_the_last_proof_of_existence' => $notices !== [],
+        ], actor: $by);
+
         return [$proof->fresh(), [], $notices];
+    }
+
+    /**
+     * Who did what to which act, on the audit trail.
+     *
+     * The kind and never the title, the particulars or the reason: some kinds name the people a
+     * decision is about, and the trail's readers are not the ones who may read those.
+     *
+     * @param  array<string, mixed>  $about
+     */
+    private function onTheTrail(string $what, LegalGovernanceAct $act, User $by, array $about = []): void
+    {
+        $this->audit->log('legal.governance_act.'.$what, $act, context: ['kind' => (string) $act->kind, ...$about], actor: $by);
     }
 
     // ── What the database would refuse, said before it refuses it ────────────────────────
@@ -1157,7 +1228,10 @@ final class GovernanceRegistry
             'kind' => (string) ($attributes['kind'] ?? ''),
             'title' => trim((string) ($attributes['title'] ?? '')),
             'title_ar' => $text('title_ar'),
-            'particulars' => is_array($attributes['particulars'] ?? null) ? $attributes['particulars'] : [],
+            'particulars' => ActReferences::withWhatItSaysNow(
+                $entityId,
+                is_array($attributes['particulars'] ?? null) ? $attributes['particulars'] : [],
+            ),
             'decided_by_body' => $text('decided_by_body'),
             'body_detail' => $text('body_detail'),
             'decision_mode' => (string) ($attributes['decision_mode'] ?? ''),
@@ -1319,6 +1393,12 @@ final class GovernanceRegistry
             GovernanceActKind::CONSTITUTIONAL_AMENDMENT,
             GovernanceActKind::SHAREHOLDER_MEETING,
             GovernanceActKind::INCORPORATION,
+            // Decisions that others carry out: a resolution to appoint a signatory, a merger and the
+            // transfers in it, an expansion and what is opened for it, a liquidation and its steps.
+            GovernanceActKind::RESOLUTION_OTHER,
+            GovernanceActKind::REORGANISATION,
+            GovernanceActKind::EXPANSION_DECISION,
+            GovernanceActKind::LIQUIDATION_COMMENCEMENT,
         ], true)) {
             $problems[] = 'authorising_act_may_not_authorise';
         }
@@ -1421,8 +1501,9 @@ final class GovernanceRegistry
         foreach ([
             'legal_entity_registration_id' => ['legal_entity_registrations', 'unknown:entity_registration'],
             'legal_entity_establishment_id' => ['legal_entity_establishments', 'unknown:establishment'],
+            'evidence_document_id' => ['legal_documents', 'unknown:evidence_document_id'],
         ] as $column => [$table, $key]) {
-            if ($payload[$column] === null) {
+            if (($payload[$column] ?? null) === null) {
                 continue;
             }
 

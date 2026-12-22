@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Everything kept in the shared cache, and what its key is made of.
+ *
+ * The cache has no scope of its own. An answer that depends on who asked is handed to the next reader
+ * unless their access is part of the key, and nothing about the code that reads it back looks wrong.
+ */
+final class CachedAnswersNameTheirReaderTest extends TestCase
+{
+    /**
+     * An answer worked out for somebody, and what its key says about them.
+     *
+     * @var array<string, list<string>>
+     */
+    private const DEPENDS_ON_THE_READER = [
+        'Domain/Analytics/KpiService.php' => ['$context->fingerprint(', '$permissions'],
+        'Domain/Intelligence/Insights/InsightCache.php' => ['$context->fingerprint(', '$permissions'],
+        // Its scope is a snapshot with no fingerprint of its own, so the key writes the parts out.
+        'Domain/Quality/QualityCache.php' => ["':c'.implode('.', \$companies)", "':n'.implode('.', \$connections)", '$permissions'],
+    ];
+
+    /**
+     * The same for everybody, or known only to one person by an unguessable key.
+     *
+     * @var array<string, string>
+     */
+    private const THE_SAME_FOR_EVERYBODY = [
+        'Domain/Access/FederatedToken.php' => 'the public keys of an outside sign-in',
+        'Domain/Access/LoginChallenge.php' => 'half of a sign-in, under the hash of a token only that browser has',
+        'Domain/Ai/Gateway/AiSettings.php' => 'forgets a platform setting it has changed',
+        'Domain/Ai/Gateway/Breaker.php' => 'how often the assistant has failed lately',
+        'Domain/Analytics/KpiCacheVersion.php' => 'a number that moves when new figures arrive',
+        'Domain/Money/CurrencyConverter.php' => 'the currency a company keeps its books in',
+        'Domain/Money/CurrencyPrecision.php' => 'how many decimals each currency has',
+        'Domain/Notifications/Push/GoogleServiceAccount.php' => 'the platform\'s own key for sending to phones',
+        'Domain/Odoo/CircuitBreaker.php' => 'how often a connection has failed lately',
+        'Domain/Platform/PlatformState.php' => 'whether the platform is set up',
+        'Domain/Reporting/Definition/ReportAvailability.php' => 'whether the books hold what a report needs, and never a figure',
+        'Domain/Sync/DataSource.php' => 'whether a connection holds demo rows beside live ones',
+        'Http/Controllers/Api/V1/Auth/LoginController.php' => 'a made-up password hash, so that an unknown name takes as long as a known one',
+        'Models/AppSetting.php' => 'platform settings',
+        'Models/Currency.php' => 'which currencies are in use',
+    ];
+
+    #[Test]
+    public function every_use_of_the_cache_is_listed_with_what_its_key_is_made_of(): void
+    {
+        $found = array_keys($this->uses());
+        $listed = [...array_keys(self::DEPENDS_ON_THE_READER), ...array_keys(self::THE_SAME_FOR_EVERYBODY)];
+        sort($found);
+        sort($listed);
+
+        self::assertSame($listed, $found, 'Say what each key is made of. An answer that depends on who asked carries the fingerprint of their scope.');
+    }
+
+    #[Test]
+    public function what_depends_on_the_reader_says_in_its_key_what_they_may_reach(): void
+    {
+        foreach (self::DEPENDS_ON_THE_READER as $file => $parts) {
+            foreach ($parts as $part) {
+                self::assertStringContainsString($part, $this->uses()[$file] ?? '', "{$file} keeps an answer under a key that does not say for whom it was worked out");
+            }
+        }
+    }
+
+    /** Legal records have readers of their own, so nothing read from them is the same for everybody. */
+    #[Test]
+    public function nothing_read_from_a_legal_record_is_kept_without_the_legal_scope_in_its_key(): void
+    {
+        $unnamed = [];
+
+        foreach ($this->uses() as $file => $source) {
+            $legal = str_starts_with($file, 'Domain/Legal/') || preg_match('/^use App\\\\(Models\\\\Legal|Domain\\\\Legal\\\\)/m', $source) === 1;
+
+            if ($legal && ! str_contains($source, 'cacheFingerprint(')) {
+                $unnamed[] = $file;
+            }
+        }
+
+        self::assertSame([], $unnamed, 'Put LegalEntityContext::cacheFingerprint() in the key of whatever is kept from a legal record.');
+    }
+
+    /** @return array<string, string> file under `app/` => what it says, for each that puts anything in the cache or takes it out */
+    private function uses(): array
+    {
+        static $uses = null;
+
+        if ($uses !== null) {
+            return $uses;
+        }
+
+        $uses = [];
+        $root = realpath(__DIR__.'/../../app').'/';
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $source = str_ends_with((string) $file, '.php') ? (string) file_get_contents((string) $file) : '';
+            // A lock keeps nothing: it has no answer in it to hand to anybody.
+            $kept = preg_match('/\bCache::(?!lock\(|getStore\()\w+\(|\bcache\(|\bCache\\\\(?:Repository|Factory)\b/', $source) === 1;
+
+            // The provider that builds a service hands it the cache and keeps nothing itself.
+            if ($kept && ! str_ends_with((string) $file, 'ProviderFactory.php') && ! str_contains((string) $file, '/Providers/')) {
+                $uses[str_replace($root, '', (string) $file)] = $source;
+            }
+        }
+
+        self::assertNotSame([], $uses);
+
+        return $uses;
+    }
+}

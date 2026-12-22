@@ -18,6 +18,7 @@
  * | `yes_no` | yes, no, or not said |
  * | `several` | any number of `options` |
  * | `words` | any number of words, those in `options` suggested |
+ * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
  */
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
@@ -61,6 +62,11 @@ export function openWith(fields, held = {}) {
 /** The fields on show for these values. */
 export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
 
+/** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
+export const stillNeeded = (fields, values) => shownFields(fields, values)
+    .filter((field) => field.required && Object.keys(sendable([field], values)).length === 0)
+    .map(({ label }) => label);
+
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
 export function sendable(fields, values, held = {}) {
     const body = {};
@@ -86,7 +92,8 @@ export function sendable(fields, values, held = {}) {
             const amount = plainNumber(value);
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
-        } else words(field.key);
+        } else if (field.type === 'pick') put(field.key, value);
+        else words(field.key);
     }
 
     return body;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Tax\TaxDomain;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,20 +34,20 @@ class LegalEntityRegistration extends Model
 
     public const STATUSES = ['pending', 'active', 'suspended', 'deregistered', 'expired'];
 
-    /**
-     * The kinds seen so far. Not a CHECK constraint and not exhaustive: §6 forbids a system where
-     * adding a jurisdiction means changing code, and a jurisdiction may require a registration kind
-     * nobody has met. Validation warns on an unlisted kind and stores it.
-     */
-    public const COMMON_KINDS = [
-        'vat', 'gst', 'sales_tax', 'corporate_tax', 'income_tax', 'withholding',
-        'payroll', 'social_insurance', 'customs', 'excise', 'commercial_licence',
-        'chamber_of_commerce', 'economic_substance', 'digital_services',
-    ];
+    /** The kinds met so far. One outside them is stored too, and reported as unlisted. */
+    public const COMMON_KINDS = LegalRegistrationKind::KNOWN;
 
     protected $table = 'legal_entity_registrations';
 
     protected $guarded = ['id'];
+
+    /** Which tax it is for follows from its kind, unless whoever recorded it said. */
+    protected static function booted(): void
+    {
+        static::saving(static function (self $registration): void {
+            $registration->tax_domain ??= TaxDomain::ofRegistration((string) $registration->kind);
+        });
+    }
 
     protected function casts(): array
     {
@@ -54,6 +56,8 @@ class LegalEntityRegistration extends Model
             'effective_from' => 'date',
             'effective_to' => 'date',
             'filing_period_days' => 'integer',
+            'group_registration' => 'boolean',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -70,6 +74,41 @@ class LegalEntityRegistration extends Model
     public function authority(): BelongsTo
     {
         return $this->belongsTo(LegalAuthority::class, 'authority_id');
+    }
+
+    public function evidenceDocument(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'evidence_document_id');
+    }
+
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /** The fiscal position in the ERP whose foreign tax number bears this registration out. */
+    public function fiscalPosition(): BelongsTo
+    {
+        return $this->belongsTo(FiscalPosition::class, 'fiscal_position_id');
+    }
+
+    /**
+     * Whether this registration covered a day, by the dates recorded for it.
+     *
+     * The rule `CompanyTaxSetting::registeredOn()` states for a company's one tax number: not before
+     * it began, not after it ended, and an end nobody recorded is one that has not come. An
+     * application still pending is nobody's registration yet, whatever date is written on it.
+     */
+    public function coveredOn(string $date): bool
+    {
+        if ($this->status === 'pending') {
+            return false;
+        }
+
+        $from = $this->effective_from ?? $this->registered_on;
+
+        return ($from === null || $from->toDateString() <= $date)
+            && ($this->effective_to === null || $this->effective_to->toDateString() >= $date);
     }
 
     public function scopeActive(Builder $query): Builder

@@ -129,7 +129,6 @@ final class GovernanceActCoverageTest extends TestCase
         self::assertSame([
             GovernanceActKind::COUNTRY_STUDY,
             GovernanceActKind::INCORPORATION,
-            GovernanceActKind::CONSTITUTIONAL_AMENDMENT,
             GovernanceActKind::SIGNATORY_AUTHORITY,
             GovernanceActKind::DELEGATION_OF_AUTHORITY,
             GovernanceActKind::AUTHORITY_REVOCATION,

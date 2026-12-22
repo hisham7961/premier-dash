@@ -180,6 +180,7 @@ final class LawfulPlanning
                 'fact_key' => $spec['fact_key'] ?? null,
                 'derived_key' => $spec['derived_key'] ?? null,
                 'sale_key' => $spec['sale_key'] ?? null,
+                'record_key' => $spec['record_key'] ?? null,
                 'unit' => $spec['unit'] ?? null,
                 'period' => $spec['period'] ?? null,
 

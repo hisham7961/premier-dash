@@ -68,6 +68,16 @@ class LegalTaxCreditController extends LegalTaxLedgerController
         return $this->written($this->credits->supersede($credit, $this->revision($request), $request->user()), 201);
     }
 
+    public function requestRelease(Request $request, LegalTaxCredit $credit): JsonResponse
+    {
+        return $this->requested($this->credits->requestRelease($credit, $request->user(), $this->reason($request)), 201);
+    }
+
+    public function release(Request $request, LegalTaxCredit $credit): JsonResponse
+    {
+        return $this->written($this->credits->release($credit, $request->user(), $this->approvalId($request)), 200);
+    }
+
     protected function refusal(): string
     {
         return (string) __('legal.credit_was_refused');

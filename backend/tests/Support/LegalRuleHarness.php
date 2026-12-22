@@ -53,6 +53,8 @@ trait LegalRuleHarness
 
     private ?User $approver = null;
 
+    private ?User $manager = null;
+
     private ?LegalEntity $entity = null;
 
     private function engine(): ObligationEngine
@@ -156,6 +158,8 @@ trait LegalRuleHarness
                 'type' => RuleInputs::INTEGER,
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+                'label' => 'Staff',
+                'label_ar' => 'الموظفون',
             ],
             // §15's activity question. Read through `code` rather than `label`, the same field the
             // registry's own keys use: comparing a free-text label is the assumed classification
@@ -164,6 +168,19 @@ trait LegalRuleHarness
                 'type' => RuleInputs::STRING,
                 'source' => RuleInputs::FROM_FACT,
                 'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+            // The same question of everything the business does, and of every country it sells into.
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+            'markets' => [
+                'type' => RuleInputs::COUNTRY_CODE,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::MARKET,
+                'reads' => RuleInputs::READS_SET,
             ],
         ];
 
@@ -242,7 +259,7 @@ trait LegalRuleHarness
      * refuses `pack_version_is_already_published`. So every rule is recorded and activated first
      * and the pack is published once, which is also the order a real curator works in.
      *
-     * @param  list<array{expression: array<string, mixed>, outcome?: array<string, mixed>|null, ruleOverrides?: array<string, mixed>, effectiveFrom?: string}>  $specs
+     * @param  list<array{expression: array<string, mixed>, outcome?: array<string, mixed>|null, ruleOverrides?: array<string, mixed>, effectiveFrom?: string, effectiveTo?: string|null}>  $specs
      * @param  array<string, mixed>  $packOverrides
      * @return list<LegalRuleVersion>
      */
@@ -298,6 +315,7 @@ trait LegalRuleHarness
                         : ['form' => 'VAT-201', 'frequency' => 'quarter']
                 ),
                 'effective_from' => $spec['effectiveFrom'] ?? '2026-01-01',
+                'effective_to' => $spec['effectiveTo'] ?? null,
             ], $this->curator());
 
             self::assertSame([], $recordProblems);
@@ -336,8 +354,9 @@ trait LegalRuleHarness
      * call, because publishing a pack version freezes it.
      *
      * @param  array<string, mixed>|null  $outcome
+     * @param  string|null  $until  the last day the exemption itself is the law
      */
-    private function exemptedReturn(?array $outcome = null, string $activityCode = 'cosmetics'): LegalRuleVersion
+    private function exemptedReturn(?array $outcome = null, string $activityCode = 'cosmetics', ?string $until = null): LegalRuleVersion
     {
         [, $exemption] = $this->activeFilingRules([
             [
@@ -352,6 +371,7 @@ trait LegalRuleHarness
                     'obligation_identity' => 'vat.return',
                 ],
                 'outcome' => $outcome ?? ['scope' => 'Cosmetics importers', 'full' => true],
+                'effectiveTo' => $until,
             ],
         ]);
 
@@ -508,6 +528,21 @@ trait LegalRuleHarness
         }
 
         return $this->approver;
+    }
+
+    /** Somebody who may progress obligations, decide on evidence and approve an override of a status. */
+    private function manager(): User
+    {
+        if ($this->manager === null) {
+            $this->seedPermissions();
+            $this->manager = $this->userWith([
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                Permissions::LEGAL_APPROVE_ACTIONS,
+            ]);
+        }
+
+        return $this->manager;
     }
 
     private function entity(): LegalEntity

@@ -36,6 +36,11 @@ class ReportExport extends Model
     /** The states in which a file may exist on disk and so may need pruning. */
     public const HOLDS_A_FILE = [self::COMPLETED];
 
+    /** Why a file is kept past the retention window. See `ReportRunner::hold()`. */
+    public const HELD_FOR_CLOSING = 'closing_package';
+
+    public const HELD_FOR_FILING = 'filing';
+
     /** The states from which the work can still be asked to stop. */
     public const IN_FLIGHT = [self::QUEUED, self::RUNNING];
 
@@ -52,12 +57,27 @@ class ReportExport extends Model
             'completed_at' => 'datetime',
             'queued_at' => 'datetime',
             'cancel_requested_at' => 'datetime',
+            'validation' => 'array',
+            'held_at' => 'datetime',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The legal entities this file is about, as the request that asked for it recorded them.
+     *
+     * @return list<int>
+     */
+    public function legalEntityIds(): array
+    {
+        $filters = is_array($this->filters) ? $this->filters : [];
+        $named = [$filters['legal_entity_id'] ?? null, ...(array) ($filters['legal_entity_ids'] ?? [])];
+
+        return array_values(array_unique(array_map(intval(...), array_filter($named, is_numeric(...)))));
     }
 
     public function isDownloadable(): bool
