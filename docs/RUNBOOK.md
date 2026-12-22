@@ -195,8 +195,8 @@ PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
 compose run --rm php php artisan cache:clear
 # Every lane, by name. `queue:clear redis` on its own clears the `default` lane and nothing
 # else, and the jobs that matter here are on the sync lanes — config/horizon.php supervises
-# sync, sync-2, sync-3, sync-4, notifications, exports and default.
-for lane in sync sync-2 sync-3 sync-4 notifications exports default; do
+# sync, sync-2, sync-3, sync-4, notifications, exports, legal and default.
+for lane in sync sync-2 sync-3 sync-4 notifications exports legal default; do
   compose run --rm php php artisan queue:clear redis --queue="$lane" --force
 done
 
