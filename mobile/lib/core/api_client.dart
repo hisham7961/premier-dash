@@ -567,11 +567,12 @@ class ApiClient {
     ];
 
     final contract = payload['contract'];
+    final said = (locale == 'ar' ? payload['message_ar'] : null) ?? payload['message'];
 
     return ApiException(
       status: response.statusCode,
       code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
-      message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
+      message: '${said ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
       problems: problems,
       details: details,

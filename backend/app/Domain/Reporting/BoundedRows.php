@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
+use App\Domain\Support\RefusedInBoth;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Facades\DB;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 /**
  * Everything that happens *between* two rows of a report.
@@ -60,8 +60,9 @@ final class BoundedRows
                     // A real limit, reported as one. The alternative — letting the worker run
                     // until its own timeout kills it — ends with a row stuck at `running` and
                     // a reader with nothing to read.
-                    throw new UnprocessableEntityHttpException(
-                        "The report was still running after {$elapsed}s, above the {$budgetSeconds}s limit, with {$written} rows written. Narrow the date range."
+                    throw new RefusedInBoth(
+                        "The report was still running after {$elapsed}s, above the {$budgetSeconds}s limit, with {$written} rows written. Narrow the date range.",
+                        "استغرق إعداد التقرير وقتاً أطول من المسموح، وهو {$budgetSeconds} ثانية. اختر فترة أقصر.",
                     );
                 }
             }
@@ -69,8 +70,9 @@ final class BoundedRows
             if ($written > $maxRows) {
                 // The same sentence the runner used to produce after writing the whole file
                 // and throwing it away, now produced at the row that crosses the line.
-                throw new UnprocessableEntityHttpException(
-                    "The report has more than {$maxRows} rows, above the {$maxRows} row limit. Narrow the date range."
+                throw new RefusedInBoth(
+                    "The report has more than {$maxRows} rows, above the {$maxRows} row limit. Narrow the date range.",
+                    "يزيد عدد صفوف التقرير على الحد المسموح، وهو {$maxRows}. اختر فترة أقصر.",
                 );
             }
 

@@ -9,7 +9,9 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
 use App\Domain\Intelligence\Reorder\ReorderPolicy;
 use App\Domain\Intelligence\Reorder\ServiceLevel;
+use App\Domain\Support\RefusedInBoth;
 use App\Http\Controllers\Controller;
+use App\Http\Support\SpokenValidator;
 use App\Models\InventoryThreshold;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -238,30 +240,33 @@ final class ThresholdController extends Controller
                 $set,
             ));
 
-            abort_if($refused !== [], 422, 'A rule scoped to a supplier carries what that supplier '
-                .'constrains — the wait, a minimum order, an order multiple, a budget. '
-                .implode(', ', $refused).' describe a product\'s own risk and are set on the '
-                .'product, its brand or the company.');
+            throw_if($refused !== [], new RefusedInBoth(
+                'A rule scoped to a supplier carries what that supplier '
+                    .'constrains — the wait, a minimum order, an order multiple, a budget. '
+                    .implode(', ', $refused).' describe a product\'s own risk and are set on the '
+                    .'product, its brand or the company.',
+                'لا تحمل قاعدة المورّد إلا ما يحدده المورّد: مدة التوريد وأقل كمية للطلب ومضاعفات الطلب والميزانية. أما ما يلي '
+                    .'فيُحدَّد للمنتج أو علامته أو الشركة: '
+                    .implode('، ', array_map(static fn (string $field): string => SpokenValidator::nameOf($field, 'ar'), $refused)).'.',
+            ));
         }
 
         if (! $set('purchase_budget')) {
             return;
         }
 
-        abort_if(
-            $after('product_id') !== null || $after('product_brand_id') !== null,
-            422,
+        throw_if($after('product_id') !== null || $after('product_brand_id') !== null, new RefusedInBoth(
             'A purchase budget caps a run of orders, so it is set on a company or on one of its '
                 .'suppliers. A budget against a single product or brand would not be a budget.',
-        );
+            'تحدّ ميزانية الشراء من مجموع الطلبات، ولذلك تُحدَّد لشركة أو لأحد مورّديها، لا لمنتج واحد أو علامة واحدة.',
+        ));
 
-        abort_if(
-            $after('company_id') === null,
-            422,
+        throw_if($after('company_id') === null, new RefusedInBoth(
             'A purchase budget is an amount in one company\'s own currency, so the rule carrying '
                 .'it has to name the company. A rule naming no company applies to every company the '
                 .'owner holds, which have no single currency between them.',
-        );
+            'ميزانية الشراء مبلغ بعملة شركة بعينها، فاختر الشركة. القاعدة التي لا تُحدَّد لها شركة تسري على كل الشركات، وليست لها كلها عملة واحدة.',
+        ));
     }
 
     /**

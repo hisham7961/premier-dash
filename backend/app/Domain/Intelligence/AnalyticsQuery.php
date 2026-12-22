@@ -128,19 +128,19 @@ final class AnalyticsQuery implements JsonSerializable
             : null;
 
         if ($metrics === []) {
-            throw new InvalidAnalyticsQuery('metrics', 'Name at least one metric.');
+            throw new InvalidAnalyticsQuery('metrics', 'Name at least one metric.', arabic: 'اختر مؤشراً واحداً على الأقل.');
         }
 
         if (count($metrics) > self::MAX_METRICS) {
-            throw new InvalidAnalyticsQuery('metrics', 'At most '.self::MAX_METRICS.' metrics in one query.');
+            throw new InvalidAnalyticsQuery('metrics', 'At most '.self::MAX_METRICS.' metrics in one query.', arabic: 'يجب ألا يزيد عدد المؤشرات في السؤال الواحد على '.self::MAX_METRICS.'.');
         }
 
         if (count($dimensions) > self::MAX_DIMENSIONS) {
-            throw new InvalidAnalyticsQuery('dimensions', 'At most '.self::MAX_DIMENSIONS.' groupings in one query.');
+            throw new InvalidAnalyticsQuery('dimensions', 'At most '.self::MAX_DIMENSIONS.' groupings in one query.', arabic: 'يجب ألا يزيد عدد طرق التجميع في السؤال الواحد على '.self::MAX_DIMENSIONS.'.');
         }
 
         if (count($dimensions) !== count(array_unique($dimensions))) {
-            throw new InvalidAnalyticsQuery('dimensions', 'The same grouping is named twice.');
+            throw new InvalidAnalyticsQuery('dimensions', 'The same grouping is named twice.', arabic: 'اختيرت طريقة التجميع نفسها مرتين.');
         }
 
         $metrics = array_values(array_unique($metrics));
@@ -154,7 +154,7 @@ final class AnalyticsQuery implements JsonSerializable
             $definition = MetricRegistry::get($id);
 
             if ($user !== null && ! $user->hasPermission($definition->permission)) {
-                throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403);
+                throw new InvalidAnalyticsQuery('metrics', "Your role does not open the metric '{$id}'.", 403, "لا تسمح صلاحياتك بالاطلاع على «{$definition->labelAr}».");
             }
 
             $definitions[$id] = $definition;
@@ -170,6 +170,7 @@ final class AnalyticsQuery implements JsonSerializable
                         'metrics',
                         "The metric '{$definition->id}' is computed from '{$componentId}', which your role does not open.",
                         403,
+                        "يُحسب «{$definition->labelAr}» من «{$component->labelAr}»، ولا تسمح صلاحياتك بالاطلاع عليه.",
                     );
                 }
             }
@@ -183,7 +184,7 @@ final class AnalyticsQuery implements JsonSerializable
             $definition = DimensionRegistry::get($dimension);
 
             if ($definition->unavailable !== null) {
-                throw new InvalidAnalyticsQuery('dimensions', $definition->unavailable['en']);
+                throw new InvalidAnalyticsQuery('dimensions', $definition->unavailable['en'], arabic: $definition->unavailable['ar']);
             }
 
             /*
@@ -203,6 +204,7 @@ final class AnalyticsQuery implements JsonSerializable
                     'dimensions',
                     "Your role does not open the grouping '{$dimension}'.",
                     403,
+                    'لا تسمح صلاحياتك بالتجميع حسب «'.DimensionRegistry::get($dimension)->labelAr.'».',
                 );
             }
 
@@ -215,6 +217,7 @@ final class AnalyticsQuery implements JsonSerializable
                         "'{$metric->label}' cannot be cut by '{$definition->label}'. ".($elsewhere === []
                             ? 'No imported data supports that grouping.'
                             : 'That grouping is only recorded on: '.implode(', ', $elsewhere).'.'),
+                        arabic: "لا يمكن تقسيم «{$metric->labelAr}» حسب «{$definition->labelAr}»، لأن البيانات المستوردة لا تسجّل ذلك.",
                     );
                 }
             }
@@ -244,8 +247,8 @@ final class AnalyticsQuery implements JsonSerializable
              * accepted on a time axis because only SEMI_ADDITIVE was refused.
              */
             foreach ($definitions as $metric) {
-                if (($refusal = self::refusesTimeGrain($metric->id, $grain)) !== null) {
-                    throw new InvalidAnalyticsQuery('grain', $refusal);
+                if (($refusal = self::whyNotOverTime($metric->id, $grain)) !== null) {
+                    throw new InvalidAnalyticsQuery('grain', $refusal['en'], arabic: $refusal['ar']);
                 }
             }
 
@@ -255,6 +258,7 @@ final class AnalyticsQuery implements JsonSerializable
                 throw new InvalidAnalyticsQuery(
                     'grain',
                     "A {$grain} grain over this period produces {$buckets} points. Choose a coarser grain or a shorter period.",
+                    arabic: "بهذا التقسيم ينتج عن هذه الفترة {$buckets} نقطة، وهذا أكثر مما يُعرض. اختر تقسيماً أوسع أو فترة أقصر.",
                 );
             }
         }
@@ -279,11 +283,11 @@ final class AnalyticsQuery implements JsonSerializable
             $subject = self::changeSortOf($sortMetric)['metric'] ?? $sortMetric;
 
             if (! isset($definitions[$subject])) {
-                throw new InvalidAnalyticsQuery('sort', "Cannot sort by '{$sortMetric}', which is not among the metrics requested.");
+                throw new InvalidAnalyticsQuery('sort', "Cannot sort by '{$sortMetric}', which is not among the metrics requested.", arabic: 'رتّب النتائج بأحد المؤشرات المختارة.');
             }
 
             if (! $definitions[$subject]->sortable) {
-                throw new InvalidAnalyticsQuery('sort', "'{$subject}' cannot be sorted on.");
+                throw new InvalidAnalyticsQuery('sort', "'{$subject}' cannot be sorted on.", arabic: "لا يمكن الترتيب حسب «{$definitions[$subject]->labelAr}».");
             }
         }
 
@@ -370,6 +374,12 @@ final class AnalyticsQuery implements JsonSerializable
      */
     public static function refusesTimeGrain(string $metricId, string $grain): ?string
     {
+        return self::whyNotOverTime($metricId, $grain)['en'] ?? null;
+    }
+
+    /** @return array{en: string, ar: string}|null */
+    private static function whyNotOverTime(string $metricId, string $grain): ?array
+    {
         if (! MetricRegistry::has($metricId)) {
             return null;
         }
@@ -384,13 +394,19 @@ final class AnalyticsQuery implements JsonSerializable
             $part = MetricRegistry::get($partId);
 
             if (! Aggregation::allowsTimeGrain($part->aggregation) || FactSource::isSnapshot($part->source)) {
-                return "'{$part->label}' is a balance, not a flow. It cannot be plotted over time, "
-                    .'because the same stock would be counted again on every date.';
+                return [
+                    'en' => "'{$part->label}' is a balance, not a flow. It cannot be plotted over time, "
+                        .'because the same stock would be counted again on every date.',
+                    'ar' => "«{$part->labelAr}» رصيد قائم الآن وليس حركة على مدى فترة، فلا يُرسم على مدى الزمن.",
+                ];
             }
 
             if ($grain === Grain::HOUR && ! FactSource::supportsHour($part->source)) {
-                return "'{$part->label}' is measured on a date that carries no time of day, so it "
-                    .'cannot be grouped by hour.';
+                return [
+                    'en' => "'{$part->label}' is measured on a date that carries no time of day, so it "
+                        .'cannot be grouped by hour.',
+                    'ar' => "يُسجَّل «{$part->labelAr}» بتاريخ لا ساعة فيه، فلا يُقسَّم على الساعات.",
+                ];
             }
         }
 
@@ -506,6 +522,7 @@ final class AnalyticsQuery implements JsonSerializable
                     'filters',
                     "Your role does not open the grouping '{$dimension}'.",
                     403,
+                    'لا تسمح صلاحياتك بالتجميع حسب «'.DimensionRegistry::get($dimension)->labelAr.'».',
                 );
             }
 

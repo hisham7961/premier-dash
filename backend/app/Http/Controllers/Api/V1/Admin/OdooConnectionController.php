@@ -357,7 +357,7 @@ final class OdooConnectionController extends Controller
             $this->audit->log('admin.odoo_connection_destructive_rejected', $connection, context: ['reason' => 'bad_password']);
 
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 
@@ -474,7 +474,7 @@ final class OdooConnectionController extends Controller
             $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
 
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 
@@ -528,7 +528,7 @@ final class OdooConnectionController extends Controller
 
         if (! Hash::check($request->string('current_password')->value(), $request->user()->password)) {
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 

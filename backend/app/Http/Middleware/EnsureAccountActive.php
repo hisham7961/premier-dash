@@ -36,6 +36,7 @@ final class EnsureAccountActive
             return response()->json([
                 'error' => 'account_disabled',
                 'message' => 'This account has been deactivated.',
+                'message_ar' => 'أُوقف هذا الحساب.',
             ], 401);
         }
 
