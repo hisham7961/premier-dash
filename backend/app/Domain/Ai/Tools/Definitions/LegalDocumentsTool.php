@@ -16,7 +16,9 @@ use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Workspace\DocumentReading;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
@@ -134,7 +136,7 @@ final class LegalDocumentsTool implements AiTool
                     'document_id' => $id,
                     'words_can_be_read' => false,
                     'why_not' => $why,
-                    'disclosure' => $this->disclosed([], __('legal_answers.words_withheld', [], 'en'), __('legal_answers.words_withheld', [], 'ar'))->toArray(),
+                    'disclosure' => $this->disclosed([], $document, __('legal_answers.words_withheld', [], 'en'), __('legal_answers.words_withheld', [], 'ar'))->toArray(),
                 ],
                 classification: Classification::INTERNAL,
                 sources: $why === DocumentReading::COMPANY_NOT_REACHED ? [] : [$this->source($id, (string) $document->classification, $context, (int) $document->legal_entity_id)],
@@ -164,7 +166,7 @@ final class LegalDocumentsTool implements AiTool
                 'parts' => count($parts),
                 'contains_text_addressed_to_an_assistant' => $attempts !== [],
                 'contents' => Quoted::envelope('document '.$id, $this->describe($document, $reading, $index, count($parts)), $words),
-                'disclosure' => $this->disclosed([$this->source($id, (string) $document->classification, $context, (int) $document->legal_entity_id)])->toArray(),
+                'disclosure' => $this->disclosed([$this->source($id, (string) $document->classification, $context, (int) $document->legal_entity_id)], $document)->toArray(),
             ],
             classification: Classification::CONFIDENTIAL,
             entities: $this->documents->namedIn($document, $context->isArabic()),
@@ -189,12 +191,14 @@ final class LegalDocumentsTool implements AiTool
 
     /**
      * A paper is evidence and not law, so no rule version is ever named here and nothing is settled.
+     * The day is the one it is where the paper belongs, and the business's own for a list of them.
      *
      * @param  list<array<string, mixed>>  $evidence
      */
-    private function disclosed(array $evidence, ?string $why = null, ?string $whyAr = null): LegalDisclosure
+    private function disclosed(array $evidence, ?LegalDocument $of = null, ?string $why = null, ?string $whyAr = null): LegalDisclosure
     {
-        $today = now()->toDateString();
+        $entity = $of?->loadMissing('legalEntity')->legalEntity;
+        $today = ($entity === null ? BusinessTime::today() : (new EntityClock)->today($entity))->toDateString();
 
         return LegalGround::disclosure(
             evidence: $evidence,
