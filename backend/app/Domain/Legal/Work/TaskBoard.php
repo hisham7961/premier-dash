@@ -10,9 +10,12 @@ use App\Models\ComplianceRequirement;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalOutwardAttempt;
 use App\Models\LegalRisk;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
@@ -153,6 +156,9 @@ final class TaskBoard
                 'state' => Task::OPEN,
                 'target_on' => $attributes['target_on'] ?? null,
                 'created_by' => $by?->id,
+                // Said by the caller where it is not a person at a screen. Nobody named means a schedule.
+                'origin' => $attributes['origin'] ?? ($by === null ? Task::BY_A_SCHEDULE : Task::BY_A_PERSON),
+                'legal_officer_run_id' => $attributes['legal_officer_run_id'] ?? null,
 
                 // All three or none: an assignment with no assigner is work that appeared on
                 // somebody's list with nobody accountable for putting it there.
@@ -467,8 +473,9 @@ final class TaskBoard
             ];
         }
 
-        // Work that comes round belongs to whoever it was set up for, company included.
-        if ($subject instanceof LegalStandingTask) {
+        // Work that comes round belongs to whoever it was set up for, company included, and so does an
+        // attempt to act outside that nobody has heard back about.
+        if ($subject instanceof LegalStandingTask || $subject instanceof LegalOutwardAttempt) {
             return [
                 Task::SCOPE_LEGAL_ENTITY,
                 [
@@ -496,6 +503,17 @@ final class TaskBoard
             return [
                 Task::SCOPE_GLOBAL,
                 ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalOfficerProposal || $subject instanceof LegalEntityRegistration) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
                 [],
             ];
         }

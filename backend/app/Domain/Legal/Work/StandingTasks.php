@@ -188,6 +188,7 @@ final class StandingTasks
             'title' => $standing->title,
             'detail' => $standing->detail,
             'target_on' => $standing->days_to_do_it === null ? null : $today->addDays((int) $standing->days_to_do_it)->toDateString(),
+            'origin' => Task::BY_A_SCHEDULE,
         ], $owner, $assignee);
 
         if (! $task instanceof Task) {

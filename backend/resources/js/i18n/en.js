@@ -10763,6 +10763,23 @@ export default {
                     standing_task_set: 'Repeating task set up',
                     standing_task_changed: 'Repeating task changed',
                     standing_task_removed: 'Repeating task removed',
+                    officer: {
+                        leave_given: 'Legal officer given leave to work by itself',
+                        leave_ended: 'Leave for the legal officer taken back',
+                        run_ended: 'Run of the legal officer ended',
+                    },
+                    officer_proposal: {
+                        accepted: 'Suggestion of the legal officer taken up',
+                        declined: 'Suggestion of the legal officer declined',
+                    },
+                    outward: {
+                        blocked: 'Attempt to act outside stopped',
+                        handed_over: 'Something handed over outside',
+                        no_answer: 'Something handed over outside, no answer came back',
+                    },
+                    outward_outcome: {
+                        recorded: 'Recorded that something was done outside',
+                    },
                     settings_changed: 'Legal settings changed',
                     module: {
                         turned_on: 'Part of the compliance center turned on',

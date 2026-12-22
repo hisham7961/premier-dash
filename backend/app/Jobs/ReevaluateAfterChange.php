@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityChange;
 use App\Models\LegalMonitoringRun;
@@ -27,11 +28,14 @@ use Throwable;
  * Nothing is carried from the moment of the change. The entity, its companies and its facts are all
  * read again here, so a link taken back in between is already gone.
  */
-class ReevaluateAfterChange implements ShouldBeUnique, ShouldQueue
+class ReevaluateAfterChange implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> Its turn is taken before the work. What broke is on the run, and the nightly evaluation follows. */
+    public array $backoff = [];
 
     public int $timeout = 300;
 
@@ -39,7 +43,7 @@ class ReevaluateAfterChange implements ShouldBeUnique, ShouldQueue
         public readonly int $legalEntityId,
         public readonly int $changeId,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     /**

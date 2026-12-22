@@ -11,6 +11,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -140,7 +141,19 @@ class AuditLogger
         'legal.filing_outcome_recorded',
         'legal.filing_sending_failed',
         'legal.filing_address_allowed',
+
+        // Everything that was tried outside, whether it was stopped here or not, and what somebody
+        // says was done there. And leave for the legal officer to work by itself.
+        'legal.outward.blocked',
+        'legal.outward.handed_over',
+        'legal.outward.no_answer',
+        'legal.outward_outcome.recorded',
+        'legal.officer.leave_given',
+        'legal.officer.leave_ended',
     ];
+
+    /** Set while a run of the legal officer is at work, and carried by whatever it puts in a queue. */
+    public const ACTING_RUN = 'legal_officer_run_id';
 
     public function __construct(private readonly ?Request $request = null) {}
 
@@ -165,6 +178,14 @@ class AuditLogger
             // belongs to, whether or not the caller remembered either.
             $context += ['legal_entity_id' => $entityId];
             $companyId ??= self::companyFor($entityId, $subject);
+        }
+
+        // What a run of the legal officer does, it does on somebody's authority and not by their hand.
+        // The entry names both.
+        $run = Context::get(self::ACTING_RUN);
+
+        if (is_int($run)) {
+            $context += [self::ACTING_RUN => $run];
         }
 
         $entry = AuditLog::create([

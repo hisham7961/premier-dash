@@ -377,6 +377,8 @@ return [
         'legal.correspondence.send' => 'Send correspondence to an authority',
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.payment.authorise' => 'Authorise a payment',
+        'legal.contract.sign' => 'Sign a contract',
+        'legal.procedure.perform' => 'Do something outside for the company',
         'legal.policy.enforcement_activate' => 'Turn a guardrail refusal on or off, or change it',
         'legal.policy.change' => 'Change a guardrail policy that refuses nothing',
         'legal.guardrail.release' => 'Release a held operation, once',
