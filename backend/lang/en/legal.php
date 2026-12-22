@@ -13,7 +13,6 @@ declare(strict_types=1);
 return [
     'entity_not_found' => 'That legal entity was not found.',
     'entity_rejected' => 'That legal entity could not be saved.',
-    'link_rejected' => 'That link could not be changed.',
     'fact_rejected' => 'That fact could not be recorded.',
 
     // §8's source registry. A source that does not exist and one that has simply not been

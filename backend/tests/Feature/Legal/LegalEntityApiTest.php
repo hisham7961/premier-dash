@@ -427,7 +427,7 @@ final class LegalEntityApiTest extends TestCase
         // And verifying twice is a conflict, not a silent success.
         $this->asToken(
             $token, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies/'.$link['id'].'/verify',
-        )->assertStatus(409);
+        )->assertStatus(409)->assertJsonPath('reasons.0.text', trans('legal_entities.problems.not_proposed', [], 'en'));
     }
 
     #[Test]
@@ -447,7 +447,10 @@ final class LegalEntityApiTest extends TestCase
             'POST',
             '/api/v1/legal/entities/'.$other->id.'/companies',
             ['company_id' => $first->id],
-        )->assertStatus(409)->assertJsonPath('problems', ['company_belongs_to_another_legal_entity']);
+        )->assertStatus(409)
+            ->assertJsonPath('problems', ['company_belongs_to_another_legal_entity'])
+            ->assertJsonPath('reasons.0.text', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'en'))
+            ->assertJsonPath('reasons.0.text_ar', trans('legal_entities.problems.company_belongs_to_another_legal_entity', [], 'ar'));
 
         $this->assertSame($taken->id, (int) LegalEntityCompany::query()
             ->withoutLegalEntityScope()->live()->first()?->legal_entity_id);

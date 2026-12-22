@@ -1029,7 +1029,7 @@ export default {
             },
             accountLabel: 'Name for the account',
             accountNumber: 'Account number or IBAN',
-            accountHint: 'Only its last four characters are shown afterwards.',
+            accountHint: 'It is shown only to those who have the permission to see sensitive parties.',
             updateList: 'Update the documents',
         },
         lifecycle: {

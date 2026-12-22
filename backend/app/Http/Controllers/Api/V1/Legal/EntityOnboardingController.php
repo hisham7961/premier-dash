@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;
 use App\Domain\Legal\Profile\Gap;
@@ -15,7 +15,6 @@ use App\Http\Support\EntityTwin;
 use App\Http\Support\Words;
 use App\Models\Company;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityCompany;
 use App\Models\LegalOnboarding;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +32,7 @@ final class EntityOnboardingController extends EntityRecordController
     public function __construct(
         AuditLogger $audit,
         private readonly Onboarding $onboarding,
-        private readonly CompanyContext $companies,
+        private readonly LegalEntityDirectory $directory,
     ) {
         parent::__construct($audit);
     }
@@ -43,13 +42,12 @@ final class EntityOnboardingController extends EntityRecordController
     {
         $begun = LegalOnboarding::query()->unfinished()->with(['legalEntity', 'startedBy'])->orderByDesc('updated_at')->get()
             ->filter(static fn (LegalOnboarding $row): bool => $row->legalEntity !== null);
-        $granted = $this->companies->grantedIds();
-        $taken = LegalEntityCompany::query()->whereIn('company_id', $granted)->live()->pluck('company_id')->map(intval(...))->all();
+        $free = $this->directory->unclaimed(Company::query()->where('is_active', true)->pluck('id')->map(intval(...))->all());
 
         return response()->json([
             'data' => [
                 'unfinished' => $begun->map(fn (LegalOnboarding $row): array => $this->begun($row))->values()->all(),
-                'companies' => Company::query()->whereKey(array_diff($granted, $taken))->where('is_active', true)->orderBy('name')->get()
+                'companies' => Company::query()->whereKey($free)->orderBy('name')->get()
                     ->map(static fn (Company $company): array => [
                         'id' => (int) $company->id, 'name' => $company->name,
                         'legal_name' => $company->legal_name, 'country_code' => $company->country_code, 'currency' => $company->currency_code,

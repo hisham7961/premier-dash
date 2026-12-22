@@ -103,6 +103,8 @@ return [
         'say_why' => 'Say what it is waiting for, so whoever opens this next knows.',
         'a_part_was_not_gone_through' => 'Some parts have not been opened yet. Go through each one, or say it is for later.',
         'already_linked' => 'This Odoo company already belongs to this record.',
+        'not_proposed' => 'This was already confirmed, or taken back. There is nothing left to confirm.',
+        'not_linked' => 'This Odoo company no longer belongs to this record.',
         'company_belongs_to_another_legal_entity' => 'This Odoo company already has a record here.',
     ],
 

@@ -1097,7 +1097,7 @@ export default {
             },
             accountLabel: 'اسم للحساب',
             accountNumber: 'رقم الحساب أو الآيبان',
-            accountHint: 'لا تظهر منه بعد ذلك إلا آخر أربع خانات.',
+            accountHint: 'لا يظهر إلا لمن لديه صلاحية الاطلاع على الأطراف الحساسة.',
             updateList: 'تحديث المستندات',
         },
         lifecycle: {
