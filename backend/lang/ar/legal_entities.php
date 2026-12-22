@@ -44,6 +44,10 @@ return [
         'dated_on_or_before_what_it_replaces' => 'ما يليه هذا بدأ في ذلك اليوم أو بعده. اختر يوما لاحقا، أو بيّن أن القيد السابق كان خطأ.',
 
         'over_one_hundred' => 'بهذا تتجاوز حصص هذه الفئة مئة في المئة.',
+        'no_longer_held' => 'كانت هذه الحصة قد انتهت قبل ذلك.',
+        'more_than_they_hold' => 'هذا أكثر مما يملكه.',
+        'the_same_holder' => 'المتنازل والمتلقي شخص واحد.',
+        'another_class' => 'تلك الحصة من فئة أسهم أخرى.',
         'not_the_functional_currency' => 'يُدوَّن رأس المال بالعملة التي تمسك بها الشركة حساباتها.',
         'more_than_was_authorised' => 'المُصدَر أكثر من المصرَّح به.',
         'more_than_was_issued' => 'المدفوع أكثر من المُصدَر.',
@@ -98,6 +102,7 @@ return [
         'functional_currency' => 'عملة حساباتها',
         'registration_number' => 'رقم السجل',
         'formation_date' => 'تاريخ التأسيس',
+        'registered_address' => 'العنوان المسجل',
         'establishment' => 'المواقع التي تعمل منها',
         'tax_registration' => 'التسجيلات الضريبية',
         'shareholder' => 'المساهمون',
@@ -206,6 +211,8 @@ return [
         'paid_up_amount' => 'رأس المال المدفوع',
         'shares' => 'عدد الأسهم',
         'nominal_value' => 'القيمة الاسمية للسهم',
+        'address' => 'العنوان',
+        'address_ar' => 'العنوان بالعربية',
     ],
 
     'choices' => [

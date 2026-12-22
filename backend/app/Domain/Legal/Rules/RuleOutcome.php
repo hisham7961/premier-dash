@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Tax\TaxType;
 use Brick\Math\BigDecimal;
 
@@ -73,11 +74,20 @@ final class RuleOutcome
      */
     public const LOSS_RELIEF = 'loss_relief';
 
+    /**
+     * How much of a company has to be represented for its owners to decide anything, and how long
+     * before the day they have to be told.
+     *
+     * A law's to state, and different for an ordinary meeting and an extraordinary one. Without an
+     * approved rule of this kind a meeting's quorum is unknown, whoever was in the room.
+     */
+    public const MEETING_QUORUM = 'meeting_quorum';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
-        self::LOSS_RELIEF,
+        self::LOSS_RELIEF, self::MEETING_QUORUM,
     ];
 
     /**
@@ -139,7 +149,8 @@ final class RuleOutcome
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
-     * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
+     * `month` (1-12), `day` (1-28, so a date exists in every month of every year), `body` (who met,
+     * as a recorded decision names them).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -255,6 +266,16 @@ final class RuleOutcome
             'dated_by' => ['rule_key', false],
         ],
 
+        self::MEETING_QUORUM => [
+            // Of the whole company, as a percentage.
+            'share' => ['decimal', true],
+            'unit' => ['unit', true],
+            // Left out where the law says one thing for every meeting.
+            'body' => ['body', false],
+            'notice_days' => ['integer', false],
+            'basis' => ['text', false],
+        ],
+
         self::RECORD_KEEPING => [
             'years' => ['integer', false],
             'months' => ['integer', false],
@@ -330,6 +351,7 @@ final class RuleOutcome
             'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
             'carry_term' => is_string($value) && in_array($value, self::CARRY_TERMS, true) ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
+            'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
@@ -400,6 +422,16 @@ final class RuleOutcome
 
             if ($has('cap') && ! self::isAShareOfAWhole($outcome['cap'])) {
                 $problems[] = 'a_ceiling_is_between_0_and_100:loss_relief';
+            }
+        }
+
+        if ($kind === self::MEETING_QUORUM) {
+            if ($has('unit') && $outcome['unit'] !== 'percent') {
+                $problems[] = 'a_quorum_is_a_percentage:meeting_quorum';
+            }
+
+            if ($has('share') && ! self::isAShareOfAWhole($outcome['share'])) {
+                $problems[] = 'a_quorum_is_between_0_and_100:meeting_quorum';
             }
         }
 

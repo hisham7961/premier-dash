@@ -86,6 +86,7 @@ class EntityFactController extends EntityRecordController
             'correction' => $said->isCorrection,
             'caused_by_act_id' => $said->causedByActId,
         ], $this->actor($request));
+        $this->workOutAgain($entity);
 
         return response()->json(['data' => $this->records($request)->fact($fact->refresh())], 201);
     }
@@ -186,6 +187,7 @@ class EntityFactController extends EntityRecordController
             'fact_key' => $row->fact_key,
             'effective_to' => $row->effective_to?->toDateString(),
         ], $this->actor($request));
+        $this->workOutAgain((int) $row->legal_entity_id);
 
         return response()->json(['data' => $this->records($request)->fact($row)]);
     }

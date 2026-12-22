@@ -14,8 +14,10 @@ use App\Models\LegalEntityChange;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -96,6 +98,15 @@ final class FactRegister
             // Correcting a row that something later already followed: the right one takes its place
             // in the middle, and ends where the wrong one did.
             $effectiveTo ??= $said->isCorrection ? $earlier?->effective_to?->toDateString() : null;
+            // Filling in what was true before something already on record: it ran until that began.
+            $next = $said->isCorrection ? null : $this->stateAfter($entity, $key, $value, $said->effectiveOn);
+            $until = $next === null ? null : CarbonImmutable::parse($next->effective_from)->subDay()->toDateString();
+
+            if ($until !== null && $effectiveTo !== null && $effectiveTo > $until) {
+                return [null, ['out_of_order:effective_to'], []];
+            }
+
+            $effectiveTo ??= $until;
 
             $over = $key === LegalFactKey::SHAREHOLDER
                 ? $this->overTheWhole($entity, $value, $said, $effectiveTo, $earlier)
@@ -110,6 +121,10 @@ final class FactRegister
 
             if ($earlier !== null) {
                 $action = $this->close($earlier, $fact, $said, $by);
+            }
+
+            if ($next !== null) {
+                $fact->forceFill(['superseded_by_id' => $next->id])->save();
             }
 
             $this->changes->write(
@@ -164,18 +179,23 @@ final class FactRegister
         }
 
         return $this->closing($entityId, $factId, function (LegalEntity $entity, LegalEntityFact $fact) use ($reason, $by): array {
-            $before = $this->replacedBy($fact);
+            $dayBefore = $fact->effective_from->copy()->subDay()->toDateString();
+            // What this row closed runs on to wherever this row ran. One that had already ended
+            // before this began ended for a reason of its own.
+            [$closedByThis, $endedBefore] = $this->replacedBy($fact)->partition(
+                static fn (LegalEntityFact $before): bool => $before->effective_to?->toDateString() === $dayBefore,
+            );
 
-            if ($before !== null) {
-                $closedByThis = $before->effective_to?->toDateString() === $fact->effective_from->copy()->subDay()->toDateString();
-
-                // It runs on to wherever this row ran, where this row is what closed it. One that
-                // had already ended before this began ended for a reason of its own.
-                $before->forceFill([
-                    'superseded_by_id' => $fact->superseded_by_id,
-                    'effective_to' => $closedByThis ? $fact->effective_to : $before->effective_to,
-                ])->save();
+            if ($this->wouldPassTheWhole($entity, $closedByThis, $fact)) {
+                return [null, ['over_one_hundred:fact']];
             }
+
+            $closedByThis->each(static fn (LegalEntityFact $before): bool => $before->forceFill([
+                'superseded_by_id' => $fact->superseded_by_id, 'effective_to' => $fact->effective_to,
+            ])->save());
+            $endedBefore->each(static fn (LegalEntityFact $before): bool => $before->forceFill([
+                'superseded_by_id' => $fact->superseded_by_id,
+            ])->save());
 
             $fact->forceFill(['withdrawn_at' => CarbonImmutable::now(), 'closed_by' => $by->id, 'closing_note' => trim($reason)])->save();
             $this->changes->write(
@@ -215,9 +235,11 @@ final class FactRegister
                 'verified_at' => CarbonImmutable::now(),
                 'evidence_document_id' => $evidenceDocumentId ?? $fact->evidence_document_id,
             ])->save();
-            // A rule reads an asserted fact and a verified one alike, so this asks for nothing.
+            // A rule reads most facts alike whoever stands behind them. What a business does and where
+            // it sells it reads only once somebody has checked, so checking one of those changes answers.
             $this->changes->write(
-                $entity, LegalEntityChange::FACT, (int) $fact->id, (string) $fact->fact_key, LegalEntityChange::VERIFIED, $said, $by, material: false,
+                $entity, LegalEntityChange::FACT, (int) $fact->id, (string) $fact->fact_key, LegalEntityChange::VERIFIED, $said, $by,
+                material: LegalFactKey::needsVerification((string) $fact->fact_key),
             );
 
             return [$fact->fresh(), []];
@@ -303,7 +325,7 @@ final class FactRegister
             return LegalEntityChange::REPLACED;
         }
 
-        $before = $this->replacedBy($earlier);
+        $replaced = $this->replacedBy($earlier);
 
         if ($earlier->superseded_by_id !== null) {
             $by->forceFill(['superseded_by_id' => $earlier->superseded_by_id])->save();
@@ -317,15 +339,16 @@ final class FactRegister
         ])->save();
 
         // What the wrong row had replaced ran until the right one begins.
-        $before?->forceFill([
+        $replaced->each(static fn (LegalEntityFact $before): bool => $before->forceFill([
             'superseded_by_id' => $by->id,
             'effective_to' => $said->dayBefore(),
-        ])->save();
+        ])->save());
 
         return LegalEntityChange::CORRECTED;
     }
 
-    private function entity(int $entityId): ?LegalEntity
+    /** The entity, where the reader's scope reaches it. */
+    public function entity(int $entityId): ?LegalEntity
     {
         return $this->entities->allows($entityId) ? LegalEntity::query()->whereKey($entityId)->first() : null;
     }
@@ -347,7 +370,7 @@ final class FactRegister
      * @param  array<string, mixed>  $value
      * @return list<string>
      */
-    private function referenceProblems(LegalEntity $entity, string $key, array $value, User $by): array
+    public function referenceProblems(LegalEntity $entity, string $key, array $value, User $by): array
     {
         $problems = [];
 
@@ -394,7 +417,9 @@ final class FactRegister
             return $said->isCorrection ? [null, ['missing:supersedes']] : [null, []];
         }
 
-        if ($earlier->withdrawn_at !== null || ($earlier->superseded_by_id !== null && ! $said->isCorrection)) {
+        // Named by the writer, a row that something has followed is not the one they mean. Found by the
+        // day, it is the one that stood then, and what is recorded now goes in after it.
+        if ($earlier->withdrawn_at !== null || ($replaces !== null && $earlier->superseded_by_id !== null && ! $said->isCorrection)) {
             return [null, ['already_replaced:supersedes']];
         }
 
@@ -412,9 +437,11 @@ final class FactRegister
             return [null, ['dated_on_or_before_what_it_replaces:effective_from']];
         }
 
-        $before = $said->isCorrection ? $this->replacedBy($earlier) : null;
+        $began = $said->isCorrection
+            ? $this->replacedBy($earlier)->max(static fn (LegalEntityFact $before): string => $before->effective_from->toDateString())
+            : null;
 
-        if ($before !== null && $said->effectiveOn <= $before->effective_from->toDateString()) {
+        if ($began !== null && $said->effectiveOn <= $began) {
             return [null, ['dated_on_or_before_what_it_replaces:effective_from']];
         }
 
@@ -436,22 +463,72 @@ final class FactRegister
             ->where('legal_entity_id', $entity->id)
             ->ofKind($key)
             ->authoritative()
-            ->current()
             ->effectiveOn($on)
             ->orderByDesc('effective_from')->orderByDesc('id')
             ->get()
             ->first(static fn (LegalEntityFact $row): bool => LegalFactKey::isTheSameState($key, $row->value ?? [], $value));
     }
 
-    /** The row a given one had replaced, if any. */
-    private function replacedBy(LegalEntityFact $fact): ?LegalEntityFact
+    /** The first row of the same state that begins after a day, for the kinds that keep one state. */
+    private function stateAfter(LegalEntity $entity, string $key, array $value, string $on): ?LegalEntityFact
+    {
+        if (! LegalFactKey::recordsOneStateOverTime($key)) {
+            return null;
+        }
+
+        return LegalEntityFact::query()
+            ->where('legal_entity_id', $entity->id)
+            ->ofKind($key)
+            ->authoritative()
+            ->whereNull('withdrawn_at')
+            ->whereDate('effective_from', '>', $on)
+            ->orderBy('effective_from')->orderBy('id')
+            ->get()
+            ->first(static fn (LegalEntityFact $row): bool => LegalFactKey::isTheSameState($key, $row->value ?? [], $value));
+    }
+
+    /**
+     * The rows a given one had replaced. More than one where a holding passed whole to somebody who
+     * already held something: both of theirs became this.
+     *
+     * @return Collection<int, LegalEntityFact>
+     */
+    private function replacedBy(LegalEntityFact $fact): Collection
     {
         return LegalEntityFact::query()
             ->where('legal_entity_id', $fact->legal_entity_id)
             ->where('superseded_by_id', $fact->id)
             ->whereNull('withdrawn_at')
             ->where('provenance', '!=', LegalFactKey::AI_PROPOSED)
-            ->first();
+            ->orderBy('id')
+            ->get()->toBase();
+    }
+
+    /**
+     * Whether holdings that stand again, because what replaced them is taken back, no longer fit.
+     *
+     * Half of a transfer taken back on its own would leave the same shares with both of them.
+     *
+     * @param  Collection<int, LegalEntityFact>  $again
+     */
+    private function wouldPassTheWhole(LegalEntity $entity, Collection $again, LegalEntityFact $taken): bool
+    {
+        if ($taken->fact_key !== LegalFactKey::SHAREHOLDER || $again->isEmpty()) {
+            return false;
+        }
+
+        $together = $again->reduce(
+            static fn (BigDecimal $sum, LegalEntityFact $row): BigDecimal => $sum->plus(FactField::decimal($row->value['percentage'] ?? null) ?? 0),
+            BigDecimal::zero(),
+        );
+
+        return OwnershipRegister::overTheWhole(
+            (int) $entity->id,
+            ['percentage' => (string) $together] + ($again->first()->value ?? []),
+            $taken->effective_from->toDateString(),
+            $taken->effective_to?->toDateString(),
+            [(int) $taken->id, ...$again->map(static fn (LegalEntityFact $row): int => (int) $row->id)->all()],
+        ) !== null;
     }
 
     /**
@@ -503,8 +580,8 @@ final class FactRegister
     private function overTheWhole(LegalEntity $entity, array $value, Statement $said, ?string $effectiveTo, ?LegalEntityFact $earlier): ?array
     {
         $corrected = $earlier !== null && $said->isCorrection;
-        // The row that will end the day before: the one this follows, or the one the wrong row had.
-        $ending = $corrected ? $this->replacedBy($earlier) : $earlier;
+        // What will end the day before: the row this follows, or those the wrong row had.
+        $ending = $corrected ? $this->replacedBy($earlier) : collect($earlier === null ? [] : [$earlier]);
 
         return OwnershipRegister::overTheWhole(
             (int) $entity->id,
@@ -512,7 +589,7 @@ final class FactRegister
             $said->effectiveOn,
             $effectiveTo,
             $corrected ? [(int) $earlier->id] : [],
-            $ending === null ? [] : [(int) $ending->id => $said->dayBefore()],
+            $ending->mapWithKeys(static fn (LegalEntityFact $row): array => [(int) $row->id => $said->dayBefore()])->all(),
         );
     }
 

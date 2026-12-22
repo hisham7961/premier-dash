@@ -110,6 +110,7 @@ final class RegistrationRegister
                 ...$this->problemsWith($entity, $given, $registration),
                 ...self::sayingProblems($said),
                 ...$said->problemsFor((int) $entity->id, self::DECISIONS),
+                ...RecordHistory::orderProblems($registration, LegalEntityChange::REGISTRATION, $moved, $said),
             ];
 
             if ($problems !== []) {

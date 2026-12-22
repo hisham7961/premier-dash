@@ -668,6 +668,7 @@ export default {
                 certificate: 'شهادة',
                 related_party: 'طرف ذو علاقة',
                 share_capital: 'رأس المال',
+                registered_address: 'العنوان المسجل',
             },
             factField: {
                 name: 'الاسم',

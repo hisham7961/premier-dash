@@ -102,6 +102,10 @@ final class RuleOutcomeTest extends TestCase
             'from' => 'period_end',
             'scope' => 'Tax invoices and credit notes',
         ]];
+
+        yield 'a quorum for one kind of meeting' => [RuleOutcome::MEETING_QUORUM, [
+            'share' => '50.5', 'unit' => 'percent', 'body' => 'shareholders_ordinary', 'notice_days' => 21,
+        ]];
     }
 
     /**
@@ -363,6 +367,28 @@ final class RuleOutcomeTest extends TestCase
     public function a_loss_relief_says_exactly_what_it_allows(array $with, array $problems): void
     {
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::LOSS_RELIEF, self::relief($with)));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function quorumsThatSayTooLittleOrTooMuch(): iterable
+    {
+        yield 'no share' => [['share' => null], ['missing:share']];
+        yield 'an amount of money' => [['unit' => 'currency:AED'], ['a_quorum_is_a_percentage:meeting_quorum']];
+        yield 'more than everybody' => [['share' => '100.01'], ['a_quorum_is_between_0_and_100:meeting_quorum']];
+        yield 'a float' => [['share' => 50.5], ['float_is_not_exact:share']];
+        yield 'a meeting nobody holds' => [['body' => 'the_neighbours'], ['malformed:body']];
+        yield 'notice in words' => [['notice_days' => 'three weeks'], ['malformed:notice_days']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('quorumsThatSayTooLittleOrTooMuch')]
+    public function a_quorum_says_how_much_of_the_company_and_of_which_meeting(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::MEETING_QUORUM, [...['share' => '50', 'unit' => 'percent'], ...$with]));
     }
 
     #[Test]

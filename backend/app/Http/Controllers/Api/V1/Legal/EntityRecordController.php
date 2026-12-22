@@ -10,6 +10,7 @@ use App\Domain\Legal\Profile\Statement;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Refusal;
+use App\Jobs\ReevaluateAfterChange;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,9 @@ use Illuminate\Http\Request;
  */
 abstract class EntityRecordController extends Controller
 {
+    /** The language file this controller's refusals are worded in. */
+    protected const CATALOGUE = 'legal_entities';
+
     /** Problems that mean the reader does not reach the record, whatever else is wrong. */
     private const OUT_OF_REACH = ['unknown:legal_entity', 'unknown:fact', 'unknown:record', 'unknown:case', 'unknown:import'];
 
@@ -53,6 +57,16 @@ abstract class EntityRecordController extends Controller
         return Statement::read($request->all(), $this->today(), $dateField);
     }
 
+    /**
+     * What the entity owes is worked out again, because the rules read what was just written.
+     *
+     * Once for a request, however many rows it moved, and by whoever answers it.
+     */
+    protected function workOutAgain(int $entity): void
+    {
+        ReevaluateAfterChange::ask($entity);
+    }
+
     protected function today(): string
     {
         return BusinessTime::today()->toDateString();
@@ -77,14 +91,14 @@ abstract class EntityRecordController extends Controller
     protected function refused(array $problems, array $with = []): JsonResponse
     {
         $response = array_intersect($problems, self::OUT_OF_REACH) === []
-            ? Refusal::because($problems, 'legal_entities')
-            : Refusal::notFound('legal_entities');
+            ? Refusal::because($problems, static::CATALOGUE)
+            : Refusal::notFound(static::CATALOGUE);
 
         return $response->setData([...$response->getData(true), 'problems' => $problems, ...$with]);
     }
 
     protected function notFound(): JsonResponse
     {
-        return Refusal::notFound('legal_entities');
+        return Refusal::notFound(static::CATALOGUE);
     }
 }

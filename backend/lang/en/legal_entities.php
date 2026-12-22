@@ -53,6 +53,10 @@ return [
 
         // Holdings and capital.
         'over_one_hundred' => 'This would take the holdings of this class past one hundred per cent.',
+        'no_longer_held' => 'That holding had already ended.',
+        'more_than_they_hold' => 'That is more than they hold.',
+        'the_same_holder' => 'The one giving and the one receiving are the same.',
+        'another_class' => 'That holding is in another class of shares.',
         'not_the_functional_currency' => 'Capital is recorded in the currency the company keeps its accounts in.',
         'more_than_was_authorised' => 'More was issued than was authorised.',
         'more_than_was_issued' => 'More was paid up than was issued.',
@@ -110,6 +114,7 @@ return [
         'functional_currency' => 'Currency of its accounts',
         'registration_number' => 'Registration number',
         'formation_date' => 'Day it was formed',
+        'registered_address' => 'Registered address',
         'establishment' => 'Places it operates from',
         'tax_registration' => 'Tax registrations',
         'shareholder' => 'Shareholders',
@@ -219,6 +224,8 @@ return [
         'paid_up_amount' => 'Paid-up capital',
         'shares' => 'Number of shares',
         'nominal_value' => 'Nominal value of a share',
+        'address' => 'Address',
+        'address_ar' => 'Address in Arabic',
     ],
 
     'choices' => [

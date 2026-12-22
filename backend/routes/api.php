@@ -49,6 +49,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
+use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
 use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
@@ -1252,6 +1253,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('act')->name('governance-acts.show');
                     Route::get('{entity}/governance-standing', [GovernanceActController::class, 'standing'])
                         ->whereNumber('entity')->name('governance-standing');
+                    Route::get('{entity}/authorities', [EntityGovernanceController::class, 'authorities'])
+                        ->whereNumber('entity')->name('authorities');
+                    Route::get('{entity}/capital', [EntityGovernanceController::class, 'capital'])
+                        ->whereNumber('entity')->name('capital');
 
                     /*
                     | §21's risk register. `legal.view` opens the register; the money inside it
@@ -1467,6 +1472,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
                             Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
                             Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
+
+                            // Whoever moves somebody's shares has to be able to see whose they are.
+                            // Without it, a refusal for asking too much would be a way to find out
+                            // how much somebody holds.
+                            Route::post('{entity}/ownership/transfers', [EntityGovernanceController::class, 'transfer'])
+                                ->middleware('permission:legal.view_sensitive_parties')->name('ownership.transfer');
                         });
 
                         /*

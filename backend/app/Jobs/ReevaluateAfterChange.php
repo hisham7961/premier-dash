@@ -41,6 +41,25 @@ class ReevaluateAfterChange implements ShouldBeUnique, ShouldQueue
         $this->onQueue('default');
     }
 
+    /**
+     * Ask, where something written about the entity is still unanswered.
+     *
+     * Called once a request or an import has written everything it is going to. Asking again about
+     * the same change asks nothing.
+     */
+    public static function ask(int $legalEntityId): void
+    {
+        $change = LegalEntityChange::query()
+            ->where('legal_entity_id', $legalEntityId)
+            ->where('material', true)
+            ->whereNull('evaluated_at')
+            ->max('id');
+
+        if ($change !== null) {
+            self::dispatch($legalEntityId, (int) $change)->afterCommit();
+        }
+    }
+
     public function uniqueId(): string
     {
         return 'legal-entity-change:'.$this->changeId;

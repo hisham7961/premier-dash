@@ -10,6 +10,7 @@ use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Profile\CapitalRegister;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Models\FiscalPosition;
 use App\Models\Jurisdiction;
@@ -254,6 +255,36 @@ final readonly class EntityRecords
                 'unknown' => $withheld ? null : $class['unknown'],
                 'holders' => $this->facts($class['holders']),
             ], $register['classes']),
+        ];
+    }
+
+    /**
+     * The capital, class by class, and what happened to it.
+     *
+     * Protected as the holdings are: with the percentages beside it, a capital figure is what each
+     * holder's part is worth.
+     *
+     * @param  array<string, mixed>  $register  {@see CapitalRegister::on()}
+     * @return array<string, mixed>
+     */
+    public function capital(array $register): array
+    {
+        $withheld = ! $this->mayReadParties && $register['classes'] !== [];
+        $rows = $this->facts([...array_column($register['history'], 'fact')]);
+        $byId = array_column($rows, null, 'id');
+
+        return [
+            'as_of' => $register['as_of'],
+            'withheld' => $withheld,
+            'state' => $withheld ? 'withheld' : $register['state'],
+            'classes' => array_map(static fn (array $class): array => [
+                'class' => $withheld ? null : $class['class'],
+                'record' => $class['fact'] === null ? null : $byId[(int) $class['fact']->id],
+            ], $register['classes']),
+            'history' => array_map(static fn (array $row): array => [
+                'record' => $byId[(int) $row['fact']->id],
+                'move' => $withheld ? null : ['key' => $row['move'], ...Words::name('legal_governance.capital.'.$row['move']), 'by' => $row['by']],
+            ], $register['history']),
         ];
     }
 

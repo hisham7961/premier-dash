@@ -41,7 +41,7 @@ final class Refusal
      * @param  list<string>  $problems
      * @return list<array{key: string, text: string, text_ar: string}>
      */
-    private static function sentences(array $problems, string $catalogue): array
+    public static function sentences(array $problems, string $catalogue): array
     {
         $sentences = [];
 

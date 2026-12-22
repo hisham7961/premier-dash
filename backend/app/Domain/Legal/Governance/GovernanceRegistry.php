@@ -119,6 +119,7 @@ final class GovernanceRegistry
         $problems = [
             ...$problems,
             ...$this->subjectProblems($attributes, $entityId),
+            ...ActReferences::problemsWith($entityId, $attributes),
             ...$this->dateProblems($attributes),
             ...$this->relativeProblems($attributes, $entityId, $existing),
         ];
@@ -621,6 +622,9 @@ final class GovernanceRegistry
             'legal_entity_registration_id' => $id('legal_entity_registration_id'),
             'legal_entity_establishment_id' => $id('legal_entity_establishment_id'),
             'supersedes_registration_id' => $id('supersedes_registration_id'),
+            // The paper itself. Named only where there is one, so that a request made before a
+            // proof could carry its paper still matches what it asked for.
+            ...($id('evidence_document_id') === null ? [] : ['evidence_document_id' => $id('evidence_document_id')]),
         ];
     }
 
@@ -763,6 +767,7 @@ final class GovernanceRegistry
             'authority_reference' => $payload['authority_reference'],
             'instrument_kind' => $payload['instrument_kind'],
             'evidence_reference' => $payload['evidence_reference'],
+            'evidence_document_id' => $payload['evidence_document_id'] ?? null,
             'legal_entity_registration_id' => $payload['legal_entity_registration_id'],
             'legal_entity_establishment_id' => $payload['legal_entity_establishment_id'],
             'supersedes_registration_id' => $payload['supersedes_registration_id'],
@@ -1157,7 +1162,10 @@ final class GovernanceRegistry
             'kind' => (string) ($attributes['kind'] ?? ''),
             'title' => trim((string) ($attributes['title'] ?? '')),
             'title_ar' => $text('title_ar'),
-            'particulars' => is_array($attributes['particulars'] ?? null) ? $attributes['particulars'] : [],
+            'particulars' => ActReferences::withWhatItSaysNow(
+                $entityId,
+                is_array($attributes['particulars'] ?? null) ? $attributes['particulars'] : [],
+            ),
             'decided_by_body' => $text('decided_by_body'),
             'body_detail' => $text('body_detail'),
             'decision_mode' => (string) ($attributes['decision_mode'] ?? ''),
@@ -1319,6 +1327,12 @@ final class GovernanceRegistry
             GovernanceActKind::CONSTITUTIONAL_AMENDMENT,
             GovernanceActKind::SHAREHOLDER_MEETING,
             GovernanceActKind::INCORPORATION,
+            // Decisions that others carry out: a resolution to appoint a signatory, a merger and the
+            // transfers in it, an expansion and what is opened for it, a liquidation and its steps.
+            GovernanceActKind::RESOLUTION_OTHER,
+            GovernanceActKind::REORGANISATION,
+            GovernanceActKind::EXPANSION_DECISION,
+            GovernanceActKind::LIQUIDATION_COMMENCEMENT,
         ], true)) {
             $problems[] = 'authorising_act_may_not_authorise';
         }
@@ -1421,8 +1435,9 @@ final class GovernanceRegistry
         foreach ([
             'legal_entity_registration_id' => ['legal_entity_registrations', 'unknown:entity_registration'],
             'legal_entity_establishment_id' => ['legal_entity_establishments', 'unknown:establishment'],
+            'evidence_document_id' => ['legal_documents', 'unknown:evidence_document_id'],
         ] as $column => [$table, $key]) {
-            if ($payload[$column] === null) {
+            if (($payload[$column] ?? null) === null) {
                 continue;
             }
 
