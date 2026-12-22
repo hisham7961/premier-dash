@@ -3921,6 +3921,9 @@ export default {
             noneBody: 'يظهر الطلب هنا حين يطلب أحدهم وضع قاعدة موضع التنفيذ، أو نشر حزمة، أو اعتماد نصّ مصدر، أو تنفيذ أي أمر آخر يحتاج قراراً معتمداً.',
             look: 'افتح',
             payload: 'ما يجري البتّ فيه',
+            withNoEnd: 'من {from} بلا تاريخ انتهاء',
+            andMore: 'و{n} غيرها',
+            asSigned: 'الطلب كما وُقّع عليه',
             withheld: {
                 it_is_about_a_company_you_do_not_reach: 'يخص هذا الطلب شركة لا تصل إليها، ولذلك لا يُعرض محتواه هنا.',
                 the_operation_is_decided_by_somebody_else:

@@ -16,6 +16,7 @@ use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Http\Support\Requests\RequestInWords;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDocument;
@@ -72,6 +73,7 @@ class LegalApprovalController extends Controller
         ApprovalOperation::WORKFLOW_STEP_APPROVE => ['documents', 0],
         ApprovalOperation::CONTRACT_SIGN => [null, 'document_id'],
         ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [null, 'document_id'],
+        ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => [null, 'evidence_document_id'],
     ];
 
     /** The requests that say who something goes to, who is paid or whom somebody deals with. A note beside one does too. */
@@ -93,6 +95,7 @@ class LegalApprovalController extends Controller
         private readonly ApprovalGate $gate,
         private readonly CorrespondenceThread $letters,
         private readonly PagesOfParts $pages,
+        private readonly RequestInWords $words,
     ) {}
 
     /**
@@ -206,10 +209,13 @@ class LegalApprovalController extends Controller
         $lost = $this->withheld !== [];
         $mayRead = $mayRead && ! $lost;
         $words = $this->mayReadWordsOf($approval, $user);
+        $asked = $mayRead ? self::asked($approval) : null;
 
         return response()->json([
             'data' => $this->present($approval, $user) + [
-                'payload' => $mayRead ? self::asked($approval) : null,
+                // The same request twice: in words for whoever decides, and as it was signed.
+                'summary' => $asked === null ? null : $this->words->of($approval, $asked, $user),
+                'payload' => $asked,
                 // Named rather than absent, for the reason a withheld figure is named everywhere
                 // else in this product: a payload that simply vanished would read as a request
                 // about nothing.

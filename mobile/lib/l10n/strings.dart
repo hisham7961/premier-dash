@@ -1849,6 +1849,9 @@ const Map<String, String> _en = {
   'legal.approval.noneBody': 'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
   'legal.approval.look': 'Open',
   'legal.approval.payload': 'What is being decided',
+  'legal.approval.withNoEnd': 'From {from}, with no last day',
+  'legal.approval.andMore': 'and {n} more',
+  'legal.approval.asSigned': 'The request as it was signed',
   // Withheld by name. The payload goes to whoever may act on the operation and to the requester
   // who wrote it, not to everybody who may open the centre: reading what a decision is about is
   // not the same as seeing that one is waiting.
@@ -11110,6 +11113,9 @@ const Map<String, String> _ar = {
   'legal.approval.noneBody': 'يظهر الطلب هنا حين يطلب أحدهم وضع قاعدة موضع التنفيذ، أو نشر حزمة، أو اعتماد نصّ مصدر، أو تنفيذ أي أمر آخر يحتاج قراراً معتمداً.',
   'legal.approval.look': 'افتح',
   'legal.approval.payload': 'ما يجري البتّ فيه',
+  'legal.approval.withNoEnd': 'من {from} بلا تاريخ انتهاء',
+  'legal.approval.andMore': 'و{n} غيرها',
+  'legal.approval.asSigned': 'الطلب كما وُقّع عليه',
   'legal.approval.withheld.the_operation_is_decided_by_somebody_else':
       'يبتّ فيه من يملك صلاحية لا تملكها، فمحتوى هذا الطلب لا يظهر. ويبقى بوسعك أن ترى أنه قيد '
       'الانتظار، ومن طلبه، وفيمَ.',
