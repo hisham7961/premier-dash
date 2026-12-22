@@ -136,6 +136,7 @@ final readonly class ModuleApplicability
         $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf, $module->key);
         $activities = array_values(array_unique(array_merge(...array_values($this->rules->activityCodes($entity, $asOf)))));
         sort($activities);
+        $called = $this->rules->activityNames($entity, $asOf);
 
         $answers = $this->byModule($this->rules->answersFor($entity, $asOf))[$module->key] ?? [];
         $names = Jurisdiction::query()->whereIn('id', $jurisdictions)->get(['id', 'name', 'name_ar'])->keyBy('id');
@@ -156,6 +157,7 @@ final readonly class ModuleApplicability
                     'jurisdiction' => $names[$jurisdictionId]?->name,
                     'jurisdiction_ar' => $names[$jurisdictionId]?->name_ar,
                     'activity_code' => $activity,
+                    'activity' => $activity === null ? null : $called[$activity],
                     ...($this->byRule($about, 1, $contested) ?? [
                         'state' => self::UNKNOWN,
                         'basis' => 'No approved rule covers this here.',

@@ -17,15 +17,18 @@ use App\Models\LegalEntity;
  */
 final class ModuleStanding
 {
+    /** What a register nobody has written in holds. Entries that have ended are kept, and counted apart. */
+    public const NONE = ['live' => 0, 'expired' => 0, 'expiring' => 0, 'ended' => 0];
+
     /**
      * @param  list<string>  $modules
-     * @return array<string, array{requirements: array<string, int>, entries: array{live: int, expired: int, expiring: int}}>
+     * @return array<string, array{requirements: array<string, int>, entries: array{live: int, expired: int, expiring: int, ended: int}}>
      */
     public static function of(LegalEntity $entity, array $modules): array
     {
         $standing = array_fill_keys($modules, [
             'requirements' => array_fill_keys(RequirementVocabulary::STATUSES, 0),
-            'entries' => ['live' => 0, 'expired' => 0, 'expiring' => 0],
+            'entries' => self::NONE,
         ]);
 
         $requirements = ComplianceRequirement::query()
@@ -54,26 +57,29 @@ final class ModuleStanding
      * What each register of these modules holds.
      *
      * @param  list<string>  $modules
-     * @return array<string, array{0: string, 1: string, 2: array{live: int, expired: int, expiring: int}}> By kind.
+     * @return array<string, array{0: string, 1: string, 2: array{live: int, expired: int, expiring: int, ended: int}}> By kind.
      */
     public static function entries(LegalEntity $entity, array $modules): array
     {
         $today = BusinessTime::today();
+        $live = 'status in ('.implode(', ', array_fill(0, count(RecordVocabulary::LIVE), '?')).')';
 
         return ComplianceRecord::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('module_key', $modules)
-            ->live()
-            ->selectRaw('module_key, kind, count(*) as live, count(*) filter (where ends_on < ?) as expired, count(*) filter (where ends_on between ? and ?) as expiring', [
-                $today->toDateString(), $today->toDateString(), $today->addDays(RecordVocabulary::WARNING_DAYS)->toDateString(),
-            ])
+            ->selectRaw("module_key, kind, count(*) filter (where {$live}) as live, count(*) filter (where not {$live}) as ended,"
+                ." count(*) filter (where {$live} and ends_on < ?) as expired, count(*) filter (where {$live} and ends_on between ? and ?) as expiring", [
+                    ...RecordVocabulary::LIVE, ...RecordVocabulary::LIVE,
+                    ...RecordVocabulary::LIVE, $today->toDateString(),
+                    ...RecordVocabulary::LIVE, $today->toDateString(), $today->addDays(RecordVocabulary::WARNING_DAYS)->toDateString(),
+                ])
             ->groupBy('module_key', 'kind')
             ->toBase()
             ->get()
             ->mapWithKeys(static fn (object $row): array => [$row->kind => [
                 $row->module_key,
                 $row->kind,
-                ['live' => (int) $row->live, 'expired' => (int) $row->expired, 'expiring' => (int) $row->expiring],
+                ['live' => (int) $row->live, 'expired' => (int) $row->expired, 'expiring' => (int) $row->expiring, 'ended' => (int) $row->ended],
             ]])
             ->all();
     }

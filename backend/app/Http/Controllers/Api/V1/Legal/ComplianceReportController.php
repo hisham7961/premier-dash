@@ -43,7 +43,10 @@ class ComplianceReportController extends Controller
     {
         return response()->json([
             'data' => [
-                'reports' => $this->reports->describe(),
+                'reports' => array_map(
+                    static fn (array $report): array => [...$report, 'statuses' => self::choices($report['statuses'])],
+                    $this->reports->describe(),
+                ),
                 'saved' => ComplianceReportDefinition::query()->where('legal_entity_id', $entity->id)
                     ->with('creator:id,name')->orderBy('name')->get()
                     ->map(static fn (ComplianceReportDefinition $saved): array => self::saved($saved))->all(),
@@ -55,12 +58,17 @@ class ComplianceReportController extends Controller
     public function show(Request $request, LegalEntity $entity, string $dataset): JsonResponse
     {
         abort_unless(ComplianceReports::exists($dataset), 404);
-        $data = $request->validate([...self::question(), 'page' => ['sometimes', 'integer', 'min:1']]);
+        $data = $request->validate([
+            ...self::question(),
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
+        ]);
         $reader = $this->reader($request);
 
         $columns = $this->reports->chosen($dataset, $data['columns'] ?? [], $reader);
         $answer = $this->reports->rows($entity, $dataset, $data, $reader);
         $page = (int) ($data['page'] ?? 1);
+        $size = (int) ($data['per_page'] ?? self::PER_PAGE);
 
         return response()->json([
             'data' => [
@@ -68,13 +76,14 @@ class ComplianceReportController extends Controller
                 'columns' => array_map(static fn (ReportColumn $column): array => $column->toArray(), $columns),
                 'rows' => array_map(static fn (object $row): array => array_map(
                     static fn (ReportColumn $column): mixed => $column->cell($row), $columns,
-                ), array_slice($answer['rows'], ($page - 1) * self::PER_PAGE, self::PER_PAGE)),
+                ), array_slice($answer['rows'], ($page - 1) * $size, $size)),
             ],
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'total' => count($answer['rows']),
                 'page' => $page,
-                'pages' => max(1, (int) ceil(count($answer['rows']) / self::PER_PAGE)),
+                'per_page' => $size,
+                'pages' => max(1, (int) ceil(count($answer['rows']) / $size)),
                 // Lines of a module this reader may not open: how many, and nothing about them.
                 'withheld' => $answer['withheld'],
             ],

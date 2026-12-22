@@ -119,6 +119,7 @@ class LegalCostController extends Controller
         $data = $request->validate([
             'state' => ['sometimes', 'string', 'in:'.implode(',', LegalCostVocabulary::STATES)],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ]);
         $reader = $this->reader($request);
 
@@ -127,12 +128,12 @@ class LegalCostController extends Controller
             ->when($data['state'] ?? null, static fn ($query, string $state) => $query->where('state', $state))
             ->with(['obligation.rule', 'legalCase', 'registration', 'recorder:id,name'])
             ->orderByRaw('coalesce(incurred_on, due_on) desc')->orderByDesc('id')
-            ->paginate(50);
+            ->paginate((int) ($data['per_page'] ?? 50));
 
         return response()->json([
             'data' => array_map(fn (LegalCost $cost): array => $this->entry($cost, $reader), $page->items()),
             'meta' => [
-                'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(),
+                'total' => $page->total(), 'page' => $page->currentPage(), 'per_page' => $page->perPage(), 'pages' => $page->lastPage(),
                 'categories' => LegalCostVocabulary::categoryLabels(),
                 'states' => LegalCostVocabulary::stateLabels(),
             ],

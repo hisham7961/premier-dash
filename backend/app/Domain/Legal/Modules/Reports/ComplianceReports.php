@@ -42,6 +42,8 @@ final readonly class ComplianceReports
 
     public const EVIDENCE = 'evidence';
 
+    private const NEVER_TESTED = 'never_tested';
+
     /** @var array<string, array{0: string, 1: string, 2: string, 3: string}> Name and question, twice. */
     private const NAMES = [
         self::REQUIREMENTS => ['Requirements', 'المتطلبات', 'What is required of this entity, who asks for it, and where each stands.', 'ما هو مطلوب من هذا الكيان، ومن يطلبه، وحالة كل متطلب.'],
@@ -68,7 +70,34 @@ final readonly class ComplianceReports
             'about' => self::NAMES[$key][2],
             'about_ar' => self::NAMES[$key][3],
             'columns' => array_map(static fn (ReportColumn $column): array => $column->toArray(), array_values($this->columns($key, null))),
+            'statuses' => self::statuses($key),
         ], array_keys(self::NAMES));
+    }
+
+    /**
+     * What the rows of one report can be narrowed to, which between them are all of its rows.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private static function statuses(string $dataset): array
+    {
+        return match ($dataset) {
+            self::REQUIREMENTS => RequirementVocabulary::statusLabels(),
+            self::REGISTERS => array_intersect_key(RecordVocabulary::statusLabels(), array_flip(RecordVocabulary::LIVE)),
+            self::DATES => [
+                'overdue' => ['en' => 'Already passed', 'ar' => 'فات موعده'],
+                'ahead' => ['en' => 'Still to come', 'ar' => 'لم يحن بعد'],
+            ],
+            self::CONTROLS => [
+                ...ControlVocabulary::resultLabels(),
+                self::NEVER_TESTED => ['en' => 'Never tested', 'ar' => 'لم يُختبر قط'],
+            ],
+            self::EVIDENCE => [
+                LegalDocument::ACTIVE => ['en' => 'Current version', 'ar' => 'النسخة الحالية'],
+                LegalDocument::SUPERSEDED => ['en' => 'Replaced since', 'ar' => 'حلّت محلها نسخة أحدث'],
+                LegalDocument::RETIRED => ['en' => 'No longer in use', 'ar' => 'لم تعد مستخدمة'],
+            ],
+        };
     }
 
     /** @return array{0: string, 1: string} */
@@ -190,7 +219,7 @@ final readonly class ComplianceReports
     {
         return match (true) {
             $row instanceof DueItem => $row->isOverdue() ? 'overdue' : 'ahead',
-            $row instanceof ComplianceControl => $row->tests->first()?->result,
+            $row instanceof ComplianceControl => $row->tests->first()?->result ?? self::NEVER_TESTED,
             $row instanceof ComplianceEvidence => $row->document?->state,
             default => $row->status,
         };

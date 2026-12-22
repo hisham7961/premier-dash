@@ -188,10 +188,31 @@ final readonly class ModuleRules
      */
     public function activityCodes(LegalEntity $entity, CarbonImmutable $asOf): array
     {
+        return array_map(static function (array $activities): array {
+            $codes = array_map(strval(...), array_keys($activities));
+            sort($codes);
+
+            return $codes;
+        }, $this->activities($entity, $asOf));
+    }
+
+    /**
+     * What the entity's file calls each of those activities, by its code.
+     *
+     * @return array<string, string>
+     */
+    public function activityNames(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        return array_replace(...array_values($this->activities($entity, $asOf)));
+    }
+
+    /** @return array<string, array<string, string>> By fact key, then the name recorded for each code. */
+    private function activities(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
         $held = [];
 
         foreach (self::ACTIVITY_KEYS as $key) {
-            $codes = [];
+            $held[$key] = [];
 
             $facts = LegalEntityFact::query()
                 ->where('legal_entity_id', $entity->id)
@@ -205,14 +226,9 @@ final readonly class ModuleRules
                 $code = is_array($fact->value) ? ($fact->value['code'] ?? null) : null;
 
                 if (is_string($code) && $code !== '') {
-                    $codes[] = $code;
+                    $held[$key][$code] = is_string($fact->value['label'] ?? null) ? $fact->value['label'] : $code;
                 }
             }
-
-            $codes = array_values(array_unique($codes));
-            sort($codes);
-
-            $held[$key] = $codes;
         }
 
         return $held;

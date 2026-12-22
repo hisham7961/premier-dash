@@ -240,7 +240,7 @@ class ComplianceModuleController extends Controller
 
         return array_values(array_map(static fn (RecordKind $kind): array => [
             ...$kind->toArray(),
-            ...($entries[$kind->key][2] ?? ['live' => 0, 'expired' => 0, 'expiring' => 0]),
+            ...($entries[$kind->key][2] ?? ModuleStanding::NONE),
         ], $module->kinds()));
     }
 

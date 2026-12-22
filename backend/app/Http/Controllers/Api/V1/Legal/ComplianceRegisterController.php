@@ -100,6 +100,7 @@ class ComplianceRegisterController extends Controller
                 'legal_entity_id' => (int) $entity->id,
                 'total' => $page->total(),
                 'page' => $page->currentPage(),
+                'per_page' => $page->perPage(),
                 'pages' => $page->lastPage(),
                 'live' => (clone $scope)->live()->count(),
                 'ended' => (clone $scope)->whereNotIn('status', Words::LIVE)->count(),

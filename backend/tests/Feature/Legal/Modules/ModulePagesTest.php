@@ -189,6 +189,9 @@ final class ModulePagesTest extends TestCase
         $this->record('insurance_policy', 'Lapsed cover', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-06-14']);
         $this->record('insurance_policy', 'Cover near its end', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-07-01']);
         $this->record('insurance_policy', 'Long cover', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2027-06-01']);
+        // Ended before it ran out: it is neither in force nor lapsed cover, and it is still on file.
+        $cancelled = $this->record('insurance_policy', 'Cancelled cover', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-06-01']);
+        $this->actingAs($this->manager())->patchJson($this->url("compliance-records/{$cancelled}/status"), ['status' => 'retired'])->assertOk();
         $this->record('kyc_party', '', ['party_role' => 'customer', 'party_kind' => 'company', 'party_name' => 'Fixture Party'], ['retain_until' => '2030-01-01']);
         $this->actingAs($this->manager())->postJson($this->url('compliance-requirements'), [
             'module_key' => 'insurance', 'source_class' => 'internal_policy', 'title' => 'Insure the shop', 'approved_by_name' => 'A Director', 'approved_on' => '2026-01-01',
@@ -201,7 +204,7 @@ final class ModulePagesTest extends TestCase
         $listed = fn (User $who) => collect($this->actingAs($who)->getJson('/api/v1/legal/compliance-modules?workspace=controls&legal_entity_id='.$this->entity()->id)->assertOk()->json('data.modules'))->keyBy('key');
 
         $insurance = $listed($this->manager())['insurance']['standing'];
-        self::assertSame(['live' => 3, 'expired' => 1, 'expiring' => 1], $insurance['entries']);
+        self::assertEquals(['live' => 3, 'expired' => 1, 'expiring' => 1, 'ended' => 1], $insurance['entries']);
         self::assertSame(1, $insurance['requirements']['unknown']);
         self::assertSame(0, $insurance['requirements']['met']);
         self::assertSame(1, $listed($this->manager())['banking_kyc']['standing']['entries']['live']);
@@ -412,6 +415,25 @@ final class ModulePagesTest extends TestCase
         self::assertStringContainsString('"Fixture permit","Running out",2026-07-01,16', str_replace(['"2026-07-01"', '"16"'], ['2026-07-01', '16'], $file));
         self::assertStringNotContainsString('P-77', $file, 'a column nobody asked for is in the file');
         self::assertSame(1, DB::table('audit_logs')->where('action', 'export.downloaded')->count());
+    }
+
+    /** A row in none of the offered statuses would be missing from every narrowed list, unannounced. */
+    #[Test]
+    public function the_statuses_a_report_offers_hold_every_one_of_its_rows_once(): void
+    {
+        $this->actingAs($this->manager());
+        $this->record('permit', 'Fixture permit', ['permit_type' => 'import_permit', 'permit_number' => 'P-77', 'covers' => 'Everything', 'ends_on' => '2026-07-01'], ['jurisdiction_id' => $this->country()->id]);
+        $lapsed = $this->record('permit', 'Fixture lapsed permit', ['permit_type' => 'import_permit', 'permit_number' => 'P-78', 'covers' => 'Everything', 'ends_on' => '2026-06-01'], ['jurisdiction_id' => $this->country()->id]);
+        $this->postJson($this->url("compliance-records/{$lapsed}/evidence"), ['legal_document_id' => $this->documentOnFile()->id])->assertCreated();
+        $this->postJson($this->url('internal-controls'), ['control_key' => 'IC-1', 'title' => 'Fixture control'])->assertCreated();
+        $this->postJson($this->url('compliance-requirements'), ['module_key' => 'privacy', 'source_class' => 'guidance', 'title' => 'Fixture duty', 'issuer' => 'Fixture body'])->assertCreated();
+
+        foreach ($this->getJson($this->url('compliance-reports'))->assertOk()->json('data.reports') as $report) {
+            $total = fn (string $status = ''): int => $this->getJson($this->url('compliance-reports/'.$report['key'].'?status='.$status))->assertOk()->json('meta.total');
+
+            self::assertGreaterThan(0, $total(), $report['key'].' has nothing to divide');
+            self::assertSame($total(), array_sum(array_map(fn (array $one): int => $total($one['value']), $report['statuses'])), $report['key']);
+        }
     }
 
     #[Test]

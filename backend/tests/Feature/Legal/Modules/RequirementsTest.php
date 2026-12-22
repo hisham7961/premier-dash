@@ -157,6 +157,12 @@ final class RequirementsTest extends TestCase
         $row = ComplianceRequirement::query()->withoutLegalEntityScope()->sole();
         self::assertSame('applies', $row->applicability);
         self::assertSame(['hosting'], $row->activity_codes, 'the duty was put on the other line of business as well');
+
+        // The page asks about each by the name the entity's file gives it, and not by its code.
+        $lines = $this->actingAs($this->reader())->getJson($this->url('compliance-modules/hosting'))->assertOk()->json('data.applicability_lines');
+        self::assertSame([['hosting', 'What it does', 'applicable'], ['retail', 'What it does', 'not_applicable']], array_map(
+            static fn (array $line): array => [$line['activity_code'], $line['activity'], $line['state']], $lines,
+        ));
     }
 
     #[Test]
