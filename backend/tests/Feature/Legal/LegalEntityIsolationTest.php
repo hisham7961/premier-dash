@@ -920,6 +920,7 @@ final class LegalEntityIsolationTest extends TestCase
                 'closing_period_id' => $period, 'subject' => 'Fixture', 'subject_ar' => 'تجربة', 'affects' => 'Fixture', 'affects_ar' => 'تجربة', 'raised_at' => now(),
             ]),
             'item' => 1,
+            'grant' => DB::table('user_legal_entity_access')->insertGetId($owned + ['user_id' => $this->userWith([])->id]),
             LegalGuardrailPolicy::class => $policy,
             LegalGuardrailPolicyVersion::class => DB::table('legal_guardrail_policy_versions')->insertGetId([
                 'legal_guardrail_policy_id' => $policy, 'version_number' => 1, 'title' => 'Fixture', 'title_ar' => 'تجربة', 'rationale' => 'Fixture',

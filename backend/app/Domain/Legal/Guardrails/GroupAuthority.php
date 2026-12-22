@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Guardrails;
 
+use App\Domain\Access\StandingGrant;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -36,8 +37,7 @@ final class GroupAuthority
 
         // A legal person with no company of its own is reached by a direct grant or not at all.
         $standalone = DB::table('legal_entities as e')
-            ->whereNotExists(static fn ($held) => $held
-                ->from('user_legal_entity_access as g')
+            ->whereNotExists(static fn ($held) => StandingGrant::only($held->from(StandingGrant::TABLE.' as g'), 'g')
                 ->whereColumn('g.legal_entity_id', 'e.id')
                 ->where('g.user_id', $user->id))
             ->whereNotExists(static fn ($linked) => $linked

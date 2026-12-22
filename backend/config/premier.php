@@ -385,6 +385,12 @@ return [
             'recheck_hours' => (int) env('LEGAL_MONITORING_RECHECK_HOURS', 24),
         ],
 
+        'access' => [
+            // The longest somebody from outside the business may be let in at one go. Long enough
+            // for a year's audit, and then somebody looks at it again.
+            'advisor_max_days' => (int) env('LEGAL_ADVISOR_ACCESS_MAX_DAYS', 366),
+        ],
+
         'guardrails' => [
             // How long the same answer to the same request by the same person is not written twice.
             'quiet_minutes' => (int) env('LEGAL_GUARDRAIL_QUIET_MINUTES', 60),

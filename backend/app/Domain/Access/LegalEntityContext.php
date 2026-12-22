@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  * **either** of these holds:
  *
  *  1. they hold company access to a company that is **verified-linked** to the entity, or
- *  2. they hold a direct `user_legal_entity_access` row for it.
+ *  2. they hold a direct `user_legal_entity_access` grant for it that still stands.
  *
  * The first is derived, every time, from the grants `user_company_access` already carries. That is
  * the whole point: a staff member given access to a company reaches that company's legal entity
@@ -230,7 +230,7 @@ final class LegalEntityContext
             ->distinct()
             ->pluck('l.legal_entity_id');
 
-        $direct = DB::table('user_legal_entity_access')
+        $direct = StandingGrant::only(DB::table(StandingGrant::TABLE))
             ->where('user_id', $this->user->id)
             ->distinct()
             ->pluck('legal_entity_id');
@@ -248,6 +248,23 @@ final class LegalEntityContext
     public function isGranted(int $entityId): bool
     {
         return in_array($entityId, $this->grantedIds(), true);
+    }
+
+    /**
+     * Every entity one named person may reach, without touching this request's own scope.
+     *
+     * For the questions asked about somebody who is not the caller: who may be told of a deadline,
+     * who may be given a task. A context of its own answers them, so there is one definition of a
+     * grant and the request keeps the scope it was resolved with.
+     *
+     * @return list<int>
+     */
+    public static function grantedTo(User $user): array
+    {
+        $context = new self(new CompanyContext);
+        $context->user = $user;
+
+        return $context->grantedIds();
     }
 
     /**
@@ -409,10 +426,20 @@ final class LegalEntityContext
         // entity and then proposed its first link watched it disappear from the screen they were
         // standing on, mid-way through the two-step flow §5 asks for. The entity was still theirs,
         // still granted, and invisible.
+        //
+        // And by the companies **this reader holds**. Somebody let into one legal person directly,
+        // and into none of its companies, has no selection that would show it: it was granted, it
+        // was theirs, and every page answered that it did not exist.
+        $holder = $this->user?->is_owner === true ? null : $this->user?->id;
+
         $unattached = DB::table('legal_entities as e')
-            ->leftJoin('legal_entity_companies as l', function ($join) {
+            ->leftJoin('legal_entity_companies as l', function ($join) use ($holder): void {
                 $join->on('l.legal_entity_id', '=', 'e.id')
                     ->where('l.link_state', '=', 'verified');
+
+                if ($holder !== null) {
+                    $join->whereIn('l.company_id', DB::table('user_company_access')->where('user_id', $holder)->select('company_id'));
+                }
             })
             ->whereIn('e.id', $allowed)
             ->whereNull('l.id')

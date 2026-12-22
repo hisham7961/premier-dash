@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
+use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
@@ -1220,6 +1221,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
                         ->whereNumber('entity')->name('show');
+
+                    /*
+                    | Who reaches these records, and giving or ending it by hand.
+                    |
+                    | Reading the list costs what changing it costs: it names colleagues, and which
+                    | of them somebody from outside is. The desk asks which of the two permissions a
+                    | grant needs, because that depends on whom it lets in.
+                    */
+                    Route::middleware('permission:legal.manage_entities|legal.manage_advisors')->group(function (): void {
+                        Route::get('{entity}/access', [LegalEntityAccessController::class, 'index'])
+                            ->whereNumber('entity')->name('access.index');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{entity}/access', [LegalEntityAccessController::class, 'store'])
+                                ->whereNumber('entity')->name('access.store');
+                            Route::post('{entity}/access/{grant}/revocation', [LegalEntityAccessController::class, 'revoke'])
+                                ->whereNumber('entity')->whereNumber('grant')->name('access.revoke');
+                        });
+                    });
 
                     // The register, and the one read that turns a database refusal into a sentence
                     // before a PATCH meets it. `legal.view`, like every other read here.

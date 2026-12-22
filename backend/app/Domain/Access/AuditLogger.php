@@ -73,6 +73,10 @@ class AuditLogger
         'legal.document.downloaded',
         'legal.document.integrity_failed',
 
+        // Who may read a legal person's records, changed by hand.
+        'legal.entity.access_granted',
+        'legal.entity.access_revoked',
+
         // Who let what through. An approval is authority handed over, a refusal turned on or off
         // changes what the platform will stop, and a release is somebody deciding that it should
         // not have stopped this time.
