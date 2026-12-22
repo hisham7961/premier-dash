@@ -36,10 +36,7 @@ class AuditFindingScreen extends StatelessWidget {
         books: books,
         finding: mapOf(answer['data']),
         meta: mapOf(answer['meta']),
-        onChanged: () {
-          askAgain(context);
-          onChanged?.call();
-        },
+        onChanged: onChanged,
       ),
     ),
   );
@@ -56,7 +53,7 @@ class _Finding extends StatefulWidget {
   final AuditBooks books;
   final AuditRow finding;
   final Map<String, dynamic> meta;
-  final VoidCallback onChanged;
+  final VoidCallback? onChanged;
 
   @override
   State<_Finding> createState() => _FindingState();
@@ -69,7 +66,8 @@ class _FindingState extends State<_Finding> with Acts {
   void _done(String words) {
     if (!mounted) return;
     sayDone(context, Strings.of(context)('legal.audit.finding.$words'));
-    widget.onChanged();
+    askAgain(context);
+    widget.onChanged?.call();
   }
 
   Future<void> _ask() async {
