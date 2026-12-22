@@ -60,7 +60,7 @@ return [
         'accounting' => 'Figures from the accounts',
         'payroll' => 'Salaries',
         'owners' => 'Owners and other named people',
-        'privileged' => 'Privileged papers',
+        'privileged' => 'Privileged documents',
     ],
 
     'category_means' => [
@@ -141,7 +141,7 @@ return [
         'a_verdict_changes_nothing' => 'A verdict is kept beside the version it was given on. It closes no obligation, puts no rule in force and files no return.',
         'standing_is_what_we_were_shown' => 'This says what somebody here was shown. No professional register is connected, so it is not a confirmation from the body that issued it.',
         'link_is_passed_on_by_you' => 'This platform sends no mail. Pass the link on yourself, to the person it is for. It is shown once and cannot be shown again.',
-        'privileged_notes' => 'Notes marked privileged are shown only to people who may read privileged papers.',
+        'privileged_notes' => 'Notes marked privileged are shown only to people who may read privileged documents.',
         'the_record_moved' => 'The record has changed since this verdict was given, so the verdict is about an earlier version.',
         'no_standing_to_sign' => 'No professional standing in this field is on record for this adviser, so they can read and query but not sign.',
         'whole_accounts' => 'Opening the accounts opens those of every company of this entity.',
@@ -223,7 +223,7 @@ return [
 
         // Notes.
         'note_says_nothing' => 'The note is empty.',
-        'privileged_is_not_open' => 'You may not read privileged papers, so you cannot mark a note as one.',
+        'privileged_is_not_open' => 'You may not read privileged documents, so you cannot mark a note as one.',
         'not_your_note' => 'Only whoever wrote a note can change how it is marked.',
         'mark_is_that_already' => 'It is marked that way already.',
 

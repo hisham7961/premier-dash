@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Intelligence\HistoricalCoverage;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use Illuminate\Support\Facades\DB;
 
@@ -91,16 +92,16 @@ final class AuditCoverage
         if ($to < $start) {
             return $answer(
                 self::NOT_COVERED,
-                "This period ends before {$start}, where this platform's copy of the books begins, so none of it was examined.",
-                "تنتهي هذه الفترة قبل {$start}، وهو بداية النسخة التي تحتفظ بها المنصة من الدفاتر، فلم يُفحَص منها شيء.",
+                'This period ends before '.PeriodName::day($start, 'en').', where this platform\'s copy of the books begins, so none of it was examined.',
+                'تنتهي هذه الفترة قبل '.PeriodName::day($start, 'ar').'، وهو بداية النسخة التي تحتفظ بها المنصة من الدفاتر، فلم يُفحَص منها شيء.',
             );
         }
 
         if ($from < $start) {
             return $answer(
                 self::PARTIAL,
-                "This platform's copy of the books begins on {$start}, so the days before it were not examined.",
-                "تبدأ النسخة التي تحتفظ بها المنصة من الدفاتر في {$start}، فلم تُفحَص الأيام السابقة لها.",
+                'This platform\'s copy of the books begins on '.PeriodName::day($start, 'en').', so the days before it were not examined.',
+                'تبدأ النسخة التي تحتفظ بها المنصة من الدفاتر في '.PeriodName::day($start, 'ar').'، فلم تُفحَص الأيام السابقة لها.',
             );
         }
 

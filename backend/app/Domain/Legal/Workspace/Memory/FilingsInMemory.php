@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Workspace\Memory;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingSubmission;
@@ -109,6 +110,6 @@ final readonly class FilingsInMemory implements MemoryStore
     {
         $days = [$filing->period_from->toDateString(), $filing->period_to->toDateString()];
 
-        return ['en' => $days[0].' to '.$days[1], 'ar' => 'من '.$days[0].' إلى '.$days[1]];
+        return ['en' => PeriodName::between($days[0], $days[1], 'en'), 'ar' => PeriodName::between($days[0], $days[1], 'ar')];
     }
 }

@@ -24,12 +24,12 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | Control tower (برج التحكم) | nothing | nothing |
 | Compliance status (حالة الالتزام) | an approved rule | a qualified person’s judgement |
 | Entities (الكيانات) | nothing | an Odoo account that has been read once in full, a commercial or ownership register |
-| **Governance** (الحوكمة) | nothing | an approved rule, a qualified person’s judgement, the paper the authority issued |
+| **Governance** (الحوكمة) | nothing | an approved rule, a qualified person’s judgement, the document the authority issued |
 | **Add a company** (إضافة شركة) | nothing | an Odoo account that has been read once in full |
 | Official sources (المصادر الرسمية) | the official text, a qualified person’s judgement | permission to read a source over the network, a language model |
 | **Tax position** (الموقف الضريبي) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
 | **Other taxes** (ضرائب أخرى) | an Odoo account that has been read once in full, an approved rule | a qualified person’s judgement |
-| **Tax ledger** (دفتر الضرائب) | nothing | an Odoo account that has been read once in full, an approved rule, the paper the authority issued |
+| **Tax ledger** (دفتر الضرائب) | nothing | an Odoo account that has been read once in full, an approved rule, the document the authority issued |
 | **Tax registrations** (التسجيلات الضريبية) | an approved rule | a qualified person’s judgement |
 | **Registration limits** (حدود التسجيل) | an Odoo account that has been read once in full, an approved rule | nothing |
 | **Government filings** (الإقرارات الحكومية) | the authority’s own form, a qualified person’s judgement | an Odoo account that has been read once in full, a connection to the authority’s system, a maintained checker for tagged reports |
@@ -37,7 +37,7 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | **Financial audit** (التدقيق المالي) | an Odoo account that has been read once in full | a qualified person’s judgement |
 | **Financial closing** (الإقفال المالي) | an Odoo account that has been read once in full, a qualified person’s judgement | nothing |
 | **Industries** (الأنشطة) | an approved rule | nothing |
-| **Products & markets** (المنتجات والأسواق) | the paper the authority issued, a qualified person’s judgement | an Odoo account that has been read once in full, an approved rule |
+| **Products & markets** (المنتجات والأسواق) | the document the authority issued, a qualified person’s judgement | an Odoo account that has been read once in full, an approved rule |
 | **Digital & technology** (الرقمنة والتقنية) | an approved rule | a qualified person’s judgement, an electronic invoicing network |
 | **Cross-border** (عبر الحدود) | an Odoo account that has been read once in full, an approved rule, a qualified person’s judgement | nothing |
 | **Expansion** (التوسّع) | the official text, an approved rule | a qualified person’s judgement |
@@ -62,12 +62,12 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 |---|---|---|---|
 | The official text (النص الرسمي) | The law of the place | Somebody who records it from where the authority published it, and a second person who accepts it. | Nothing is said to be the law of that place. |
 | An approved rule (قاعدة معتمدة) | The law of the place | A person qualified in the law of the place, who reads the official text and approves the rule made from it. | No duty, rate, limit or deadline is stated for that place. The page says that it is not known. |
-| The authority’s own form (نموذج الجهة نفسها) | The law of the place | Somebody who records the form or the taxonomy as the authority published it, and a second person who approves it. | A filing can be planned and its papers gathered. No form is filled in. |
+| The authority’s own form (نموذج الجهة نفسها) | The law of the place | Somebody who records the form or the taxonomy as the authority published it, and a second person who approves it. | A filing can be planned and its documents gathered. No form is filled in. |
 | A qualified person’s judgement (رأي شخص مؤهل) | A qualified person | A lawyer, an accountant or a tax adviser allowed to sign where the company is. | The answer stays a draft for that person. Nothing here is legal or tax advice. |
 | An official sanctions list (قائمة عقوبات رسمية) | A paid service | Somebody who uploads the list, or a service that supplies it. | Nobody is compared with anything, and nobody is said to be clear. |
 | A maintained checker for tagged reports (مدقّق محدَّث للتقارير الموسومة) | A paid service | Somebody who installs one that is licensed and kept up to date. | A tagged report is prepared and is not said to be valid. |
-| A language model (نموذج لغوي) | A paid service | Whoever administers the assistant, with a provider’s key and a spending limit. | Papers and changed texts are read by a person. Nothing is put into plain words. |
-| The paper the authority issued (المستند الصادر عن الجهة) | An authority | Whoever applied to the authority, by adding its certificate, licence or receipt. | It is shown as asked for, and never as granted. |
+| A language model (نموذج لغوي) | A paid service | Whoever administers the assistant, with a provider’s key and a spending limit. | Documents and changed texts are read by a person. Nothing is put into plain words. |
+| The document the authority issued (المستند الصادر عن الجهة) | An authority | Whoever applied to the authority, by adding its certificate, licence or receipt. | It is shown as asked for, and never as granted. |
 | A connection to the authority’s system (اتصال بنظام الجهة) | An authority | The authority, which grants the access, and somebody who builds and proves the connection. None is supplied. | Nothing is sent from here. A person hands it in and records the receipt. |
 | A commercial or ownership register (سجل تجاري أو سجل ملكية) | An authority | The authority that keeps the register, which grants access to it. | What is recorded was checked by a person and not by the register. |
 | An electronic invoicing network (شبكة فوترة إلكترونية) | An authority | The tax authority or its accredited provider. | Invoices are checked for missing details. None is cleared or reported. |
@@ -80,7 +80,7 @@ third it says more. A part in bold can be turned off, for the installation, a pl
 | A mail service (خدمة بريد) | A connection | Whoever runs the company’s mail. None is supplied. | Letters are the ones somebody adds. No mailbox is read. |
 | A service that sends mail (خدمة ترسل البريد) | A connection | Whoever runs the company’s mail. None is supplied. | An invitation and the link to a room are passed on by whoever makes them. The platform sends neither. |
 
-Two of these are asked for again with every matter, so no installation ever simply has them: a qualified person’s judgement and the paper the authority issued.
+Two of these are asked for again with every matter, so no installation ever simply has them: a qualified person’s judgement and the document the authority issued.
 
 ## 3. How far a place is supported
 

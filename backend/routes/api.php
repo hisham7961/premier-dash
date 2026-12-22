@@ -71,6 +71,7 @@ use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
+use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
 use App\Http\Controllers\Api\V1\Legal\EntityLifecycleController;
 use App\Http\Controllers\Api\V1\Legal\EntityOnboardingController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
@@ -164,6 +165,7 @@ use App\Http\Controllers\Api\V1\Legal\OutwardController;
 use App\Http\Controllers\Api\V1\Legal\PackFileController;
 use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
+use App\Http\Controllers\Api\V1\Legal\RedactedCopyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
@@ -1768,6 +1770,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{document}/retirement', [LegalDocumentController::class, 'retire'])
                                 ->whereNumber('document')->name('retirement');
 
+                            // A copy with passages taken out, as a paper of its own. Its words are the file.
+                            Route::get('{document}/words', [RedactedCopyController::class, 'words'])
+                                ->whereNumber('document')->name('words');
+                            Route::post('{document}/redacted-copies', [RedactedCopyController::class, 'store'])
+                                ->whereNumber('document')->name('redacted-copies.store');
+
                             // What was read out of it, and what a person says about that.
                             Route::post('{document}/readings', [LegalDocumentReadingController::class, 'again'])
                                 ->whereNumber('document')->name('readings.store');
@@ -1885,6 +1893,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::get('people', [LegalCorrespondenceWorkController::class, 'people'])->name('people');
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
+
+                    // Facts and evidence from a file somebody saved. The file joins the company's papers,
+                    // so bringing one in costs what filing a paper costs besides what its rows cost.
+                    Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
+                        Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'facts'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtFacts'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeFacts'])->name('store');
+                        });
+                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/evidence/from-file')->name('evidence.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
+                        });
+                    });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
                         Route::post('/', [LegalEntityController::class, 'store'])->name('store');

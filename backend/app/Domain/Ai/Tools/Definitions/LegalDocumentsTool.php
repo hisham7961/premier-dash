@@ -204,11 +204,11 @@ final class LegalDocumentsTool implements AiTool
             evidence: $evidence,
             versions: [],
             grounding: ['state' => GroundingGate::UNCERTAIN, 'reason' => 'a_paper_is_not_a_rule', 'said' => [
-                'en' => 'This is what the papers say. Nothing in them was checked against the law.',
+                'en' => 'This is what the documents say. Nothing in them was checked against the law.',
                 'ar' => 'هذا ما تقوله المستندات. ولم يُقَس شيء مما فيها على القانون.',
             ]],
             basis: [
-                'en' => 'The papers filed under the legal entities you reach.',
+                'en' => 'The documents filed under the legal entities you reach.',
                 'ar' => 'المستندات المحفوظة لدى الكيانات القانونية التي تصل إليها.',
             ],
             lawAsOf: $today,

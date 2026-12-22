@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Statements;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 
 /**
@@ -40,11 +41,11 @@ final readonly class StatementBooks
 
         if ($heldFrom !== null && ($balances || ! $coverage->reachesBackTo($from))) {
             return new self($company, null, ['reason' => Unavailable::BEFORE_COVERAGE] + ($balances ? [
-                'en' => 'The ledger has only been read back to '.$heldFrom.', so what each account carried in from before that day is not known.',
-                'ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.$heldFrom.'، فلا يُعرف ما كان مرحَّلاً في كل حساب قبل ذلك اليوم.',
+                'en' => 'The ledger has only been read back to '.PeriodName::day($heldFrom, 'en').', so what each account carried in from before that day is not known.',
+                'ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.PeriodName::day($heldFrom, 'ar').'، فلا يُعرف ما كان مرحَّلاً في كل حساب قبل ذلك اليوم.',
             ] : [
-                'en' => 'The ledger has only been read back to '.$heldFrom.', so part of this period is missing from it.',
-                'ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.$heldFrom.'، فجزء من هذه الفترة ناقص منه.',
+                'en' => 'The ledger has only been read back to '.PeriodName::day($heldFrom, 'en').', so part of this period is missing from it.',
+                'ar' => 'لم يُقرأ دفتر الأستاذ إلا رجوعاً إلى '.PeriodName::day($heldFrom, 'ar').'، فجزء من هذه الفترة ناقص منه.',
             ]));
         }
 

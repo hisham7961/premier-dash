@@ -1204,6 +1204,11 @@ export const entityRecord = {
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
 
+    /** `holds` is `facts` or `evidence`: what a file is about, and the address it is sent to. */
+    fileNeeds: (entity, holds, signal) => api.get(recordOf(entity, `/${holds}/from-file`), { signal }),
+    lookAtFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file/look`), payload),
+    takeFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file`), payload),
+
     onboardings: (signal) => api.get('/legal/onboarding', { signal }),
     /** Who a company of this name might already be, among all the reader may open. */
     alike: (params) => api.get('/legal/entities/duplicates', { params }),

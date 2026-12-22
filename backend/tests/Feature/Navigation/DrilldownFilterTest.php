@@ -408,7 +408,8 @@ final class DrilldownFilterTest extends TestCase
     public function the_ranged_targets_accept_a_period_and_the_snapshot_does_not(): void
     {
         foreach (DrilldownRegistry::all() as $id => $target) {
-            $url = route($target->route, ['from' => '2026-06-01', 'to' => '2026-06-30'], absolute: false);
+            $under = $target->under === null ? [] : [$target->under => 1];
+            $url = route($target->route, [...$under, 'from' => '2026-06-01', 'to' => '2026-06-30'], absolute: false);
 
             $response = $this->actingAs($this->user)->getJson($url);
 
@@ -416,7 +417,7 @@ final class DrilldownFilterTest extends TestCase
                 $response->assertOk("target `{$id}` says it takes a period and {$target->route} refuses one");
             } else {
                 /*
-                 * Two, and both are balances rather than flows. A target does not have to *refuse*
+                 * The first two are balances rather than flows. A target does not have to *refuse*
                  * a period — an ignored parameter is not an error — but it must not be declared as
                  * taking one, because a balance filtered by last month answers a different
                  * question from the figure that was clicked.
@@ -426,7 +427,12 @@ final class DrilldownFilterTest extends TestCase
                  * excludes every subscription signed earlier and still running — which is most of
                  * them, and all of the recurring revenue.
                  */
-                self::assertContains($id, ['stock', 'subscriptions'], 'a third target claims to have no period');
+                // And the legal registers, which say how things stand now: a duty that fell due
+                // last month and is still open belongs in the list whatever month is looked at.
+                self::assertContains($id, [
+                    'stock', 'subscriptions',
+                    'legal-obligations', 'legal-documents', 'legal-rule-versions', 'legal-cases', 'legal-filings',
+                ], 'another target claims to have no period');
             }
         }
     }

@@ -125,6 +125,7 @@ final class CapabilityRegister
             new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
+                ofAnEntity: ['evidence'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
                 notices: ['legal_deadline_approaching', 'legal_obligation_overdue', 'legal_renewal_due'],
                 waitsFor: [Prerequisite::APPROVED_RULES],

@@ -1342,7 +1342,7 @@ void main() {
     _inOrder(page, [
       'Related parties on the register',
       '1',
-      '1 of them has not been checked against a paper.',
+      '1 of them has not been checked against a document.',
       'Second Trading FZ',
       'Stated, not confirmed',
       'Common ownership',

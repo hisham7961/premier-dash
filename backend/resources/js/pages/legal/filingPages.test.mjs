@@ -382,10 +382,10 @@ test('a rejection needs the authority’s reason, and its paper unless somebody 
         const button = () => openForm(page).all('button').find((piece) => piece.text().trim() === 'Record the answer');
         assert.ok(button().props.disabled, 'read from a paper that is not named');
         await page.fill('How it is known', 'manual_entry');
-        assert.ok(!openForm(page).text().includes('The authority’s paper'));
+        assert.ok(!openForm(page).text().includes('The authority’s document'));
         assert.ok(!button().props.disabled);
         await page.fill('How it is known', 'authority_evidence');
-        await page.fill('The authority’s paper', '80');
+        await page.fill('The authority’s document', '80');
         await press(page, 'Record the answer');
         assert.deepEqual(written(page), [['PUT /legal/filings/submissions/5/outcome', { outcome: 'rejected', outcome_on: '2026-12-20', outcome_reason: 'The name is wrong.', source: 'authority_evidence', document_id: 80 }]]);
     });
@@ -408,7 +408,7 @@ test('what was answered says how it is known, and an amendment names the one it 
     const text = await visit('/legal/filings/1', answers, {}, (page) => assert.ok(page.all('a').some((link) => link.props.href === '/legal/filings/2')));
     inOrder(text, 'Rejected by the authority', 'The name is wrong.', 'The books have changed since it was handed in.', 'A later version replaces this one.', 'As it was handed in.', '120.000 KWD', 'The books now say 130.000 KWD');
 
-    inOrder(await visit('/legal/filings/1?view=authority', answers), 'Rejected, with an answer dated Dec 20, 2026', 'Read from the authority’s own paper', 'Answer to EX-77',
+    inOrder(await visit('/legal/filings/1?view=authority', answers), 'Rejected, with an answer dated Dec 20, 2026', 'Read from the authority’s own document', 'Answer to EX-77',
         'Version 2', 'An amendment, opened on Dec 21, 2026', 'The office asked for another name.', 'Version 1', 'The original', 'The one you are reading');
 
     const amendment = await visit('/legal/filings/2', answers);
@@ -421,7 +421,7 @@ test('a filing that was handed in is amended with a reason, and the new version 
     const answers = { ...at(1, one), ...at(2, whole(2, 'draft', { version: 2 })), '/legal/filings/1/submission': MISSING, 'POST /legal/filings/1/amendments': { data: { id: 2 } } };
 
     await visit('/legal/filings/1?view=authority', answers, {}, async (page) => {
-        assert.match(page.text(), /Written down as told, without the authority’s paper/);
+        assert.match(page.text(), /Written down as told, without the authority’s document/);
         await page.click('Amend it');
         await page.fill('Why it is amended', 'An invoice was posted late.');
         await press(page, 'Amend it');

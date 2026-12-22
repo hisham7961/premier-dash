@@ -6,12 +6,14 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Filings\FilingContents;
 use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingSubmission;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What the returns an entity handed in say is due, read from the document that was handed in.
@@ -42,7 +44,7 @@ final class FiledTax
      */
     public static function of(LegalEntity $entity, int $companyId, string $from, string $to): array
     {
-        $filed = LegalFiling::query()
+        $filed = app(ReadableBooks::class)->opened([$companyId], static fn (): Collection => LegalFiling::query()
             ->with(['submissions.artifact.figures', 'obligation.determinedByVersion'])
             ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
             ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED])
@@ -57,7 +59,7 @@ final class FiledTax
                 ->whereColumn('later.version', '>', 'legal_filings.version')
                 ->whereIn('later.status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED]))
             ->orderBy('period_from')->orderBy('id')
-            ->get();
+            ->get());
 
         $found = [];
 
@@ -80,7 +82,7 @@ final class FiledTax
      */
     public static function firstHandedInOn(LegalFiling $filing): ?string
     {
-        $first = LegalFilingSubmission::query()
+        $first = app(ReadableBooks::class)->opened([(int) $filing->company_id], static fn (): ?LegalFilingSubmission => LegalFilingSubmission::query()
             ->whereHas('filing', static fn ($same) => $same
                 ->where('legal_obligation_id', $filing->legal_obligation_id)
                 ->where('company_id', $filing->company_id)
@@ -88,7 +90,7 @@ final class FiledTax
                 ->whereDate('period_to', $filing->period_to->toDateString())
                 ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED]))
             ->orderBy('submitted_at')
-            ->first();
+            ->first());
 
         return $first instanceof LegalFilingSubmission ? self::dayOf($first, $filing) : null;
     }

@@ -18,9 +18,15 @@ export function tokenOf(url) {
     return token === '' ? null : token;
 }
 
-/** The name the server gave the file, falling back to one built from the record. */
+/**
+ * The name the server gave the file, falling back to one built from the record.
+ *
+ * A name in Arabic arrives twice: in full, and spelled in Latin letters for a client that cannot
+ * read the first. The full one is the name.
+ */
 export function filenameFrom(disposition, fallback) {
-    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition ?? '');
+    const said = disposition ?? '';
+    const match = /filename\*=(?:UTF-8'')"?([^";]+)"?/i.exec(said) ?? /filename="?([^";]+)"?/i.exec(said);
     if (!match) return fallback;
     try {
         return decodeURIComponent(match[1]);
