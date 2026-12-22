@@ -17,6 +17,7 @@ use App\Models\ComplianceRecord;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
+use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalOfficerProposal;
 use App\Models\LegalSourceChange;
@@ -114,6 +115,8 @@ final class RecordNames
             $row instanceof LegalOfficerProposal => array_values(OfficerProposals::say($row)['title']),
             $row instanceof BooksAuditFinding => [$row->how?->title, $row->how?->title_ar],
             $row instanceof LegalSourceChange => [$row->source?->name, $row->source?->name_ar],
+            // Some decisions are about people, and their titles say who.
+            $row instanceof LegalGovernanceAct => $row->isSensitive() && ! $parties ? [null, null] : [$row->title, $row->title_ar],
             $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)
                 && ($row->attachment === null || $row->attachment->stillReadableBy($this->companies->grantedIds()))
                 ? [$row->title, $row->title_ar] : [null, null],

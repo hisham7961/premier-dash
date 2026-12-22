@@ -140,9 +140,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
                         <h2 class="subject__name">{{ subjectLabel(entry.subject) }}</h2>
                         <p class="subject__where">
                             <span>{{ entry.subject.member_label ?? entry.subject.company }}</span>
-                            <span class="subject__sep" aria-hidden="true">·</span>
                             <span>{{ t(`budgets.periodType.${entry.subject.period_type}`, {}, entry.subject.period_type) }}</span>
-                            <span class="subject__sep" aria-hidden="true">·</span>
                             <span dir="ltr">{{ entry.subject.currency }}</span>
                         </p>
                     </header>
@@ -313,11 +311,7 @@ watch(() => filters.analyticsQuery, () => list.load(), { deep: true });
     color: var(--text-muted);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
-}
-
-.subject__sep {
-    color: var(--text-subtle);
+    column-gap: 0.875rem;
 }
 
 .periods {

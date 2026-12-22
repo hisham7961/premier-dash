@@ -235,6 +235,20 @@ test('every redirect lands on a route that exists and declares its own requireme
     assert.deepEqual(problems, [], 'a redirect points somewhere that cannot be reached or is not gated');
 });
 
+test('nothing of the center stands under /admin, where the companies cannot be chosen', () => {
+    // `ScopePill` draws nothing there, and the center is read for a company.
+    const admin = routes.filter(({ path }) => String(path).startsWith('/admin'));
+    const page = ({ component }) => /import\('\.\/pages\/([^']+)'\)/.exec(String(component))?.[1];
+
+    assert.ok(admin.length > 14);
+    assert.deepEqual(admin.filter((route) => route.component && !page(route)?.startsWith('admin/')).map(({ path }) => path), []);
+    assert.deepEqual(admin.filter(({ redirect }) => redirect).map(({ path, redirect }) => [path, redirect.name]), [['/admin/tax', 'legal.tax']]);
+
+    const center = table.find(({ path }) => path === '/legal').children;
+    assert.deepEqual(center.filter((route) => !page(route)?.startsWith('legal/')).map(({ name }) => name), []);
+    assert.equal(center.find(({ name }) => name === 'legal.settings').path, '/legal/settings');
+});
+
 test('every declared permission is one the server catalogue defines', () => {
     /*
      * Read out of `Permissions.php` rather than restated here: a copy of the catalogue in a

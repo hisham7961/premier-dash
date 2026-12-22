@@ -226,7 +226,10 @@ final class DataRoomController extends Controller
     /** What was done about the room and in it: who was let in, what they opened and who was turned away. */
     public function activity(Request $request, LegalEntity $entity, LegalDataRoom $dataRoom): JsonResponse
     {
-        return response()->json($this->view->log($dataRoom, RoomLog::of($dataRoom, $request->integer('per_page', 50))));
+        /** @var User $reader */
+        $reader = $request->user();
+
+        return response()->json($this->view->log($dataRoom, RoomLog::of($dataRoom, $request->integer('per_page', 50)), $reader));
     }
 
     /** What was shared, by its digest, and whether a file somebody brings back is one of the copies. */
@@ -234,8 +237,11 @@ final class DataRoomController extends Controller
     {
         $asked = $request->validate(['sha256' => ['sometimes', 'string', 'regex:/^[0-9a-fA-F]{64}$/']]);
 
+        /** @var User $reader */
+        $reader = $request->user();
+
         return response()->json([
-            'data' => $proof->of($dataRoom) + ['asked_about' => isset($asked['sha256']) ? $proof->about($dataRoom, strtolower($asked['sha256'])) : null],
+            'data' => $proof->of($dataRoom, $reader) + ['asked_about' => isset($asked['sha256']) ? $proof->about($dataRoom, strtolower($asked['sha256']), $reader) : null],
             'meta' => ['limits' => RoomView::limits(), 'note' => Words::text(RoomView::WORDS.'.note.proof')],
         ]);
     }
@@ -246,7 +252,7 @@ final class DataRoomController extends Controller
         /** @var User $reader */
         $reader = $request->user();
 
-        return response()->json(['data' => $this->view->whole($room), 'meta' => $meta + $this->view->meta($entity, $reader)], $status);
+        return response()->json(['data' => $this->view->whole($room, $reader), 'meta' => $meta + $this->view->meta($entity, $reader)], $status);
     }
 
     /** Sharing a file with somebody outside takes being allowed that file oneself. */

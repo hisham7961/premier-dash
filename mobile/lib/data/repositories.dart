@@ -1267,6 +1267,12 @@ class NotificationsRepository {
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
 
+  /// Every alert this reader may be sent, with their own rule for it and the ways it can arrive.
+  Future<Map<String, dynamic>> rules() => _api.get('/notifications/rules');
+
+  /// Keeps one alert as it is to be from now on, whole.
+  Future<void> saveRule(Map<String, dynamic> rule) => _api.put('/notifications/rules', body: rule);
+
   /// Takes the matter of a notice on, for everybody who was told of it.
   Future<Map<String, dynamic>> takeOn(int id) async =>
       mapOf((await _api.post('/notifications/$id/acknowledge'))['data']);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\Calendar\WorkingDays;
+use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Worded;
@@ -14,6 +15,7 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Closure;
 
 /**
  * The date a filing is due, derived from a reviewed `due_date` rule and from nothing else.
@@ -239,10 +241,92 @@ final readonly class DeadlineResolver
         string $key,
         CarbonImmutable $happenedAt,
     ): Deadline {
+        return $this->countingFrom($entity, $jurisdiction, $version, $key, $happenedAt, self::EVENT_ANCHORS,
+            static fn (string $zone): CarbonImmutable => $happenedAt->setTimezone($zone)->startOfDay());
+    }
+
+    /**
+     * The deadline of a duty that began with something on a calendar day: a licence given, a first
+     * sale. Dated by the rule the duty names, as that rule stood on the day `$lawOn`.
+     *
+     * A company's own formation and registration dates are such days, so a rule that counts from one
+     * of them is read as counting from it.
+     *
+     * @param  array<string, mixed>  $outcome  what the duty's own version says
+     */
+    public function ofEvent(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRule $duty,
+        array $outcome,
+        Happening $happened,
+        CarbonImmutable $lawOn,
+    ): Deadline {
+        $key = $outcome['dated_by'] ?? null;
+
+        if (! is_string($key) || $key === '') {
+            return Deadline::none('the_filing_rule_names_no_dating_rule');
+        }
+
+        $version = $this->datingVersion($duty, $key, $lawOn);
+        $anchors = [...self::EVENT_ANCHORS, 'fixed_date', ...(match ($happened->event) {
+            DutyEvent::FORMATION => ['incorporation_date'],
+            DutyEvent::REGISTRATION => ['registration_date'],
+            default => [],
+        })];
+
+        return $version instanceof LegalRuleVersion
+            ? $this->countingFrom($entity, $jurisdiction, $version, $key, $lawOn, $anchors,
+                static fn (string $zone): CarbonImmutable => CarbonImmutable::parse($happened->on->toDateString(), $zone)->startOfDay())
+            : Deadline::none($version);
+    }
+
+    /**
+     * The last day to renew something that ends, counted back from its end or on from it as the
+     * renewal rule itself says. Such a rule names no second one to date it.
+     */
+    public function ofRenewal(Jurisdiction $jurisdiction, LegalRule $rule, LegalRuleVersion $version, CarbonImmutable $ends): Deadline
+    {
+        $zone = $this->timezoneFor($jurisdiction);
+
+        if ($zone === null) {
+            return Deadline::none('no_jurisdiction_in_the_chain_states_a_timezone');
+        }
+
+        $says = is_array($version->outcome) ? $version->outcome : [];
+        $count = [
+            'offset_days' => (int) ($says['days_after_end'] ?? 0) - (int) ($says['days_before_end'] ?? 0),
+            'on_a_day_off' => $says['on_a_day_off'] ?? null,
+        ];
+        $from = CarbonImmutable::parse($ends->toDateString(), $zone)->startOfDay();
+        [$due, $stated, $because] = $this->dateFrom($from, $count, $jurisdiction);
+
+        return Deadline::on(
+            $due,
+            $zone,
+            $this->basis($version, (string) $rule->key, 'event_date', $from, $count, $zone, $because),
+            (int) $version->id,
+            $due->equalTo($stated) ? null : $stated,
+        );
+    }
+
+    /**
+     * @param  list<string>  $anchors  what the rule may count from here
+     * @param  Closure(string): CarbonImmutable  $day  the day it counts from, in the zone of the place
+     */
+    private function countingFrom(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRuleVersion $version,
+        string $key,
+        CarbonImmutable $factsOn,
+        array $anchors,
+        Closure $day,
+    ): Deadline {
         [$evidence, $gaps] = FactEvidence::gather(
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
-            $happenedAt,
+            $factsOn,
         );
 
         $verdict = $version->evaluate($evidence);
@@ -256,7 +340,7 @@ final readonly class DeadlineResolver
         $outcome = is_array($version->outcome) ? $version->outcome : [];
         $anchor = $outcome['anchor'] ?? null;
 
-        if (! is_string($anchor) || ! in_array($anchor, self::EVENT_ANCHORS, true)) {
+        if (! is_string($anchor) || ! in_array($anchor, $anchors, true)) {
             return Deadline::none('the_anchor_is_not_one_this_platform_can_place:'.(is_string($anchor) ? $anchor : 'none'));
         }
 
@@ -266,7 +350,7 @@ final readonly class DeadlineResolver
             return Deadline::none('no_jurisdiction_in_the_chain_states_a_timezone');
         }
 
-        $from = $happenedAt->setTimezone($zone)->startOfDay();
+        $from = $day($zone);
         [$due, $stated, $because] = $this->dateFrom($from, $outcome, $jurisdiction);
 
         return Deadline::on(

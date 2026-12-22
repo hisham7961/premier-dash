@@ -15,6 +15,7 @@ use App\Domain\Legal\EntityClock;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
@@ -180,7 +181,7 @@ final class DatedNotices
         $words = (string) __('monitoring.notice_about.'.($title === null ? 'unnamed' : 'named'), [
             'entity' => self::isolated($entity->displayName($locale)),
             'title' => self::isolated($title),
-            'on' => self::isolated($entry->on),
+            'on' => PeriodName::day((string) $entry->on, $locale),
         ], $locale);
 
         // A day that is not certain is not passed on as one that is.

@@ -36,6 +36,9 @@ import 'legal_modules.dart';
 import 'letter_screen.dart';
 import 'monitoring_screen.dart';
 import 'of_entity.dart';
+import 'officer_run_screen.dart';
+import 'officer_screen.dart';
+import 'outside_screen.dart';
 import 'pack_screen.dart';
 import 'paper_pieces.dart';
 import 'pricing_file_screen.dart';
@@ -107,6 +110,18 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   if (only(const ['severity', 'likelihood', 'determination']) case final part
       when part.isNotEmpty && address.path == LegalModule.risks.address) {
     return RisksScreen(auth: auth, filters: filters, only: part);
+  }
+
+  if (asked('suggestion') case final put? when address.path == LegalModule.officer.address) {
+    return OfficerScreen(auth: auth, filters: filters, suggestion: put);
+  }
+  if (address.path == '${LegalModule.approvals.address}/outside') {
+    return OutsideScreen(
+      auth: auth,
+      filters: filters,
+      attempt: asked('attempt'),
+      outcome: asked('outcome'),
+    );
   }
 
   // What was looked at belongs to one entity, so without its number there is only the list.
@@ -190,6 +205,7 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
         run: id,
       ),
     ),
+    '/legal/officer/runs' => OfficerRunScreen(auth: auth, filters: filters, id: id),
     '/legal/products' => ProductMarketsScreen(auth: auth, filters: filters, id: id),
     '/legal/products/files' => ProductFileScreen(auth: auth, filters: filters, id: id),
     '/legal/products/recalls' => ProductRecallScreen(auth: auth, filters: filters, id: id),

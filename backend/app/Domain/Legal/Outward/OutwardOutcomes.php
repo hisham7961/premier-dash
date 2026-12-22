@@ -133,19 +133,20 @@ final class OutwardOutcomes
             return [null, $problems];
         }
 
-        [$spent, $refused] = $this->approvals->consume((int) $approval->id, $by, $act->payload, 'outward-outcome:'.$operation.':'.$act->subjectId);
+        // Together, so that an approval is never used up with nothing written down for it. A refusal is
+        // returned and not thrown, so that the gate's own record of it is kept.
+        return DB::transaction(function () use ($entity, $act, $operation, $approval, $paper, $on, $given, $by): array {
+            [$spent, $refused] = $this->approvals->consume((int) $approval->id, $by, (array) $act->payload, 'outward-outcome:'.$operation.':'.$act->subjectId);
 
-        if ($spent === null) {
-            // Returned and not thrown, so that the gate's own record of the refusal is kept.
-            return [null, array_map(static fn (string $problem): string => match ($problem) {
-                'expired' => 'approval_expired',
-                'already_consumed' => 'approval_spent',
-                'digest_mismatch' => 'approval_of_something_else',
-                default => 'approval_waiting',
-            }, $refused)];
-        }
+            if ($spent === null) {
+                return [null, array_map(static fn (string $problem): string => match ($problem) {
+                    'expired' => 'approval_expired',
+                    'already_consumed' => 'approval_spent',
+                    'digest_mismatch' => 'approval_of_something_else',
+                    default => 'approval_waiting',
+                }, $refused)];
+            }
 
-        $row = DB::transaction(function () use ($entity, $act, $operation, $spent, $paper, $on, $given, $by): LegalOutwardOutcome {
             $row = new LegalOutwardOutcome;
             $row->forceFill([
                 'legal_entity_id' => (int) $entity->id,
@@ -170,10 +171,8 @@ final class OutwardOutcomes
                 'evidence_document_id' => (int) $paper->id,
             ], $by, $act->companyId);
 
-            return $row;
+            return [$row, []];
         });
-
-        return [$row, []];
     }
 
     /** The act an approval is of, or null where it is not one of these. */

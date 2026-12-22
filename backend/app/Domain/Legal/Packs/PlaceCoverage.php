@@ -37,11 +37,12 @@ final class PlaceCoverage
     /**
      * Every place, with how many of its subjects stand where.
      *
-     * @return array<int, array{topics: array<string, int>, in_force: int, in_preparation: int, nothing: int, summary: array{code: string, en: string, ar: string}}>
+     * @return array<int, array{topics: array<string, int>, in_force: int, in_preparation: int, nothing: int, invented: int, summary: array{code: string, en: string, ar: string}}>
      */
     public static function ofEveryPlace(string $on): array
     {
         $packs = CountryPack::query()->real()->with('versions')->get()->groupBy('jurisdiction_id');
+        $invented = CountryPack::query()->synthetic()->pluck('jurisdiction_id')->countBy();
         $places = [];
 
         foreach (Jurisdiction::query()->pluck('id') as $id) {
@@ -52,7 +53,7 @@ final class PlaceCoverage
                 $counts[LawOnADay::of($own->get($topic)?->first(), $on)->standing]++;
             }
 
-            $places[(int) $id] = self::counted($counts);
+            $places[(int) $id] = self::counted($counts, (int) $invented->get($id, 0));
         }
 
         return $places;
@@ -116,7 +117,9 @@ final class PlaceCoverage
             ];
         }
 
-        return ['summary' => self::counted($counts), 'topics' => $topics];
+        $invented = $packs->filter(static fn (CountryPack $pack): bool => $pack->isSynthetic())->count();
+
+        return ['summary' => self::counted($counts, $invented), 'topics' => $topics];
     }
 
     /** @return array{code: string, en: string, ar: string} */
@@ -126,10 +129,11 @@ final class PlaceCoverage
     }
 
     /**
-     * @param  array<string, int>  $counts
-     * @return array{topics: array<string, int>, in_force: int, in_preparation: int, nothing: int, summary: array{code: string, en: string, ar: string}}
+     * @param  array<string, int>  $counts  of the packs that hold law
+     * @param  int  $invented  of those made up to try the software out, which add to nothing else here
+     * @return array{topics: array<string, int>, in_force: int, in_preparation: int, nothing: int, invented: int, summary: array{code: string, en: string, ar: string}}
      */
-    private static function counted(array $counts): array
+    private static function counted(array $counts, int $invented): array
     {
         $inForce = $counts[LawOnADay::IN_FORCE];
         $code = $inForce > 0 ? 'some_in_force' : 'added_not_certified';
@@ -139,6 +143,7 @@ final class PlaceCoverage
             'in_force' => $inForce,
             'in_preparation' => array_sum(array_intersect_key($counts, array_flip(self::IN_PREPARATION))),
             'nothing' => $counts[LawOnADay::NOTHING],
+            'invented' => $invented,
             'of' => count(CountryPack::TOPICS),
             'summary' => ['code' => $code, ...RuleWords::counted('place.'.$code, $inForce)],
         ];

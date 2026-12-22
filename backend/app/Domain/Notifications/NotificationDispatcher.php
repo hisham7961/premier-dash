@@ -13,6 +13,7 @@ use App\Domain\Notifications\Channels\ChannelRegistry;
 use App\Domain\Notifications\Channels\Channels;
 use App\Domain\Notifications\Channels\DeliveryAttempt;
 use App\Domain\Notifications\Channels\DeliveryLog;
+use App\Domain\Support\PeriodName;
 use App\Domain\Support\Redactor;
 use App\Jobs\SendNoticeByChannel;
 use App\Jobs\SendPushNotification;
@@ -324,7 +325,7 @@ final class NotificationDispatcher
                 'No %s to %s rate for %s, so your amount filter could not be applied to this one.',
                 (string) $candidate->amountCurrency,
                 (string) $rule->thresholdCurrency,
-                $candidate->amountDate?->toDateString() ?? 'that date',
+                $candidate->amountDate === null ? 'that date' : PeriodName::day($candidate->amountDate->toDateString(), 'en'),
             );
         }
 

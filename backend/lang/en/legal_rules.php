@@ -448,6 +448,22 @@ return [
         'share_transfer' => 'Shares change hands',
         'first_dealing_within_the_group' => 'It first deals with another entity of the same owner',
     ],
+    // What a duty follows from, and why nobody can say that it was the first.
+    'happened' => [
+        'formation' => 'It follows from the company being formed on :day.',
+        'registration' => 'It follows from the registration of :day with an authority.',
+        'registration_ending' => 'It is about a registration that ends on :day.',
+        'licence' => 'It follows from a licence or a certificate given on :day.',
+        'licence_ending' => 'It is about a licence or a certificate that ends on :day.',
+        'comes_round' => 'No end is written on it. Counted from the day it was given, its renewal comes round on :day.',
+        'first_sale_into_a_market' => 'It follows from the first sale the books hold to a customer in :country, on :day.',
+        'share_transfer' => 'It follows from shares changing hands on :day.',
+        'first_dealing_within_the_group' => 'It follows from the first dealing the books hold with another entity of the same owner, on :day.',
+    ],
+    'doubt' => [
+        'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
+        'a_sale_says_no_country' => 'An earlier sale names no country, and it may have been to this one.',
+    ],
     'renewable' => [
         'licence' => 'A licence',
         'certificate' => 'A certificate',

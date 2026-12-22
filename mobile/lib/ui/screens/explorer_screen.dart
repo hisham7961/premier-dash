@@ -413,17 +413,20 @@ class _ExplorerScreenState extends State<ExplorerScreen> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(question.name),
-                      subtitle: Text(
-                        [
-                          if (question.description.isNotEmpty) question.description,
-                          if (!question.mine && question.author != null)
-                            strings('explorer.sharedBy', {'name': question.author}),
-                          if (question.lastRunAt != null)
-                            strings('explorer.lastRun', {
-                              'when': formats.dateTime(question.lastRunAt),
-                            }),
-                        ].join(' · '),
-                        style: const TextStyle(fontSize: 11.5),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (question.description.isNotEmpty)
+                            Text(question.description, style: const TextStyle(fontSize: 11.5)),
+                          FactsLine([
+                            if (!question.mine && question.author != null)
+                              strings('explorer.sharedBy', {'name': question.author}),
+                            if (question.lastRunAt != null)
+                              strings('explorer.lastRun', {
+                                'when': formats.dateTime(question.lastRunAt),
+                              }),
+                          ], style: const TextStyle(fontSize: 11.5)),
+                        ],
                       ),
                       trailing: question.mine
                           ? IconButton(

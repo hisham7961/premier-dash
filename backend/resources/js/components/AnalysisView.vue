@@ -17,7 +17,7 @@ import { computed, defineAsyncComponent } from 'vue';
 import DataTable from './DataTable.vue';
 import MoneyText from './MoneyText.vue';
 import StateBlock from './StateBlock.vue';
-import { formatDate, formatList, formatNumber } from '../lib/format.js';
+import { formatDate, formatFacts, formatList, formatNumber } from '../lib/format.js';
 import { formatPercent } from '../lib/money.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
 import { decimalsFor, estimateNotes, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
@@ -69,7 +69,7 @@ const grouped = computed(() => (props.meta?.dimensions ?? []).length > 0);
 const labelColumn = computed(() => ({
     key: '__label',
     label: grouped.value
-        ? (props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`)).join(' · ')
+        ? formatFacts((props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`)), locale.value)
         : t('explorer.period'),
     sortable: true,
     align: 'start',
@@ -179,7 +179,7 @@ const plottedLabel = computed(() => {
     const label = locale.value === 'ar' ? plottedDefinition.value.label_ar : plottedDefinition.value.label;
     const money = plottedDefinition.value.value_type === 'money';
 
-    return money && uniformCurrency.value ? `${label} · ${uniformCurrency.value}` : label;
+    return money && uniformCurrency.value ? t('app.inCurrency', { label, currency: uniformCurrency.value }) : label;
 });
 
 const notes = computed(() => estimateNotes(props.result, locale.value));

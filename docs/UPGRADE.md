@@ -93,6 +93,23 @@ systemctl restart php8.3-fpm premier-horizon
 php artisan up
 ```
 
+### A new installation
+
+The same command brings up an empty database: `docker compose up -d` runs it in the `migrate`
+container, and on a host it is `php artisan premier:upgrade`. Every migration runs, from the first to
+the last and in the order of their names, 224 of them in this release and in about six seconds on an
+empty database. Then come the permissions, the roles and nothing else: no company, no country and no
+rule. `php artisan premier:create-owner` makes the first account.
+
+An installation that is brought from release to release never runs them all in one go, so it does not
+show a migration that needs something a later one makes. Whoever prepares a release does this first, on
+a database made for it, and tags nothing while it answers anything but 0:
+
+```bash
+createdb -O premier premier_empty
+DB_DATABASE=premier_empty php artisan migrate --force
+```
+
 ## 4. What the command does
 
 It checks what section 1 lists, says what it is going to do, and then:
@@ -149,6 +166,11 @@ compose run --rm --no-deps php php artisan migrate:rollback --batch=<n> --force
 
 This removes every legal table with what is in it. What the older release had is left as it was.
 
+Going back undoes a migration with the code that is here now, whichever release ran it. The way back
+of `2027_01_11_090000`, `2027_01_15_090000` and `2027_01_16_090000` was mended after they had been
+released. Where they have already run nothing is run again and nothing changes until somebody goes
+back, and then it is the mended way that is taken.
+
 **Something was recorded that has to be kept.** Stay on the new schema, or export it first. No earlier
 release has anywhere to put it.
 
@@ -165,7 +187,11 @@ Taking one of these back does nothing, or not everything it did. None of them st
 | `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
 | `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
 | `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
-| `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
+| `2027_02_12_090000` | A role for somebody from outside, where an account holds it | Give the account another role. The roles nobody holds are gone |
+| `2027_02_12_091000` | Nothing: an engagement of an adviser that has not begun yet is deleted, because the older release would open it at once | Record it again after coming forward |
+| `2027_02_07_096000`, `2027_02_13_090000` | Conversations with the assistant about a legal entity, which no longer say so | An older release shows them to whoever asked, also where that person has lost the company since. Delete them first: `delete from ai_conversations where legal_entity_ids <> '[]'` |
+| `2027_02_14_090000` | Tasks that the legal officer opened, which no longer say who opened them | Nothing |
+| `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000`, `2027_02_12_093000`, `2027_02_14_091000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
 
 ## 7. What was rehearsed, and what was not
 

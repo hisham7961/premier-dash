@@ -46,6 +46,8 @@ class AskSubject {
   static const dashboard = 'dashboard';
   static const metric = 'metric';
   static const report = 'report';
+  static const legalEntity = 'legal_entity';
+  static const agreement = 'agreement';
 
   bool sameAs(AskSubject? other) => other != null && other.kind == kind && other.id == id;
 }

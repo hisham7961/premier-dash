@@ -11,6 +11,7 @@ import '../../../models/papers.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'company_footprint.dart';
 import 'company_forms.dart';
 import 'company_pieces.dart';
 import 'company_signers.dart';
@@ -102,6 +103,7 @@ class _Part {
       'registrations' => [_registrations()],
       'ownership' => [HoldingsPanel(mapOf(read.section['register'])), ..._facts()],
       'people' => [..._facts(), SignersPanel(page.desk)],
+      'activities' => [..._facts(), BooksFootprint(page.desk)],
       _ => _facts(),
     },
   ];

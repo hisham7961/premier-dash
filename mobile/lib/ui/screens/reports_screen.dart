@@ -350,20 +350,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(setup.name),
-                      subtitle: Text(
-                        [
-                          everyReport
-                                  .where((r) => r.id == setup.report)
-                                  .map((r) => r.name(arabic))
-                                  .firstOrNull ??
-                              setup.report,
-                          if (!setup.mine && setup.author != null)
-                            strings('reports.sharedBy', {'name': setup.author}),
-                          if (setup.lastRunAt != null)
-                            strings('reports.lastRun', {'when': formats.dateTime(setup.lastRunAt)}),
-                        ].join(' · '),
-                        style: const TextStyle(fontSize: 11.5),
-                      ),
+                      subtitle: FactsLine([
+                        everyReport
+                                .where((r) => r.id == setup.report)
+                                .map((r) => r.name(arabic))
+                                .firstOrNull ??
+                            setup.report,
+                        if (!setup.mine && setup.author != null)
+                          strings('reports.sharedBy', {'name': setup.author}),
+                        if (setup.lastRunAt != null)
+                          strings('reports.lastRun', {'when': formats.dateTime(setup.lastRunAt)}),
+                      ], style: const TextStyle(fontSize: 11.5)),
                       trailing: setup.mine
                           ? IconButton(
                               icon: const Icon(Icons.delete_outline_rounded, size: 20),
@@ -1319,7 +1316,7 @@ class _DeliveryTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${row.format.toUpperCase()} · $when', style: const TextStyle(fontSize: 11.5)),
+          FactsLine([row.format.toUpperCase(), when], style: const TextStyle(fontSize: 11.5)),
           const SizedBox(height: 4),
           if (row.lastStatus == null)
             Text(strings('reports.deliveryPending'), style: const TextStyle(fontSize: 11.5))

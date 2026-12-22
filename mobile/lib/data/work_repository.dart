@@ -29,4 +29,8 @@ class WorkRepository {
       id == null ? _api.post(_recurring, body: body) : _api.put('$_recurring/$id', body: body);
 
   Future<void> remove(int id) => _api.delete('$_recurring/$id');
+
+  /// Whether the legal work of the platform is running: what is counted every hour, from which number
+  /// somebody is told, and the work that gave up.
+  Future<Json> health() => _api.get('/admin/legal-work');
 }

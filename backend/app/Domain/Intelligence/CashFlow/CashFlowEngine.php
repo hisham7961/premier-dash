@@ -67,6 +67,7 @@ final class CashFlowEngine
         private readonly PlannedCashSchedule $planned,
         private readonly SupposedCashSchedule $supposed,
         private readonly TaxLiabilitySchedule $taxes,
+        private readonly LegalPaymentSchedule $legalCosts,
     ) {}
 
     /** Both bases, named so a request can be validated against them. */
@@ -120,6 +121,10 @@ final class CashFlowEngine
         // what they are worth, which is nothing until somebody says so.
         $planned = $this->planned->schedule($context, $horizon);
 
+        // The legal costs somebody agreed to. No bill in the books says so, which is what puts them
+        // beside the plans and not among the bills.
+        $legalCosts = $this->legalCosts->schedule($context, $horizon);
+
         // What a legal scenario would have the business pay, where the reader asked to see one.
         $supposed = $this->supposed->schedule($context, $horizon, $supposing);
 
@@ -136,7 +141,9 @@ final class CashFlowEngine
             supposed: $supposed['outflows'],
             taxFiled: $taxes['filed'],
             taxWorkedOut: $taxes['worked_out'],
+            legalCosts: $legalCosts['outflows'],
             hasAssumptions: $supposing !== null
+                || $legalCosts['counted'] > 0
                 || $recurring['series'] !== []
                 || $planned['items'] !== []
                 || $taxes['counted']['worked_out'] > 0
@@ -146,6 +153,7 @@ final class CashFlowEngine
             warnings: [
                 ...$this->warnings($context, $basis, $delays, $shift, $receivables, $commitments, $recurring, $planned),
                 ...TaxLiabilitySchedule::warnings($taxes),
+                ...LegalPaymentSchedule::warnings($legalCosts),
                 ...$this->supposedWarnings($supposing, $supposed),
             ],
             inputs: [
@@ -179,6 +187,13 @@ final class CashFlowEngine
                     'worked_out' => ['in_window' => $taxes['worked_out_total'], 'count' => $taxes['counted']['worked_out'], 'stratum' => Stratum::ASSUMED],
                     'items' => $taxes['items'],
                     'converted_on' => $horizon->from->toDateString(),
+                ],
+                'legal_costs' => [
+                    'in_window' => $legalCosts['total'],
+                    'count' => $legalCosts['counted'],
+                    'items' => $legalCosts['items'],
+                    'converted_on' => $horizon->from->toDateString(),
+                    'stratum' => Stratum::ASSUMED,
                 ],
                 'collection_delay' => [
                     'applied' => $shift,

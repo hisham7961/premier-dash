@@ -348,6 +348,31 @@ final class ObligationRegistry
     }
 
     /**
+     * Close the open duties of one rule that began with something the record no longer says happened.
+     *
+     * They stay readable, with why. One that was filed is left as it is: it was owed when it was.
+     *
+     * @param  list<string>  $happened  what is still on record, by the key a duty was made under
+     */
+    public function closeWhatDidNotHappen(LegalEntity $entity, int $jurisdictionId, string $key, array $happened): int
+    {
+        $closed = 0;
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)->where('jurisdiction_id', $jurisdictionId)
+            ->where('obligation_key', $key)->where('recurrence', 'event_driven')
+            ->whereNotIn('trigger_key', ['', ...$happened])
+            ->whereNotIn('lifecycle_state', [...LegalObligation::FILED_STATES, LegalObligation::CLOSED])
+            ->get();
+
+        foreach ($rows as $row) {
+            [, $problems] = $this->close($row, 'The record it began with was replaced or taken back.');
+            $closed += $problems === [] ? 1 : 0;
+        }
+
+        return $closed;
+    }
+
+    /**
      * Record a duty a person took on, which no rule produced.
      *
      * Stands on its provenance and on the document that states its date, as a derived one stands on

@@ -31,7 +31,7 @@ import { quality } from '../../api/endpoints.js';
 import { useResource } from '../../composables/useResource.js';
 import { useMetricDictionary } from '../../composables/useMetricDictionary.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatDateTime, formatNumber } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatFacts, formatNumber } from '../../lib/format.js';
 
 const { t, tn, locale } = useI18n();
 
@@ -86,7 +86,7 @@ const text = (pair) => (pair ? (locale.value === 'ar' ? (pair.ar ?? pair.en) : p
 
 /* Where a finding is. A check with no company is about the connection or the database itself. */
 function where(row) {
-    return [row.company, row.connection, row.dataset && t(`quality.dataset.${row.dataset}`, {}, row.dataset)].filter(Boolean).join(' · ');
+    return formatFacts([row.company, row.connection, row.dataset && t(`quality.dataset.${row.dataset}`, {}, row.dataset)], locale.value);
 }
 
 /* An ISO date, which is read as a date rather than as a string of digits. */
@@ -148,7 +148,7 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
 
                 <ul v-if="severityChips.length" class="head__severities">
                     <li v-for="chip in severityChips" :key="chip.key">
-                        <StatusChip :tone="chip.tone" :label="`${t(`quality.severity.${chip.key}`)} · ${formatNumber(chip.count, { locale })}`" />
+                        <StatusChip :tone="chip.tone" :label="`${t(`quality.severity.${chip.key}`)}: ${formatNumber(chip.count, { locale })}`" />
                     </li>
                 </ul>
 

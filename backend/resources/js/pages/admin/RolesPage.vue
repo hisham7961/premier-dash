@@ -136,9 +136,9 @@ onMounted(load);
 
         <UiCard v-for="role in roles" v-else :key="role.id" :title="locale === 'ar' ? role.name_ar : role.name">
             <template #header>
-                <p class="t-body-sm sub">
+                <p class="t-body-sm sub facts-line">
                     <span class="mono">{{ role.key }}</span>
-                    &middot; {{ t('admin.roles.members') }}: {{ role.user_count }}
+                    <span>{{ t('admin.roles.members') }}: {{ role.user_count }}</span>
                 </p>
             </template>
             <template #actions>

@@ -12870,7 +12870,7 @@
         "/api/v1/legal/approvals/{approval}": {
             "get": {
                 "operationId": "legalApprovalsShow",
-                "summary": "One request with the payload it is a decision about and the digest of that payload, plus every event in its history. The payload is returned in full deliberately: a decision recorded against something the decider could not read is what the digest exists to prevent, and showing a hash without the text it hashes would be exactly that.",
+                "summary": "One request with the payload it is a decision about and the digest of that payload, plus every event in its history. The payload is returned in full deliberately: a decision recorded against something the decider could not read is what the digest exists to prevent, and showing a hash without the text it hashes would be exactly that. `summary` says the same request in words, a line at a time with its name in both languages: what, whose, for when, which version and which figures. It is drawn from the payload and is null whenever the payload is withheld.",
                 "tags": [
                     "Analytics"
                 ],
@@ -43224,7 +43224,7 @@
         "/api/v1/legal/jurisdictions/coverage": {
             "get": {
                 "operationId": "legalJurisdictionsCoverageIndex",
-                "summary": "Every place on record with the one it lies in, how many of its subjects have rules in force, in preparation or nothing at all, and whether somebody signed for what is held. A place on the list is never called covered: where none of its law is in force the summary says so, and no percentage is given.",
+                "summary": "Every place on record with the one it lies in, how many of its subjects have rules in force, in preparation or nothing at all, how many were invented to try the software and add to none of those, and whether somebody signed for what is held. A place on the list is never called covered: where none of its law is in force the summary says so, and no percentage is given.",
                 "tags": [
                     "Analytics"
                 ],

@@ -156,6 +156,7 @@ class _Place extends StatelessWidget {
             ),
             if (preparing > 0)
               ProseText(strings.plural('legal.place.inPreparation', preparing), style: small),
+            if (lawInvented(strings, summary) case final made?) ProseText(made, style: small),
           ],
         ),
         RowsCard(

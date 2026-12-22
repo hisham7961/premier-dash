@@ -125,7 +125,7 @@ final readonly class ModuleCoverage
 
     private function drafts(int $jurisdictionId, ComplianceModule $module): int
     {
-        $topics = CountryPack::query()->where('jurisdiction_id', $jurisdictionId)->pluck('topic', 'id');
+        $topics = CountryPack::query()->real()->where('jurisdiction_id', $jurisdictionId)->pluck('topic', 'id');
 
         return LegalRule::query()
             ->whereIn('country_pack_id', $topics->keys())
