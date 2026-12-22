@@ -1072,6 +1072,7 @@ export default {
                 retireDo: 'إيقاف الادعاء',
                 missing: 'هذا المنتج غير موجود هنا',
                 missingWhy: 'ليس في دفاتر الشركات المختارة أعلاه، أو لم يعد موجوداً.',
+                titled: 'المنتج: {name}',
             },
             file: {
                 title: 'ملف {product} في {market}',
@@ -1281,7 +1282,6 @@ export default {
                 withdrawnOn: 'تاريخ السحب',
                 inForce: 'سارية',
                 notInForce: 'غير سارية',
-                searchIgnored: 'الأسماء محجوبة، فلا يمكن البحث بها أيضاً.',
                 kind: {
                     good_manufacturing_practice: 'ممارسات التصنيع الجيدة',
                     quality_management: 'إدارة الجودة',
@@ -1293,6 +1293,7 @@ export default {
                 search: 'ابحث بالاسم',
                 noneFound: 'لا أحد مطابق.',
                 withdrawIntro: 'لا تشمل الشهادة أي منتج من ذلك اليوم، وتبقى في السجل.',
+                siteIn: 'موقع في {country}',
             },
             reports: {
                 subtitle: 'ما أُبلغ عنه بشأن المنتجات، ومدى خطورته، وما انتهى إليه',
@@ -1410,6 +1411,8 @@ export default {
                 approvedBy: 'اعتمده {who}، {on}',
                 missing: 'هذه الحالة غير موجودة هنا',
                 missingWhy: 'تخص شركة غير مختارة أعلاه، أو لم تعد موجودة.',
+                titled: 'استرداد: {title}',
+                numbered: 'الحالة {reference}',
             },
             onlyOpen: 'المفتوحة',
             noneOpen: 'لا شيء مفتوح.',

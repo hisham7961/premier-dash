@@ -94,7 +94,7 @@ const happened = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="one?.name ?? t('legal.products.title')" :subtitle="t('legal.products.one.subtitle')">
+  <LegalPage :title="one ? t('legal.products.one.titled', { name: asWritten(one.name) }) : t('legal.products.title')" :subtitle="t('legal.products.one.subtitle')">
     <template #actions>
       <router-link v-if="auth.can('products.view')" :to="`/products/${id}`" class="books">{{ t('legal.products.backToBooks') }}</router-link>
     </template>
@@ -122,10 +122,10 @@ const happened = computed(() => [
           <template #cell-status="{ row }"><StatusChip :tone="stateTone(row.status.status)" :label="t(`legal.products.state.${row.status.status}`)" /></template>
           <template #cell-next="{ row }">
             <span v-if="!row.next_expiry" class="quiet">{{ t('app.none') }}</span>
-            <template v-else>
+            <div v-else>
               <StatusChip :tone="daysTone(row.next_expiry.days)" :label="daysText(row.next_expiry.days, { t, tn })" />
               <span class="paper">{{ paperName(row.next_expiry, t) }}</span>
-            </template>
+            </div>
           </template>
         </DataTable>
       </PageSection>
@@ -201,14 +201,16 @@ const happened = computed(() => [
 
       <PageSection :title="t('legal.products.one.history')">
         <template v-if="mayReport" #actions>
-          <UiButton size="sm" :loading="opening === 'report'" @click="cases.recordReport(itself)">{{ t('legal.products.reports.add') }}</UiButton>
-          <UiButton size="sm" :loading="opening === 'recall'" @click="cases.openRecall({ product: itself })">{{ t('legal.products.recalls.add') }}</UiButton>
+          <div class="starts">
+            <UiButton size="sm" :loading="opening === 'report'" @click="cases.recordReport(itself)">{{ t('legal.products.reports.add') }}</UiButton>
+            <UiButton size="sm" :loading="opening === 'recall'" @click="cases.openRecall({ product: itself })">{{ t('legal.products.recalls.add') }}</UiButton>
+          </div>
         </template>
         <NothingYet v-if="happened.length === 0" :text="t('legal.products.one.historyNone')" />
         <ul v-else class="happened">
           <li v-for="row in happened" :key="row.key">
             <router-link :to="row.to" class="happened__row">
-              <span class="happened__ref num">{{ row.reference }}</span>
+              <span class="happened__ref"><bdi>{{ row.reference }}</bdi></span>
               <span class="happened__says" dir="auto">{{ row.says }}</span>
               <span class="quiet figures">{{ formatDate(row.on, locale) }}</span>
               <StatusChip :tone="row.tone" :label="row.chip" />
@@ -240,6 +242,7 @@ const happened = computed(() => [
 .earlier__one:last-child { border-block-end: 0; }
 .earlier__name { margin: 0; font-weight: 600; color: var(--text); }
 .earlier__what { margin: 2px 0 0; line-height: 1.7; }
+.starts { display: flex; flex-wrap: wrap; gap: 8px; }
 .happened {
     margin: 0;
     padding: 0;

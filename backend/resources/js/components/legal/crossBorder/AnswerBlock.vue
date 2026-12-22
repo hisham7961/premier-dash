@@ -52,7 +52,7 @@ const ruleLine = (rule) => [
       <p v-if="answer.conclusion" class="answer__reasons">
         <strong>{{ t('legal.crossBorder.answer.concluded') }}</strong>
         {{ t(`legal.crossBorder.presence.conclusion.${answer.conclusion.says}`) }}
-        <bdi class="answer__why">{{ answer.conclusion.why }}</bdi>
+        <span class="answer__why"><bdi>{{ answer.conclusion.why }}</bdi></span>
       </p>
       <p v-else-if="answer.reviewer" class="answer__whom">
         {{ t('legal.crossBorder.answer.forWhom', { permission: inLocale(answer.reviewer, 'label', locale) }) }}

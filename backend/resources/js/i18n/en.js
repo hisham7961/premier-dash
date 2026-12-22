@@ -1051,6 +1051,7 @@ export default {
                 retireDo: 'Retire the claim',
                 missing: 'This product is not here',
                 missingWhy: 'It is not in the books of the companies selected above, or it no longer exists.',
+                titled: '{name}',
             },
             file: {
                 title: '{product} in {market}',
@@ -1260,7 +1261,6 @@ export default {
                 withdrawnOn: 'Withdrawn on',
                 inForce: 'In force',
                 notInForce: 'Not in force',
-                searchIgnored: 'Names are withheld, so they cannot be searched either.',
                 kind: {
                     good_manufacturing_practice: 'Good manufacturing practice',
                     quality_management: 'Quality management',
@@ -1272,6 +1272,7 @@ export default {
                 search: 'Search by name',
                 noneFound: 'Nobody matches.',
                 withdrawIntro: 'From that day it covers no product. It stays on record.',
+                siteIn: 'Site in {country}',
             },
             reports: {
                 subtitle: 'What was reported about a product, how serious it was, and what came of it',
@@ -1389,6 +1390,8 @@ export default {
                 approvedBy: 'Approved by {who}, {on}',
                 missing: 'This case is not here',
                 missingWhy: 'It belongs to a company that is not selected above, or it no longer exists.',
+                titled: '{title}',
+                numbered: 'Case {reference}',
             },
             onlyOpen: 'Open',
             noneOpen: 'None is open.',
