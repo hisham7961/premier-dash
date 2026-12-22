@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Calendar\Dates;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\RecordPage;
 use App\Models\LegalDocument;
+use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Builder;
 
 /** The day a document on file stops being good, as far as somebody has read it. */
@@ -52,7 +54,9 @@ final class DocumentDates implements DatedRecords
     /** @return Builder<LegalDocument> */
     private function onFile(CalendarSpan $span): Builder
     {
-        return $span->ofTheEntity(LegalDocument::query())
+        $papers = LegalDocument::query();
+
+        return $span->ofTheEntity($span->withPrivileged ? $papers->withoutGlobalScope(PrivilegeScope::class) : $papers)
             ->when(! $span->withSettled, fn (Builder $q): Builder => $q->current());
     }
 
@@ -71,6 +75,7 @@ final class DocumentDates implements DatedRecords
             link: RecordPage::about($document),
             settled: $document->state !== LegalDocument::ACTIVE,
             namesSomebody: $document->namesAParty(),
+            needs: $document->privileged_at === null ? null : Permissions::LEGAL_VIEW_PRIVILEGED,
         );
     }
 }

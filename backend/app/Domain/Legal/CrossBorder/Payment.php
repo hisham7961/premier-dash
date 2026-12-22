@@ -137,7 +137,7 @@ final readonly class Payment
         return LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->where('fact_key', LegalFactKey::TAX_CLASSIFICATION)
-            ->authoritative()->current()->effectiveOn($on)
+            ->authoritative()->standingOn($on)
             ->orderByRaw("provenance = 'verified' DESC")->orderByDesc('id')->get()
             ->first(static fn (LegalEntityFact $fact): bool => str_starts_with(
                 (string) ($fact->value['jurisdiction_code'] ?? ''), (string) $entity->country_code,

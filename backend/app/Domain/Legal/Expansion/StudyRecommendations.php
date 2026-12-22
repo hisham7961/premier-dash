@@ -125,8 +125,7 @@ final readonly class StudyRecommendations
                 ->where('legal_entity_id', $entityId)
                 ->ofKind($kind)
                 ->conclusive($kind)
-                ->current()
-                ->effectiveOn($asOf)
+                ->standingOn($asOf)
                 ->get(['id', 'fact_key', 'provenance']);
 
             $byKind[$kind] = $rows;
@@ -194,8 +193,7 @@ final readonly class StudyRecommendations
             ->where('legal_entity_id', $entityId)
             ->whereIn('fact_key', LegalFactKey::NEEDS_VERIFICATION)
             ->whereIn('provenance', [LegalFactKey::OBSERVED, LegalFactKey::ASSERTED])
-            ->current()
-            ->effectiveOn($asOf)
+            ->standingOn($asOf)
             ->get(['id', 'fact_key', 'provenance']);
 
         if ($claimed->isEmpty()) {

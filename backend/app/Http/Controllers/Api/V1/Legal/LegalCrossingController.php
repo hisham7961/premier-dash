@@ -224,7 +224,7 @@ final class LegalCrossingController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => CrossingView::classification($row)], 201);
+            : response()->json(['data' => CrossingView::classification($row->load('document:id'))], 201);
     }
 
     public function confirmClassification(Request $request, LegalEntity $entity, SupplyClassification $classification, CrossBorderRecords $records): JsonResponse
@@ -239,7 +239,7 @@ final class LegalCrossingController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => CrossingView::classification($row)]);
+            : response()->json(['data' => CrossingView::classification($row->load('document:id'))]);
     }
 
     /** @return array<string, mixed> the fields a description may fill in */

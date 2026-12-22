@@ -175,8 +175,9 @@ final readonly class EntityLifecycle
             'checklist' => array_map(fn (array $line): array => [
                 'what' => $protect($line['what'] ?? null),
                 'sent_on' => $line['sent_on'] ?? null,
-                'document_id' => $line['document_id'] ?? null,
-                'document' => isset($line['document_id']) ? $this->records->paper($papers[(int) $line['document_id']] ?? null) : null,
+                // By number only where the paper itself is one this reader is told of.
+                'document_id' => isset($papers[(int) ($line['document_id'] ?? 0)]) ? (int) $line['document_id'] : null,
+                'document' => $this->records->paper($papers[(int) ($line['document_id'] ?? 0)] ?? null),
             ], $list),
             'still_to_send' => count(array_filter($list, static fn (array $line): bool => ($line['sent_on'] ?? null) === null)),
             'account_fact_id' => $opening->legal_entity_fact_id === null ? null : (int) $opening->legal_entity_fact_id,

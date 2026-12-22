@@ -262,7 +262,7 @@ final readonly class ProductClaims
      */
     public function inMarket(ProductComplianceProfile $file): array
     {
-        $verdicts = $file->claimVerdicts()->with('ruleVersion.rule')->orderByDesc('id')->get();
+        $verdicts = $file->claimVerdicts()->with(['ruleVersion.rule', 'document:id'])->orderByDesc('id')->get();
         $open = OpenApprovals::of(ProductClaimVerdict::class, $verdicts->where('state', 'proposed')->pluck('id'));
         $verdicts = $verdicts->groupBy('product_claim_id');
 
@@ -301,7 +301,7 @@ final readonly class ProductClaims
             'provenance' => $verdict->provenance,
             'confidence' => $verdict->confidence,
             'reasoning' => $verdict->reasoning,
-            'legal_document_id' => $verdict->legal_document_id === null ? null : (int) $verdict->legal_document_id,
+            'legal_document_id' => $verdict->document === null ? null : (int) $verdict->document->id,
             'rule_version_id' => $verdict->legal_rule_version_id === null ? null : (int) $verdict->legal_rule_version_id,
             'rule_title' => $verdict->ruleVersion?->rule?->title,
             'rule_title_ar' => $verdict->ruleVersion?->rule?->title_ar,
