@@ -276,6 +276,24 @@ void main() {
     expect(page.says('Example return 1'), isFalse, reason: 'nothing of the first one stays');
   });
 
+  testWidgets('an entity nothing was worked out for has no counts, not a row of zeros', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      statusReport(_oneOfEach),
+      entities: everyEntity([
+        (1, 'First Trading Company W.L.L.', 'شركة الأولى للتجارة ذ.م.م', 0, 1, 0),
+        (2, 'Second Trading Company W.L.L.', 'شركة الثانية للتجارة ذ.م.م', 0, 0, 0),
+      ]),
+    );
+
+    final lines = page.lines.skipWhile((line) => line != 'Every entity').toList();
+    final second = lines.sublist(lines.indexWhere((line) => line.startsWith('Second Trading')));
+    expect(second[1], 'Nobody can say yet');
+    expect(second.where((line) => line.contains('Confirmed breaches')), isEmpty);
+  });
+
   testWidgets('the control tower lists what is confirmed wrong above its score, and whose it is', (
     tester,
   ) async {

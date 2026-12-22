@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
-import { calendar, dated, holidayYear, notCertain } from '../../testing/legalCalendar.mjs';
+import { calendar, dated, holidayYear, movedOn, notCertain, stays } from '../../testing/legalCalendar.mjs';
 import { place, worded } from '../../testing/legalDuty.mjs';
 
 async function read(answer, options = {}, look = () => {}, others = {}, path = '/legal/calendar') {
@@ -51,6 +51,24 @@ test('a date nobody is certain of says so, and why is said once for all that sha
     assert.equal(text.match(/\nNot certain/g).length, 2);
     assert.equal(text.match(/Worked out from a rule whose text nobody has checked\./g).length, 1);
     assert.match(text, /Why 2 dates are not certain: Worked out from a rule/);
+});
+
+test('a date left on a day off asks for a look, and one its rule moved says from which day', async () => {
+    const text = await read(calendar({ entries: [
+        dated({ id: 1, key: 'a', day: 'holiday', day_off: stays }),
+        dated({ id: 2, key: 'b', day: 'weekend' }),
+        dated({ id: 3, key: 'c', on: '2027-01-03', moved_from: '2027-01-01', day_off: movedOn }),
+        notCertain({ id: 4, key: 'd', on: '2027-01-10', day_off: { ...worded('may_move', 'Nobody has recorded the days off there.'), needs_a_look: false } }),
+    ] }));
+
+    // One date can be uncertain for two reasons, and neither hides the other.
+    assert.match(text, /Why one date is not certain: Worked out from a rule whose text nobody has checked\.\s*Why one date is not certain: Nobody has recorded the days off there\./);
+
+    // A licence can run out on a weekend, and nothing has to be settled about it.
+    assert.match(text, /Falls on an official holiday\s*Needs a look/);
+    assert.equal(text.match(/Needs a look/g).length, 1);
+    assert.match(text, /Moved from Jan 01, 2027, a day off there/);
+    assert.match(text, /One date falls on a day off, and its rule does not say whether it moves\. It was left where it is\./);
 });
 
 test('what should have a date and has none is listed with the reason, and not as a date', async () => {

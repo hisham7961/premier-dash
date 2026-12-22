@@ -157,6 +157,22 @@ final class RuleOutcome
         'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
+    /** A date that falls on a day off waits for the next day people work. */
+    public const NEXT_WORKING_DAY = 'next_working_day';
+
+    /** A date that falls on a day off is brought forward to the last day people work before it. */
+    public const PREVIOUS_WORKING_DAY = 'previous_working_day';
+
+    /**
+     * What a law does with a date that falls on a day off, where it says.
+     *
+     * Laws differ, and some say nothing, so an absent field is not one of these: the date then stays
+     * where it is and the calendar asks somebody to look.
+     *
+     * @var list<string>
+     */
+    public const DAY_OFF_MOVES = [self::NEXT_WORKING_DAY, self::PREVIOUS_WORKING_DAY];
+
     /** A loss is good for the period it arose in and no other. */
     public const CARRY_NONE = 'none';
 
@@ -217,7 +233,8 @@ final class RuleOutcome
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
      * `cost_kind` (one of `COSTS`),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
-     * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
+     * `period`, `anchor`, `day_off` (one of `DAY_OFF_MOVES`), `boolean`, `carry_term` (one of
+     * `CARRY_TERMS`), `years` (0 to a century),
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
      * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
@@ -340,6 +357,7 @@ final class RuleOutcome
             'offset_months' => ['integer', false],
             'day_of_month' => ['day', false],
             'month_of_year' => ['month', false],
+            'on_a_day_off' => ['day_off', false],
             'recurs' => ['period', false],
         ],
 
@@ -481,6 +499,7 @@ final class RuleOutcome
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
             'anchor' => is_string($value) && in_array($value, self::ANCHORS, true) ? [] : $wrong,
+            'day_off' => is_string($value) && in_array($value, self::DAY_OFF_MOVES, true) ? [] : $wrong,
             'boolean' => is_bool($value) ? [] : $wrong,
             // A tax this platform knows. An unknown name is refused rather than stored: a rate
             // filed under a tax nobody reads is a rate that silently applies to nothing.

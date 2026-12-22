@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Calendar\DayOff;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Obligations\ApplicabilityMatrix;
@@ -156,7 +157,7 @@ class LegalObligationController extends Controller
     {
         $row = LegalObligation::query()
             ->with([
-                'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
+                'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone,weekend_days',
                 'legalEntity:id,name,name_ar,short_name,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
@@ -200,6 +201,8 @@ class LegalObligationController extends Controller
                 'due_by_rule' => $row->dueByVersion?->rule?->only(['id', 'key', 'title', 'title_ar']),
                 // The day the deadline was counted from, and what that day is.
                 'due_from' => DeadlineResolver::countedFrom($row->due_basis),
+                // Whether that day is one people work there, and what the rule makes of it.
+                'due_day' => DayOff::of($row),
                 'manual_provenance' => $row->manual_provenance,
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,

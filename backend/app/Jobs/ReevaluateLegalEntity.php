@@ -77,6 +77,7 @@ class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
 
                 $engine->evaluateEntity($entity, null, match ($this->cause) {
                     LegalMonitoringRun::BY_FACT => LegalObligationEvaluation::FACT_CHANGE,
+                    LegalMonitoringRun::BY_DAYS_OFF => LegalObligationEvaluation::DAYS_OFF_CHANGE,
                     default => LegalObligationEvaluation::RULE_CHANGE,
                 });
 
