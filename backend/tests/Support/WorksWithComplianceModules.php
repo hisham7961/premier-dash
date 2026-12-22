@@ -182,20 +182,43 @@ trait WorksWithComplianceModules
         self::assertSame([], $problems);
     }
 
+    /**
+     * A request with a real token, whose password was said again just now or was not.
+     *
+     * `actingAs` carries no token, and the check for a recent password lets that through.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function signedInAs(User $user, string $method, string $url, array $payload, bool $confirmed = true): TestResponse
+    {
+        $issued = $user->createToken('fixture');
+        $issued->accessToken->forceFill(['reauth_confirmed_at' => $confirmed ? now() : null])->save();
+        $this->app['auth']->forgetGuards();
+
+        try {
+            return $this->json($method, $url, $payload, ['Authorization' => 'Bearer '.$issued->plainTextToken]);
+        } finally {
+            $this->app['auth']->forgetGuards();
+        }
+    }
+
     private function url(string $path, ?LegalEntity $entity = null): string
     {
         return '/api/v1/legal/entities/'.($entity ?? $this->entity())->id.'/'.ltrim($path, '/');
     }
 
     /**
-     * Record an entry in a register and hand back its id.
+     * Record an entry in a register and hand back its id. An empty title is sent as none.
      *
      * @param  array<string, mixed>  $fields
      * @param  array<string, mixed>  $more
      */
     private function record(string $kind, string $label, array $fields = [], array $more = [], ?LegalEntity $entity = null, ?User $by = null): int
     {
-        return (int) $this->recording($kind, $label, $fields, $more, $entity, $by)->assertCreated()->json('data.id');
+        $made = $this->recording($kind, $label === '' ? null : $label, $fields, $more, $entity, $by);
+        self::assertSame(201, $made->status(), $kind.' was refused: '.json_encode($made->json('problems') ?? $made->json('message')));
+
+        return (int) $made->json('data.id');
     }
 
     /**

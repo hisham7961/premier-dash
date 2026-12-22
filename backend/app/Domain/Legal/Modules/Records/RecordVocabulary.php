@@ -118,6 +118,36 @@ final class RecordVocabulary
      */
     public const WARNING_DAYS = 60;
 
+    /** @return array{en: string, ar: string}|null Why a country's rules give no date, or null where they do. */
+    public static function clockWords(string $state, ?string $because): ?array
+    {
+        [$why] = explode(':', (string) $because, 2);
+
+        return match (true) {
+            $state === self::CLOCK_DATED => null,
+            $state === self::CLOCK_NO_RULE => [
+                'en' => 'No approved rule of this country sets a deadline, so whether there is one is not known.',
+                'ar' => 'لا توجد قاعدة معتمدة لهذه الدولة تحدد موعداً، فلا يُعرف إن كان هناك موعد.',
+            ],
+            $why === 'the_dating_rule_does_not_cover_this_entity' => [
+                'en' => 'The approved rule that sets the deadline does not cover this legal entity.',
+                'ar' => 'القاعدة المعتمدة التي تحدد الموعد لا تشمل هذا الكيان.',
+            ],
+            $why === 'the_dating_rule_is_undecidable' => [
+                'en' => 'The approved rule needs a fact about this legal entity that nobody has verified yet.',
+                'ar' => 'تحتاج القاعدة المعتمدة إلى معلومة عن هذا الكيان لم يتحقق منها أحد بعد.',
+            ],
+            $why === 'no_jurisdiction_in_the_chain_states_a_timezone' => [
+                'en' => 'The time zone of this country is not recorded, so its days cannot be counted.',
+                'ar' => 'المنطقة الزمنية لهذه الدولة غير مسجلة، فلا يمكن احتساب الأيام.',
+            ],
+            default => [
+                'en' => 'The approved rule does not say what the days are counted from.',
+                'ar' => 'لا تذكر القاعدة المعتمدة اليوم الذي تُحتسب منه المدة.',
+            ],
+        };
+    }
+
     /** @return array<string, array{en: string, ar: string}> */
     public static function statusLabels(): array
     {

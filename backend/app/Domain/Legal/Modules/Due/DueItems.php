@@ -39,14 +39,6 @@ final readonly class DueItems
         'review_on' => ['Next review', 'المراجعة التالية'],
     ];
 
-    private const TEST_INTERVALS = [
-        ControlVocabulary::DAILY => 'P1D',
-        ControlVocabulary::WEEKLY => 'P7D',
-        ControlVocabulary::MONTHLY => 'P1M',
-        ControlVocabulary::QUARTERLY => 'P3M',
-        ControlVocabulary::ANNUAL => 'P1Y',
-    ];
-
     /**
      * @return array{items: list<DueItem>, not_confirmed: int} In the order of their dates.
      */
@@ -227,8 +219,7 @@ final readonly class DueItems
                 continue;
             }
 
-            $next = CarbonImmutable::parse((string) $last, $today->getTimezone())
-                ->add(new \DateInterval(self::TEST_INTERVALS[$control->test_frequency]));
+            $next = self::nextTest(CarbonImmutable::parse((string) $last, $today->getTimezone()), (string) $control->test_frequency);
 
             if ($next->greaterThan($until)) {
                 continue;
@@ -243,6 +234,18 @@ final readonly class DueItems
         }
 
         return $items;
+    }
+
+    /** A month after the 31st is the last day of the next month, not a day in the one after it. */
+    private static function nextTest(CarbonImmutable $last, string $frequency): CarbonImmutable
+    {
+        return match ($frequency) {
+            ControlVocabulary::DAILY => $last->addDay(),
+            ControlVocabulary::WEEKLY => $last->addWeek(),
+            ControlVocabulary::MONTHLY => $last->addMonthsNoOverflow(1),
+            ControlVocabulary::QUARTERLY => $last->addMonthsNoOverflow(3),
+            default => $last->addMonthsNoOverflow(12),
+        };
     }
 
     /** @return list<DueItem> */

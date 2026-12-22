@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Controls;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
@@ -15,6 +16,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * Defining a control, recording a test of it, and putting a failure right.
@@ -151,6 +153,11 @@ final readonly class ControlRegister
             $problems[] = 'before_it_starts:period_end';
         }
 
+        if ($problems === [] && (string) $input['period_end'] > BusinessTime::today()->toDateString()) {
+            // Nobody has seen a control work through days that have not happened.
+            $problems[] = 'in_the_future:period_end';
+        }
+
         [$examined, $unknown] = $this->documents((int) $control->legal_entity_id, (array) ($input['document_ids'] ?? []));
         $problems = [...$problems, ...$unknown];
 
@@ -164,7 +171,9 @@ final readonly class ControlRegister
             $problems[] = 'required:evidence_examined';
         }
 
-        if (isset($input['severity']) && ! in_array($input['severity'], ControlVocabulary::severities(), true)) {
+        if ($result === ControlVocabulary::INEFFECTIVE && blank($input['severity'] ?? null)) {
+            $problems[] = 'required:severity';
+        } elseif (isset($input['severity']) && ! in_array($input['severity'], ControlVocabulary::severities(), true)) {
             $problems[] = 'unknown:severity';
         }
 
@@ -174,7 +183,7 @@ final readonly class ControlRegister
 
         ['test' => $test, 'exception' => $exception] = $this->controls->recordTest(
             $control, (int) $by->id, (string) $result, (string) $input['period_start'], (string) $input['period_end'],
-            $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'),
+            $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'), CarbonImmutable::now(BusinessTime::zone()),
         );
 
         $this->audit->log('legal.control.tested', $test, ['result' => ['from' => null, 'to' => $test->result]], [

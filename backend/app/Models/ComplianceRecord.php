@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,7 +32,6 @@ class ComplianceRecord extends Model
     protected function casts(): array
     {
         return [
-            'data' => 'array',
             'personal_data' => 'encrypted:array',
             'personal_data_erased_at' => 'datetime',
             'retain_until' => 'date',
@@ -46,6 +46,15 @@ class ComplianceRecord extends Model
             'version' => 'integer',
             'superseded_at' => 'datetime',
         ];
+    }
+
+    /** An object even when nothing is in it: PHP writes an empty array as a list, and a list has no fields. */
+    protected function data(): Attribute
+    {
+        return Attribute::make(
+            get: static fn (?string $stored): array => $stored === null ? [] : (array) json_decode($stored, true, 512, JSON_THROW_ON_ERROR),
+            set: static fn (?array $value): string => json_encode((object) ($value ?? []), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+        );
     }
 
     public function definition(): ?RecordKind

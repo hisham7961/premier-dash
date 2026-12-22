@@ -85,6 +85,7 @@ final class ProblemWords
         'period_end' => ['Period to', 'الفترة إلى'],
         'result' => ['Result', 'النتيجة'],
         'reason' => ['Reason', 'السبب'],
+        'severity' => ['How serious it is', 'درجة الخطورة'],
         'subject_kind' => ['Who is compared', 'مَن تجري مقارنته'],
         'adjudication' => ['Decision', 'القرار'],
     ];

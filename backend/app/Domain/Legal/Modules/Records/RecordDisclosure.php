@@ -13,6 +13,7 @@ use App\Models\ComplianceRecord;
 use App\Models\ComplianceRecordDeadline;
 use App\Models\ComplianceRecordLink;
 use App\Models\Jurisdiction;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 
@@ -28,7 +29,8 @@ final readonly class RecordDisclosure
     public const WITH = [
         'jurisdiction', 'authority', 'owner:id,name', 'amounts', 'links.linked.approval', 'links.linked.amounts',
         'links.linked.links', 'approval.decider:id,name', 'approval.requester:id,name', 'confirmer:id,name',
-        'document', 'ruleVersion.rule', 'deadlines.jurisdiction', 'recorder:id,name', 'evidence.document',
+        'document', 'ruleVersion.rule', 'deadlines.jurisdiction',
+        'deadlines.ruleVersion.rule', 'recorder:id,name', 'evidence.document',
     ];
 
     public function __construct(
@@ -113,21 +115,21 @@ final readonly class RecordDisclosure
             'confirmed_by' => $record->confirmer?->name,
             'confirmed_at' => $record->confirmed_at?->toIso8601String(),
             'decided' => $record->definition()?->decided === true ? $this->decision(RecordDecision::of($record)) : null,
-            'rule' => $rule === null ? null : [
-                'version_id' => (int) $rule->id,
-                'title' => $rule->rule?->title,
-                'title_ar' => $rule->rule?->title_ar ?? $rule->rule?->title,
-            ],
-            'deadlines' => $record->deadlines->map(static fn (ComplianceRecordDeadline $line): array => [
-                'jurisdiction' => self::place($line->jurisdiction),
-                'state' => $line->state,
-                'due_on' => $line->due_on?->toDateString(),
-                'due_timezone' => $line->due_timezone,
-                'counted_from' => $line->counted_from?->toIso8601String(),
-                'basis' => $line->basis,
-                'absent_because' => $line->absent_because,
-                'rule_version_id' => $line->legal_rule_version_id === null ? null : (int) $line->legal_rule_version_id,
-            ])->values()->all(),
+            'rule' => self::rule($rule),
+            'deadlines' => $record->deadlines->map(static function (ComplianceRecordDeadline $line): array {
+                $because = RecordVocabulary::clockWords((string) $line->state, $line->absent_because);
+
+                return [
+                    'jurisdiction' => self::place($line->jurisdiction),
+                    'state' => $line->state,
+                    'due_on' => $line->due_on?->toDateString(),
+                    'timezone' => $line->due_timezone,
+                    'counted_from' => $line->counted_from?->toIso8601String(),
+                    'because' => $because['en'] ?? null,
+                    'because_ar' => $because['ar'] ?? null,
+                    'rule' => self::rule($line->ruleVersion),
+                ];
+            })->values()->all(),
             'retain_until' => $record->retain_until?->toDateString(),
             'personal_data_erased_at' => $record->personal_data_erased_at?->toIso8601String(),
             'supersedes_id' => $record->supersedes_id === null ? null : (int) $record->supersedes_id,
@@ -223,6 +225,17 @@ final readonly class RecordDisclosure
     {
         return $ids === [] ? [] : Jurisdiction::query()->whereIn('id', $ids)->orderBy('name')->get()
             ->map(static fn (Jurisdiction $row): ?array => self::place($row))->all();
+    }
+
+    /** @return array{version_id: int, title: string|null, title_ar: string|null, in_force_from: string|null}|null */
+    private static function rule(?LegalRuleVersion $version): ?array
+    {
+        return $version === null ? null : [
+            'version_id' => (int) $version->id,
+            'title' => $version->rule?->title,
+            'title_ar' => $version->rule?->title_ar ?? $version->rule?->title,
+            'in_force_from' => $version->effective_from?->toDateString(),
+        ];
     }
 
     /** @return array{id: int, name: string, name_ar: string}|null */

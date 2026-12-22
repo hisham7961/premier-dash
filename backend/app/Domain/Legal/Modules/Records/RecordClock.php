@@ -125,6 +125,12 @@ final readonly class RecordClock
             ? array_map(intval(...), $named)
             : $this->modules->jurisdictionsOf($entity, $knownAt);
 
-        return Jurisdiction::query()->whereIn('id', $ids)->orderBy('id')->get()->all();
+        sort($ids);
+
+        // One at a time, because each is asked for the countries above it to find its time zone.
+        return array_values(array_filter(array_map(
+            static fn (int $id): ?Jurisdiction => Jurisdiction::query()->find($id),
+            array_map(intval(...), $ids),
+        )));
     }
 }
