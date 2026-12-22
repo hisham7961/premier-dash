@@ -141,6 +141,19 @@
   "remaining": "The reuse constraint is fully satisfied, but §11's continuous compliance audit itself is not built (tracker task 'M4: §11's continuous compliance audit' is still pending), so 'continuous compliance monitoring' today means only the nightly obligation evaluation, the source checks and the one deadline detector.",
   "landed": "reconciliation"
  },
+ "R2.26": {
+  "state": "verified",
+  "landed": "M9",
+  "evidence": "app/Domain/Legal/Guardrails/GuardrailMode.php lists the three levels and a check constraint in 2027_02_07_090000_a_guardrail_is_a_policy_with_versions_nobody_edits.php refuses a fourth. app/Domain/Legal/Guardrails/GuardrailGate.php is the one place an operation is asked about; every route that sends a file out, grants an approval, closes or reopens a period, marks a letter ready or shows the assistant a protected figure stands behind it, and tests/Feature/Legal/GuardedDoorsTest.php and tests/Architecture/GuardrailBoundaryTest.php fail when one does not. Which level is in force is a policy with versions, written under `legal.manage_settings`, agreed to by somebody else and put in force as a third act. Seen on the running application: on one entity an export was held and a closing refused while every other operation was only advised on.",
+  "tests": [
+   "there_are_exactly_three_modes",
+   "advice_lets_the_operation_through_and_changes_nothing",
+   "a_hold_does_nothing_and_asks_for_a_person",
+   "a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts",
+   "each_act_asks_for_its_own_authority_and_for_the_password_again",
+   "what_one_person_released_happens_exactly_once"
+  ]
+ },
  "R2.29": {
   "remaining": "No legal report definition is registered, no legal export creates a report_exports row, and no legal route under backend/routes/api.php is an export route — the two §10 routes (entities/{entity}/tax-position, entities/{entity}/thresholds) are JSON reads only.",
   "state": "partial"
@@ -6046,14 +6059,14 @@
   "landed": "reconciliation"
  },
  "R35.7": {
-  "remaining": "None of country, sub-jurisdiction, activity or as-of date was added to the store's state, persist(), restore() validation or query getter, and none is exposed through the existing filter sheet.",
-  "state": "planned"
+  "state": "implemented",
+  "landed": "M9",
+  "evidence": "A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4."
  },
  "R35.8": {
-  "state": "partial",
-  "evidence": "The company leg holds: filters.js is a persisted Pinia store every legal page reads, so a company selection survives navigation, and ControlTowerPage.vue:70 does `watch(() => filters.companies, () => tower.load(), { deep: true })` so the tower refetches on a scope change rather than showing the previous company's figures.",
-  "remaining": "Jurisdiction and date/as-of context cannot survive navigation because neither is in the scope store at all (see R35.7), and the tower watches only filters.companies, not the period.",
-  "landed": "reconciliation"
+  "state": "implemented",
+  "landed": "M9",
+  "evidence": "Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4."
  },
  "R35.10": {
   "state": "implemented",

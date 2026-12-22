@@ -40,11 +40,11 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 167 |
-| `partial` | 148 |
-| `implemented` | 54 |
+| `planned` | 165 |
+| `partial` | 147 |
+| `implemented` | 56 |
 | `tested` | 203 |
-| `verified` | 296 |
+| `verified` | 297 |
 | `externally blocked` | 10 |
 | **total** | **878** |
 
@@ -52,12 +52,12 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | 16 | 36 | 6 | 40 | 37 | — | 135 |
 | M2 | 3 | 18 | 11 | 32 | 15 | 4 | 83 |
-| M3 | 7 | 21 | 30 | 28 | 21 | 1 | 108 |
+| M3 | 6 | 20 | 32 | 28 | 21 | 1 | 108 |
 | M4 | 17 | 20 | 5 | 32 | 42 | — | 116 |
 | M5 | 1 | 1 | 1 | 15 | 78 | — | 96 |
 | M6 | 28 | 9 | — | 37 | 18 | — | 92 |
 | M7 | 26 | 7 | — | 2 | 43 | 4 | 82 |
-| M8 | 38 | 25 | 1 | 13 | 17 | — | 94 |
+| M8 | 37 | 25 | 1 | 13 | 18 | — | 94 |
 | M9 | 29 | 3 | — | 2 | 25 | — | 59 |
 | M10 | 2 | 8 | — | 2 | — | 1 | 13 |
 
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**46** now `partial`, **48** now `implemented`, **203** now `tested`, **296** now `verified`, **4** now `externally blocked` — 597 of 878 sub-capabilities.
+**45** now `partial`, **50** now `implemented`, **203** now `tested`, **297** now `verified`, **4** now `externally blocked` — 599 of 878 sub-capabilities.
 
 ## Index
 
@@ -410,9 +410,9 @@ milestones.
 
 Owner §2 is the decision register: ten architectural decisions are already approved and may not be re-litigated — an integrated legal/tax manager, a Level-3 autonomous AI legal agent, a Hybrid Legal Intelligence Engine, a Dynamic Global Country Builder, multi-company/multi-jurisdiction architecture, continuous compliance monitoring, AI executive collaboration, a three-level Compliance Guardrails Engine, full strict isolation between companies, and integration with every existing Premier Dash section. The normative English section that cites owner §2 turns those decisions into one binding engineering constraint: V4 adds bounded domain modules to the existing Laravel/PostgreSQL/Redis/Sanctum/Vue/Flutter monolith and reuses the named shared engines, with no second backend, user directory, Odoo mirror, financial engine, AI gateway, document store, permissions implementation or legal-only workflow engine. Each approved decision must therefore exist exactly once, in the shared architecture, with architecture tests proving Odoo stays read-only and that legal modules respect declared dependency boundaries.
 
-| `planned` | `partial` | `implemented` | `tested` |
-|---|---|---|---|
-| 5 | 14 | 4 | 9 |
+| `planned` | `partial` | `implemented` | `tested` | `verified` |
+|---|---|---|---|---|
+| 4 | 14 | 4 | 9 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -441,7 +441,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.23` | M1 | `partial` ⟵ | Serve all legal modules from one shared jurisdiction / sub-jurisdiction registry — written by the Country Builder and read by everything else — with jurisdiction carried as a scope dimension on legal records and queries, and no module keeping its own country or authority list. |
 | `R2.24` | M1 | `tested` ⟵ | Enforce strict company and connection isolation across every legal table, query, job, export and notification — including group mode, standalone companies and planned companies — with the isolation tests written before the features they guard. |
 | `R2.25` | M3 | `implemented` ⟵ | Run continuous compliance monitoring on the existing scheduler, queues, notification engine and audit log — candidates yielded to the existing dispatcher with its permission and company checks, deduplication and escalation — with no legal-only scheduler, alert table or audit trail. |
-| `R2.26` | M8 | `planned` | Implement the Compliance Guardrails Engine with exactly three levels, as one enforcement point that every legal module and the AI CLCO pass through, with the active mode held in legal settings behind legal.manage_settings. |
+| `R2.26` | M8 | `verified` ⟵ | Implement the Compliance Guardrails Engine with exactly three levels, as one enforcement point that every legal module and the AI CLCO pass through, with the active mode held in legal settings behind legal.manage_settings. |
 | `R2.27` | M8 | `planned` | Realize Level 3 autonomy as a registered runtime specialist (the AI CLCO) that coordinates approved shared services and scheduled jobs rather than a chat persona, with a single declaration of which operations it may perform autonomously and which require an authorized human approval and a separately authorized connector. |
 | `R2.28` | M8 | `planned` | Deliver AI executive collaboration on the existing assistant surface — the existing specialist registry server-side and the existing Ask/Answer components client-side — with no second assistant, chat renderer or conversation store. |
 | `R2.29` | M4 | `partial` | Produce legal and compliance reports, filing drafts and audit packages through the existing reporting engine and export lifecycle — one definition registry, one column/renderer path for screen and file, the existing export record, token download, provenance block and retention — with no second export pipeline. |
@@ -692,9 +692,15 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 *Notes.* The dispatcher already enforces NotificationTypes::permissionFor($type) and User::canAccessCompany(), which gives V4 its isolation requirement for alerts for free (:3400). No legal detector or notification type is registered. Owner §2 decision 6; §8/§25 hold the functional monitoring requirements.
 
-**`R2.26` — M8 · `planned`**
+**`R2.26` — M8 · `verified`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* One guardrail service exposes exactly three modes; a test enumerates them and fails if a fourth appears or a module bypasses the service; switching the mode changes whether a guardrail advises or blocks in an end-to-end test; the mode is editable only by a holder of legal.manage_settings.
+
+*Evidence.* app/Domain/Legal/Guardrails/GuardrailMode.php lists the three levels and a check constraint in 2027_02_07_090000_a_guardrail_is_a_policy_with_versions_nobody_edits.php refuses a fourth. app/Domain/Legal/Guardrails/GuardrailGate.php is the one place an operation is asked about; every route that sends a file out, grants an approval, closes or reopens a period, marks a letter ready or shows the assistant a protected figure stands behind it, and tests/Feature/Legal/GuardedDoorsTest.php and tests/Architecture/GuardrailBoundaryTest.php fail when one does not. Which level is in force is a policy with versions, written under `legal.manage_settings`, agreed to by somebody else and put in force as a third act. Seen on the running application: on one entity an export was held and a closing refused while every other operation was only advised on.
+
+*Tests.* `there_are_exactly_three_modes`, `advice_lets_the_operation_through_and_changes_nothing`, `a_hold_does_nothing_and_asks_for_a_person`, `a_policy_is_written_agreed_and_put_in_force_by_three_separate_acts`, `each_act_asks_for_its_own_authority_and_for_the_password_again`, `what_one_person_released_happens_exactly_once`
 
 *Notes.* No guardrail engine exists: the only 'guardrail' strings in backend/app are the uncommitted permission description at backend/app/Domain/Access/Permissions.php:442-446 and :572 ('whether a guardrail advises or enforces') and the provider finish-reason 'guardrail_intervened' in backend/app/Domain/Ai/Gateway/AiAnswer.php:33, which is the model provider's own filter and not this engine. Owner §2 decision 8; owner §29 holds the functional guardrail requirements.
 
@@ -11500,7 +11506,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 | `planned` | `partial` | `implemented` | `tested` |
 |---|---|---|---|
-| 12 | 3 | 6 | 4 |
+| 11 | 2 | 8 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -11510,8 +11516,8 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.4` | M3 | `tested` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
 | `R35.5` | M9 | `planned` | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
 | `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
-| `R35.7` | M3 | `planned` | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
-| `R35.8` | M3 | `partial` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
+| `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
+| `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
 | `R35.9` | M9 | `planned` | Return-navigation context is preserved across legal drilldowns: a detail view reached from the Control Tower, a list or another module offers a trail back to where the reader came from, carried in the URL so a reload keeps it. |
 | `R35.10` | M3 | `implemented` ⟵ | Requests in flight when the reader switches company, jurisdiction or period are cancelled or segregated, so a late answer for the previous scope can never paint into the new one. |
 | `R35.11` | M3 | `planned` | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
@@ -11599,23 +11605,23 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* What exists is the V3 selector, app-wide; what is missing is the legal pages that inherit it plus a guard against a legal-only duplicate. Trap: ScopePill renders nothing when `route.path` starts with `/admin`, and nothing for a reader granted one company. Persistence is sessionStorage (per tab), not the account.
 
-**`R35.7` — M3 · `planned`**
+**`R35.7` — M3 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* resources/js/stores/filters.test.mjs asserts jurisdiction/sub-jurisdiction/activity/as-of round-trip through sessionStorage, fall back when unrecognised, and appear in the emitted query; DateFilterSheet gains a `'jurisdiction'` section reachable from its existing `section` prop.
 
-*Remaining.* None of country, sub-jurisdiction, activity or as-of date was added to the store's state, persist(), restore() validation or query getter, and none is exposed through the existing filter sheet.
+*Evidence.* A country, a part of it, an activity and a day are four values in the scope both clients already had, and in no second store. Web: backend/resources/js/stores/filters.js keeps them with the companies, drops one it does not recognise on the way back in, and hands them over in `legalQuery`; backend/resources/js/components/DateFilterSheet.vue has a `'jurisdiction'` section (components/legal/ViewChoices.vue) that offers the parts the page behind it follows. Handset: mobile/lib/state/legal_scope.dart holds the same three beside the entity and the period, and mobile/lib/ui/screens/legal/legal_view.dart is the sheet. What there is to choose from is GET /legal/choices/view, which marks where the reader's own entities have something; a place means everything inside it (Jurisdiction::idsWithin), and none of it widens what a reader may see. The tests are written in stores/filters.test.mjs, stores/legalPlaces.test.mjs, legal_view_test.dart and LegalViewTest.php and wait for the run at the end of V4.
 
 *Notes.* `grep -rn jurisdiction backend/resources/js` → zero; `as_of|asOf` matches only `freshness.data_as_of` and `plan.horizon.as_of`. Store state today is exactly {range, start, end, companies, currency, taxBasis, tax} (filters.js:190-206). Server side already has the registry to populate it: backend/app/Models/Jurisdiction.php and the migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php. Spec §29: a jurisdiction filter is not an authorization grant.
 
-**`R35.8` — M3 · `partial`**
+**`R35.8` — M3 · `implemented`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M9).
 
 *Acceptance.* Each legal page declares `watch(() => filters.query, () => load(), { deep: true })` (or folds `filters.query` into a shared list composable), asserted by a source-scan test over resources/js/pages/legal/; a scope switch on a legal list issues a new request and the rendered scope naming changes.
 
-*Evidence.* The company leg holds: filters.js is a persisted Pinia store every legal page reads, so a company selection survives navigation, and ControlTowerPage.vue:70 does `watch(() => filters.companies, () => tower.load(), { deep: true })` so the tower refetches on a scope change rather than showing the previous company's figures.
-
-*Remaining.* Jurisdiction and date/as-of context cannot survive navigation because neither is in the scope store at all (see R35.7), and the tower watches only filters.companies, not the period.
+*Evidence.* Fifteen registers on the web and fourteen on the handset follow the place, and the activity or the day where their answer has one: the calendar, the inbox, cases, risks with their exposure and grid, documents, letters, filings, entities, the status report, activities, their coverage, presence abroad, products and tax registrations; treaties are seen from the chosen country. `useLegalView` and `useLegalList` ask again when a part changes and clear the old answer first; `LegalPage` on the handset builds its regions anew for another entity, period, view or company, so one country's rows never stand under another's name. backend/resources/js/lib/legalView.test.mjs reads the pages of both clients and fails when a page says it is narrowed by something it does not send, or when the two clients differ. That test and those of the pages are written and wait for the run at the end of V4.
 
 *Notes.* Do not copy the seven V3 record pages (InvoicesPage, OrdersPage, PaymentsPage, DeliveriesPage, ProductsPage, StockPage, PurchaseOrdersPage): they never read `useFilterStore`, so a company switch does not refetch them — App.vue keys `<router-view>` on `current.path`, so a query-only change does not remount. The reacting pattern to copy is pages/SalesPage.vue:98, FinancePage.vue:119, CustomersPage.vue:148.
 
