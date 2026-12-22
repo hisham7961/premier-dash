@@ -49,6 +49,9 @@ final class EffectivePermissions
 
     public const FROM_NOWHERE = 'none';
 
+    /** Somebody from outside: only an engagement opens anything, whatever their role or account says. */
+    public const FROM_ENGAGEMENT = 'engagement';
+
     /**
      * Every permission in the catalogue, with where this person's answer comes from.
      *
@@ -89,12 +92,13 @@ final class EffectivePermissions
          * answer, and `inert` says why it differs.
          */
         $granted = array_flip($user->grantedPermissionKeys());
+        $outside = $user->isFromOutside();
 
         foreach ($catalogue as $key => [$group, $label, $labelAr, $sensitive, $description, $descriptionAr]) {
             $role = isset($fromRole[$key]);
             $override = $overrides[$key] ?? null;
 
-            $stored = $user->is_owner || ($override ?? $role);
+            $stored = $user->is_owner || (! $outside && ($override ?? $role));
             $effective = $user->is_owner || isset($granted[$key]);
 
             /*
@@ -122,13 +126,14 @@ final class EffectivePermissions
                 'inert' => $inert,
                 'source' => match (true) {
                     $user->is_owner => self::FROM_OWNER,
+                    $outside => $effective ? self::FROM_ENGAGEMENT : self::FROM_NOWHERE,
                     $override !== null => self::FROM_OVERRIDE,
                     $role => self::FROM_ROLE,
                     default => self::FROM_NOWHERE,
                 },
                 // The override says the opposite of the role. The owner is never in conflict
                 // with anything: their authority does not come from a role to disagree with.
-                'conflict' => ! $user->is_owner && $override !== null && $override !== $role,
+                'conflict' => ! $user->is_owner && ! $outside && $override !== null && $override !== $role,
             ];
         }
 
@@ -205,7 +210,11 @@ final class EffectivePermissions
                 ->where('is_selected', true)
                 ->orderBy('sequence')
                 ->get()
-            : $user->companies()->with('connection')->orderBy('sequence')->get();
+            : Company::query()
+                ->with('connection')
+                ->whereIn('id', CompanyContext::givenTo($user))
+                ->orderBy('sequence')
+                ->get();
 
         return [
             'companies' => $companies->map(fn (Company $company): array => [

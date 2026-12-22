@@ -41,6 +41,9 @@ class ReportExport extends Model
 
     public const HELD_FOR_FILING = 'filing';
 
+    /** An adviser was asked to put their name under it. */
+    public const HELD_FOR_REVIEW = 'adviser_review';
+
     /** The states from which the work can still be asked to stop. */
     public const IN_FLIGHT = [self::QUEUED, self::RUNNING];
 

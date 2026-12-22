@@ -1,0 +1,242 @@
+<?php
+
+declare(strict_types=1);
+
+/** People from outside the business: how they come in, what is asked of them, and what is refused. */
+return [
+    'not_saved' => 'Nothing was saved.',
+    'not_found' => 'That does not exist, or it is not yours to open.',
+
+    // Said to the adviser, at the door of a page.
+    'doors' => [
+        'outside_engagement' => 'This is not part of what you are engaged for here.',
+        'one_entity_at_a_time' => 'You work for one entity at a time. Choose which one.',
+        'no_engagement' => 'You have no engagement that stands today. Ask whoever engaged you.',
+        'which_engagement' => 'You are engaged for more than one entity. Choose which one this is about.',
+        'engagement_not_begun' => 'This engagement has not begun yet.',
+        'engagement_ended' => 'This engagement has ended, so its pages no longer open for you.',
+        'engagement_revoked' => 'This engagement was ended by the business, so its pages no longer open for you.',
+        'no_copies' => 'This engagement lets you read here and not take a copy away.',
+    ],
+
+    // Said to whoever keeps the accounts, where an outside account is treated like any other.
+    'accounts' => [
+        'invited_and_not_created' => 'An adviser from outside is invited on the advisers page. An account made here would have no invitation and no engagement.',
+        'stays_inside' => 'An account of somebody who works here cannot become an outside adviser\'s. Invite them under an account of their own.',
+        'stays_outside' => 'An outside adviser\'s account cannot be given a role inside the business. Somebody who joins gets an account of their own.',
+        'holds_no_company' => 'An outside adviser is given no company. What they reach is written in their engagement and ends with it.',
+        'opened_by_engagement' => 'A permission added here would go on after the engagement ended. Open it in the engagement instead.',
+        'role_opens_nothing' => 'What an outside adviser may do is decided by each engagement, so nothing is added to this role.',
+    ],
+
+    'role' => [
+        'external_accountant' => 'Accountant',
+        'external_lawyer' => 'Lawyer',
+        'external_auditor' => 'Auditor',
+        'external_advisor' => 'Adviser',
+    ],
+
+    'discipline' => [
+        'accounting' => 'Accounting',
+        'tax' => 'Tax',
+        'audit' => 'Audit',
+        'law' => 'Law',
+        'other' => 'Another field',
+    ],
+
+    'area' => [
+        'obligations' => 'What is due and where it stands',
+        'filings' => 'Returns and their forms',
+        'tax' => 'Tax positions and registrations',
+        'documents' => 'Documents and letters',
+        'corporate' => 'The company\'s own records',
+        'cases' => 'Cases and risks',
+        'rules' => 'The rules and their sources',
+        'reports' => 'Compliance reports',
+    ],
+
+    'category' => [
+        'accounting' => 'Figures from the accounts',
+        'payroll' => 'Salaries',
+        'owners' => 'Owners and other named people',
+        'privileged' => 'Privileged papers',
+    ],
+
+    'category_means' => [
+        'accounting' => 'Turnover, expenses, tax and bank balances of every company of this entity. Left closed, those figures are withheld on the pages below.',
+        'payroll' => 'What people are paid.',
+        'owners' => 'Names, shares and identity numbers, and the original files, which can name anybody.',
+        'privileged' => 'Papers and notes marked privileged. Left closed, nothing says that there are any.',
+    ],
+
+    'state' => [
+        'standing' => 'Engaged',
+        'not_begun' => 'Not begun',
+        'ended' => 'Ended',
+        'revoked' => 'Ended early',
+    ],
+
+    'invitation_state' => [
+        'open' => 'Invited, not opened yet',
+        'accepted' => 'Account in use',
+        'expired' => 'The link ran out',
+        'withdrawn' => 'The invitation was taken back',
+    ],
+
+    'standing_state' => [
+        'current' => 'Current',
+        'not_begun' => 'Not begun',
+        'ended' => 'Ended',
+        'withdrawn' => 'Taken off the record',
+    ],
+
+    'subject' => [
+        'obligation' => 'An obligation',
+        'filing' => 'A return',
+        'rule_version' => 'A version of a rule',
+        'report' => 'A report',
+    ],
+
+    'verdict' => [
+        'reviewed' => 'Read, with nothing against it',
+        'queried' => 'Something has to be answered first',
+        'accepted' => 'Accepted as it stands',
+    ],
+
+    'verdict_signed' => [
+        'rule_version' => 'Signed off by the adviser',
+        'report' => 'Approved by the adviser',
+    ],
+
+    'review_state' => [
+        'open' => 'Waiting for the adviser',
+        'answered' => 'Answered',
+        'withdrawn' => 'No longer asked',
+    ],
+
+    'request_kind' => [
+        'task' => 'Something to be done',
+        'missing_data' => 'Something that is missing',
+    ],
+
+    'request_state' => [
+        'open' => 'Waiting for the business',
+        'answered' => 'Answered',
+        'closed' => 'Finished with',
+        'withdrawn' => 'No longer needed',
+    ],
+
+    'task' => [
+        'review' => [
+            'obligation' => 'Give your verdict on: :name',
+            'filing' => 'Give your verdict on the return: :name',
+            'rule_version' => 'Read this version of a rule: :name',
+            'report' => 'Read a report and say whether you approve it',
+        ],
+    ],
+
+    // What the pages say about themselves.
+    'note' => [
+        'a_verdict_changes_nothing' => 'A verdict is kept beside the version it was given on. It closes no obligation, puts no rule in force and files no return.',
+        'standing_is_what_we_were_shown' => 'This says what somebody here was shown. No professional register is connected, so it is not a confirmation from the body that issued it.',
+        'link_is_passed_on_by_you' => 'This platform sends no mail. Pass the link on yourself, to the person it is for. It is shown once and cannot be shown again.',
+        'privileged_notes' => 'Notes marked privileged are shown only to people who may read privileged papers.',
+        'the_record_moved' => 'The record has changed since this verdict was given, so the verdict is about an earlier version.',
+        'no_standing_to_sign' => 'No professional standing in this field is on record for this adviser, so they can read and query but not sign.',
+        'whole_accounts' => 'Opening the accounts opens those of every company of this entity.',
+    ],
+
+    'invitation' => [
+        // One sentence whatever the reason, so that a link says nothing about whose it was.
+        'cannot_be_used' => 'This link cannot be used. It may have been used already, have run out or have been taken back. Ask whoever sent it for a new one.',
+        'opened' => 'Your account is ready. Sign in with the name and the password you have just chosen.',
+    ],
+
+    'problems' => [
+        // Engaging.
+        'not_an_adviser' => 'Choose an adviser who has been invited and whose account is active.',
+        'already_asked' => 'Another engagement of this adviser for this entity is waiting for a decision. Decide on it or take it back first.',
+        'discipline_unknown' => 'Say what field the adviser works in.',
+        'purpose_too_short' => 'Say what the engagement is for, in at least 10 characters.',
+        'no_area' => 'Choose at least one part of the legal centre for the adviser to open.',
+        'area_unknown' => 'One of the parts chosen is not one that can be opened to an adviser.',
+        'category_unknown' => 'One of the kinds of information chosen is not one that can be opened to an adviser.',
+        'needs_both_days' => 'An engagement needs its first and its last day.',
+        'begins_in_the_past' => 'The first day has passed. An engagement can begin today at the earliest.',
+        'ends_before_it_begins' => 'The last day is before the first.',
+        'end_has_passed' => 'The last day has already passed.',
+        'end_too_far_away' => 'The last day is further away than access from outside may last. Choose an earlier one and engage them again when it is needed.',
+        'more_than_you_hold' => 'You cannot open to an adviser what you may not see or do yourself.',
+        'books_you_do_not_hold' => 'Opening the accounts opens those of every company of this entity, and you do not hold them all.',
+        'already_engaged' => 'This adviser has an engagement for this entity in those days. End it first, or begin the new one today and it takes the other\'s place.',
+        'kind_not_yours_to_give' => 'Your permissions do not cover engaging an adviser.',
+        'not_yours_to_hand_on' => 'You were let into this entity yourself in a way that cannot be passed on.',
+        'longer_than_your_own' => 'Your own access to this entity ends earlier. You cannot give access that outlasts it.',
+        'engagement_waits' => 'The engagement begins once somebody else has approved it.',
+        'reason_missing' => 'Say why it ends.',
+        'already_ended' => 'This engagement has already ended.',
+
+        // Inviting.
+        'already_accepted' => 'This adviser has already opened their account, so a new link is not made for them.',
+        'no_open_invitation' => 'There is no open invitation to take back.',
+        'name_is_taken' => 'An account with that sign-in name or address exists already.',
+
+        // Standing.
+        'not_your_own' => 'You cannot vouch for yourself.',
+        'place_unknown' => 'Choose the country or place that issued it.',
+        'standing_has_ended' => 'It has already ended, so nothing can be signed on it.',
+        'standing_already_withdrawn' => 'It was taken off the record already.',
+
+        // Asking for a verdict, and giving one.
+        'engagement_not_standing' => 'The engagement does not stand today, so nothing can be asked under it.',
+        'area_not_opened' => 'The engagement does not open this part of the legal centre. Engage the adviser for it first.',
+        'needs_copies' => 'A file can only be given to an adviser whose engagement lets them take copies.',
+        'not_your_report' => 'Only the person who made a report can put it to an adviser.',
+        'report_needs_more' => 'This report holds figures that the engagement does not open.',
+        'report_not_ready' => 'The file of this report is not ready, or is no longer kept. Make it again first.',
+        'subject_unknown' => 'That record does not exist here.',
+        'wanted_by_has_passed' => 'The day it is wanted by has passed.',
+        'wanted_after_the_end' => 'The engagement ends before the day it is wanted by.',
+        'already_asked_this' => 'The adviser has been asked about this already and has not answered yet.',
+        'review_is_settled' => 'This was answered or taken back already.',
+        'verdict_unknown' => 'Choose one of the three verdicts.',
+        'query_says_nothing' => 'Say what has to be answered first.',
+        'record_gone' => 'The record this was about is no longer there.',
+        'record_moved' => 'The record has changed since you opened it. Read it again, then give your verdict on what it says now.',
+        'no_current_standing' => 'Accepting this is a professional signature, and no standing in your field is on record that is current today. Ask whoever engaged you to record it.',
+        'needs_a_signature' => 'Accepting this puts your name under it, so it is signed and not only answered. Use the signature.',
+        'moved_since_asked' => 'What you were asked to sign has changed since you were asked. The business has to ask you again about the version as it is now.',
+        'sign_off_not_waiting' => 'The signature this was asked for is no longer waiting. The business has to ask you again.',
+        'only_the_one_asked' => 'Only the adviser who was asked can sign this.',
+        'state_moved' => 'What this is about has changed since it was asked.',
+
+        // Asking the business for something, and answering.
+        'kind_unknown' => 'Say whether something is to be done or something is missing.',
+        'not_somebody_you_work_with' => 'You can ask the people who engaged you or who asked you for something.',
+        'needed_on_has_passed' => 'The day it is needed by has passed.',
+        'request_is_settled' => 'This was answered or closed already.',
+        'answer_says_nothing' => 'Write an answer, or attach a document that is in the register.',
+        'paper_is_privileged' => 'This document is marked privileged, and the engagement does not open those.',
+        'paper_has_no_file' => 'This document has no file to hand over.',
+        'paper_unknown' => 'That document does not exist in this entity\'s register.',
+
+        // Notes.
+        'note_says_nothing' => 'The note is empty.',
+        'privileged_is_not_open' => 'You may not read privileged papers, so you cannot mark a note as one.',
+        'not_your_note' => 'Only whoever wrote a note can change how it is marked.',
+        'mark_is_that_already' => 'It is marked that way already.',
+
+        // Somebody who cannot be given work.
+        'the_person_has_no_active_account' => 'This person has no active account.',
+        'the_person_may_not_read_legal_work' => 'This person may not open the legal centre.',
+        'the_person_does_not_reach_this_entity' => 'This person does not reach this entity.',
+        'the_person_is_from_outside' => 'This person is an outside adviser.',
+
+        // Said by the approval itself.
+        'needs_a_second_person' => 'Somebody other than the person who asked has to approve this.',
+        'not_permitted' => 'Your permissions do not cover approving this.',
+        'not_pending' => 'This has been decided already.',
+        'digest_mismatch' => 'What is being approved is not what was asked. Open it again.',
+        'unknown' => 'What this is about no longer exists.',
+    ],
+];

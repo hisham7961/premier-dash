@@ -24,12 +24,20 @@ final class EntityPeople
     public static function of(int $entityId): Collection
     {
         return self::granted($entityId)->with(['role', 'permissionOverrides'])->orderBy('name')->get()
-            ->filter(static fn (User $user): bool => $user->hasPermission(Permissions::LEGAL_VIEW))->values();
+            ->filter(self::mayBeNamed(...))->values();
     }
 
     public static function includes(int $entityId, int $userId): bool
     {
-        return self::granted($entityId)->whereKey($userId)->first()?->hasPermission(Permissions::LEGAL_VIEW) === true;
+        $user = self::granted($entityId)->whereKey($userId)->first();
+
+        return $user !== null && self::mayBeNamed($user);
+    }
+
+    /** A duty of the business stays with its own people, so an adviser engaged for the entity is not one of them. */
+    private static function mayBeNamed(User $user): bool
+    {
+        return ! $user->isFromOutside() && $user->hasPermission(Permissions::LEGAL_VIEW);
     }
 
     /** @return Builder<User> */

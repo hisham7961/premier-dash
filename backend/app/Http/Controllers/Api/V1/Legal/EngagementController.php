@@ -1,0 +1,346 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityAccessDesk;
+use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Advisers\AdviceNotes;
+use App\Domain\Legal\Advisers\AdviceRequests;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\AdviserActivity;
+use App\Domain\Legal\Advisers\EngagementDesk;
+use App\Domain\Legal\Advisers\EngagementTerms;
+use App\Domain\Legal\Advisers\Reviews;
+use App\Domain\Reporting\ReportRunner;
+use App\Http\Controllers\Controller;
+use App\Http\Support\AdviceView;
+use App\Http\Support\AdviserLog;
+use App\Http\Support\AskableRecords;
+use App\Http\Support\EngagementView;
+use App\Http\Support\LegalDocumentView;
+use App\Http\Support\Refusal;
+use App\Http\Support\Words;
+use App\Models\Approval;
+use App\Models\LegalAdviceNote;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\ReportExport;
+use App\Models\User;
+use App\Models\UserLegalEntityAccess;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * An adviser's engagement for one legal entity, as the business that gave it sees it: its terms,
+ * what was asked of them and what they said, and everything they did.
+ *
+ * Every address here names the entity first and the engagement under it. An engagement of another
+ * entity answers as one that does not exist.
+ */
+final class EngagementController extends Controller
+{
+    private const WORDS = 'legal_advisers';
+
+    private const SHOWN_WITH = ['legalEntity', 'user.role', 'grantedBy:id,name,deleted_at', 'revokedBy:id,name,deleted_at'];
+
+    public function __construct(
+        private readonly EngagementDesk $desk,
+        private readonly Reviews $reviews,
+        private readonly AdviceRequests $requests,
+        private readonly AdviceNotes $notes,
+        private readonly AskableRecords $askable,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    public function index(LegalEntity $entity): JsonResponse
+    {
+        $rows = UserLegalEntityAccess::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereNotNull('discipline')
+            ->with(self::SHOWN_WITH)
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'data' => $rows->map(EngagementView::whole(...))->all(),
+            'meta' => [
+                'waiting' => $this->waiting($entity),
+                'choices' => EngagementView::choices(),
+                'needs_a_second_person' => ApprovalOperation::needsASecondPerson(ApprovalOperation::ADVISER_ENGAGE),
+                'today' => EngagementTerms::today(),
+                'latest_end' => LegalEntityAccessDesk::longestForAnAdvisor()->setTimezone(EngagementTerms::zone())->toDateString(),
+                'notes' => ['accounts' => Words::text(self::WORDS.'.note.whole_accounts')],
+            ],
+        ]);
+    }
+
+    /**
+     * Engage somebody, or ask for it where the business wants a second person to agree.
+     */
+    public function store(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $asked = $request->validate([
+            'adviser_id' => ['required_without:signs_in_as', 'integer'],
+            'signs_in_as' => ['required_without:adviser_id', 'string', 'max:190'],
+            'discipline' => ['required', 'string', 'max:16'],
+            'purpose' => ['required', 'string', 'max:500'],
+            'from' => ['required', 'date_format:Y-m-d'],
+            'until' => ['required', 'date_format:Y-m-d'],
+            'areas' => ['required', 'array', 'max:20'],
+            'areas.*' => ['string', 'max:32'],
+            'opens' => ['sometimes', 'array', 'max:10'],
+            'opens.*' => ['string', 'max:32'],
+            'copies' => ['sometimes', 'boolean'],
+        ]);
+
+        /** @var User $by */
+        $by = $request->user();
+        $adviser = OutsideAdvisers::find($by, isset($asked['adviser_id']) ? (int) $asked['adviser_id'] : null, $asked['signs_in_as'] ?? null);
+
+        [$engagement, $approval, $problems] = $this->desk->engage($by, $entity, $adviser, ['copies' => $request->boolean('copies')] + $asked);
+
+        if ($problems !== []) {
+            return Refusal::because($problems, self::WORDS);
+        }
+
+        return response()->json([
+            'data' => $engagement === null ? null : EngagementView::whole($engagement->load(self::SHOWN_WITH)),
+            'meta' => [
+                'waits_for_approval' => $engagement === null,
+                'approval_id' => $approval === null ? null : (int) $approval->id,
+                'notes' => $engagement === null ? Refusal::notes(['engagement_waits'], self::WORDS) : [],
+            ],
+        ], 201);
+    }
+
+    public function show(Request $request, LegalEntity $entity, int $engagement): JsonResponse
+    {
+        /** @var User $reader */
+        $reader = $request->user();
+        $row = $this->of($entity, $engagement);
+        $adviser = (int) $row->user_id;
+        $mine = static fn ($rows) => $rows
+            ->where('legal_entity_id', $entity->id)
+            ->whereIn('engagement_id', UserLegalEntityAccess::query()->where('user_id', $adviser)->where('legal_entity_id', $entity->id)->select('id'));
+
+        return response()->json([
+            'data' => EngagementView::whole($row) + [
+                'reviews' => $mine(LegalAdviceReview::query())->with(AdviceView::REVIEW_WITH)->orderByDesc('id')->limit(200)->get()
+                    ->map(static fn (LegalAdviceReview $one): array => AdviceView::review($one, $reader))->all(),
+                'requests' => $mine(LegalAdviceRequest::query())->with(AdviceView::REQUEST_WITH)->orderByDesc('id')->limit(200)->get()
+                    ->map(static fn (LegalAdviceRequest $one): array => AdviceView::request($one, $reader))->all(),
+                'notes' => $mine(LegalAdviceNote::query())->with(AdviceView::NOTE_WITH)->orderByDesc('id')->limit(200)->get()
+                    ->map(static fn (LegalAdviceNote $one): array => AdviceView::note($one, $reader))->all(),
+                'documents' => LegalDocument::query()
+                    ->where('legal_entity_id', $entity->id)
+                    ->whereIn('engagement_id', UserLegalEntityAccess::query()->where('user_id', $adviser)->where('legal_entity_id', $entity->id)->select('id'))
+                    ->with(LegalDocumentView::RELATIONS)
+                    ->orderByDesc('id')
+                    ->limit(200)
+                    ->get()
+                    ->map(static fn (LegalDocument $paper): array => app(LegalDocumentView::class)->row($paper, $reader))->all(),
+            ],
+            'meta' => [
+                'choices' => EngagementView::choices(),
+                'verdicts' => Words::text(self::WORDS.'.note.a_verdict_changes_nothing'),
+                'privileged_notes' => Words::text(self::WORDS.'.note.privileged_notes'),
+                'today' => EngagementTerms::today(),
+            ],
+        ]);
+    }
+
+    public function end(Request $request, LegalEntity $entity, int $engagement): JsonResponse
+    {
+        $row = $this->of($entity, $engagement);
+        $asked = $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        /** @var User $by */
+        $by = $request->user();
+        [$ended, $problems] = $this->desk->end($by, $row, $asked['reason']);
+
+        return $ended === null
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => EngagementView::whole($ended->fresh(self::SHOWN_WITH) ?? $ended)]);
+    }
+
+    /** The records of one kind an adviser could be asked about, to choose from. */
+    public function askable(Request $request, LegalEntity $entity, int $engagement): JsonResponse
+    {
+        $row = $this->of($entity, $engagement);
+        $asked = $request->validate([
+            'kind' => ['required', Rule::in(array_keys(AdviceSubject::AREA))],
+            'q' => ['sometimes', 'nullable', 'string', 'min:2', 'max:100'],
+        ]);
+
+        /** @var User $by */
+        $by = $request->user();
+
+        return response()->json([
+            'data' => $this->askable->of($asked['kind'], $row, $by, $asked['q'] ?? null),
+            'meta' => ['opened' => in_array(AdviceSubject::AREA[$asked['kind']], $row->areas ?? [], true)],
+        ]);
+    }
+
+    public function ask(Request $request, LegalEntity $entity, int $engagement, ReportRunner $files): JsonResponse
+    {
+        $row = $this->of($entity, $engagement);
+        $asked = $request->validate([
+            'kind' => ['required', Rule::in(array_keys(AdviceSubject::AREA))],
+            'subject_id' => ['required', 'integer', 'min:1'],
+            'question' => ['nullable', 'string', 'max:2000'],
+            'wanted_by' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        /** @var User $by */
+        $by = $request->user();
+        $subject = AdviceSubject::find($asked['kind'], (int) $asked['subject_id'], (int) $entity->id);
+
+        // A report of somebody else's is as unknown here as one that does not exist.
+        if ($subject === null || ! $subject->mayBeAskedAboutBy($by)) {
+            return Refusal::because(['subject_unknown'], self::WORDS);
+        }
+
+        $file = $subject->record instanceof ReportExport ? $subject->record : null;
+        $problems = $file === null ? [] : $this->askable->problemsGiving($file, $row);
+
+        if ($problems !== []) {
+            return Refusal::because($problems, self::WORDS);
+        }
+
+        [$review, $problems] = $this->reviews->ask($by, $row, $subject, $asked);
+
+        if ($review === null) {
+            return Refusal::because($problems, self::WORDS);
+        }
+
+        // A signature rests on this file, so it is kept past the day files are cleared away.
+        if ($file !== null && $file->held_for === null) {
+            $files->hold($file, ReportExport::HELD_FOR_REVIEW);
+        }
+
+        return response()->json(['data' => AdviceView::review($review->load(AdviceView::REVIEW_WITH), $by)], 201);
+    }
+
+    public function withdrawReview(Request $request, LegalEntity $entity, int $engagement, LegalAdviceReview $review): JsonResponse
+    {
+        $this->standsUnder($entity, $this->of($entity, $engagement), $review);
+
+        /** @var User $by */
+        $by = $request->user();
+        $problems = $this->reviews->withdraw($by, $review);
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::review($review->load(AdviceView::REVIEW_WITH), $by)]);
+    }
+
+    /** Answer what the adviser asked for, in words or with a paper from the register. */
+    public function answer(Request $request, LegalEntity $entity, int $engagement, LegalAdviceRequest $adviceRequest): JsonResponse
+    {
+        $this->standsUnder($entity, $this->of($entity, $engagement), $adviceRequest);
+        $asked = $request->validate([
+            'answer' => ['nullable', 'string', 'max:4000'],
+            'document_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        /** @var User $by */
+        $by = $request->user();
+        $paper = null;
+
+        if (isset($asked['document_id'])) {
+            $paper = LegalDocument::query()->where('legal_entity_id', $entity->id)->with('attachment')->find((int) $asked['document_id']);
+
+            // Handing a file on takes being allowed the file.
+            if ($paper === null || ! app(LegalDocumentView::class)->mayHandOn($paper, $by)) {
+                return Refusal::because(['paper_unknown'], self::WORDS);
+            }
+        }
+
+        $problems = $this->requests->answer($by, $adviceRequest, $asked['answer'] ?? null, $paper);
+
+        return $problems !== []
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::request($adviceRequest->load(AdviceView::REQUEST_WITH), $by)]);
+    }
+
+    public function writeNote(Request $request, LegalEntity $entity, int $engagement): JsonResponse
+    {
+        $row = $this->of($entity, $engagement);
+        $asked = $request->validate(['body' => ['required', 'string', 'max:8000'], 'privileged' => ['sometimes', 'boolean']]);
+
+        /** @var User $by */
+        $by = $request->user();
+        [$note, $problems] = $this->notes->write($by, $row, $asked['body'], $request->boolean('privileged'), null);
+
+        return $note === null
+            ? Refusal::because($problems, self::WORDS)
+            : response()->json(['data' => AdviceView::note($note->load(AdviceView::NOTE_WITH), $by)], 201);
+    }
+
+    /** What the adviser did for this entity, and what was done about their engagement. */
+    public function activity(Request $request, LegalEntity $entity, int $engagement): JsonResponse
+    {
+        return AdviserLog::page(AdviserActivity::of($this->of($entity, $engagement), $request->integer('per_page', 50)));
+    }
+
+    /** The engagement under this entity's address, or no answer at all. */
+    private function of(LegalEntity $entity, int $engagement): UserLegalEntityAccess
+    {
+        return UserLegalEntityAccess::query()
+            ->where('legal_entity_id', $entity->id)
+            ->whereNotNull('discipline')
+            ->with(self::SHOWN_WITH)
+            ->findOrFail($engagement);
+    }
+
+    /** One of this adviser's for this entity, whichever of their engagements it was written under. */
+    private function standsUnder(LegalEntity $entity, UserLegalEntityAccess $engagement, LegalAdviceReview|LegalAdviceRequest $row): void
+    {
+        abort_unless(
+            (int) $row->legal_entity_id === (int) $entity->id
+                && UserLegalEntityAccess::query()->whereKey($row->engagement_id)->where('user_id', $engagement->user_id)->exists(),
+            404,
+        );
+    }
+
+    /**
+     * Engagements somebody asked for and nobody has decided.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function waiting(LegalEntity $entity): array
+    {
+        return Approval::query()
+            ->pending()
+            ->forOperation(ApprovalOperation::ADVISER_ENGAGE)
+            ->where('legal_entity_id', $entity->id)
+            ->with('requester:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(static function (Approval $asked): array {
+                $terms = EngagementTerms::read((array) $asked->payload);
+
+                return [
+                    'approval_id' => (int) $asked->id,
+                    'adviser' => $asked->recipient,
+                    'discipline' => $terms->discipline,
+                    'purpose' => $terms->purpose,
+                    'from' => $terms->from,
+                    'until' => $terms->until,
+                    'areas' => $terms->areas,
+                    'opens' => $terms->opens,
+                    'copies' => $terms->copies,
+                    'asked_by' => $asked->requester?->name,
+                    'asked_at' => $asked->requested_at?->toIso8601String(),
+                ];
+            })
+            ->all();
+    }
+}

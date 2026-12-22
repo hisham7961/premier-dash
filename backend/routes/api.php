@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\Auth\DeviceController;
 use App\Http\Controllers\Api\V1\Auth\FederatedSignInController;
+use App\Http\Controllers\Api\V1\Auth\InvitationController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\PasswordController;
 use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
@@ -45,6 +46,8 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\AdviserPortalController;
+use App\Http\Controllers\Api\V1\Legal\AdvisorController;
 use App\Http\Controllers\Api\V1\Legal\BooksAuditController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDecisionController;
@@ -62,6 +65,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
+use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
@@ -214,6 +218,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::post('login/federated', FederatedSignInController::class)
             ->middleware('throttle:login')
             ->name('login.federated');
+
+        /*
+        | An adviser from outside opening the account they were invited to. It makes no account:
+        | whoever invited them made it, behind a permission and a password typed again. The link is
+        | what is presented here, it works once, and every link that does not work gets one answer.
+        */
+        Route::middleware('throttle:outside')->group(function (): void {
+            Route::post('invitation/look', [InvitationController::class, 'look'])->name('invitation.look');
+            Route::post('invitation', [InvitationController::class, 'accept'])->name('invitation.accept');
+        });
     });
 
     /*
@@ -1228,6 +1242,59 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('correspondence', [LegalCorrespondenceController::class, 'search'])->name('correspondence.search');
 
                 /*
+                | The people from outside the business. Inviting one makes an account that opens
+                | nothing: what they reach is an engagement, given for one entity under it.
+                */
+                Route::middleware('permission:legal.manage_advisors')->whereNumber(['advisor', 'credential'])
+                    ->prefix('advisors')->name('advisors.')->group(function (): void {
+                        Route::get('/', [AdvisorController::class, 'index'])->name('index');
+                        Route::get('{advisor}', [AdvisorController::class, 'show'])->name('show');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [AdvisorController::class, 'store'])->name('store');
+                            Route::post('{advisor}/invitation', [AdvisorController::class, 'renew'])->name('invitation.renew');
+                            Route::post('{advisor}/invitation/withdrawal', [AdvisorController::class, 'withdraw'])->name('invitation.withdraw');
+                            Route::post('{advisor}/credentials', [AdvisorController::class, 'recordStanding'])->name('credentials.store');
+                            Route::post('{advisor}/credentials/{credential}/withdrawal', [AdvisorController::class, 'withdrawStanding'])->name('credentials.withdraw');
+                        });
+                    });
+
+                /*
+                | An adviser's own pages, one entity at a time.
+                |
+                | No permission beside the group's: the door in front of every request has held it to
+                | one engagement already, and the action answers nobody who holds none. A name under
+                | a rule's text or under a report is an approval, so each has an address that says
+                | which, and costs the password again.
+                */
+                Route::whereNumber(['entity', 'review', 'note', 'adviceRequest', 'document'])
+                    ->prefix('portal/entities/{entity}')->name('portal.')->group(function (): void {
+                        Route::get('/', [AdviserPortalController::class, 'show'])->name('show');
+                        Route::get('activity', [AdviserPortalController::class, 'activity'])->name('activity');
+
+                        Route::get('reviews', [AdviserPortalController::class, 'reviews'])->name('reviews.index');
+                        Route::get('reviews/{review}', [AdviserPortalController::class, 'review'])->name('reviews.show');
+                        Route::get('reviews/{review}/file', [AdviserPortalController::class, 'reviewFile'])->name('reviews.file');
+                        Route::post('reviews/{review}/verdict', [AdviserPortalController::class, 'verdict'])->name('reviews.verdict');
+                        Route::post('reviews/{review}/rule-signature', [AdviserPortalController::class, 'signRule'])
+                            ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::ADVISER_RULE_SIGN_OFF])->name('reviews.sign-rule');
+                        Route::post('reviews/{review}/report-approval', [AdviserPortalController::class, 'approveReport'])
+                            ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::ADVISER_REPORT_APPROVAL])->name('reviews.approve-report');
+
+                        Route::get('notes', [AdviserPortalController::class, 'notes'])->name('notes.index');
+                        Route::post('notes', [AdviserPortalController::class, 'writeNote'])->name('notes.store');
+                        Route::post('notes/{note}/mark', [AdviserPortalController::class, 'markNote'])->name('notes.mark');
+
+                        Route::get('requests', [AdviserPortalController::class, 'requests'])->name('requests.index');
+                        Route::post('requests', [AdviserPortalController::class, 'raise'])->name('requests.store');
+                        Route::post('requests/{adviceRequest}/closure', [AdviserPortalController::class, 'close'])->name('requests.close');
+
+                        Route::get('documents', [AdviserPortalController::class, 'documents'])->name('documents.index');
+                        Route::post('documents', [AdviserPortalController::class, 'upload'])->name('documents.store');
+                        Route::get('documents/{document}/download', [AdviserPortalController::class, 'download'])->name('documents.download');
+                    });
+
+                /*
                 | Which company's mailbox may be read for official letters. No mail service is
                 | connected, so the authorisation is a record and asking for messages is refused:
                 | an empty list would read as a mailbox with nothing in it.
@@ -1373,6 +1440,31 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('entity')->whereNumber('grant')->name('access.revoke');
                         });
                     });
+
+                    /*
+                    | Advisers from outside, engaged for this entity: the terms, what was asked of
+                    | them, what they said and what they did.
+                    |
+                    | Engaging one lets somebody outside the business into its records, so it is an
+                    | approval on exact terms and costs the password again, and so does ending it.
+                    */
+                    Route::middleware('permission:legal.manage_advisors')->whereNumber(['entity', 'engagement', 'review', 'adviceRequest'])
+                        ->prefix('{entity}/engagements')->name('engagements.')->group(function (): void {
+                            Route::get('/', [EngagementController::class, 'index'])->name('index');
+                            Route::post('/', [EngagementController::class, 'store'])
+                                ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::ADVISER_ENGAGE])->name('store');
+                            Route::get('{engagement}', [EngagementController::class, 'show'])->name('show');
+                            Route::get('{engagement}/activity', [EngagementController::class, 'activity'])->name('activity');
+                            Route::get('{engagement}/askable', [EngagementController::class, 'askable'])->name('askable');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('{engagement}/end', [EngagementController::class, 'end'])->name('end');
+                                Route::post('{engagement}/reviews', [EngagementController::class, 'ask'])->name('reviews.ask');
+                                Route::post('{engagement}/reviews/{review}/withdrawal', [EngagementController::class, 'withdrawReview'])->name('reviews.withdraw');
+                                Route::post('{engagement}/notes', [EngagementController::class, 'writeNote'])->name('notes.store');
+                                Route::post('{engagement}/requests/{adviceRequest}/answer', [EngagementController::class, 'answer'])->name('requests.answer');
+                            });
+                        });
 
                     // The entity's own records, each as of a day. Protected values are masked in the
                     // presenter rather than refused here: a reader without the names still has a

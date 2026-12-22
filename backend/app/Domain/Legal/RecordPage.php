@@ -13,6 +13,8 @@ use App\Models\ComplianceRequirement;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
@@ -78,6 +80,12 @@ final class RecordPage
         return $path.(str_contains($path, '?') ? '&' : '?').'entity='.$legalEntityId;
     }
 
+    /** One engagement as whoever gave it reads it. The adviser has pages of their own. */
+    public static function engagement(int $legalEntityId, int $id): string
+    {
+        return '/legal/advisors/'.$legalEntityId.'/engagements/'.$id;
+    }
+
     /** The page a record is read on: its own, or the page of what it is a part of. */
     public static function about(?Model $record): ?string
     {
@@ -88,6 +96,8 @@ final class RecordPage
             $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
                 ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id
                 : self::PAGES[BooksAuditFinding::class].$record->books_audit_finding_id,
+            // What passes between a business and its adviser is read with the engagement it was under.
+            $record instanceof LegalAdviceReview, $record instanceof LegalAdviceRequest => self::engagement((int) $record->legal_entity_id, (int) $record->engagement_id),
             // A rule says nothing until a version of it does, so it is read with its pack.
             $record instanceof LegalRule => self::PAGES[CountryPack::class].$record->country_pack_id.'?rule='.$record->id,
             $record instanceof CountryPackVersion => self::PAGES[CountryPack::class].$record->country_pack_id.'?version='.$record->id,

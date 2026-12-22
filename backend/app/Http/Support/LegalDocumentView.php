@@ -81,6 +81,15 @@ final class LegalDocumentView
         return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
     }
 
+    /**
+     * Whether this reader could take the file away themselves, which is what handing it to somebody
+     * else costs.
+     */
+    public function mayHandOn(LegalDocument $document, User $reader): bool
+    {
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files;
+    }
+
     /** @return array<string, mixed> */
     public function row(LegalDocument $document, User $reader, ?int $windowDays = null): array
     {

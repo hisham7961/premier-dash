@@ -417,11 +417,12 @@ final class ApprovalGate
 
     /**
      * Whether this person may decide this one request: the operation's permission, or being the
-     * person the request names. Subject to everything {@see self::approve()} checks as well.
+     * person the request names, which for some operations is the only way. Subject to everything
+     * {@see self::approve()} checks as well.
      */
     public function mayDecideThis(User $actor, Approval $request): bool
     {
-        return $this->mayDecide($actor, $request->operation)
+        return (! ApprovalOperation::isForTheOneNamed($request->operation) && $this->mayDecide($actor, $request->operation))
             || $this->rules->for($request->operation)?->entrusts($request, $actor) === true;
     }
 

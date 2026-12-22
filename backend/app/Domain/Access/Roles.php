@@ -23,6 +23,28 @@ final class Roles
 
     public const INVENTORY_VIEWER = 'inventory_viewer';
 
+    /*
+     * People from outside the business. Not `ACCOUNTANT` above, who works here and holds companies:
+     * one of these opens nothing at all until an engagement says which legal entity, for what and
+     * until when, and then opens only what that engagement names.
+     */
+    public const EXTERNAL_ACCOUNTANT = 'external_accountant';
+
+    public const EXTERNAL_LAWYER = 'external_lawyer';
+
+    public const EXTERNAL_AUDITOR = 'external_auditor';
+
+    public const EXTERNAL_ADVISOR = 'external_advisor';
+
+    /** @var list<string> */
+    public const OUTSIDE = [self::EXTERNAL_ACCOUNTANT, self::EXTERNAL_LAWYER, self::EXTERNAL_AUDITOR, self::EXTERNAL_ADVISOR];
+
+    /** Whether whoever holds this role comes from outside the business. */
+    public static function isOutside(?string $key): bool
+    {
+        return in_array($key, self::OUTSIDE, true);
+    }
+
     /**
      * @return array<string, array{name: string, name_ar: string, description: string, sort: int, permissions: list<string>|'*'}>
      */
@@ -173,6 +195,43 @@ final class Roles
                     // the description excludes.
                     Permissions::DASHBOARD_VIEW_FORECASTS,
                 ],
+            ],
+
+            /*
+             * One key each, and it opens nothing by itself: `EngagementInForce` answers it only
+             * while an engagement stands, and adds what that engagement opens. Whatever else is
+             * ticked on one of these roles is not read.
+             */
+            self::EXTERNAL_ACCOUNTANT => [
+                'name' => 'External accountant',
+                'name_ar' => 'محاسب خارجي',
+                'description' => 'An accountant from outside the business. Reaches one legal entity at a time, for as long as an engagement stands, and nothing else.',
+                'sort' => 60,
+                'permissions' => [Permissions::LEGAL_VIEW],
+            ],
+
+            self::EXTERNAL_LAWYER => [
+                'name' => 'External lawyer',
+                'name_ar' => 'محامٍ خارجي',
+                'description' => 'A lawyer from outside the business. Reaches one legal entity at a time, for as long as an engagement stands, and nothing else.',
+                'sort' => 61,
+                'permissions' => [Permissions::LEGAL_VIEW],
+            ],
+
+            self::EXTERNAL_AUDITOR => [
+                'name' => 'External auditor',
+                'name_ar' => 'مدقق خارجي',
+                'description' => 'An auditor from outside the business. Reaches one legal entity at a time, for as long as an engagement stands, and nothing else.',
+                'sort' => 62,
+                'permissions' => [Permissions::LEGAL_VIEW],
+            ],
+
+            self::EXTERNAL_ADVISOR => [
+                'name' => 'Other outside adviser',
+                'name_ar' => 'مستشار خارجي آخر',
+                'description' => 'Any other adviser from outside the business. Reaches one legal entity at a time, for as long as an engagement stands, and nothing else.',
+                'sort' => 63,
+                'permissions' => [Permissions::LEGAL_VIEW],
             ],
         ];
     }
