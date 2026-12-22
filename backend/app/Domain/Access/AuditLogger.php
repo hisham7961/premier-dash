@@ -76,6 +76,7 @@ class AuditLogger
         'legal.closing_approval_refused',
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
+        'legal.closing_package_downloaded',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

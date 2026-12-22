@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDecisionController;
 use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
 use App\Http\Controllers\Api\V1\Legal\ClosingFiguresController;
+use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
@@ -2169,6 +2170,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('period')->name('review.request');
                     });
 
+                    Route::get('periods/{period}/packages', [ClosingPackageController::class, 'index'])
+                        ->whereNumber('period')->name('packages.index');
+                    Route::post('periods/{period}/packages', [ClosingPackageController::class, 'store'])
+                        ->middleware('throttle:exports')
+                        ->whereNumber('period')->name('packages.store');
+                    Route::get('packages/{package}/download', [ClosingPackageController::class, 'download'])
+                        ->whereNumber('package')->name('packages.download');
                     Route::get('periods/{period}/tax-working-paper', [ClosingFiguresController::class, 'taxWorkingPaper'])
                         ->whereNumber('period')->name('tax-working-paper');
                     Route::get('periods/{period}/bank-and-cash', [ClosingFiguresController::class, 'bankAndCash'])

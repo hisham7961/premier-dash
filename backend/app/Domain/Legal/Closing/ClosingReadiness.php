@@ -761,9 +761,17 @@ final class ClosingReadiness
      */
     public function approvalStillStands(ClosingPeriod $period): bool
     {
-        $fingerprint = $this->fingerprint($period, ['figures' => $this->ledger->figures($period)]);
+        return $this->isSignedOff($this->approvalFor($period, $this->stateNow($period)));
+    }
 
-        return $this->isSignedOff($this->approvalFor($period, $fingerprint));
+    /**
+     * The fingerprint of the period as it is at this moment, without running the checks.
+     *
+     * Equal to the one something was made or signed on exactly when nothing has moved since.
+     */
+    public function stateNow(ClosingPeriod $period): string
+    {
+        return $this->fingerprint($period, ['figures' => $this->ledger->figures($period)]);
     }
 
     /**

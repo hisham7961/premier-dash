@@ -380,8 +380,14 @@ final class ReportWriter
             fwrite($handle, $this->documentHead($title, $meta));
 
             foreach ($tables as $table) {
-                $name = sprintf('%02d-%s.csv', count($files) + 1, $table->name);
-                $about = [...array_diff_key($meta, ['generated' => null, 'synced' => null]), 'notes' => $table->notes, 'artifact_class' => $table->class];
+                $name = self::memberName(count($files) + 1, $table);
+                $about = [
+                    ...array_diff_key($meta, ['generated' => null, 'synced' => null]),
+                    // What is said about the whole package is said in each of its files, because a
+                    // file taken out of it and sent on has to say it too.
+                    'notes' => [...(array) ($meta['notes'] ?? []), ...$table->notes],
+                    'artifact_class' => $table->class,
+                ];
                 // Kept once and used twice: a table may arrive as a stream, and it is written to
                 // its file and to the reading copy.
                 $rows = iterator_to_array($table->lines(), false);
@@ -459,6 +465,12 @@ final class ReportWriter
 
             @rmdir($workspace);
         }
+    }
+
+    /** What a table is called inside a package, by its place in it. */
+    public static function memberName(int $position, BundledTable $table): string
+    {
+        return sprintf('%02d-%s.csv', $position, $table->name);
     }
 
     /** @param list<array{name: string, sha256: string}> $files */

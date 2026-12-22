@@ -19,7 +19,8 @@ final class PackVersions
      * @param  list<int>  $ruleVersionIds
      * @return list<array{
      *     pack: string, title: string, title_ar: string,
-     *     version_id: int, version: string, status: string, rule_version_ids: list<int>
+     *     version_id: int, version: string, status: string, rule_version_ids: list<int>,
+     *     rules: list<array{rule_version_id: int, key: string, title: string, title_ar: string, effective_from: ?string, effective_to: ?string}>
      * }>
      */
     public static function behind(array $ruleVersionIds): array
@@ -32,7 +33,7 @@ final class PackVersions
 
         $versions = LegalRuleVersion::query()
             ->whereIn('id', array_values(array_unique($ruleVersionIds)))
-            ->with('packVersion.pack')
+            ->with(['packVersion.pack', 'rule'])
             ->orderBy('id')
             ->get();
 
@@ -53,9 +54,18 @@ final class PackVersions
                 'version' => (string) $published->version_label,
                 'status' => (string) $published->status,
                 'rule_version_ids' => [],
+                'rules' => [],
             ];
 
             $packs[$id]['rule_version_ids'][] = (int) $version->id;
+            $packs[$id]['rules'][] = [
+                'rule_version_id' => (int) $version->id,
+                'key' => (string) $version->rule?->key,
+                'title' => (string) $version->rule?->titleIn('en'),
+                'title_ar' => (string) $version->rule?->titleIn('ar'),
+                'effective_from' => $version->effective_from?->toDateString(),
+                'effective_to' => $version->effective_to?->toDateString(),
+            ];
         }
 
         ksort($packs);

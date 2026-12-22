@@ -75,6 +75,9 @@ final class TaxReconciliation
                 'rates_in_force' => $position['basis']['rates_in_force'] ?? [],
                 'sale_shapes' => $position['basis']['sale_shapes'] ?? null,
                 'sale_shapes_undecided' => $position['basis']['sale_shapes_undecided'] ?? null,
+                // How the estimate was reached: each kind of sale, the rate that applied to it or why
+                // none did. What a kind of sale came to is recorded money, so it goes with that grant.
+                'shapes' => $disclosure->recorded ? ($position['classification']['shapes'] ?? []) : [],
             ],
             'what_this_is' => [
                 'en' => 'What the books recorded and what the approved rules work out to answer two different questions. They are shown side by side and never added together.',

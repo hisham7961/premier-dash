@@ -402,7 +402,7 @@ final class ReportFile
      * @param  list<ReportColumn>  $columns
      * @return list<string>
      */
-    private static function line(array $cells, array $columns, bool $arabic): array
+    public static function line(array $cells, array $columns, bool $arabic): array
     {
         return array_map(
             static function (ReportColumn $column) use ($cells, $arabic): string {

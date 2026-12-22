@@ -61,6 +61,8 @@ final class ReportPackages
             }
         }
 
+        // The reports whose figures it carries have the last word, whatever they take today.
+
         foreach (self::reports($key) as $report) {
             if (! ReportCatalogue::get($report)->permits($user)) {
                 return false;
@@ -70,13 +72,30 @@ final class ReportPackages
         return true;
     }
 
+    /** Whether everybody who may have it is known to hold a grant, so what the grant guards may be in it. */
+    public static function takes(string $key, string $permission): bool
+    {
+        return in_array($permission, self::permissions($key), true);
+    }
+
     /** @return list<string> */
     private static function permissions(string $key): array
     {
         $always = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT];
 
         return match ($key) {
-            self::AUDIT => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            self::AUDIT => [
+                ...$always,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_PROFIT,
+                Permissions::FINANCE_VIEW_EXPENSES,
+                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                Permissions::FINANCE_VIEW_RECEIVABLES,
+                Permissions::FINANCE_VIEW_PAYABLES,
+                Permissions::FINANCE_VIEW_BANK_BALANCES,
+                Permissions::FINANCE_VIEW_TAX,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            ],
             // Names directors and owners.
             self::ANNUAL => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
             self::FILING => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],

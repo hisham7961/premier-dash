@@ -21,15 +21,19 @@ use App\Models\Approval;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
 use App\Models\Company;
+use App\Models\Concerns\CompanyScoped;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityFact;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionClass;
 use Tests\TestCase;
 
 /**
@@ -327,17 +331,36 @@ final class ClosingWorkspaceTest extends TestCase
 
     /** R12.19: a closing table says nothing about belonging to Odoo. */
     #[Test]
-    public function no_closing_table_carries_an_odoo_ownership_column(): void
+    public function every_closing_table_belongs_to_a_company_and_none_of_them_to_odoo(): void
     {
-        foreach (['legal_closing_periods', 'legal_closing_checklist_items', 'legal_closing_blockers'] as $table) {
+        // Read from the database, so a table added later is held to it without anybody remembering to.
+        $tables = array_column(DB::select(
+            "select table_name from information_schema.tables where table_schema = 'public' and table_name like 'legal\\_closing\\_%'",
+        ), 'table_name');
+        $models = [];
+
+        foreach (glob(app_path('Models/*.php')) ?: [] as $file) {
+            $class = 'App\\Models\\'.basename($file, '.php');
+
+            if (is_subclass_of($class, Model::class) && ! (new ReflectionClass($class))->isAbstract()) {
+                $models[(new $class)->getTable()] = $class;
+            }
+        }
+
+        self::assertGreaterThanOrEqual(6, count($tables));
+
+        foreach ([...$tables, 'calculation_artifacts'] as $table) {
             foreach (['odoo_connection_id', 'odoo_id', 'synced_at'] as $column) {
                 self::assertFalse(
                     Schema::hasColumn($table, $column),
-                    $table.' carries '.$column.', which says the row belongs to Odoo',
+                    $table.' carries '.$column.', which is what marks a row as Odoo\'s',
                 );
             }
 
-            self::assertTrue(Schema::hasColumn($table, 'company_id'), $table.' has no company scope');
+            $company = collect(Schema::getColumns($table))->firstWhere('name', 'company_id');
+            self::assertNotNull($company, $table.' has no company');
+            self::assertFalse($company['nullable'], $table.' may be written without a company');
+            self::assertContains(CompanyScoped::class, class_uses_recursive($models[$table] ?? ''), $table.' is read without its company');
         }
     }
 
