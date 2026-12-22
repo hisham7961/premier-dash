@@ -165,7 +165,8 @@ final class OfficerRuns
      */
     public function finish(LegalOfficerRun $run, array $planned): LegalOfficerRun
     {
-        $states = LegalOfficerStep::query()->where('legal_officer_run_id', '=', $run->id)->pluck('state', 'step')->all();
+        $steps = LegalOfficerStep::query()->where('legal_officer_run_id', '=', $run->id)->get(['step', 'state', 'why']);
+        $states = $steps->pluck('state', 'step')->all();
         $missing = array_diff($planned, array_keys($states));
         $broken = in_array(LegalOfficerStep::FAILED, $states, true) || in_array(LegalOfficerStep::RUNNING, $states, true);
         $refused = array_keys($states, LegalOfficerStep::REFUSED, true);
@@ -175,7 +176,9 @@ final class OfficerRuns
             // Nothing at all was allowed, so it did not run.
             $states !== [] && count($refused) === count($states) => [LegalOfficerRun::REFUSED, $this->whyRefused($run)],
             $missing !== [] => [LegalOfficerRun::FAILED, 'a_step_was_never_taken'],
-            $refused !== [], in_array(LegalOfficerStep::PARTLY, $states, true) => [LegalOfficerRun::INCOMPLETE, null],
+            // A step in a part somebody turned off was not left undone. It was not wanted.
+            $steps->contains(static fn (LegalOfficerStep $step): bool => $step->state === LegalOfficerStep::PARTLY
+                || ($step->state === LegalOfficerStep::REFUSED && $step->why !== OfficerCycle::PART_IS_OFF)) => [LegalOfficerRun::INCOMPLETE, null],
             default => [LegalOfficerRun::FINISHED, null],
         };
 

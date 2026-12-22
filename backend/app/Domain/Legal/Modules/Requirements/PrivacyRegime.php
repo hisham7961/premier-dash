@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Requirements;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Legal\Modules\Records\Kinds\PrivacyKinds;
 use App\Models\ComplianceRecord;
@@ -34,7 +35,7 @@ final readonly class PrivacyRegime
     /** @return array<string, mixed> */
     public static function of(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
     {
-        $record = self::determination($entity, $asOf ?? CarbonImmutable::now());
+        $record = self::determination($entity, $asOf ?? (new EntityClock)->date($entity));
         $basis = $record?->fieldValue('basis');
         $state = self::stateOf($record);
         [$label, $labelAr] = match ($state) {

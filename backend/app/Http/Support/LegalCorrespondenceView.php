@@ -233,7 +233,10 @@ final class LegalCorrespondenceView
         return $letter === null
             ? self::refused($problems)
             // Said beside every letter, so that no client draws a button that appears to send it.
-            : response()->json(['data' => $this->detail($letter, $reader) + ['transmission' => 'blocked']], $status);
+            : response()->json(['data' => $this->detail($letter, $reader) + [
+                'transmission' => 'blocked',
+                'from_the_officer' => OfficerTrace::of('letter', (int) $letter->id),
+            ]], $status);
     }
 
     /** @param  list<string>  $problems */

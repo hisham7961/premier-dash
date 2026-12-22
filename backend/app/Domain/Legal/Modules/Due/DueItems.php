@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Due;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
@@ -45,18 +46,19 @@ final readonly class DueItems
      */
     public function of(LegalEntity $entity, int $withinDays = self::DEFAULT_DAYS, ?CarbonImmutable $now = null): array
     {
-        return $this->ofSeveral([(int) $entity->id], $withinDays, $now);
+        return $this->ofSeveral([(int) $entity->id], $withinDays, $now, zone: (new EntityClock)->zoneOf($entity)['zone']);
     }
 
     /**
      * @param  list<int>  $entities
      * @param  list<string>  $subjects  What to look among: one sort of thing costs one question.
+     * @param  string|null  $zone  Whose day it is counted from: the business's own where several are asked about.
      * @return array{items: list<DueItem>, not_confirmed: int} In the order of their dates.
      */
-    public function ofSeveral(array $entities, int $withinDays, ?CarbonImmutable $now = null, array $subjects = DueItem::SUBJECTS): array
+    public function ofSeveral(array $entities, int $withinDays, ?CarbonImmutable $now = null, array $subjects = DueItem::SUBJECTS, ?string $zone = null): array
     {
         $now ??= CarbonImmutable::now();
-        $today = $now->setTimezone(BusinessTime::zone())->startOfDay();
+        $today = $now->setTimezone(BusinessTime::zone($zone))->startOfDay();
         $until = $today->addDays($withinDays);
         $items = [];
         $notConfirmed = 0;

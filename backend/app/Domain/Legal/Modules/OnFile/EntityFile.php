@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\OnFile;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
@@ -52,7 +52,7 @@ final readonly class EntityFile
             return null;
         }
 
-        $today = BusinessTime::today()->toDateString();
+        $today = (new EntityClock)->today($entity)->toDateString();
 
         return LegalEntityRegistration::query()
             ->where('legal_entity_id', $entity->id)
@@ -94,7 +94,7 @@ final readonly class EntityFile
         return LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('fact_key', array_keys(self::PARTIES))
-            ->standingOn(BusinessTime::today())
+            ->standingOn((new EntityClock)->date($entity))
             ->with('verifiedBy:id,name')
             ->orderBy('id')
             ->get()
@@ -134,7 +134,7 @@ final readonly class EntityFile
     /** @return array<string, mixed> How many matters are open and what comes next, naming nobody. */
     public function cases(LegalEntity $entity): array
     {
-        $today = BusinessTime::today()->toDateString();
+        $today = (new EntityClock)->today($entity)->toDateString();
         $open = LegalCase::query()->where('legal_entity_id', $entity->id)->authoritative()->stillOpen()->get(['id', 'hearing_on', 'action_deadline']);
 
         return [

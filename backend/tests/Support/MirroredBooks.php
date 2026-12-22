@@ -67,6 +67,19 @@ final class MirroredBooks
         );
     }
 
+    /** Which documents have a file has been read from beginning to end, after all that is written so far. */
+    public function readPapers(): self
+    {
+        $this->read('document_papers');
+
+        DB::table('sync_checkpoints')
+            ->where('odoo_connection_id', $this->company->odoo_connection_id)
+            ->where('step_key', 'document_papers')
+            ->update(['full_import_completed_at' => now()]);
+
+        return $this;
+    }
+
     /** @return object{id: int, odoo_id: int, code: string, name: string, type: string} */
     public function account(string $type, string $name, ?string $code = null): object
     {
@@ -430,13 +443,14 @@ final class MirroredBooks
      * An entry that is not a document.
      *
      * @param  list<array{0: object, 1: string, 2: string}>  $legs  account, debit, credit
-     * @param  array<string, mixed>  $with  `journal` is the journal's type
+     * @param  array<string, mixed>  $with  `journal` is the journal's type, and `journal_odoo_id` one of several of a type
      * @return object{id: int, odoo_id: int, name: ?string}
      */
     public function entry(?string $name, string $date, array $legs, array $with = []): object
     {
         $odooId = $with['odoo_id'] ?? $this->odooId();
         $journal = $with['journal'] ?? 'general';
+        $journalOdooId = $with['journal_odoo_id'] ?? $this->journal($journal);
         $state = $with['state'] ?? 'posted';
         $debits = BigDecimal::zero();
 
@@ -451,7 +465,7 @@ final class MirroredBooks
             'date' => $date,
             'state' => $state,
             'move_type' => 'entry',
-            'journal_odoo_id' => $this->journal($journal),
+            'journal_odoo_id' => $journalOdooId,
             'amount_total_signed' => (string) $debits,
             'currency_code' => $this->company->currency_code,
             'removed_at' => $with['removed_at'] ?? null,
@@ -466,7 +480,7 @@ final class MirroredBooks
                 'move_name' => $name,
                 'move_type' => 'entry',
                 'move_state' => $state,
-                'journal_odoo_id' => $this->journal($journal),
+                'journal_odoo_id' => $journalOdooId,
                 'journal_type' => $journal,
                 'date' => $date,
                 'odoo_id' => $this->odooId(),
@@ -558,6 +572,126 @@ final class MirroredBooks
         }
 
         return (object) ['id' => $id, 'odoo_id' => $odooId, 'name' => $name, 'receivable_line' => $line];
+    }
+
+    /**
+     * A journal of its own with the account it is kept on.
+     *
+     * @param  array<string, mixed>  $with  any column of the journal
+     * @return object{odoo_id: int, code: string, type: string, account: object, currency: string}
+     */
+    public function bankJournal(string $code, array $with = []): object
+    {
+        $odooId = $this->odooId();
+        $type = $with['type'] ?? 'bank';
+        $account = $this->account('asset_cash', 'Fixture '.$code);
+
+        DB::table('journals')->insert([
+            ...$this->owned($odooId),
+            'name' => 'Fixture '.$code,
+            'code' => $code,
+            'type' => $type,
+            'default_account_odoo_id' => $account->odoo_id,
+            ...$with,
+        ]);
+
+        return (object) [
+            'odoo_id' => $odooId, 'code' => $code, 'type' => $type, 'account' => $account,
+            'currency' => $with['currency_code'] ?? $this->company->currency_code,
+        ];
+    }
+
+    /**
+     * One statement of the bank, with its lines and the entry Odoo writes for each of them.
+     *
+     * @param  list<array{0: string, 1: string, 2?: array<string, mixed>}>  $lines  day, amount, and any column of the line
+     * @param  array<string, mixed>  $with  any column of the statement
+     * @return object{odoo_id: int, line_odoo_ids: list<int>}
+     */
+    public function statement(object $journal, string $opening, array $lines, array $with = []): object
+    {
+        $odooId = $with['odoo_id'] ?? $this->odooId();
+        $closing = BigDecimal::of($opening);
+        $ids = [];
+        $order = null;
+
+        foreach ($lines as $line) {
+            [$id, $key] = $this->bankLine($journal, $line[0], $line[1], ['statement_odoo_id' => $odooId, ...($line[2] ?? [])]);
+            $ids[] = $id;
+            $order ??= $key;
+            $closing = $closing->plus($line[1]);
+        }
+
+        DB::table('bank_statements')->insert([
+            ...$this->owned($odooId),
+            'journal_odoo_id' => $journal->odoo_id,
+            'date' => $lines === [] ? null : end($lines)[0],
+            'order_key' => $order,
+            'currency_code' => $journal->currency,
+            'opening_balance' => $opening,
+            'stated_balance' => (string) $closing,
+            'computed_balance' => (string) $closing,
+            ...array_diff_key($with, ['odoo_id' => true]),
+        ]);
+
+        return (object) ['odoo_id' => $odooId, 'line_odoo_ids' => $ids];
+    }
+
+    /**
+     * One movement the bank recorded, matched unless the columns given say otherwise.
+     *
+     * @param  array<string, mixed>  $with  any column; `state` is the entry's, and `ledger` switches it off
+     * @return array{0: int, 1: string} its Odoo id and the key Odoo orders it by
+     */
+    public function bankLine(object $journal, string $date, string $amount, array $with = []): array
+    {
+        $odooId = $with['odoo_id'] ?? $this->odooId();
+        $key = str_replace('-', '', $date).'2147483646'.str_pad((string) $odooId, 10, '0', STR_PAD_LEFT);
+        $value = BigDecimal::of($amount)->abs();
+        $in = BigDecimal::of($amount)->isPositive();
+        $entry = null;
+
+        if ($with['ledger'] ?? true) {
+            $legs = [[$journal->account, (string) $value, '0'], [$this->account('asset_receivable', 'Fixture customers'), '0', (string) $value]];
+            $legs = $in ? $legs : [[$legs[1][0], (string) $value, '0'], [$legs[0][0], '0', (string) $value]];
+            $entry = $this->entry($journal->code.'/'.$odooId, $date, $legs, [
+                'journal' => $journal->type, 'journal_odoo_id' => $journal->odoo_id, 'state' => $with['state'] ?? 'posted',
+            ])->odoo_id;
+        }
+
+        DB::table('bank_statement_lines')->insert([
+            ...$this->owned($odooId),
+            'journal_odoo_id' => $journal->odoo_id,
+            'entry_odoo_id' => $entry,
+            'date' => $date,
+            'order_key' => $key,
+            'currency_code' => $journal->currency,
+            'amount' => $amount,
+            'is_reconciled' => true,
+            'amount_residual' => '0',
+            ...array_diff_key($with, array_flip(['odoo_id', 'state', 'ledger'])),
+        ]);
+
+        return [$odooId, $key];
+    }
+
+    /**
+     * A file somebody attached to a document.
+     *
+     * @param  array<string, mixed>  $with  any column
+     */
+    public function paper(object $document, array $with = []): int
+    {
+        $odooId = $with['odoo_id'] ?? $this->odooId();
+
+        DB::table('document_papers')->insert([
+            ...$this->owned($odooId),
+            'document_odoo_id' => $document->odoo_id,
+            'kept_since' => now(),
+            ...$with,
+        ]);
+
+        return $odooId;
     }
 
     /** A partial reconcile between two ledger lines, as `account.partial.reconcile` records one. */

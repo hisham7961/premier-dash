@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Officer\Steps;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
 use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OnBehalfOf;
@@ -29,6 +30,11 @@ final class TheBooks implements OfficerStep
     public function operation(): string
     {
         return AutonomyCatalogue::READ_THE_BOOKS;
+    }
+
+    public function part(): ?string
+    {
+        return CapabilityRegister::AUDIT;
     }
 
     public function permissions(): array

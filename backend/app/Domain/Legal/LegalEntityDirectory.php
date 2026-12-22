@@ -11,6 +11,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -274,6 +275,14 @@ final class LegalEntityDirectory
             ->pluck('company_id')->map(intval(...))->all();
 
         return array_values(array_diff($held, $claimed));
+    }
+
+    /** @return Collection<int, Company> the active companies on Odoo that nobody has made a record for, by name */
+    public function unclaimedCompanies(): Collection
+    {
+        $active = Company::query()->where('is_active', true)->pluck('id')->map(intval(...))->all();
+
+        return Company::query()->whereKey($this->unclaimed($active))->orderBy('name')->get();
     }
 
     /**

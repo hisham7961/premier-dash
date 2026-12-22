@@ -20,6 +20,9 @@ interface OfficerStep
     /** The entry of the catalogue it runs under. */
     public function operation(): string;
 
+    /** The part of the centre it works in, where that one can be turned off, or null for one that is always on. */
+    public function part(): ?string;
+
     /** @return list<string> what whoever gave leave must still be allowed to do for it to be done */
     public function permissions(): array;
 

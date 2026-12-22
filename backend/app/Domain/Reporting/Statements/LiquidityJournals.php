@@ -18,9 +18,9 @@ use Illuminate\Support\Facades\DB;
  * One company's bank and cash journals at the end of a span: what the ledger says each one holds,
  * and what has gone through it that nothing has been matched to yet.
  *
- * **None of this is a bank statement.** Statements are not read from Odoo, so the comparison every
- * accountant wants is answered as missing, by name, on every journal, and there is no column here
- * that could hold a statement's figure by mistake.
+ * **None of this is a bank statement.** The comparison every accountant wants is the financial audit's,
+ * which reads the statements entered in Odoo. Here it is answered as missing, by name, on every
+ * journal, and there is no column that could hold a statement's figure by mistake.
  */
 final class LiquidityJournals
 {
@@ -36,8 +36,8 @@ final class LiquidityJournals
     {
         $books = StatementBooks::of($company, $from, $to, balances: true);
         $said = [
-            'en' => 'These are the balances the ledger records, not bank statement balances. Statements are not read from Odoo, so none of these has been compared with one.',
-            'ar' => 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية. لا تُقرأ الكشوف من أودو، فلم يُقارَن أيٌّ منها بكشف.',
+            'en' => 'These are the balances the ledger records, not bank statement balances. None of them is compared with a statement here. The financial audit does that, where statements are entered in Odoo.',
+            'ar' => 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية. ولا يُقارَن أيٌّ منها هنا بكشف، بل يفعل ذلك التدقيق المالي حيث تُدخَل الكشوف في أودو.',
         ];
 
         if ($books->problem !== null) {
@@ -91,9 +91,9 @@ final class LiquidityJournals
                 },
                 'statement_balance_compared' => Metric::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
-                    'Bank statements are not read from Odoo, so this balance has not been compared with one.',
+                    'This balance is not compared with a bank statement here. The financial audit does that, where statements are entered in Odoo.',
                     [],
-                    'لا تُقرأ كشوف الحسابات البنكية من أودو، فلم يُقارَن هذا الرصيد بأي كشف.',
+                    'لا يُقارَن هذا الرصيد هنا بكشف البنك، بل يفعل ذلك التدقيق المالي حيث تُدخَل كشوف البنك في أودو.',
                 ),
             ];
         }

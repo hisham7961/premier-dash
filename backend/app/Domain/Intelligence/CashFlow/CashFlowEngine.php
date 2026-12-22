@@ -578,11 +578,10 @@ final class CashFlowEngine
                 'code' => 'planning_assumptions_await_approval',
                 'assumptions' => $planned['awaiting_decision'],
                 'en' => 'Planning assumptions have been entered for these companies and not yet '
-                    .'decided on, so they are in no figure here. Section 35 asks for approved '
-                    .'assumptions, and a proposal nobody has approved is not one.',
+                    .'decided on, so they are in no figure here. Only an approved assumption '
+                    .'counts.',
                 'ar' => 'أُدخِلت لهذه الشركات افتراضات تخطيط لم يُبَتَّ فيها بعد، فليست في أي رقم '
-                    .'هنا. فالبند 35 يطلب الافتراضات المعتمَدة، والمقترح الذي لم يعتمده أحد ليس '
-                    .'منها.',
+                    .'هنا. ولا يُحتسب إلا الافتراض المعتمَد.',
             ];
         }
 

@@ -157,6 +157,10 @@ return new class extends Migration
 
         Schema::dropIfExists('legal_obligation_exceptions');
 
+        // What was exempt is one nobody can say anything about once the exemption is gone. The next
+        // evaluation says again what it is.
+        DB::statement("UPDATE legal_obligations SET applicability = 'unknown', compliance_status = 'unknown' WHERE applicability = 'exempt'");
+
         DB::statement('ALTER TABLE legal_obligations DROP CONSTRAINT legal_obligations_applicability_known');
         $this->check('legal_obligations', 'legal_obligations_applicability_known', <<<'SQL'
             applicability IN ('yes', 'no', 'unknown')

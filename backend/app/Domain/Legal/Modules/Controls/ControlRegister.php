@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Controls;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Models\ComplianceControl;
@@ -136,6 +137,7 @@ final readonly class ControlRegister
 
         $problems = [];
         $result = $input['result'] ?? null;
+        $zone = (new EntityClock)->zoneOf($control->loadMissing('legalEntity')->legalEntity)['zone'];
 
         if ($control->status !== ControlVocabulary::ACTIVE) {
             $problems[] = 'control_is_retired';
@@ -155,7 +157,7 @@ final readonly class ControlRegister
             $problems[] = 'before_it_starts:period_end';
         }
 
-        if ($problems === [] && (string) $input['period_end'] > BusinessTime::today()->toDateString()) {
+        if ($problems === [] && (string) $input['period_end'] > BusinessTime::today($zone)->toDateString()) {
             // Nobody has seen a control work through days that have not happened.
             $problems[] = 'in_the_future:period_end';
         }
@@ -188,10 +190,10 @@ final readonly class ControlRegister
             return [null, array_values(array_unique($problems))];
         }
 
-        $test = DB::transaction(function () use ($control, $input, $result, $examined, $papers, $by): ComplianceControlTest {
+        $test = DB::transaction(function () use ($control, $input, $result, $examined, $papers, $by, $zone): ComplianceControlTest {
             ['test' => $test, 'exception' => $exception] = $this->controls->recordTest(
                 $control, (int) $by->id, (string) $result, (string) $input['period_start'], (string) $input['period_end'],
-                $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'), CarbonImmutable::now(BusinessTime::zone()),
+                $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'), CarbonImmutable::now($zone),
             );
 
             $this->audit->log('legal.control.tested', $test, ['result' => ['from' => null, 'to' => $test->result]], [

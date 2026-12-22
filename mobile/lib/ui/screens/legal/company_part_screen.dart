@@ -175,7 +175,7 @@ class _Part {
     final said = <String, List<String>>{};
     String? labelOf(Object? id) => read.facts
         .where((fact) => fact['id'] == id)
-        .map((fact) => mapOf(fact['value'])['label'] as String?)
+        .map((fact) => activityName(strings, fact))
         .firstOrNull;
 
     for (final one in rowsOf(mapOf(read.section['compared'])['actual'])) {

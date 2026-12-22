@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Governance;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\FactRegister;
@@ -51,7 +51,7 @@ final class BankOpenings
     public function request(int $entityId, array $input, User $by): array
     {
         return $this->onEntity($entityId, function (LegalEntity $entity) use ($input, $by): array {
-            $given = ['requested_on' => BusinessTime::today()->toDateString(), 'checklist' => [], ...self::tidy($input)];
+            $given = ['requested_on' => (new EntityClock)->today($entity)->toDateString(), 'checklist' => [], ...self::tidy($input)];
             $problems = [
                 ...$this->problemsWith($entity, $given, whole: true),
                 ...($entity->status === 'dissolved' ? ['this_company_is_already_dissolved:status'] : []),
@@ -103,14 +103,14 @@ final class BankOpenings
     {
         return $this->onOpening($entityId, $openingId, function (LegalEntity $entity, LegalBankOpening $opening) use ($input, $by): array {
             $to = is_string($input['status'] ?? null) ? $input['status'] : '';
-            $on = is_string($input['on'] ?? null) && trim($input['on']) !== '' ? trim($input['on']) : BusinessTime::today()->toDateString();
+            $on = is_string($input['on'] ?? null) && trim($input['on']) !== '' ? trim($input['on']) : (new EntityClock)->today($entity)->toDateString();
             $reason = is_string($input['reason'] ?? null) && trim($input['reason']) !== '' ? trim($input['reason']) : null;
             $since = ($opening->review_started_on ?? $opening->requested_on)->toDateString();
             $problems = array_values(array_filter([
                 in_array($to, LegalBankOpening::STATUSES, true) ? null : 'unknown:status',
                 in_array($to, self::NEXT[$opening->status] ?? [], true) || ! in_array($to, LegalBankOpening::STATUSES, true) ? null : 'not_the_next_state:status',
                 ! Statement::isDate($on) ? 'not_a_date:on' : null,
-                Statement::isDate($on) && $on > BusinessTime::today()->toDateString() ? 'not_yet:on' : null,
+                Statement::isDate($on) && (new EntityClock)->isYetToCome($entity, $on) ? 'not_yet:on' : null,
                 Statement::isDate($on) && $on < $since ? 'out_of_order:on' : null,
                 in_array($to, [LegalBankOpening::REFUSED, LegalBankOpening::WITHDRAWN], true) && $reason === null ? 'missing:reason' : null,
                 // The request keeps why it ended. What is said here before that would be kept nowhere.
@@ -192,7 +192,7 @@ final class BankOpenings
         if ($asked !== null) {
             $problems = [...$problems, ...match (true) {
                 ! Statement::isDate((string) $asked) => ['not_a_date:requested_on'],
-                $asked > BusinessTime::today()->toDateString() => ['not_yet:requested_on'],
+                (new EntityClock)->isYetToCome($entity, (string) $asked) => ['not_yet:requested_on'],
                 $existing?->review_started_on !== null && $asked > $existing->review_started_on->toDateString() => ['out_of_order:requested_on'],
                 default => [],
             }];

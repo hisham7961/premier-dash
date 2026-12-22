@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Resources;
 
 use App\Domain\Access\PasswordPolicy;
+use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\Work\Inbox;
 use App\Http\Support\EngagementView;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -96,6 +98,15 @@ class UserResource extends JsonResource
              * company is said beside that company, in `GET /legal/entities`.
              */
             'legal_parts_off' => app(CapabilityStates::class)->offForReader($this->resource),
+            /*
+             * How much waits for this reader in the compliance centre, for the one entry of the menu.
+             * With the session, because the menu is drawn from it and nothing more need be asked. Null
+             * where the centre is not theirs, or where it could not be counted: a number beside a menu
+             * must not stand between anybody and signing in.
+             */
+            'legal_waiting' => $this->hasPermission(Permissions::LEGAL_VIEW)
+                ? rescue(fn (): int => app(Inbox::class)->waiting($this->resource))
+                : null,
         ];
     }
 }

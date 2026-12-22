@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -121,7 +121,7 @@ final class PlaceRegister
                 return [null, ['already_closed:closed_on']];
             }
 
-            if (Statement::isDate($said->effectiveOn) && $said->effectiveOn > BusinessTime::today()->toDateString()) {
+            if (Statement::isDate($said->effectiveOn) && (new EntityClock)->isYetToCome($entity, $said->effectiveOn)) {
                 return [null, ['not_yet:closed_on']];
             }
 
@@ -174,7 +174,7 @@ final class PlaceRegister
         return [
             ...$problems,
             ...self::placeProblems($given, is_string($country) ? $country : null),
-            ...self::dateProblems($given, ['opened_on', 'closed_on'], $existing),
+            ...self::dateProblems($entity, $given, ['opened_on', 'closed_on'], $existing),
             ...$this->warehouseProblems($entity, $given),
         ];
     }

@@ -128,6 +128,24 @@ test('the page is offered to whoever may change it, and refused to everybody els
     }
 });
 
+test('every part says whether it is on and for whom, and what the center waits for from outside is named', async () => {
+    const rule = {
+        key: 'approved_rules', name: { en: 'An approved rule', ar: 'قاعدة معتمدة' }, kind: { code: 'law', en: 'The law of the place', ar: 'قانون المكان' },
+        who: { en: 'A person qualified in the law.', ar: 'شخص مؤهل في القانون.' }, until_then: { en: 'No duty is stated.', ar: 'لا يُذكر واجب.' },
+        nothing_without_it: true, standing: { code: 'missing', en: 'Not here yet', ar: 'غير موجود بعد' },
+    };
+    const part = (over) => ({ may_be_turned_off: true, on: true, decided: { everywhere: null, places: [], entities: [] }, works_by_itself: false, needs: [], ...over });
+    const text = await read(centre(), { answers: { '/legal/modules': { data: [
+        part({ key: 'risks', name: 'Risks', name_ar: 'المخاطر', on: false, decided: { everywhere: false, places: [], entities: [{ id: 1, name: 'Example Trading', name_ar: 'مثال التجارية', on: true }] }, needs: [rule] }),
+        part({ key: 'overview', name: 'Control tower', name_ar: 'برج التحكم', may_be_turned_off: false }),
+    ] } } });
+
+    assert.match(text, /Parts of the center/);
+    assert.match(text, /Risks[\s\S]*On for Example Trading[\s\S]*Off/);
+    assert.match(text, /Always on, because other parts stand on them\nControl tower/);
+    assert.match(text, /An approved rule[\s\S]*Waiting for it: Risks\./);
+});
+
 test('in Arabic the settings are Arabic, with Western digits', async () => {
     const text = await read(centre({ rhythms: [rhythm('sales', 'weekly', 'daily')], research: { on: true, answered_for_by: { id: 9, name: 'Example manager' } } }), {
         locale: 'ar',

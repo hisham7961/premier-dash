@@ -535,6 +535,30 @@ final class LegalEntityContext
         return $this->upkeep && $this->user === null;
     }
 
+    /**
+     * Run a callback over all that one reader may open, whichever companies they are looking at.
+     *
+     * For what is about the reader and not about a company, such as how much waits for them. It ends
+     * at their grants, as every page does, and both scopes are put back whatever the callback did.
+     * Several companies meet in it, so what comes out may count the reader's own work and never add
+     * up what is in anybody's books.
+     */
+    public function runOverGranted(User $reader, callable $callback): mixed
+    {
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole];
+
+        try {
+            return $this->companies->preserving(function () use ($reader, $callback): mixed {
+                $this->companies->resolve($reader);
+                $this->resolveAll($reader);
+
+                return $callback();
+            });
+        } finally {
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole] = $before;
+        }
+    }
+
     public function isUnscoped(): bool
     {
         return $this->unscoped;

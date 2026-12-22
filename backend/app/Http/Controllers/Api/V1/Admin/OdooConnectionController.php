@@ -12,6 +12,7 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProtocolProbe;
@@ -559,17 +560,16 @@ final class OdooConnectionController extends Controller
             /*
              * V3 §10: "Do not claim support for an untested version."
              *
-             * JSON-2 is the only transport this codebase has, and Odoo introduced the
-             * `/json/2/<model>/<method>` endpoint in 19. Against 18 or earlier it does not
-             * exist, so every read 404s — a connection that tested green on its version probe
-             * and then returns nothing at all, with the owner left to guess why. The series
-             * is therefore stated before the switch, in both languages, and going ahead takes
-             * a second explicit acknowledgement. It is not refused outright: the owner may
-             * know something the registry does not, and this is their server.
+             * Odoo introduced the `/json/2/<model>/<method>` endpoint in 19. Against 18 or
+             * earlier it does not exist, so every read 404s — a connection that tested green on
+             * its version probe and then returns nothing at all, with the owner left to guess
+             * why. The series is therefore stated before the switch, in both languages, and
+             * going ahead takes a second explicit acknowledgement. It is not refused outright:
+             * the owner may know something the registry does not, and this is their server.
              */
-            // Asked about the transport it is switching TO: while it is still on the demo
-            // fixtures, the current transport's answer is always `demo`.
-            $identity = ServerIdentity::of($connection)->as('json2');
+            // Asked about the protocol it will speak: while it is still on the demo fixtures,
+            // the current transport's answer is always `demo`.
+            $identity = ServerIdentity::of($connection)->as($connection->protocol ?? OdooProtocol::DEFAULT);
 
             if ($identity->support() === 'unverified' && ! $request->boolean('acknowledge_unverified_version')) {
                 return response()->json([
@@ -610,7 +610,7 @@ final class OdooConnectionController extends Controller
             'server_series' => $connection->server_series,
             // Recorded so that "we went live on a version nothing had been tested against"
             // is answerable later from the trail rather than from memory.
-            'version_support' => ServerIdentity::of($connection)->as($data['provider'])->support(),
+            'version_support' => ServerIdentity::of($connection)->support(),
         ]);
 
         return response()->json([
@@ -1161,11 +1161,15 @@ final class OdooConnectionController extends Controller
                 'missing_fields' => $capability->missing_fields ?? [],
                 'notes' => $capability->notes,
                 'probed_at' => $capability->probed_at?->toIso8601String(),
+                // False where the account is as healthy without it.
+                'needed' => ! ModelRegistry::mayBeLeftOut($capability->model),
+                'left_out' => ModelRegistry::mayBeLeftOut($capability->model) && $capability->obstacle() !== null,
             ])->all(),
             'meta' => [
                 'probed' => $capabilities->count(),
                 'incomplete' => $capabilities->filter(
-                    fn (OdooCapability $c): bool => ! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== []
+                    fn (OdooCapability $c): bool => ! ModelRegistry::mayBeLeftOut($c->model)
+                        && (! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== [])
                 )->count(),
             ],
         ]);

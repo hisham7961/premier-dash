@@ -161,7 +161,7 @@ class ClosingController extends Controller
             'as_of' => ['required', 'date'],
         ]);
 
-        $company = Company::query()->whereKey((int) $data['company_id'])->first();
+        $company = $this->companies->grantedCompanies()->firstWhere('id', (int) $data['company_id']);
 
         if (! $company instanceof Company) {
             // The same answer as a company this reader does not hold. Distinguishing "no such

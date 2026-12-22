@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
@@ -29,12 +29,12 @@ class ComplianceWorkflowController extends Controller
     use AnswersForCompliance;
 
     private const RUN_WITH = [
-        'workflow', 'record', 'requirement', 'obligation.rule', 'steps.owner:id,name', 'steps.carriedOutBy:id,name',
+        'legalEntity', 'workflow', 'record', 'requirement', 'obligation.rule', 'steps.owner:id,name', 'steps.carriedOutBy:id,name',
         'steps.approval.decider:id,name', 'steps.evidence.document.attachment',
     ];
 
     private const WORKFLOW_WITH = [
-        'owner:id,name', 'steps.owner:id,name', 'runs.steps', 'runs.record', 'runs.requirement', 'runs.obligation.rule',
+        'owner:id,name', 'steps.owner:id,name', 'runs.legalEntity', 'runs.steps', 'runs.record', 'runs.requirement', 'runs.obligation.rule',
     ];
 
     public function __construct(
@@ -96,7 +96,8 @@ class ComplianceWorkflowController extends Controller
             'legal_obligation_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
-        $on = isset($data['started_on']) ? CarbonImmutable::parse($data['started_on'], BusinessTime::zone()) : BusinessTime::today();
+        $today = (new EntityClock)->today($entity);
+        $on = isset($data['started_on']) ? CarbonImmutable::parse($data['started_on'], $today->getTimezone()) : $today;
         [$run, $problems] = $this->workflows->start($workflow, $data, $this->reader($request), $on, $this->readableModules($this->reader($request)));
 
         return $run === null ? $this->refused($problems) : $this->answer($request, $run, 201);
@@ -215,7 +216,7 @@ class ComplianceWorkflowController extends Controller
                 'title' => $now->title,
                 'title_ar' => $now->title_ar ?? $now->title,
                 'due_on' => $now->due_on?->toDateString(),
-                'overdue' => $now->due_on !== null && $now->due_on->toDateString() < BusinessTime::today()->toDateString(),
+                'overdue' => $now->due_on !== null && $now->due_on->toDateString() < (new EntityClock)->today($run->legalEntity)->toDateString(),
             ],
         ];
     }

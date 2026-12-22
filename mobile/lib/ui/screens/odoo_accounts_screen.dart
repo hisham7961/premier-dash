@@ -1171,12 +1171,21 @@ class _ModelsCard extends StatelessWidget {
 
     // The models that are not fully readable, named. A count of "3 incomplete" is a number to
     // go and look up somewhere this screen cannot reach; the names are the answer.
+    final rows = listOf(body['data']).whereType<Map>();
     final trouble = [
-      for (final row in listOf(body['data']).whereType<Map>())
-        if (row['available'] != true ||
-            row['readable'] != true ||
-            (row['missing_fields'] as List?)?.isNotEmpty == true)
+      for (final row in rows)
+        if (row['needed'] != false &&
+            (row['available'] != true ||
+                row['readable'] != true ||
+                (row['missing_fields'] as List?)?.isNotEmpty == true))
           '${row['model']}',
+    ];
+
+    // What the account does as well without. Not trouble, and still worth knowing: the audit
+    // checks that would read it say they could not be made.
+    final without = [
+      for (final row in rows)
+        if (row['left_out'] == true) strings.or('odoo.dataset.${row['model']}', '${row['model']}'),
     ];
 
     return Column(
@@ -1197,6 +1206,13 @@ class _ModelsCard extends StatelessWidget {
             isolated(trouble.join('، ')),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.warning),
           ),
+        if (without.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            strings('odoo.modelsWithout', {'names': without.join(strings.isArabic ? '، ' : ', ')}),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        ],
       ],
     );
   }

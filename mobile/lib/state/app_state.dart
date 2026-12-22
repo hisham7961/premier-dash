@@ -130,6 +130,35 @@ class AuthController extends ChangeNotifier {
     'premier.server_base',
   };
 
+  /// How much waits for this reader in the Legal & Compliance Center, for its one entry in the menu.
+  ///
+  /// Beside the session and not in it, so that a page which has just counted can say so without the
+  /// whole app being drawn again.
+  final ValueNotifier<int?> legalWaiting = ValueNotifier(null);
+  DateTime _waitingHeardAt = DateTime.now();
+
+  /// The lists of what waits are told how much it is, so the menu takes it from them.
+  void heardWaiting(int? count) {
+    if (count == null) return;
+    legalWaiting.value = count;
+    _waitingHeardAt = DateTime.now();
+  }
+
+  /// A phone lies for hours with the app open, and the number grows old. It is asked for again as
+  /// the menu that shows it is opened, four times an hour at most, and nothing else in the answer
+  /// is taken.
+  Future<void> recountWaiting() async {
+    if (!(user?.can('legal.view') ?? false)) return;
+    if (DateTime.now().difference(_waitingHeardAt) < const Duration(minutes: 15)) return;
+    _waitingHeardAt = DateTime.now();
+
+    try {
+      heardWaiting((await auth.me()).legalWaiting);
+    } catch (_) {
+      // The older number stands. The next page to ask for anything says what is wrong.
+    }
+  }
+
   AuthStage stage = AuthStage.starting;
   SessionUser? user;
   String? serverBase;
@@ -241,6 +270,8 @@ class AuthController extends ChangeNotifier {
     try {
       final me = await auth.me();
       user = me;
+      legalWaiting.value = me.legalWaiting;
+      _waitingHeardAt = DateTime.now();
       stage = me.mustChangePassword ? AuthStage.mustChangePassword : AuthStage.ready;
     } on ApiException catch (error) {
       if (error.isContractMismatch) {
@@ -584,6 +615,7 @@ class AuthController extends ChangeNotifier {
     // place.
     terminology.reset();
     user = null;
+    legalWaiting.value = null;
     onSessionEnded?.call();
 
     // Exports already on the handset go with the session. A downloaded file is a snapshot

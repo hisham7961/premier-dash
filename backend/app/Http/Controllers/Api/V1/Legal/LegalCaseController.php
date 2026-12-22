@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Cases\CaseChain;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Cases\CaseVocabulary;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
@@ -56,6 +56,8 @@ final class LegalCaseController extends Controller
         'jurisdiction:id,name,name_ar',
         'authority:id,name,name_ar',
         'responsible:id,name',
+        // Whose day a deadline is counted on.
+        'legalEntity',
     ];
 
     public function __construct(
@@ -124,7 +126,7 @@ final class LegalCaseController extends Controller
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->stillOpen()
                     ->whereNotNull('action_deadline')
-                    ->whereDate('action_deadline', '<', BusinessTime::today()->toDateString()),
+                    ->whereDate('action_deadline', '<', (new EntityClock)->today($entity)->toDateString()),
             )
             ->when(
                 array_key_exists('authoritative', $data),

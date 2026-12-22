@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
@@ -79,7 +80,7 @@ final class EvidencePackages
             ReportPackages::EVIDENCE,
             'zip',
             $filters,
-            ReportMeta::build($filters, $locale, ['entity' => $name, 'period' => BusinessTime::today()->toDateString(), 'synced' => null]),
+            ReportMeta::build($filters, $locale, ['entity' => $name, 'period' => (new EntityClock)->today($entity)->toDateString(), 'synced' => null]),
             fn (): array => [
                 'title' => ReportPackages::label(ReportPackages::EVIDENCE)[$arabic ? 'ar' : 'en'].($arabic ? '، ' : ', ').$name,
                 'class' => ArtifactClass::MANAGEMENT_REPORT,

@@ -51,6 +51,7 @@ return [
         'inbox' => 'أعمالي',
         'approvals' => 'الموافقات',
         'monitoring' => 'المتابعة',
+        'officer' => 'المسؤول القانوني',
         'advisors' => 'المستشارون',
         'dataRoom' => 'غرف البيانات',
         'settings' => 'إعدادات المركز',

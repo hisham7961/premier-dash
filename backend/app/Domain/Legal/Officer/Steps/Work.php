@@ -9,7 +9,6 @@ use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\Officer\OfficerTurn;
 use App\Domain\Legal\Officer\OfficerWords;
-use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Models\Jurisdiction;
@@ -43,6 +42,11 @@ final class Work implements OfficerStep
         return AutonomyCatalogue::OPEN_WORK;
     }
 
+    public function part(): ?string
+    {
+        return null;
+    }
+
     public function permissions(): array
     {
         return [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];
@@ -51,7 +55,7 @@ final class Work implements OfficerStep
     public function take(OfficerTurn $turn): void
     {
         $duties = LegalObligation::query()
-            ->with(['jurisdiction', 'owner'])
+            ->with(['jurisdiction', 'owner', 'rule:id,title,title_ar'])
             ->where('legal_entity_id', '=', $turn->entity->id)
             ->where('applicability', '=', 'yes')
             ->whereIn('lifecycle_state', [LegalObligation::DRAFT, LegalObligation::ASSIGNED, LegalObligation::IN_PROGRESS, LegalObligation::REJECTED])
@@ -65,7 +69,7 @@ final class Work implements OfficerStep
         foreach ($duties as $duty) {
             if (! $this->hadOne($duty, Task::OBLIGATION_FILING)) {
                 $this->open($turn, $duty, Task::OBLIGATION_FILING, 'duty', $duty->owner, $duty->due_on->toDateString(), $duty->jurisdiction, [
-                    'subject' => self::topic((string) $duty->topic),
+                    'subject' => $duty->called(),
                     'period' => ['en' => (string) $duty->period_key, 'ar' => (string) $duty->period_key],
                 ]);
             }
@@ -135,11 +139,5 @@ final class Work implements OfficerStep
         if ($made !== null && ! $holds) {
             $turn->saw('task_nobody_holds', 1);
         }
-    }
-
-    /** @return array{en: string, ar: string} */
-    private static function topic(string $topic): array
-    {
-        return RuleCitation::topics()[$topic] ?? ['en' => $topic, 'ar' => $topic];
     }
 }

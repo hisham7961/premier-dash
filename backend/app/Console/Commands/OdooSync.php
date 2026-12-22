@@ -189,6 +189,7 @@ class OdooSync extends Command
 
         // Child rows first, so foreign keys stay satisfied at every step.
         $tables = [
+            'document_papers', 'bank_statement_lines', 'bank_statements',
             'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
             'invoice_items', 'invoices', 'payments',
             'sales_order_items', 'sales_orders',
