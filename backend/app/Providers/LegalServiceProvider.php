@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Chat\ConsultationsInMemory;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
@@ -22,6 +23,7 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -38,6 +40,11 @@ use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
+use App\Domain\Legal\Workspace\Memory\CorporateMemory;
+use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
+use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
+use App\Domain\Legal\Workspace\Memory\LettersInMemory;
+use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
 use App\Domain\Reporting\Definition\LegalReports;
@@ -123,6 +130,15 @@ class LegalServiceProvider extends ServiceProvider
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
         $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
+        // An entity's history is read out of these and out of nothing else. A store added here is read
+        // under the same question, and stops answering with everything else when somebody's access ends.
+        $this->app->bind(CorporateMemory::class, static fn (Application $app): CorporateMemory => new CorporateMemory([
+            $app->make(ConsultationsInMemory::class),
+            $app->make(LettersInMemory::class),
+            $app->make(DecisionsInMemory::class),
+            $app->make(FilingsInMemory::class),
+            $app->make(PapersInMemory::class),
+        ], $app->make(EntityClock::class)));
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.
