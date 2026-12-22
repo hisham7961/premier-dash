@@ -5418,8 +5418,7 @@ const Map<String, String> _en = {
   'state.offlineBody':
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
   'state.off': 'Not turned on',
-  'state.offBody':
-      'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+  'state.offBody': 'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   // Drawn over figures that are real and are the previous answer: the refresh did not
@@ -14686,8 +14685,7 @@ const Map<String, String> _ar = {
   'state.offlineBody':
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
   'state.off': 'غير مفعَّل',
-  'state.offBody':
-      'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
+  'state.offBody': 'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',
