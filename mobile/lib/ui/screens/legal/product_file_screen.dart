@@ -109,7 +109,8 @@ class _Standing extends StatelessWidget {
     final status = mapOf(file['status']);
     final research = mapOf(file['research']);
     final held = mapOrNull(file['classification']);
-    final supports = status['permits_marketing'] == true;
+    final answer = 'legal.products.file.selling.${file['supports_selling']}';
+    final open = (mapOf(file['requirements'])['outstanding'] as num?)?.toInt() ?? 0;
     final holder = file['parties_withheld'] == true && status['holder_is_recorded'] == true
         ? strings('legal.shared.withheld')
         : status['holder_name'] as String?;
@@ -122,7 +123,7 @@ class _Standing extends StatelessWidget {
       why: inLanguage(strings, status['reason'], status['reason_ar']),
       answer: [
         ProseText(
-          strings('legal.products.file.${supports ? 'supports' : 'doesNotSupport'}'),
+          file['supports_selling'] == 'not_yet' ? strings.plural(answer, open) : strings(answer),
           style: theme.textTheme.titleMedium,
         ),
       ],
@@ -512,10 +513,16 @@ _Part _safety(BuildContext context, Json file, ProductFileActs acts) {
         for (final row in kinds)
           _Row(
             title: strings('legal.products.file.safetyKind.${row['kind']}'),
-            end: StateChip(
-              strings('legal.products.file.safetyState.${row['state']}'),
-              safetySignal(row),
-            ),
+            // One that is not on file and that no rule here asks for is nothing to act on.
+            end: row['state'] == 'absent' && row['required_by'] == null
+                ? Text(
+                    strings('legal.products.file.safetyState.absent'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  )
+                : StateChip(
+                    strings('legal.products.file.safetyState.${row['state']}'),
+                    safetySignal(row),
+                  ),
             lines: [
               if (row['title'] != null) named(row['title']),
               if (row['required_by'] != null) said('required'),

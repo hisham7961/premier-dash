@@ -25,7 +25,7 @@ const SAFETY = ['safety_assessment', 'safety_data_sheet', 'stability_report', 'c
 const file = (over = {}) => ({
     data: {
         id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', role: 'importer', market: KUWAIT,
-        status: status(), restrictions: [], classification: { scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null },
+        status: status(), supports_selling: 'yes', restrictions: [], classification: { scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null },
         research: { state: 'researched', note: 'Read in the example register.', note_ar: 'قُرئ في السجل.', researched_at: '2026-12-01' },
         requirements: { researched: true, rows: [requirement()], outstanding: 0, ambiguous: [] },
         documents: [], parties: [], site_certification: { state: 'not_recorded', finding_text: 'No site.', finding_text_ar: 'لا موقع.', certificates: [] },
@@ -63,7 +63,7 @@ test('a product nobody opened a file for is not recorded anywhere, and that is n
     assert.match(text, /83 are not recorded in any market\. That does not mean they may be sold\./);
     // One product is registered in one of two markets: the other three squares say that nothing is known.
     assert.equal(times(text, 'Not recorded'), 3);
-    assert.equal(times(text, 'Registered'), 1);
+    assert.equal(text.match(/^Registered$/gm).length, 1);
     assert.doesNotMatch(text, /allowed|compliant/i);
 });
 
@@ -85,10 +85,20 @@ test('a file leads with how it stands and why, and says whether it supports sell
     assert.match(good, /How it stands\nRegistered\nAn approved registration is in force\./);
     assert.match(good, /The file supports selling it here\./);
 
-    const waiting = await readFile(file({ status: status({ status: 'registration_in_progress', permits_marketing: false, reason: 'The authority has not decided.', expires_on: null }) }));
+    const waiting = await readFile(file({ supports_selling: 'no', status: status({ status: 'registration_in_progress', permits_marketing: false, reason: 'The authority has not decided.', expires_on: null }) }));
     assert.match(waiting, /With the authority\nThe authority has not decided\./);
     assert.match(waiting, /The file does not support selling it here\./);
     assert.doesNotMatch(waiting, /The file supports selling/);
+});
+
+test('a registration alone does not make the page say that the file supports selling', async () => {
+    const open = await readFile(file({ supports_selling: 'not_yet', requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ state: 'not_met' })] } }));
+    assert.match(open, /Registered\nAn approved registration is in force\./);
+    assert.match(open, /2 things this market asks for are still open, so the file does not support selling it here yet\./);
+
+    const unread = await readFile(file({ supports_selling: 'unknown', requirements: { researched: false, rows: [], outstanding: 0, ambiguous: [] } }));
+    assert.match(unread, /What else this market asks for is not known, so the file cannot say that it may be sold here\./);
+    for (const text of [open, unread]) assert.doesNotMatch(text, /The file supports selling/);
 });
 
 test('what is still open comes first, and a market without a rule is unknown and not without requirements', async () => {

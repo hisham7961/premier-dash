@@ -3,7 +3,7 @@
  * How one product stands in one market, why, and what the answer rests on.
  *
  * A limit on importing it comes first: a registered product that may not be brought in is not one
- * that may be sold.
+ * that may be sold. Nor does a registration say that everything else the market asks for is there.
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
@@ -12,11 +12,15 @@ import { formatDate } from '../../../lib/format.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
 import { stateTone } from '../../../lib/legalProducts.js';
 import { useI18n } from '../../../i18n/index.js';
+import { isolateFigures } from '../../figureText.js';
 
 const props = defineProps({ file: { type: Object, required: true } });
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const status = computed(() => props.file.status);
+const answer = computed(() => (props.file.supports_selling === 'not_yet'
+    ? isolateFigures(tn('legal.products.file.selling.not_yet', props.file.requirements.outstanding))
+    : t(`legal.products.file.selling.${props.file.supports_selling}`)));
 const limits = computed(() => props.file.restrictions.filter((row) => row.in_force));
 const caveats = computed(() => status.value.caveats.map((row) => inLocale(row, 'text', locale.value)));
 
@@ -56,9 +60,7 @@ const facts = computed(() => {
     :notes="caveats"
   >
     <template #answer>
-      <p class="supports" :class="{ 'supports--no': !status.permits_marketing }">
-        {{ t(status.permits_marketing ? 'legal.products.file.supports' : 'legal.products.file.doesNotSupport') }}
-      </p>
+      <p class="supports" :class="{ 'supports--no': file.supports_selling !== 'yes' }">{{ answer }}</p>
     </template>
     <FactList :facts="facts" />
   </StandingLead>

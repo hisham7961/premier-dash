@@ -89,6 +89,7 @@ Json _file([Json over = const {}]) => {
     'role': 'importer',
     'market': _kuwait,
     'status': _status(),
+    'supports_selling': 'yes',
     'restrictions': <Json>[],
     'classification': {
       'scheme': 'EXAMPLE',
@@ -568,6 +569,7 @@ void main() {
     final waiting = await _openFile(
       tester,
       _file({
+        'supports_selling': 'no',
         'status': _status({
           'status': 'registration_in_progress',
           'permits_marketing': false,
@@ -582,6 +584,38 @@ void main() {
       'The authority has not decided.',
     ]);
     expect(waiting.says('The file supports selling'), isFalse);
+  });
+
+  testWidgets('a registration alone does not make the page say that the file supports selling', (
+    tester,
+  ) async {
+    final open = await _openFile(
+      tester,
+      _file({
+        'supports_selling': 'not_yet',
+        'requirements': _requirements([
+          _asks({'state': 'not_met'}),
+        ], outstanding: 2),
+      }),
+    );
+    _inOrder(open, [
+      'Registered',
+      '2 things this market asks for are still open, so the file does not support selling it here yet.',
+    ]);
+
+    final unread = await _openFile(
+      tester,
+      _file({
+        'supports_selling': 'unknown',
+        'requirements': _requirements(const [], researched: false),
+      }),
+    );
+    _inOrder(unread, [
+      'Registered',
+      'What else this market asks for is not known, so the file cannot say that it may be sold here.',
+    ]);
+    expect(open.says('The file supports selling'), isFalse);
+    expect(unread.says('The file supports selling'), isFalse);
   });
 
   testWidgets('what is still open comes first, and a market without a rule is unknown', (
@@ -890,7 +924,7 @@ void main() {
       'Markets',
       'Kuwait',
       'Registered',
-      'Safety data sheet: 20 days ago',
+      'Ran out: Safety data sheet, 20 days ago',
     ]);
 
     for (final part in ['Composition', 'Version 1', 'Claims', 'Batches']) {

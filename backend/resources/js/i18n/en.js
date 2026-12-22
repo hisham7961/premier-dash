@@ -3786,7 +3786,6 @@ export default {
             date: 'Date',
             details: 'Details',
             withheld: 'Withheld',
-            companyOutside: 'A company outside your access',
             namesWithheld: 'Names are withheld. They need the permission to see sensitive parties.',
             amountsWithheld: 'Amounts are withheld. They need the permission to see financial figures.',
             confirm: 'Confirm',
@@ -3828,6 +3827,7 @@ export default {
             correct: 'Correct',
             estimatesWithheld: 'Figures worked out here are withheld. They need the permission to see estimated liability and exposure.',
             starting: 'From {on}',
+            companyOutside: 'A company outside your access',
         },
         // Products and what each market makes of them.
         products: {
@@ -3842,7 +3842,7 @@ export default {
             onFile: 'Products with a market file',
             ofBooks: 'Of {n} active products in the books of these companies.',
             notOnFile: { one: 'One is not recorded in any market. That does not mean it may be sold.', other: '{n} are not recorded in any market. That does not mean they may be sold.' },
-            supported: 'Files that support selling',
+            supported: 'Registered, or no registration needed',
             unfinished: 'Not finished',
             troubled: 'Need attention',
             openRecalls: 'Open recalls',
@@ -3931,8 +3931,6 @@ export default {
                 title: '{product} in {market}',
                 as: '{role} for {entity}',
                 standing: 'How it stands',
-                supports: 'The file supports selling it here.',
-                doesNotSupport: 'The file does not support selling it here.',
                 holder: 'Registration holder',
                 until: 'Valid until',
                 class: 'Classification',
@@ -4088,6 +4086,12 @@ export default {
                 reviewedSays: 'Reviewed by {who} on {on}.',
                 nextReview: 'Next review {on}.',
                 noExpiry: 'No expiry recorded',
+                selling: {
+                    yes: 'The file supports selling it here.',
+                    no: 'The file does not support selling it here.',
+                    not_yet: { one: 'One thing this market asks for is still open, so the file does not support selling it here yet.', other: '{n} things this market asks for are still open, so the file does not support selling it here yet.' },
+                    unknown: 'What else this market asks for is not known, so the file cannot say that it may be sold here.',
+                },
             },
             element: {
                 product_name: 'Product name',
