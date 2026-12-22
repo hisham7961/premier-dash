@@ -302,7 +302,8 @@ final readonly class PackFile
             $said = $rules[$index];
             [$known, $unknown] = self::citationsOn($said['citations'], $place);
             $written = [
-                ...array_intersect_key($said, array_flip(['expression', 'inputs', 'outcome', 'cases', 'version_label', 'effective_from', 'effective_to'])),
+                ...array_intersect_key($said, array_flip(['expression', 'inputs', 'outcome', 'cases', 'effective_from', 'effective_to'])),
+                'version_label' => is_string($said['version_label']) ? LegalRuleRegistry::freeLabel($rule, trim($said['version_label'])) : null,
                 'supersedes_id' => $rule->activeVersion()?->id,
                 // By name only, so that whoever checks it knows which texts to bring.
                 'review_note' => $unknown === [] ? null : implode("\n", array_map(self::named(...), $unknown)),

@@ -148,7 +148,11 @@ use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
 use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
 use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
+use App\Http\Controllers\Api\V1\Legal\PackFileController;
+use App\Http\Controllers\Api\V1\Legal\PackVersionController;
+use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
@@ -1893,11 +1897,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
                     Route::get('/', [JurisdictionController::class, 'index'])->name('index');
+                    // Every place at once with what is held of its law, for the tree.
+                    Route::get('coverage', [PlaceCoverageController::class, 'index'])->name('coverage.index');
                     Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
                         ->whereNumber('jurisdiction')->name('show');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [JurisdictionController::class, 'store'])->name('store');
+                        // The places the owner named to begin with, with empty packs.
+                        Route::post('first-places', [PlaceCoverageController::class, 'addFirst'])->name('first-places');
                         Route::patch('{jurisdiction}', [JurisdictionController::class, 'update'])
                             ->whereNumber('jurisdiction')->name('update');
                         Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
@@ -2100,8 +2108,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('packs')->name('packs.')->group(function (): void {
                     Route::get('/', [CountryPackController::class, 'index'])->name('index');
+                    // What is being prepared and what each of it waits for.
+                    Route::get('in-hand', [PackVersionController::class, 'waiting'])->name('in-hand');
                     Route::get('{pack}', [CountryPackController::class, 'show'])
                         ->whereNumber('pack')->name('show');
+                    Route::get('{pack}/versions/{version}', [PackVersionController::class, 'show'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.show');
+                    // What publishing it would change for companies the reader names. Kept nowhere.
+                    Route::get('{pack}/versions/{version}/impact', [PackVersionController::class, 'impact'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.impact');
+                    // The pack as a file. The law of a place is about no company, which is as far as a
+                    // policy reaches, so there is nothing here for a guardrail to hold.
+                    Route::get('{pack}/versions/{version}/file', [PackVersionController::class, 'file'])
+                        ->middleware(['permission:reports.export', 'throttle:exports'])
+                        ->whereNumber('pack')->whereNumber('version')->name('versions.file');
 
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [CountryPackController::class, 'store'])->name('store');
@@ -2109,8 +2129,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('pack')->name('update');
                         Route::post('{pack}/versions', [CountryPackController::class, 'storeVersion'])
                             ->whereNumber('pack')->name('versions.store');
+                        Route::patch('{pack}/versions/{version}', [PackVersionController::class, 'update'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.update');
                         Route::post('{pack}/versions/{version}/status', [CountryPackController::class, 'markVersion'])
                             ->whereNumber('pack')->whereNumber('version')->name('versions.status');
+                        // Trying a version out, which publishing it asks for, and starting the next one
+                        // from it.
+                        Route::post('{pack}/versions/{version}/dry-run', [PackVersionController::class, 'dryRun'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.dry-run');
+                        Route::post('{pack}/versions/{version}/next', [PackVersionController::class, 'next'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.next');
+                        // A file from another installation: looked at first, and only ever a draft.
+                        Route::post('import/preview', [PackFileController::class, 'preview'])->name('import.preview');
+                        Route::post('import', [PackFileController::class, 'store'])->name('import');
                     });
 
                     Route::middleware('permission:legal.approve_rules')->group(function (): void {
@@ -2180,6 +2211,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('rule')->name('update');
                             Route::post('{rule}/versions', [LegalRuleController::class, 'storeVersion'])
                                 ->whereNumber('rule')->name('versions.store');
+                            Route::put('{rule}/versions/{version}', [LegalRuleController::class, 'reviseVersion'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.revise');
+                            Route::put('{rule}/versions/{version}/cases', [LegalRuleController::class, 'setCases'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.cases');
                             Route::post('{rule}/versions/{version}/status', [LegalRuleController::class, 'markVersion'])
                                 ->whereNumber('rule')->whereNumber('version')->name('versions.status');
                             Route::post('{rule}/versions/{version}/citations', [LegalRuleController::class, 'cite'])
@@ -3324,6 +3359,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // `legal.view`. Flat rather than nested under a pack, because it is the same grammar
                 // for every country and a client needs it before it has chosen one.
                 Route::get('rule-grammar', [LegalRuleController::class, 'grammar'])->name('rule-grammar');
+
+                // One version of a rule whole, by the number a trace, a duty or an approval carries.
+                Route::get('rule-versions/{version}', [RuleSheetController::class, 'show'])
+                    ->whereNumber('version')->name('rule-versions.show');
 
                 // What is held for one jurisdiction, topic by topic, including the topics nobody has
                 // researched. §4: no coverage means unknown, not compliance — so an unresearched topic

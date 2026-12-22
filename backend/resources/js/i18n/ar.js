@@ -11063,6 +11063,8 @@ export default {
                         updated: 'عُدّلت ولاية قضائية',
                         removed: 'حُذفت ولاية قضائية',
                         certified: 'صُدّقت ولاية قضائية',
+                        first_places_added: 'أُضيفت الأماكن الأولى',
+                        researched_by_a_model: 'سُئل نموذج عن قانون مكان',
                     },
                     authority: {
                         created: 'سُجّلت جهة رسمية',
@@ -11107,6 +11109,8 @@ export default {
                         activation_requested: 'طُلب إدخال قاعدة حيز التطبيق',
                         activated: 'دخلت قاعدة حيز التطبيق',
                         responsibility_taken: 'تحمّل شخص مسؤولية قاعدة',
+                        revised: 'صُحّحت مسودة قاعدة',
+                        cases_set: 'عُدّلت حالات قاعدة',
                     },
                     rule_merge_review: {
                         raised: 'عُرضت قواعد للدمج',
@@ -11124,6 +11128,10 @@ export default {
                         publication_requested: 'طُلب نشر حزمة دولة',
                         published: 'نُشرت حزمة دولة',
                         withdrawn: 'سُحبت حزمة دولة',
+                        revised: 'صُحّحت مسودة حزمة دولة',
+                        tried_out: 'جُرّبت حزمة دولة',
+                        exported: 'صُدّرت حزمة دولة',
+                        brought_in: 'أُدخلت حزمة دولة من ملف',
                     },
                     change_recommendation: {
                         proposed: 'أُوصي بتغيير قاعدة',

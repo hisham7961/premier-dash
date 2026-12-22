@@ -16,11 +16,14 @@ use App\Domain\Legal\Rules\Ordering;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleGrammar;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxType;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
@@ -152,10 +155,7 @@ class LegalRuleController extends Controller
         [$rule, $problems] = $this->registry->createRule($row, $data, $request->user());
 
         if ($rule === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.rule.created', $rule, [], [
@@ -201,10 +201,7 @@ class LegalRuleController extends Controller
         [$updated, $problems] = $this->registry->updateRule($row, $data);
 
         if ($updated === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.rule.updated', $updated, array_keys($data), [], $request->user());
@@ -267,10 +264,7 @@ class LegalRuleController extends Controller
         [$owned, $problems] = $this->registry->takeResponsibilityFor($row, $request->user(), $data['note'] ?? null);
 
         if ($owned === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.rule_version.responsibility_taken', $owned, ['provenance', 'confidence'], [
@@ -301,10 +295,7 @@ class LegalRuleController extends Controller
         [$marked, $problems] = $this->registry->markVersion($row, $data['status'], $request->user());
 
         if ($marked === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.rule_version.marked', $marked, ['status'], [
@@ -342,10 +333,7 @@ class LegalRuleController extends Controller
         );
 
         if ($citation === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                in_array('unknown:legal_source_version_id', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:legal_source_version_id', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.rule_version.cited', $row, [], [
@@ -379,10 +367,7 @@ class LegalRuleController extends Controller
         [$removed, $problems] = $this->registry->uncite($row, $sourceVersion);
 
         if (! $removed) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                in_array('unknown:legal_source_version_id', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:legal_source_version_id', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.rule_version.uncited', $row, [], [
@@ -409,10 +394,7 @@ class LegalRuleController extends Controller
         [$approval, $problems] = $this->registry->requestActivation($row, $request->user());
 
         if ($approval === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.rule_version.activation_requested', $row, [], [
@@ -446,10 +428,7 @@ class LegalRuleController extends Controller
         [$active, $problems] = $this->registry->activate($row, $request->user(), (int) $data['approval_id']);
 
         if ($active === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                in_array('unknown:approval', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:approval', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.rule_version.activated', $active, ['status'], [
@@ -490,17 +469,18 @@ class LegalRuleController extends Controller
         [$verdict, $problems] = $this->registry->simulate($row, $data['evidence'] ?? []);
 
         if ($verdict === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         return response()->json([
             'data' => [
                 'answer' => $verdict->answer,
                 'answers' => RuleEvaluator::ANSWERS,
+                'worded' => RuleWords::say('answer.'.$verdict->answer),
                 'trace' => $verdict->trace,
+                'trace_in_words' => RuleWords::trace($verdict->trace, (array) ($row->inputs ?? [])),
+                // What the rule gives where it applies, which a rule that is only tried gives too.
+                'gives' => $verdict->isYes() ? RuleWords::outcome((string) $row->rule?->kind, (array) ($row->outcome ?? [])) : [],
                 // Named rather than defaulted. §4: no coverage means unknown, not compliance.
                 'missing' => $verdict->missing,
                 'refused' => $verdict->refused,
@@ -570,6 +550,9 @@ class LegalRuleController extends Controller
                 // have losses to carry at all.
                 'carry_terms' => RuleOutcome::CARRY_TERMS,
                 'taxes_that_bear_losses' => TaxType::BEARS_LOSSES,
+                // The same lists in words, with what each record answers, so that a form is chosen
+                // from and nobody types a code.
+                'offers' => RuleGrammar::offered(),
             ],
             'meta' => ['note' => __('legal.legal_rule_grammar_is_closed')],
         ]);
@@ -595,14 +578,8 @@ class LegalRuleController extends Controller
 
         $rules = [
             'country_pack_version_id' => ['required', 'integer'],
-            'version_label' => ['required', 'string', 'max:64'],
-            'expression' => ['required', 'array'],
-            'inputs' => ['required', 'array'],
-            'outcome' => ['sometimes', 'array'],
-            'effective_from' => ['nullable', 'date'],
-            'effective_to' => ['nullable', 'date'],
             'supersedes_id' => ['nullable', 'integer'],
-            'review_note' => ['nullable', 'string', 'max:4000'],
+            ...self::written(),
             // Refused by the registry, declared here so the refusal is what a client meets.
             'status' => ['sometimes'],
             'provenance' => ['sometimes'],
@@ -630,10 +607,7 @@ class LegalRuleController extends Controller
             : $this->registry->recordVersion($row, $packVersion, $data, $request->user());
 
         if ($version === null) {
-            return response()->json(
-                ['message' => __('legal.legal_rule_version_rejected'), 'problems' => $problems],
-                in_array('unknown:supersedes_id', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:supersedes_id', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.rule_version.recorded', $version, [], [
@@ -645,6 +619,76 @@ class LegalRuleController extends Controller
         ], $request->user());
 
         return $version;
+    }
+
+    /**
+     * What a version says, whether it is written or corrected. A rule with no condition reads
+     * nothing, so the list of what it reads may be empty and has to be sent.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function written(): array
+    {
+        return [
+            'version_label' => ['required', 'string', 'max:64'],
+            'expression' => ['required', 'array'],
+            'inputs' => ['present', 'array'],
+            'outcome' => ['sometimes', 'array'],
+            'cases' => ['sometimes', 'array'],
+            'effective_from' => ['nullable', 'date'],
+            'effective_to' => ['nullable', 'date'],
+            'review_note' => ['nullable', 'string', 'max:4000'],
+        ];
+    }
+
+    /**
+     * Correct a version while it is a draft. It goes back to being unread: whoever reviewed it read
+     * other words, and an approval asked for earlier no longer matches.
+     */
+    public function reviseVersion(Request $request, int $pack, int $rule, int $version): JsonResponse
+    {
+        $row = $this->versionOf($pack, $rule, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.legal_rule_version_not_found')], 404);
+        }
+
+        $data = $request->validate(self::written());
+        [$revised, $problems] = $this->registry->reviseVersion($row, $data);
+
+        if ($revised === null) {
+            return Refusal::because($problems, 'legal_rules');
+        }
+
+        $this->audit->log('legal.rule_version.revised', $revised, array_keys($data), [
+            'version_label' => $revised->version_label,
+            'expression_digest' => $revised->expression_digest,
+        ], $request->user());
+
+        return response()->json(['data' => $this->presentVersion($revised)]);
+    }
+
+    /** The cases a rule has to pass: what is supplied, and what should come out. */
+    public function setCases(Request $request, int $pack, int $rule, int $version): JsonResponse
+    {
+        $row = $this->versionOf($pack, $rule, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.legal_rule_version_not_found')], 404);
+        }
+
+        $data = $request->validate(['cases' => ['present', 'array']]);
+        [$kept, $problems] = $this->registry->setCases($row, $data['cases']);
+
+        if ($kept === null) {
+            return Refusal::because($problems, 'legal_rules');
+        }
+
+        $this->audit->log('legal.rule_version.cases_set', $kept, ['cases'], [
+            'cases' => count($kept->cases ?? []),
+        ], $request->user());
+
+        return response()->json(['data' => $this->presentVersion($kept)]);
     }
 
     /** A rule of this pack, or null, so a mismatched pair reads as 404. */

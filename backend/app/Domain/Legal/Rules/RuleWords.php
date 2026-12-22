@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
@@ -220,7 +221,7 @@ final class RuleWords
     }
 
     /** @return array{en: string, ar: string} */
-    private static function fact(string $key, string $type): array
+    public static function fact(string $key, string $type): array
     {
         $what = ['en' => (string) __('legal_entities.asked.'.$key, [], 'en'), 'ar' => (string) __('legal_entities.asked.'.$key, [], 'ar')];
         $field = FactEvidence::fieldRead($key, $type)
@@ -404,6 +405,10 @@ final class RuleWords
             return self::figure($value, $outcome['unit']);
         }
 
+        if ($field === 'answer' && is_string($value) && in_array($value, array_merge(...array_values(CrossBorderVocabulary::ANSWERS)), true)) {
+            return self::say('cross_border_answer.'.$value);
+        }
+
         if ($field === 'most_held_from_abroad') {
             return self::figure($value, 'percent');
         }
@@ -481,8 +486,24 @@ final class RuleWords
             RuleInputs::INTEGER => self::same(self::grouped((string) $value)),
             RuleInputs::DATE => self::day((string) $value),
             RuleInputs::COUNTRY_CODE => self::country((string) $value),
-            default => self::same($value),
+            default => self::word((string) $value, $spec),
         };
+    }
+
+    /**
+     * A word off a list this platform keeps is said in both languages. One a law or a person wrote
+     * is repeated as it was written.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return array{en: string, ar: string}
+     */
+    private static function word(string $value, array $spec): array
+    {
+        $listed = RecordAttribute::catalogue()[$spec['record_key'] ?? '']['values']
+            ?? SaleAttribute::catalogue()[$spec['sale_key'] ?? '']['values']
+            ?? [];
+
+        return in_array($value, $listed, true) ? self::say('word.'.$value) : self::same($value);
     }
 
     /**

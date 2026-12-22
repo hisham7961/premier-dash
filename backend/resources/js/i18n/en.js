@@ -10522,6 +10522,8 @@ export default {
                         updated: 'Jurisdiction changed',
                         removed: 'Jurisdiction removed',
                         certified: 'Jurisdiction certified',
+                        first_places_added: 'First places added',
+                        researched_by_a_model: 'Model asked about the law of a place',
                     },
                     authority: {
                         created: 'Authority recorded',
@@ -10566,6 +10568,8 @@ export default {
                         activation_requested: 'Asked to put a rule in force',
                         activated: 'Rule put in force',
                         responsibility_taken: 'Responsibility for a rule taken',
+                        revised: 'Draft of a rule corrected',
+                        cases_set: 'Cases of a rule changed',
                     },
                     rule_merge_review: {
                         raised: 'Rules put forward to be merged',
@@ -10583,6 +10587,10 @@ export default {
                         publication_requested: 'Asked to publish a country pack',
                         published: 'Country pack published',
                         withdrawn: 'Country pack withdrawn',
+                        revised: 'Draft of a country pack corrected',
+                        tried_out: 'Country pack tried out',
+                        exported: 'Country pack exported',
+                        brought_in: 'Country pack brought in from a file',
                     },
                     change_recommendation: {
                         proposed: 'Change to a rule recommended',

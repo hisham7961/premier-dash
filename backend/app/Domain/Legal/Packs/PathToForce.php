@@ -13,9 +13,11 @@ use App\Domain\Legal\Rules\RuleWords;
 use App\Models\Approval;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalRuleVersionSource;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * How far a rule or a pack has come towards being law here, and the one thing to do next.
@@ -42,6 +44,8 @@ final readonly class PathToForce
 
     private const SIGNER = Permissions::LEGAL_APPROVE_RULES;
 
+    private const RULE_LOADS = ['rule.pack.jurisdiction', 'packVersion.activator', 'recorder', 'reviewer', 'approval.decider'];
+
     public function __construct(
         private LegalRuleRegistry $rules,
         private CountryPackRegistry $packs,
@@ -53,17 +57,46 @@ final readonly class PathToForce
      */
     public function ofRule(LegalRuleVersion $version): array
     {
-        $version->loadMissing(['rule.pack.jurisdiction', 'packVersion.activator', 'recorder', 'reviewer', 'approval.decider']);
+        return $this->ofRules([$version])[(int) $version->id];
+    }
+
+    /**
+     * The same for a list of them, asked of the database once.
+     *
+     * @param  iterable<LegalRuleVersion>  $versions
+     * @return array<int, array{steps: list<array<string, mixed>>, next: ?array<string, mixed>, approval: ?array<string, mixed>}>
+     */
+    public function ofRules(iterable $versions): array
+    {
+        $versions = (new Collection($versions))->loadMissing(self::RULE_LOADS);
+        $ids = $versions->modelKeys();
+        $approvals = self::standing(ApprovalOperation::RULE_ACTIVATE, 'legal_rule_version', $ids);
+        $cited = LegalRuleVersionSource::query()
+            ->whereIn('legal_rule_version_id', $ids)
+            ->whereHas('sourceVersion', static fn ($text) => $text->whereIn('status', LegalSourceVersion::CITABLE))
+            ->pluck('legal_rule_version_id')
+            ->flip();
+        $paths = [];
+
+        foreach ($versions as $version) {
+            $asked = $version->isReadable() ? null : $approvals->get($version->id);
+            $paths[(int) $version->id] = $this->pathOf(
+                $version,
+                $asked !== null && self::isAbout($asked, $this->rules->activationPayload($version)) ? $asked : null,
+                $cited->has($version->id),
+            );
+        }
+
+        return $paths;
+    }
+
+    /** @return array{steps: list<array<string, mixed>>, next: ?array<string, mixed>, approval: ?array<string, mixed>} */
+    private function pathOf(LegalRuleVersion $version, ?Approval $approval, bool $cites): array
+    {
         $pack = $version->rule?->pack;
         $place = $pack?->jurisdiction;
         $published = $version->packVersion;
         $readable = $version->isReadable();
-        $approval = $readable ? null : self::approvalFor(
-            ApprovalOperation::RULE_ACTIVATE,
-            'legal_rule_version',
-            (int) $version->id,
-            $this->rules->activationPayload($version),
-        );
         $cases = $version->cases ?? [];
         $tried = $place === null || $cases === [] ? null : $this->cases->run($version, $place);
         $approver = $version->approval?->decider;
@@ -71,7 +104,7 @@ final readonly class PathToForce
         return self::told([
             self::step('written', true, self::KEEPER, $version->recorder, $version->recorded_at),
             ...($version->isProposal() ? [self::step('claimed', false, self::SIGNER)] : []),
-            ...($pack?->isSynthetic() === true ? [] : [self::step('cited', $readable || self::cites($version), self::KEEPER)]),
+            ...($pack?->isSynthetic() === true ? [] : [self::step('cited', $readable || $cites, self::KEEPER)]),
             self::step('dated', $version->effective_from !== null, self::KEEPER),
             $cases === []
                 ? ['step' => 'tested', 'state' => self::OPEN, 'permission' => self::KEEPER, 'by' => null, 'at' => null]
@@ -103,12 +136,8 @@ final readonly class PathToForce
     {
         $version->loadMissing(['pack', 'recorder', 'reviewer', 'activator', 'approval.decider']);
         $readable = $version->isReadable();
-        $approval = $readable ? null : self::approvalFor(
-            ApprovalOperation::COUNTRY_PACK_PUBLISH,
-            'country_pack_version',
-            (int) $version->id,
-            $this->packs->publicationPayload($version),
-        );
+        $approval = $readable ? null : self::standing(ApprovalOperation::COUNTRY_PACK_PUBLISH, 'country_pack_version', [(int) $version->id])->first();
+        $approval = $approval !== null && self::isAbout($approval, $this->packs->publicationPayload($version)) ? $approval : null;
         $rules = $version->ruleVersions()->count();
         $tried = $readable || ($rules > 0 && PackDryRuns::problemsWith($version) === []);
         $run = PackDryRuns::last($version);
@@ -137,38 +166,37 @@ final readonly class PathToForce
         ], $approval);
     }
 
-    /** Whether it names at least one text somebody has accepted. */
-    private static function cites(LegalRuleVersion $version): bool
+    /**
+     * The approvals that still stand: asked for or given, not spent, not run out. By what they are about.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Approval>
+     */
+    private static function standing(string $operation, string $type, array $ids): Collection
     {
-        return $version->sourceVersions()
-            ->whereIn('legal_source_versions.status', LegalSourceVersion::CITABLE)
-            ->exists();
+        return Approval::query()
+            ->forOperation($operation)
+            ->where('subject_type', $type)
+            ->whereIn('subject_id', $ids)
+            ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
+            ->whereNull('consumed_at')
+            ->with(['requester:id,name', 'decider:id,name'])
+            // The last one asked for stands in for the ones before it.
+            ->orderBy('id')
+            ->get()
+            ->reject(static fn (Approval $approval): bool => $approval->hasExpired())
+            ->keyBy('subject_id');
     }
 
     /**
-     * The approval that still stands for this wording: asked for or given, not spent, not run out.
-     *
      * One given for an earlier wording is not this one's, and saying "approved" of it would send
      * somebody to a door that is shut.
      *
      * @param  array<string, mixed>  $payload
      */
-    private static function approvalFor(string $operation, string $type, int $id, array $payload): ?Approval
+    private static function isAbout(Approval $approval, array $payload): bool
     {
-        $approval = Approval::query()
-            ->forOperation($operation)
-            ->forSubject($type, $id)
-            ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
-            ->whereNull('consumed_at')
-            ->with(['requester:id,name', 'decider:id,name'])
-            ->orderByDesc('id')
-            ->first();
-
-        return $approval instanceof Approval
-            && ! $approval->hasExpired()
-            && hash_equals((string) $approval->payload_digest, ApprovalDigest::of($payload))
-                ? $approval
-                : null;
+        return hash_equals((string) $approval->payload_digest, ApprovalDigest::of($payload));
     }
 
     /** @return array<string, mixed> */
