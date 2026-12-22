@@ -8,6 +8,8 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
+use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -63,7 +65,7 @@ final class RegistrationDates implements DatedRecords
             title: self::called((string) $held->kind),
             legalEntityId: (int) $held->legal_entity_id,
             jurisdictionId: $held->jurisdiction_id === null ? null : (int) $held->jurisdiction_id,
-            link: '/legal/entities?entity='.$held->legal_entity_id,
+            link: RecordPage::PAGES[LegalEntity::class].$held->legal_entity_id.'/who',
             settled: in_array($held->status, ['deregistered', 'expired'], true),
         );
     }
