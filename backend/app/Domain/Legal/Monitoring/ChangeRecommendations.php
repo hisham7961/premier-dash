@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Models\CountryPackVersion;
 use App\Models\LegalChangeRecommendation;
@@ -28,7 +29,11 @@ final readonly class ChangeRecommendations
     /** The ones that rewrite a rule, and so wait until the change itself was accepted. */
     private const REWRITES = [LegalChangeRecommendation::AMEND_RULE, LegalChangeRecommendation::END_RULE];
 
-    public function __construct(private LegalRuleRegistry $rules, private AuditLogger $audit) {}
+    public function __construct(
+        private LegalRuleRegistry $rules,
+        private CountryPackRegistry $packs,
+        private AuditLogger $audit,
+    ) {}
 
     /** @param  Collection<int, LegalRuleVersion>  $citing */
     public function derive(LegalSourceChange $change, Collection $citing): void
@@ -171,18 +176,21 @@ final readonly class ChangeRecommendations
         }
 
         $proposed = $row->proposed ?? [];
-        $pack = CountryPackVersion::query()->find((int) ($proposed['country_pack_version_id'] ?? 0));
         /** @var LegalRuleVersion $version */
         $version = $row->ruleVersion;
         /** @var LegalRule $rule */
         $rule = $version->rule;
 
-        if (! $pack instanceof CountryPackVersion) {
-            return [null, ['names_no_pack_version']];
-        }
-
         if ($row->kind === LegalChangeRecommendation::END_RULE && trim((string) ($proposed['effective_to'] ?? '')) === '') {
             return [null, ['missing:effective_to']];
+        }
+
+        [$pack, $problems] = isset($proposed['country_pack_version_id'])
+            ? [CountryPackVersion::query()->find((int) $proposed['country_pack_version_id']), ['names_no_pack_version']]
+            : $this->draftOf($version, $change, $by);
+
+        if (! $pack instanceof CountryPackVersion) {
+            return [null, $problems];
         }
 
         [$draft, $problems] = $this->rules->recordVersion($rule, $pack, [
@@ -207,6 +215,29 @@ final readonly class ChangeRecommendations
         }
 
         return [$draft, []];
+    }
+
+    /**
+     * Where a change to a published rule is written: the draft its rules already have, or a new one.
+     *
+     * One already sent for review is left alone, or the reviewer would sign for something else.
+     *
+     * @return array{0: ?CountryPackVersion, 1: list<string>}
+     */
+    private function draftOf(LegalRuleVersion $version, LegalSourceChange $change, User $by): array
+    {
+        /** @var CountryPackVersion $published */
+        $published = $version->packVersion;
+        $draft = CountryPackVersion::query()
+            ->where('country_pack_id', $published->country_pack_id)
+            ->whereIn('status', [CountryPackVersion::RESEARCHED, CountryPackVersion::DRAFT])
+            ->latest('id')
+            ->first();
+
+        return $draft instanceof CountryPackVersion ? [$draft, []] : $this->packs->recordVersion($published->pack, [
+            'version_label' => $published->version_label.'-'.$change->id,
+            'supersedes_id' => $published->id,
+        ], $by);
     }
 
     /** @return array{0: ?LegalChangeRecommendation, 1: list<string>} */

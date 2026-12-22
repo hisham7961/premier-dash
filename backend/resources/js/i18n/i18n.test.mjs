@@ -278,3 +278,53 @@ test('a stored value that is not a language is ignored', async () => {
     const i18n = await tab('klingon', 'en');
     assert.equal(i18n.locale.value, 'en');
 });
+
+/* ── Words a page builds from a code of the legal centre ───────────────────────────────── */
+
+const APP = join(dirname(fileURLToPath(import.meta.url)), '../../../app');
+
+/** The codes in a list constant of a PHP class, with `self::NAME` followed to the word it holds. */
+function codesOf(file, constant) {
+    const source = readFileSync(join(APP, file), 'utf8');
+    const list = source.match(new RegExp(`const ${constant} = \\[([\\s\\S]*?)\\];`))?.[1];
+    assert.ok(list, `${file} has no list called ${constant}`);
+
+    return [...list.matchAll(/self::(\w+)|'([a-z_]+)'/g)].map(([, name, word]) => (
+        word ?? source.match(new RegExp(`const ${name} = '([^']+)'`))[1]
+    ));
+}
+
+test('the seven compliance statuses are worded as the server words them', () => {
+    const statuses = ['compliant', 'pending', 'at_risk', 'non_compliant', 'unknown', 'not_applicable', 'under_review'];
+    const source = readFileSync(join(APP, 'Models/LegalObligation.php'), 'utf8');
+    const labels = Object.fromEntries([...source.matchAll(/self::(\w+) => \['en' => '([^']+)', 'ar' => '([^']+)'\]/g)]
+        .map(([, name, english, arabic]) => [source.match(new RegExp(`const ${name} = '([^']+)'`))[1], { en: english, ar: arabic }]));
+
+    assert.deepEqual(Object.keys(en.legal.status).sort(), [...statuses].sort());
+    assert.deepEqual(Object.keys(ar.legal.status).sort(), [...statuses].sort());
+
+    for (const status of statuses) {
+        assert.equal(en.legal.status[status], labels[status].en, `legal.status.${status}`);
+        assert.equal(ar.legal.status[status], labels[status].ar, `legal.status.${status}`);
+    }
+});
+
+test('every code the legal pages spell out is one the server has, and no more', () => {
+    const FAMILIES = [
+        ['legal.topic', 'Models/CountryPack.php', 'TOPICS'],
+        ['legal.duty.stages', 'Models/LegalObligation.php', 'LIFECYCLE_STATES'],
+        ['legal.duty.evidenceKind', 'Models/LegalObligationEvidence.php', 'KINDS'],
+        ['legal.duty.evidenceShows', 'Models/LegalObligationEvidence.php', 'SHOWS'],
+        ['legal.duty.provenance', 'Models/LegalObligationEvidence.php', 'PROVENANCES'],
+        ['legal.duty.judgement.state', 'Models/LegalObligationOverride.php', 'STATES'],
+        ['legal.duty.history.cause', 'Models/LegalObligationEvaluation.php', 'CAUSES'],
+        ['legal.duty.applicability', 'Domain/Legal/Obligations/ApplicabilityMatrix.php', 'ANSWERS'],
+    ];
+    const at = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+
+    for (const [family, file, constant] of FAMILIES) {
+        const codes = codesOf(file, constant).sort();
+        assert.deepEqual(Object.keys(at(en, family) ?? {}).sort(), codes, `${family} in English`);
+        assert.deepEqual(Object.keys(at(ar, family) ?? {}).sort(), codes, `${family} in Arabic`);
+    }
+});

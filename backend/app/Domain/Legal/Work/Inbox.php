@@ -350,7 +350,7 @@ final class Inbox
             $subject instanceof LegalCase => '/legal/cases/'.$subject->id,
             $subject instanceof LegalCorrespondence => '/legal/correspondence/'.$subject->id,
             $subject instanceof LegalDocument => '/legal/documents/'.$subject->id,
-            $subject instanceof LegalSourceChange => '/legal/changes/'.$subject->id,
+            $subject instanceof LegalSourceChange => '/legal/sources/changes/'.$subject->id,
             default => null,
         };
     }

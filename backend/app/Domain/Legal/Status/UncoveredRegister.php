@@ -82,8 +82,8 @@ final class UncoveredRegister
             'obligations' => $this->obligations($entity),
             'subjects_uncovered' => $subjects,
             'note' => [
-                'en' => 'Nothing here means nothing is owed. It means no approved rule says either way.',
-                'ar' => 'لا يعني شيء هنا أن لا التزام عليك، بل يعني أنه لا توجد قاعدة معتمدة تجزم بذلك أو بخلافه.',
+                'en' => 'That does not mean nothing is owed. It means no approved rule says either way.',
+                'ar' => 'وهذا لا يعني أنه لا يترتب على الكيان شيء، بل أنه لا توجد قاعدة معتمدة تقول هذا أو ذاك.',
             ],
         ];
     }

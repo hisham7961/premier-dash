@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Fetch\FetchOutcome;
@@ -20,6 +21,7 @@ use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -44,8 +46,9 @@ use Illuminate\Support\Facades\DB;
  * §8: "obtain approval, activate only when valid". `ApprovalOperation::SOURCE_ACCEPT` already
  * declares what that costs — `legal.approve_rules`, a stated qualification, and an approval that
  * stands for fourteen days. {@see self::accept()} consumes such an approval and refuses without
- * one. It does not grant itself the authority and there is no second decision path: §2 forbids a
- * legal-only workflow engine beside the shared one.
+ * one, and {@see self::decideAndAccept()} lets one person ask and answer through the same gate. It
+ * does not grant itself the authority and there is no second decision path: §2 forbids a legal-only
+ * workflow engine beside the shared one.
  *
  * ## Nothing here fetches anything
  *
@@ -622,7 +625,7 @@ final class SourceRegistry
      */
     public function requestAcceptance(LegalSourceVersion $version, User $by): array
     {
-        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
+        if (! self::isWaiting($version)) {
             return [null, ['not_awaiting_acceptance']];
         }
 
@@ -637,6 +640,91 @@ final class SourceRegistry
             subjectId: (int) $version->id,
             subjectVersion: (string) $version->content_digest,
         );
+    }
+
+    /**
+     * The request still open on each version: asked for and undecided, or granted and not used yet.
+     *
+     * @param  Collection<int, LegalSourceVersion>  $versions
+     * @return Collection<int, Approval> by version
+     */
+    public function requestsOpenOn(Collection $versions): Collection
+    {
+        return Approval::query()
+            ->forOperation(ApprovalOperation::SOURCE_ACCEPT)
+            ->where('subject_type', 'legal_source_version')
+            ->whereIn('subject_id', $versions->filter(self::isWaiting(...))->modelKeys())
+            ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
+            ->where(static fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->with('requester:id,name')
+            ->orderBy('id')
+            ->get()
+            ->keyBy('subject_id');
+    }
+
+    /**
+     * Ask, decide and accept in one act, for somebody who may do all three.
+     *
+     * Where a second person is needed the request stays with them, and nothing is accepted.
+     *
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function decideAndAccept(LegalSourceVersion $version, User $by, ?string $qualification = null, ?string $note = null): array
+    {
+        // Before anything is granted: an approval for a text that cannot be accepted would stand unused.
+        $problems = $this->acceptanceProblemsWith($version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        return DB::transaction(function () use ($version, $by, $qualification, $note): array {
+            $digest = ApprovalDigest::of($this->acceptancePayload($version));
+            $request = $this->requestsOpenOn(new Collection([$version]))->first();
+            $problems = [];
+
+            if (! $request instanceof Approval || ! hash_equals((string) $request->payload_digest, $digest)) {
+                [$request, $problems] = $this->requestAcceptance($version, $by);
+            }
+
+            if ($request instanceof Approval && $request->isPending()) {
+                [$request, $problems] = $this->approvals->approve((int) $request->id, $by, $digest, $note, $qualification);
+            }
+
+            return $request instanceof Approval ? $this->accept($version, $by, (int) $request->id) : [null, $problems];
+        });
+    }
+
+    /** @return list<string> why this text cannot be accepted, whoever asks */
+    private function acceptanceProblemsWith(LegalSourceVersion $version): array
+    {
+        if (! self::isWaiting($version)) {
+            return ['not_awaiting_acceptance'];
+        }
+
+        if ($version->effective_from === null) {
+            // §1 forbids inventing a deadline, and §9 dates every obligation from the version that
+            // created it. A version in force from no particular day would make every date it feeds
+            // a guess, so this is refused rather than defaulted.
+            return ['missing:effective_from'];
+        }
+
+        // One accepted version per source per effective date. The database holds this too, as a
+        // partial unique index; the check here exists so the answer is a problem key rather than a
+        // 500 with a constraint name in it.
+        $clash = LegalSourceVersion::query()
+            ->where('legal_source_id', $version->legal_source_id)
+            ->where('status', LegalSourceVersion::ACCEPTED)
+            ->whereDate('effective_from', $version->effective_from->toDateString())
+            ->whereKeyNot($version->id)
+            ->exists();
+
+        return $clash ? ['another_version_is_already_in_force_from_that_date'] : [];
+    }
+
+    private static function isWaiting(LegalSourceVersion $version): bool
+    {
+        return in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true);
     }
 
     /**
@@ -655,29 +743,10 @@ final class SourceRegistry
      */
     public function accept(LegalSourceVersion $version, User $by, int $approvalId): array
     {
-        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
-            return [null, ['not_awaiting_acceptance']];
-        }
+        $problems = $this->acceptanceProblemsWith($version);
 
-        if ($version->effective_from === null) {
-            // §1 forbids inventing a deadline, and §9 dates every obligation from the version that
-            // created it. A version in force from no particular day would make every date it feeds
-            // a guess, so this is refused rather than defaulted.
-            return [null, ['missing:effective_from']];
-        }
-
-        // One accepted version per source per effective date. The database holds this too, as a
-        // partial unique index; the check here exists so the answer is a problem key rather than a
-        // 500 with a constraint name in it.
-        $clash = LegalSourceVersion::query()
-            ->where('legal_source_id', $version->legal_source_id)
-            ->where('status', LegalSourceVersion::ACCEPTED)
-            ->whereDate('effective_from', $version->effective_from->toDateString())
-            ->whereKeyNot($version->id)
-            ->exists();
-
-        if ($clash) {
-            return [null, ['another_version_is_already_in_force_from_that_date']];
+        if ($problems !== []) {
+            return [null, $problems];
         }
 
         [$consumed, $problems] = $this->approvals->consume(
@@ -721,7 +790,7 @@ final class SourceRegistry
      */
     public function reject(LegalSourceVersion $version, User $by, ?string $note = null): array
     {
-        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
+        if (! self::isWaiting($version)) {
             return [null, ['not_awaiting_acceptance']];
         }
 

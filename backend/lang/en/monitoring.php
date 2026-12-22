@@ -230,6 +230,57 @@ return [
         'never_read' => 'It is on the list and has never been read.',
     ],
 
+    // What a source is, and how much a citation from it weighs.
+    'source_kind' => [
+        'official_website' => 'Official website',
+        'tax_authority' => 'Tax authority',
+        'ministry' => 'Ministry',
+        'official_gazette' => 'Official gazette',
+        'government_api' => 'Government data service',
+        'legal_pdf' => 'Legal text in a file',
+        'user_supplied' => 'Text a person brought',
+        'expert_rule' => 'Opinion of an expert',
+    ],
+
+    'trust_tier' => [
+        'official' => 'Official',
+        'semi_official' => 'Semi-official',
+        'secondary' => 'Reported by somebody else',
+        'user_supplied' => 'Brought by a person',
+        'expert' => 'An expert\'s view',
+    ],
+
+    'review_state' => [
+        'proposed' => 'Nobody has accepted it yet',
+        'accepted' => 'Accepted as a source',
+        'rejected' => 'Refused as a source',
+        'retired' => 'No longer used',
+    ],
+
+    // How a copy of a text came here.
+    'text_from' => [
+        'fetched' => 'Read from its address',
+        'uploaded' => 'A file somebody brought',
+        'typed' => 'Words somebody typed',
+    ],
+
+    // Where a version of a text stands.
+    'version_state' => [
+        'draft' => 'Waiting to be accepted',
+        'pending_review' => 'Under review',
+        'accepted' => 'Accepted',
+        'rejected' => 'Refused',
+        'superseded' => 'Replaced by a later text',
+        'withdrawn' => 'Acceptance taken back',
+    ],
+
+    // What came of one look at a source that could be read.
+    'look' => [
+        'same' => 'It says what is on record.',
+        'changed' => 'It says something other than what is on record.',
+        'not_compared' => 'It was read, and there is no accepted text to compare it with.',
+    ],
+
     // How far a text or a rule was checked.
     'verification' => [
         'human_verified' => 'A person compared it with the official text.',
@@ -672,6 +723,28 @@ return [
         'empty' => 'Say what is being asked for.',
         'scope_mismatch' => 'The request belongs to another company or entity.',
         'missing' => 'Something needed here was left blank.',
+        'missing:name' => 'Give the source its name.',
+        'missing:url' => 'This kind of source needs its web address.',
+        'missing:version_label' => 'Name this text, for example by the number of the law.',
+        'missing:effective_from' => 'Say from which day it applies.',
+        'missing:effective_to' => 'Say on which day it stops applying.',
+        'missing:takes_effect_on' => 'Say from which day the change applies.',
+        'missing:what' => 'Say what should change.',
+        'missing:reason' => 'Say why.',
+        'unknown:kind' => 'Choose one of the kinds in the list.',
+        'unknown:trust_tier' => 'Choose how much a citation from it weighs.',
+        'unknown:jurisdiction' => 'That country or place is not on record.',
+        'unknown:authority' => 'That authority is not on record.',
+        'unknown:review_state' => 'A source is accepted, refused or no longer used.',
+        'unknown:change_kind' => 'Choose one of the kinds of change in the list.',
+        'unknown:verification_state' => 'Say who compared it with the official text.',
+        'unknown:source_text' => 'That copy is not on record.',
+        'unknown:supersedes' => 'The text it replaces is not on record.',
+        'unknown:supersedes_id' => 'The rule version it replaces is not on record.',
+        'malformed' => 'Something here is not written the way it has to be.',
+        'ends_before_it_starts' => 'Its last day is before its first.',
+        'pack_version_is_already_published' => 'Those rules are already published. The change goes into a draft of the next version.',
+        'pack_version_belongs_to_another_pack' => 'That draft belongs to the rules of another subject.',
         'not_a_date' => 'That is not a date.',
         'already' => 'Somebody already decided this.',
         'already_in_effect' => 'A change that is still to come needs a day in the future.',

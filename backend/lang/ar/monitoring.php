@@ -221,6 +221,57 @@ return [
         'never_read' => 'هو في القائمة ولم يُقرأ قط.',
     ],
 
+    // What a source is, and how much a citation from it weighs.
+    'source_kind' => [
+        'official_website' => 'موقع رسمي',
+        'tax_authority' => 'جهة ضريبية',
+        'ministry' => 'وزارة',
+        'official_gazette' => 'جريدة رسمية',
+        'government_api' => 'خدمة بيانات حكومية',
+        'legal_pdf' => 'نص قانوني في ملف',
+        'user_supplied' => 'نص أحضره شخص',
+        'expert_rule' => 'رأي خبير',
+    ],
+
+    'trust_tier' => [
+        'official' => 'رسمي',
+        'semi_official' => 'شبه رسمي',
+        'secondary' => 'منقول عن غيره',
+        'user_supplied' => 'أحضره شخص',
+        'expert' => 'رأي خبير',
+    ],
+
+    'review_state' => [
+        'proposed' => 'لم يعتمده أحد بعد',
+        'accepted' => 'معتمد مصدرًا',
+        'rejected' => 'رُفض مصدرًا',
+        'retired' => 'لم يعد مستخدمًا',
+    ],
+
+    // How a copy of a text came here.
+    'text_from' => [
+        'fetched' => 'قُرئ من عنوانه',
+        'uploaded' => 'ملف أحضره شخص',
+        'typed' => 'كلمات كتبها شخص',
+    ],
+
+    // Where a version of a text stands.
+    'version_state' => [
+        'draft' => 'بانتظار الاعتماد',
+        'pending_review' => 'قيد المراجعة',
+        'accepted' => 'معتمد',
+        'rejected' => 'مرفوض',
+        'superseded' => 'حلّ محله نص أحدث',
+        'withdrawn' => 'سُحب اعتماده',
+    ],
+
+    // What came of one look at a source that could be read.
+    'look' => [
+        'same' => 'يقول ما هو مسجَّل.',
+        'changed' => 'يقول غير ما هو مسجَّل.',
+        'not_compared' => 'قُرئ، ولا نص معتمد يُقارن به.',
+    ],
+
     // How far a text or a rule was checked.
     'verification' => [
         'human_verified' => 'قارنه شخص بالنص الرسمي.',
@@ -662,6 +713,28 @@ return [
         'empty' => 'حدّد المطلوب.',
         'scope_mismatch' => 'يخصّ هذا الطلب شركة أو كيانًا آخر.',
         'missing' => 'تُرك حقل مطلوب فارغًا.',
+        'missing:name' => 'اكتب اسم المصدر.',
+        'missing:url' => 'هذا النوع من المصادر يحتاج إلى عنوانه على الشبكة.',
+        'missing:version_label' => 'سمِّ هذا النص، برقم القانون مثلًا.',
+        'missing:effective_from' => 'حدّد اليوم الذي يسري منه.',
+        'missing:effective_to' => 'حدّد اليوم الذي ينتهي فيه سريانه.',
+        'missing:takes_effect_on' => 'حدّد اليوم الذي يسري منه التغيير.',
+        'missing:what' => 'اكتب ما ينبغي أن يتغيّر.',
+        'missing:reason' => 'اذكر السبب.',
+        'unknown:kind' => 'اختر نوعًا من القائمة.',
+        'unknown:trust_tier' => 'اختر وزن الاستشهاد به.',
+        'unknown:jurisdiction' => 'هذا البلد أو المكان غير مسجَّل.',
+        'unknown:authority' => 'هذه الجهة غير مسجَّلة.',
+        'unknown:review_state' => 'المصدر يُعتمد أو يُرفض أو يُترك.',
+        'unknown:change_kind' => 'اختر نوع التغيير من القائمة.',
+        'unknown:verification_state' => 'حدّد من قارنه بالنص الرسمي.',
+        'unknown:source_text' => 'هذه النسخة غير مسجَّلة.',
+        'unknown:supersedes' => 'النص الذي يحل محله غير مسجَّل.',
+        'unknown:supersedes_id' => 'نسخة القاعدة التي تحل محلها غير مسجَّلة.',
+        'malformed' => 'في هذا ما لم يُكتب على الوجه المطلوب.',
+        'ends_before_it_starts' => 'يومه الأخير يسبق يومه الأول.',
+        'pack_version_is_already_published' => 'هذه القواعد منشورة. يُكتب التغيير في مسودة النسخة التالية.',
+        'pack_version_belongs_to_another_pack' => 'هذه المسودة تخص قواعد موضوع آخر.',
         'not_a_date' => 'هذا ليس تاريخًا.',
         'already' => 'سبق أن بتّ أحدهم في هذا.',
         'already_in_effect' => 'التغيير الذي لم يبدأ بعد يحتاج يومًا في المستقبل.',

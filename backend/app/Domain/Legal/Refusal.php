@@ -21,12 +21,18 @@ final class Refusal
     public static function explain(array $problems): array
     {
         return array_map(static function (string $problem): array {
-            $code = explode(':', $problem, 2)[0];
+            $family = explode(':', $problem, 2)[0];
+            // `missing:url` has words of its own. A code without any is said as its family is.
+            $code = match (true) {
+                self::sentence($problem, 'en') !== null => $problem,
+                self::sentence($family, 'en') !== null => $family,
+                default => self::UNNAMED,
+            };
 
             return [
                 'code' => $problem,
-                'en' => self::sentence($code, 'en') ?? (string) self::sentence(self::UNNAMED, 'en'),
-                'ar' => self::sentence($code, 'ar') ?? (string) self::sentence(self::UNNAMED, 'ar'),
+                'en' => (string) self::sentence($code, 'en'),
+                'ar' => (string) self::sentence($code, 'ar'),
             ];
         }, $problems);
     }

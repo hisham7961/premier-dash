@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Monitoring\SourceChanges;
 use App\Domain\Legal\Monitoring\SourceHealth;
+use App\Domain\Legal\Refusal;
 use App\Domain\Legal\SourceDigest;
 use App\Domain\Legal\SourceRegistry;
 use App\Domain\Legal\Worded;
@@ -96,6 +97,11 @@ class LegalSourceController extends Controller
                 'review_states' => LegalSource::REVIEW_STATES,
                 'monitoring_states' => LegalSource::MONITORING_STATES,
                 'health' => Worded::all('source_health', SourceHealth::ALL),
+                'worded' => [
+                    'kinds' => Worded::all('source_kind', LegalSource::KINDS),
+                    'trust_tiers' => Worded::all('trust_tier', LegalSource::TRUST_TIERS),
+                    'review_states' => Worded::all('review_state', LegalSource::REVIEW_STATES),
+                ],
                 // Said plainly, because a registry that lists a country can be mistaken for a
                 // country that is covered. §6 and §8 both insist on the difference.
                 'coverage_note' => __('legal.source_registry_is_not_coverage'),
@@ -121,10 +127,20 @@ class LegalSourceController extends Controller
             return response()->json(['message' => __('legal.source_not_found')], 404);
         }
 
+        $waiting = $this->registry->requestsOpenOn($row->versions);
+
         return response()->json([
             'data' => $this->present($row) + [
                 'versions' => $row->versions
-                    ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v))
+                    ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v) + [
+                        // Asked for and not yet decided, or decided and not yet used.
+                        'request' => ($open = $waiting->get($v->id)) === null ? null : [
+                            'id' => (int) $open->id,
+                            'status' => $open->status,
+                            'asked_by' => $open->requester?->name,
+                            'asked_at' => $open->requested_at?->toIso8601String(),
+                        ],
+                    ])
                     ->all(),
             ],
             'meta' => [
@@ -181,12 +197,9 @@ class LegalSourceController extends Controller
         [$source, $problems] = $this->registry->register($data, $request->user());
 
         if ($source === null) {
-            return response()->json(
-                ['message' => __('legal.source_rejected'), 'problems' => $problems],
-                in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
-                    ? 404
-                    : 422,
-            );
+            return $this->saysNo('legal.source_rejected', $problems, in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+                ? 404
+                : 422);
         }
 
         $this->audit->log('legal.source.registered', $source, [], [
@@ -229,12 +242,9 @@ class LegalSourceController extends Controller
         [$updated, $problems] = $this->registry->update($row, $data);
 
         if ($updated === null) {
-            return response()->json(
-                ['message' => __('legal.source_rejected'), 'problems' => $problems],
-                in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
-                    ? 404
-                    : 422,
-            );
+            return $this->saysNo('legal.source_rejected', $problems, in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+                ? 404
+                : 422);
         }
 
         $this->audit->log('legal.source.updated', $updated, array_keys($data), [
@@ -275,10 +285,7 @@ class LegalSourceController extends Controller
         );
 
         if ($reviewed === null) {
-            return response()->json(
-                ['message' => __('legal.source_rejected'), 'problems' => $problems],
-                str_starts_with($problems[0] ?? '', 'already:') ? 409 : 422,
-            );
+            return $this->saysNo('legal.source_rejected', $problems, str_starts_with($problems[0] ?? '', 'already:') ? 409 : 422);
         }
 
         $this->audit->log('legal.source.reviewed', $reviewed, ['review_state'], [
@@ -308,10 +315,7 @@ class LegalSourceController extends Controller
         [$updated, $problems] = $this->registry->allowFetch($row, $request->user(), (bool) $data['fetch_allowed']);
 
         if ($updated === null) {
-            return response()->json(
-                ['message' => __('legal.source_rejected'), 'problems' => $problems],
-                422,
-            );
+            return $this->saysNo('legal.source_rejected', $problems, 422);
         }
 
         $this->audit->log('legal.source.fetch_permission', $updated, ['fetch_allowed'], [
@@ -360,10 +364,7 @@ class LegalSourceController extends Controller
         [$version, $problems] = $this->registry->recordVersion($row, $data, $request->user());
 
         if ($version === null) {
-            return response()->json(
-                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
-                in_array('unknown:supersedes', $problems, true) ? 404 : 422,
-            );
+            return $this->saysNo('legal.source_version_rejected', $problems, in_array('unknown:supersedes', $problems, true) ? 404 : 422);
         }
 
         // Deliberately without the text. §29 forbids keeping private raw content in the audit trail,
@@ -398,10 +399,7 @@ class LegalSourceController extends Controller
         [$approval, $problems] = $this->registry->requestAcceptance($row, $request->user());
 
         if ($approval === null) {
-            return response()->json(
-                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
-                422,
-            );
+            return $this->saysNo('legal.source_version_rejected', $problems, 422);
         }
 
         $this->audit->log('legal.source_version.acceptance_requested', $row, [], [
@@ -430,19 +428,23 @@ class LegalSourceController extends Controller
             return response()->json(['message' => __('legal.source_version_not_found')], 404);
         }
 
-        $data = $request->validate(['approval_id' => ['required', 'integer']]);
+        $data = $request->validate([
+            // Without one, whoever may decide both asks and answers, unless a second person is needed.
+            'approval_id' => ['sometimes', 'nullable', 'integer'],
+            'qualification' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:4000'],
+        ]);
 
-        [$accepted, $problems] = $this->registry->accept($row, $request->user(), (int) $data['approval_id']);
+        [$accepted, $problems] = isset($data['approval_id'])
+            ? $this->registry->accept($row, $request->user(), (int) $data['approval_id'])
+            : $this->registry->decideAndAccept($row, $request->user(), $data['qualification'] ?? null, $data['note'] ?? null);
 
         if ($accepted === null) {
-            return response()->json(
-                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
-                in_array('unknown:approval', $problems, true) ? 404 : 422,
-            );
+            return $this->saysNo('legal.source_version_rejected', $problems, in_array('unknown:approval', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.source_version.accepted', $accepted, ['status'], [
-            'approval_id' => (int) $data['approval_id'],
+            'approval_id' => (int) $accepted->approval_id,
             'content_digest' => $accepted->content_digest,
             'effective_from' => $accepted->effective_from?->toDateString(),
             'supersedes_id' => $accepted->supersedes_id === null ? null : (int) $accepted->supersedes_id,
@@ -468,10 +470,7 @@ class LegalSourceController extends Controller
         [$rejected, $problems] = $this->registry->reject($row, $request->user(), $data['note'] ?? null);
 
         if ($rejected === null) {
-            return response()->json(
-                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
-                409,
-            );
+            return $this->saysNo('legal.source_version_rejected', $problems, 409);
         }
 
         $this->audit->log('legal.source_version.rejected', $rejected, ['status'], [], $request->user());
@@ -493,10 +492,7 @@ class LegalSourceController extends Controller
         [$withdrawn, $problems] = $this->registry->withdraw($row, $request->user(), $data['reason']);
 
         if ($withdrawn === null) {
-            return response()->json(
-                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
-                409,
-            );
+            return $this->saysNo('legal.source_version_rejected', $problems, 409);
         }
 
         // The reason lives here rather than on the row: an accepted row's content is frozen by the
@@ -603,10 +599,7 @@ class LegalSourceController extends Controller
         [$reviewed, $problems] = $this->registry->markChangeReviewed($row);
 
         if ($reviewed === null) {
-            return response()->json(
-                ['message' => __('legal.source_check_rejected'), 'problems' => $problems],
-                409,
-            );
+            return $this->saysNo('legal.source_check_rejected', $problems, 409);
         }
 
         $this->audit->log('legal.source_check.reviewed', $reviewed, ['reviewed_at'], [
@@ -670,6 +663,12 @@ class LegalSourceController extends Controller
             'changed' => $check->changed,
             'change_was_answered' => $check->answeredTheQuestion(),
             'needs_review' => $check->needsReview(),
+            // What came of it in one sentence, whether it could be read or not.
+            'said' => match (true) {
+                ! $check->succeeded() => Worded::of('why_asked', $check->outcome),
+                $check->changed === null => Worded::of('look', 'not_compared'),
+                default => Worded::of('look', $check->changed ? 'changed' : 'same'),
+            },
             'reviewed_at' => $check->reviewed_at?->toIso8601String(),
         ];
     }
@@ -707,6 +706,11 @@ class LegalSourceController extends Controller
             'consecutive_failures' => (int) $source->consecutive_failures,
             'last_failure_reason' => $source->last_failure_reason,
             'is_stale' => $source->isStale(),
+            'worded' => [
+                'kind' => Worded::of('source_kind', $source->kind),
+                'trust_tier' => Worded::of('trust_tier', $source->trust_tier),
+                'review_state' => Worded::of('review_state', $source->review_state),
+            ],
             // One word for all of the above: whether it can still be relied on to say what is on record.
             'health' => Worded::of('source_health', SourceHealth::of($source)),
             'undecided_changes' => (int) ($source->undecided_changes_count ?? 0),
@@ -777,6 +781,21 @@ class LegalSourceController extends Controller
             'is_frozen' => $version->isFrozen(),
             'is_citable' => $version->isCitable(),
             'source_note' => $version->source_note,
+            'worded' => [
+                'status' => Worded::of('version_state', $version->status),
+                'verification_state' => Worded::of('verification', $version->verification_state),
+                'text_came_from' => $version->text_came_from === null ? null : Worded::of('text_from', $version->text_came_from),
+            ],
         ];
+    }
+
+    /** @param  list<string>  $problems */
+    private function saysNo(string $message, array $problems, int $status): JsonResponse
+    {
+        return response()->json([
+            'message' => __($message),
+            'problems' => $problems,
+            'refusals' => Refusal::explain($problems),
+        ], $status);
     }
 }
