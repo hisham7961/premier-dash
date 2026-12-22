@@ -162,6 +162,15 @@ final readonly class TaxWorking implements JsonSerializable
         $rule = $this->steps['rule'];
         $relief = $this->steps['reliefs'][0] ?? null;
 
+        if (($relief['scope'] ?? null) === 'treaty') {
+            $instead = $relief['in_place_of'];
+
+            return [
+                $price.' at '.$this->steps['rate'].'%, the rate of "'.$relief['title'].'", in place of '.$instead['rate'].'% by rule '.$instead['rule_key'].', version '.$instead['rule_version_id'].'.',
+                $price.' بنسبة '.$this->steps['rate'].'%، وهي نسبة «'.$relief['title_ar'].'»، بدلاً من '.$instead['rate'].'% وفق القاعدة '.$instead['rule_key'].'، الإصدار '.$instead['rule_version_id'].'.',
+            ];
+        }
+
         if ($relief !== null) {
             $named = $relief['rule_key'].', version '.$relief['rule_version_id'];
             $namedAr = $relief['rule_key'].'، الإصدار '.$relief['rule_version_id'];

@@ -13,6 +13,7 @@ use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\VatReturn;
+use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Reporting\Statements\StatementBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -27,12 +28,13 @@ use InvalidArgumentException;
 final readonly class RuleWorkings
 {
     /** @var list<string> */
-    public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND];
+    public const KINDS = [VatReturn::KIND, SalesTaxByPlace::KIND, CorporateTaxComputation::KIND, WithholdingReturn::KIND];
 
     public function __construct(
         private VatReturn $vat,
         private SalesTaxByPlace $salesTax,
         private CorporateTaxComputation $corporate,
+        private WithholdingReturn $withholding,
         private FinanceMetrics $finance,
         private CompanyContext $companies,
     ) {}
@@ -65,6 +67,7 @@ final readonly class RuleWorkings
             CorporateTaxComputation::KIND => $this->corporate->of($book, $entity, $from, $to, $this->finance->netProfit(
                 MetricContext::from($this->companies, DateRange::of($from, $to), (string) $books->currency)->withCompanies([(int) $book->id]),
             )),
+            WithholdingReturn::KIND => $this->withholding->of($book, $entity, $from, $to),
             default => throw new InvalidArgumentException("Nothing works out '{$kind}'."),
         };
     }

@@ -516,6 +516,27 @@ return [
     'recommendations_are_about_the_record' => 'Each of these is about what is on file here: something stated and not checked, a market with nothing recorded, a number that differs from the one on file. None of them says what a law requires. The comparison answers that from published rules, or says it cannot.',
     'recommendations_exclude_proposals' => 'What the assistant put forward and nobody has reviewed is left out and listed apart.',
 
+    // The withholding schedule: how a document stands, and where a treaty's rate stands for its supplier.
+    'withholding' => [
+        'note' => 'Worked out on each supplier\'s document, not on the day it was paid. A supplier is taken to be resident in the country recorded for it, which is not the legal test. Nothing is withheld or paid from here.',
+        'state' => [
+            'withheld' => 'Tax to hold back',
+            'nothing_is_withheld' => 'Covered, with nothing to hold back',
+            'not_covered' => 'Not covered by any approved rule',
+            'not_settled' => 'Not settled',
+            'country_not_recorded' => 'The supplier\'s country is not recorded',
+        ],
+        'treaty' => [
+            'applied' => 'The treaty\'s lower rate is used',
+            'waiting' => 'The treaty\'s rate is waiting for a review, and the whole rate stands until then',
+            'refused' => 'Reviewed: this supplier may not claim the treaty\'s rate',
+            'not_asked' => 'There is a treaty with this country, and nobody has asked whether this supplier may claim its rate',
+            'kind_not_recorded' => 'The supplier may claim the treaty, but what it is paid for is not recorded, so its rate is not known',
+            'does_not_reach' => 'A review was made, and it does not reach this date, this country or this text of the treaty',
+            'no_lower_rate' => 'The supplier may claim the treaty, and it allows no lower rate for this payment',
+        ],
+        'paid_for' => ['dividend' => 'Dividend', 'interest' => 'Interest', 'royalty' => 'Royalty', 'service_fee' => 'Service fee'],
+    ],
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
     // The line a scenario's answer opens with.
     'scenario_says' => [

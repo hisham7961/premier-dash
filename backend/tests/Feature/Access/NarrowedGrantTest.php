@@ -207,7 +207,7 @@ final class NarrowedGrantTest extends TestCase
             ),
         );
 
-        self::assertCount(22, $narrowed, 'the two families are no longer eighteen reports and four');
+        self::assertCount(23, $narrowed, 'the two families are no longer nineteen reports and four');
 
         foreach ($narrowed as $definition) {
             self::assertFalse(

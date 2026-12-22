@@ -16,6 +16,7 @@ use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\VatReturn;
+use App\Domain\Legal\Tax\WithholdingReturn;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
@@ -39,6 +40,7 @@ final class BooksFilingFigures implements FilingFigures
         VatReturn::KIND => ['Value added tax, from approved rules', 'ضريبة القيمة المضافة وفق القواعد المعتمدة'],
         SalesTaxByPlace::KIND => ['Sales tax, from approved rules', 'ضريبة المبيعات وفق القواعد المعتمدة'],
         CorporateTaxComputation::KIND => ['Tax on profit, from approved rules', 'الضريبة على الأرباح وفق القواعد المعتمدة'],
+        WithholdingReturn::KIND => ['Withholding, from approved rules', 'ضريبة الاستقطاع وفق القواعد المعتمدة'],
         self::POSITION => ['Tax as recorded in the books', 'الضريبة كما سُجّلت في الدفاتر'],
         FinancialStatements::BALANCE_SHEET => ['Balance sheet', 'الميزانية العمومية'],
         FinancialStatements::PROFIT_AND_LOSS => ['Profit and loss', 'قائمة الأرباح والخسائر'],
@@ -65,6 +67,9 @@ final class BooksFilingFigures implements FilingFigures
             CorporateTaxComputation::TAXABLE_PROFIT => ['Taxable profit', 'الربح الخاضع للضريبة', ''],
             CorporateTaxComputation::CHARGE => ['Tax on profit', 'الضريبة على الأرباح', ''],
             CorporateTaxComputation::DUE => ['Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات', ''],
+        ],
+        WithholdingReturn::KIND => [
+            WithholdingReturn::TOTAL => ['Withholding due', 'ضريبة الاستقطاع المستحقة', ''],
         ],
         FinancialStatements::BALANCE_SHEET => [
             'total_assets' => ['Total assets', 'إجمالي الأصول', 'total:assets'],
@@ -187,8 +192,8 @@ final class BooksFilingFigures implements FilingFigures
      * The figure of the place whose form it is.
      *
      * A state's form states that state's tax and never what its neighbours charge beside it. A tax
-     * on value added is worked out for the entity's own country, so another country's form is told
-     * that rather than given a figure of this one's.
+     * on value added, and what is withheld from suppliers, are worked out for the entity's own
+     * country, so another country's form is told that rather than given a figure of this one's.
      */
     private function inPlace(string $kind, string $name, TaxComputation $working, Jurisdiction $place, Company $book, string $to): Metric
     {

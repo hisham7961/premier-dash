@@ -233,7 +233,11 @@ final readonly class TaxBalances
             return [];
         }
 
-        $charged = RatesInForce::over($this->rules, $entity, $valueAdded, $from, $to)->listed() === [] ? [] : [[(int) $home->id, $valueAdded]];
+        // Both are the entity's own country's, and each is owed where a rule of these days states a rate.
+        $charged = array_map(static fn (string $tax): array => [(int) $home->id, $tax], array_values(array_filter(
+            [$valueAdded, TaxType::WITHHOLDING],
+            fn (string $tax): bool => RatesInForce::over($this->rules, $entity, $tax, $from, $to)->listed() !== [],
+        )));
 
         foreach (ProfitTaxPlaces::of($entity, $to)->ids() as $place) {
             $charged[] = [$place, TaxType::CORPORATE_INCOME];

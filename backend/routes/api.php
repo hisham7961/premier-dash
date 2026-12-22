@@ -110,6 +110,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
+use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -2038,6 +2039,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // The same two halves for each set of books: every recorded measure beside what is worked out.
                 Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
                     ->whereNumber('entity')->name('entities.tax-reconciliation');
+
+                // What is held back from suppliers, one line for each document, for one set of books.
+                Route::get('entities/{entity}/tax-withholding', LegalWithholdingController::class)
+                    ->whereNumber('entity')->name('entities.tax-withholding');
 
                 /*
                  * §10's other tax types: withholding, payroll, customs and corporate income. A
