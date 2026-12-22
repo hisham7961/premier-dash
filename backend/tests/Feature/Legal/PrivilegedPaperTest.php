@@ -193,6 +193,46 @@ final class PrivilegedPaperTest extends TestCase
 
         $this->onLetter($letter, 'approval-request', [], $this->counsel())->assertStatus(422)->assertJsonPath('problems', ['privileged:document']);
         $this->onLetter($letter, 'approval-request')->assertStatus(422)->assertJsonPath('problems', ['unknown:document']);
+
+        // Marked while somebody was being asked: it goes with the letter for nobody, whoever looks.
+        $second = $this->file($this->pdf(['To the Synthetic Tax Office, again']), 'our-letter.pdf')['id'];
+        $waiting = $this->letterRecorded(['direction' => 'outgoing', 'received_on' => null, 'legal_document_id' => $second])['id'];
+        $asked = $this->putUp($waiting);
+        $this->hides([$second]);
+
+        foreach ([$this->clerk(), $this->counsel()] as $reader) {
+            $seen = $this->letter($waiting, $reader);
+            self::assertSame([[], false], [$seen['enclosures'], $seen['approval']['covers_this_letter']]);
+        }
+        $this->decide($asked)->assertStatus(422);
+    }
+
+    /** What went is a matter of record, and marking a paper afterwards does not take it back. */
+    #[Test]
+    public function a_letter_that_left_before_is_told_as_it_left(): void
+    {
+        $lease = $this->file($this->pdf(['Lease of the shop, 400 a month']), 'lease.pdf')['id'];
+        $notice = $this->letterArrives()['id'];
+        $item = $this->onLetter($notice, 'requirements', ['title' => 'Lease', 'title_ar' => 'عقد الإيجار'])->assertCreated()->json('data.requirements.0.id');
+        $this->onLetter($notice, 'requirements/'.$item, ['state' => 'satisfied', 'legal_document_id' => $lease], method: 'PATCH')->assertOk();
+        $reply = $this->onLetter($notice, 'reply')->assertCreated()->json('data.id');
+        $this->writes($reply, [[
+            'kind' => 'statement', 'text' => 'The shop is leased for 400 a month.', 'text_ar' => null,
+            'rests_on' => [['kind' => 'document', 'document_id' => $lease]],
+        ]])->assertCreated();
+        $asked = $this->putUp($reply);
+        $this->decide($asked)->assertOk();
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $asked['id']] + self::RECEIPT)->assertOk();
+        $this->hides([$lease]);
+
+        $counsel = $this->letter($reply, $this->counsel());
+        self::assertSame([[$lease], true, 0], [
+            array_column($counsel['enclosures'], 'id'), $counsel['draft']['paragraphs'][0]['supported'], $counsel['draft']['unsupported'],
+        ]);
+        $clerk = $this->letter($reply);
+        self::assertSame([[], true, [['kind' => 'document', 'withheld' => true]]], [
+            $clerk['enclosures'], $clerk['draft']['paragraphs'][0]['supported'], $clerk['draft']['paragraphs'][0]['rests_on'],
+        ]);
     }
 
     #[Test]
@@ -283,7 +323,10 @@ final class PrivilegedPaperTest extends TestCase
         $item = $this->onLetter($notice['id'], 'requirements', ['title' => 'Trade licence', 'title_ar' => 'الرخصة التجارية'])->json('data.requirements.0.id');
         $licence = $this->file($this->licencePaper(), 'licence.pdf')['id'];
         $this->onLetter($notice['id'], 'requirements/'.$item, ['state' => 'satisfied', 'legal_document_id' => $licence], method: 'PATCH')->assertOk();
-        $papers = [$notice['legal_document_id'], $proof, $licence];
+        $signed = $this->file($this->contractPaper(), 'signed.pdf')['id'];
+        $task = $this->onLetter($notice['id'], 'tasks', ['title' => 'Get it signed'])->assertCreated()->json('data.tasks.0.id');
+        $this->actingAs($this->clerk())->patchJson('/api/v1/legal/tasks/'.$task, ['state' => 'done', 'completion_document_id' => $signed])->assertOk();
+        $papers = [$notice['legal_document_id'], $proof, $licence, $signed];
         $answers = fn (User $reader): string => $this->onLetter($notice['id'], '', [], $reader, 'GET')->assertOk()->getContent()
             .$this->actingAs($reader)->getJson($this->lettersUrl())->assertOk()->getContent();
 

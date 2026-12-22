@@ -678,7 +678,20 @@ void main() {
       },
     });
 
-    final page = await _open(tester, from);
+    final page = await _open(
+      tester,
+      from,
+      // Where the page leads. What is on the paper is the paper's own test.
+      more: {
+        for (final path in [
+          '/legal/entities/1/documents/37',
+          '/legal/document-vocabulary',
+          '/legal/authorities',
+          '/legal/jurisdictions',
+        ])
+          path: 404,
+      },
+    );
     expect(page.says('Renewal of document 37'), isFalse, reason: 'the stored note repeats it');
     await page.tap('It rests on document 37, which ends on 28 February 2027.');
     expect(page.asked.any((one) => one.path == '/legal/entities/1/documents/37'), isTrue);

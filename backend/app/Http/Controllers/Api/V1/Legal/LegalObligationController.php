@@ -205,7 +205,6 @@ class LegalObligationController extends Controller
                 'due_from' => DeadlineResolver::countedFrom($row->due_basis),
                 // Whether that day is one people work there, and what the rule makes of it.
                 'due_day' => DayOff::of($row),
-                'manual_provenance' => $row->manual_provenance,
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
                 'missing' => MissingFacts::of($row),
