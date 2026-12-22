@@ -94,3 +94,15 @@ export function useCompanyResource(loader, also = () => null) {
 
     return followed(() => true, loader, [() => filters.companies, also]);
 }
+
+/**
+ * The record an address names: `/legal/documents/12`.
+ *
+ * Kept while the page is being left, because the address changes before the page is gone and that is
+ * not a new record to ask for.
+ */
+export function useRecordId(param) {
+    const route = useRoute();
+
+    return computed((before) => route.params[param] ?? before);
+}

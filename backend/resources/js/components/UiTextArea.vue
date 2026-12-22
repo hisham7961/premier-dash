@@ -1,0 +1,45 @@
+<script setup>
+/* Several lines of text, drawn as `UiInput` draws one. */
+defineProps({
+    modelValue: { type: String, default: '' },
+    id: { type: String, default: null },
+    rows: { type: Number, default: 3 },
+    placeholder: { type: String, default: null },
+    disabled: { type: Boolean, default: false },
+    invalid: { type: Boolean, default: false },
+});
+defineEmits(['update:modelValue']);
+</script>
+
+<template>
+  <textarea
+    :id="id"
+    class="area"
+    :class="{ 'area--invalid': invalid }"
+    dir="auto"
+    :rows="rows"
+    :value="modelValue"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    :aria-invalid="invalid ? 'true' : 'false'"
+    @input="$emit('update:modelValue', $event.target.value)"
+  />
+</template>
+
+<style scoped>
+.area {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+    font: inherit;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    resize: vertical;
+}
+.area::placeholder { color: var(--text-subtle); }
+.area:disabled { color: var(--text-muted); background: var(--surface-sunken); }
+.area--invalid { border-color: var(--danger-text); }
+</style>

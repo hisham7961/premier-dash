@@ -47,6 +47,8 @@ globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
+globalThis.Document = class {};
+globalThis.ShadowRoot = class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
 globalThis.document = {
@@ -55,11 +57,17 @@ globalThis.document = {
     documentElement: { style: { setProperty() {} }, dataset: {}, setAttribute() {}, removeAttribute() {}, classList: { add() {}, remove() {}, toggle() {} } },
     head: { appendChild() {} },
     body: { appendChild() {}, style: {}, classList: { add() {}, remove() {}, toggle() {} } },
-    createElement: () => ({ innerHTML: '', style: {}, content: { firstChild: null }, setAttribute() {} }),
+    createElement: () => ({ innerHTML: '', style: {}, content: { firstChild: null }, setAttribute() {}, getContext: () => blankCanvas }),
     querySelector: () => null,
     querySelectorAll: () => [],
     getElementById: () => null,
 };
+
+/** A canvas that measures nothing and draws nothing, so that a page with a chart can be opened. */
+const blankCanvas = new Proxy({}, {
+    get: (drawn, name) => drawn[name] ?? (name === 'measureText' ? () => ({ width: 0 }) : () => blankCanvas),
+    set: (drawn, name, value) => { drawn[name] = value; return true; },
+});
 
 /* ── A component file, compiled as the build compiles it ──────────────────────────────── */
 
@@ -100,6 +108,7 @@ class Piece {
     get offsetHeight() { return 0; }
     get offsetWidth() { return 0; }
     getRootNode() { return globalThis.document; }
+    getContext() { return blankCanvas; }
     getAttribute(name) { return this.props[name] ?? null; }
     setAttribute(name, value) { this.props[name] = value; }
     removeAttribute(name) { delete this.props[name]; }
@@ -323,17 +332,18 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
             await fire(found, 'click');
         },
 
-        /** Fill in the field whose label begins with this; a choice is named by its value. */
+        /** Fill in the field whose label begins with this; a choice is named by its value, a tick is true or false. */
         async fill(label, value) {
             const caption = root.all('label').find((piece) => piece.text().startsWith(label));
-            const fields = ['input', 'select', 'textarea'].flatMap((tag) => (caption ?? root).all(tag));
+            const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const field = fields[0]
                 ?? ['input', 'select', 'textarea'].flatMap((tag) => root.all(tag))
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 
             if (field.tag === 'select') field.options.forEach((option) => { option.selected = String(option._value ?? option.props.value) === String(value); });
-            Object.assign(field, { value, _value: value });
+            if (field.props.type === 'checkbox') field.checked = Boolean(value);
+            else Object.assign(field, { value, _value: value });
             await fire(field, 'input');
             await fire(field, 'change');
         },
