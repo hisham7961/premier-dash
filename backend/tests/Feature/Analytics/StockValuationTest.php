@@ -206,6 +206,33 @@ final class StockValuationTest extends TestCase
         self::assertSame(1, $sum->withoutCurrency());
         self::assertSame(1, $sum->contributions());
         self::assertSame('1 amount carries no currency code.', $sum->failureSummary());
+        self::assertSame('مبالغ بلا رمز عملة: 1.', $sum->failureSummaryAr());
+    }
+
+    /**
+     * The Arabic sentence used to end in the English one, on every screen that prints a figure it
+     * could not add up. Each count stands after its noun, because the noun's form would follow it.
+     */
+    #[Test]
+    public function a_missing_rate_is_named_in_the_readers_own_language(): void
+    {
+        $sum = new MoneySum('KWD', app(CurrencyConverter::class));
+        $sum->add('10.000', 'XPF', CarbonImmutable::parse('2026-06-15'), $this->companyId);
+        $sum->add('5.000', 'XOF', CarbonImmutable::parse('2026-06-15'), $this->companyId);
+        $sum->add('5.000', 'XOF', CarbonImmutable::parse('2026-06-16'), $this->companyId);
+
+        self::assertSame('Missing XPF, XOF exchange rates for 3 transactions.', $sum->failureSummary());
+        self::assertSame('أسعار الصرف الناقصة: XPF، XOF. عدد المعاملات المتأثرة: 3.', $sum->failureSummaryAr());
+    }
+
+    #[Test]
+    public function a_sum_that_added_up_has_nothing_to_explain(): void
+    {
+        $sum = new MoneySum('KWD', app(CurrencyConverter::class));
+        $sum->add('10.000', 'KWD', CarbonImmutable::parse('2026-06-15'), $this->companyId);
+
+        self::assertNull($sum->failureSummary());
+        self::assertNull($sum->failureSummaryAr());
     }
 
     /** The per-company cost of a product in this test's company, in the currency given. */

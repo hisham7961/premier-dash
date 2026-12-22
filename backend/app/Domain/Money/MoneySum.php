@@ -196,42 +196,59 @@ final class MoneySum
      */
     public function failureSummary(): ?string
     {
-        if ($this->isComplete()) {
-            return null;
-        }
+        [$currencies, $count] = $this->unpriced();
 
         // Two different absences, and they do not read the same. A missing rate names the
         // currency it could not price; an amount with no currency at all has nothing to name,
         // and calling it a missing rate would send a reader looking for a rate to add.
-        $clauses = [];
-        $rateFailures = array_values(array_filter(
-            $this->failures,
-            static fn (array $failure): bool => $failure['currency'] !== '',
-        ));
-
-        if ($rateFailures !== []) {
-            $currencies = array_values(array_unique(array_column($rateFailures, 'currency')));
-            $count = count($rateFailures);
-
-            $clauses[] = sprintf(
+        return self::sentences(
+            $count === 0 ? null : sprintf(
                 'Missing %s exchange rate%s for %d transaction%s.',
                 implode(', ', $currencies),
                 count($currencies) === 1 ? '' : 's',
                 $count,
                 $count === 1 ? '' : 's',
-            );
-        }
-
-        if ($this->withoutCurrency > 0) {
-            $clauses[] = sprintf(
+            ),
+            $this->withoutCurrency === 0 ? null : sprintf(
                 '%d amount%s carr%s no currency code.',
                 $this->withoutCurrency,
                 $this->withoutCurrency === 1 ? '' : 's',
                 $this->withoutCurrency === 1 ? 'ies' : 'y',
-            );
-        }
+            ),
+        );
+    }
 
-        return implode(' ', $clauses);
+    /** The same in Arabic, each count after its noun, where no plural form depends on it. */
+    public function failureSummaryAr(): ?string
+    {
+        [$currencies, $count] = $this->unpriced();
+
+        return self::sentences(
+            $count === 0 ? null : sprintf(
+                'أسعار الصرف الناقصة: %s. عدد المعاملات المتأثرة: %d.',
+                implode('، ', $currencies),
+                $count,
+            ),
+            $this->withoutCurrency === 0 ? null : sprintf('مبالغ بلا رمز عملة: %d.', $this->withoutCurrency),
+        );
+    }
+
+    /** @return array{0: list<string>, 1: int} the currencies no rate was found for, and how many amounts were in them */
+    private function unpriced(): array
+    {
+        $currencies = array_values(array_filter(
+            array_column($this->failures, 'currency'),
+            static fn (string $currency): bool => $currency !== '',
+        ));
+
+        return [array_values(array_unique($currencies)), count($currencies)];
+    }
+
+    private static function sentences(?string ...$sentences): ?string
+    {
+        $said = array_filter($sentences, static fn (?string $sentence): bool => $sentence !== null);
+
+        return $said === [] ? null : implode(' ', $said);
     }
 
     /** How many contributions had no readable currency of their own. */

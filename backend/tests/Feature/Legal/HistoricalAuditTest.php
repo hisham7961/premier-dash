@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
 /**
@@ -51,12 +52,11 @@ use Tests\TestCase;
  * starts doubting their accountant over.
  *
  * It is worth stating exactly how the naive implementation fails, because it fails *silently in the
- * other direction too*. `RulesInForce::forJurisdiction()` — which every screen correctly uses —
- * narrows to `status = 'active'`, and `LegalRuleRegistry::activate()` marks the predecessor
- * `superseded` the moment its successor goes live. So a historical audit built on the live walk does
- * not report 2024 at the wrong rate; it reports 2024 as having **no rule in force at all**, and a
- * run over the owner's first three years comes back entirely "not checked" with nothing to say why.
- * Both halves are asserted below: the old version is found, *and* it is found as the old version.
+ * other direction too*. `LegalRuleRegistry::activate()` marks the predecessor `superseded` the moment
+ * its successor goes live, so an audit that asked for what is `active` does not report 2024 at the
+ * wrong rate; it reports 2024 as having **no rule in force at all**, and a run over the owner's first
+ * three years comes back entirely "not checked" with nothing to say why. Both halves are asserted
+ * below: the old version is found, *and* it is found as the old version.
  *
  * ## Why the fixture is so much ceremony
  *
@@ -69,7 +69,7 @@ use Tests\TestCase;
  */
 final class HistoricalAuditTest extends TestCase
 {
-    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase, SupersedesAnApprovedRule;
 
     private int $companyId;
 
@@ -158,16 +158,15 @@ final class HistoricalAuditTest extends TestCase
     }
 
     /**
-     * The same fixture read the other way: the 2024 version is superseded, so the walk every screen
-     * uses can no longer see it.
+     * The same fixture read the other way: the 2024 version is superseded, and it still answers for
+     * 2024.
      *
      * This asserts the mechanism rather than the outcome, because it is the mechanism a later
-     * refactor would break. Somebody simplifying `HistoricalAudit` to call the live walk would see
-     * every assertion in the test above still fail — but they would see them fail as "no rule in
-     * force", and might conclude the fixture was wrong rather than the change.
+     * refactor would break. Somebody narrowing the walk to `active` versions would see the test above
+     * fail as "no rule in force", and might conclude the fixture was wrong rather than the change.
      */
     #[Test]
-    public function the_superseded_version_is_invisible_to_the_live_walk_and_visible_to_the_historical_one(): void
+    public function a_superseded_version_answers_for_the_dates_it_governed_and_for_no_others(): void
     {
         $this->entity();
         [$old, $new] = $this->twoDatedRates();
@@ -178,82 +177,184 @@ final class HistoricalAuditTest extends TestCase
         $rules = new RulesInForce;
         $jurisdiction = (int) $this->jurisdiction->id;
 
-        // The live walk, asked about a 2024 date: nothing, because the version that governed 2024
-        // is superseded. Correct for "what applies now" and useless for history.
-        self::assertSame([], $rules->forJurisdiction($jurisdiction, '2024-06-15', [RuleOutcome::RATE]));
-
-        // The historical walk, asked the same question: the version that governed 2024.
         $walk = $rules->governingOn($jurisdiction, '2024-06-15', [RuleOutcome::RATE]);
         self::assertCount(1, $walk['governing']);
         self::assertSame((int) $old->id, (int) $walk['governing'][0][1]->id);
         self::assertSame([], $walk['ambiguous']);
 
-        // And asked about a 2025 date it answers the successor, so the widening has not simply made
-        // every version answer every date.
+        // And asked about a 2025 date it answers the successor, so reading superseded versions has
+        // not simply made every version answer every date.
         $later = $rules->governingOn($jurisdiction, '2025-06-15', [RuleOutcome::RATE]);
         self::assertCount(1, $later['governing']);
         self::assertSame((int) $new->id, (int) $later['governing'][0][1]->id);
     }
 
     /**
-     * A rate that takes effect inside a period is reported, never apportioned.
+     * R11.21 word for word: the law in force at each transaction's own date.
      *
-     * The temptation is to weight the two rates by the days each was in force. That would be this
-     * platform inventing an apportionment the statute may not make — a fabricated figure, which the
-     * owner's standing rules forbid outright — and it would be invisible in the output.
+     * 5% to the end of February, 10% from the first of March, and the books went on charging 5%.
+     * February's sale is right and March's is 50 short. The rate the quarter opened with would find
+     * nothing wrong, the one it closed with would ask for 100 on February too, and weighting the two
+     * by the days each was in force would give a figure no statute states.
      */
     #[Test]
-    public function a_rate_change_inside_a_period_is_reported_and_no_blended_rate_is_computed(): void
+    public function a_rate_change_inside_a_period_is_judged_sale_by_sale_and_no_blended_rate_is_computed(): void
     {
         $entity = $this->entity();
         $this->link($entity, 'verified');
 
-        // 5% to the end of February 2025, 10% from the first of March. A quarterly sweep therefore
-        // has a change landing inside 2025-Q1.
         [$old, $new] = $this->twoDatedRates(oldTo: '2025-02-28', newFrom: '2025-03-01');
 
-        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-10');
+        // The two days either side of the change, so a date read one day out moves a sale across it.
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-28');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-03-01');
 
         $run = $this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-03-31');
         $period = $this->period($run, '2025-Q1');
+        $finding = $this->onlyFindingOf($run, '2025-Q1');
 
-        $finding = LegalAuditFinding::query()
-            ->where('legal_audit_period_id', $period->id)
-            ->where('finding_type', FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD)
-            ->first();
+        self::assertSame(LegalAuditPeriod::EXAMINED, $period->state);
+        self::assertSame(FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE, $finding->finding_type);
+        self::assertSame('100.000', $finding->figures['tax_recorded']);
+        self::assertSame('150.000', $finding->figures['tax_estimated']);
+        self::assertSame('50.000', $finding->figures['difference']);
 
-        self::assertInstanceOf(LegalAuditFinding::class, $finding);
+        // Which version decided which part of the quarter, so the conclusion can be run again.
+        self::assertEquals([
+            ['rule_key' => 'vat.standard', 'rule_version_id' => (int) $old->id, 'from' => '2025-01-01', 'to' => '2025-02-28'],
+            ['rule_key' => 'vat.standard', 'rule_version_id' => (int) $new->id, 'from' => '2025-03-01', 'to' => '2025-03-31'],
+        ], $finding->evidence[0]['rules']);
+        self::assertSame([(int) $old->id, (int) $new->id], $period->ruleVersionIds());
+        self::assertSame([(int) $old->id, (int) $new->id], array_map(intval(...), $finding->rule_version_ids));
+    }
 
-        // Both edges of the change are named, because a reader splitting the period needs to know
-        // when the old version stopped speaking as well as when the new one started — a gap between
-        // the two is itself a pack defect, and a payload naming only one edge hides it.
-        $edges = array_map(
-            static fn (array $item): array => [$item['edge'], $item['effective_date'], $item['rule_version_id']],
-            $finding->evidence,
+    /**
+     * R11.21's own acceptance: the same period against the same rule versions gives the same findings
+     * byte for byte. The law has moved on by the second run and so has the calendar, and neither may
+     * show in what is said of a year that is over.
+     */
+    #[Test]
+    public function the_same_period_run_again_after_the_law_moved_on_gives_the_same_findings_to_the_byte(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        [, $new] = $this->twoDatedRates(oldTo: '2025-02-28', newFrom: '2025-03-01');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-28');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-03-01');
+
+        $said = fn (LegalAuditRun $run): array => DB::table('legal_audit_findings')
+            ->where('legal_audit_run_id', $run->id)
+            ->orderBy('id')
+            ->selectRaw('finding_type, scope::text, evidence::text, methodology, methodology_ar, confidence,
+                affected_periods::text, remediation, remediation_ar, figures::text, currency_code, rule_version_ids::text')
+            ->get()
+            ->map(static fn (object $row): array => (array) $row)
+            ->all();
+
+        $first = $this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-06-30');
+
+        $this->travel(40)->days();
+        $this->supersedeApprovedRule($new, ['rate' => '15', 'unit' => 'percent'], effectiveFrom: '2026-01-01');
+
+        $second = $this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-06-30');
+
+        self::assertNotSame((int) $first->id, (int) $second->id);
+        self::assertNotSame([], $said($first));
+        self::assertSame($said($first), $said($second));
+    }
+
+    /** Documents charged tax and their tax lines never arrived: the year is not clean and not short. */
+    #[Test]
+    public function a_period_missing_tax_lines_is_not_checked_and_says_which_step_to_run(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->twoDatedRates();
+        $this->sale(base: '1000.000', tax: '50.000', date: '2024-06-15');
+        DB::table('invoice_taxes')->delete();
+
+        $run = $this->sweep($entity, AuditPeriod::YEAR, '2024-01-01', '2024-12-31');
+        $period = $this->period($run, '2024');
+
+        self::assertSame(LegalAuditPeriod::NOT_CHECKED, $period->state);
+        self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $period->unavailable_reason);
+        self::assertStringContainsString('missing: 1.', (string) $period->reason);
+        self::assertSame(0, (int) $period->findings_count);
+    }
+
+    /**
+     * Every sale has its tax rate and one is in a currency with no rate of exchange on file. It was
+     * reported as a sale no approved rate covers, which sends a reader to the rules for something
+     * missing from the currencies. The sales that could be valued agree with the books, and that
+     * agreement says nothing of the whole quarter.
+     */
+    #[Test]
+    public function a_period_with_a_sale_of_unknown_value_is_not_checked_and_blames_the_currency(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->twoDatedRates(oldTo: '2025-02-28', newFrom: '2025-03-01');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-28');
+        $this->aSale(connectionId: $this->connectionId, companyId: $this->companyId, moveType: 'out_invoice', base: '400.000', date: '2025-03-01', currency: 'XPF');
+
+        $period = $this->period($this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-03-31'), '2025-Q1');
+
+        self::assertSame(LegalAuditPeriod::NOT_CHECKED, $period->state);
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $period->unavailable_reason);
+        self::assertStringContainsString('covers less of the business', (string) $period->reason);
+        self::assertStringContainsString('أقل مما تغطّيه', (string) $period->reason_ar);
+        self::assertSame(0, (int) $period->findings_count);
+    }
+
+    /** The same quarter where the books followed the law across the change. Nothing to report. */
+    #[Test]
+    public function books_that_changed_rate_on_the_day_the_law_did_are_clean(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->twoDatedRates(oldTo: '2025-02-28', newFrom: '2025-03-01');
+
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-28');
+        $this->sale(base: '1000.000', tax: '100.000', date: '2025-03-01');
+
+        $period = $this->period($this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-03-31'), '2025-Q1');
+
+        self::assertSame(LegalAuditPeriod::EXAMINED, $period->state);
+        self::assertSame(0, (int) $period->findings_count);
+    }
+
+    /**
+     * Sales from before the first rate this platform holds are uncovered, and the later ones are not
+     * compared on their own: what was recorded covers both.
+     */
+    #[Test]
+    public function a_rate_that_starts_inside_a_period_leaves_the_sales_before_it_uncovered(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        [$old] = $this->twoDatedRates(oldFrom: '2024-02-15');
+
+        $this->sale(base: '300.000', tax: '15.000', date: '2024-02-14');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2024-02-15');
+
+        $run = $this->sweep($entity, AuditPeriod::QUARTER, '2024-01-01', '2024-03-31');
+        $finding = $this->onlyFindingOf($run, '2024-Q1');
+
+        self::assertSame(FindingType::SALES_WITHOUT_A_DECIDED_RATE, $finding->finding_type);
+        self::assertSame('300.000', $finding->figures['sales_base_without_a_decided_rate']);
+        self::assertSame('1000.000', $finding->figures['sales_base_at_a_decided_rate']);
+        self::assertEquals(
+            [['rule_key' => 'vat.standard', 'rule_version_id' => (int) $old->id, 'from' => '2024-02-15', 'to' => '2024-03-31']],
+            $finding->evidence[0]['rules'],
         );
-
-        self::assertContains(['ceases', '2025-02-28', (int) $old->id], $edges);
-        self::assertContains(['takes_effect', '2025-03-01', (int) $new->id], $edges);
-
-        // No figure at all for the straddling period: not a blend, not one end's answer.
-        self::assertSame([], $finding->figures);
-        self::assertNull($finding->currency_code);
-
-        // And no tax difference was reported for it either, which is the quiet half — a straddle
-        // plus a difference computed from one end would be the fabricated figure with a disclaimer
-        // beside it.
-        self::assertSame(0, LegalAuditFinding::query()
-            ->where('legal_audit_period_id', $period->id)
-            ->where('finding_type', FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE)
-            ->count());
     }
 
     /**
      * A change falling exactly on the period boundary is that period's rate, not a change within it.
      *
-     * The off-by-one this guards: `effective_from > $from` rather than `>=`. Written the other way,
-     * every period whose rate was introduced on its own first day would be reported as straddling —
-     * which is every period after a rate change, for ever.
+     * The off-by-one this guards: a period whose rate was introduced on its own first day has one
+     * rate, and naming its predecessor beside it would put two versions behind every period after a
+     * change, for ever.
      */
     #[Test]
     public function a_change_on_the_periods_first_day_is_not_a_change_within_the_period(): void
@@ -269,10 +370,6 @@ final class HistoricalAuditTest extends TestCase
 
         self::assertSame(LegalAuditPeriod::EXAMINED, $period->state);
         self::assertSame([(int) $new->id], $period->ruleVersionIds());
-        self::assertSame(0, LegalAuditFinding::query()
-            ->where('legal_audit_run_id', $run->id)
-            ->where('finding_type', FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD)
-            ->count());
 
         // The books charged 10% and the law said 10%, so the period is clean on the merits too.
         self::assertSame(0, (int) $period->findings_count);
@@ -613,10 +710,12 @@ final class HistoricalAuditTest extends TestCase
         $entity = $this->entity();
         $this->link($entity, 'verified');
         $this->twoDatedRates(oldTo: '2025-02-28', newFrom: '2025-03-01');
-        $this->sale(base: '1000.000', tax: '50.000', date: '2025-02-10');
+        $this->sale(base: '1000.000', tax: '50.000', date: '2025-03-10');
         $run = $this->sweep($entity, AuditPeriod::QUARTER, '2025-01-01', '2025-06-30');
+        $findings = LegalAuditFinding::query()->where('legal_audit_run_id', $run->id)->get();
+        self::assertNotEmpty($findings);
 
-        foreach (LegalAuditFinding::query()->where('legal_audit_run_id', $run->id)->get() as $finding) {
+        foreach ($findings as $finding) {
             $texts[] = (string) $finding->methodology;
             $texts[] = (string) $finding->methodology_ar;
             $texts[] = (string) $finding->remediation;

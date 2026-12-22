@@ -823,6 +823,8 @@ final class PenaltyExposure
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
                 $low->failureSummary() ?? $high->failureSummary(),
+                [],
+                $low->failureSummaryAr() ?? $high->failureSummaryAr(),
             );
         }
 
