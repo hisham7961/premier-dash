@@ -98,7 +98,7 @@ class ComplianceRecord extends Model
         return $this->belongsTo(LegalRuleVersion::class, 'legal_rule_version_id');
     }
 
-    public function parent(): BelongsTo
+    public function parentRecord(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_record_id');
     }

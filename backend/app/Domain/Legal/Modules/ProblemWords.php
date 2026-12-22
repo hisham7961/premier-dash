@@ -146,6 +146,8 @@ final class ProblemWords
         'already_closed' => ['It is already closed.', 'هو مغلق من قبل.'],
         'control_is_retired' => ['This control is no longer used.', 'لم يعد هذا الضابط مستخدماً.'],
         'already_decided' => ['A decision has already been recorded.', 'سُجّل قرار من قبل.'],
+        'an_assessment_keeps_its_evidence' => ['An assessment relied on this document, so it stays. Record a new assessment instead.', 'استند تقييم إلى هذا المستند، فيبقى مرفقاً. سجّل تقييماً جديداً بدلاً من ذلك.'],
+        'nobody_on_file' => ['This legal entity\'s file names no shareholder, beneficial owner, director or bank yet.', 'لا يذكر ملف هذا الكيان أي مساهم أو مستفيد فعلي أو مدير أو بنك بعد.'],
     ];
 
     /**

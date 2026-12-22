@@ -22,9 +22,21 @@ use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
+use App\Models\ComplianceAssessment;
 use App\Models\ComplianceControl;
 use App\Models\ComplianceControlException;
 use App\Models\ComplianceControlTest;
+use App\Models\ComplianceEvidence;
+use App\Models\ComplianceNotice;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRecordAmount;
+use App\Models\ComplianceRecordDeadline;
+use App\Models\ComplianceRecordLink;
+use App\Models\ComplianceRequirement;
+use App\Models\ComplianceWorkflow;
+use App\Models\ComplianceWorkflowRun;
+use App\Models\ComplianceWorkflowRunStep;
+use App\Models\ComplianceWorkflowStep;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -129,6 +141,19 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'control test' => [ComplianceControlTest::class, 'legal_entity_id'];
         yield 'control exception' => [ComplianceControlException::class, 'legal_entity_id'];
         yield 'legal cost' => [LegalCost::class, 'legal_entity_id'];
+
+        yield 'compliance record' => [ComplianceRecord::class, 'legal_entity_id'];
+        yield 'compliance record amount' => [ComplianceRecordAmount::class, 'legal_entity_id'];
+        yield 'compliance record link' => [ComplianceRecordLink::class, 'legal_entity_id'];
+        yield 'compliance record deadline' => [ComplianceRecordDeadline::class, 'legal_entity_id'];
+        yield 'compliance notice' => [ComplianceNotice::class, 'legal_entity_id'];
+        yield 'compliance requirement' => [ComplianceRequirement::class, 'legal_entity_id'];
+        yield 'compliance assessment' => [ComplianceAssessment::class, 'legal_entity_id'];
+        yield 'compliance evidence' => [ComplianceEvidence::class, 'legal_entity_id'];
+        yield 'compliance workflow' => [ComplianceWorkflow::class, 'legal_entity_id'];
+        yield 'compliance workflow step' => [ComplianceWorkflowStep::class, 'legal_entity_id'];
+        yield 'compliance workflow run' => [ComplianceWorkflowRun::class, 'legal_entity_id'];
+        yield 'compliance workflow run step' => [ComplianceWorkflowRunStep::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -193,6 +218,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
         $this->legalCostFor($entity);
+        $this->complianceFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -232,6 +258,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->potentialMatchFor($this->screeningRunFor($entity));
             $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
             $this->legalCostFor($entity);
+            $this->complianceFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -1304,6 +1331,63 @@ final class LegalEntityIsolationTest extends TestCase
             'description' => 'Written by the isolation fixture.',
             'description_ar' => 'كتبه تثبيت العزل التجريبي.',
             'recorded_at' => now(),
+        ]);
+    }
+
+    /** One row of every compliance table under that entity, each hung from the last. */
+    private function complianceFor(LegalEntity $entity): void
+    {
+        $id = ['legal_entity_id' => $entity->id];
+        $country = $this->jurisdictionForIsolation()->id;
+        $document = LegalDocument::query()->withoutLegalEntityScope()->where($id)->firstOrFail();
+
+        $record = ComplianceRecord::query()->withoutLegalEntityScope()->create($id + [
+            'module_key' => 'privacy', 'kind' => 'processing_activity', 'label' => 'Written by the isolation fixture',
+        ]);
+        $other = ComplianceRecord::query()->withoutLegalEntityScope()->create($id + [
+            'module_key' => 'privacy', 'kind' => 'processing_activity', 'label' => 'Written by the isolation fixture too',
+        ]);
+
+        ComplianceRecordAmount::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'field_key' => 'cost', 'amount' => '1.000000', 'currency' => 'AED',
+        ]);
+        ComplianceRecordLink::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'relation' => 'isolation', 'linked_record_id' => $other->id,
+        ]);
+        ComplianceRecordDeadline::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'jurisdiction_id' => $country, 'clock_key' => 'isolation',
+            'state' => 'undated', 'absent_because' => 'Written by the isolation fixture', 'computed_at' => now(),
+        ]);
+        ComplianceNotice::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_record_id' => $record->id, 'purpose' => 'authority_notice', 'language' => 'en',
+            'recipient' => 'Written by the isolation fixture', 'body' => 'Written by the isolation fixture',
+        ]);
+
+        $requirement = ComplianceRequirement::query()->withoutLegalEntityScope()->create($id + [
+            'module_key' => 'privacy', 'source_class' => 'guidance', 'title' => 'Written by the isolation fixture',
+            'issuer' => 'Written by the isolation fixture', 'is_binding' => false,
+        ]);
+        ComplianceAssessment::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_requirement_id' => $requirement->id, 'outcome' => 'not_met', 'assessed_on' => now()->toDateString(),
+            'assessed_by_name' => 'Isolation', 'note' => 'Written by the isolation fixture', 'recorded_at' => now(),
+        ]);
+        ComplianceEvidence::query()->withoutLegalEntityScope()->create($id + [
+            'legal_document_id' => $document->id, 'document_version' => 1, 'linked_at' => now(),
+            'compliance_requirement_id' => $requirement->id,
+        ]);
+
+        $workflow = ComplianceWorkflow::query()->withoutLegalEntityScope()->create($id + [
+            'module_key' => 'workflow_builder', 'title' => 'Written by the isolation fixture',
+        ]);
+        ComplianceWorkflowStep::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_workflow_id' => $workflow->id, 'position' => 1, 'title' => 'Written by the isolation fixture',
+        ]);
+        $run = ComplianceWorkflowRun::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_workflow_id' => $workflow->id, 'started_on' => now()->toDateString(),
+        ]);
+        ComplianceWorkflowRunStep::query()->withoutLegalEntityScope()->create($id + [
+            'compliance_workflow_run_id' => $run->id, 'position' => 1, 'title' => 'Written by the isolation fixture',
+            'due_on' => now()->toDateString(), 'state' => 'current',
         ]);
     }
 
