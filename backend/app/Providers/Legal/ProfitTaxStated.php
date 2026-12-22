@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
@@ -26,7 +27,7 @@ use App\Models\User;
  * It starts from the profit of one set of books, so an entity with several has one in each and none
  * here. It costs what the report costs, because the profit can be read back out of it.
  */
-final readonly class ProfitTaxStated
+final readonly class ProfitTaxStated implements TaxOnProfit
 {
     public function __construct(
         private RuleWorkings $workings,
@@ -60,6 +61,18 @@ final readonly class ProfitTaxStated
         return $book instanceof Company ? $this->worked($row, $entity, $book, $from, $to) : $row;
     }
 
+    public function charged(LegalEntity $entity, string $from, string $to, User $reader): array
+    {
+        $stated = $this->fill([], $entity, $from, $to, $reader);
+
+        return [$stated['estimated'] ?? Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            'No set of books is confirmed as belonging to this entity.',
+            [],
+            'لم تُؤكَّد أي دفاتر على أنها لهذا الكيان.',
+        ), $stated['rule_version_ids'] ?? []];
+    }
+
     /**
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
@@ -83,6 +96,7 @@ final readonly class ProfitTaxStated
             ...$row,
             'base' => $figure($own, CorporateTaxComputation::TAXABLE_PROFIT),
             'estimated' => $charge,
+            'rule_version_ids' => $working->ruleVersionIds(),
             'credits' => $this->credits->against(
                 $entity, TaxType::CORPORATE_INCOME, $from, $to, $charge, $working->currency, new TaxDisclosure(recorded: true, modelled: true),
                 (int) $own->id, array_slice($places->ids(), 1),

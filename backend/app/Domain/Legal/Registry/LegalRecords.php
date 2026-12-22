@@ -29,6 +29,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFormDefinition;
@@ -141,6 +142,7 @@ final class LegalRecords
             new LegalRecordKind('part_of_the_centre', LegalModuleSwitch::class, 'Legal/Capabilities', 'Part of the center', 'جزء من المركز', ['legal.module.']),
             new LegalRecordKind('monitoring_run', LegalMonitoringRun::class, 'Legal/Monitoring', 'Look at an entity', 'متابعة كيان'),
             new LegalRecordKind('officer_run', LegalOfficerRun::class, 'Legal/Officer', 'Run of the legal officer', 'جولة للمسؤول القانوني', ['legal.officer.']),
+            new LegalRecordKind('executive_review', LegalExecutiveRun::class, 'Ai/Executives', 'Review by the executives together', 'مراجعة مشتركة من المديرين', ['legal.executive_review.']),
             new LegalRecordKind('proposal', LegalOfficerProposal::class, 'Legal/Officer', 'Proposal', 'مقترح', ['legal.officer_proposal.']),
             new LegalRecordKind('outward_attempt', LegalOutwardAttempt::class, 'Legal/Outward', 'Attempt to act outside', 'محاولة إجراء خارجي', ['legal.outward.']),
             new LegalRecordKind('outward_outcome', LegalOutwardOutcome::class, 'Legal/Outward', 'Act somebody carried out', 'إجراء نفّذه شخص', ['legal.outward_outcome.']),

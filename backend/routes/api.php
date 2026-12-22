@@ -107,6 +107,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalExecutiveReviewController;
 use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
 use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
@@ -2599,6 +2600,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 */
                 Route::get('entities/{entity}/memory', [LegalWorkspaceController::class, 'memory'])
                     ->whereNumber('entity')->name('entities.memory');
+
+                /*
+                | One question the executives go through together: the records first, then duties, tax,
+                | cash, profit and risk, each from its own engine. Asking starts work that reads and
+                | proposes. Every step is authorised again for whoever opens it.
+                */
+                Route::get('entities/{entity}/executive-reviews', [LegalExecutiveReviewController::class, 'index'])
+                    ->whereNumber('entity')->name('entities.executive-reviews.index');
+                Route::post('entities/{entity}/executive-reviews', [LegalExecutiveReviewController::class, 'store'])
+                    ->whereNumber('entity')->name('entities.executive-reviews.store');
+                Route::get('entities/{entity}/executive-reviews/{review}', [LegalExecutiveReviewController::class, 'show'])
+                    ->whereNumber(['entity', 'review'])->name('entities.executive-reviews.show');
 
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
