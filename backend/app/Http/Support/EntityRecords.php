@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
@@ -40,9 +42,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class EntityRecords
 {
+    /** @param  list<int>  $held  the companies whose ERP records this reader may be told of */
     private function __construct(
         private bool $mayReadParties,
         private DocumentDisclosure $papers,
+        private array $held,
     ) {}
 
     public static function for(?User $reader): self
@@ -50,6 +54,7 @@ final readonly class EntityRecords
         return new self(
             $reader?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true,
             DocumentDisclosure::visibleTo($reader ?? new User),
+            app(CompanyContext::class)->grantedIds(),
         );
     }
 
@@ -486,9 +491,9 @@ final readonly class EntityRecords
      */
     private function warehouse(LegalEntityEstablishment $place): array
     {
-        // Under the reader's own company scope. An entity can be shared with somebody who does not
-        // hold the company, and they learn that a warehouse is named and not which.
-        $warehouse = $place->warehouse_id === null ? null : Warehouse::query()->whereKey($place->warehouse_id)->first();
+        // An entity can be shared with somebody who does not hold the company, and they learn that a
+        // warehouse is named and not which.
+        $warehouse = $place->warehouse_id === null ? null : $this->inTheBooks(Warehouse::class, (int) $place->warehouse_id);
 
         return [
             'warehouse_id' => $warehouse === null ? null : (int) $warehouse->id,
@@ -508,7 +513,7 @@ final readonly class EntityRecords
             return null;
         }
 
-        $position = FiscalPosition::query()->whereKey($registration->fiscal_position_id)->first();
+        $position = $this->inTheBooks(FiscalPosition::class, (int) $registration->fiscal_position_id);
 
         if ($position === null) {
             return ['withheld' => true, 'number' => null, 'agrees' => null, 'position' => null];
@@ -526,6 +531,19 @@ final readonly class EntityRecords
     }
 
     /**
+     * An ERP record of a company this reader holds, whichever of them they are looking at.
+     *
+     * @template TRecord of Warehouse|FiscalPosition
+     *
+     * @param  class-string<TRecord>  $model
+     * @return TRecord|null
+     */
+    private function inTheBooks(string $model, int $id): ?Model
+    {
+        return app(ReadableBooks::class)->opened($this->held, static fn (): ?Model => $model::query()->find($id));
+    }
+
+    /**
      * The values of a change, without an ERP record this reader's companies do not reach.
      *
      * @param  array<string, mixed>|null  $fields
@@ -534,7 +552,7 @@ final readonly class EntityRecords
     private function withinReach(?array $fields): ?array
     {
         foreach (['warehouse_id' => Warehouse::class, 'fiscal_position_id' => FiscalPosition::class] as $field => $model) {
-            if (($fields[$field] ?? null) !== null && ! $model::query()->whereKey($fields[$field])->exists()) {
+            if (($fields[$field] ?? null) !== null && $this->inTheBooks($model, (int) $fields[$field]) === null) {
                 $fields[$field] = LegalFactKey::MASK;
             }
         }

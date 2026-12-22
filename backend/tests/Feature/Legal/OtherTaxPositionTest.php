@@ -498,8 +498,8 @@ final class OtherTaxPositionTest extends TestCase
 
         self::assertSame('1300.000', $withholding['base']->decimal());
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
-        self::assertStringContainsString('From 2026-01-01 to 2026-01-31', (string) $withholding['estimated']->detail);
-        self::assertStringContainsString('من 2026-01-01 إلى 2026-01-31', (string) $withholding['estimated']->detailAr);
+        self::assertStringContainsString('January 2026: ', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('يناير 2026: ', (string) $withholding['estimated']->detailAr);
     }
 
     #[Test]

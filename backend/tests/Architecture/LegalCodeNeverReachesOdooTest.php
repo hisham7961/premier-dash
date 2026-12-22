@@ -27,6 +27,28 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
     /** The day the first table of the centre was made. The mirror was whole by then. */
     private const THE_CENTRE_BEGINS = '2026_12_30_090000';
 
+    /**
+     * The datasets copied since, for the audit of the books: what the bank recorded, and that a
+     * document has a file. The centre reads none of them.
+     *
+     * @var array<string, string> dataset => the names its rows go by
+     */
+    private const COPIED_FOR_THE_BOOKS = [
+        'bank_statements' => 'bank_statements|BankStatement',
+        'bank_statement_lines' => 'bank_statement_lines|BankStatementLine',
+        'document_papers' => 'document_papers|DocumentPaper',
+    ];
+
+    /**
+     * A command that writes down which Odoo this was run against reads three lists of names to do so.
+     * Any other part of that layer is as forbidden to it as to the rest.
+     *
+     * @var array<string, list<string>> the file => the lists it may read
+     */
+    private const READS_A_LIST_OF_NAMES = [
+        'Console/Commands/GenerateCapabilityDoc.php' => ['ModelRegistry', 'OdooProtocol', 'ServerIdentity'],
+    ];
+
     /** @var array<string, string> what the registry names that no dataset reads, and who asks for it */
     private const ASKED_BY_SOMETHING_ELSE = [
         'ir.module.module' => 'the check that asks an account which version it is',
@@ -46,6 +68,10 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
         $found = [];
 
         foreach ($files as $path => $code) {
+            foreach (self::READS_A_LIST_OF_NAMES[$path] ?? [] as $list) {
+                $code = (string) preg_replace('/^use App\\\\Domain\\\\Odoo\\\\'.$list.';$/m', '', $code);
+            }
+
             foreach (self::waysOut($code) as $way) {
                 $found[] = $path.' '.$way;
             }
@@ -84,6 +110,7 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
     public function the_centre_has_added_no_dataset_to_the_mirror(): void
     {
         $made = self::firstMigrationOfEachTable();
+        $since = [];
 
         foreach (MapperRegistry::steps() as $step) {
             $mapper = $step['mapper'];
@@ -91,7 +118,17 @@ final class LegalCodeNeverReachesOdooTest extends TestCase
 
             self::assertStringStartsWith('App\Domain\Sync\Mappers\\', $mapper);
             self::assertArrayHasKey($table, $made, $table.' is mirrored and no migration makes it');
-            self::assertLessThan(self::THE_CENTRE_BEGINS, $made[$table], $step['key'].' fills a table made for the centre. Read what is mirrored already');
+
+            if ($made[$table] >= self::THE_CENTRE_BEGINS) {
+                self::assertTrue(ModelRegistry::mayBeLeftOut($step['model']), $step['key'].' came after the centre, and an account that does not offer it would stop being healthy');
+                $since[] = $step['key'];
+            }
+        }
+
+        self::assertSame(array_keys(self::COPIED_FOR_THE_BOOKS), $since, 'a dataset fills a table made for the centre. Read what is mirrored already');
+
+        foreach (self::legalCode() as $path => $code) {
+            self::assertDoesNotMatchRegularExpression('/\b(?:'.implode('|', self::COPIED_FOR_THE_BOOKS).')\b/', $code, $path.' reads a dataset that was not copied for the centre');
         }
     }
 

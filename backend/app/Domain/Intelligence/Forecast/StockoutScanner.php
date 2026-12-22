@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\HistoricalCoverage;
+use App\Domain\Support\PeriodName;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -93,12 +94,12 @@ final class StockoutScanner
              */
             return StockoutScan::notScanned(
                 'The goods movements behind this balance have been imported back to '
-                    .$reach->toDateString().', and this history begins on '.$from->toDateString()
+                    .PeriodName::day($reach->toDateString(), 'en').', and this history begins on '.PeriodName::day($from->toDateString(), 'en')
                     .'. A past balance is today\'s balance less everything that moved since, so a '
                     .'run with a hole in it is not a balance at all. The backfill reaching this '
                     .'window would answer it.',
-                'حركات البضاعة خلف هذا الرصيد مستوردة حتى '.$reach->toDateString()
-                    .'، وهذا التاريخ يبدأ في '.$from->toDateString().'. والرصيد الماضي هو رصيد '
+                'حركات البضاعة خلف هذا الرصيد مستوردة رجوعاً إلى '.PeriodName::day($reach->toDateString(), 'ar')
+                    .'، وهذا التاريخ يبدأ في '.PeriodName::day($from->toDateString(), 'ar').'. والرصيد الماضي هو رصيد '
                     .'اليوم ناقص كل ما تحرّك منذئذ، فالسلسلة المثقوبة ليست رصيداً أصلاً. '
                     .'وصولُ التعبئة التاريخية إلى هذه النافذة يجيب عنه.',
             );

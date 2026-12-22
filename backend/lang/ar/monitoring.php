@@ -133,6 +133,7 @@ return [
         'nothing_shows_it_was_met_yet' => 'الالتزام منطبق، ولا يوجد بعدُ دليل مقبول على الوفاء به.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'الالتزام منطبق، ولا يوجد دليل مقبول على الوفاء به، ولا يُعرف له موعد استحقاق.',
         'an_approved_override' => 'أحلّ شخص تقديره محل الحالة المحسوبة، بسبب مذكور وباعتماد.',
+        'nobody_has_worked_it_out_yet' => 'لم تُحدَّد حالته بعد من قاعدته وأدلته.',
     ],
 
     'rule_standing' => [

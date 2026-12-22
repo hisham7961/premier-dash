@@ -172,7 +172,7 @@ return [
         'what_to_do' => [
             'violation' => 'If the breach still stands, put right what it names and close it with proof.',
             'suspected' => 'If nobody has settled it yet, have somebody look into it and say whether it is a breach.',
-            'evidence_missing' => 'If the duty was met, add the paper that shows it. If it was not, record that.',
+            'evidence_missing' => 'If the duty was met, add the document that shows it. If it was not, record that.',
             'unknown' => 'Record the facts the rule asks about, so that it can be answered.',
             'rule_stale' => 'Have the rule checked against its official text before anybody relies on it.',
             'engine_unavailable' => 'Try again when the registers can be read. If it cannot wait, somebody with the authority can review it by hand.',

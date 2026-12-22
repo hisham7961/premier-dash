@@ -2,7 +2,7 @@
 ///
 /// The app's menu holds one entry for all of this; every other page is reached from inside. The
 /// groups, their order and the names are the web's (`resources/js/lib/legalModules.js`), and
-/// `legal_modules_test.dart` holds the two lists to each other.
+/// `legal_frame_test.dart` holds the two lists to each other.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -172,8 +172,9 @@ const legalWebOnly = <String, String>{
       'the monitoring, and a menu without the parts that are off.',
   'onboarding':
       'Entering a company from nothing goes part by part with its documents at hand, and so do '
-      'forming or closing one, writing its decisions down and taking in its books. This app shows '
-      'every part of a company, names what it lacks and takes single changes to it.',
+      'forming or closing one, writing its decisions down, taking in its books and bringing its '
+      'records or its evidence in from a spreadsheet. This app shows every part of a company, names '
+      'what it lacks and takes single changes to it.',
 };
 
 /// What this reader can open, group by group, without the pages that are turned [off] for every

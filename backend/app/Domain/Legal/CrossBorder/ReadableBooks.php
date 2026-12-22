@@ -52,6 +52,35 @@ final readonly class ReadableBooks
         return in_array($companyId, $this->of($entity), true) ? Company::query()->find($companyId) : null;
     }
 
+    /**
+     * Read or write what is kept about these books, whichever companies the screen is showing.
+     *
+     * A book is opened by what its reader holds, and what somebody recorded about it lies under the
+     * companies they chose to look at. Read under that choice alone, a payment on file is one that
+     * nobody recorded.
+     *
+     * @template T
+     *
+     * @param  list<int>|null  $companyIds  null for every company the reader holds
+     * @param  callable(): T  $work
+     * @return T
+     */
+    public function opened(?array $companyIds, callable $work): mixed
+    {
+        $companyIds ??= $this->companies->grantedIds();
+
+        if ($this->companies->isUnscoped() || array_diff($companyIds, $this->companies->ids()) === []) {
+            return $work();
+        }
+
+        return $this->companies->preserving(function () use ($companyIds, $work): mixed {
+            // No more than the reader holds: a company they do not hold drops out here.
+            $this->companies->resolve($this->companies->user(), $companyIds);
+
+            return $work();
+        });
+    }
+
     /** Whether every company behind the entity is one this reader holds. */
     public function areWhole(LegalEntity $entity): bool
     {

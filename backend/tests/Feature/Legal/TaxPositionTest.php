@@ -683,7 +683,7 @@ final class TaxPositionTest extends TestCase
 
         foreach (['sales_base', 'base_at_a_decided_rate', 'base_without_a_decided_rate', 'tax_estimated'] as $name) {
             self::assertStringEndsWith(
-                'Missing XAF, XOF, XPF exchange rates on 3 dates between 2026-02-10 and 2026-03-03.',
+                'Missing XAF, XOF, XPF exchange rates on 3 dates between 10 February 2026 and 3 March 2026.',
                 (string) $figures[$name]->detail,
                 $name,
             );

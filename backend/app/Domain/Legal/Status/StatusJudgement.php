@@ -177,10 +177,13 @@ final readonly class StatusJudgement
     /** @return array{code: string, en: string, ar: string} */
     public static function explain(string $because): array
     {
+        // A duty nobody has judged yet has no reason to give, and says so.
+        $said = $because === '' ? 'nobody_has_worked_it_out_yet' : $because;
+
         return [
             'code' => $because,
-            'en' => (string) __('monitoring.because.'.$because, [], 'en'),
-            'ar' => (string) __('monitoring.because.'.$because, [], 'ar'),
+            'en' => (string) __('monitoring.because.'.$said, [], 'en'),
+            'ar' => (string) __('monitoring.because.'.$said, [], 'ar'),
         ];
     }
 }

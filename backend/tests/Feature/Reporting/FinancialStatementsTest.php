@@ -288,8 +288,8 @@ final class FinancialStatementsTest extends TestCase
             $statement = $this->draw($kind);
             self::assertFalse($statement->isDrawn(), $kind);
             self::assertSame([], $statement->lines, $kind);
-            self::assertStringContainsString('2026-10-10', (string) $statement->withheldBecause['en'], $kind);
-            self::assertStringContainsString('2026-10-10', (string) $statement->withheldBecause['ar'], $kind);
+            self::assertStringContainsString('10 October 2026', (string) $statement->withheldBecause['en'], $kind);
+            self::assertStringContainsString('10 أكتوبر 2026', (string) $statement->withheldBecause['ar'], $kind);
         }
 
         // What happened in November is all there, so what it earned can be said; October's is not.
@@ -297,7 +297,7 @@ final class FinancialStatementsTest extends TestCase
         self::assertTrue($november->isDrawn());
         self::assertAmounts($november, 'net_profit', ['amount' => '325']);
         self::assertNull($november->amount('operating_expenses', 'prior'));
-        self::assertStringContainsString('2026-10-10', (string) $november->line('compared_with')?->note);
+        self::assertStringContainsString('10 October 2026', (string) $november->line('compared_with')?->note);
 
         self::assertFalse($this->draw(FinancialStatements::PROFIT_AND_LOSS, ['2026-10-01', '2026-10-31'])->isDrawn());
 

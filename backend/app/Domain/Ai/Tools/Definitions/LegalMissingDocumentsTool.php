@@ -94,7 +94,7 @@ final class LegalMissingDocumentsTool implements AiTool
             lawAsOf: $asOf,
             dataAsOf: $asOf,
             assumptions: [[
-                'en' => 'A paper that exists and was never filed here counts as missing.',
+                'en' => 'A document that exists and was never filed here counts as missing.',
                 'ar' => 'المستند الموجود الذي لم يُحفظ هنا يُعدّ ناقصاً.',
             ]],
             missing: LegalGround::joined(...[...$notKnown->take(3)->all(), LegalGround::notAllOf(LegalGround::leftOut($entities))]),

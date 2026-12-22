@@ -388,7 +388,7 @@ export const routes = [
             {
                 path: '/legal/tax',
                 name: 'legal.tax',
-                component: () => import('./pages/admin/TaxPage.vue'),
+                component: () => import('./pages/legal/TaxPage.vue'),
                 meta: { permission: admin('admin.manage_settings') },
             },
             /*
@@ -470,6 +470,7 @@ export const routes = [
                 meta: { permission: ['legal.view', 'legal.manage_entities'], within: 'legal.onboarding', label: 'legal.trail.newCompany' },
             },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
+            { path: '/legal/entities/:entity(\\d+)/from-file/:holds(facts|evidence)?', name: 'legal.entity-file', component: () => import('./pages/legal/EntityFilePage.vue'), meta: { permission: ['legal.view', 'legal.manage_documents'], within: 'legal.entity', label: 'legal.trail.fromFile' } },
             { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view', within: 'legal.entity', label: 'legal.trail.access' } },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view', within: 'legal.risks', label: 'legal.trail.risk' } },

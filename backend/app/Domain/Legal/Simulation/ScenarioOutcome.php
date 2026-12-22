@@ -11,6 +11,7 @@ use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Support\PeriodName;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 
@@ -253,10 +254,10 @@ final class ScenarioOutcome
             'crossed' => null,
             'applies' => RuleEvaluator::UNKNOWN,
             'headroom' => null,
-            'note' => 'The simulated sales cover '.$period['from'].' to '.$period['to'].', which is less than '
+            'note' => 'The simulated sales cover '.PeriodName::between($period['from'], $period['to'], 'en', within: true).', which is less than '
                 .'the period this limit is measured over. They are below the limit for that time, and '
                 .'that does not show the year would be.',
-            'note_ar' => 'تغطي المبيعات المحاكاة المدة من '.$period['from'].' إلى '.$period['to'].'، وهي أقصر '
+            'note_ar' => 'تغطي المبيعات المحاكاة '.PeriodName::between($period['from'], $period['to'], 'ar').'، وهي مدة أقصر '
                 .'من المدة التي يُقاس عليها هذا الحدّ. وهي دون الحدّ في تلك المدة، وهذا لا يدلّ على أن '
                 .'السنة كلها دونه.',
         ];
