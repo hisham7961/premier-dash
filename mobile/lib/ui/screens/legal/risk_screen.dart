@@ -141,7 +141,7 @@ class RiskScreen extends StatelessWidget {
         RecordHead(
           title: titleOf(strings, risk) ?? strings('legal.risk.titleWithheld'),
           quiet: risk['masked'] == true,
-          lines: [whereAndWhen(strings, risk)],
+          lines: [whereAndWhen(strings, risk), named(desk.entityName(strings))],
         ),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: RiskMarks(risk)),
         if (said != null || risk['masked'] == true)

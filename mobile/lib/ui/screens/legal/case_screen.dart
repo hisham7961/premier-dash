@@ -127,7 +127,7 @@ class CaseScreen extends StatelessWidget {
         RecordHead(
           title: titleOf(strings, one) ?? strings('legal.risk.titleWithheld'),
           quiet: masked,
-          lines: [caseKind(strings, one), sideOf(strings, one)],
+          lines: [caseKind(strings, one), sideOf(strings, one), named(desk.entityName(strings))],
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),

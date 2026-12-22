@@ -306,7 +306,7 @@ void main() {
       allOf(
         // The server reads a draft whole, so what was not touched is sent as it stood.
         containsPair('title', 'Appeal against the refusal'),
-        containsPair('description_ar', 'رُفض الاعتراض.'),
+        containsPair('description_ar', 'رُفض الاعتراض على 25%.'),
         containsPair('type', 'claim'),
         containsPair('contests_case_id', null),
         containsPair('forum_name', null),

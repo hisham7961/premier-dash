@@ -268,7 +268,8 @@ class RecordHead extends StatelessWidget {
               ),
             ),
           ),
-          for (final line in lines.nonNulls) ProseText(line, style: theme.textTheme.bodyMedium),
+          for (final line in lines.nonNulls)
+            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
         ],
       ),
     );

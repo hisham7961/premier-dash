@@ -131,7 +131,7 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
 /* ── One case ─────────────────────────────────────────────────────────────────────────── */
 
 test('a case found by the search opens on its own page and not on the list', async () => {
-    const text = await read('/legal/cases?entity=1&record=3', answers());
+    const text = await read('/legal/cases/3?entity=1', answers());
 
     assert.match(text, /The whole matter/);
     assert.ok(!text.includes('The case file'));

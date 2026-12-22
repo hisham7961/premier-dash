@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:premier_dashboard/ui/screens/legal/risk_forecast.dart';
 
 import 'layout_fit.dart';
@@ -235,6 +236,32 @@ void main() {
   });
 
   // ─── One risk ───
+
+  testWidgets('a risk or a case that a link names opens on its own page', (tester) async {
+    for (final (link, answers, heading) in [
+      (
+        '/legal/risks/1?entity=1',
+        {'$risksPath/1': oneRisk(), ...aroundRisk(1)},
+        'Tax was paid short',
+      ),
+      (
+        '/legal/cases/3?entity=1',
+        {'$casesPath/3': oneCase(), ...aroundCase(3)},
+        'The whole matter',
+      ),
+    ]) {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.risks,
+        page: (auth, filters) => legalRecord(Uri.parse(link), auth, filters)!,
+        answers: answers,
+        permissions: worksOnThem,
+      );
+
+      expect(page.says(heading), isTrue, reason: link);
+      expect(page.says('First Trading'), isTrue, reason: 'it says whose it is');
+    }
+  });
 
   testWidgets('an amount nobody imposed says what it is, and an imposed one says who', (
     tester,
