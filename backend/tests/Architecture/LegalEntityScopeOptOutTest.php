@@ -129,9 +129,10 @@ final class LegalEntityScopeOptOutTest extends TestCase
         'Jobs/EvaluateLegalObligations.php::handle' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
-                .'at all under the scope. The id came from the command that queued it, the lift covers '
-                .'the lookup alone, and everything the job then decides is decided by the engine '
-                .'against that one entity.',
+                .'at all under the scope. The id came from the command that queued it. One lift covers '
+                .'the lookup and another asks that entity\'s residence, nexus and treaty questions '
+                .'again, where every query names it; everything else the job decides is decided by the '
+                .'engine against that one entity.',
         ],
         'Domain/Legal/CrossBorder/CrossBorderReview.php::again' => [
             'kinds' => ['given_its_subject'],

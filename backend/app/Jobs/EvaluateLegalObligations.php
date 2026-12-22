@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Tax\TaxStanding;
 use App\Models\LegalEntity;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -63,7 +64,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         return 300;
     }
 
-    public function handle(ObligationEngine $engine, LegalEntityContext $context, CrossBorderReview $crossBorder): void
+    public function handle(ObligationEngine $engine, LegalEntityContext $context, CrossBorderReview $crossBorder, TaxStanding $standing): void
     {
         // The queue runs as nobody, so the entity this job was given could not be read at all under
         // the scope. Lifted around the lookup only; the engine lifts again around its own walk, and
@@ -130,6 +131,11 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             // today's rules. An answer that has not moved is not written twice, and a run for a past
             // period does not replace the answers that stand today.
             'cross_border_answers_changed' => $this->asOf === null ? $crossBorder->again($entity, CarbonImmutable::today()) : 0,
+            // The same for residence, nexus and treaty claims. One that has moved has no conclusion
+            // on it any more, and whoever concluded has to look again.
+            'tax_standing_answers_changed' => $this->asOf === null
+                ? $context->runUnscoped(static fn (): int => $standing->again($entity, CarbonImmutable::today()))
+                : 0,
         ]);
     }
 }

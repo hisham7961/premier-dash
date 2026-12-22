@@ -82,6 +82,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -2059,6 +2060,31 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-loss-schedule');
+
+                /*
+                 * Where an entity is registered for which tax, how far each matter of the tax centre
+                 * is covered by an approved rule, and where it stands in each country's tax law.
+                 *
+                 *   `legal.view`                read. What Odoo posted beside a registration costs
+                 *                               `finance.view_tax`, and a supplier's name
+                 *                               `legal.view_sensitive_parties`; each is said to be
+                 *                               withheld from a reader without it.
+                 *   `legal.manage_obligations`  put residence, nexus or a treaty claim to the rules.
+                 *   `legal.approve_actions`     record what a qualified person concluded, through the
+                 *                               same two steps as an establishment abroad.
+                 */
+                Route::prefix('entities/{entity}')->whereNumber(['entity', 'determination'])->group(function (): void {
+                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'show'])->name('entities.tax-registrations');
+                    Route::post('tax-standing', [LegalTaxRegistrationController::class, 'ask'])
+                        ->middleware('permission:legal.manage_obligations')->name('entities.tax-standing.ask');
+
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('tax-standing/{determination}/conclusion-request', [LegalPresenceController::class, 'requestConclusion'])
+                            ->name('entities.tax-standing.conclusion.request');
+                        Route::post('tax-standing/{determination}/conclusion', [LegalPresenceController::class, 'conclude'])
+                            ->name('entities.tax-standing.conclusion.store');
+                    });
+                });
 
                 /*
                  * §11's continuous financial audit, walked through history.

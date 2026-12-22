@@ -53,6 +53,10 @@ return [
         'no_approved_rate_in_the_paying_country' => 'لم تُعتمد نسبة استقطاع للبلد الدافع.',
         'the_rules_state_different_rates' => 'تذكر القواعد المعتمدة نسباً مختلفة: :names.',
         'more_than_one_treaty_version_governs_the_date' => 'أكثر من نسخة من الاتفاقية تشمل هذا التاريخ.',
+        'no_treaty_between_the_two_is_on_record' => 'لا توجد اتفاقية معتمدة مسجَّلة بين البلدين لهذا التاريخ.',
+        'a_rule_indicates_it' => 'تشير قاعدة معتمدة إلى ذلك، والقول الفصل لمستشار مؤهَّل.',
+        'the_rules_asked_indicate_nothing' => 'لا تشير القواعد المعتمدة التي سُئلت إلى ذلك، وليس هذا خلاصة، فالخلاصة يقدّمها مستشار مؤهَّل.',
+        'nobody_has_approved_a_rule_on_this' => 'لا تتناول أي قاعدة معتمدة هذا الأمر هنا، فيجب أن ينظر فيه مستشار مؤهَّل.',
     ],
 
     'problems' => [
@@ -67,6 +71,7 @@ return [
         'the_source_is_not_one_to_rely_on' => 'لم يُقبل هذا المصدر بعد، فلا يمكن الاستناد إليه.',
         'the_product_is_not_in_these_books' => 'هذا المنتج ليس في الدفاتر التي يمكنك فتحها لهذا الكيان القانوني.',
         'the_document_is_not_in_these_books' => 'هذا المستند ليس في الدفاتر التي يمكنك فتحها لهذا الكيان القانوني.',
+        'the_supplier_is_not_in_these_books' => 'هذا المورّد ليس في الدفاتر التي يمكنك فتحها لهذا الكيان القانوني.',
         'the_country_is_not_on_the_register' => 'هذا البلد غير موجود في السجل. أضفه من صفحة البلدان أولاً.',
         'the_kind_of_presence_is_not_one_of_ours' => 'اختر نوع الوجود من القائمة.',
         'the_premises_are_not_this_entity_s' => 'هذا المقر يخص كياناً قانونياً آخر.',

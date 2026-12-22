@@ -253,6 +253,9 @@ final class ApprovalOperation
     /** Record a qualified person's conclusion on a permanent establishment in one country. */
     public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
 
+    /** A conclusion on tax residence, economic nexus or a supplier's claim to a treaty's rate. */
+    public const TAX_STANDING_CONCLUDE = 'legal.tax_standing.conclude';
+
     /**
      * Every operation, with the four properties above.
      *
@@ -515,6 +518,13 @@ final class ApprovalOperation
             ],
 
             self::ESTABLISHMENT_CONCLUDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::TAX_STANDING_CONCLUDE => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
                 'single_use' => true,

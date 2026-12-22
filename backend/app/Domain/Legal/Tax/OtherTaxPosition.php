@@ -25,9 +25,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * The taxes that are not the sales tax — V4 §10's *"other tax types"*.
  *
- * {@see TaxPosition} answers the sales tax. This answers withholding, payroll, customs and corporate
- * income, and most of what it does is decline to answer them — which is the requirement, not a
- * shortfall.
+ * {@see TaxPosition} answers the sales tax. This answers withholding, digital services, payroll,
+ * customs and corporate income, and most of what it does is decline to answer them — which is the
+ * requirement, not a shortfall.
  *
  * ## The question this class exists to answer honestly
  *
@@ -155,6 +155,10 @@ final class OtherTaxPosition
         ?string $currency,
         TaxDisclosure $disclosure,
     ): array {
+        if ($tax === TaxType::DIGITAL_SERVICES) {
+            return $this->onDigitalServices($entity, $companies, $from, $to, $currency, $disclosure);
+        }
+
         $rates = RatesInForce::over($this->rules, $entity, $tax, $from, $to);
         $said = self::whomEachCovers($entity, $rates);
 
@@ -230,6 +234,44 @@ final class OtherTaxPosition
             'credits' => $credits,
             ...$rules,
             'excluded_for_unknown_residence' => $excluded,
+        ];
+    }
+
+    /**
+     * The one of these taxes that is charged where the customers are, so it is read place by place.
+     *
+     * @param  list<int>  $companies
+     * @return array<string, mixed>
+     */
+    private function onDigitalServices(LegalEntity $entity, array $companies, string $from, string $to, ?string $currency, TaxDisclosure $disclosure): array
+    {
+        $read = (new DigitalServices($this->rules))->of($entity, $companies, $from, $to, $currency);
+        [$base, $estimated, $places] = [$read['base'], $read['estimated'], $read['places']];
+        $credits = $this->credits->against($entity, TaxType::DIGITAL_SERVICES, $from, $to, $estimated, $currency, $disclosure);
+        [$sales, $modelled] = [TaxDisclosure::withheld('finance.view_tax'), TaxDisclosure::withheld('legal.view_financial_exposure')];
+
+        foreach ($places as $at => $place) {
+            $places[$at]['base'] = $disclosure->recorded ? $place['base'] : $sales;
+            $places[$at]['parts'] = array_map(static fn (array $part): array => [
+                ...$part,
+                'base' => $disclosure->recorded ? $part['base'] : $sales,
+                'estimated' => $disclosure->modelled ? $part['estimated'] : $modelled,
+            ], $place['parts']);
+        }
+
+        return [
+            'tax' => TaxType::DIGITAL_SERVICES,
+            'base' => $disclosure->recorded ? $base : $sales,
+            'estimated' => $disclosure->modelled ? $estimated : $modelled,
+            'credits' => $credits,
+            'rules_in_force' => $read['rules'],
+            'rules_ambiguous' => $read['ambiguous'],
+            'rate_changed_on' => array_values(array_unique(array_filter(
+                array_column($read['rules'], 'from'), static fn (string $day): bool => $day > $from,
+            ))),
+            'excluded_for_unknown_residence' => null,
+            'places' => $places,
+            'waiting_for' => $read['waiting_for'],
         ];
     }
 

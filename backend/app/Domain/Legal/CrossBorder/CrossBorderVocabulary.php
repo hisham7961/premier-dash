@@ -72,6 +72,20 @@ final class CrossBorderVocabulary
     public const TRANSFER_PRICING = 'transfer_pricing';
 
     /**
+     * Where an entity stands in a country's tax law. A rule may indicate each of these from what is on
+     * record, and none may settle one, in either direction: that is a qualified person's conclusion.
+     */
+    public const RESIDENCE = 'tax_residence';
+
+    public const ECONOMIC_NEXUS = 'economic_nexus';
+
+    /** Whether a supplier may claim the rate its country's treaty gives. */
+    public const TREATY_ENTITLEMENT = 'treaty_entitlement';
+
+    /** @var list<string> */
+    public const STANDING = [self::RESIDENCE, self::ECONOMIC_NEXUS, self::TREATY_ENTITLEMENT];
+
+    /**
      * What a rule may answer to each question.
      *
      * A place of supply is answered with *which recorded country it is*, not with a country: the
@@ -86,12 +100,16 @@ final class CrossBorderVocabulary
         self::PERMANENT_ESTABLISHMENT => ['exposure_indicated', 'no_exposure'],
         self::DATA_TRANSFER_BASIS => ['permitted', 'permitted_with_safeguards', 'prohibited'],
         self::TRANSFER_PRICING => ['documentation_required', 'no_documentation_required'],
+        self::RESIDENCE => ['residence_indicated', 'no_residence_indicated'],
+        self::ECONOMIC_NEXUS => ['nexus_indicated', 'no_nexus_indicated'],
+        self::TREATY_ENTITLEMENT => ['entitlement_indicated', 'no_entitlement_indicated'],
     ];
 
     /** @var list<string> */
     public const QUESTIONS = [
         self::PLACE_OF_SUPPLY, self::CUSTOMS_AND_ORIGIN, self::PERMANENT_ESTABLISHMENT,
         self::DATA_TRANSFER_BASIS, self::TRANSFER_PRICING,
+        self::RESIDENCE, self::ECONOMIC_NEXUS, self::TREATY_ENTITLEMENT,
     ];
 
     /** Asked of a rate and a treaty together, so its answer is a figure and not one of the words above. */
@@ -101,6 +119,7 @@ final class CrossBorderVocabulary
     public const DETERMINED_QUESTIONS = [
         self::PLACE_OF_SUPPLY, self::CUSTOMS_AND_ORIGIN, self::PERMANENT_ESTABLISHMENT,
         self::DATA_TRANSFER_BASIS, self::WITHHOLDING,
+        self::RESIDENCE, self::ECONOMIC_NEXUS, self::TREATY_ENTITLEMENT,
     ];
 
     /** What an answer is about: a document in the books, a class of them, a country, or a payment. */
@@ -112,12 +131,15 @@ final class CrossBorderVocabulary
 
     public const ABOUT_A_PAYMENT = 'payment';
 
+    /** A supplier in the books, by its row in the mirror. */
+    public const ABOUT_A_SUPPLIER = 'supplier';
+
     /** @var list<string> */
     public const DETERMINED_SUBJECTS = [
-        self::ABOUT_AN_INVOICE, self::ABOUT_A_CROSSING, self::ABOUT_A_COUNTRY, self::ABOUT_A_PAYMENT,
+        self::ABOUT_AN_INVOICE, self::ABOUT_A_CROSSING, self::ABOUT_A_COUNTRY, self::ABOUT_A_PAYMENT, self::ABOUT_A_SUPPLIER,
     ];
 
-    /** What a qualified person may conclude about a permanent establishment. No rule may. */
+    /** What a qualified person may conclude where the question is theirs to answer. No rule may. */
     public const ESTABLISHED = 'established';
 
     public const NOT_ESTABLISHED = 'not_established';

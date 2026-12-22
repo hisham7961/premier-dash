@@ -14,20 +14,30 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * What a qualified person concluded about a permanent establishment in one country.
+ * What a qualified person concluded where only one may: on a permanent establishment in a country, on
+ * residence there, on being answerable there, on a supplier's claim to a treaty's rate.
  *
  * The conclusion is about one answer and stays with it. When the facts or the rules change, the
  * platform gives a new answer with no conclusion on it, and somebody has to look again.
  */
 final readonly class EstablishmentConclusions
 {
+    /** question => the operation its conclusion is approved under, and what the audit log calls it */
+    private const CONCLUDED = [
+        CrossBorderVocabulary::PERMANENT_ESTABLISHMENT => [ApprovalOperation::ESTABLISHMENT_CONCLUDE, 'legal.permanent_establishment.concluded'],
+        CrossBorderVocabulary::RESIDENCE => [ApprovalOperation::TAX_STANDING_CONCLUDE, 'legal.tax_standing.concluded'],
+        CrossBorderVocabulary::ECONOMIC_NEXUS => [ApprovalOperation::TAX_STANDING_CONCLUDE, 'legal.tax_standing.concluded'],
+        CrossBorderVocabulary::TREATY_ENTITLEMENT => [ApprovalOperation::TAX_STANDING_CONCLUDE, 'legal.tax_standing.concluded'],
+    ];
+
     public function __construct(private ApprovalGate $approvals, private AuditLogger $audit) {}
 
     /** @return array<string, mixed> */
     public static function payload(CrossBorderDetermination $row, string $conclusion, string $why): array
     {
         return [
-            'operation' => ApprovalOperation::ESTABLISHMENT_CONCLUDE,
+            'operation' => self::CONCLUDED[$row->question][0],
+            'question' => $row->question,
             'determination_id' => (int) $row->id,
             'fingerprint' => $row->fingerprint,
             'conclusion' => $conclusion,
@@ -41,7 +51,7 @@ final readonly class EstablishmentConclusions
         $problems = self::problemsWith($row, $conclusion, $why);
 
         return $problems !== [] ? [null, $problems] : $this->approvals->request(
-            ApprovalOperation::ESTABLISHMENT_CONCLUDE,
+            self::CONCLUDED[$row->question][0],
             $by,
             self::payload($row, $conclusion, $why),
             legalEntityId: (int) $row->legal_entity_id,
@@ -78,8 +88,9 @@ final readonly class EstablishmentConclusions
                 'concluded_at' => CarbonImmutable::now(),
             ])->save();
 
-            $this->audit->log('legal.permanent_establishment.concluded', $row, [], [
+            $this->audit->log(self::CONCLUDED[$row->question][1], $row, [], [
                 'legal_entity_id' => (int) $row->legal_entity_id,
+                'question' => $row->question,
                 'jurisdiction_id' => (int) $row->jurisdiction_id,
                 'conclusion' => $conclusion,
                 'approval_id' => (int) $approval->id,
@@ -93,7 +104,7 @@ final readonly class EstablishmentConclusions
     private static function problemsWith(CrossBorderDetermination $row, string $conclusion, string $why): array
     {
         return array_keys(array_filter([
-            'this_is_not_about_an_establishment' => $row->question !== CrossBorderVocabulary::PERMANENT_ESTABLISHMENT,
+            'this_is_not_about_an_establishment' => ! isset(self::CONCLUDED[$row->question]),
             'a_newer_answer_has_replaced_it' => $row->superseded_by_id !== null,
             'it_already_has_a_conclusion' => $row->conclusion !== null,
             'the_conclusion_is_not_one_of_ours' => ! in_array($conclusion, CrossBorderVocabulary::CONCLUSIONS, true),

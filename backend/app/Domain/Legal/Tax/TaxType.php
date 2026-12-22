@@ -40,6 +40,8 @@ namespace App\Domain\Legal\Tax;
  * |---|---|---|
  * | `vat` | sales, and the tax rows against them | yes — {@see TaxPosition} |
  * | `sales_tax` | sales, by the place each was made to | yes, where the customer's place is recorded — {@see SalesTaxByPlace} |
+ * | `gst` | as `vat`, where the law calls it that | yes |
+ * | `digital_services` | services supplied over a network, where the customer is | only for sales somebody has classified and placed — {@see DigitalServices} |
  * | `withholding` | amounts payable to non-resident suppliers | partly — supplier invoices exist and `partners.country_code` says where a supplier is, where it is recorded |
  * | `payroll` | wages, by employee | **no** — no employee or payroll table is mirrored |
  * | `customs` | the customs value of imports, by tariff code | **no** — movements record quantity, not customs value, and no tariff code is held |
@@ -66,6 +68,14 @@ final class TaxType
      */
     public const SALES = 'sales_tax';
 
+    /**
+     * Tax on value added under the name some countries give it: goods and services tax.
+     *
+     * Charged on a sale and recovered on a purchase as {@see self::VAT} is, and worked out by the
+     * same code. A name of its own because a return is filed under the name its law uses.
+     */
+    public const GST = 'gst';
+
     /** Tax deducted at source from an amount payable to somebody else. */
     public const WITHHOLDING = 'withholding';
 
@@ -74,6 +84,9 @@ final class TaxType
 
     /** Duty on goods crossing a border. */
     public const CUSTOMS = 'customs';
+
+    /** Tax on certain services supplied over a network, charged where the customer is. */
+    public const DIGITAL_SERVICES = 'digital_services';
 
     /** Tax on a business's profit for a year. The one a loss can be set against. */
     public const CORPORATE_INCOME = 'corporate_income';
@@ -88,15 +101,20 @@ final class TaxType
     /** @var list<string> */
     public const ALL = [
         self::VAT,
+        self::GST,
         self::SALES,
         self::WITHHOLDING,
+        self::DIGITAL_SERVICES,
         self::PAYROLL,
         self::CUSTOMS,
         self::CORPORATE_INCOME,
     ];
 
+    /** The two names of a tax on value added. A country uses one of them. */
+    public const VALUE_ADDED = [self::VAT, self::GST];
+
     /** The taxes charged on what a business sells, each with a position of its own. */
-    public const ON_SALES = [self::VAT, self::SALES];
+    public const ON_SALES = [self::VAT, self::GST, self::SALES];
 
     /**
      * The taxes this platform can state an estimate for at all.
@@ -106,7 +124,7 @@ final class TaxType
      *
      * @var list<string>
      */
-    public const ESTIMABLE = [self::VAT, self::SALES, self::WITHHOLDING];
+    public const ESTIMABLE = [self::VAT, self::GST, self::SALES, self::WITHHOLDING, self::DIGITAL_SERVICES];
 
     /**
      * The taxes charged on a result that can come out below nought.

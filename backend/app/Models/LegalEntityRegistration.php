@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Tax\TaxDomain;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +47,14 @@ class LegalEntityRegistration extends Model
     protected $table = 'legal_entity_registrations';
 
     protected $guarded = ['id'];
+
+    /** Which tax it is for follows from its kind, unless whoever recorded it said. */
+    protected static function booted(): void
+    {
+        static::saving(static function (self $registration): void {
+            $registration->tax_domain ??= TaxDomain::ofRegistration((string) $registration->kind);
+        });
+    }
 
     protected function casts(): array
     {
