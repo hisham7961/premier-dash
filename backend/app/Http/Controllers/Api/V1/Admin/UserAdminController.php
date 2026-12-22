@@ -247,7 +247,9 @@ final class UserAdminController extends Controller
             'must_change_password' => ['sometimes', 'boolean'],
 
             'role_id' => ['required', Rule::exists('roles', 'id')],
-            'company_ids' => ['required', 'array', 'min:1'],
+            // Always sent, and it may be empty: a company opens its legal entity with it and has no
+            // last day, so whoever is let into one legal entity by name and until a day holds none.
+            'company_ids' => ['present', 'array'],
             'company_ids.*' => [Rule::exists('companies', 'id')],
             'locale' => ['sometimes', Rule::in(config('premier.supported_locales', ['ar', 'en']))],
             'timezone' => ['sometimes', 'timezone'],
@@ -482,6 +484,7 @@ final class UserAdminController extends Controller
         }
 
         $before = $user->getAttributes();
+        $reached = self::reach($user);
 
         DB::transaction(function () use ($user, $data): void {
             $user->fill(array_intersect_key($data, array_flip([
@@ -512,6 +515,14 @@ final class UserAdminController extends Controller
         });
 
         $this->audit->logChange('admin.user_updated', $user, $before);
+
+        // Neither is a column of the account, so the entry above does not say that it changed. Who
+        // was given which company is what this trail is read for.
+        foreach (self::reach($user->refresh()) as $act => $now) {
+            if ($now !== $reached[$act]) {
+                $this->audit->log($act, $user, context: ['before' => $reached[$act], 'after' => $now]);
+            }
+        }
 
         /*
          * Anything that narrows what this person may see takes effect on their next request,
@@ -773,6 +784,16 @@ final class UserAdminController extends Controller
             'error' => 'identifier_required',
             'message' => 'An account needs either an e-mail address or a username to sign in with.',
         ], 422);
+    }
+
+    /** @return array<string, array<int|string, int|bool>> what somebody was given beside their role, by the act that changes it */
+    private static function reach(User $user): array
+    {
+        return [
+            'admin.company_access_changed' => $user->companies()->orderBy('companies.id')->pluck('companies.id')->map(intval(...))->all(),
+            'admin.permissions_changed' => $user->permissionOverrides()->orderBy('key')->get()
+                ->mapWithKeys(static fn (Permission $permission): array => [$permission->key => (bool) $permission->pivot->granted])->all(),
+        ];
     }
 
     /** @param  array<int, mixed>  $input */

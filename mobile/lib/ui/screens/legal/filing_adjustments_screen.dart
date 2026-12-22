@@ -51,7 +51,7 @@ class FilingAdjustmentsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: StateBlock(
               state: LoadState.empty,
-              body: Strings.of(context)('legal.filing.adjustments.noBooks'),
+              body: withoutBooks(Strings.of(context), desk, 'legal.filing.adjustments.noBooks'),
             ),
           ),
         ];

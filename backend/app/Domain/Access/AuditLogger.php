@@ -54,10 +54,13 @@ class AuditLogger
         // password is replaced, and it is indistinguishable, from the outside, from taking
         // over the account. It belongs in the security channel for that reason alone.
         'admin.user_password_set',
-        'admin.user_suspended',
-        'admin.role_changed',
         'admin.permissions_changed',
         'admin.company_access_changed',
+        // A role is the authority of everybody who holds it.
+        'admin.role_created',
+        'admin.role_updated',
+        'admin.role_permissions_narrowed',
+        'admin.role_deleted',
         'odoo.key_installed',
         'odoo.connection_tested',
         'odoo.provider_switched',

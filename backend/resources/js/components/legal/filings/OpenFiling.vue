@@ -56,7 +56,9 @@ const nothing = computed(() => {
     if (props.options.books.length > 0) return owed.value.length === 0 ? t('legal.filing.open.nothing') : null;
     const names = props.options.books_not_shown;
 
-    return names.length > 0 ? t('legal.filing.open.chooseBooks', { names: formatList(names, locale.value) }) : t('legal.filing.open.noBooks');
+    if (names.length > 0) return t('legal.filing.open.chooseBooks', { names: formatList(names, locale.value) });
+
+    return t(props.options.books_closed > 0 ? 'legal.frame.closedBooks' : 'legal.filing.open.noBooks');
 });
 
 const needsDays = computed(() => duty.value !== null && !duty.value.period_from);
