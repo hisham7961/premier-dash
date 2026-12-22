@@ -447,14 +447,7 @@ final class RulesInForce
             return false;
         }
 
-        // Through the expression's own canonical digest, so a JSON column returning its keys in
-        // another order is not a change of law. `5` against `5.0` does read as one, deliberately:
-        // that costs a reader one look, and the reverse mistake costs them a wrong figure.
-        $said = static fn (LegalRuleVersion $version): string => RuleExpression::digest(
-            [$version->expression, $version->inputs, $version->outcome],
-        );
-
-        return $said($byId[$old[0]]) === $said($byId[$new[0]]);
+        return $byId[$old[0]]->saysTheSameAs($byId[$new[0]]);
     }
 
     /** @return array{date: string, rule_key: string, rule_version_id: int, edge: string} */

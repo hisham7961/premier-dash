@@ -262,7 +262,7 @@ class LegalApprovalController extends Controller
         return [
             'id' => (int) $row->id,
             'operation' => $row->operation,
-            'operation_label' => __('legal.approval_operation.'.$row->operation),
+            'operation_label' => self::nameOf($row->operation),
             'subject_type' => $row->subject_type,
             'subject_id' => $row->subject_id === null ? null : (int) $row->subject_id,
             'subject_version' => $row->subject_version,
@@ -288,5 +288,16 @@ class LegalApprovalController extends Controller
                 && ! ($second && $mine),
             'is_mine' => $mine,
         ];
+    }
+
+    /**
+     * What an operation is called. Looked up in the list rather than through a dotted key: an
+     * operation's own name has dots in it, and `__()` reads each one as another level down.
+     */
+    private static function nameOf(string $operation): string
+    {
+        $names = __('legal.approval_operation');
+
+        return is_array($names) && is_string($names[$operation] ?? null) ? $names[$operation] : $operation;
     }
 }

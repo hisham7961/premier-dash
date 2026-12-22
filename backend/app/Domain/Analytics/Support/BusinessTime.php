@@ -27,10 +27,13 @@ final class BusinessTime
      *
      * The value comes from configuration rather than from a request, but it is still
      * interpolated into a query, so it is confirmed to be a timezone name and nothing else.
+     *
+     * `$zone` is for a question asked about somebody whose calendar is not the business's own: a
+     * legal entity's filing is due on its jurisdiction's day. It passes the same check.
      */
-    public static function zone(): string
+    public static function zone(?string $zone = null): string
     {
-        $zone = (string) config('premier.business_timezone', 'Asia/Kuwait');
+        $zone ??= (string) config('premier.business_timezone', 'Asia/Kuwait');
 
         if (preg_match('#^[A-Za-z][A-Za-z0-9_+/-]*$#', $zone) !== 1) {
             throw new \InvalidArgumentException("Refusing to build SQL with the timezone name '{$zone}'.");
@@ -110,9 +113,20 @@ final class BusinessTime
      * Kuwaiti day: between midnight and 03:00 local it names yesterday. Anything asking
      * "is this overdue today?" has to ask it in the timezone the business keeps.
      */
-    public static function today(): CarbonImmutable
+    public static function today(?string $zone = null): CarbonImmutable
     {
-        return CarbonImmutable::now(self::zone())->startOfDay();
+        return CarbonImmutable::now(self::zone($zone))->startOfDay();
+    }
+
+    /**
+     * The calendar day an instant falls on, in the business timezone or the one named.
+     *
+     * Not `CarbonImmutable::parse($instant, $zone)`: given a Carbon instance, `parse` ignores the
+     * zone without saying so and answers in the instance's own.
+     */
+    public static function dayOf(CarbonImmutable $instant, ?string $zone = null): string
+    {
+        return $instant->setTimezone(self::zone($zone))->toDateString();
     }
 
     /**

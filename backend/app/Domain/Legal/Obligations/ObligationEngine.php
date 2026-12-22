@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -16,6 +18,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -76,18 +79,25 @@ final class ObligationEngine
     /** The longest an obligation key may be, matching the column. */
     private const KEY_LIMIT = 128;
 
+    /** Why the walk in progress was started, written beside every answer it changes. */
+    private string $cause = LegalObligationEvaluation::SCHEDULED;
+
     public function __construct(
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
         private readonly DeadlineResolver $deadlines,
+        private readonly EntityClock $clock,
     ) {}
 
     /**
      * Work out and record what this entity owes as of a date.
      *
      * Safe to call repeatedly: an obligation that already exists and has not changed is reported as
-     * unchanged and not written, and one that has been filed is left exactly as it was.
+     * unchanged and not written, and what a filed one rests on is left exactly as it was.
      *
+     * With no date it is the entity's own today, on the calendar of the place it answers to.
+     *
+     * @param  string  $cause  one of `LegalObligationEvaluation::CAUSES`, for the history
      * @return array{as_of: string, jurisdiction_ids: list<int>, considered: int, recorded: int,
      *               refreshed: int, unchanged: int, left_as_filed: int,
      *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
@@ -95,14 +105,18 @@ final class ObligationEngine
      *               complete: bool,
      *               obligations: list<LegalObligation>}
      */
-    public function evaluateEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
-    {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
+    public function evaluateEntity(
+        LegalEntity $entity,
+        ?CarbonImmutable $asOf = null,
+        string $cause = LegalObligationEvaluation::SCHEDULED,
+    ): array {
+        $asOf = ($asOf ?? $this->clock->today($entity))->startOfDay();
         $date = $asOf->toDateString();
+        $this->cause = $cause;
 
         /** @var list<int> $jurisdictionIds */
         $jurisdictionIds = $this->context->runUnscoped(
-            fn (): array => $this->jurisdictionsFor($entity, $asOf),
+            fn (): array => EntityJurisdictions::idsOn($entity, $date),
         );
 
         $summary = [
@@ -281,7 +295,8 @@ final class ObligationEngine
             return;
         }
 
-        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        $declared = is_array($version->inputs) ? $version->inputs : [];
+        [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
 
         /*
          * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
@@ -386,7 +401,13 @@ final class ObligationEngine
                     'unused' => $verdict->unused,
                     'gaps' => $gaps,
                 ],
+                // Which rows were read, by id, and what they said, sealed. The first is served; the
+                // second only ever answers the same question again.
+                'facts_read' => FactEvidence::rowsRead($entity, $declared, $asOf),
+                'inputs' => $evidence,
             ],
+            $asOf->toDateString(),
+            $this->cause,
         );
 
         if ($problems !== []) {
@@ -404,13 +425,6 @@ final class ObligationEngine
         }
     }
 
-    /**
-     * The status an obligation starts in, given what the law said about it.
-     *
-     * `pending` for a duty that applies: something is owed and nothing proves it was done. Never
-     * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
-     * evidence that the duty exists, not that it was discharged.
-     */
     /**
      * Close this entity's obligations under a key a merge has superseded — §15's R15.12.
      *
@@ -431,10 +445,7 @@ final class ObligationEngine
             ->get();
 
         foreach ($rows as $row) {
-            $row->forceFill([
-                'lifecycle_state' => LegalObligation::CLOSED,
-                'closure_reason' => 'Merged into '.$mergedKey.'.',
-            ])->save();
+            $this->registry->close($row, 'Merged into '.$mergedKey.'.');
 
             $summary['merged'][] = [
                 'from' => $supersededKey,
@@ -565,6 +576,7 @@ final class ObligationEngine
                 'effective_to' => $version->effective_to?->toDateString(),
                 'activity_code' => $this->activityRead($version, $evidence),
             ],
+            $asOf->toDateString(),
         );
 
         if ($problems !== []) {
@@ -654,6 +666,7 @@ final class ObligationEngine
         return mb_substr($all[0], 0, 64);
     }
 
+    /** The word a row is inserted with, before the judge has looked at what it rests on. */
     private function statusFor(string $answer): string
     {
         // {@see ObligationMerge} owns the mapping, because §15's merge can change the answer after
@@ -680,61 +693,6 @@ final class ObligationEngine
         };
 
         return is_string($stated) && $stated !== '' ? $stated : null;
-    }
-
-    /**
-     * Every jurisdiction this entity answers to on a date, and their ancestors.
-     *
-     * An entity registered in an emirate answers to the emirate and to the country above it, so each
-     * jurisdiction brings its lineage. Establishments count while they are open and registrations
-     * while they are in force: a branch closed last year does not create this year's obligations, and
-     * §9's dates are what decide, not the row's presence.
-     *
-     * @return list<int>
-     */
-    private function jurisdictionsFor(LegalEntity $entity, CarbonImmutable $asOf): array
-    {
-        $date = $asOf->toDateString();
-        $direct = [];
-
-        if ($entity->jurisdiction_id !== null) {
-            $direct[] = (int) $entity->jurisdiction_id;
-        }
-
-        $establishments = $entity->establishments()
-            ->whereNotNull('jurisdiction_id')
-            ->where(fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $date))
-            ->where(fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $date))
-            ->pluck('jurisdiction_id');
-
-        $registrations = $entity->registrations()
-            ->whereNotNull('jurisdiction_id')
-            ->where('status', 'active')
-            ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
-            ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
-            ->pluck('jurisdiction_id');
-
-        foreach ([$establishments, $registrations] as $set) {
-            foreach ($set as $id) {
-                $direct[] = (int) $id;
-            }
-        }
-
-        $withAncestors = [];
-
-        foreach (array_values(array_unique($direct)) as $id) {
-            $jurisdiction = Jurisdiction::query()->find($id);
-
-            if (! $jurisdiction instanceof Jurisdiction) {
-                continue;
-            }
-
-            foreach ($jurisdiction->lineage() as $node) {
-                $withAncestors[] = (int) $node->id;
-            }
-        }
-
-        return array_values(array_unique($withAncestors));
     }
 
     /**

@@ -49,10 +49,14 @@ class LegalObligationContribution extends Model
 
     protected $guarded = ['id'];
 
+    /** What the rule read, encrypted. For working the answer out again, never for showing. */
+    protected $hidden = ['inputs_sealed'];
+
     protected function casts(): array
     {
         return [
             'applicability_reason' => 'array',
+            'facts_read' => 'array',
             'determined_at' => 'datetime',
         ];
     }

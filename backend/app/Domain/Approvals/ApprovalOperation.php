@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Domain\Access\Permissions;
+use App\Models\AppSetting;
 
 /**
  * Every act that needs a person to say yes, declared in one place.
@@ -63,6 +64,12 @@ final class ApprovalOperation
 
     /** Close an obligation as fulfilled, which is what lets a status read Compliant. */
     public const OBLIGATION_CLOSE = 'legal.obligation.close';
+
+    /** Accept a piece of evidence, after which it may show that an obligation was met or was not. */
+    public const EVIDENCE_ACCEPT = 'legal.obligation_evidence.accept';
+
+    /** Let a person's judgement stand in place of the status this platform worked out. */
+    public const STATUS_OVERRIDE = 'legal.obligation_status.override';
 
     /** Submit a filing to an authority outside Premier. */
     public const FILING_SUBMIT_EXTERNAL = 'legal.filing.submit_external';
@@ -234,6 +241,24 @@ final class ApprovalOperation
                 'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
                 'second_person' => false,
                 'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            // The permission whose own words are "record the evidence that closes one". One person may
+            // record and accept, because a business of one person has nobody else, and every reader
+            // is told when that is what happened.
+            self::EVIDENCE_ACCEPT => [
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            // Dearer than recording evidence: this is an opinion replacing what the evidence says.
+            self::STATUS_OVERRIDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
@@ -416,10 +441,19 @@ final class ApprovalOperation
         return self::catalogue()[$operation]['permission'] ?? null;
     }
 
-    /** May the requester decide on their own request? */
+    /** The setting naming operations this business has decided also need a second person. */
+    public const SECOND_PERSON_SETTING = 'legal.second_person_operations';
+
+    /**
+     * May the requester decide on their own request?
+     *
+     * The catalogue is the least that is asked. A business may ask for more, and nothing it records
+     * can ask for less: an operation declared here as needing two people always does.
+     */
     public static function needsASecondPerson(string $operation): bool
     {
-        return self::catalogue()[$operation]['second_person'] ?? true;
+        return (self::catalogue()[$operation]['second_person'] ?? true)
+            || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
     }
 
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */

@@ -207,6 +207,25 @@ class LegalRuleVersion extends Model
     }
 
     /**
+     * Whether another version of the rule says the same thing word for word.
+     *
+     * Republishing a pack restates every rule in it, and a restated rule is not a change of law.
+     * Through the canonical digest, so a JSON column returning its keys in another order is not one
+     * either. `5` against `5.0` does read as a change, deliberately: that costs a reader one look,
+     * and the reverse mistake costs them a wrong figure.
+     */
+    public function saysTheSameAs(self $other): bool
+    {
+        return $this->saying() === $other->saying();
+    }
+
+    /** One digest over everything this version says: its test, what it reads and what follows. */
+    public function saying(): string
+    {
+        return RuleExpression::digest([$this->expression, $this->inputs, $this->outcome]);
+    }
+
+    /**
      * Run this version against supplied evidence.
      *
      * A thin pass-through to {@see RuleEvaluator}, here because the call site is always "this rule,

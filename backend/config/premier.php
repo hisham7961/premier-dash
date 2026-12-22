@@ -343,6 +343,13 @@ return [
     | would make the allowlist decorative.
     */
     'legal' => [
+        /*
+         * How many days before its due date an obligation with nothing to show for it is called at
+         * risk. A warning distance chosen here, not a notice period any law states, so every answer
+         * that used it says so.
+         */
+        'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
+
         'fetch' => [
             /*
              * The hosts this installation may fetch from. Exact lowercase names, matched against

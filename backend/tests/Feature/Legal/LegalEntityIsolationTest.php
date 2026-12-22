@@ -46,8 +46,11 @@ use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
+use App\Models\LegalObligationEscalation;
+use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalObligationOverride;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
@@ -103,6 +106,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
         yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
+        yield 'obligation override' => [LegalObligationOverride::class, 'legal_entity_id'];
+        yield 'obligation evaluation' => [LegalObligationEvaluation::class, 'legal_entity_id'];
+        yield 'obligation escalation' => [LegalObligationEscalation::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
@@ -182,6 +188,9 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
+        $this->obligationEvaluationFor($obligation);
+        $this->obligationOverrideFor($obligation);
+        $this->obligationEscalationFor($obligation);
         $this->riskEvidenceFor($this->riskFor($entity));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
@@ -221,6 +230,9 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
+            $this->obligationEvaluationFor($obligation);
+            $this->obligationOverrideFor($obligation);
+            $this->obligationEscalationFor($obligation);
             $this->riskEvidenceFor($this->riskFor($entity));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
@@ -974,6 +986,48 @@ final class LegalEntityIsolationTest extends TestCase
             'effective_from' => '2026-01-01',
             'activity_code' => 'trading',
             'determined_at' => now(),
+        ]);
+    }
+
+    /** What was once answered about that obligation, and everything the answer rested on. */
+    private function obligationEvaluationFor(LegalObligation $obligation): LegalObligationEvaluation
+    {
+        return LegalObligationEvaluation::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'sequence' => 1,
+            'evaluated_at' => now(),
+            'judged_on' => '2026-12-20',
+            'cause' => LegalObligationEvaluation::FIRST,
+            'applicability' => 'unknown',
+            'computed_status' => LegalObligation::UNKNOWN,
+            'compliance_status' => LegalObligation::UNKNOWN,
+            'status_because' => 'nobody_could_tell_whether_it_applies',
+            'period_key' => $obligation->period_key,
+            'basis' => [],
+            'basis_digest' => str_repeat('a', 64),
+        ]);
+    }
+
+    private function obligationOverrideFor(LegalObligation $obligation): LegalObligationOverride
+    {
+        return LegalObligationOverride::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'overridden_from' => LegalObligation::UNKNOWN,
+            'status' => LegalObligation::UNDER_REVIEW,
+            'override_reason' => 'Written by the isolation fixture.',
+            'permission_held' => 'legal.manage_obligations',
+        ]);
+    }
+
+    private function obligationEscalationFor(LegalObligation $obligation): LegalObligationEscalation
+    {
+        return LegalObligationEscalation::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'raised_at' => now(),
+            'reason' => 'Written by the isolation fixture.',
         ]);
     }
 

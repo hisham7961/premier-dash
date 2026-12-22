@@ -12,6 +12,8 @@ use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Status\EvidenceRegister;
+use App\Domain\Legal\Status\StatusOverrides;
 use App\Jobs\EvaluateLegalObligations;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
@@ -400,17 +402,25 @@ final class ObligationEngineTest extends TestCase
         $this->engine()->evaluateEntity($this->entity(), $this->asOf());
         self::assertSame(LegalObligation::PENDING, $this->only()->compliance_status);
 
-        // Somebody picks the work up and marks it as being looked at.
-        $this->obligations()->whereKey($this->only()->id)->update([
-            'lifecycle_state' => LegalObligation::IN_PROGRESS,
-            'compliance_status' => LegalObligation::UNDER_REVIEW,
-        ]);
+        // Somebody picks the work up and asks for it to read as being looked at, saying why. Typing a
+        // status over the worked-out one is not a thing the platform does any more, so what survives
+        // a re-run is a recorded and approved judgement.
+        $this->obligations()->whereKey($this->only()->id)->update(['lifecycle_state' => LegalObligation::IN_PROGRESS]);
+
+        $overrides = app(StatusOverrides::class);
+        [$override, $problems] = $overrides->request(
+            $this->only(), LegalObligation::UNDER_REVIEW, 'The auditor is reading the payroll file.', $this->curator(),
+        );
+        self::assertSame([], $problems);
+        [, $problems] = $overrides->approve($override, $this->manager());
+        self::assertSame([], $problems);
 
         $this->engine()->evaluateEntity($this->entity(), $this->asOf());
 
         // A nightly job that reset this to `pending` every night would make the status useless, and
         // would be reporting its own opinion as the reviewer's.
         self::assertSame(LegalObligation::UNDER_REVIEW, $this->only()->compliance_status);
+        self::assertSame(LegalObligation::PENDING, $this->only()->computed_status);
         self::assertSame(LegalObligation::IN_PROGRESS, $this->only()->lifecycle_state);
 
         // The applicability is a statement about law and facts, not about work, so it is still kept
@@ -1177,11 +1187,16 @@ final class ObligationEngineTest extends TestCase
         // cannot be filed against another's obligation even by accident.
         self::assertSame((int) $obligation->legal_entity_id, (int) $evidence->legal_entity_id);
 
-        $this->obligations()->whereKey($obligation->id)->update([
-            'compliance_status' => LegalObligation::COMPLIANT,
-            'lifecycle_state' => LegalObligation::ACCEPTED,
-        ]);
+        // Recorded is not accepted. Until a person has read it, it proves nothing.
+        self::assertSame(LegalObligation::UNDER_REVIEW, $this->only()->compliance_status);
+        self::assertStringContainsString('evidence', mb_strtolower((string) $this->refused(
+            fn () => $this->obligations()->whereKey($obligation->id)->update(['compliance_status' => LegalObligation::COMPLIANT]),
+        )));
 
+        [$accepted, $problems] = app(EvidenceRegister::class)->accept($evidence, $this->manager());
+
+        self::assertSame([], $problems);
+        self::assertInstanceOf(LegalObligationEvidence::class, $accepted);
         self::assertSame(LegalObligation::COMPLIANT, $this->only()->compliance_status);
     }
 

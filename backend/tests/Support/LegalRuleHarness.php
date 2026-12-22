@@ -53,6 +53,8 @@ trait LegalRuleHarness
 
     private ?User $approver = null;
 
+    private ?User $manager = null;
+
     private ?LegalEntity $entity = null;
 
     private function engine(): ObligationEngine
@@ -508,6 +510,21 @@ trait LegalRuleHarness
         }
 
         return $this->approver;
+    }
+
+    /** Somebody who may progress obligations, decide on evidence and approve an override of a status. */
+    private function manager(): User
+    {
+        if ($this->manager === null) {
+            $this->seedPermissions();
+            $this->manager = $this->userWith([
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                Permissions::LEGAL_APPROVE_ACTIONS,
+            ]);
+        }
+
+        return $this->manager;
     }
 
     private function entity(): LegalEntity
