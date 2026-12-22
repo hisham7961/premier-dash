@@ -19,18 +19,17 @@ import UiButton from '../../UiButton.vue';
 import { audit as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { useAct } from '../../../composables/useAct.js';
-import { useHistoryRun } from '../../../composables/useBooks.js';
-import { useLegalEntity } from '../../../composables/useLegalScope.js';
+import { useBooksOf, useHistoryRun } from '../../../composables/useBooks.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
-import { booksQuery, counted, holdsNothing, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
+import { counted, holdsNothing, madeCount, outcomesOf, stretchLabel } from '../../../lib/legalAudit.js';
 import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ answer: { type: Object, required: true } });
 const emit = defineEmits(['choose', 'again']);
 
 const { t, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const { entityId, address } = useBooksOf();
 const ui = useUiStore();
 const act = useAct();
 
@@ -84,7 +83,7 @@ const scope = computed(() => (run.value === null ? [] : [
         }),
 ].map(isolateFigures)));
 
-const yearPage = (row) => ({ name: 'legal.audit.year', params: { year: row.year }, query: booksQuery(company.value.id) });
+const yearPage = (row) => ({ name: 'legal.audit.year', params: { year: row.year }, query: { ...address.value, company: company.value.id } });
 
 const asking = ref(false);
 

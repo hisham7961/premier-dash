@@ -1,11 +1,14 @@
 <script setup>
-/* What could not be judged, under the reason it shares with the others. A reason is said once. */
+/*
+ * What could not be judged, under the reason it shares with the others. A reason is said once, and
+ * so is the way to settle one, which the slot puts under them all.
+ */
 import { formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
 defineProps({
-    /** `{ reason, code, names: string[], to?, action? }`: `to` is where the reader can do something about it. */
+    /** `{ reason, names: string[] }` */
     groups: { type: Array, required: true },
 });
 
@@ -16,11 +19,9 @@ const { locale } = useI18n();
   <ul class="reasons">
     <li v-for="group in groups" :key="group.reason" class="reasons__one">
       <p class="reasons__names">{{ isolateFigures(formatList(group.names, locale)) }}</p>
-      <p class="reasons__why">
-        {{ isolateFigures(group.reason) }}
-        <router-link v-if="group.to" :to="group.to" class="reasons__act">{{ group.action }}</router-link>
-      </p>
+      <p class="reasons__why">{{ isolateFigures(group.reason) }}</p>
     </li>
+    <li v-if="$slots.default" class="reasons__one"><slot /></li>
   </ul>
 </template>
 
@@ -38,5 +39,4 @@ const { locale } = useI18n();
 .reasons p { margin: 0; line-height: 1.7; }
 .reasons__names { font-size: 14px; font-weight: 600; color: var(--text); }
 .reasons__why { max-width: 76ch; font-size: 13.5px; color: var(--text-muted); }
-.reasons__act { font-weight: 600; color: var(--brand-ink); }
 </style>

@@ -3,8 +3,8 @@
  * What each check said about one stretch of a company's books.
  *
  * What was found leads, what could not be looked at follows with its reasons, and the checks that
- * found nothing are named only when asked for. The three are never folded together: a check that
- * could not be made has not found nothing.
+ * found nothing, or that this reader may not open, are counted and named only when asked for. They
+ * are never folded together: a check that could not be made has not found nothing.
  */
 import { computed } from 'vue';
 import DataTable from '../../DataTable.vue';
@@ -36,7 +36,6 @@ const outcomes = computed(() => outcomesOf(props.checks));
 
 const number = (value) => formatNumber(value ?? 0, { locale: locale.value });
 const titled = (check) => inLanguage(locale.value, check.title, check.title_ar);
-const names = (checks) => formatList(checks.map(titled), locale.value);
 
 const WORST = ['urgent', 'notable', 'informational'];
 
@@ -52,7 +51,7 @@ const columns = computed(() => [
     props.counts === 'standing'
         ? { key: 'open', label: t('legal.audit.col.open'), numeric: true }
         // The cells are sentences, `300 or more`, and stand under their heading all the same.
-        : { key: 'affected', label: t('legal.audit.col.records'), numeric: true, sentence: true, align: 'end' },
+        : { key: 'affected', label: t('legal.audit.col.findings'), numeric: true, sentence: true, align: 'end' },
 ]);
 
 const many = (key, count) => count > 0 && tn(`legal.audit.${key}`, count, { n: number(count) });
@@ -66,15 +65,18 @@ const affected = (check) => (check.capped ? t('legal.audit.atLeast', { n: number
 const unread = computed(() => byReason(outcomes.value.notMade, locale.value).map((group) => ({
     ...group,
     names: group.rows.map(titled),
-    ...(group.code === 'accounts_not_named' && props.mayClassify
-        ? { to: { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }, action: t('legal.audit.classify') }
-        : {}),
 })));
+
+/** Where somebody who may can settle what some of them wait for. */
+const settle = computed(() => (props.mayClassify && outcomes.value.notMade.some(({ code }) => code === 'accounts_not_named')
+    ? { name: 'admin.accounts', query: { side: 'roles', company: props.companyId } }
+    : null));
 
 const quiet = computed(() => [
     { key: 'clean', title: tn('legal.audit.nothingFound', outcomes.value.clean.length), checks: outcomes.value.clean },
     { key: 'none', title: tn('legal.audit.nothingOfTheKind', outcomes.value.nothingOfTheKind.length), checks: outcomes.value.nothingOfTheKind },
     { key: 'later', title: tn('legal.audit.notReached', outcomes.value.notReached.length), checks: outcomes.value.notReached },
+    { key: 'withheld', title: many('withheld', props.withheld.length), checks: props.withheld },
 ].filter(({ checks }) => checks.length > 0));
 </script>
 
@@ -95,7 +97,9 @@ const quiet = computed(() => [
   </PageSection>
 
   <PageSection v-if="unread.length > 0" :title="t('legal.audit.notMade')" :subtitle="t('legal.audit.notMadeBody')">
-    <ReasonList :groups="unread" />
+    <ReasonList :groups="unread">
+      <template v-if="settle" #default><router-link :to="settle" class="settle">{{ t('legal.audit.classify') }}</router-link></template>
+    </ReasonList>
   </PageSection>
 
   <div v-if="quiet.length > 0 || $slots.about" class="quiet">
@@ -103,23 +107,21 @@ const quiet = computed(() => [
       <ul class="quiet__names">
         <li v-for="check in one.checks" :key="check.check">
           {{ titled(check) }}
-          <span v-if="one.key === 'clean' && check.examined !== null">{{ isolateFigures(tn('legal.audit.examined', check.examined, { n: number(check.examined) })) }}</span>
+          <span v-if="one.key === 'clean' && check.examined !== null">{{ isolateFigures(t('legal.audit.examined', { n: number(check.examined) })) }}</span>
         </li>
       </ul>
     </ExplainNotes>
     <!-- The page's own explanation, last among what is folded away. -->
     <slot name="about" />
   </div>
-
-  <p v-if="withheld.length > 0" class="withheld">{{ t('legal.audit.withheld', { checks: names(withheld) }) }}</p>
 </template>
 
 <style scoped>
 .name { font-weight: 600; color: var(--text); }
 .name:hover { color: var(--brand-ink); }
+.settle { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .beside { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
 .quiet > :deep(* + *) { border-block-start: 0; }
 .quiet__names { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .quiet__names span { margin-inline-start: 6px; color: var(--text-subtle); }
-.withheld { margin: 0; max-width: 76ch; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 </style>

@@ -66,7 +66,7 @@ const verdict = computed(() => {
         result.value.affected > 0
             ? tn('legal.audit.check.foundHere', result.value.affected, { n: number(result.value.affected) })
             : t('legal.audit.check.nothing'),
-        result.value.examined !== null && `${tn('legal.audit.examined', result.value.examined, { n: number(result.value.examined) })}.`,
+        result.value.examined !== null && `${t('legal.audit.examined', { n: number(result.value.examined) })}.`,
         evidence.value.length < result.value.affected && t('legal.audit.check.first', { n: number(evidence.value.length) }),
         saidOnce.value !== null && t('legal.audit.each', { said: saidOnce.value }),
     ].filter(Boolean).join(' ');

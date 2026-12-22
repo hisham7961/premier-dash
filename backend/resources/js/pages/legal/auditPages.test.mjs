@@ -121,14 +121,18 @@ test('a reader is offered what they may do and told what their role leaves out',
     );
     const text = await audit(answer, { permissions: ['legal.view'] });
 
-    assert.match(text, /Your role does not open these checks: What moved between the company and its owners\./);
+    assert.match(text, /1 check is not open to your role\nWhat moved between the company and its owners/);
     assert.doesNotMatch(text, /Run the checks now|Download|Say what each account is for/);
 
-    const other = ['No related party is on record.', 'لا طرف ذا علاقة مسجَّلاً.'];
-    const settling = await audit(books({ checks: [...checks, unread('related_parties', other, 'not_classified')] }));
+    const stock = unread('stock', ['No account is named as one for stock.', 'لم يُسمَّ أي حساب على أنه للمخزون.'], 'accounts_not_named');
+    const settling = await audit(books({ checks: [...checks, stock] }));
 
-    assert.match(settling, /Nobody has said which accounts are whose\. Say what each account is for/, 'somebody who can settle it is taken there');
-    assert.equal(times(settling, 'Say what each account is for'), 1, 'and not from a check another thing is missing for');
+    assert.equal(times(settling, 'Say what each account is for'), 1, 'somebody who can settle it is taken there, from one place for them all');
+
+    const other = unread('related_parties', ['No related party is on record.', 'لا طرف ذا علاقة مسجَّلاً.'], 'not_classified');
+    const elsewhere = await audit(books({ checks: [check('entries_balance'), other] }));
+
+    assert.doesNotMatch(elsewhere, /Say what each account is for/, 'naming accounts settles nothing for a check another thing is missing for');
 });
 
 test('one company is read at a time, and the entity\'s others are chosen and never added up', async () => {
@@ -138,11 +142,16 @@ test('one company is read at a time, and the entity\'s others are chosen and nev
         ? { companies: [company, second], company: second, open: 4 }
         : { companies: [company, second], companies_not_open: 1 });
 
-    await read('/legal/audit', { '/legal/entities': entity, [BOOKS]: answer }, {}, async (page) => {
+    await read('/legal/audit', { '/legal/entities': entity, [BOOKS]: answer }, { companies: [company, second] }, async (page) => {
         assert.match(page.text(), /1 more company of this entity is not open to you\./);
         await page.fill('Company', 7);
         assert.match(page.text(), /Open findings\n4\n/);
         assert.equal(page.where().query.company, '7');
+    });
+
+    // One it answers for, and that this reader does not hold, is not asked for.
+    await read('/legal/audit?company=7', { '/legal/entities': entity, [BOOKS]: answer }, {}, (page) => {
+        assert.match(page.text(), /Open findings\n12\n/);
     });
 
     // An address naming a company of another entity opens on this one's own books.
@@ -151,19 +160,32 @@ test('one company is read at a time, and the entity\'s others are chosen and nev
     });
 });
 
-test('an address naming a company the reader holds and is not looking at opens on that company', async () => {
-    const reader = {
-        id: 1, name: 'Test reader', is_owner: true, permissions: [], security: { must_change_password: false, two_factor_enabled: true },
-        preferences: { locale: 'en', reporting_currency: 'KWD' },
-        companies: [{ id: 1, name: 'First Trading' }, { id: 7, name: 'Second Trading' }], selected_company_ids: [1],
-    };
+/** A reader looking at the first of their two companies, each with a legal entity of its own. */
+function lookingAtTheFirst(answers) {
     const [first, second] = legalEntities({}, { name: 'Second Trading L.L.C.', company_links: [{ id: 2, company_id: 7, company_name: 'Second Trading', link_state: 'verified' }] }).data;
-    const answers = {
-        '/auth/me': { user: reader, demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
+
+    return {
+        '/auth/me': {
+            user: {
+                id: 1, name: 'Test reader', is_owner: true, permissions: [], security: { must_change_password: false, two_factor_enabled: true },
+                preferences: { locale: 'en', reporting_currency: 'KWD' },
+                companies: [{ id: 1, name: 'First Trading' }, { id: 7, name: 'Second Trading' }], selected_company_ids: [1],
+            },
+            demo_mode: false,
+            server_time: '2026-12-22T09:00:00Z',
+        },
+        // The server offers the entities of the companies chosen at the top, and no others.
         '/legal/entities': ({ query }) => ({ ...legalEntities(), data: query.getAll('companies[]').includes('7') ? [second] : [first] }),
-        [BOOKS]: books(),
-        [BOOKS.replace('/1/', '/2/')]: books({ company: { id: 7, name: 'Second Trading', currency_code: 'AED' }, open: 4 }),
+        ...answers,
     };
+}
+const ofTheSecond = (path) => path.replace('/entities/1/', '/entities/2/');
+
+test('an address naming a company the reader holds and is not looking at opens on that company', async () => {
+    const answers = lookingAtTheFirst({
+        [BOOKS]: books(),
+        [ofTheSecond(BOOKS)]: books({ company: { id: 7, name: 'Second Trading', currency_code: 'AED' }, open: 4 }),
+    });
 
     await read('/legal/audit?entity=2&company=7', answers, {}, (page) => {
         assert.match(page.text(), /Second Trading L\.L\.C\.[\s\S]*Open findings\n4\n/);
@@ -219,7 +241,7 @@ test('a check says what to do before it lists what it found', async () => {
     const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2, other)]) }, {}, (page) => {
         const { query } = page.asked.at(-1);
         assert.deepEqual([query.get('check'), query.get('state')], ['payment_status', 'open']);
-        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/findings/1'));
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/findings/1?entity=1&company=1'), 'the address says whose books it is in');
     });
 
     assert.match(text, /Payment state against what is owed/);
@@ -241,6 +263,7 @@ test('what every record of a check says is said once over them, and a finding ab
 
     const nameless = await opened([1, 2].map((id) => line(id, { ...note, kind: 'tax_setting', reference: '', date: null, amount: null, link: null })));
     assert.doesNotMatch(nameless, /In each of these|\nRecord\n/);
+    assert.match(nameless, /What was found\n[\s\S]*\nFinding\nFirst found\n/, 'the column does not say again what stands over the table');
     assert.equal(times(nameless, note.note), 2, 'nothing else tells one row from the other');
 });
 
@@ -290,7 +313,7 @@ test('the same check answers about other days, with its figures month by month',
         assert.deepEqual([query.get('company_id'), query.get('from'), query.get('to')], ['1', '2026-01-01', '2026-02-28']);
     });
 
-    assert.match(text, /2 records were found in this period\. 2 records looked at\. In each of these: The two differ\./);
+    assert.match(text, /2 findings in this period\. 2 looked at\. In each of these: The two differ\./);
     assert.equal(times(text, 'The two differ.'), 1);
     assert.equal(times(text, 'Feb 2026'), 1, 'a month in the table is not listed under it again');
     assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
@@ -461,12 +484,12 @@ test('a look back that was stopped shows what it settled and what it never reach
 test('one year opens on what every check said about it', async () => {
     const answers = { [SWEEPS]: runs([back()]), [`${SWEEPS}/50`]: wholeRun() };
     const text = await read('/legal/audit/years/2025', answers, {}, (page) => {
-        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?company=1&year=2025'));
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?entity=1&company=1&year=2025'));
     });
 
     assert.match(text, /^The year 2025$/m, 'a title of figures alone would stand at the wrong side of an Arabic page');
     assert.match(text, /3 of 7 checks could be made in the books of First Trading/);
-    assert.match(text, /Records\n/);
+    assert.match(text, /What was checked\nUrgency\nFindings\n/);
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
 });
 
@@ -573,6 +596,30 @@ test('an unfinished comparison opened later waits for somebody to carry it on', 
 
     const reader = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(open, { may: may({ run: false, act: false }) }) });
     assert.doesNotMatch(reader, /Carry on/);
+});
+
+test('a finding, a comparison and the list of them open under the entity their address names', async () => {
+    const there = lookingAtTheFirst({
+        [ofTheSecond(FINDING)]: finding({ company: { id: 7, name: 'Second Trading', currency_code: 'AED' } }),
+        [ofTheSecond(COMPARISONS)]: { data: [comparison()], meta: { ...said, ...law, may: may() } },
+        [ofTheSecond(`${COMPARISONS}/9`)]: compared(),
+    });
+    const asksOnlyTheSecond = (page) => {
+        const asked = page.asked.map(({ path }) => path).filter((path) => path.startsWith('/legal/entities/'));
+        assert.ok(asked.length > 0 && asked.every((path) => path.startsWith('/legal/entities/2/')), asked.join('\n'));
+    };
+
+    assert.match(await read('/legal/audit/findings/1?entity=2&company=7', there, {}, (page) => {
+        asksOnlyTheSecond(page);
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?entity=2&company=7'), 'the way back is to the same books');
+    }), /It is marked paid and 40\.500 is still owed\./);
+
+    assert.match(await read('/legal/audit/periods/9?entity=2&company=7', there, {}, asksOnlyTheSecond), /Past periods compared\n5\n/);
+
+    await read('/legal/audit?view=periods&entity=2&company=7', there, {}, (page) => {
+        asksOnlyTheSecond(page);
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/periods/9?entity=2&company=7'));
+    });
 });
 
 /* ── In Arabic, and what no page here may say ─────────────────────────────────────────── */

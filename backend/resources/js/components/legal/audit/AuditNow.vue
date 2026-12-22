@@ -12,17 +12,17 @@ import UiButton from '../../UiButton.vue';
 import { audit as api } from '../../../api/endpoints.js';
 import { isolateFigures } from '../../figureText.js';
 import { useAct } from '../../../composables/useAct.js';
-import { useLegalEntity } from '../../../composables/useLegalScope.js';
+import { useBooksOf } from '../../../composables/useBooks.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDateRange, formatDateTime, formatNumber } from '../../../lib/format.js';
-import { booksQuery, counted, inLanguage, madeCount } from '../../../lib/legalAudit.js';
+import { counted, inLanguage, madeCount } from '../../../lib/legalAudit.js';
 import { useUiStore } from '../../../stores/ui.js';
 
 const props = defineProps({ answer: { type: Object, required: true } });
 const emit = defineEmits(['choose', 'again']);
 
 const { t, tn, locale } = useI18n();
-const { entityId } = useLegalEntity();
+const { entityId, address } = useBooksOf();
 const ui = useUiStore();
 const act = useAct();
 
@@ -46,7 +46,7 @@ const scope = computed(() => (last.value === null ? [] : [
     t('legal.audit.lookedAt', { when: formatDateTime(last.value.finished_at, locale.value) }),
 ].filter(Boolean).map(isolateFigures)));
 
-const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: booksQuery(company.value.id) });
+const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: { ...address.value, company: company.value.id } });
 
 async function runNow() {
     if (await act.run(() => api.startRun(entityId.value, { company_id: company.value.id, span: 'recent' }))) emit('again');

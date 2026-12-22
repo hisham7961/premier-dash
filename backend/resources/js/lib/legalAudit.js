@@ -8,11 +8,6 @@ export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic
 
 export const counted = (number) => ({ state: 'ok', value: number });
 
-/** The query that keeps an audit page on these books. */
-export const booksQuery = (companyId, more = {}) => Object.fromEntries(
-    Object.entries({ company: companyId, ...more }).filter(([, value]) => value !== null && value !== undefined && value !== ''),
-);
-
 /**
  * What became of each check over one stretch of the books, kept apart: finding nothing, having
  * nothing to look at, and not being able to look are three different answers.
@@ -40,15 +35,15 @@ export const madeCount = (checks) => checks.filter((check) => check.state === 'f
  * Things that share a reason, under it once.
  *
  * @template T
- * @param {T[]} rows each with `reason`, `reason_ar` and a `code`
- * @returns {Array<{reason: string, code: string|null, rows: T[]}>} the reason most rows share first
+ * @param {T[]} rows each with `reason` and `reason_ar`
+ * @returns {Array<{reason: string, rows: T[]}>} the reason most rows share first
  */
 export function byReason(rows, locale) {
     const groups = new Map();
 
     for (const row of rows) {
         const reason = inLanguage(locale, row.reason, row.reason_ar) ?? '';
-        const group = groups.get(reason) ?? { reason, code: row.code ?? null, rows: [] };
+        const group = groups.get(reason) ?? { reason, rows: [] };
         group.rows.push(row);
         groups.set(reason, group);
     }
@@ -75,7 +70,7 @@ export function periodLabel(key, { t, locale }) {
     const [year, part] = String(key).split('-');
 
     if (part === undefined) return year;
-    if (part.startsWith('Q')) return t('legal.audit.law.period.quarter', { quarter: part.slice(1), year });
+    if (part.startsWith('Q')) return t('legal.tax.periodQuarter', { quarter: part.slice(1), year });
 
     return monthLabel(key, locale);
 }

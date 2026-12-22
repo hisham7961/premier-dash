@@ -117,7 +117,7 @@ class _Books extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        _Whose(books: these, answer: data),
+        if (_Whose.tells(data)) _Whose(books: these, answer: data),
         if (view == 'years')
           AsyncSection<Map<String, dynamic>>(
             rows: 5,
@@ -143,14 +143,15 @@ class _Whose extends StatelessWidget {
   final AuditBooks books;
   final Map<String, dynamic> answer;
 
+  /// Not where there is only one: the frame has already named it.
+  static bool tells(Map<String, dynamic> answer) =>
+      listOf(answer['companies']).length > 1 || countOf(answer['companies_not_open']) > 0;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final companies = rowsOf(answer['companies']);
     final closed = countOf(answer['companies_not_open']);
-
-    // The frame has already named the only one there is.
-    if (companies.length < 2 && closed == 0) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
