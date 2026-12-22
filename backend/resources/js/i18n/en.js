@@ -11816,7 +11816,9 @@ export default {
                         run_stopped: 'Workflow stopped',
                         step_moved: 'Step of a workflow moved on',
                     },
-                    records: { brought_in: 'File of company records or evidence taken in' },
+                    records: {
+                        brought_in: 'File of company records or evidence taken in',
+                    },
                     books: {
                         read: 'File of a company’s own books read',
                         accepted: 'File of a company’s own books taken in',

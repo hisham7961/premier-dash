@@ -31,9 +31,6 @@ final class RunLegalOfficer implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public int $timeout = 900;
 
-    /** A lock that nobody released is let go of after the longest three attempts can take. */
-    public int $uniqueFor = 3600;
-
     public function __construct(
         public readonly int $legalEntityId,
         public readonly string $slot,
@@ -47,6 +44,12 @@ final class RunLegalOfficer implements LegalWork, ShouldBeUnique, ShouldQueue
     public function uniqueId(): string
     {
         return 'legal-officer:'.$this->legalEntityId;
+    }
+
+    /** A lock that nobody released is let go of after the longest three attempts can take. */
+    public function uniqueFor(): int
+    {
+        return 3600;
     }
 
     public function handle(LegalEntityContext $entities, OfficerCycle $cycle): void

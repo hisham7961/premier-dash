@@ -229,6 +229,10 @@ final class FinancialEngineTest extends TestCase
         // not divisible into fils and nobody reconciles against it.
         'Domain/Intelligence/Receivables/PaymentBehaviour.php' => 'days to pay',
 
+        // How many millimetres wide the page of a printed report is. What is measured is the
+        // length of what is written in a cell, and never the figure in it.
+        'Domain/Reporting/Files/PageWidth.php' => 'the width of a page',
+
         // A tax *rate* as Odoo serves it — `account.tax.amount`, four decimals, arriving as a
         // JSON number. It is already a float when it reaches this method, and the question
         // asked of it is whether the rate recorded was zero. Rewriting the comparison in

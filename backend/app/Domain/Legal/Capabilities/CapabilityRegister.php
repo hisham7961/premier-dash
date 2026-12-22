@@ -41,6 +41,8 @@ final class CapabilityRegister
 
     public const TECHNOLOGY = 'technology';
 
+    public const WORKSPACE = 'workspace';
+
     /** The registers of two pages over one set of addresses, open while either of the two is on. */
     private const COMPLIANCE_ADDRESSES = ['compliance-modules', 'compliance-places', 'compliance-reports', 'internal-controls', 'sanctions-lists'];
 
@@ -308,7 +310,7 @@ final class CapabilityRegister
             // Its guests come in by an address outside this register. Turned off, no link opens a room.
             new Capability(self::DATA_ROOM, true, ofAnEntity: ['data-rooms'], betterWith: [Prerequisite::OUTGOING_MAIL]),
 
-            new Capability('workspace', true,
+            new Capability(self::WORKSPACE, true,
                 ofAnEntity: ['executive-reviews', 'memory'],
                 // The history and the figures of a review are there without a model. An answer is not.
                 betterWith: [Prerequisite::LANGUAGE_MODEL, Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],

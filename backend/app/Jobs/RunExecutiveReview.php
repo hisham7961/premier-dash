@@ -28,8 +28,6 @@ final class RunExecutiveReview implements LegalWork, ShouldBeUnique, ShouldQueue
 
     public int $timeout = 900;
 
-    public int $uniqueFor = 3600;
-
     public function __construct(public readonly int $legalEntityId, public readonly int $runId)
     {
         $this->onQueue('legal');
@@ -39,6 +37,12 @@ final class RunExecutiveReview implements LegalWork, ShouldBeUnique, ShouldQueue
     public function uniqueId(): string
     {
         return 'executive-review:'.$this->runId;
+    }
+
+    /** A lock that nobody released is let go of after the longest two attempts can take. */
+    public function uniqueFor(): int
+    {
+        return 3600;
     }
 
     public function handle(ExecutiveReview $review): void
