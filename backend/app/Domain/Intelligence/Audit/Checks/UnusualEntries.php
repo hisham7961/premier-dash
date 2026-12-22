@@ -258,9 +258,7 @@ final class UnusualEntries extends CompanyCheck
     private function withAccounts(CompanyBooks $books, Builder $entries): Builder
     {
         $accounts = $books->table('accounting_entry_lines', 'l')
-            ->leftJoin('expense_account_categories as c', static fn ($join) => $join
-                ->on('c.company_id', '=', 'l.company_id')
-                ->on('c.accounting_account_id', '=', 'l.accounting_account_id'))
+            ->leftJoin('expense_account_categories as c', 'c.accounting_account_id', '=', 'l.accounting_account_id')
             ->groupBy('l.move_odoo_id')
             ->selectRaw('l.move_odoo_id, sum(l.debit::numeric) as total, max(l.company_currency_code) as money')
             ->selectRaw('string_agg(distinct '.EntryAccounts::segment('l', 'c').", ',') as segments");

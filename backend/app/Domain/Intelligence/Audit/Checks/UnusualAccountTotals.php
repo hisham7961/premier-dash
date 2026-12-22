@@ -152,9 +152,7 @@ final class UnusualAccountTotals extends CompanyCheck
     {
         $rows = $books->table('accounting_entry_lines', 'l')
             ->join('accounting_accounts as a', 'a.id', '=', 'l.accounting_account_id')
-            ->leftJoin('expense_account_categories as c', static fn ($join) => $join
-                ->on('c.company_id', '=', 'l.company_id')
-                ->on('c.accounting_account_id', '=', 'l.accounting_account_id'))
+            ->leftJoin('expense_account_categories as c', 'c.accounting_account_id', '=', 'l.accounting_account_id')
             ->where('l.move_state', 'posted')
             ->where('l.internal_group', 'expense')
             ->whereBetween('l.date', [$first->toDateString(), $last->endOfMonth()->toDateString()])

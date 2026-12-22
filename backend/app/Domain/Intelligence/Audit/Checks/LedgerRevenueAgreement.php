@@ -9,6 +9,7 @@ use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\CompanyBooks;
 use App\Domain\Intelligence\Audit\CompanyCheck;
 use App\Domain\Intelligence\Audit\Fact;
+use App\Domain\Intelligence\Audit\FigureTable;
 use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Quality\Finding;
@@ -96,9 +97,9 @@ final class LedgerRevenueAgreement extends CompanyCheck
             $ledger = $ledger->plus($month->ledger);
             $invoiced = $invoiced->plus($month->invoiced);
             $difference = BigDecimal::of($month->ledger)->minus($month->invoiced);
+            $month->difference = (string) $difference;
 
             if ($difference->abs()->isGreaterThan($unit)) {
-                $month->difference = (string) $difference;
                 $apart[] = $month;
             }
         }
@@ -126,6 +127,12 @@ final class LedgerRevenueAgreement extends CompanyCheck
                 'invoiced_sales' => (string) $invoiced,
                 'difference' => (string) $ledger->minus($invoiced),
                 'currency' => $books->currency,
+                ...FigureTable::of('Each month', 'كل شهر', $books->currency, [
+                    FigureTable::month(),
+                    ['ledger', 'Revenue in the ledger', 'الإيرادات في دفتر الأستاذ'],
+                    ['invoiced', 'Sales invoiced', 'المبيعات المفوترة'],
+                    ['difference', 'Difference', 'الفرق'],
+                ], array_map(static fn (object $month): array => (array) $month, $months)),
             ]);
     }
 

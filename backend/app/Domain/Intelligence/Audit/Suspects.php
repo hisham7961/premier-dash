@@ -148,11 +148,12 @@ final class Suspects
 
     /**
      * @param  array<string, mixed>  $figures
-     * @param  list<array{count: int, en: string, ar: string}>  $unjudged
+     * @param  list<array{count: ?int, en: string, ar: string}>  $unjudged
      */
     public function result(int $examined, array $figures = [], array $unjudged = []): CheckResult
     {
-        $unjudged = array_values(array_filter($unjudged, static fn (array $note): bool => $note['count'] > 0));
+        // A note without a count is about the check and not about some of its records.
+        $unjudged = array_values(array_filter($unjudged, static fn (array $note): bool => $note['count'] !== 0));
 
         if ($this->groups === []) {
             return CheckResult::clean($examined, $figures, $unjudged);

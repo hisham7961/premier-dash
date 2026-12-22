@@ -81,7 +81,7 @@ final class CheckResult implements JsonSerializable
      * @param  array<string, mixed>  $figures  Measured numbers the finding is built from.
      * @param  list<string>  $affectedPeriods  The months (`2026-03`) the finding is about, which is
      *                                         not the same thing as the period that was examined.
-     * @param  list<array{count: int, en: string, ar: string}>  $unjudged
+     * @param  list<array{count: ?int, en: string, ar: string}>  $unjudged
      * @param  list<array{company_id: int, code: string, said: array{en: string, ar: string}}>  $skipped
      *                                                                                                    companies this check could not look at, in a scope where it could look at another
      */
@@ -103,7 +103,7 @@ final class CheckResult implements JsonSerializable
 
     /**
      * @param  array<string, mixed>  $figures
-     * @param  list<array{count: int, en: string, ar: string}>  $unjudged
+     * @param  list<array{count: ?int, en: string, ar: string}>  $unjudged
      */
     public static function clean(int $examined, array $figures = [], array $unjudged = []): self
     {
@@ -114,7 +114,7 @@ final class CheckResult implements JsonSerializable
      * @param  list<array<string, mixed>>  $evidence
      * @param  array<string, mixed>  $figures
      * @param  list<string>  $affectedPeriods
-     * @param  list<array{count: int, en: string, ar: string}>  $unjudged
+     * @param  list<array{count: ?int, en: string, ar: string}>  $unjudged
      */
     public static function found(
         int $examined,

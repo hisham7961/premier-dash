@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence\Audit;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Freshness;
+use App\Domain\Business\AccountRoles;
 use App\Models\Company;
 use App\Models\Currency;
 use App\Models\SyncCheckpoint;
@@ -117,6 +118,30 @@ final readonly class CompanyBooks
     public function duringMoment(Builder $query, string $momentColumn): Builder
     {
         return $query->whereRaw(BusinessTime::localDate($momentColumn).' between ? and ?', [$this->from(), $this->to()]);
+    }
+
+    /**
+     * Has anybody said which account plays one of these parts in this company's books?
+     *
+     * Asked of the accounts the company posts to as well as the ones it owns, because a chart two
+     * companies share is copied once and belongs to one of them.
+     */
+    public function hasAccountsFor(string ...$roles): bool
+    {
+        return DB::table('account_roles as r')
+            ->whereIn('r.role', $roles)
+            ->where(fn (Builder $query): Builder => $query
+                ->where('r.company_id', $this->companyId)
+                ->orWhereExists($this->table('accounting_entry_lines', 'l')
+                    ->selectRaw('1')->whereColumn('l.accounting_account_id', 'r.accounting_account_id')))
+            ->exists();
+    }
+
+    /** Posted ledger lines on accounts with one of these roles, as `l` with the role on `r`. */
+    public function linesOn(string ...$roles): Builder
+    {
+        return AccountRoles::join($this->table('accounting_entry_lines', 'l'), 'l', 'r', ...$roles)
+            ->where('l.move_state', 'posted');
     }
 
     /**

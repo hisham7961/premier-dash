@@ -53,11 +53,21 @@ abstract class CompanyCheck implements LedgerCheck
     /**
      * Records the check met and could not decide about, counted and explained.
      *
-     * @return array{count: int, en: string, ar: string}
+     * @return array{count: ?int, en: string, ar: string}
      */
     protected static function unjudged(int $count, string $en, string $ar): array
     {
         return ['count' => $count, 'en' => $en, 'ar' => $ar];
+    }
+
+    /**
+     * Something the whole check did not look at, which is not a number of records.
+     *
+     * @return array{count: ?int, en: string, ar: string}
+     */
+    protected static function leftOut(bool $applies, string $en, string $ar): array
+    {
+        return ['count' => $applies ? null : 0, 'en' => $en, 'ar' => $ar];
     }
 
     /** @return array{en: string, ar: string} */

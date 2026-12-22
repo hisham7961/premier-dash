@@ -97,7 +97,8 @@ final class UnclassifiedExpenses extends CompanyCheck
                 ->whereNotExists(static fn ($query) => $query
                     ->selectRaw('1')
                     ->from('expense_account_categories as c')
-                    ->whereColumn('c.company_id', 'l.company_id')
+                    // Matched on the account alone: a chart two companies share is copied as one
+                    // set of accounts, and belongs to whichever of them was read first.
                     ->whereColumn('c.accounting_account_id', 'l.accounting_account_id'))
                 ->groupBy('a.id', 'a.odoo_id', 'a.code', 'a.name', 'l.company_currency_code')
                 ->selectRaw('a.id as record_id, a.odoo_id, a.code as reference, max(l.date) as on_date')

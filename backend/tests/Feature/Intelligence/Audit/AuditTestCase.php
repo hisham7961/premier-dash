@@ -95,12 +95,16 @@ abstract class AuditTestCase extends TestCase
         return array_column($result->figures['conditions'] ?? [], 'affected', 'condition');
     }
 
-    /** @return list<string> every permission a check of this engine asks for */
+    /** @return list<string> every permission a check of this engine asks for, and the ones those refine */
     protected function everyPermission(): array
     {
-        return array_values(array_unique([Permissions::FINANCE_VIEW, ...array_filter(array_map(
+        $asked = array_filter(array_map(
             static fn ($check): ?string => $check->permission(),
             app(BooksAudit::class)->checks(),
-        ))]));
+        ));
+
+        return array_values(array_unique([
+            Permissions::FINANCE_VIEW, ...$asked, ...array_filter(array_map(Permissions::refines(...), $asked)),
+        ]));
     }
 }

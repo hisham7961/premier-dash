@@ -7,15 +7,19 @@ namespace App\Domain\Intelligence\Audit;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\Audit\Checks\BankStatementAgreement;
 use App\Domain\Intelligence\Audit\Checks\CreditNoteOrigins;
+use App\Domain\Intelligence\Audit\Checks\DeferredRevenue;
 use App\Domain\Intelligence\Audit\Checks\DeliveredNotInvoiced;
 use App\Domain\Intelligence\Audit\Checks\DocumentNumbering;
 use App\Domain\Intelligence\Audit\Checks\DocumentReferences;
 use App\Domain\Intelligence\Audit\Checks\DocumentTotalsAgreement;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Intelligence\Audit\Checks\ExchangeRatesPresent;
+use App\Domain\Intelligence\Audit\Checks\FixedAssets;
 use App\Domain\Intelligence\Audit\Checks\InvoicedBeyondOrdered;
 use App\Domain\Intelligence\Audit\Checks\InvoiceTaxAgreement;
 use App\Domain\Intelligence\Audit\Checks\LedgerRevenueAgreement;
+use App\Domain\Intelligence\Audit\Checks\LoansAndDistributions;
+use App\Domain\Intelligence\Audit\Checks\OwnerMovements;
 use App\Domain\Intelligence\Audit\Checks\PaymentStatusAgreement;
 use App\Domain\Intelligence\Audit\Checks\PeriodCutoff;
 use App\Domain\Intelligence\Audit\Checks\PossibleDuplicates;
@@ -23,6 +27,7 @@ use App\Domain\Intelligence\Audit\Checks\PostingDates;
 use App\Domain\Intelligence\Audit\Checks\PurchaseAgreement;
 use App\Domain\Intelligence\Audit\Checks\ReceivedNotBilled;
 use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
+use App\Domain\Intelligence\Audit\Checks\StockAgainstBooks;
 use App\Domain\Intelligence\Audit\Checks\TaxSettingsAgreement;
 use App\Domain\Intelligence\Audit\Checks\UnclassifiedExpenses;
 use App\Domain\Intelligence\Audit\Checks\UnmatchedPayments;
@@ -104,6 +109,13 @@ final class BooksAudit
         PeriodCutoff::class,
         UnusualEntries::class,
         UnusualAccountTotals::class,
+
+        // Accounts whose purpose the company has said: owners, lenders, later income, assets, stock.
+        OwnerMovements::class,
+        LoansAndDistributions::class,
+        DeferredRevenue::class,
+        FixedAssets::class,
+        StockAgainstBooks::class,
     ];
 
     /** @var list<LedgerCheck> */
