@@ -46,8 +46,7 @@ final readonly class EntitiesSideBySide
         $risk = RiskDisclosure::visibleTo($reader);
         $ids = $entities->map(static fn (LegalEntity $entity): int => (int) $entity->id)->all();
         $duties = self::duties($ids, $now);
-        $questions = CrossBorderDetermination::query()->standing()->open()->whereIn('legal_entity_id', $ids)
-            ->groupBy('legal_entity_id')->selectRaw('legal_entity_id, count(*) as open')->pluck('open', 'legal_entity_id');
+        $questions = self::questions($ids);
 
         return array_values($entities->map(function (LegalEntity $entity) use ($from, $to, $tax, $risk, $duties, $questions): array {
             $id = (int) $entity->id;
@@ -63,7 +62,7 @@ final readonly class EntitiesSideBySide
                 'currency' => $others['currency'],
                 'duties' => $duties[$id] ?? self::noneOnRecord(),
                 'sales_tax' => [
-                    'recorded' => $sales['figures']['tax_net'],
+                    'recorded' => self::recorded($sales['figures']),
                     'estimated' => $sales['credits']['liability_after_credits'],
                 ],
                 'other_taxes' => array_map(
@@ -71,9 +70,52 @@ final readonly class EntitiesSideBySide
                     $others['taxes'],
                 ),
                 'penalties' => ['imposed' => $penalties['imposed'], 'potential' => $penalties['potential']],
-                'questions_open' => Metric::ok((int) ($questions[$id] ?? 0)),
+                'questions_open' => $questions[$id] ?? self::nobodyAsked(),
             ];
         })->all());
+    }
+
+    /**
+     * The tax the books recorded, collected less paid. Where one of the two is missing there is no net,
+     * and the reason given is why that one is missing.
+     *
+     * @param  array<string, Metric>  $figures
+     */
+    private static function recorded(array $figures): Metric
+    {
+        if ($figures['tax_net']->reason !== Unavailable::NOTHING_TO_COMPARE) {
+            return $figures['tax_net'];
+        }
+
+        return $figures['tax_collected']->isAvailable() ? $figures['tax_paid'] : $figures['tax_collected'];
+    }
+
+    /**
+     * The questions about business across borders that are still open, of the entities something was
+     * asked about.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, Metric>
+     */
+    private static function questions(array $ids): array
+    {
+        $count = static fn (Builder $query): array => $query->whereIn('legal_entity_id', $ids)
+            ->groupBy('legal_entity_id')->selectRaw('legal_entity_id, count(*) as questions')->pluck('questions', 'legal_entity_id')->all();
+
+        $open = $count(CrossBorderDetermination::query()->standing()->open());
+        $asked = $count(CrossBorderDetermination::query()->standing());
+
+        return array_map(static fn (int $id): Metric => Metric::ok((int) ($open[$id] ?? 0)), array_combine(array_keys($asked), array_keys($asked)));
+    }
+
+    /** No question asked is not every question settled. */
+    private static function nobodyAsked(): Metric
+    {
+        return Metric::missing(
+            Unavailable::NOT_YET_MEASURED,
+            (string) __('legal_cross_border.figures.nothing_was_asked', locale: 'en'),
+            (string) __('legal_cross_border.figures.nothing_was_asked', locale: 'ar'),
+        );
     }
 
     /**

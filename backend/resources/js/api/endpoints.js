@@ -846,6 +846,8 @@ export const crossBorder = {
     pair: (entity, party, payload) => api.post(under(entity, `related-parties/${party}/pairs`), payload),
     unpair: (entity, party, link) => api.delete(under(entity, `related-parties/${party}/pairs/${link}`)),
 
+    // What each entity owes, one beside another. `entities: 'all'` costs the permission to combine.
+    compare: (params, signal) => api.get('/legal/group-comparison', { params, signal }),
     links: (signal) => api.get('/legal/intercompany-links', { signal }),
     askLink: (payload) => api.post('/legal/intercompany-links', payload),
     approveLink: (link, payload) => api.post(`/legal/intercompany-links/${link}/approval`, payload),
