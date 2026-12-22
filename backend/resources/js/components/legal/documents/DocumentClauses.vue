@@ -17,6 +17,7 @@ import { formatDate, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { named } from '../../../lib/legalWords.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({ document: { type: Object, required: true } });
@@ -27,8 +28,8 @@ const words = useLegalVocabulary();
 const { busy, refusals, act, forget, mayFile, mayOblige } = useDocumentActs(props, emit);
 
 const found = computed(() => props.document.clauses.filter((clause) => clause.found));
-const absent = computed(() => props.document.clauses.filter((clause) => !clause.found).map((clause) => named(clause)));
-const named = (clause) => words.label('documents', 'clause_labels', clause.clause);
+const absent = computed(() => props.document.clauses.filter((clause) => !clause.found).map((clause) => kindOf(clause)));
+const kindOf = (clause) => words.label('documents', 'clause_labels', clause.clause);
 const TONES = { proposed: 'warning', confirmed: 'positive', rejected: 'neutral' };
 
 const subtitle = computed(() => (found.value.length === 0 ? null : [
@@ -41,7 +42,7 @@ const lines = (clause) => [
     clause.stated_on && t('legal.document.clauses.statedOn', { date: formatDate(clause.stated_on, locale.value) }),
     clause.stated_days && tn('legal.document.clauses.statedDays', clause.stated_days),
     clause.quote_withheld ? null : clause.review_note,
-    clause.reviewed_at && t('legal.document.decided', { who: clause.reviewed_by ?? '', when: formatDate(clause.reviewed_at, locale.value) }),
+    clause.reviewed_at && t('legal.document.decided', { who: named(clause.reviewed_by), when: formatDate(clause.reviewed_at, locale.value) }),
     clause.legal_obligation_id && t('legal.document.clauses.dutyDone', { date: formatDate(clause.obligation_due_on, locale.value) }),
 ].filter(Boolean);
 
@@ -66,7 +67,7 @@ async function oblige(on) {
 <template>
   <PageSection v-if="document.clauses.length > 0" :title="t('legal.document.clauses.title')" :subtitle="subtitle">
     <ReadList v-if="found.length > 0">
-      <ReadRow v-for="clause in found" :key="clause.id" :name="named(clause)" :passage="clause">
+      <ReadRow v-for="clause in found" :key="clause.id" :name="kindOf(clause)" :passage="clause">
         <template #marks>
           <StatusChip v-if="clause.risky" tone="warning" :label="t('legal.document.clauses.risky')" />
           <StatusChip v-if="clause.review_state !== 'proposed' || !mayFile" :tone="TONES[clause.review_state]" :label="t(`legal.document.clauses.${clause.review_state}`)" />

@@ -12,7 +12,7 @@ import RefusalNote from '../RefusalNote.vue';
 import ResourceState from '../../ResourceState.vue';
 import UiButton from '../../UiButton.vue';
 import { formatDate } from '../../../lib/format.js';
-import { inLanguage } from '../../../lib/legalWords.js';
+import { inLanguage, named } from '../../../lib/legalWords.js';
 import { isolateFigures } from '../../figureText.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -31,7 +31,7 @@ const meta = computed(() => mailboxes.data.value?.meta ?? {});
 const day = (value) => formatDate(value, locale.value);
 const standing = (row) => (row.withdrawn_at
     ? t('legal.letter.mailbox.withdrawn', { when: day(row.withdrawn_at) })
-    : t('legal.letter.mailbox.waiting', { who: row.authorised_by ?? '', when: day(row.authorised_at) }));
+    : t('legal.letter.mailbox.waiting', { who: named(row.authorised_by), when: day(row.authorised_at) }));
 
 const adding = ref(false);
 const fields = computed(() => [

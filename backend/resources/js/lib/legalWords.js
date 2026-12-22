@@ -8,6 +8,9 @@ import { isAvailable } from './metric.js';
 /** The words written for this language, or the other language's where there are none. */
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
 
+/** A name inside a sentence: kept whole, and in its own direction whichever way the sentence runs. */
+export const named = (name) => (name ? `\u2068${name}\u2069` : '');
+
 export const nameOf = (thing, locale) => (thing ? inLanguage(locale, thing.name, thing.name_ar) : null);
 
 /** A paper's title, or null where it names a party this reader may not see. */

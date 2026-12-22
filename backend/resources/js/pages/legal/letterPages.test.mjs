@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
-import { aroundLetters, due, letterRow, letters, mailboxes } from '../../testing/legalPapers.mjs';
+import { aroundLetters, due, letter, letterRow, letters, mailboxes } from '../../testing/legalPapers.mjs';
 
 const LIST = '/legal/entities/1/correspondence';
 
@@ -138,7 +138,7 @@ test('a letter that arrived is not recorded without something that shows it did'
 });
 
 test('a letter with no copy is recorded by its delivery receipt, with the country of its authority', async () => {
-    const opened = { data: { ...letterRow({ id: 44 }), timeline: [] } };
+    const opened = letter({ id: 44 });
 
     await inbox(letters([letterRow()]), {}, async (page) => {
         await page.click('Record a letter');

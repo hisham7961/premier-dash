@@ -21,7 +21,7 @@ import { formatPercent } from '../../../lib/money.js';
 import { isolateFigures } from '../../figureText.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
-import { valueText } from '../../../lib/legalWords.js';
+import { named, valueText } from '../../../lib/legalWords.js';
 
 const props = defineProps({ document: { type: Object, required: true } });
 const emit = defineEmits(['changed']);
@@ -53,7 +53,7 @@ const subtitle = computed(() => [
 const text = (row) => valueText(row.value, { t, tn, locale: locale.value });
 /** Nobody settles a value they were not shown, and one withheld came without its hash. */
 const mayDecide = (row) => mayFile.value && row.value_sha256 !== null;
-const decided = (row) => t('legal.document.decided', { who: row.decided_by ?? '', when: formatDate(row.decided_at, locale.value) });
+const decided = (row) => t('legal.document.decided', { who: named(row.decided_by), when: formatDate(row.decided_at, locale.value) });
 
 const acting = ref(null);
 const correcting = ref(null);

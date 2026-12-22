@@ -254,6 +254,7 @@ final class CorrespondenceReadingTest extends TestCase
     {
         $letter = $this->letterArrives();
         $seen = $this->letter($letter['id'], $this->onlooker());
+        self::assertSame(['•••', false], [$seen['paper']['document']['title'], $seen['paper']['document']['may_download']], 'the paper is filed under the subject that is withheld');
         $said = json_encode($seen, JSON_UNESCAPED_UNICODE);
 
         self::assertTrue($seen['masked']);
@@ -280,6 +281,7 @@ final class CorrespondenceReadingTest extends TestCase
         ]));
 
         self::assertSame('KWD', $seen['stated_amount']['currency']);
+        self::assertSame(3, $seen['stated_amount']['decimals']);
         self::assertSame(0, bccomp('1250.5', $seen['stated_amount']['amount'], 6));
         self::assertFalse($seen['stated_amount_withheld']);
     }

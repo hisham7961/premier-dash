@@ -196,3 +196,68 @@ export const mailboxes = (rows = [], over = {}) => ({
 
 /** What every page about letters asks for besides its own. */
 export const aroundLetters = { ...aroundPapers, '/legal/correspondence-vocabulary': letterWords(), '/legal/mailboxes': mailboxes() };
+
+/** One saved version of our answer, as the letter carries it. */
+export const answerDraft = (over = {}) => {
+    const { versions, ...latest } = {
+        version: 1, method: 'written', author: 'Example officer', authored_at: '2026-12-21T09:00:00+00:00', text_sha256: 'cd'.repeat(32),
+        unsupported: 0, gaps: 0, masked: false,
+        paragraphs: [
+            { kind: 'wording', text: 'With reference to your letter.', text_ar: 'بالإشارة إلى كتابكم.', rests_on: [], supported: null, unsupported_because: [] },
+            {
+                kind: 'statement', text: 'Our licence is enclosed.', text_ar: 'نرفق رخصتنا.', supported: true, unsupported_because: [],
+                rests_on: [{ kind: 'document', document_id: 1, version: 1, sha256: 'ab'.repeat(32), page: 1, line: 2, quote: 'Licence No: EX-1234567', title: 'Trade licence', title_ar: 'الرخصة التجارية' }],
+            },
+        ],
+        ...over,
+    };
+    const { version, method, author, authored_at, unsupported, gaps } = latest;
+
+    return { ...latest, versions: versions ?? [{ version, method, author, authored_at, unsupported, gaps }] };
+};
+
+/** What somebody was asked to approve, as the letter carries it. */
+export const askedApproval = (over = {}) => ({
+    id: 19, operation: 'legal.correspondence.send', status: 'pending', payload_digest: 'ef'.repeat(32), covers_this_letter: true,
+    requested_by: 'Example officer', requested_at: '2026-12-21T10:00:00+00:00', request_note: 'Checked against the licence.',
+    decided_by: null, decided_at: null, decision_note: null, expires_at: null, has_lapsed: false, consumed_at: null,
+    may_decide: false, needs_a_recent_password: true, ...over,
+});
+
+/** A letter from an authority as its own page gets it. */
+export const letter = (over = {}) => {
+    const row = letterRow(over);
+
+    return {
+        data: {
+            ...row,
+            requirements: [], checklist: { required: 0, satisfied: 0, missing: 0, outstanding: 0, complete: null },
+            draft: null, approval: null, enclosures: [], tasks: [], evidence: [],
+            letters: [{ id: row.id, direction: row.direction, state: row.state, subject: row.subject, subject_ar: row.subject_ar, replies_to_id: row.replies_to_id }],
+            timeline: [{ kind: 'moved', correspondence_id: row.id, at: '2026-12-19T08:00:00+00:00', by: 'Owner', from: null, to: 'received', approval_id: null, proof_kind: 'document', proof_document_id: 12, proof_received_on: null }],
+            next_deadline: null, history: [], available_transitions: ['rejected', 'accepted', 'closed'], transmission: 'blocked',
+            paper: row.legal_document_id === null ? null : {
+                document: paperRow({ id: 12, classification: 'government_correspondence', title: row.subject, title_ar: row.subject_ar }),
+                reading: reading(),
+                demands: [readClause({ id: 9, clause: 'demand', quote: 'Please provide the audited statements.', cited_page: 2, cited_line: 1 })],
+                deadlines: [readValue({ id: 26, key: 'document_period', kind: 'response', value: { days: 21, day_type: 'unstated', runs_from: 'receipt' }, quote: 'Please reply within 21 days of receipt.', cited_page: 2, cited_line: 3 })],
+            },
+            ...over,
+        },
+    };
+};
+
+/** Our answer to letter 1, as its own page gets it. */
+export const ourLetter = (over = {}) => letter({
+    id: 2, direction: 'outgoing', subject: 'Reply: Audited statements', subject_ar: 'رد: القوائم المدققة', state: 'internal_draft',
+    replies_to_id: 1, legal_document_id: null, received_on: null, issued_on: null, severity: null, severity_reason: null, severity_reason_ar: null,
+    requested_action: null, requested_action_places: [], requested_action_reviewed_at: null, response_due_state: 'unknown', response_due_at: null,
+    response_due_reviewed_at: null, deadline: due(null, null, 'not_ours'), draft: answerDraft(),
+    letters: [
+        { id: 1, direction: 'incoming', state: 'received', subject: 'Audited statements', subject_ar: 'القوائم المدققة', replies_to_id: null },
+        { id: 2, direction: 'outgoing', state: over.state ?? 'internal_draft', subject: 'Reply: Audited statements', subject_ar: 'رد: القوائم المدققة', replies_to_id: 1 },
+    ],
+    timeline: [], next_deadline: { correspondence_id: 1, deadline: due('2027-01-09', 18) },
+    available_transitions: ['approved', 'withdrawn'],
+    ...over,
+});

@@ -14,6 +14,7 @@ import UiField from '../../UiField.vue';
 import UiInput from '../../UiInput.vue';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
+import { named } from '../../../lib/legalWords.js';
 import { useDocumentActs } from './useDocumentActs.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -31,7 +32,7 @@ const lines = computed(() => {
     return [
         paper.legal_hold && t('legal.document.keep.held', { date: day(paper.legal_hold_at) }),
         paper.legal_hold && t(paper.legal_hold_reason_withheld ? 'legal.document.keep.heldByOnly' : 'legal.document.keep.heldBy', {
-            who: paper.legal_hold_by ?? '', reason: paper.legal_hold_reason ?? '',
+            who: named(paper.legal_hold_by), reason: named(paper.legal_hold_reason),
         }),
         paper.bytes_discarded_at ? t('legal.document.keep.removed', { date: day(paper.bytes_discarded_at) }) : until,
     ].filter(Boolean);

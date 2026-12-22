@@ -1,0 +1,73 @@
+<script setup>
+/*
+ * Where our own letter stands, and the day the authority is waiting for it.
+ *
+ * What has happened to it is what somebody recorded and showed. Approval is not sending, and the
+ * page says which of the two has been done.
+ */
+import { computed } from 'vue';
+import LeadFigure from '../../LeadFigure.vue';
+import { answerBy, named, subjectOf } from '../../../lib/legalWords.js';
+import { formatDate, formatDateTime } from '../../../lib/format.js';
+import { isolateFigures } from '../../figureText.js';
+import { useLegalVocabulary } from '../../../stores/legalVocabulary.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({ letter: { type: Object, required: true } });
+
+const { t, tn, locale } = useI18n();
+const words = useLegalVocabulary();
+
+const state = computed(() => words.label('letters', 'state_labels', props.letter.state));
+const moment = (value) => formatDateTime(value, locale.value);
+
+/** The latest thing that happened to this letter itself. */
+const last = computed(() => props.letter.timeline.filter((event) => event.kind === 'moved' && event.correspondence_id === props.letter.id && event.to === props.letter.state).at(-1));
+
+const lines = computed(() => {
+    const { approval, state: at } = props.letter;
+
+    if (at === 'internal_draft') {
+        return [approval?.status === 'pending' && approval.covers_this_letter
+            ? t('legal.letter.approval.waiting', { who: named(approval.requested_by), when: moment(approval.requested_at) })
+            : t('legal.letter.send.needsApproval')];
+    }
+    if (at === 'approved') return [t('legal.letter.send.body')];
+
+    return [last.value && t('legal.letter.recorded', { who: named(last.value.by), when: moment(last.value.at) })].filter(Boolean);
+});
+
+const waiting = computed(() => (props.letter.next_deadline?.correspondence_id === props.letter.id ? null : props.letter.next_deadline));
+const theirs = computed(() => props.letter.letters.find((other) => other.id === props.letter.replies_to_id) ?? null);
+const due = computed(() => waiting.value && answerBy(waiting.value.deadline, { t, tn }));
+</script>
+
+<template>
+  <LeadFigure :label="t('legal.letter.stands')" :statement="state">
+    <template #answer>
+      <p v-for="line in lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
+    </template>
+    <template v-if="theirs || due" #default>
+      <template v-if="due">
+        <p v-if="waiting.deadline.on" class="due figures">{{ isolateFigures(t('legal.letter.deadline.by', { date: formatDate(waiting.deadline.on, locale) })) }}</p>
+        <p class="figures" :class="due.tone ? `tone--${due.tone}` : null">{{ isolateFigures(due.text) }}</p>
+      </template>
+      <p v-if="theirs">
+        {{ t('legal.letter.answers') }}
+        <router-link :to="{ name: 'legal.letter', params: { letter: theirs.id }, query: { entity: letter.legal_entity_id } }">
+          <bdi v-if="subjectOf({ ...theirs, masked: letter.masked }, locale)">{{ subjectOf({ ...theirs, masked: letter.masked }, locale) }}</bdi>
+          <template v-else>{{ t('legal.letter.subjectWithheld') }}</template>
+        </router-link>
+      </p>
+    </template>
+  </LeadFigure>
+</template>
+
+<style scoped>
+.line { margin: 6px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+p { margin: 0; font-size: 14px; }
+.due { font-size: 15px; font-weight: 600; color: var(--text); }
+a { font-weight: 600; color: var(--brand-ink); }
+.tone--danger { font-weight: 600; color: var(--danger-text); }
+.tone--warning { font-weight: 600; color: var(--warning-text); }
+</style>
