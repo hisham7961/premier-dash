@@ -180,7 +180,7 @@ class _Party extends StatelessWidget {
       quiet: party['name'] == null,
       end: StateChip(words, signal),
       lines: [
-        together(strings, [
+        inTurn([
           strings('legal.crossBorder.party.basis.${party['basis']}'),
           named(party['basis_note']),
         ]),
@@ -326,11 +326,13 @@ class _Dealings extends StatelessWidget {
         },
         lines: [
           if (meta['names_withheld'] != true) partyName(strings, row['party']),
-          together(strings, [
-            strings('legal.crossBorder.flow.${row['flow']}'),
+          inTurn([
+            together(strings, [
+              strings('legal.crossBorder.flow.${row['flow']}'),
+              formats.date('${row['on']}'),
+              if (row['reference'] != null) isolated('${row['reference']}'),
+            ]),
             if (row['reverses'] == true) strings('legal.crossBorder.party.reverses'),
-            formats.date('${row['on']}'),
-            if (row['reference'] != null) isolated('${row['reference']}'),
           ]),
         ],
         // A payment is not a supply, so nothing crossed a border with it.

@@ -124,13 +124,12 @@ class _Party extends StatelessWidget {
 
     return FoldedPart(
       title: withheld ? where ?? strings('legal.shared.withheld') : isolated('${party['name']}'),
-      said: together(strings, [
-        if (!withheld) ?where,
-        if (!withheld) named(party['registration_number']),
+      said: [
+        if (!withheld) together(strings, [?where, named(party['registration_number'])]),
         sites.isEmpty
             ? strings('legal.products.parties.noSites')
             : strings.plural('legal.products.parties.sites', sites.length),
-      ]),
+      ].where((line) => line.isNotEmpty).join('\n'),
       children: [
         for (final site in sites) _Site(site, party: party, auth: auth),
         if (auth.may('legal.manage_documents'))

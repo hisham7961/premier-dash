@@ -251,6 +251,9 @@ const MASKED = Object.fromEntries(['reporter_name', 'reporter_contact', 'patient
 test('a report says that it exists to everybody and who it is about only to those who may know', async () => {
     const shown = await visit('/legal/products/reports/1', { '/legal/product-adverse-events/1': report() });
     assert.match(shown, /What happened\nAn invented account\./);
+    // What nobody recorded is one line, and not a row for each of them.
+    assert.match(shown, /Not recorded\nWho was affected, Conclusion/);
+    assert.equal(times(shown, 'Not recorded'), 2);
     assert.match(shown, /Move it on/);
 
     const withheld = await visit('/legal/products/reports/1', { '/legal/product-adverse-events/1': report({ personal: MASKED, personal_withheld: true }) }, { permissions: ['legal.view', 'legal.manage_obligations'] });

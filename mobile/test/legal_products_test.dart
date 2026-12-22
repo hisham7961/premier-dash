@@ -1010,7 +1010,7 @@ void main() {
     final page = await _open(tester, _theMakers, {
       '/legal/product-parties': _makers([_maker()]),
     });
-    expect(page.says('Germany, EX-HRB-1, One site'), isTrue);
+    expect(page.says('Germany, EX-HRB-1\nOne site'), isTrue);
     await page.tap('Example Manufacturing GmbH');
 
     _inOrder(page, ['Example plant 2', 'Example street 2', 'EXAMPLE-GMP', 'In force', 'GMP-77']);
@@ -1074,7 +1074,11 @@ void main() {
       'Serious',
       'What happened',
       'An invented account.',
+      // What nobody recorded is one line, and not a row for each of them.
+      'Not recorded',
+      'Who was affected, Conclusion',
     ]);
+    expect(shown.times('Not recorded'), 2);
     expect(shown.says('Move it on'), isTrue);
 
     final withheld = await _open(

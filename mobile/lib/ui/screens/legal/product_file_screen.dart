@@ -267,7 +267,7 @@ _Part _papers(BuildContext context, Json file, ProductFileActs acts) {
       ),
       lines: [
         together(strings, [named(row['number']), named(row['standard_reference'])]),
-        together(strings, [inLanguage(strings, row['authority'], row['authority_ar']), until]),
+        inTurn([inLanguage(strings, row['authority'], row['authority_ar']), until]),
         if (covers != null) '${said('covers')}: $covers',
       ],
       children: [
@@ -362,7 +362,7 @@ _Part _siteCertificates(BuildContext context, Json file, ProductFileActs acts) {
               row['in_force'] == true ? Signal.positive : Signal.danger,
             ),
             lines: [
-              together(strings, [
+              inTurn([
                 named(row['number']),
                 switch (row['expires_on']) {
                   final String on => '${said('expiresOn')} ${formats.date(on)}',
