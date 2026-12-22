@@ -12,10 +12,12 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
+use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportRunRequest;
 use App\Http\Support\RequestedRange;
@@ -26,12 +28,13 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ExportController extends Controller
 {
+    use SendsExportedFiles;
+
     /**
      * The ad-hoc views that are not engine questions, and what their own route demands.
      *
@@ -140,6 +143,15 @@ final class ExportController extends Controller
                 'error' => 'not_permitted',
                 'message' => 'Your role does not include the figures in this report.',
             ], 403);
+        }
+
+        // Not every report has a shape a program can rely on, so not every one offers them all.
+        if (! in_array($data['format'], $report->formats, true)) {
+            return response()->json([
+                'error' => 'format_not_offered',
+                'message' => 'This report is not available in that format.',
+                'formats' => $report->formats,
+            ], 422);
         }
 
         if ($this->companies->isEmpty()) {
@@ -349,30 +361,16 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
-
-        if (! $disk->exists($export->file_path)) {
-            return response()->json([
-                'error' => 'file_missing',
-                'message' => 'The file is no longer in storage. Run the report again.',
-            ], 410);
-        }
-
-        $this->audit->log('export.downloaded', $export, context: [
-            'report' => $export->report_key,
-            'format' => $export->format,
-        ]);
-
         $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.$export->format;
+        $companies = array_values((array) ($export->filters['companies'] ?? []));
 
-        return $disk->download($export->file_path, $filename, [
-            'Content-Type' => match ($export->format) {
-                'csv' => 'text/csv; charset=utf-8',
-                'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'pdf' => 'application/pdf',
-                default => 'application/octet-stream',
-            },
-        ]);
+        return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
+            'export.downloaded',
+            $export,
+            context: ['report' => $export->report_key, 'format' => $export->format],
+            // Named on the entry when the file is about one company, so its own trail shows it.
+            companyId: count($companies) === 1 ? (int) $companies[0] : null,
+        ));
     }
 
     /**
@@ -436,6 +434,10 @@ final class ExportController extends Controller
 
         if ($export->report_key === ReportRunner::AD_HOC) {
             return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
+        }
+
+        if (ReportPackages::has($export->report_key)) {
+            return ReportPackages::permits($export->report_key, $user) ? null : 'not_permitted';
         }
 
         if (! ReportCatalogue::has($export->report_key)) {
@@ -551,6 +553,10 @@ final class ExportController extends Controller
             'filters' => $export->filters,
             'error' => $export->error,
             'expires_at' => $export->expires_at?->toIso8601String(),
+            // Kept past the retention window because something rests on it.
+            'held' => $export->held_for !== null,
+            'artifact_class' => $export->artifact_class,
+            'sha256' => $export->content_sha256,
             'created_at' => $export->created_at?->toIso8601String(),
             // No link for a file this reader may no longer have: the list is what the client
             // draws its download buttons from, and a button that answers 403 teaches the

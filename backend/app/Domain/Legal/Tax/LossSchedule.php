@@ -122,6 +122,60 @@ final readonly class LossSchedule
     }
 
     /**
+     * What earlier losses would do to a result that is not on the register yet.
+     *
+     * The same walk, with this result as one more step on the end and nothing written down. With no
+     * earlier result recorded, whether there is a loss to set against this one is not known, except
+     * for a business that did not exist before the period began.
+     *
+     * @return array{utilised: Money, left_after: ?Money, opening: Money, rules: list<array{rule_key: string, rule_version_id: int}>, begins: ?array<string, mixed>}|Metric
+     */
+    public function setAgainst(LegalEntity $entity, int $jurisdictionId, string $taxType, string $from, string $to, Money $result): array|Metric
+    {
+        $recorded = LegalTaxPeriodResult::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->where('tax_type', $taxType)
+            ->current()
+            ->where('period_to', '<', $from)
+            ->orderBy('period_from')
+            ->get();
+
+        if ($recorded->isEmpty()) {
+            $nought = Money::zero($result->currency);
+
+            return $entity->formation_date !== null && $entity->formation_date->toDateString() >= $from
+                ? ['utilised' => $nought, 'left_after' => $result->isPositive() ? $result : null, 'opening' => $nought, 'rules' => [], 'begins' => null]
+                : Metric::unavailable(
+                    Unavailable::TAXABLE_RESULT_NOT_RECORDED,
+                    'No result of an earlier period is recorded, so whether there is a loss to set against this one is not known. Recording the period before this one settles it.',
+                    detailAr: 'لا توجد نتيجة مسجَّلة لفترة سابقة، فلا يُعرف هل توجد خسارة تُقابَل بهذه النتيجة. ويحسم ذلك تسجيلُ الفترة السابقة لهذه.',
+                );
+        }
+
+        $step = (new LegalTaxPeriodResult)->forceFill([
+            'period_from' => $from, 'period_to' => $to,
+            'result' => $result->toDecimalString(), 'currency_code' => $result->currency,
+        ]);
+
+        [$rows, $stopped] = $this->walk($entity, $jurisdictionId, $taxType, $recorded->push($step));
+
+        if ($stopped !== null) {
+            return $stopped['because'];
+        }
+
+        $row = $rows[count($rows) - 1];
+
+        return [
+            'utilised' => $row['movement']['utilised'],
+            'left_after' => $row['profit_after_losses'],
+            'opening' => $row['opening_balance'],
+            'rules' => $row['relief']['rules'] ?? [],
+            'begins' => self::beginning($entity, $recorded->first()),
+        ];
+    }
+
+    /**
      * The rows, and where it stopped if it did.
      *
      * @param  Collection<int, LegalTaxPeriodResult>  $results

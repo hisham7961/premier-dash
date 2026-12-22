@@ -540,26 +540,17 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
+                'fresh_password' => true,
             ],
 
-            /*
-             * The final approval costs `legal.approve_actions` — the one grant no shipped role
-             * carries, so it reaches nobody but the owner until somebody deliberately gives it out.
-             * R12.12 asks for exactly that property ("granted to nobody by default"), and the
-             * precedent is `finance.plan_cash` and `inventory.decide_reorder`.
-             *
-             * Note for the Lead Architect: R12.12 asks for a *new* constant rather than a reused
-             * one. `legal.approve_actions` has the right default and the right meaning — an approved
-             * close is what a filing is produced from — but a dedicated key would let a business
-             * separate "may sign off a close" from "may send things to an authority". That is a
-             * Permissions.php change and is reported rather than taken here.
-             */
+            // A key of its own, attached to no role: nobody signs a close until the owner says who.
             self::CLOSING_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
+                'fresh_password' => true,
             ],
 
             /*

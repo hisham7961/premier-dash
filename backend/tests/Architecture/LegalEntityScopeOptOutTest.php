@@ -306,6 +306,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'has to be complete or a missing one would read as unconcerned. The rows it leads to '
                 .'carry their entity, and a reader sees them only through their own grant.',
         ],
+        'Console/Commands/RecheckApprovedCloses.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to find every signed close, whichever company it is of, and there '
+                .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
+                .'the job reads one period under the one company it belongs to and decides there.',
+        ],
     ];
 
     /** @var list<string> */

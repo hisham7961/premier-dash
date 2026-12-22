@@ -110,10 +110,10 @@ final class OtherTaxPosition
         $taxes = [];
 
         foreach (TaxType::ALL as $tax) {
-            if ($tax === TaxType::VAT) {
-                // Answered by `TaxPosition`, which has a sale base, a rate decision per shape of
-                // sale and a recorded figure to compare against. Naming it here and pointing at
-                // that endpoint is better than a second, thinner answer to the same question.
+            if (in_array($tax, TaxType::ON_SALES, true)) {
+                // Answered by `TaxPosition` and `SalesTaxByPlace`, which have a sale base and a rate
+                // decision per kind of sale. Naming the first here and pointing at that endpoint is
+                // better than a second, thinner answer to the same question.
                 continue;
             }
 

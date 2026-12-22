@@ -7,6 +7,7 @@ namespace App\Domain\Reporting\Definition;
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Business\LedgerDisclosure;
 use App\Domain\Intelligence\AnalysisDefinition;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
@@ -14,6 +15,7 @@ use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Support\ArtifactClass;
 use App\Models\User;
 use JsonSerializable;
 
@@ -52,8 +54,14 @@ final class ReportDefinition implements JsonSerializable
     /** How a report may be drawn. The engine ignores it; it is the interface's starting point. */
     public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
 
-    /** The file formats the export engine can write. */
-    public const FORMATS = ['csv', 'xlsx', 'pdf'];
+    /** What the export engine can write. A report offers the ones that suit it. */
+    public const FORMATS = [...self::DATA_FORMATS, 'zip'];
+
+    /** Any table can be saved as these, a view somebody built on screen included. */
+    public const TABLE_FORMATS = ['csv', 'xlsx', 'pdf'];
+
+    /** And these, for a report whose columns are declared, which is what the file is checked against. */
+    public const DATA_FORMATS = [...self::TABLE_FORMATS, 'xml', 'json'];
 
     /**
      * @param  list<string>  $metrics  Analysis kind: the figures, by registry identifier.
@@ -119,7 +127,7 @@ final class ReportDefinition implements JsonSerializable
         public readonly ?string $sort = null,
         public readonly string $direction = 'desc',
         public readonly string $visualisation = 'table',
-        public readonly array $formats = self::FORMATS,
+        public readonly array $formats = self::TABLE_FORMATS,
         public readonly bool $respondsToTaxSwitch = false,
         public readonly bool $respondsToCurrency = true,
         public readonly string $methodology = '',
@@ -140,6 +148,18 @@ final class ReportDefinition implements JsonSerializable
          * and a list invites a definition to accumulate gates nobody can reason about.
          */
         public readonly ?string $alsoRequires = null,
+        /**
+         * The segments of the ledger this statement lays open, by `LedgerDisclosure`'s own names.
+         *
+         * A trial balance shows every account, so its reader has to be somebody who may open every
+         * segment. Leaving a segment out of the rows instead would give it away: what is missing is
+         * the total less what is shown.
+         *
+         * @var list<string>
+         */
+        public readonly array $ledgerSegments = [],
+        /** What kind of thing the finished file is, printed on it: one of `ArtifactClass`. */
+        public readonly string $artifactClass = ArtifactClass::MANAGEMENT_REPORT,
     ) {}
 
     /**
@@ -299,6 +319,10 @@ final class ReportDefinition implements JsonSerializable
         }
 
         if ($this->alsoRequires !== null && ! $user->hasPermission($this->alsoRequires)) {
+            return false;
+        }
+
+        if (array_diff($this->ledgerSegments, LedgerDisclosure::visibleTo($user)) !== []) {
             return false;
         }
 
@@ -471,6 +495,7 @@ final class ReportDefinition implements JsonSerializable
             'permission' => $this->permission,
             'sensitive_permission' => $this->sensitiveHint,
             'also_requires' => $this->alsoRequires,
+            'artifact_class' => $this->artifactClass,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'visualisation' => $this->visualisation,

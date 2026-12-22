@@ -46,6 +46,10 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\BooksAuditController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
+use App\Http\Controllers\Api\V1\Legal\ClosingDecisionController;
+use App\Http\Controllers\Api\V1\Legal\ClosingDocumentController;
+use App\Http\Controllers\Api\V1\Legal\ClosingFiguresController;
+use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
 use App\Http\Controllers\Api\V1\Legal\CompanyMailboxController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceEntityController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
@@ -56,6 +60,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceReportController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
@@ -101,6 +106,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
@@ -1003,6 +1009,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::delete('{reportSchedule}', [ReportScheduleController::class, 'destroy'])
                     ->whereNumber('reportSchedule')->name('destroy');
             });
+
+            // What a report's XML or JSON file looks like, for a program that has to read one.
+            Route::get('{report}/schema/{format}', [ReportController::class, 'shape'])
+                ->where(['report' => '[a-z_]+', 'format' => 'xml|json'])
+                ->name('shape');
 
             Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
                 ->middleware('throttle:analytics')
@@ -2595,6 +2606,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.tax-loss-schedule');
 
                 /*
+                 * What stands between the profit in the books and the taxable one. A modelled figure
+                 * to read, and an obligation's own grant to record, as on the registers above.
+                 */
+                Route::get('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-adjustments.index');
+                Route::post('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('entities.tax-adjustments.store');
+                Route::delete('tax-adjustments/{adjustment}', [LegalTaxAdjustmentController::class, 'destroy'])
+                    ->whereNumber('adjustment')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('tax-adjustments.destroy');
+
+                /*
                  * §11's continuous financial audit, walked through history.
                  *
                  * Under the entity, like the tax position and for the same reason: a historical
@@ -2764,6 +2792,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                 * Reports somebody puts together for an authority that has no form of its own here.
+                 * One is a stored question; every figure in it is asked for again on behalf of
+                 * whoever opens it, so these cost no more than the reports themselves do.
+                 */
+                Route::prefix('custom-reports')->name('custom-reports.')
+                    ->middleware('permission:reports.view')
+                    ->group(function (): void {
+                        Route::get('/', [CustomReportController::class, 'index'])->name('index');
+                        Route::post('/', [CustomReportController::class, 'store'])->name('store');
+                        Route::put('{report}', [CustomReportController::class, 'update'])
+                            ->whereNumber('report')->name('update');
+                        Route::delete('{report}', [CustomReportController::class, 'destroy'])
+                            ->whereNumber('report')->name('destroy');
+                        Route::get('{report}/run', [CustomReportController::class, 'run'])
+                            ->middleware('throttle:analytics')->whereNumber('report')->name('run');
+                        Route::post('{report}/export', [CustomReportController::class, 'export'])
+                            ->middleware(['permission:reports.export', 'throttle:exports'])
+                            ->whereNumber('report')->name('export');
+                    });
+
+                /*
                  * §12's closing workspace and §13's filing draft.
                  *
                  * Company-scoped, unlike the tax position next door: a close is of a set of books
@@ -2782,14 +2831,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *                                 cheaper address for either.
                  *   `legal.manage_obligations`    open a period, raise and settle a missing-data
                  *                                 entry, move the lifecycle, ask for a review.
-                 *   `legal.approve_actions`       ask for the final approval, and reopen an
+                 *   `legal.approve_closing`       give or refuse the final approval, and reopen an
                  *                                 approved period. Undoing a sign-off costs what
-                 *                                 making it cost, and `reauth` sits on both.
+                 *                                 making it cost, and `reauth` sits on both. No
+                 *                                 role ships with it.
+                 *   the reviewer named            record this one review. Checked by the approval
+                 *                                 gate, which also lets in whoever holds the
+                 *                                 obligation key, so there is no middleware here.
                  *
-                 * Nothing here submits anything. The approval stages are decided through the
-                 * existing `legal/approvals` routes, which is the one gate §2 allows; `ApprovalGate`
-                 * reads the deciding permission from the operation, so a middleware here would be a
-                 * second, coarser gate that could only ever disagree with it.
+                 * Nothing here submits anything. The stages are decided on the shared approval gate
+                 * whichever address is used: these, or the approvals page.
                  */
                 Route::prefix('closing')->name('closing.')->group(function (): void {
                     // Before `{period}`, so the literal segment is not read as an id.
@@ -2815,11 +2866,54 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('period')->name('review.request');
                     });
 
-                    // The two that undo or precede a sign-off: the grant no shipped role carries,
-                    // and the password typed again.
-                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                    Route::get('periods/{period}/packages', [ClosingPackageController::class, 'index'])
+                        ->whereNumber('period')->name('packages.index');
+                    Route::post('periods/{period}/packages', [ClosingPackageController::class, 'store'])
+                        ->middleware('throttle:exports')
+                        ->whereNumber('period')->name('packages.store');
+                    Route::get('packages/{package}/download', [ClosingPackageController::class, 'download'])
+                        ->whereNumber('package')->name('packages.download');
+                    Route::get('periods/{period}/tax-working-paper', [ClosingFiguresController::class, 'taxWorkingPaper'])
+                        ->whereNumber('period')->name('tax-working-paper');
+                    Route::get('periods/{period}/bank-and-cash', [ClosingFiguresController::class, 'bankAndCash'])
+                        ->whereNumber('period')->name('bank-and-cash');
+                    Route::get('periods/{period}/tax', [ClosingFiguresController::class, 'tax'])
+                        ->whereNumber('period')->name('tax');
+
+                    Route::get('periods/{period}/documents', [ClosingDocumentController::class, 'index'])
+                        ->whereNumber('period')->name('documents.index');
+                    // By id alone, so somebody who attached a file and has since lost the company is
+                    // told it is withheld instead of being told it never existed.
+                    Route::get('documents/{document}', [ClosingDocumentController::class, 'show'])
+                        ->whereNumber('document')->name('documents.show');
+                    Route::get('documents/{document}/download', [ClosingDocumentController::class, 'download'])
+                        ->whereNumber('document')->name('documents.download');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::get('periods/{period}/reviewers', [ClosingDecisionController::class, 'reviewers'])
+                            ->whereNumber('period')->name('reviewers');
+                        Route::put('periods/{period}/reviewer', [ClosingDecisionController::class, 'assignReviewer'])
+                            ->whereNumber('period')->name('reviewer.assign');
+                        Route::put('periods/{period}/findings/{check}/explanation', [ClosingDecisionController::class, 'explain'])
+                            ->whereNumber('period')->name('findings.explain');
+                        Route::delete('periods/{period}/findings/{check}/explanation', [ClosingDecisionController::class, 'withdrawExplanation'])
+                            ->whereNumber('period')->name('findings.withdraw');
+                        Route::post('periods/{period}/documents', [ClosingDocumentController::class, 'store'])
+                            ->whereNumber('period')->name('documents.store');
+                        Route::delete('documents/{document}', [ClosingDocumentController::class, 'destroy'])
+                            ->whereNumber('document')->name('documents.destroy');
+                        // Asking for the approval grants nothing. Giving it does.
                         Route::post('periods/{period}/approval', [ClosingController::class, 'requestApproval'])
                             ->whereNumber('period')->name('approval.request');
+                    });
+
+                    Route::post('periods/{period}/review/decision', [ClosingDecisionController::class, 'decideReview'])
+                        ->whereNumber('period')->middleware('reauth')->name('review.decide');
+
+                    // The grant no shipped role carries, and the password typed again.
+                    Route::middleware(['permission:legal.approve_closing', 'reauth'])->group(function (): void {
+                        Route::post('periods/{period}/approval/decision', [ClosingDecisionController::class, 'decideApproval'])
+                            ->whereNumber('period')->name('approval.decide');
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
                             ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
                     });

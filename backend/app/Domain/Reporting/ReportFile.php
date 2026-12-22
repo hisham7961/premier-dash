@@ -20,7 +20,9 @@ use App\Domain\Reporting\Definition\RecordSource;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportColumn;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Definition\RuleReports;
 use App\Domain\Reporting\Definition\StatusLabels;
+use App\Domain\Reporting\Files\ReportShape;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Generator;
@@ -59,6 +61,7 @@ final class ReportFile
         private readonly ReportExecutor $executor,
         private readonly QueryEngine $engine,
         private readonly ReportAvailability $availability,
+        private readonly RuleReports $rules,
     ) {}
 
     /**
@@ -69,7 +72,11 @@ final class ReportFile
      *     types: list<string>,
      *     headers: list<string>,
      *     rows: Generator,
-     *     notes: list<string>
+     *     notes: list<string>,
+     *     class: string,
+     *     shape: ?ReportShape,
+     *     about: array{entity?: ?string, rules?: ?string},
+     *     unavailable?: bool
      * }
      */
     public function build(ReportDefinition $report, array $filters, User $user, string $locale = 'en'): array
@@ -77,7 +84,14 @@ final class ReportFile
         $arabic = $locale === 'ar';
         $title = $arabic ? $report->labelAr : $report->label;
 
-        $check = $this->availability->check($report->requires);
+        $days = $this->range($filters);
+        [$from, $to] = [$days->start->toDateString(), $days->end->toDateString()];
+        $check = $this->availability->checkFor($report, $from, $to);
+        $about = [
+            'class' => $report->artifactClass,
+            'shape' => $report->isAnalysis() ? null : ReportShape::of($report),
+            'about' => in_array($report->id, RuleReports::ALL, true) ? $this->rules->about($report->id, $from, $to, $arabic) : [],
+        ];
 
         if (! $check['available']) {
             // A file that says why it is empty, rather than an empty file. Someone opening a
@@ -92,12 +106,14 @@ final class ReportFile
                     yield [(string) ($arabic ? $check['reason_ar'] : $check['reason'])];
                 })(),
                 'notes' => $this->notes($report, $filters, $arabic, $check),
+                'unavailable' => true,
+                ...$about,
             ];
         }
 
-        return $report->isAnalysis()
+        return $about + ($report->isAnalysis()
             ? $this->analysis($report, $filters, $user, $arabic, $title, $check)
-            : $this->records($report, $filters, $user, $arabic, $title, $check);
+            : $this->records($report, $filters, $user, $arabic, $title, $check));
     }
 
     /**
@@ -134,6 +150,10 @@ final class ReportFile
 
             foreach (self::walk($query, self::PAGE) as $model) {
                 yield self::line($executor->cells($map($model), $columns, $currency), $columns, $arabic);
+            }
+
+            foreach ($shape['closing'] === null ? [] : ($shape['closing'])() as $row) {
+                yield self::line($executor->cells($row, $columns, $currency), $columns, $arabic);
             }
         })();
 
@@ -391,7 +411,7 @@ final class ReportFile
      * @param  list<ReportColumn>  $columns
      * @return list<string>
      */
-    private static function line(array $cells, array $columns, bool $arabic): array
+    public static function line(array $cells, array $columns, bool $arabic): array
     {
         return array_map(
             static function (ReportColumn $column) use ($cells, $arabic): string {

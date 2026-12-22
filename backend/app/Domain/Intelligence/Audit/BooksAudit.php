@@ -241,19 +241,24 @@ final class BooksAudit
         // the tax engine is one — and a scope passed in one hand while another hand reads a
         // different one is how a figure from a company the reader has no access to ends up in
         // their audit. Resolving against `$scope->companyIds` intersects server-side, so this
-        // can only ever narrow.
-        app(CompanyContext::class)->resolve($reader, $scope->companyIds);
+        // can only ever narrow. It is put back afterwards: an audit of one company must not decide
+        // the scope of everything else the request still has to answer.
+        $companies = app(CompanyContext::class);
 
-        // And the checks are handed that intersection, not what the caller asked for.
-        return $this->report(
-            $scope->within(app(CompanyContext::class)->ids()),
-            $only === null ? $this->checks : array_values(array_filter(
-                $this->checks,
-                static fn (LedgerCheck $check): bool => in_array($check->key(), $only, true),
-            )),
-            static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
-            static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
-        );
+        return $companies->preserving(function () use ($companies, $scope, $reader, $only): array {
+            $companies->resolve($reader, $scope->companyIds);
+
+            // The checks are handed that intersection, not what the caller asked for.
+            return $this->report(
+                $scope->within($companies->ids()),
+                $only === null ? $this->checks : array_values(array_filter(
+                    $this->checks,
+                    static fn (LedgerCheck $check): bool => in_array($check->key(), $only, true),
+                )),
+                static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
+                static fn (array $evidence): array => Evidence::allShownTo($reader, $evidence),
+            );
+        });
     }
 
     /**
@@ -272,7 +277,7 @@ final class BooksAudit
      */
     public function runForTheBooks(AuditScope $scope): array
     {
-        return $this->report(
+        return app(CompanyContext::class)->runOver($scope->companyIds, fn (): array => $this->report(
             $scope,
             array_values(array_filter(
                 $this->checks,
@@ -280,7 +285,7 @@ final class BooksAudit
             )),
             static fn (): bool => true,
             Evidence::allShownToNobody(...),
-        );
+        ));
     }
 
     /**

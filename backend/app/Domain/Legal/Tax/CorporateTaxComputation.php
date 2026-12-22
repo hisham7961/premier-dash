@@ -1,0 +1,386 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Tax;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Closing\ClosingScope;
+use App\Domain\Legal\Closing\FiscalAnchor;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Rules\RatesForEntity;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Money\Money;
+use App\Models\Company;
+use App\Models\LegalEntity;
+use App\Models\LegalTaxAdjustment;
+use App\Models\LegalTaxPeriodResult;
+use Carbon\CarbonImmutable;
+
+/**
+ * From the profit in the books to the tax on it: each adjustment, the losses, the rate.
+ *
+ * The profit is handed in as the finance figures state it and is not worked out again here. Every
+ * adjustment stands on a line of its own with the approved rule that makes it, and one with no
+ * rule, or whose amount nobody knows, is unknown. The taxable profit and the tax are then unknown
+ * too: a liability with a hole in it is not one.
+ *
+ * An approved rule nobody has recorded an amount for is on the list as well. That the law puts
+ * fines back onto the profit is known; that there were none is something a person has to say.
+ */
+final class CorporateTaxComputation
+{
+    public const KIND = 'corporate_tax';
+
+    public const ACCOUNTING_PROFIT = 'accounting_profit';
+
+    public const TAXABLE_PROFIT = 'taxable_profit';
+
+    public const CHARGE = 'tax_on_profit';
+
+    public const DUE = 'corporate_tax_due';
+
+    /** The figures of it that something else may name. */
+    public const FIGURES = [self::ACCOUNTING_PROFIT, self::TAXABLE_PROFIT, self::CHARGE, self::DUE];
+
+    public function __construct(
+        private readonly TaxAdjustments $adjustments,
+        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly RatesForEntity $rates = new RatesForEntity,
+        private readonly LossSchedule $losses = new LossSchedule,
+        private readonly CreditLines $credits = new CreditLines,
+    ) {}
+
+    /** @param  Metric  $profit  the period's net profit, as the finance figures state it */
+    public function of(Company $book, LegalEntity $entity, string $from, string $to, Metric $profit): TaxComputation
+    {
+        $currency = strtoupper((string) $book->currency_code);
+
+        if ($entity->jurisdiction_id === null) {
+            return TaxComputation::refused(
+                self::KIND, $from, $to, $currency, 'no_jurisdiction',
+                'This legal entity names no country or place, so no rule applies to it.',
+                'لا يحدّد هذا الكيان القانوني دولةً أو مكاناً، فلا تنطبق عليه قاعدة.',
+            );
+        }
+
+        $jurisdiction = (int) $entity->jurisdiction_id;
+
+        if ($this->rates->all($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null) === []) {
+            return TaxComputation::refused(
+                self::KIND, $from, $to, $currency, 'no_approved_rate',
+                'No approved rule states a tax on profit for this place on the last day of this period.',
+                'لا توجد قاعدة معتمدة تنصّ على ضريبة على الأرباح في هذا المكان في آخر يوم من هذه الفترة.',
+            );
+        }
+
+        $accounting = new TaxComputationLine(
+            self::ACCOUNTING_PROFIT, TaxComputationLine::LINE, 'Net profit in the books', 'صافي الربح في الدفاتر', $profit,
+            how: 'As the profit and loss for the same period states it.', howAr: 'كما يرد في قائمة الدخل للفترة نفسها.',
+        );
+
+        $adjusting = $this->adjusting($entity, $book, $jurisdiction, $from, $to);
+        $before = TaxComputation::total(
+            [$accounting, ...$adjusting], $currency,
+            'The profit in the books with each adjustment above.', 'الربح في الدفاتر بعد كل تعديل أعلاه.',
+        );
+
+        $setOff = $this->setOff($entity, $jurisdiction, $from, $to, $before);
+        $taxable = TaxComputation::total(
+            [new TaxComputationLine('before', TaxComputationLine::LINE, '', '', $before), $setOff], $currency,
+            'The adjusted profit less the losses set against it.', 'الربح المعدَّل ناقص الخسائر المقابَلة به.',
+        );
+
+        $charge = $this->charge($entity, $jurisdiction, $from, $to, $taxable);
+        [$credits, $counted] = $this->credits->against($entity, TaxType::CORPORATE_INCOME, $from, $to, $currency, $charge->amount ?? $taxable);
+
+        return new TaxComputation(self::KIND, $from, $to, $currency, [
+            ...self::aboutThePeriod($book, $from, $to),
+            TaxComputationLine::heading('profit', 'From the profit in the books to the taxable profit', 'من الربح في الدفاتر إلى الربح الخاضع للضريبة'),
+            $accounting,
+            ...$adjusting,
+            new TaxComputationLine('profit_before_losses', TaxComputationLine::TOTAL, 'Profit before losses', 'الربح قبل الخسائر', $before),
+            $setOff,
+            new TaxComputationLine(self::TAXABLE_PROFIT, TaxComputationLine::TOTAL, 'Taxable profit', 'الربح الخاضع للضريبة', $taxable),
+            ...$this->onRecord($entity, $jurisdiction, $from, $to, $before),
+            TaxComputationLine::heading('tax', 'Tax', 'الضريبة'),
+            $charge,
+            ...$credits,
+            $this->due($entity, $charge->amount ?? $taxable, $counted),
+        ]);
+    }
+
+    /** @return list<TaxComputationLine> */
+    private function adjusting(LegalEntity $entity, Company $book, int $jurisdiction, string $from, string $to): array
+    {
+        $recorded = $this->adjustments->standing($entity, (int) $book->id, $from, $to);
+        $lines = [];
+
+        foreach (LegalTaxAdjustment::DIRECTIONS as $direction) {
+            $rules = [];
+
+            foreach ($this->rates->all($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, TaxAdjustments::basisOf($direction)) as $rule) {
+                $rules[$rule['key']] = $rule;
+            }
+
+            $unanswered = $rules;
+
+            foreach ($recorded->where('direction', $direction) as $row) {
+                $lines[] = $this->adjustment($row, $rules[(string) $row->rule_key] ?? null);
+                unset($unanswered[(string) $row->rule_key]);
+            }
+
+            foreach ($unanswered as $rule) {
+                if ($rule['verdict'] === RuleEvaluator::NO) {
+                    continue;
+                }
+
+                $lines[] = new TaxComputationLine(
+                    'rule:'.$rule['key'], TaxComputationLine::LINE, $rule['title'], $rule['title_ar'],
+                    $rule['verdict'] === RuleEvaluator::YES
+                        ? Metric::unavailable(
+                            Unavailable::NOBODY_RECORDED_IT,
+                            'An approved rule makes this adjustment and nobody has recorded what it applies to in this period. Nought has to be recorded too.', [],
+                            'تنصّ قاعدة معتمدة على هذا التعديل ولم يسجّل أحد ما ينطبق عليه في هذه الفترة. والصفر أيضاً يجب تسجيله.',
+                        )
+                        : RatesForEntity::notSettled($rule),
+                    null, $rule['rate'], $rule['key'], $rule['version_id'],
+                );
+            }
+        }
+
+        return $lines;
+    }
+
+    /** @param  array{key: string, title: string, title_ar: string, version_id: int|null, rate: string|null, verdict: string, missing: list<string>, clash: bool}|null  $rule */
+    private function adjustment(LegalTaxAdjustment $row, ?array $rule): TaxComputationLine
+    {
+        $about = $row->money()?->rounded();
+        $base = $about === null
+            ? Metric::unavailable(Unavailable::NOBODY_RECORDED_IT)
+            : Metric::ok($about);
+
+        if ($rule === null || $rule['verdict'] !== RuleEvaluator::YES || $rule['version_id'] === null || $about === null) {
+            return new TaxComputationLine(
+                'adjustment:'.$row->id, TaxComputationLine::LINE, (string) $row->name, (string) $row->name,
+                match (true) {
+                    $rule === null => self::withoutARule($row),
+                    $rule['verdict'] !== RuleEvaluator::YES || $rule['version_id'] === null => RatesForEntity::notSettled($rule),
+                    default => $base,
+                },
+                $base, $rule['rate'] ?? null, $row->rule_key, $rule['version_id'] ?? null,
+            );
+        }
+
+        $share = TaxComputation::shareOf($about, (string) $rule['rate']);
+        $added = $row->direction === LegalTaxAdjustment::ADDED_BACK;
+        $worked = $about->toDecimalString().' '.$row->currency_code;
+
+        return new TaxComputationLine(
+            'adjustment:'.$row->id, TaxComputationLine::LINE, (string) $row->name, (string) $row->name,
+            Metric::estimated(
+                $added ? $share : $share->negated(),
+                $added ? 'Put back onto the profit.' : 'Left out of the profit.', [],
+                $added ? 'مضاف إلى الربح.' : 'مستبعد من الربح.',
+            ),
+            $base, $rule['rate'], $row->rule_key, $rule['version_id'],
+            $worked.' at '.$rule['rate'].'% by rule '.$rule['key'].', version '.$rule['version_id'].'. '.$row->basis,
+            $worked.' بنسبة '.$rule['rate'].'% وفق القاعدة '.$rule['key'].'، الإصدار '.$rule['version_id'].'. '.$row->basis,
+        );
+    }
+
+    private static function withoutARule(LegalTaxAdjustment $row): Metric
+    {
+        return $row->rule_key === null
+            ? Metric::unavailable(
+                Unavailable::NO_RATE_RULE_IN_FORCE,
+                'No approved rule is named for this adjustment, so how much of it counts is not known.', [],
+                'لم تُحدَّد قاعدة معتمدة لهذا التعديل، فلا يُعرف كم منه يُحتسب.',
+            )
+            : Metric::unavailable(
+                Unavailable::NO_RATE_RULE_IN_FORCE,
+                'The rule this was recorded under is not one that governs this period.', [],
+                'القاعدة التي سُجِّل بموجبها هذا التعديل لا تحكم هذه الفترة.',
+            );
+    }
+
+    /** Losses of earlier periods set against this one's profit. */
+    private function setOff(LegalEntity $entity, int $jurisdiction, string $from, string $to, Metric $before): TaxComputationLine
+    {
+        $line = static fn (Metric $amount, ?Metric $base = null, ?array $rule = null, ?string $how = null, ?string $howAr = null): TaxComputationLine => new TaxComputationLine(
+            'losses', TaxComputationLine::LINE, 'Losses of earlier periods', 'خسائر فترات سابقة',
+            $amount, $base, null, $rule['rule_key'] ?? null, $rule['rule_version_id'] ?? null, $how, $howAr,
+        );
+        $result = $before->money()?->rounded();
+
+        if ($result === null) {
+            return $line($before);
+        }
+
+        $set = count(EntityBooks::verifiedCompanies($entity)) > 1
+            ? Metric::unavailable(
+                Unavailable::RULES_DO_NOT_SETTLE_IT,
+                'This entity keeps more than one set of books, and nothing says which of them its earlier losses belong to.', [],
+                'يمسك هذا الكيان أكثر من مجموعة دفاتر، ولا يبيّن شيء لأيها تعود خسائره السابقة.',
+            )
+            : $this->losses->setAgainst($entity, $jurisdiction, TaxType::CORPORATE_INCOME, $from, $to, $result);
+
+        if ($set instanceof Metric) {
+            return $line($set);
+        }
+
+        $opening = $set['opening']->rounded();
+        $used = $set['utilised']->rounded();
+        $begins = $set['begins'] !== null && $set['begins']['is_complete'] !== true
+            ? [' '.$set['begins']['note'], ' '.$set['begins']['note_ar']] : ['', ''];
+
+        return $line(
+            Metric::estimated($used->negated(), 'From the recorded results of earlier periods and the approved relief.', [], 'من النتائج المسجَّلة للفترات السابقة والقاعدة المعتمدة لترحيل الخسائر.'),
+            Metric::estimated($opening, 'Unused losses at the start of this period.', [], 'الخسائر غير المستخدمة عند بداية هذه الفترة.'),
+            $set['rules'][0] ?? null,
+            ($opening->isZero()
+                ? 'No unused loss is carried into this period.'
+                : $opening->toDecimalString().' '.$result->currency.' was carried in, and '.$used->toDecimalString().' of it is used here.').$begins[0],
+            ($opening->isZero()
+                ? 'لا خسارة غير مستخدمة مرحَّلة إلى هذه الفترة.'
+                : 'المرحَّل إلى هذه الفترة '.$opening->toDecimalString().' '.$result->currency.'، يُستخدم منه هنا '.$used->toDecimalString().'.').$begins[1],
+        );
+    }
+
+    private function charge(LegalEntity $entity, int $jurisdiction, string $from, string $to, Metric $taxable): TaxComputationLine
+    {
+        $line = static fn (Metric $amount, ?array $rate = null, ?string $how = null, ?string $howAr = null): TaxComputationLine => new TaxComputationLine(
+            self::CHARGE, TaxComputationLine::LINE, 'Tax on the taxable profit', 'الضريبة على الربح الخاضع لها',
+            $amount, $taxable, $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null, $how, $howAr,
+        );
+
+        $rate = $this->rateChangedInside($jurisdiction, $from, $to) ?? $this->rates->one($entity, $jurisdiction, $to, TaxType::CORPORATE_INCOME, null, [
+            'Approved rules state a tax on profit here and none of them covers this entity.',
+            'تنصّ القواعد المعتمدة هنا على ضريبة على الأرباح ولا تنطبق أيٌّ منها على هذا الكيان.',
+        ]);
+
+        if ($rate instanceof Metric) {
+            return $line($rate);
+        }
+
+        $profit = $taxable->money()?->rounded();
+
+        if ($profit === null) {
+            return $line($taxable, $rate);
+        }
+
+        if (! $profit->isPositive()) {
+            return $line(Metric::estimated(
+                Money::zero($profit->currency), 'There is no profit for the rate to be charged on.', [], 'لا يوجد ربح تُحتسب عليه النسبة.',
+            ), $rate, 'There is no profit for the rate to be charged on.', 'لا يوجد ربح تُحتسب عليه النسبة.');
+        }
+
+        return $line(
+            Metric::estimated(TaxComputation::shareOf($profit, $rate['rate']), 'The approved rate on the taxable profit.', [], 'النسبة المعتمدة على الربح الخاضع للضريبة.'),
+            $rate,
+            $profit->toDecimalString().' '.$profit->currency.' at '.$rate['rate'].'% by rule '.$rate['rule_key'].', version '.$rate['rule_version_id'].'.',
+            $profit->toDecimalString().' '.$profit->currency.' بنسبة '.$rate['rate'].'% وفق القاعدة '.$rate['rule_key'].'، الإصدار '.$rate['rule_version_id'].'.',
+        );
+    }
+
+    /** A year that straddles two rates is charged by a rule of its own, and none here states one. */
+    private function rateChangedInside(int $jurisdiction, string $from, string $to): ?Metric
+    {
+        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::CORPORATE_INCOME, null));
+
+        if (count($stretches) === 1) {
+            return null;
+        }
+
+        $on = $stretches[1]['from'];
+
+        return Metric::unavailable(
+            Unavailable::RULES_DO_NOT_SETTLE_IT,
+            'The approved rate of this tax changed on '.$on.', inside this period, and no approved rule says how a period that straddles the change is charged.', [],
+            'تغيّرت النسبة المعتمدة لهذه الضريبة في '.$on.' داخل هذه الفترة، ولا توجد قاعدة معتمدة تبيّن كيف تُحتسب الضريبة على فترة يتخلّلها التغيير.',
+        );
+    }
+
+    private function due(LegalEntity $entity, Metric $charge, Metric $credits): TaxComputationLine
+    {
+        $books = count(EntityBooks::verifiedCompanies($entity));
+
+        $due = match (true) {
+            $charge->money() === null => Metric::unavailable(
+                Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
+                'Something above is not settled, so there is no final liability to state.', [],
+                'أمر أعلاه لم يُحسم، فلا توجد مستحقات نهائية تُذكر.',
+            ),
+            $credits->money() === null => $credits,
+            default => Metric::estimated(
+                $charge->money()->minus($credits->money()),
+                'The tax on the profit less the credits counted.'.($books > 1 ? ' For these books alone: the entity keeps '.$books.' sets, and its tax covers all of them.' : ''), [],
+                'الضريبة على الربح ناقص الائتمانات المحتسبة.'.($books > 1 ? ' لهذه الدفاتر وحدها، فالكيان يمسك '.$books.' مجموعات من الدفاتر وضريبته تشملها جميعاً.' : ''),
+            ),
+        };
+
+        return new TaxComputationLine(self::DUE, TaxComputationLine::TOTAL, 'Tax on profit after credits', 'الضريبة على الأرباح بعد الائتمانات', $due, how: $due->basis, howAr: $due->basisAr);
+    }
+
+    /**
+     * What somebody recorded and had approved as this period's result, beside what is worked out here.
+     *
+     * @return list<TaxComputationLine>
+     */
+    private function onRecord(LegalEntity $entity, int $jurisdiction, string $from, string $to, Metric $computed): array
+    {
+        $entry = LegalTaxPeriodResult::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('jurisdiction_id', $jurisdiction)
+            ->where('tax_type', TaxType::CORPORATE_INCOME)
+            ->whereDate('period_from', $from)
+            ->whereDate('period_to', $to)
+            ->current()
+            ->first();
+
+        if (! $entry instanceof LegalTaxPeriodResult) {
+            return [];
+        }
+
+        $recorded = $entry->money()->rounded();
+        $mine = $computed->money()?->rounded();
+        $agrees = $mine !== null && $mine->currency === $recorded->currency && $mine->minus($recorded)->isZero();
+
+        return [new TaxComputationLine(
+            'result_on_record', TaxComputationLine::MEMO, 'Result approved on the register', 'النتيجة المعتمدة في السجل',
+            Metric::estimated($recorded, (string) $entry->basis, [], (string) $entry->basis_ar),
+            how: $agrees ? 'It agrees with the profit before losses above.' : 'It is not the same as the profit before losses above. One of the two needs correcting.',
+            howAr: $agrees ? 'تتفق مع الربح قبل الخسائر أعلاه.' : 'لا تطابق الربح قبل الخسائر أعلاه، ويحتاج أحدهما إلى تصحيح.',
+        )];
+    }
+
+    /**
+     * Whether the period is a whole tax year, where that is known.
+     *
+     * @return list<TaxComputationLine>
+     */
+    private static function aboutThePeriod(Company $book, string $from, string $to): array
+    {
+        $anchor = FiscalAnchor::for($book, CarbonImmutable::parse($to));
+
+        if ($anchor === null) {
+            return [new TaxComputationLine(
+                'period', TaxComputationLine::MEMO, 'Tax year', 'السنة الضريبية',
+                how: 'Nobody has verified when this entity\'s year starts, so whether '.$from.' to '.$to.' is a whole one is not known.',
+                howAr: 'لم يتحقق أحد من بداية سنة هذا الكيان، فلا يُعرف هل المدة من '.$from.' إلى '.$to.' سنة كاملة.',
+            )];
+        }
+
+        $year = ClosingScope::containing(ClosingScope::YEAR, CarbonImmutable::parse($to), $anchor);
+        [$first, $last] = [$year['start']->toDateString(), $year['end']->toDateString()];
+
+        return $first === $from && $last === $to ? [] : [new TaxComputationLine(
+            'period', TaxComputationLine::MEMO, 'Part of a tax year', 'جزء من سنة ضريبية',
+            how: 'This entity\'s year runs from '.$first.' to '.$last.', so this is not a whole year\'s tax.',
+            howAr: 'تمتد سنة هذا الكيان من '.$first.' إلى '.$last.'، فهذه ليست ضريبة سنة كاملة.',
+        )];
+    }
+}

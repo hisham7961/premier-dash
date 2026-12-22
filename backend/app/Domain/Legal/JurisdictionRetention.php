@@ -87,6 +87,7 @@ final class JurisdictionRetention
          * should be told so and stopped, not have the entry silently detached from the only law
          * that explains it.
          */
+        'legal_tax_adjustments',
         'legal_tax_credits',
         'legal_tax_period_results',
         'legal_tax_provisions',

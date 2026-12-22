@@ -325,6 +325,16 @@ Schedule::command('premier:open-standing-tasks')
     ->onOneServer()
     ->description('Open the recurring legal tasks whose turn has come');
 
+// A signed close whose figures move is no longer signed, and it says so when somebody opens it. This
+// is for the ones nobody opens. Hourly, a quarter past, so it follows the reads from Odoo that move
+// figures instead of racing them.
+Schedule::command('premier:recheck-closes')
+    ->hourlyAt(16)
+    ->name('legal-closing-recheck')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Return a signed close to review where its figures have moved since');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();
