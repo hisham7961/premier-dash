@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Books\EntriesFile;
 use App\Domain\Legal\Books\EntriesImport;
 use App\Domain\Legal\Derived\OwnBooks;
+use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
 use App\Models\LegalAccountingEntry;
 use App\Models\LegalAccountingImport;
@@ -31,18 +32,20 @@ final class EntityBooksController extends EntityRecordController
         parent::__construct($audit);
     }
 
-    public function index(int $entity): JsonResponse
+    public function index(Request $request, int $entity): JsonResponse
     {
         if ($this->reach($entity) === null) {
             return $this->notFound();
         }
+
+        $records = $this->records($request);
 
         $rows = LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument'])
             ->where('legal_entity_id', $entity)->orderByDesc('id')->limit(100)->get();
         $needed = EntriesFile::needed();
 
         return response()->json([
-            'data' => $rows->map(fn (LegalAccountingImport $row): array => $this->present($row))->all(),
+            'data' => $rows->map(fn (LegalAccountingImport $row): array => $this->present($row, $records))->all(),
             'meta' => [
                 'source' => self::source(EntriesImport::sourceOf($entity)),
                 'columns' => array_map(static fn (string $column): array => [
@@ -54,12 +57,12 @@ final class EntityBooksController extends EntityRecordController
         ]);
     }
 
-    public function show(int $entity, int $import): JsonResponse
+    public function show(Request $request, int $entity, int $import): JsonResponse
     {
         $row = $this->reach($entity) === null ? null
             : LegalAccountingImport::query()->with(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument'])->where('legal_entity_id', $entity)->whereKey($import)->first();
 
-        return $row === null ? $this->notFound() : response()->json(['data' => $this->inFull($row)]);
+        return $row === null ? $this->notFound() : response()->json(['data' => $this->inFull($row, $this->records($request))]);
     }
 
     /** Read a file and show what is in it. Nothing counts until it is accepted. */
@@ -104,14 +107,14 @@ final class EntityBooksController extends EntityRecordController
             'rows_new' => (int) $import->rows_new, 'rows_repeated' => (int) $import->rows_repeated, 'rows_refused' => (int) $import->rows_refused,
         ], $this->actor($request));
 
-        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument']))], $status);
+        return response()->json(['data' => $this->inFull($import->load(['readBy', 'acceptedBy', 'closedBy', 'evidenceDocument']), $this->records($request))], $status);
     }
 
     /** @return array<string, mixed> */
-    private function inFull(LegalAccountingImport $import): array
+    private function inFull(LegalAccountingImport $import, EntityRecords $records): array
     {
         return [
-            ...$this->present($import),
+            ...$this->present($import, $records),
             'problems' => array_map(static function (array $found): array {
                 [$code, $column] = [...explode(':', (string) $found['problem'], 2), ''];
 
@@ -133,10 +136,8 @@ final class EntityBooksController extends EntityRecordController
     }
 
     /** @return array<string, mixed> */
-    private function present(LegalAccountingImport $import): array
+    private function present(LegalAccountingImport $import, EntityRecords $records): array
     {
-        $paper = $import->evidenceDocument;
-
         return [
             'id' => (int) $import->id,
             'file_name' => $import->file_name,
@@ -149,7 +150,7 @@ final class EntityBooksController extends EntityRecordController
             'may_be_accepted' => $import->state === LegalAccountingImport::READ && (int) $import->rows_refused === 0 && (int) $import->rows_new > 0,
             'rows' => ['read' => (int) $import->rows_read, 'new' => (int) $import->rows_new, 'repeated' => (int) $import->rows_repeated, 'refused' => (int) $import->rows_refused],
             'source_note' => $import->source_note,
-            'document' => $paper === null ? null : ['id' => (int) $paper->id, 'title' => $paper->title],
+            'document' => $records->paper($import->evidenceDocument),
             'read_by' => $import->readBy?->name,
             'read_at' => $import->created_at?->toIso8601String(),
             'accepted_by' => $import->acceptedBy?->name,

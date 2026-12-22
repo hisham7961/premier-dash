@@ -122,6 +122,12 @@ final class MinimumEvidence
         return self::facts()[$key][0] ?? self::notAsked()[$key][0] ?? self::IDENTITY;
     }
 
+    /** Whether a part of the record names people or accounts, so that a note about it may name them too. */
+    public static function namesParties(string $section): bool
+    {
+        return array_filter(self::factsIn($section), LegalFactKey::isSensitive(...)) !== [];
+    }
+
     /** @return list<string> every kind of fact in a section, asked for or not */
     public static function factsIn(string $section): array
     {

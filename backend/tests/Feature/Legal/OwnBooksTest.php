@@ -219,7 +219,7 @@ final class OwnBooksTest extends TestCase
     public function books_are_money_and_are_opened_by_whoever_may_read_money(): void
     {
         $this->booksAreKeptIn($this->entity);
-        $this->taken($this->entity, $this->sales());
+        $this->taken($this->entity, $this->sales(), ['evidence_document_id' => $this->paperOf($this->entity, 'bank_document', 'Statement of Example Partner')->id]);
 
         $noMoney = $this->granted([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], $this->entity);
         $this->actingAs($noMoney)->getJson($this->entityUrl($this->entity, 'books'))->assertForbidden();
@@ -227,7 +227,11 @@ final class OwnBooksTest extends TestCase
         $this->assertSame(['withheld', []], [$profile->json('data.position.own_books.state'), $profile->json('data.position.own_books.currencies')]);
 
         $reader = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW], $this->entity);
-        $this->actingAs($reader)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->assertJsonCount(1, 'data');
+        $read = $this->actingAs($reader)->getJson($this->entityUrl($this->entity, 'books'))->assertOk()->assertJsonCount(1, 'data')->json('data.0');
+        // The paper behind a file can name a party, and is titled only to whoever may read who they are.
+        $this->assertSame([null, true], [$read['document']['title'], $read['document']['title_masked']]);
+        $names = $this->granted([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], $this->entity);
+        $this->assertSame('Statement of Example Partner', $this->actingAs($names)->getJson($this->entityUrl($this->entity, 'books/'.$read['id']))->json('data.document.title'));
         $this->actingAs($reader)->post($this->entityUrl($this->entity, 'books'), [])->assertForbidden();
 
         // What is in the books is not in the trail of who did what.
@@ -283,14 +287,16 @@ final class OwnBooksTest extends TestCase
             "2026-02-10,BILL-1,2100,Payables,liability,Office,,250,AED\n";
     }
 
-    private function bring(LegalEntity $entity, string $content, string $name = 'books.csv'): TestResponse
+    /** @param  array<string, mixed>  $more */
+    private function bring(LegalEntity $entity, string $content, string $name = 'books.csv', array $more = []): TestResponse
     {
-        return $this->actingAs($this->clerk)->post($this->entityUrl($entity, 'books'), ['file' => UploadedFile::fake()->createWithContent($name, $content)], ['Accept' => 'application/json']);
+        return $this->actingAs($this->clerk)->post($this->entityUrl($entity, 'books'), ['file' => UploadedFile::fake()->createWithContent($name, $content), ...$more], ['Accept' => 'application/json']);
     }
 
-    private function taken(LegalEntity $entity, string $content): int
+    /** @param  array<string, mixed>  $more */
+    private function taken(LegalEntity $entity, string $content, array $more = []): int
     {
-        $id = $this->bring($entity, $content)->assertCreated()->json('data.id');
+        $id = $this->bring($entity, $content, more: $more)->assertCreated()->json('data.id');
         $this->actingAs($this->clerk)->postJson($this->entityUrl($entity, 'books/'.$id.'/accept'))->assertOk();
 
         return (int) $id;

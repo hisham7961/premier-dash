@@ -115,9 +115,12 @@ final class EntityOnboardingController extends EntityRecordController
     {
         /** @var LegalEntity $entity */
         $entity = $this->reach((int) $begun->legal_entity_id);
-        $gaps = Completeness::of(EntityOnADay::read($entity, $this->today()), $this->records($request)->mayReadParties());
+        $mayReadParties = $this->records($request)->mayReadParties();
+        $gaps = Completeness::of(EntityOnADay::read($entity, $this->today()), $mayReadParties);
         $said = $begun->steps ?? [];
-        $steps = array_map(static function (string $step) use ($gaps, $said): array {
+        $steps = array_map(static function (string $step) use ($gaps, $said, $mayReadParties): array {
+            // "Waiting for the other partner's papers" says who the other partner is.
+            $withheld = isset($said[$step]['note']) && ! $mayReadParties && MinimumEvidence::namesParties($step);
             $here = array_values(array_filter($gaps, static fn (Gap $gap): bool => $gap->section === $step));
             $short = array_values(array_filter($here, static fn (Gap $gap): bool => $gap->state !== Gap::HEALTHY));
 
@@ -125,7 +128,8 @@ final class EntityOnboardingController extends EntityRecordController
                 'key' => $step,
                 ...Words::name('legal_entities.sections.'.$step),
                 'state' => $said[$step]['state'] ?? Onboarding::OPEN,
-                'note' => $said[$step]['note'] ?? null,
+                'note' => $withheld ? null : ($said[$step]['note'] ?? null),
+                'note_masked' => $withheld,
                 'at' => $said[$step]['at'] ?? null,
                 'record' => Completeness::counted($here),
                 // By name, so that a part somebody called finished still says what it lacks.
