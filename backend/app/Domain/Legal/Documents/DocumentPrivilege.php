@@ -6,8 +6,10 @@ namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Models\LegalCase;
 use App\Models\LegalDocument;
+use App\Models\Notification;
 use App\Models\Scopes\PrivilegeScope;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -145,6 +147,10 @@ final class DocumentPrivilege
             if ($act === self::MARKED) {
                 DocumentReadings::takeLinesBack($versions);
             }
+
+            // So are the notices already given of the day it ends, which can name it.
+            Notification::query()->where('data->kind', 'document')->whereIn('data->record_id', array_map(strval(...), $versions))
+                ->update(['also_requires' => json_encode($act === self::MARKED ? [Permissions::LEGAL_VIEW_PRIVILEGED] : [], JSON_THROW_ON_ERROR)]);
 
             $this->audit->log($act, $document, [], [
                 'legal_entity_id' => (int) $document->legal_entity_id,
