@@ -84,6 +84,7 @@ final class LegalRuleApiTest extends TestCase
             ['turnover', 'taxable_turnover', 'purchases', 'taxable_purchases'],
             array_keys($response->json('data.derived_figures')),
         );
+        self::assertContains('rent', $response->json('data.cost_kinds'));
         // The two words a loss relief cannot be written without knowing.
         self::assertSame(['none', 'years', 'indefinite'], $response->json('data.carry_terms'));
         self::assertSame(['corporate_income'], $response->json('data.taxes_that_bear_losses'));

@@ -47,7 +47,7 @@ final class CheckResult implements JsonSerializable
     /** Nobody has said which accounts the check is about, which somebody who may name them can do. */
     public const ACCOUNTS_NOT_NAMED = 'accounts_not_named';
 
-    /** Nobody has said which parties, relationships or registrations the check is about. */
+    /** Nobody has said which parties, relationships or registrations the check is about, or what decides a rule. */
     public const NOT_CLASSIFIED = 'not_classified';
 
     /** No approved rule covers the question for this company and period. */

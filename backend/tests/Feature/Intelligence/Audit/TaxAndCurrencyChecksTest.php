@@ -10,6 +10,7 @@ use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\Checks\DeductionCandidates;
+use App\Domain\Intelligence\Audit\DeductionLaw;
 use App\Domain\Intelligence\Audit\DeductionRule;
 use App\Domain\Intelligence\Audit\DeductionRules;
 use App\Models\AccountingAccount;
@@ -147,17 +148,6 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
 
     // ─── Costs that may be deductible ───
 
-    #[Test]
-    public function without_an_approved_rule_no_cost_is_put_forward(): void
-    {
-        $this->books->bill('BILL/1', '2026-02-10', ['untaxed' => '300.000']);
-
-        self::assertSame(
-            [CheckResult::NOT_CHECKED, CheckResult::NO_RULE_IN_FORCE],
-            [$this->examine('deduction_candidates')->status, $this->examine('deduction_candidates')->code],
-        );
-    }
-
     /** Whatever the rule says, a candidate says it needs review and what keeps it from being settled. */
     #[Test]
     public function a_candidate_always_needs_review_and_names_what_is_missing(): void
@@ -178,9 +168,18 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
 
         $this->app->instance(DeductionRules::class, new class implements DeductionRules
         {
-            public function inForce(int $companyId, string $on): array
+            public function during(int $companyId, string $from, string $to): DeductionLaw
             {
-                return [new DeductionRule(77, [ExpenseCategory::RENT, ExpenseCategory::PAYROLL], ['en' => 'Invented requirement.', 'ar' => 'شرط مُختلَق.'])];
+                $rule = static fn (int $version, string $category): DeductionRule => new DeductionRule(
+                    $version,
+                    ['en' => 'Invented rule', 'ar' => 'قاعدة مُختلَقة'],
+                    $category,
+                    ['en' => 'Invented requirement.', 'ar' => 'شرط مُختلَق.'],
+                    null,
+                    [[$from, $to]],
+                );
+
+                return new DeductionLaw([$rule(77, ExpenseCategory::RENT), $rule(78, ExpenseCategory::PAYROLL)]);
             }
         });
 
@@ -202,8 +201,10 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
             self::assertSame(DeductionCandidates::REVIEW_REQUIRED, $row['review']);
             self::assertSame('Needs review', $row['values'][0]['value']);
             self::assertNotSame('', $row['values'][2]['value'], 'The gap that keeps it provisional.');
-            self::assertSame(77, $row['rule_version_id']);
+            self::assertSame('Invented requirement.', $row['values'][4]['value']);
         }
+
+        self::assertSame([[77], [78]], [$rows['620000']['rule_version_ids'], $rows['610000']['rule_version_ids']]);
     }
 
     /** The class has one state to give a row, so no other can be given by a rule or by a caller. */

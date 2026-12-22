@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Business\ExpenseCategory;
 use App\Domain\Legal\Rules\RuleOutcome;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -44,6 +45,13 @@ final class RuleOutcomeTest extends TestCase
             'carry_forward_years' => null,
             'carry_back_years' => 1,
             'cap' => 0,
+        ])];
+
+        yield 'a deductible cost with no limit stated' => [RuleOutcome::DEDUCTIBLE_COST, self::cost()];
+
+        yield 'a deductible cost the law limits' => [RuleOutcome::DEDUCTIBLE_COST, self::cost([
+            'restriction' => 'Half of it, by an invented law',
+            'restriction_ar' => 'نصفها، بموجب قانون مُختلَق',
         ])];
 
         yield 'a rate' => [RuleOutcome::RATE, [
@@ -119,6 +127,21 @@ final class RuleOutcomeTest extends TestCase
             'cap' => '60.5',
             'unit' => 'percent',
             'basis' => 'A fixture, and the law of nowhere',
+            ...$with,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @return array<string, mixed>
+     */
+    private static function cost(array $with = []): array
+    {
+        return [
+            'tax' => 'corporate_income',
+            'scope' => 'rent',
+            'evidence' => 'An invented lease in the company\'s name',
+            'evidence_ar' => 'عقد إيجار مُختلَق باسم الشركة',
             ...$with,
         ];
     }
@@ -363,6 +386,42 @@ final class RuleOutcomeTest extends TestCase
     public function a_loss_relief_says_exactly_what_it_allows(array $with, array $problems): void
     {
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::LOSS_RELIEF, self::relief($with)));
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, list<string>}> */
+    public static function costsThatSayTooLittleOrTooMuch(): iterable
+    {
+        yield 'no tax' => [['tax' => null], ['missing:tax']];
+        yield 'a tax on what is sold' => [['tax' => 'vat'], ['this_tax_is_not_on_a_profit:deductible_cost']];
+        yield 'no kind of cost' => [['scope' => null], ['missing:scope']];
+        yield 'a kind no account is ever given' => [['scope' => 'entertainment'], ['malformed:scope']];
+
+        // A rule that asks for nothing would read as a cost already allowed.
+        yield 'no word on what to show for it' => [['evidence' => null], ['missing:evidence']];
+        yield 'what to show for it in one language' => [['evidence_ar' => null], ['missing:evidence_ar']];
+        yield 'a limit in one language' => [['restriction' => 'Half of it'], ['needs_both_languages:restriction']];
+
+        // Nothing here may work out how much is deducted.
+        yield 'an amount' => [['amount' => '500'], ['unknown_field:amount']];
+        yield 'a verdict' => [['deductible' => true], ['unknown_field:deductible']];
+    }
+
+    /**
+     * @param  array<string, mixed>  $with
+     * @param  list<string>  $problems
+     */
+    #[Test]
+    #[DataProvider('costsThatSayTooLittleOrTooMuch')]
+    public function a_deductible_cost_says_what_to_look_at_and_never_what_is_allowed(array $with, array $problems): void
+    {
+        self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::DEDUCTIBLE_COST, self::cost($with)));
+    }
+
+    /** A rule about a kind no company can give an account would match nothing, and say so nowhere. */
+    #[Test]
+    public function the_costs_a_rule_may_name_are_the_kinds_an_account_is_sorted_into(): void
+    {
+        self::assertEqualsCanonicalizing(ExpenseCategory::all(), RuleOutcome::COSTS);
     }
 
     #[Test]
