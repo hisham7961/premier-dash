@@ -16,6 +16,7 @@ import 'correspondence_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'industries_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'tax_position_screen.dart';
@@ -54,6 +55,7 @@ enum LegalModule {
 
   audit(LegalGroup.audit, ['legal.view']),
 
+  industries(LegalGroup.industry, ['legal.view']),
   products(LegalGroup.industry, ['legal.view']),
   technology(LegalGroup.industry, ['legal.view']),
 
@@ -86,6 +88,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
+    industries => IndustriesScreen(auth: auth, filters: filters),
     products => ProductsScreen(auth: auth, filters: filters),
     documents => DocumentsScreen(auth: auth, filters: filters),
     // One page over two lists of areas; the server says which areas those are.

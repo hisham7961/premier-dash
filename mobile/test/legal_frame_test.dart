@@ -53,8 +53,6 @@ class _FakeStore extends SecureStore {
 const _stillToCome = {
   'status',
   'sources',
-  'industries',
-  'products',
   'crossBorder',
   'expansion',
   'simulator',

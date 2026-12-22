@@ -525,34 +525,6 @@ class RecordRow extends StatelessWidget {
   }
 }
 
-// ─── Records somebody stated ───
-
-/// Who stands behind a record, as a word of `legal.shared`.
-String provenanceOf(Json record) => record['is_confirmed'] == true
-    ? 'confirmed'
-    : record['provenance'] == 'ai_proposed'
-    ? 'suggested'
-    : 'stated';
-
-Signal provenanceSignal(Json record) => switch (provenanceOf(record)) {
-  'confirmed' => Signal.positive,
-  'suggested' => Signal.info,
-  _ => Signal.warning,
-};
-
-/// "Since 1 January 2025", or the days it began and stopped. Empty where neither is on record.
-String periodOf(BuildContext context, Json record) {
-  final strings = Strings.of(context);
-  final formats = formatsOf(context);
-
-  return switch ((record['effective_from'], record['effective_to'])) {
-    (final String from, final String to) => formats.range(from, to) ?? '',
-    (final String from, _) => strings('legal.shared.since', {'on': formats.date(from)}),
-    (_, final String to) => '${strings('legal.shared.until')} ${formats.date(to)}',
-    _ => '',
-  };
-}
-
 // ─── Small words ───
 
 /// Said where a panel has no rows: what would fill it, or what it means that nothing does.

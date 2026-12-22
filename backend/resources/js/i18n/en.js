@@ -4078,6 +4078,7 @@ export default {
             brings: { one: 'Brings {n} requirement', other: 'Brings {n} requirements' },
             bringsNothing: 'No approved rule brings it a requirement',
             notOnTheList: 'Written on a licence only. Rules find an activity by its name on the list, so this one is read by none.',
+            onLicenceOnly: 'On a licence only, by a name no rule reads',
             match: 'Record it by its name on the list',
             licences: 'On the licence',
             practice: 'In practice',

@@ -1,0 +1,134 @@
+/// Dated records about one thing: what each says, for how long, who stands behind it, and what a
+/// person can do to it once it exists.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
+import '../../../models/papers.dart';
+import '../../widgets/primitives.dart';
+import 'act_sheet.dart';
+import 'choosing.dart';
+import 'common_asks.dart' show today;
+import 'compliance_pieces.dart' show StateChip;
+import 'paper_pieces.dart';
+
+/// Who stands behind a record: a person who checked it, a person who only said it, or a model.
+({String words, Signal signal}) provenanceOf(Strings strings, Json record) => switch (record) {
+  {'is_confirmed': true} => (words: strings('legal.shared.confirmed'), signal: Signal.positive),
+  {'provenance': 'ai_proposed'} => (words: strings('legal.shared.suggested'), signal: Signal.info),
+  _ => (words: strings('legal.shared.stated'), signal: Signal.warning),
+};
+
+/// "Since 1 January 2025", or the days it began and stopped. Empty where neither is on record.
+String periodOf(BuildContext context, Json record) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+
+  return switch ((record['effective_from'], record['effective_to'])) {
+    (final String from, final String to) => formats.range(from, to) ?? '',
+    (final String from, _) => strings('legal.shared.since', {'on': formats.date(from)}),
+    (_, final String to) => '${strings('legal.shared.until')} ${formats.date(to)}',
+    _ => '',
+  };
+}
+
+class DatedRecord extends StatelessWidget {
+  const DatedRecord(
+    this.record, {
+    super.key,
+    required this.says,
+    this.note,
+    this.acts = const [],
+    this.done,
+  });
+
+  final Json record;
+  final String says;
+
+  /// What was written beside it, or what a reader has to know about it.
+  final String? note;
+
+  /// None for somebody who may only read.
+  final List<RecordAct?> acts;
+
+  /// What becomes of an answer on a page that is not one record.
+  final Future<void> Function(Object answer)? done;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (:words, :signal) = provenanceOf(Strings.of(context), record);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 3,
+      children: [
+        FigureRow(
+          start: ProseText(says, style: theme.textTheme.bodyLarge),
+          end: StateChip(words, signal),
+        ),
+        for (final line in [periodOf(context, record), note ?? ''])
+          if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
+        if (acts.nonNulls.isNotEmpty) ActRow(acts, done: done),
+      ],
+    );
+  }
+}
+
+/// What is done to a record once it exists. [send] takes what the form was answered with.
+class RecordActs {
+  const RecordActs(this.strings);
+
+  final Strings strings;
+
+  /// Says what it was checked against, which is what lets a rule read it.
+  RecordAct confirm(Future<Object?> Function(Json body) send, {bool proposed = false}) =>
+      RecordAct.asking(
+        strings(proposed ? 'legal.shared.accept' : 'legal.shared.confirm'),
+        () => AskSheet(
+          title: strings('legal.shared.confirmTitle'),
+          body: strings('legal.shared.confirmIntro'),
+          action: strings('legal.shared.confirm'),
+          asks: (_) => [
+            FormAsk.words(
+              'checked_against',
+              strings('legal.shared.checkedAgainst'),
+              required: true,
+            ),
+          ],
+          send: send,
+        ),
+      );
+
+  RecordAct end(Future<Object?> Function(Json body) send) => RecordAct.asking(
+    strings('legal.shared.end'),
+    () => AskSheet(
+      title: strings('legal.shared.endTitle'),
+      body: strings('legal.shared.endIntro'),
+      action: strings('legal.shared.end'),
+      held: {'last_day': today},
+      asks: (_) => [FormAsk.day('last_day', strings('legal.shared.lastDay'), required: true)],
+      send: send,
+    ),
+    quiet: true,
+  );
+
+  /// A suggestion nobody accepts stops on the day it is refused, or on its first day if that is
+  /// later.
+  RecordAct refuse(Json record, Future<Object?> Function(Json body) send) => RecordAct.asking(
+    strings('legal.shared.refuse'),
+    () => AskSheet(
+      title: strings('legal.shared.refuseTitle'),
+      body: strings('legal.shared.refuseIntro'),
+      action: strings('legal.shared.refuse'),
+      send: (_) {
+        final from = '${record['effective_from'] ?? ''}';
+
+        return send({'last_day': from.compareTo(today) > 0 ? from : today});
+      },
+    ),
+    quiet: true,
+  );
+}

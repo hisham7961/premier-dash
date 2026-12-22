@@ -252,8 +252,14 @@ class _EveryProduct extends StatelessWidget {
         return RecordRow(
           title: isolated('${row['name']}'),
           lines: [row['reference'] == null ? null : isolated('${row['reference']}')],
+          // What most rows say is said quietly, so that the ones with a file are seen.
+          end: held.isEmpty
+              ? Text(
+                  strings('legal.products.state.not_recorded'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                )
+              : null,
           chips: [
-            if (held.isEmpty) StateChip(strings('legal.products.state.not_recorded'), Signal.none),
             for (final square in held)
               StateChip(
                 strings('legal.products.inMarket', {
