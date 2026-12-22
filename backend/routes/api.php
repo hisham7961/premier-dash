@@ -47,10 +47,12 @@ use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
 use App\Http\Controllers\Api\V1\Legal\EntityLifecycleController;
+use App\Http\Controllers\Api\V1\Legal\EntityOnboardingController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
 use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
@@ -1221,6 +1223,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('permission:legal.manage_entities')->name('approval');
                 });
 
+                // Entering a company: where to begin and what was begun. Each part is then saved by
+                // the route any later change to it goes through.
+                Route::get('onboarding', [EntityOnboardingController::class, 'index'])->name('onboarding.index');
+                Route::post('onboarding', [EntityOnboardingController::class, 'store'])
+                    ->middleware('permission:legal.manage_entities')->name('onboarding.store');
+
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     // Before anybody saves a company, whether it is here already.
@@ -1260,6 +1268,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('capital');
                     Route::get('{entity}/lifecycle', [EntityLifecycleController::class, 'index'])
                         ->whereNumber('entity')->name('lifecycle.index');
+                    Route::get('{entity}/onboarding', [EntityOnboardingController::class, 'show'])
+                        ->whereNumber('entity')->name('onboarding.show');
+                    // What a company's own books say is recorded money, whoever keeps them.
+                    Route::whereNumber(['entity', 'import'])->middleware('permission:finance.view')->name('books.')->group(function (): void {
+                        Route::get('{entity}/books', [EntityBooksController::class, 'index'])->name('index');
+                        Route::get('{entity}/books/{import}', [EntityBooksController::class, 'show'])->name('show');
+                        Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                            Route::post('{entity}/books', [EntityBooksController::class, 'store'])->name('store');
+                            Route::post('{entity}/books/{import}/accept', [EntityBooksController::class, 'accept'])->name('accept');
+                            Route::post('{entity}/books/{import}/close', [EntityBooksController::class, 'close'])->name('close');
+                        });
+                    });
                     Route::get('{entity}/timeline', [EntityGovernanceController::class, 'timeline'])
                         ->whereNumber('entity')->name('timeline');
                     Route::get('{entity}/successions', [EntityGovernanceController::class, 'successions'])
@@ -1494,6 +1514,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/successions', [EntityGovernanceController::class, 'succeed'])->name('successions.store');
                             Route::post('{entity}/successions/{succession}/withdraw', [EntityGovernanceController::class, 'withdrawSuccession'])->name('successions.withdraw');
                         });
+
+                        Route::patch('{entity}/onboarding', [EntityOnboardingController::class, 'say'])
+                            ->whereNumber('entity')->name('onboarding.say');
+                        Route::post('{entity}/onboarding/finish', [EntityOnboardingController::class, 'finish'])
+                            ->whereNumber('entity')->name('onboarding.finish');
 
                         // Forming a company and closing one. The steps are work and prove nothing by
                         // themselves; `promotion` is refused until the registrar's paper is on file.

@@ -29,6 +29,8 @@ use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingEntry;
+use App\Models\LegalAccountingImport;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
@@ -54,6 +56,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalOnboarding;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
@@ -113,6 +116,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'request to a bank' => [LegalBankOpening::class, 'legal_entity_id'];
         yield 'what came of a decision' => [LegalGovernanceOutcome::class, 'legal_entity_id'];
         yield 'one company following another' => [LegalEntitySuccession::class, 'legal_entity_id'];
+        yield 'entering a company' => [LegalOnboarding::class, 'legal_entity_id'];
+        yield 'a file of its own books' => [LegalAccountingImport::class, 'legal_entity_id'];
+        yield 'an entry in its own books' => [LegalAccountingEntry::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
@@ -197,6 +203,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->changeFor($entity);
         $this->lifecycleFor($entity);
         $this->linksFor($entity);
+        $this->ownBooksFor($entity);
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
@@ -241,6 +248,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->changeFor($entity);
             $this->lifecycleFor($entity);
             $this->linksFor($entity);
+            $this->ownBooksFor($entity);
             $obligation = $this->obligationFor($entity);
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
@@ -820,6 +828,20 @@ final class LegalEntityIsolationTest extends TestCase
         LegalBankOpening::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id, 'bank_name' => 'Example Bank', 'requested_on' => '2026-01-01',
             'jurisdiction_id' => Jurisdiction::query()->firstOrCreate(['code' => 'ZZ'], ['level' => 'country', 'country_code' => 'ZZ', 'name' => 'Example place'])->id,
+        ]);
+    }
+
+    /** What somebody has begun to enter about a company, and one line of its own books. */
+    private function ownBooksFor(LegalEntity $entity): void
+    {
+        LegalOnboarding::query()->withoutLegalEntityScope()->create(['legal_entity_id' => $entity->id, 'way_in' => 'without_odoo', 'steps' => (object) []]);
+        $import = LegalAccountingImport::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'file_name' => 'books.csv', 'file_sha256' => hash('sha256', 'books'), 'currency' => 'ZZZ',
+            'state' => LegalAccountingImport::READ, 'rows_read' => 1, 'rows_new' => 1, 'rows_repeated' => 0, 'rows_refused' => 0, 'problems' => [],
+        ]);
+        LegalAccountingEntry::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id, 'legal_accounting_import_id' => $import->id, 'line' => 2, 'entry_date' => '2026-01-01',
+            'account_code' => '1', 'account_type' => 'income', 'debit' => '0', 'credit' => '1', 'currency' => 'ZZZ', 'digest' => hash('sha256', 'line'),
         ]);
     }
 

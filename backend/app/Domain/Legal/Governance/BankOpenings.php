@@ -113,6 +113,8 @@ final class BankOpenings
                 Statement::isDate($on) && $on > BusinessTime::today()->toDateString() ? 'not_yet:on' : null,
                 Statement::isDate($on) && $on < $since ? 'out_of_order:on' : null,
                 in_array($to, [LegalBankOpening::REFUSED, LegalBankOpening::WITHDRAWN], true) && $reason === null ? 'missing:reason' : null,
+                // The request keeps why it ended. What is said here before that would be kept nowhere.
+                $to === LegalBankOpening::IN_REVIEW && $reason !== null ? 'nothing_is_decided_yet:reason' : null,
             ]));
 
             if ($problems !== []) {

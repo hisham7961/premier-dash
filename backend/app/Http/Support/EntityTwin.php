@@ -9,11 +9,13 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnBooks;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Profile\ActivityComparison;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;
 use App\Domain\Legal\Profile\FiscalCalendar;
+use App\Domain\Legal\Profile\FiscalPeriod;
 use App\Domain\Legal\Profile\Gap;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
@@ -21,8 +23,10 @@ use App\Domain\Legal\Profile\RecordKind;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Money\Money;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
+use App\Models\LegalAccountingEntry;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -237,7 +241,41 @@ final readonly class EntityTwin
             // Two companies' books are added only where they are one entity's and one currency.
             'companies_counted' => $day->linkedCompanies,
             'companies_to_confirm' => $day->companiesToConfirm,
+            // What the company's own files say, for one that is not on Odoo. Beside the rest and
+            // never in it.
+            'own_books' => $this->ownBooks($day, $year, $mayReadBooks),
         ];
+    }
+
+    /** @return array{state: string, from: ?string, to: ?string, currencies: list<array<string, mixed>>} */
+    private function ownBooks(EntityOnADay $day, ?FiscalPeriod $year, bool $mayRead): array
+    {
+        $said = static fn (string $state, array $currencies = []): array => [
+            'state' => $state, 'from' => $year?->from->toDateString(), 'to' => $year === null ? null : $day->date, 'currencies' => $currencies,
+        ];
+
+        if (! $mayRead) {
+            return $said('withheld');
+        }
+
+        $any = LegalAccountingEntry::query()->accepted()->where('legal_entity_id', $day->entity->id);
+
+        if ($year === null) {
+            // There may be entries, and what year they belong to is not on record.
+            return $said($any->exists() ? 'no_year' : 'none');
+        }
+
+        $found = array_map(static fn (array $books): array => [
+            'currency' => $books['currency'],
+            'income' => Metric::ok(Money::of($books['income'], $books['currency'])),
+            'expenses' => Metric::ok(Money::of($books['expenses'], $books['currency'])),
+            'net' => Metric::ok(Money::of($books['income']->minus($books['expenses']), $books['currency'])),
+            'lines' => $books['lines'],
+            'first_on' => $books['from'],
+            'last_on' => $books['to'],
+        ], OwnBooks::between((int) $day->entity->id, $year->from->toDateString(), $day->date));
+
+        return $found === [] ? $said($any->exists() ? 'none_this_year' : 'none') : $said('read', $found);
     }
 
     /**

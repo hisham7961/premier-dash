@@ -94,6 +94,13 @@ return [
         'not_an_authority_there' => 'That authority has no say in that place.',
         'already_recorded' => 'This registration is already recorded for this company.',
         'held_by_another_entity' => 'Another company here holds this number. If they file together as a group, mark it as a group registration on both.',
+
+        // Entering a company.
+        'not_on_odoo' => 'A company that is not on Odoo has no Odoo company to choose.',
+        'say_why' => 'Say what it is waiting for, so whoever opens this next knows.',
+        'a_part_was_not_gone_through' => 'Some parts have not been opened yet. Go through each one, or say it is for later.',
+        'already_linked' => 'This Odoo company already belongs to this record.',
+        'company_belongs_to_another_legal_entity' => 'This Odoo company already has a record here.',
     ],
 
     // What the record is asked for, by part and by name.

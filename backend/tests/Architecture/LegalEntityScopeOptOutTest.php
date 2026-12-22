@@ -115,7 +115,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
      *   change. It queues work that derives its own boundary again.
      *
      * A method that both enumerated and wrote would be one that picked its own scope and then acted
-     * on it, which is the shape neither kind permits.
+     * on it, which is the shape neither kind permits. One thing here does that and says so:
+     *
+     * - **`run_by_hand`** — a command about the installation and not about a reader, run once by
+     *   somebody at a terminal. It writes nothing unless told to, in the name of a person whose
+     *   permission it asks for, and nothing schedules it.
      *
      * @var array<string, array{kinds: list<string>, why: string}>
      */
@@ -142,6 +146,18 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
         ],
+        'Console/Commands/RaiseLicenceRenewals.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A licence comes near its end because a day has passed, so nobody is signed in and '
+                .'nothing about the company has changed. This reads the ids of the registered companies '
+                .'and queues one look for each, which is held to that company and to nothing else.',
+        ],
+        'Console/Commands/BringInExistingCompanies.php::handle' => [
+            'kinds' => ['run_by_hand'],
+            'why' => 'Gives each company that was here before there were legal records one of its own. '
+                .'It is about every company there is, so no reader\'s scope answers it. It says what it '
+                .'would do and writes nothing until it is told to, and it can be undone.',
+        ],
         'Jobs/ReevaluateAfterChange.php::handle' => [
             'kinds' => ['given_its_subject'],
             'why' => 'One entity and one change to it, both by the id the writer\'s own scope had just '
@@ -152,7 +168,7 @@ final class LegalEntityScopeOptOutTest extends TestCase
     ];
 
     /** @var list<string> */
-    private const LIFT_KINDS = ['given_its_subject', 'enumerates'];
+    private const LIFT_KINDS = ['given_its_subject', 'enumerates', 'run_by_hand'];
 
     #[Test]
     public function every_place_that_drops_the_legal_entity_scope_is_named_here(): void
@@ -388,6 +404,23 @@ final class LegalEntityScopeOptOutTest extends TestCase
                     .'forbid: queue the work instead, so its boundary is derived again.',
                 );
             }
+        }
+    }
+
+    #[Test]
+    public function a_lift_run_by_hand_is_a_command_nobody_schedules_and_writes_only_when_told_to(): void
+    {
+        $schedule = (string) file_get_contents(base_path('routes/console.php'));
+
+        foreach (array_keys($this->liftSitesOfKind('run_by_hand')) as $site) {
+            $file = app_path(explode('::', $site)[0]);
+            $code = (string) file_get_contents($file);
+
+            self::assertStringStartsWith('Console/Commands/', $site);
+            self::assertMatchesRegularExpression('/{--write\b/', $code, $site.' writes without being told to');
+            self::assertStringContainsString('hasPermission(', $code, $site.' does not ask whether the person it acts for may');
+            self::assertSame(1, preg_match("/\\\$signature = '([a-z:-]+)/", $code, $named));
+            self::assertStringNotContainsString($named[1], $schedule, $site.' runs on its own, and so is not run by hand');
         }
     }
 

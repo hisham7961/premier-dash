@@ -32,6 +32,7 @@ return [
         'the_bank_has_not_opened_it' => 'لم يفتح البنك هذا الحساب.',
 
         'the_bank_has_answered' => 'انتهى هذا الطلب. لإعادة الطلب أنشئ طلبا جديدا.',
+        'nothing_is_decided_yet' => 'لم يقرر البنك بعد، فلا سبب يُحفظ الآن.',
         'not_the_next_state' => 'لا ينتقل الطلب من وضعه الحالي إلى هذا الوضع.',
 
         'blocked_states_no_reason' => 'اذكر ما الذي يعطلها.',
