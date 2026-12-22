@@ -100,6 +100,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxReconciliationController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxSettlementController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
@@ -2024,6 +2025,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
+
+                // The same two halves for each set of books: every recorded measure beside what is worked out.
+                Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
+                    ->whereNumber('entity')->name('entities.tax-reconciliation');
 
                 /*
                  * §10's other tax types: withholding, payroll, customs and corporate income. A

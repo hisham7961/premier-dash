@@ -51,8 +51,11 @@ final readonly class TaxBalances
         private RulesInForce $rules,
     ) {}
 
-    /** @return list<array<string, mixed>> */
-    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader): array
+    /**
+     * @param  ?string  $only  one tax, where the question is about one
+     * @return list<array<string, mixed>>
+     */
+    public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?string $only = null): array
     {
         $payments = $this->register->payments($entity, (int) $book->id, $from, $to);
         $claims = $this->register->claims($entity, (int) $book->id, $from, $to);
@@ -97,6 +100,7 @@ final readonly class TaxBalances
             }
         }
 
+        $rows = $only === null ? $rows : array_filter($rows, static fn (array $row): bool => $row['tax'] === $only);
         $places = Jurisdiction::query()->whereKey(array_unique(array_column($rows, 'place')))->get()->keyBy('id');
         $isOf = static fn (array $row): callable => static fn (LegalTaxPayment|LegalTaxRefundClaim $held): bool => $held->jurisdiction_id === $row['place']
             && $held->tax_domain === $row['tax']

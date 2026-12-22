@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxSettlements;
@@ -66,15 +66,14 @@ final class LegalTaxSettlementController extends Controller
 
     public function __construct(private readonly TaxSettlements $register) {}
 
-    public function index(Request $request, LegalEntity $entity, TaxBalances $balances): JsonResponse
+    public function index(Request $request, LegalEntity $entity, TaxBalances $balances, ReadableBooks $books): JsonResponse
     {
         $asked = $request->validate([
             'company_id' => ['required', 'integer'],
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
-        $book = in_array((int) $asked['company_id'], EntityBooks::verifiedCompanies($entity), true)
-            ? Company::query()->find((int) $asked['company_id']) : null;
+        $book = $books->one($entity, (int) $asked['company_id']);
 
         abort_unless($book instanceof Company, 404);
 
