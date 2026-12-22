@@ -188,6 +188,9 @@ final class HttpCompanyScopeTest extends TestCase
             'Jobs/RecheckApprovedClose.php',
             // The same for one filing, over the one company and the one entity it is of.
             'Jobs/RecheckFiling.php',
+            // Counts what a close still has open, for an alert. It names nothing that is missing, and
+            // it is told to whoever holds the alert's permission and may open that company.
+            'Providers/Legal/ClosingDeadlineDetector.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

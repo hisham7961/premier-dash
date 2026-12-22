@@ -42,6 +42,9 @@ final class NotificationTypes
     /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
     public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
 
+    /** A filing is due soon and the books it is made from are not closed. */
+    public const LEGAL_CLOSING_UNFINISHED = 'legal_closing_unfinished';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -151,6 +154,17 @@ final class NotificationTypes
                  */
                 'push_body' => 'A compliance deadline needs attention.',
                 'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
+            ],
+            self::LEGAL_CLOSING_UNFINISHED => [
+                'name' => 'Closing not finished',
+                'name_ar' => 'إقفال لم يكتمل',
+                // The key that runs a close: who opens a period, asks for what is missing and records it.
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'configurable' => true,
+                'thresholds' => ['threshold_days'],
+                'description' => 'A filing is due within 30 days, or fewer if you say so, and the closing it is made from still has open steps or missing information.',
+                'push_body' => 'A closing period is not finished and its filing is due soon.',
+                'push_body_ar' => 'فترة إقفال لم تكتمل وموعد تقديم إقرارها قريب.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

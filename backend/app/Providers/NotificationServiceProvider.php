@@ -31,6 +31,7 @@ use App\Domain\Notifications\Push\LogPushTransport;
 use App\Domain\Notifications\Push\NullPushTransport;
 use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Notifications\RuleResolver;
+use App\Providers\Legal\ClosingDeadlineDetector;
 use Illuminate\Support\ServiceProvider;
 
 class NotificationServiceProvider extends ServiceProvider
@@ -57,6 +58,7 @@ class NotificationServiceProvider extends ServiceProvider
             new LowStockDetector($app->make(InventoryMetrics::class)),
             new ExpiringStockDetector($app->make(InventoryMetrics::class)),
             new LegalDeadlineDetector,
+            $app->make(ClosingDeadlineDetector::class),
             new TargetDetector($app->make(TargetMetrics::class)),
             new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(

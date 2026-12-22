@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingDeadlines;
 use App\Domain\Legal\Closing\ClosingLifecycle;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -114,9 +115,16 @@ class ClosingController extends Controller
             ->limit(100)
             ->get();
 
+        $deadlines = ClosingDeadlines::nextFor($periods);
+        $open = $this->readiness->openWork($periods);
+
         return response()->json([
             'data' => [
-                'periods' => $periods->map(fn (ClosingPeriod $p): array => $this->summarise($p))->all(),
+                'periods' => $periods->map(fn (ClosingPeriod $p): array => [
+                    ...$this->summarise($p),
+                    'next_filing' => $deadlines[(int) $p->id] ?? null,
+                    'open_work' => $p->status === ClosingLifecycle::APPROVED ? null : $open[(int) $p->id],
+                ])->all(),
             ],
             'meta' => [
                 'disclaimer' => ClosingReadiness::disclaimer(),
@@ -167,6 +175,7 @@ class ClosingController extends Controller
         return response()->json([
             'data' => [
                 ...$this->summarise($period),
+                'next_filing' => ClosingDeadlines::nextFor([$period])[(int) $period->id] ?? null,
                 'readiness' => $this->readiness->readFor($period, $this->user($request)),
             ],
             'meta' => [
