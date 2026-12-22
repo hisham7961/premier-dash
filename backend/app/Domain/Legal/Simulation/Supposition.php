@@ -19,6 +19,9 @@ use Closure;
  */
 final readonly class Supposition
 {
+    /** What the scenario changes and cannot say the amount of. The record's own figure is not it. */
+    public const NOT_KNOWN = 'not_known';
+
     /**
      * @param  array<string, bool|int|string|list<string>|array{value: string, unit: string}>  $named  by {@see SuppositionName}
      * @param  array<string, list<string>>  $sets  fact key => what the author says it includes
@@ -26,7 +29,7 @@ final readonly class Supposition
      * @param  array<string, int>  $counts  fact key => how many
      * @param  array<string, array{value: string, unit: string}>  $figures  computed-figure key => amount
      * @param  array<string, bool|string>  $sale  sale-attribute key => value
-     * @param  (Closure(string, string): (array{value: string, unit: string}|null))|null  $figureOver  a computed figure over a window, where one amount does not serve every window a rule may measure
+     * @param  (Closure(string, string): (array{value: string, unit: string}|'not_known'|null))|null  $figureOver  a computed figure over a window, where one amount does not serve every window a rule may measure
      */
     public function __construct(
         public array $named = [],
@@ -52,8 +55,8 @@ final readonly class Supposition
         );
     }
 
-    /** @return array{value: string, unit: string}|null */
-    public function figure(string $key, string $window): ?array
+    /** @return array{value: string, unit: string}|'not_known'|null */
+    public function figure(string $key, string $window): array|string|null
     {
         return $this->figures[$key] ?? ($this->figureOver === null ? null : ($this->figureOver)($key, $window));
     }

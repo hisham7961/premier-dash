@@ -46,6 +46,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/technology', key: 'technology', group: 'industry', permission: ['legal.view'] },
 
     { to: '/legal/expansion', key: 'expansion', group: 'crossBorder', permission: ['legal.view'] },
+    { to: '/legal/simulator', key: 'simulator', group: 'crossBorder', permission: ['legal.view'] },
 
     { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },

@@ -1038,3 +1038,17 @@ export const expansion = {
     save: (payload) => api.post('/legal/expansion-studies', payload),
     record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),
 };
+
+export const simulations = {
+    kinds: (signal) => api.get('/legal/simulation-types', { signal }),
+    vocabulary: (params, signal) => api.get('/legal/simulation-vocabulary', { params, signal }),
+    list: (signal) => api.get('/legal/simulations', { signal }),
+    compare: (ids, signal) => api.get('/legal/simulations/comparison', { params: { ids }, signal }),
+    outcome: (id, signal) => api.get(`/legal/simulations/${id}/outcome`, { signal }),
+    runs: (id, signal) => api.get(`/legal/simulations/${id}/runs`, { signal }),
+    run: (id, run, signal) => api.get(`/legal/simulations/${id}/runs/${run}`, { signal }),
+    save: (payload) => api.post('/legal/simulations', payload),
+    remove: (id) => api.delete(`/legal/simulations/${id}`),
+    ask: (id, payload) => api.post(`/legal/simulations/${id}/approval`, payload),
+    adopt: (id, payload) => api.post(`/legal/simulations/${id}/adoption`, payload),
+};

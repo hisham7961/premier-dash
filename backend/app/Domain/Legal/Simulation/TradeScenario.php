@@ -410,7 +410,7 @@ final class TradeScenario implements ScenarioBlocks
         );
 
         return $sales !== null && $currency !== null
-            ? $supposed->with(EstablishmentScenario::selling($run, $sales, $currency))
+            ? $supposed->with(EstablishmentScenario::selling($sales, $currency))
             : $supposed;
     }
 

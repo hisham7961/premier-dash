@@ -11,6 +11,7 @@ import FigureValue from './FigureValue.vue';
 import { isolateFigures } from './figureText.js';
 import { figureNotes } from '../lib/figureNotes.js';
 import { isAvailable, isRange } from '../lib/metric.js';
+import { figuresAreSupposed } from '../composables/useEstimates.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -24,10 +25,11 @@ const props = defineProps({
 
 const { t, locale } = useI18n();
 
+const saidAlready = figuresAreSupposed();
 const known = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
 const notes = computed(() => (props.statement !== null ? [] : figureNotes(
     [{ label: props.label, metric: props.metric }],
-    { t, locale: locale.value, basis: true },
+    { t, locale: locale.value, basis: !saidAlready },
 )));
 </script>
 

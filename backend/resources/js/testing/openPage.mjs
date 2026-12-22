@@ -335,9 +335,12 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
             await fire(found, 'click');
         },
 
-        /** Fill in the field whose label begins with this; a choice is named by its value, a tick is true or false. */
-        async fill(label, value) {
-            const caption = within().all('label').find((piece) => piece.text().startsWith(label));
+        /**
+         * Fill in the field whose label begins with this; a choice is named by its value, a tick is
+         * true or false. In rows that repeat, `row` counts from nought.
+         */
+        async fill(label, value, row = 0) {
+            const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
             const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const field = fields[0]
                 ?? ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag))

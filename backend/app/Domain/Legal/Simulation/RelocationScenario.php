@@ -71,14 +71,11 @@ final class RelocationScenario implements ScenarioBlocks
     {
         $place = (int) $entity->jurisdiction_id;
         $currency = EntityBooks::currencyFor($entity, EntityBooks::verifiedCompanies($entity));
-        $restated = static fn (string $figure, string $window): ?array => $run->restated === null
-            ? null
-            : ($run->restated)($entity, $figure, $window);
 
-        $over = static function (RuleReading $reading, string $when) use ($restated): ?Metric {
+        $over = static function (RuleReading $reading, string $when) use ($run, $entity): ?Metric {
             [$figure] = ThresholdPosition::figureMeasured($reading->version, $reading->outcome());
 
-            return $figure === null ? null : ($restated($figure, (string) ($reading->outcome()['measured_over'] ?? ''))[$when] ?? null);
+            return $figure === null ? null : ($run->over($entity, $figure, (string) ($reading->outcome()['measured_over'] ?? ''))[$when] ?? null);
         };
 
         $today = $this->duties->at(
@@ -95,11 +92,7 @@ final class RelocationScenario implements ScenarioBlocks
 
         $supposed = new Supposition(
             named: [SuppositionName::HAS_RELATED_PARTY_DEALINGS => true],
-            figureOver: static function (string $figure, string $window) use ($restated): ?array {
-                $after = ($restated($figure, $window)['after'] ?? null)?->money();
-
-                return $after === null ? null : Supposition::money($after->toDecimalString(), $after->currency);
-            },
+            figureOver: $run->soldAfter($entity),
         );
 
         $then = $this->duties->at(

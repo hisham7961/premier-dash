@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -29,6 +30,11 @@ use InvalidArgumentException;
  */
 final class ScenarioRun
 {
+    /** The figures of a business that change with what it sells. */
+    public const SOLD = [DerivedFigure::TURNOVER, DerivedFigure::TAXABLE_TURNOVER];
+
+    private const NOTHING_IS_TAXED = 'untaxed_sales_are_taxable';
+
     /** @var array<int, LegalRuleVersion> */
     private array $versions = [];
 
@@ -40,6 +46,9 @@ final class ScenarioRun
 
     /** @var array<string, array<string, mixed>> */
     private array $contested = [];
+
+    /** @var array<string, array<string, mixed>> what a rule asked and this scenario settled by taking one figure for another */
+    private array $assumed = [];
 
     /** @var array<string, array{en: string, ar: string}> */
     private array $takenAs = [];
@@ -59,13 +68,14 @@ final class ScenarioRun
 
         /**
          * One of an entity's own figures over a window, as it is and as the scenario would leave it.
+         * `untaxed` says that every sale was counted because the books put no tax on any of them.
          *
          * Handed in, because the arithmetic of a supposition is the what-if engine's and this module
          * may not reach it.
          *
-         * @var (Closure(LegalEntity, string, string): array{before: Metric, after: Metric})|null
+         * @var (Closure(LegalEntity, string, string): array{before: Metric, after: Metric, untaxed: bool})|null
          */
-        public readonly ?Closure $restated = null,
+        private readonly ?Closure $restated = null,
     ) {
         $this->record = $record ?? ScenarioRecord::live();
     }
@@ -100,6 +110,58 @@ final class ScenarioRun
         $code = $this->place($jurisdictionId)?->country_code;
 
         return is_string($code) && $code !== '' ? mb_strtoupper($code) : null;
+    }
+
+    /** Whether this scenario changes what an entity's own books hold. */
+    public function restates(): bool
+    {
+        return $this->restated !== null;
+    }
+
+    /**
+     * One of an entity's own figures over the window a rule measures, before the scenario and after.
+     *
+     * @return array{before: Metric, after: Metric, untaxed: bool}|null
+     */
+    public function over(LegalEntity $entity, string $figure, string $window): ?array
+    {
+        if ($this->restated === null) {
+            return null;
+        }
+
+        $at = ($this->restated)($entity, $figure, $window);
+
+        if ($at['untaxed']) {
+            $this->takeAs(
+                self::NOTHING_IS_TAXED,
+                'No sale in these books carries a tax, so all of them are counted as taxable.',
+                'لا تحمل أي مبيعات في هذه الدفاتر ضريبة، فاحتُسبت كلها خاضعة لها.',
+            );
+        }
+
+        return $at;
+    }
+
+    /**
+     * What an entity's books would hold after the scenario, for whichever window a rule asks about.
+     *
+     * Nothing for a figure the scenario leaves as it is, which the record answers.
+     *
+     * @return Closure(string, string): (array{value: string, unit: string}|'not_known'|null)
+     */
+    public function soldAfter(LegalEntity $entity): Closure
+    {
+        return function (string $figure, string $window) use ($entity): array|string|null {
+            $at = in_array($figure, self::SOLD, true) ? $this->over($entity, $figure, $window) : null;
+
+            if ($at === null) {
+                return null;
+            }
+
+            $after = $at['after']->money();
+
+            return $after === null ? Supposition::NOT_KNOWN : Supposition::money($after->toDecimalString(), $after->currency);
+        };
     }
 
     /**
@@ -162,7 +224,7 @@ final class ScenarioRun
                 $answers['declared'],
             );
 
-            $this->hear($reading);
+            $this->hear($reading, $supposition);
 
             if ($asks && $verdict->isUnknown()) {
                 $this->ask($reading);
@@ -172,6 +234,20 @@ final class ScenarioRun
         }
 
         return $readings;
+    }
+
+    /**
+     * What was typed as a turnover, set against a limit on taxable sales.
+     *
+     * The author may know that some of it is not taxable, and can say so where a rule asks.
+     */
+    public function takeTurnoverAsTaxable(): void
+    {
+        $this->takeAs(
+            'turnover_is_taxable',
+            'The turnover supposed is counted as taxable in full.',
+            'يُحتسب الإيراد المفترَض خاضعاً للضريبة كله.',
+        );
     }
 
     /** Something the answer had to take a position on, said in the open. */
@@ -202,6 +278,17 @@ final class ScenarioRun
     public function answered(): array
     {
         return self::listed($this->answered);
+    }
+
+    /**
+     * What rules asked and this scenario settled by taking one figure for another, which the author
+     * may answer instead.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function assumed(): array
+    {
+        return self::listed($this->assumed);
     }
 
     /**
@@ -293,9 +380,27 @@ final class ScenarioRun
         }
     }
 
-    /** Keep what the author said to a question this rule read, with the question beside it. */
-    private function hear(RuleReading $reading): void
+    /** Keep what the author said to a question this rule read, and what was taken for an answer to one. */
+    private function hear(RuleReading $reading, Supposition $supposition): void
     {
+        $turnoverForTaxable = isset($supposition->figures[DerivedFigure::TAXABLE_TURNOVER]);
+
+        foreach (array_keys($reading->basis, SupposedEvidence::SUPPOSED, true) as $name) {
+            $spec = $reading->version->inputs[$name] ?? null;
+
+            if (! is_array($spec) || ($spec['derived_key'] ?? null) !== DerivedFigure::TAXABLE_TURNOVER) {
+                continue;
+            }
+
+            if ($turnoverForTaxable) {
+                $this->takeTurnoverAsTaxable();
+            }
+
+            if ($turnoverForTaxable || isset($this->takenAs[self::NOTHING_IS_TAXED])) {
+                $this->assumed[$name] = $this->askedBy($reading, $name, $spec, $this->assumed[$name] ?? null);
+            }
+        }
+
         foreach (array_keys($reading->basis, SupposedEvidence::ANSWERED, true) as $name) {
             $spec = $reading->declared[$name] ?? null;
 

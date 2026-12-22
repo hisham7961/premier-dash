@@ -44,6 +44,8 @@ final class SupposedEvidence
     /** It is on record about the entity this scenario names. */
     public const RECORDED = 'recorded';
 
+    private const NEEDS_FINANCE = 'reading_this_figure_needs_permission_to_view_finance';
+
     /**
      * @param  array<string, bool|int|string|list<string>>  $answers  by the name a rule declares
      */
@@ -97,6 +99,12 @@ final class SupposedEvidence
             }
 
             [$value, $closed] = $this->supposed($name, $spec);
+
+            if ($value === Supposition::NOT_KNOWN && ($spec['source'] ?? null) === RuleInputs::FROM_DERIVED) {
+                $gaps[$name] = $this->mayReadFigures ? 'this_figure_cannot_be_worked_out' : self::NEEDS_FINANCE;
+
+                continue;
+            }
 
             if ($value === null) {
                 $this->fromTheRecord($name, $spec, $evidence, $basis, $gaps, 'nobody_supposed_it');
@@ -218,7 +226,7 @@ final class SupposedEvidence
 
         if ($source === RuleInputs::FROM_DERIVED && ! $this->mayReadFigures) {
             // This business's own turnover, which costs a grant wherever else it appears.
-            $gaps[$name] = 'reading_this_figure_needs_permission_to_view_finance';
+            $gaps[$name] = self::NEEDS_FINANCE;
 
             return;
         }
