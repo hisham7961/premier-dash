@@ -103,6 +103,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
 use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
@@ -3542,6 +3543,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{treaty}/versions/{version}/withdrawal', [LegalTreatyController::class, 'withdraw'])->name('versions.withdraw');
                     });
                 });
+
+                // What each entity owes, one beside another. There is no figure for all of them.
+                Route::get('group-comparison', LegalGroupComparisonController::class)->name('group-comparison');
 
                 Route::prefix('intercompany-links')->name('intercompany-links.')->whereNumber('relationship')->group(function (): void {
                     Route::get('/', [LegalIntercompanyController::class, 'index'])->name('index');

@@ -187,6 +187,9 @@ return [
         'a_paper_changes_no_figure' => 'A transfer pricing file explains a price the books already hold. Approving one changes no figure anywhere.',
         'a_treaty_is_read_and_not_supplied' => 'Each treaty here was entered by somebody from its official text. The platform supplies none.',
         'none_on_record_is_not_none' => 'A country with nothing on record is one nobody has looked at here. It does not mean that there is no treaty.',
+        'each_owes_its_own' => 'Each entity owes what stands under its own name. There is no total, because nobody owes one, and what they owe each other has not been taken out.',
+        'one_entity_alone' => 'This is what one entity owes. Where you can open several, each stands beside the others with its own.',
+        'an_estimate_is_not_owed_yet' => 'What is called an estimate was worked out from the books and the approved rules. No return says it, and nobody has assessed it.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
     ],
 
@@ -204,7 +207,8 @@ return [
 
     /** The words of a transfer pricing file when it is saved. */
     'workpaper' => [
-        'title' => 'Transfer pricing file, :entity, :from to :to',
+        'title' => 'Transfer pricing file, :entity',
+        'range' => ':low to :high',
         'columns' => ['part' => 'Part', 'item' => 'Item', 'on' => 'Date', 'text' => 'Detail', 'amount' => 'Amount', 'currency' => 'Currency'],
         'parts' => ['argument' => 'The argument', 'rules' => 'Rules relied on', 'transactions' => 'What was priced'],
         'items' => [
