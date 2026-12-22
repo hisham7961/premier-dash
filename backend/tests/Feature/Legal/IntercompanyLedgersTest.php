@@ -65,12 +65,16 @@ final class IntercompanyLedgersTest extends TestCase
         $this->ask($this->both, 'DELETE', $this->registerOf($this->entity, "{$party}/pairs/{$made}"))->assertForbidden();
         self::assertSame(1, DB::table('intercompany_links')->count());
 
-        // Who can see what has changed twice, and both are on the trail a security review reads.
+        // Linked again, it is another mandate, and what was paired under the first is not carried over.
+        $this->linkTheTwo();
+        self::assertSame('same_reference', $this->ledgers($party)->json('data.flows.0.rows.0.basis'));
+
+        // Who can see what has changed three times, and each is on the trail a security review reads.
         $watched = (new ReflectionClassConstant(AuditLogger::class, 'SECURITY_ACTIONS'))->getValue();
 
-        foreach (['legal.intercompany_relationship_approved', 'legal.intercompany_relationship_revoked'] as $action) {
+        foreach (['legal.intercompany_relationship_approved' => 2, 'legal.intercompany_relationship_revoked' => 1] as $action => $times) {
             self::assertContains($action, $watched);
-            self::assertSame(1, AuditLog::query()->where('action', $action)->count(), $action);
+            self::assertSame($times, AuditLog::query()->where('action', $action)->count(), $action);
         }
     }
 
@@ -234,7 +238,7 @@ final class IntercompanyLedgersTest extends TestCase
             'legal_entity_id' => $this->sister->id, 'company_id' => $third->id, 'odoo_connection_id' => $elsewhere->id,
             'link_state' => LegalEntityCompany::VERIFIED, 'verified_by' => $this->both->id, 'verified_at' => now(),
         ]);
-        // Until the reader holds that company too, the other side is not theirs to read.
+        $some = $this->holderOf([$this->company, $this->otherCompany]);
         $this->both->companies()->sync([$this->company->id, $this->otherCompany->id, $third->id]);
         $oursThere = $this->party('KW', 'Trading there', of: $third);
         $this->declareParty($this->sister, $oursThere, 'Synthetic Trading', ['counterparty_legal_entity_id' => $this->entity->id]);
@@ -250,6 +254,10 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertCount(2, array_unique(array_map(static fn (array $one): int => $one['odoo_connection']['id'], $sold['theirs'])));
         self::assertSame(['unavailable', 'nothing_to_compare'], [$sold['differences'][0]['difference']['state'], $sold['differences'][0]['difference']['reason']]);
         self::assertStringContainsString('more than one Odoo account', $sold['differences'][0]['difference']['detail']);
+
+        // Whoever holds one of its companies and not the other holds that side in part, which is not at all.
+        self::assertFalse($this->ledgers($party, $some)->json('data.other_side.is_open'));
+        self::assertSame([], $this->ask($some, 'GET', 'intercompany-links')->json('data'));
     }
 
     #[Test]
