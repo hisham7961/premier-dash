@@ -5,12 +5,17 @@
 #   BACKUP_IDENTITY=premier-backup.key scripts/restore.sh <archive.sql.gz.age> [target-database]
 #
 # With no target, it restores into <database>_restore_check — a scratch copy — then compares
-# every table against the manifest written beside the archive and says, in one line, whether
-# the backup is sound. That is the quarterly drill: run it, read the last line.
+# every table against the manifest written beside the archive, reads the archive of stored files
+# through, and says in one line whether the backup is sound. That is the quarterly drill: run it,
+# read the last line. No stored file is written anywhere by it.
 #
 # It will not restore over the live database unless PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it,
 # because the command that proves a backup works should not be one keystroke away from
-# destroying the thing it was proving.
+# destroying the thing it was proving. Over the live database it also puts the stored files back:
+# those that are missing. One that is there is left as it is.
+#
+# PREMIER_RESTORE_FILES_TO=<empty directory> unpacks the stored files there as well, for
+# `premier:restore-legal-entity --files=<that directory>/private`. Remove it afterwards.
 #
 # The scratch copy is dropped when the drill finishes, including on an interrupt. It is a
 # complete readable copy of two companies' financials and there is no reason for it to outlive
@@ -19,16 +24,17 @@
 # explicitly named target is never dropped: that is the caller's database, not this script's.
 #
 # Exit codes:
-#   0  restored, and every table in the manifest matched
+#   0  restored, and every table and every stored file in the manifest matched
 #   2  usage: no archive, no identity file, age missing, or a refusal to restore over the live
 #      database without PREMIER_RESTORE_OVER_LIVE
-#   4  checksum mismatch
-#   5  row counts differ
+#   4  checksum mismatch, of the database or of the files
+#   5  row counts differ, or stored files are missing
 #   6  wrong key
-#   7  restored, and NOTHING WAS COMPARED — no manifest beside the archive, or a manifest with
-#      no table rows in it. The load succeeded and ON_ERROR_STOP would have caught a failure, so
-#      the database is restorable; what is unproven is that it holds what was taken. A drill
-#      that exits 7 has not verified the backup.
+#   7  restored, and NOT EVERYTHING WAS COMPARED — no manifest beside the archive, a manifest with
+#      no table rows in it, or stored files that were not taken or not copied with the rest. The
+#      load succeeded and ON_ERROR_STOP would have caught a failure, so the database is restorable;
+#      what is unproven is that everything taken is there. A drill that exits 7 has not verified
+#      the backup.
 set -euo pipefail
 
 # shellcheck source=scripts/_db.sh  # the path is computed, so say where it is
@@ -42,8 +48,12 @@ identity="${BACKUP_IDENTITY:-premier-backup.key}"
 scratch=no
 [[ $# -lt 2 && "${PREMIER_KEEP_RESTORE_CHECK:-}" != "1" ]] && scratch=yes
 
+# The names of the files, while they are compared. Never kept.
+work="$(mktemp -d)"
+
 # shellcheck disable=SC2317,SC2329  # reached through the EXIT trap below, not from here.
 drop_scratch() {
+    rm -rf "${work}"
     [[ "${scratch}" == yes ]] || return 0
     scratch=no    # once, whichever of the trap and the normal path gets here first
     echo "Dropping the scratch copy ${target}…"
@@ -67,12 +77,26 @@ if [[ "${target}" == "${db_name}" && "${PREMIER_RESTORE_OVER_LIVE:-}" != "yes-i-
     exit 2
 fi
 
-checksum_file="${archive%.sql.gz.age}.sha256"
-manifest="${archive%.sql.gz.age}.manifest"
+unpack_to="${PREMIER_RESTORE_FILES_TO:-}"
+
+if [[ -n "${unpack_to}" && ( ! -d "${unpack_to}" || -n "$(ls -A "${unpack_to}")" ) ]]; then
+    echo "PREMIER_RESTORE_FILES_TO has to name an empty directory." >&2
+    exit 2
+fi
+
+base="${archive%.sql.gz.age}"
+checksum_file="${base}.sha256"
+manifest="${base}.manifest"
+files_archive="${base}.files.tar.gz.age"
+
+matches_its_checksum() {
+    [[ "$(sha256sum "$1" | awk '{print $1}')" == "$(cat "$2")" ]]
+}
 
 if [[ -f "${checksum_file}" ]]; then
     echo "Verifying checksum…"
-    if [[ "$(sha256sum "${archive}" | awk '{print $1}')" != "$(cat "${checksum_file}")" ]]; then
+    if ! matches_its_checksum "${archive}" "${checksum_file}" \
+        || { [[ -f "${files_archive}" && -f "${base}.files.sha256" ]] && ! matches_its_checksum "${files_archive}" "${base}.files.sha256"; }; then
         echo "Checksum mismatch. This file is not the backup that was taken." >&2
         exit 4
     fi
@@ -103,6 +127,23 @@ run_psql postgres -q -c "DROP DATABASE IF EXISTS \"${target}\";" -c "CREATE DATA
 age -d -i "${identity}" "${archive}" \
   | gunzip \
   | run_psql "${target}" -q -o /dev/null
+
+files_from_archive() {
+    age -d -i "${identity}" "${files_archive}" | gunzip
+}
+
+# Before anything is compared: whoever restores over live needs the files whatever the drill says.
+if [[ -n "${unpack_to}" && -f "${files_archive}" ]]; then
+    files_from_archive | tar -xf - -C "${unpack_to}"
+    echo "The stored files are in ${unpack_to}. It holds every paper of every company: remove it when you are done."
+fi
+
+if [[ "${target}" == "${db_name}" && -f "${files_archive}" ]]; then
+    echo "Putting back the stored files that are missing from ${files_where}…"
+    # GNU tar calls a file that is there an error with -k, and the tar of the image does not.
+    files_from_archive | run_where_files_are \
+        'if tar --version 2>/dev/null | grep -q GNU; then tar --skip-old-files -xf -; else tar -xkf -; fi'
+fi
 
 if [[ ! -f "${manifest}" ]]; then
     echo "Restored into ${target}. No manifest beside the archive, so nothing was compared." >&2
@@ -147,4 +188,41 @@ if [[ "${tables}" -eq 0 ]]; then
     exit 7
 fi
 
-echo "Restore verified: ${tables} tables, every table in the manifest present and populated as expected."
+# ── The stored files ─────────────────────────────────────────────────────────────────────────
+#
+# What the manifest says was taken, or nothing where a backup is older than this or its files could
+# not be read. The database alone opens to a list of papers nobody can read.
+said() {
+    sed -n "/^---$/q;s/^$1: //p" "${manifest}"
+}
+
+took="$(said files)"
+
+if [[ -z "${took}" || ( "${took}" -gt 0 && ! -f "${files_archive}" ) ]]; then
+    echo "Every one of ${tables} tables matched, and the stored files were not compared." >&2
+    echo "This is NOT a verified restore: the backup has no files, or ${files_archive##*/} was not copied with it." >&2
+    exit 7
+fi
+
+: > "${work}/held"
+[[ ! -f "${files_archive}" ]] || files_from_archive | files_in_archive > "${work}/held"
+run_named_files "${target}" > "${work}/named"
+LC_ALL=C comm -23 "${work}/named" "${work}/held" > "${work}/missing"
+
+if [[ "$(how_many "${work}/held")" != "${took}" || "$(how_many "${work}/missing")" -gt "$(said files_missing)" ]]; then
+    echo "Every table matched, and the stored files do not: ${took} were taken and $(how_many "${work}/held") are in the archive." >&2
+    echo "$(how_many "${work}/missing") that the database names are not among them; $(said files_missing) were missing when it was taken." >&2
+    exit 5
+fi
+
+# Over the live database what counts is the disk, not the archive.
+if [[ "${target}" == "${db_name}" && -f "${files_archive}" ]]; then
+    files_on_disk > "${work}/disk"
+
+    if [[ "$(LC_ALL=C comm -23 "${work}/held" "${work}/disk" | wc -l | tr -d ' ')" -gt 0 ]]; then
+        echo "The database is restored, and not every stored file could be put back into ${files_where}." >&2
+        exit 5
+    fi
+fi
+
+echo "Restore verified: ${tables} tables and ${took} stored files, everything in the manifest present as expected."
