@@ -560,6 +560,33 @@ export const subscriptions = {
     coverage: (params, signal) => api.get('/analytics/subscriptions/coverage', { params, signal }),
 };
 
+/*
+ * What this platform holds back or lets through, the policies that say so, and what became of each
+ * hold. Releasing one operation once is an ordinary approval, so it is under `legal`.
+ */
+export const guardrails = {
+    vocabulary: (signal) => api.get('/legal/guardrail-vocabulary', { signal }),
+    standing: (entity, signal) => api.get(`/legal/entities/${entity}/guardrails`, { signal }),
+    holds: (signal) => api.get('/legal/guardrails/holds', { signal }),
+    decisions: (params, signal) => api.get('/legal/guardrails/decisions', { params, signal }),
+    decision: (id, signal) => api.get(`/legal/guardrails/decisions/${id}`, { signal }),
+    override: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/override`, payload),
+    correct: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/correction`, payload),
+    releaseInAnEmergency: (id, payload) => api.post(`/legal/guardrails/decisions/${id}/emergency-release`, payload),
+    askMorePeople: (id) => api.post(`/legal/guardrails/decisions/${id}/escalation`),
+    takeBack: (release, payload) => api.post(`/legal/guardrails/releases/${release}/revocation`, payload),
+    policies: (signal) => api.get('/legal/guardrails/policies', { signal }),
+    policy: (id, signal) => api.get(`/legal/guardrails/policies/${id}`, { signal }),
+    policyForm: (signal) => api.get('/legal/guardrails/policy-form', { signal }),
+    write: (payload) => api.post('/legal/guardrails/policies', payload),
+    revise: (id, payload) => api.post(`/legal/guardrails/policies/${id}/versions`, payload),
+    goBack: (id, payload) => api.post(`/legal/guardrails/policies/${id}/rollback`, payload),
+    end: (id, payload) => api.post(`/legal/guardrails/policies/${id}/ending`, payload),
+    putInForce: (version) => api.post(`/legal/guardrails/versions/${version}/activation`),
+    tryVersion: (version, days, signal) => api.get(`/legal/guardrails/versions/${version}/dry-run`, { params: { days }, signal }),
+    tryWords: (payload, signal) => api.post('/legal/guardrails/dry-run', payload, { signal }),
+};
+
 export const abc = {
     options: (signal) => api.get('/analytics/abc/options', { signal }),
     run: (params, signal) => api.get('/analytics/abc', { params, signal }),

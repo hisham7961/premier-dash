@@ -375,6 +375,15 @@ export const routes = [
                 component: () => import('./pages/legal/GovernancePage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * What this platform holds back, and why. Reading it is reading the centre; releasing an
+             * operation and agreeing to a policy cost what the server asks for each. Only the form
+             * asks for more here, because a reader who cannot propose anything has no use for it.
+             */
+            { path: '/legal/guardrails', name: 'legal.guardrails', component: () => import('./pages/legal/GuardrailsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/decisions/:decision(\\d+)', name: 'legal.guardrail-decision', component: () => import('./pages/legal/GuardrailDecisionPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+)', name: 'legal.guardrail-policy', component: () => import('./pages/legal/GuardrailPolicyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/guardrails/policies/:policy(\\d+|new)/write', name: 'legal.guardrail-policy-write', component: () => import('./pages/legal/GuardrailPolicyForm.vue'), meta: { permission: ['legal.view', 'legal.manage_settings'] } },
         ],
     },
 

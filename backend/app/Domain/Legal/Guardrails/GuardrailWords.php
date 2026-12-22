@@ -40,16 +40,26 @@ final class GuardrailWords
     private static function both(string $key, Assessment $assessment): array
     {
         $policy = $assessment->mode->policy;
+        $rule = $assessment->ruleVersionLabel === null ? null : self::whole($assessment->ruleVersionLabel);
 
         return [
             'en' => (string) __($key, [
-                'policy' => $policy?->title ?? '',
-                'rule' => $assessment->ruleVersionLabel ?? (string) __('guardrails.no_rule_named', [], 'en'),
+                'policy' => self::whole($policy?->title ?? ''),
+                'rule' => $rule ?? (string) __('guardrails.no_rule_named', [], 'en'),
             ], 'en'),
             'ar' => (string) __($key, [
-                'policy' => $policy?->titleAr ?? '',
-                'rule' => $assessment->ruleVersionLabel ?? (string) __('guardrails.no_rule_named', [], 'ar'),
+                'policy' => self::whole($policy?->titleAr ?? ''),
+                'rule' => $rule ?? (string) __('guardrails.no_rule_named', [], 'ar'),
             ], 'ar'),
         ];
+    }
+
+    /**
+     * A name inside a sentence of ours, kept in the direction it is written in. Without it the
+     * number at the end of a rule's name lands before the name in an Arabic sentence.
+     */
+    private static function whole(string $name): string
+    {
+        return $name === '' ? '' : "\u{2068}{$name}\u{2069}";
     }
 }

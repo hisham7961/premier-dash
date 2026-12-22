@@ -224,14 +224,14 @@ return [
             'what_the_policy_says_it_does_then' => 'It is what the policy says it does in this situation.',
         ],
         'closer_by' => [
-            'scope' => 'closer to this entity',
+            'scope' => 'is closer to this entity',
             'rule_version' => 'names the rule',
             'violation_type' => 'names the kind of breach',
             'severity' => 'names a narrower severity',
             'activity' => 'names the activity',
             'jurisdiction' => 'names a nearer place',
             'operation' => 'names the operation',
-            'equally_close' => 'equally close, and firmer or older',
+            'equally_close' => 'is equally close, and firmer or older',
         ],
         'release_kind' => [
             'override' => 'Override',

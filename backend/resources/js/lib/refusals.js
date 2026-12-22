@@ -23,6 +23,10 @@ export function refusalsOf(error, t, locale) {
     const said = [...(details ?? []), ...(refusals ?? [])].map(({ en, ar }) => inLanguage(locale, en, ar)).filter(Boolean);
     if (said.length > 0) return [...new Set(said)];
 
+    // Stopped by one of the platform's own policies, which says why in both languages.
+    const stopped = error?.payload?.guardrail;
+    if (stopped) return [inLanguage(locale, stopped.reason_en, stopped.reason_ar)];
+
     const named = [...new Set((problems ?? []).map((problem) => sentenceFor(problem, t)).filter(Boolean))];
     if (named.length > 0) return named;
 

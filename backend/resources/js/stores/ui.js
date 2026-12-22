@@ -71,7 +71,8 @@ export const useUiStore = defineStore('ui', {
             this.askSubject = null;
         },
 
-        toast(message, tone = 'info', ttl = 5000) {
+        /** Stays long enough to be read: two sentences of a policy do not fit in five seconds. */
+        toast(message, tone = 'info', ttl = Math.max(5000, String(message).length * 70)) {
             const id = Date.now() + Math.random();
             this.toasts.push({ id, message, tone });
             if (ttl > 0) {

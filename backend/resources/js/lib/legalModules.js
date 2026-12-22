@@ -39,6 +39,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
+
+    { to: '/legal/guardrails', key: 'guardrails', group: 'settings', permission: ['legal.view'] },
 ];
 
 /**
