@@ -45,7 +45,8 @@ test('the screen calls the shipped endpoint with an explicit period', () => {
         endpoints.includes('api.get(`/legal/entities/${entity}/other-taxes`'),
         'endpoints.js does not call the other-taxes route',
     );
-    assert.match(script, /api\.otherTaxes\(entityId\.value, \{ from: chosen\.from, to: chosen\.to \}/);
+    assert.match(script, /api\.otherTaxes\(entity, \{ from: period\.value\.from, to: period\.value\.to \}/);
+    assert.match(script, /\(\) => period\.value\.key/, 'another period is another question');
 
     // The server requires both dates and defaults neither: the first thing anybody does with a
     // tax figure is copy it onto a return, and a figure under a period nobody chose is the worst
@@ -186,13 +187,13 @@ test('state is a word inside a shape, never a colour alone', () => {
     }
 });
 
-test('the module strip, the router and both dictionaries agree about this screen', () => {
+test('the navigation, the router and both dictionaries agree about this screen', () => {
     /*
-     * A strip is a promise that every tab on it opens. The permission recorded beside a module
-     * has to be the FULL requirement the router guard enforces, or the centre draws a reader a
-     * link into `/forbidden` — which teaches them the product is broken.
+     * The navigation is a promise that every page on it opens. The permission recorded beside a
+     * page has to be the FULL requirement the router guard enforces, or the centre draws a reader
+     * a link into `/forbidden` — which teaches them the product is broken.
      */
-    assert.match(modules, /\{ to: '\/legal\/other-taxes', key: 'otherTaxes', permission: \['legal\.view'\], exact: false \}/);
+    assert.match(modules, /\{ to: '\/legal\/other-taxes', key: 'otherTaxes', group: 'tax', permission: \['legal\.view'\] \}/);
     assert.match(router, /path: '\/legal\/other-taxes',\s*\n\s*name: 'legal\.otherTaxes',/);
     assert.match(router, /component: \(\) => import\('\.\/pages\/legal\/OtherTaxesPage\.vue'\),\s*\n\s*meta: \{ permission: 'legal\.view' \}/);
 });
@@ -202,13 +203,14 @@ test('the sales tax is pointed at rather than answered a second time', () => {
     assert.match(template, /:to="\{ name: 'legal\.taxPosition' \}"/);
 });
 
-test('the period menu is the one the tax position uses, not a second copy of it', () => {
+test('the period is the one the center remembers, not a second menu of this page', () => {
     const taxPosition = readFileSync(join(HERE, 'TaxPositionPage.vue'), 'utf8');
 
+    // Two halves of one filing question: a reader who compares them across different quarters is
+    // comparing nothing.
     for (const source of [page, taxPosition]) {
-        assert.match(source, /from '\.\.\/\.\.\/lib\/filingPeriods\.js'/);
-        // Two screens deriving the same quarters separately is two menus that drift, and the way
-        // it shows is one screen offering a quarter the other does not.
-        assert.ok(!/getUTCMonth\(\)/.test(source), 'the quarter arithmetic is duplicated in a page');
+        assert.match(source, /const \{ period \} = useFilingPeriod\(\);/);
+        assert.match(source, /<LegalPage [^>]*entity period>/);
+        assert.ok(!/getUTCMonth\(\)|filingPeriods\(/.test(source), 'the page derives its own quarters');
     }
 });

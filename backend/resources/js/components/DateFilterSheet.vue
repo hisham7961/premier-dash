@@ -115,10 +115,28 @@ const taxOptions = computed(() => [
     { value: 'including_tax', label: t('filters.includingTax') },
 ]);
 
+const mayCombine = computed(() => auth.can('reports.view_combined'));
+const everyCompany = computed(() => companies.value.length === auth.companies.length);
+
+/**
+ * One tap on one company.
+ *
+ * There is always a company chosen, because figures always belong to one, so the last one cannot
+ * be taken away. From "All companies" a tap means that company alone. A reader who may not
+ * combine is choosing between companies rather than ticking them.
+ */
 function toggleCompany(id) {
-    companies.value = companies.value.includes(id)
-        ? companies.value.filter((c) => c !== id)
-        : [...companies.value, id];
+    if (!mayCombine.value || everyCompany.value) {
+        companies.value = [id];
+    } else if (!companies.value.includes(id)) {
+        companies.value = [...companies.value, id];
+    } else if (companies.value.length > 1) {
+        companies.value = companies.value.filter((c) => c !== id);
+    }
+}
+
+function takeEvery() {
+    companies.value = auth.companies.map((company) => company.id);
 }
 
 /*
@@ -147,7 +165,7 @@ const showAccounts = computed(() => groups.value.length > 1);
  * heading stays a control for everyone.
  */
 function mayTakeWhole(group) {
-    return group.companies.length === 1 || auth.can('reports.view_combined');
+    return group.companies.length === 1 || mayCombine.value;
 }
 
 /** Exactly this account's companies — no more, and not added to what was already chosen. */
@@ -225,12 +243,13 @@ function apply() {
                     has always drawn: a line of its own there would cost a line and say nothing.
                     Hence the same control written twice rather than a row that reads as two.
                 -->
-                <div v-if="showAccounts" class="presets">
+                <div v-if="showAccounts && mayCombine" class="presets">
                     <button
                         type="button"
                         class="preset"
-                        :class="{ 'preset--active': companies.length === 0 }"
-                        @click="companies = []"
+                        :class="{ 'preset--active': everyCompany }"
+                        :aria-pressed="everyCompany ? 'true' : 'false'"
+                        @click="takeEvery"
                     >
                         {{ t('filters.allCompanies') }}
                     </button>
@@ -268,11 +287,12 @@ function apply() {
 
                     <div class="presets">
                         <button
-                            v-if="!showAccounts"
+                            v-if="!showAccounts && mayCombine"
                             type="button"
                             class="preset"
-                            :class="{ 'preset--active': companies.length === 0 }"
-                            @click="companies = []"
+                            :class="{ 'preset--active': everyCompany }"
+                            :aria-pressed="everyCompany ? 'true' : 'false'"
+                            @click="takeEvery"
                         >
                             {{ t('filters.allCompanies') }}
                         </button>
@@ -281,7 +301,8 @@ function apply() {
                             :key="company.id"
                             type="button"
                             class="preset"
-                            :class="{ 'preset--active': companies.includes(company.id) }"
+                            :class="{ 'preset--active': !everyCompany && companies.includes(company.id) }"
+                            :aria-pressed="!everyCompany && companies.includes(company.id) ? 'true' : 'false'"
                             @click="toggleCompany(company.id)"
                         >
                             <bdi>{{ company.display_name ?? company.name }}</bdi>

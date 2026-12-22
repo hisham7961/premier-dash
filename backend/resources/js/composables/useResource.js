@@ -44,6 +44,15 @@ export function useResource(loader, { immediate = false } = {}) {
         }
     }
 
+    /** Forget the answer, and any still on its way: the question it belonged to has changed. */
+    function clear() {
+        controller?.abort();
+        controller = null;
+        data.value = null;
+        error.value = null;
+        state.value = 'idle';
+    }
+
     if (immediate) load();
 
     return {
@@ -51,6 +60,7 @@ export function useResource(loader, { immediate = false } = {}) {
         state,
         error,
         load,
+        clear,
         isLoading: computed(() => state.value === 'loading'),
         isReady: computed(() => state.value === 'ready'),
         /** True for any state the page should render as a StateBlock rather than content. */

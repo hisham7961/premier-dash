@@ -42,7 +42,7 @@ export const analytics = {
      * `stores/filters.js`), and the server used to read the presence of that parameter as a
      * choice and write it down. So a second tab, a deep link or a background poll moved the
      * reader's other surfaces mid-session. Reads are now only answered; this is what chooses.
-     * An empty list is "every company I may see" and clears the stored choice.
+     * An empty list clears the stored choice, and the next silent request lands on the first.
      */
     chooseCompanies: (companies) => api.put('/companies/selection', { companies }),
     dashboard: (params, signal) => api.get('/dashboard', { params, signal }),

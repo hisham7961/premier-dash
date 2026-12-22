@@ -73,6 +73,30 @@ export function entityCounts(payload) {
     };
 }
 
+/** The companies whose books stand behind an entity: verified links only, as the server counts them. */
+export function booksOf(entity) {
+    return (entity?.company_links ?? [])
+        .filter((link) => link.link_state === 'verified')
+        .map((link) => link.company_name)
+        .filter(Boolean);
+}
+
+/**
+ * The entity a page opens on: the one the reader chose, or else one with books behind it.
+ *
+ * The first name in the alphabet is often a holding company with no Odoo company at all, and a tax
+ * page opened on it answers every question with "unavailable".
+ */
+export function entityToShow(rows, chosenId) {
+    const registered = rows.filter((row) => row.kind === 'registered');
+
+    return rows.find((row) => row.id === chosenId)
+        ?? registered.find((row) => booksOf(row).length > 0)
+        ?? registered[0]
+        ?? rows[0]
+        ?? null;
+}
+
 /** The distinct Odoo connections behind an entity's live links. */
 function liveConnectionIds(links) {
     const ids = links
