@@ -8,6 +8,7 @@ use App\Domain\Support\CanonicalJson;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A draft is being written, or waits for somebody to approve it. An approved one is used and no
  * longer changes: whatever the authority changes is another version beside it. A retired one is
  * used for nothing new, and everything made from it still names it.
+ *
+ * @property list<int> $writers everybody who wrote in it, by their number
  */
 trait PublishedByAuthority
 {
@@ -35,7 +38,7 @@ trait PublishedByAuthority
     /** @return array<string, string> */
     protected function publishedCasts(): array
     {
-        return ['effective_from' => 'date', 'effective_to' => 'date', 'proven_on' => 'date'];
+        return ['effective_from' => 'date', 'effective_to' => 'date', 'proven_on' => 'date', 'writers' => 'array'];
     }
 
     /** @return BelongsTo<LegalAuthority, $this> */
@@ -71,6 +74,18 @@ trait PublishedByAuthority
     public function isApproved(): bool
     {
         return $this->status === self::APPROVED;
+    }
+
+    /** Whoever wrote in it does not take it into use. */
+    public function wasWrittenBy(User $person): bool
+    {
+        return in_array((int) $person->id, $this->writers ?? [], true);
+    }
+
+    /** Remember that this person wrote in it, with whatever is saved next. */
+    public function writtenBy(User $person): static
+    {
+        return $this->wasWrittenBy($person) ? $this : $this->forceFill(['writers' => [...($this->writers ?? []), (int) $person->id]]);
     }
 
     /** Whether it is the version for a period that ends on this day. */

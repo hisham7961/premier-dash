@@ -17,8 +17,8 @@ use Carbon\CarbonImmutable;
 /**
  * The forms and taxonomies authorities publish, as described here, version by version.
  *
- * A version is written as a draft, approved whole by somebody who may approve rules, and never
- * edited after that. What the authority changes is another version beside it.
+ * A version is written as a draft, approved whole by somebody who may approve rules and did not
+ * write it, and never edited after that. What the authority changes is another version beside it.
  */
 final class PublishedLibrary
 {
@@ -75,6 +75,7 @@ final class PublishedLibrary
             'version' => $input['version'],
             'status' => $kind::DRAFT,
             'created_by' => $by->id,
+            'writers' => [(int) $by->id],
         ]);
 
         $this->audit->log(self::DESCRIBED, $row, ['code' => $row->code, 'version' => $row->version], actor: $by);
@@ -98,7 +99,7 @@ final class PublishedLibrary
             return $problems;
         }
 
-        $before = $row->getAttributes();
+        $before = $row->writtenBy($by)->getAttributes();
         $row->forceFill($this->writable($row::class, $input))->save();
         $this->audit->log(self::CHANGED, $row, ['fields' => array_keys(array_diff_assoc($row->getAttributes(), $before))], actor: $by);
 
@@ -127,7 +128,7 @@ final class PublishedLibrary
      */
     public function requestApproval(LegalFormDefinition|LegalTaxonomy $row, User $by): array
     {
-        $problems = [...self::problemsChanging($row), ...$this->problemsAdopting($row)];
+        $problems = [...self::problemsChanging($row), ...$this->problemsAsking($row, $by)];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -164,14 +165,41 @@ final class PublishedLibrary
     }
 
     /**
-     * What a draft still needs before anybody is asked to approve it, in words. Nothing for one that
-     * is past that.
+     * What a draft still needs before this reader can ask for it to be approved, in words. Nothing
+     * for one that is past that.
      *
      * @return list<array{code: string, message: string, message_ar: string}>
      */
-    public function stillNeeds(LegalFormDefinition|LegalTaxonomy $row): array
+    public function stillNeeds(LegalFormDefinition|LegalTaxonomy $row, User $asks): array
     {
-        return self::problemsChanging($row) === [] ? FilingWords::say($this->problemsAdopting($row)) : [];
+        return self::problemsChanging($row) === [] ? FilingWords::say($this->problemsAsking($row, $asks)) : [];
+    }
+
+    /**
+     * How many people here may take it into use: they may approve rules, and neither wrote in it
+     * nor ask for it.
+     */
+    public static function othersWhoMayApprove(LegalFormDefinition|LegalTaxonomy $row, ?int $askedBy): int
+    {
+        $needed = (string) ApprovalOperation::permissionFor(self::OPERATIONS[$row::class]);
+
+        return User::query()
+            ->where('is_active', true)
+            ->with(['role.permissions', 'permissionOverrides'])
+            ->get()
+            ->filter(static fn (User $person): bool => (int) $person->id !== $askedBy
+                && ! $row->wasWrittenBy($person)
+                && $person->hasPermission($needed))
+            ->count();
+    }
+
+    /** A request that nobody here could ever grant is not made. @return list<string> */
+    private function problemsAsking(LegalFormDefinition|LegalTaxonomy $row, User $asks): array
+    {
+        return [
+            ...$this->problemsAdopting($row),
+            ...(self::othersWhoMayApprove($row, (int) $asks->id) === 0 ? ['nobody_else_to_approve'] : []),
+        ];
     }
 
     /** What has to be in it before anybody is asked to approve it. @return list<string> */

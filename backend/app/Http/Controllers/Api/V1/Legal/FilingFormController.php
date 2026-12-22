@@ -99,9 +99,9 @@ class FilingFormController extends Controller
             ->all();
     }
 
-    public function show(LegalFormDefinition $form): JsonResponse
+    public function show(Request $request, LegalFormDefinition $form): JsonResponse
     {
-        return $this->answer($form);
+        return $this->answer($request, $form);
     }
 
     public function store(Request $request): JsonResponse
@@ -116,7 +116,7 @@ class FilingFormController extends Controller
         [$form, $problems] = $this->library->describe(LegalFormDefinition::class, ['fields' => [], ...$data], self::reader($request));
 
         return $form instanceof LegalFormDefinition
-            ? response()->json(['data' => $this->presented($form)], 201)
+            ? response()->json(['data' => $this->presented($request, $form)], 201)
             : self::refused($problems);
     }
 
@@ -124,7 +124,7 @@ class FilingFormController extends Controller
     {
         $problems = $this->library->change($form, $request->validate(self::described('sometimes')), self::reader($request));
 
-        return $problems === [] ? $this->answer($form) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $form) : self::refused($problems);
     }
 
     public function destroy(Request $request, LegalFormDefinition $form): JsonResponse|Response
@@ -139,14 +139,14 @@ class FilingFormController extends Controller
     {
         [$approval, $problems] = $this->library->requestApproval($form, self::reader($request));
 
-        return $approval === null ? self::refused($problems) : response()->json(['data' => $this->presented($form)], 201);
+        return $approval === null ? self::refused($problems) : response()->json(['data' => $this->presented($request, $form)], 201);
     }
 
     public function retire(Request $request, LegalFormDefinition $form): JsonResponse
     {
         $problems = $this->library->retire($form, self::reader($request));
 
-        return $problems === [] ? $this->answer($form) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $form) : self::refused($problems);
     }
 
     /** @return array<string, list<mixed>> */
@@ -167,20 +167,19 @@ class FilingFormController extends Controller
         ];
     }
 
-    private function answer(LegalFormDefinition $form): JsonResponse
+    private function answer(Request $request, LegalFormDefinition $form): JsonResponse
     {
-        return response()->json(['data' => $this->presented($form)]);
+        return response()->json(['data' => $this->presented($request, $form)]);
     }
 
     /** @return array<string, mixed> */
-    private function presented(LegalFormDefinition $form): array
+    private function presented(Request $request, LegalFormDefinition $form): array
     {
         $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
 
         return [
-            ...ReferencePresenter::row($form),
-            'proven_by' => ReferencePresenter::provenBy($form),
-            'still_needs' => $this->library->stillNeeds($form),
+            ...ReferencePresenter::whole($form, self::reader($request)),
+            'still_needs' => $this->library->stillNeeds($form, self::reader($request)),
             'field_count' => count($form->fields),
             'fields' => $form->fields,
         ];

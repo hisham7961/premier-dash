@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateBasis;
@@ -43,6 +44,8 @@ trait PreparesFilings
     private const FILINGS = '/api/v1/legal/filings';
 
     private User $owner;
+
+    private ?User $colleague = null;
 
     private LegalAuthority $authority;
 
@@ -142,6 +145,8 @@ trait PreparesFilings
      */
     private function describedForm(?array $fields = null, array $with = []): int
     {
+        $this->colleague();
+
         return (int) $this->callAs($this->owner, 'POST', '/api/v1/legal/filing-forms', [
             'authority_id' => $this->authority->id, 'code' => 'FX-1', 'version' => '2026.1',
             'title' => 'Fixture return', 'title_ar' => 'إقرار تجريبي', 'published_at' => 'Page 3 of the fixture gazette',
@@ -162,12 +167,18 @@ trait PreparesFilings
         return $id;
     }
 
+    /** Who takes into use what the owner described. Nobody does that for their own, nor is asked where nobody else could. */
+    private function colleague(): User
+    {
+        return $this->colleague ??= $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES], [(int) $this->company->id]);
+    }
+
     /** On the page where everything else that waits is decided. */
     private function decideWaiting(string $kind, int $id): TestResponse
     {
         $waiting = $this->waitingOn($kind, $id);
 
-        return $this->callAs($this->owner, 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
+        return $this->callAs($kind === LegalFiling::class ? $this->owner : $this->colleague(), 'POST', '/api/v1/legal/approvals/'.$waiting->id.'/approval', [
             'seen_digest' => $waiting->payload_digest, 'qualification' => 'Tax agent',
         ])->assertOk();
     }
@@ -183,6 +194,7 @@ trait PreparesFilings
     /** @param  array<string, mixed>  $with */
     private function describedTaxonomy(array $with = [], ?string $schema = null, ?string $sums = null): int
     {
+        $this->colleague();
         $id = (int) $this->callAs($this->owner, 'POST', '/api/v1/legal/taxonomies', [
             'authority_id' => $this->authority->id, 'code' => 'FX-TAX', 'version' => '2026',
             'title' => 'Fixture taxonomy', 'title_ar' => 'تصنيف تجريبي', 'published_at' => 'The fixture gazette',

@@ -13,6 +13,9 @@ use App\Models\User;
 
 /**
  * Taking a described form or taxonomy into use, once somebody has approved the whole of it.
+ *
+ * Somebody who neither asked for it nor wrote in it. The gate knows who asked, and only this knows
+ * who wrote: a colleague who asks on the writer's behalf does not make the writer a second reader.
  */
 final class AdoptionDecision implements DecisionRule
 {
@@ -42,9 +45,11 @@ final class AdoptionDecision implements DecisionRule
             return [];
         }
 
-        return $row->status !== $row::DRAFT || $request->subject_version !== $row->definitionDigest()
-            ? ['state_moved']
-            : $this->library->problemsAdopting($row);
+        if ($row->status !== $row::DRAFT || $request->subject_version !== $row->definitionDigest()) {
+            return ['state_moved'];
+        }
+
+        return [...($row->wasWrittenBy($by) ? ['written_by_you'] : []), ...$this->library->problemsAdopting($row)];
     }
 
     public function decided(Approval $decided, User $by): void

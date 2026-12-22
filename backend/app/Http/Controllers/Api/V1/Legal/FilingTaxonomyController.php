@@ -55,9 +55,9 @@ class FilingTaxonomyController extends Controller
             ->all()]);
     }
 
-    public function show(LegalTaxonomy $taxonomy): JsonResponse
+    public function show(Request $request, LegalTaxonomy $taxonomy): JsonResponse
     {
-        return $this->answer($taxonomy);
+        return $this->answer($request, $taxonomy);
     }
 
     public function store(Request $request): JsonResponse
@@ -72,7 +72,7 @@ class FilingTaxonomyController extends Controller
         [$taxonomy, $problems] = $this->library->describe(LegalTaxonomy::class, $data, self::reader($request));
 
         return $taxonomy instanceof LegalTaxonomy
-            ? response()->json(['data' => $this->presented($taxonomy)], 201)
+            ? response()->json(['data' => $this->presented($request, $taxonomy)], 201)
             : self::refused($problems);
     }
 
@@ -80,7 +80,7 @@ class FilingTaxonomyController extends Controller
     {
         $problems = $this->library->change($taxonomy, $request->validate(self::described('sometimes')), self::reader($request));
 
-        return $problems === [] ? $this->answer($taxonomy) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $taxonomy) : self::refused($problems);
     }
 
     public function destroy(Request $request, LegalTaxonomy $taxonomy): JsonResponse|Response
@@ -94,14 +94,14 @@ class FilingTaxonomyController extends Controller
     {
         [$approval, $problems] = $this->library->requestApproval($taxonomy, self::reader($request));
 
-        return $approval === null ? self::refused($problems) : response()->json(['data' => $this->presented($taxonomy)], 201);
+        return $approval === null ? self::refused($problems) : response()->json(['data' => $this->presented($request, $taxonomy)], 201);
     }
 
     public function retire(Request $request, LegalTaxonomy $taxonomy): JsonResponse
     {
         $problems = $this->library->retire($taxonomy, self::reader($request));
 
-        return $problems === [] ? $this->answer($taxonomy) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $taxonomy) : self::refused($problems);
     }
 
     /** One of its schemas or linkbases, as published. */
@@ -119,7 +119,7 @@ class FilingTaxonomyController extends Controller
             self::reader($request),
         );
 
-        return $file === null ? self::refused($problems) : response()->json(['data' => $this->presented($taxonomy)], 201);
+        return $file === null ? self::refused($problems) : response()->json(['data' => $this->presented($request, $taxonomy)], 201);
     }
 
     public function removeUpload(Request $request, LegalTaxonomy $taxonomy, int $part): JsonResponse
@@ -127,7 +127,7 @@ class FilingTaxonomyController extends Controller
         $file = LegalTaxonomyFile::query()->where('taxonomy_id', '=', $taxonomy->id)->findOrFail($part);
         $problems = $this->taxonomies->removeFile($file, $taxonomy, self::reader($request));
 
-        return $problems === [] ? $this->answer($taxonomy) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $taxonomy) : self::refused($problems);
     }
 
     /** What its schemas declare, for whoever is choosing a name for a figure. */
@@ -167,7 +167,7 @@ class FilingTaxonomyController extends Controller
 
         [$mapping, $problems] = $this->taxonomies->map($taxonomy, $data, self::reader($request));
 
-        return $mapping === null ? self::refused($problems) : $this->answer($taxonomy);
+        return $mapping === null ? self::refused($problems) : $this->answer($request, $taxonomy);
     }
 
     public function unmap(Request $request, LegalTaxonomy $taxonomy, int $mapping): JsonResponse
@@ -175,7 +175,7 @@ class FilingTaxonomyController extends Controller
         $row = LegalTaxonomyMapping::query()->where('taxonomy_id', '=', $taxonomy->id)->findOrFail($mapping);
         $problems = $this->taxonomies->unmap($row, $taxonomy, self::reader($request));
 
-        return $problems === [] ? $this->answer($taxonomy) : self::refused($problems);
+        return $problems === [] ? $this->answer($request, $taxonomy) : self::refused($problems);
     }
 
     /** @return array<string, list<mixed>> */
@@ -191,20 +191,19 @@ class FilingTaxonomyController extends Controller
         ];
     }
 
-    private function answer(LegalTaxonomy $taxonomy): JsonResponse
+    private function answer(Request $request, LegalTaxonomy $taxonomy): JsonResponse
     {
-        return response()->json(['data' => $this->presented($taxonomy)]);
+        return response()->json(['data' => $this->presented($request, $taxonomy)]);
     }
 
     /** @return array<string, mixed> */
-    private function presented(LegalTaxonomy $taxonomy): array
+    private function presented(Request $request, LegalTaxonomy $taxonomy): array
     {
         $taxonomy = ($taxonomy->fresh() ?? $taxonomy)->load([...self::RELATIONS, 'files:id,taxonomy_id,path,role,sha256', 'mappings']);
 
         return [
-            ...ReferencePresenter::row($taxonomy),
-            'proven_by' => ReferencePresenter::provenBy($taxonomy),
-            'still_needs' => $this->library->stillNeeds($taxonomy),
+            ...ReferencePresenter::whole($taxonomy, self::reader($request)),
+            'still_needs' => $this->library->stillNeeds($taxonomy, self::reader($request)),
             'entry_point' => (string) $taxonomy->entry_point,
             'files' => $taxonomy->files->map(static fn (LegalTaxonomyFile $file): array => [
                 'id' => (int) $file->id, 'path' => (string) $file->path, 'role' => (string) $file->role, 'sha256' => (string) $file->sha256,
