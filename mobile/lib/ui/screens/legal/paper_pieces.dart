@@ -531,11 +531,20 @@ class FoldedParts extends StatelessWidget {
 
 /// One part of a card behind the line that names it.
 class FoldedPart extends StatelessWidget {
-  const FoldedPart({super.key, required this.title, this.said, required this.children});
+  const FoldedPart({
+    super.key,
+    required this.title,
+    this.said,
+    required this.children,
+    this.inset = 16,
+  });
 
   final String title;
   final String? said;
   final List<Widget> children;
+
+  /// How far in from the edges. Nought where what holds it stands clear of them already.
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -544,8 +553,8 @@ class FoldedPart extends StatelessWidget {
     return ExpansionTile(
       shape: const Border(),
       collapsedShape: const Border(),
-      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      tilePadding: EdgeInsets.symmetric(horizontal: inset, vertical: 2),
+      childrenPadding: EdgeInsets.fromLTRB(inset, 0, inset, 14),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(title, style: theme.textTheme.titleMedium),
       subtitle: said == null ? null : ProseText(said!, style: theme.textTheme.bodySmall),

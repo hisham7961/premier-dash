@@ -1310,7 +1310,7 @@ export default {
                 noAmountYet: 'No, or not yet',
                 amountHint: 'An amount can be worked out from an approved rule afterwards.',
                 plan: 'What we intend to do',
-                neededToClose: 'Needed on file before it can be closed',
+                neededToClose: 'Papers needed to close it',
                 save: 'Record it',
                 saved: 'The risk is on the register',
             },

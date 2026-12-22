@@ -32,6 +32,19 @@ List<String> leftOut(Strings strings, String named, Json meta) => [
     if (count > 0) strings.plural('$named.$words', count),
 ];
 
+/// Scrolls to a list once it has been drawn: the one a figure opens starts further down the page
+/// than the figure.
+void bringIntoView(GlobalKey key) => WidgetsBinding.instance.addPostFrameCallback((_) {
+  final list = key.currentContext;
+  if (list == null || !list.mounted) return;
+  Scrollable.ensureVisible(
+    list,
+    duration: MediaQuery.disableAnimationsOf(list)
+        ? Duration.zero
+        : const Duration(milliseconds: 220),
+  );
+});
+
 /// A figure over the list, and the view it opens.
 typedef ViewCount = ({String view, Object? count, Urgency? tone});
 
@@ -93,19 +106,9 @@ class _SearchedListState extends State<SearchedList> {
     },
   );
 
-  /// The list a figure opens starts further down the page than the figure.
   void _show(Map<String, String> filters) {
     _narrow(filters);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final list = _list.currentContext;
-      if (list == null || !list.mounted) return;
-      Scrollable.ensureVisible(
-        list,
-        duration: MediaQuery.disableAnimationsOf(list)
-            ? Duration.zero
-            : const Duration(milliseconds: 220),
-      );
-    });
+    bringIntoView(_list);
   }
 
   Future<void> _more() async {

@@ -58,8 +58,6 @@ const _stillToCome = {
   'crossBorder',
   'expansion',
   'simulator',
-  'risks',
-  'cases',
   'calendar',
 };
 

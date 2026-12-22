@@ -91,9 +91,10 @@ const scope = computed(() => {
     ].filter(Boolean).map(isolateFigures);
 });
 
-const alternatives = computed(() => money.value.excluded?.mutually_exclusive ?? []);
+/* Both are about how the amounts come together, and say nothing to a reader who may not see one. */
+const alternatives = computed(() => (mayReadMoney.value ? money.value.excluded?.mutually_exclusive ?? [] : []));
 
-const places = computed(() => (money.value.by_jurisdiction ?? []).map((row, index) => ({
+const places = computed(() => (mayReadMoney.value ? money.value.by_jurisdiction ?? [] : []).map((row, index) => ({
     ...row, id: index, place: inLanguage(locale.value, row.jurisdiction, row.jurisdiction_ar) ?? t('legal.risk.placeUnknown'),
 })));
 

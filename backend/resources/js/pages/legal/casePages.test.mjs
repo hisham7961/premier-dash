@@ -183,6 +183,28 @@ test('a stage asks for the day it needs, and what was decided in both languages'
     });
 });
 
+test('a draft that stops being an objection stops contesting, and one that left the court loses its name', async () => {
+    const draft = one({ type: 'objection', stage: 'draft', contests_case_id: 1 });
+
+    await read('/legal/cases/3', answers({
+        '/legal/entities/1/cases/3': draft,
+        '/legal/entities/1/risks': { data: [], meta: {} },
+        '/legal/entities/1/risks/people': { data: [] },
+        '/legal/jurisdictions': { data: [] },
+        'PATCH /legal/entities/1/cases/3': draft,
+    }), { permissions: ['legal.view', 'legal.manage_obligations'] }, async (page) => {
+        await page.click('Correct the draft');
+        await page.fill('Kind of case', 'claim');
+        await page.fill('Where it is heard', 'between_the_parties');
+        await page.click('Save');
+
+        const { body } = sent(page);
+        assert.deepEqual([body.type, body.contests_case_id, body.forum_name], ['claim', null, null]);
+        // Everything else is sent as it stood: the server reads a draft whole.
+        assert.deepEqual([body.title, body.posture], ['Appeal against the refusal', 'brought_by_us']);
+    });
+});
+
 test('privileged papers are asked for only by somebody who may read them, and nobody else learns there are any', async () => {
     await read('/legal/cases/3', answers(), { permissions: ['legal.view', 'legal.manage_obligations'] }, (page) => {
         assert.ok(!/privileged/i.test(page.text()));
