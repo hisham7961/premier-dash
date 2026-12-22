@@ -132,6 +132,7 @@ const SUBSTITUTED = {
         'pages/legal/ProductReportPage.vue': 1,
         'pages/legal/ProductReportsPage.vue': 1,
         'pages/legal/ProductsPage.vue': 2,
+        'pages/legal/SupplyKindsPage.vue': 1,
     }],
 };
 

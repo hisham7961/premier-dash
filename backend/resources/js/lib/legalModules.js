@@ -41,6 +41,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
     { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
 
+    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
+
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

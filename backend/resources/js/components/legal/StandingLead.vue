@@ -58,7 +58,8 @@ defineProps({
     display: grid;
     gap: 4px;
     margin: 10px 0 0;
-    padding-inline-start: 18px;
+    padding: 0;
+    list-style: none;
     max-width: 44rem;
     font-size: 13px;
     line-height: 1.7;

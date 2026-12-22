@@ -1,7 +1,7 @@
 <script setup>
 /*
  * Dated records about one thing, a line each: what it says, for how long, who stands behind it, and
- * the two things a person can do to it.
+ * what a person can do to it.
  */
 import StatusChip from '../StatusChip.vue';
 import UiButton from '../UiButton.vue';
@@ -13,8 +13,12 @@ defineProps({
     /** `{ id, says, note?, provenance, is_confirmed, effective_from, effective_to }` */
     records: { type: Array, required: true },
     mayWrite: { type: Boolean, default: false },
+    /** Suggestions, which a person accepts or leaves out. */
+    proposed: { type: Boolean, default: false },
+    /** Whether the page has a form for another record to take the place of one of these. */
+    correctable: { type: Boolean, default: false },
 });
-defineEmits(['confirm', 'end']);
+defineEmits(['confirm', 'correct', 'end']);
 
 const { t, locale } = useI18n();
 </script>
@@ -29,8 +33,9 @@ const { t, locale } = useI18n();
       </div>
       <StatusChip :tone="provenanceTone(record)" :label="t(`legal.shared.${provenanceOf(record)}`)" />
       <div v-if="mayWrite" class="dated__acts">
-        <UiButton v-if="!record.is_confirmed" size="sm" @click="$emit('confirm', record)">{{ t('legal.shared.confirm') }}</UiButton>
-        <UiButton v-if="record.effective_to === null" size="sm" variant="ghost" @click="$emit('end', record)">{{ t('legal.shared.end') }}</UiButton>
+        <UiButton v-if="!record.is_confirmed" size="sm" @click="$emit('confirm', record)">{{ t(proposed ? 'legal.shared.accept' : 'legal.shared.confirm') }}</UiButton>
+        <UiButton v-if="correctable" size="sm" variant="ghost" @click="$emit('correct', record)">{{ t('legal.shared.correct') }}</UiButton>
+        <UiButton v-if="record.effective_to === null" size="sm" variant="ghost" @click="$emit('end', record)">{{ t(proposed ? 'legal.shared.refuse' : 'legal.shared.end') }}</UiButton>
       </div>
     </li>
   </ul>
@@ -48,11 +53,11 @@ const { t, locale } = useI18n();
 .dated > li + li { border-block-start: 1px solid var(--border); }
 .dated__says { font-size: 13.5px; font-weight: 500; line-height: 1.6; color: var(--text); }
 .dated__when, .dated__note { display: block; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
-.dated__acts { grid-column: 1 / -1; display: flex; gap: 4px; margin-inline-start: -2px; }
+.dated__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-inline-start: -2px; }
 .dated__acts:empty { display: none; }
 @container (min-width: 36rem) {
     /* One width for the buttons of every line, so that the words before them stand in a column. */
-    .dated--written > li { grid-template-columns: minmax(0, 1fr) auto 10rem; }
+    .dated--written > li { grid-template-columns: minmax(0, 1fr) auto minmax(10rem, auto); }
     .dated__acts { grid-column: 3; justify-content: flex-end; }
 }
 </style>

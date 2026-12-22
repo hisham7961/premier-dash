@@ -24,5 +24,14 @@ export function useRecordActs(dialog) {
             fields: [{ key: 'last_day', type: 'date', label: t('legal.shared.lastDay'), start: today(), required: true }],
             send,
         }),
+
+        /** A suggestion nobody accepts stops on the day it is refused, or on its first day if that is later. */
+        refuse: (record, send) => dialog.ask({
+            title: t('legal.shared.refuseTitle'),
+            body: t('legal.shared.refuseIntro'),
+            action: t('legal.shared.refuse'),
+            fields: [],
+            send: () => send({ last_day: record.effective_from > today() ? record.effective_from : today() }),
+        }),
     };
 }
