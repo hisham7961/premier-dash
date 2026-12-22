@@ -45,6 +45,66 @@ return [
         'superseded' => 'Replaced',
         'unavailable' => 'Not available',
         'unsupported' => 'Not supported',
+        'awaits_its_pack' => 'Approved, its pack is not published',
+    ],
+
+    // How far a subject, a rule or a pack has come.
+    'standing' => [
+        'in_force' => 'In force',
+        'starts_later' => 'Approved, starts later',
+        'no_longer' => 'No longer in force',
+        'reviewed' => 'Waits to be approved',
+        'verified' => 'Waits to be approved',
+        'drafted' => 'Being written',
+        'researched' => 'Being looked into',
+        'unavailable' => 'Looked for and not available',
+        'unsupported' => 'Cannot be held here',
+        'nothing' => 'Nothing on record',
+    ],
+
+    'place' => [
+        'some_in_force' => '{1} One subject has rules in force|[2,*] :count subjects have rules in force',
+        'added_not_certified' => 'On the list. None of its law is in force here.',
+    ],
+
+    'step' => [
+        'written' => 'Written',
+        'claimed' => 'Somebody answers for it',
+        'cited' => 'Rests on an accepted text',
+        'dated' => 'Has the day it starts',
+        'tested' => 'Passes its own cases',
+        'filled' => 'Has rules in it',
+        'tried_out' => 'Tried out',
+        'reviewed' => 'Checked by somebody',
+        'asked' => 'Approval asked for',
+        'approved' => 'Approved',
+        'in_force' => 'Put in force',
+        'published' => 'Its pack is published',
+        'put_out' => 'Published',
+    ],
+
+    'next' => [
+        'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
+        'cited' => 'Name the accepted text it rests on.',
+        'dated' => 'Give the day it takes effect.',
+        'tested' => 'One of its cases does not come out as expected. Put the rule or the case right.',
+        'filled' => 'Write its first rule.',
+        'tried_out' => 'Try the whole version out. It cannot be approved before that.',
+        'reviewed' => 'Read it against its text and mark it as checked.',
+        'asked' => 'Ask for it to be approved.',
+        'approved' => 'It waits for somebody who may approve rules.',
+        'in_force' => 'It is approved. Put it in force.',
+        'published' => 'It decides nothing until the pack it belongs to is published.',
+        'put_out' => 'It is approved. Publish it.',
+    ],
+
+    // What a new version of a pack does to a company.
+    'move' => [
+        'begins' => 'Starts to apply',
+        'ends' => 'Stops applying',
+        'becomes_unknown' => 'Can no longer be answered from what is on record',
+        'date_moves' => 'Its last day moves',
+        'on_other_terms' => 'Still applies, on other terms',
     ],
 
     'provenance' => [
@@ -469,6 +529,7 @@ return [
     ],
 
     'problems' => [
+        'what_was_in_force_stays_as_it_was' => 'This version was in force. What it said then stays as it was, because figures and returns rest on it.',
         'malformed:key' => 'A key is made of small letters, digits, dots and underscores, such as "vat.registration".',
         'malformed:obligation_identity' => 'The name of the duty is made of small letters, digits, dots and underscores.',
         'malformed:code' => 'A code is made of letters, digits and hyphens, such as US-WY.',
@@ -686,7 +747,10 @@ return [
         'the_file_was_changed' => 'The contents of the file do not match its own checksum. It was changed after it was exported.',
         'the_place_is_not_on_record' => 'The place this pack is for is not on record. Add the place first.',
         'the_pack_is_of_another_place' => 'This file is about another place or another subject.',
-        'this_version_is_already_here' => 'The pack already has a version with that name.',
+        'this_version_is_already_here' => 'The pack already has this version, word for word.',
+        'the_file_says_more_than_it_may' => 'The file holds something a pack does not carry, such as an approval. Nothing in a file can approve a rule here.',
+        'the_file_holds_too_much' => 'The file is too large to bring in at once.',
+        'two_rules_have_one_key' => 'Two rules in the file have the same key.',
         'the_file_holds_no_rules' => 'The file has no rules in it.',
         'a_rule_was_refused' => 'One of its rules is not valid, so nothing was brought in.',
         'a_rule_of_another_kind_has_this_key' => 'The pack already has a rule with one of these keys, and it decides something else.',

@@ -113,10 +113,25 @@ final readonly class DeadlineResolver
 
         $version = $this->datingVersion($filingRule, $key, $asOf);
 
-        if (! $version instanceof LegalRuleVersion) {
-            return Deadline::none($version);
-        }
+        return $version instanceof LegalRuleVersion
+            ? $this->under($version, $key, $entity, $jurisdiction, $period, $asOf)
+            : Deadline::none($version);
+    }
 
+    /**
+     * The deadline one version of a dating rule gives this filing, whether or not it is in force.
+     *
+     * Asked of a draft, it says what the draft would do to a return that is on record. Nothing keeps
+     * the answer.
+     */
+    public function under(
+        LegalRuleVersion $version,
+        string $key,
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        ObligationPeriod $period,
+        CarbonImmutable $asOf,
+    ): Deadline {
         [$evidence, $gaps] = FactEvidence::gather(
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
