@@ -136,7 +136,7 @@ final class OfficerView
             'decision_note' => $row->decision_note,
             'became' => match (true) {
                 $row->risk !== null => ['kind' => LegalRecords::get('risk')->label, 'kind_ar' => LegalRecords::get('risk')->labelAr, 'to' => RecordPage::of(RecordPage::about($row->risk), $entity)],
-                $row->task !== null => ['kind' => LegalRecords::get('task')->label, 'kind_ar' => LegalRecords::get('task')->labelAr, 'to' => '/legal/inbox'],
+                $row->task !== null => ['kind' => LegalRecords::get('task')->label, 'kind_ar' => LegalRecords::get('task')->labelAr, 'to' => RecordPage::of('/legal/inbox?task='.$row->task->id, $entity)],
                 default => null,
             },
         ];

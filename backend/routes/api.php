@@ -2540,6 +2540,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::prefix('entities/{entity}/outward')->name('entities.outward.')->whereNumber('entity')->group(function (): void {
                     Route::get('/', [OutwardController::class, 'index'])->name('index');
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::get('records', [OutwardController::class, 'records'])->name('records');
                         Route::post('approvals', [OutwardController::class, 'requestApproval'])->name('approvals.request');
                         Route::post('outcomes', [OutwardController::class, 'recordOutcome'])->name('outcomes.record');
                     });

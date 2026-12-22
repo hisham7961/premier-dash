@@ -11,6 +11,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
+import ApprovalTabs from '../../components/legal/approvals/ApprovalTabs.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -63,6 +64,7 @@ const opensWhat = (row) => t(row.operation === 'legal.correspondence.send' ? 'le
 
 <template>
   <LegalPage :title="t('legal.approval.title')" :subtitle="t('legal.approval.subtitle')">
+    <ApprovalTabs />
     <UiCard>
       <p v-if="meta?.note" class="approval-note">{{ meta.note }}</p>
 
