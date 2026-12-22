@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityAccessDesk;
 use App\Domain\Access\OutsideAdvisers;
 use App\Domain\Approvals\ApprovalOperation;
@@ -56,14 +55,11 @@ final class EngagementController extends Controller
         private readonly AdviceRequests $requests,
         private readonly AdviceNotes $notes,
         private readonly AskableRecords $askable,
-        private readonly AuditLogger $audit,
     ) {}
 
     public function index(LegalEntity $entity): JsonResponse
     {
-        $rows = UserLegalEntityAccess::query()
-            ->where('legal_entity_id', $entity->id)
-            ->whereNotNull('discipline')
+        $rows = OutsideAdvisers::engagementsFor((int) $entity->id)
             ->with(self::SHOWN_WITH)
             ->orderByDesc('id')
             ->get();
@@ -125,10 +121,10 @@ final class EngagementController extends Controller
         /** @var User $reader */
         $reader = $request->user();
         $row = $this->of($entity, $engagement);
-        $adviser = (int) $row->user_id;
+        // Whatever passed between the two, whichever of their engagements it was under.
         $mine = static fn ($rows) => $rows
             ->where('legal_entity_id', $entity->id)
-            ->whereIn('engagement_id', UserLegalEntityAccess::query()->where('user_id', $adviser)->where('legal_entity_id', $entity->id)->select('id'));
+            ->whereIn('engagement_id', OutsideAdvisers::engagementsFor((int) $entity->id, (int) $row->user_id)->select('id'));
 
         return response()->json([
             'data' => EngagementView::whole($row) + [
@@ -138,13 +134,7 @@ final class EngagementController extends Controller
                     ->map(static fn (LegalAdviceRequest $one): array => AdviceView::request($one, $reader))->all(),
                 'notes' => $mine(LegalAdviceNote::query())->with(AdviceView::NOTE_WITH)->orderByDesc('id')->limit(200)->get()
                     ->map(static fn (LegalAdviceNote $one): array => AdviceView::note($one, $reader))->all(),
-                'documents' => LegalDocument::query()
-                    ->where('legal_entity_id', $entity->id)
-                    ->whereIn('engagement_id', UserLegalEntityAccess::query()->where('user_id', $adviser)->where('legal_entity_id', $entity->id)->select('id'))
-                    ->with(LegalDocumentView::RELATIONS)
-                    ->orderByDesc('id')
-                    ->limit(200)
-                    ->get()
+                'documents' => $mine(LegalDocument::query())->with(LegalDocumentView::RELATIONS)->orderByDesc('id')->limit(200)->get()
                     ->map(static fn (LegalDocument $paper): array => app(LegalDocumentView::class)->row($paper, $reader))->all(),
             ],
             'meta' => [
@@ -293,11 +283,7 @@ final class EngagementController extends Controller
     /** The engagement under this entity's address, or no answer at all. */
     private function of(LegalEntity $entity, int $engagement): UserLegalEntityAccess
     {
-        return UserLegalEntityAccess::query()
-            ->where('legal_entity_id', $entity->id)
-            ->whereNotNull('discipline')
-            ->with(self::SHOWN_WITH)
-            ->findOrFail($engagement);
+        return OutsideAdvisers::engagementsFor((int) $entity->id)->with(self::SHOWN_WITH)->findOrFail($engagement);
     }
 
     /** One of this adviser's for this entity, whichever of their engagements it was written under. */
@@ -305,7 +291,7 @@ final class EngagementController extends Controller
     {
         abort_unless(
             (int) $row->legal_entity_id === (int) $entity->id
-                && UserLegalEntityAccess::query()->whereKey($row->engagement_id)->where('user_id', $engagement->user_id)->exists(),
+                && OutsideAdvisers::engagementsFor((int) $entity->id, (int) $engagement->user_id)->whereKey($row->engagement_id)->exists(),
             404,
         );
     }

@@ -51,6 +51,8 @@ return [
         'inbox' => 'My work',
         'approvals' => 'Approvals',
         'monitoring' => 'Monitoring',
+        'advisors' => 'Advisers',
+        'dataRoom' => 'Data rooms',
         'settings' => 'Center settings',
         'guardrails' => 'Guardrails',
     ],
@@ -149,6 +151,16 @@ return [
             'name' => 'A mail service',
             'who' => 'Whoever runs the company’s mail. None is supplied.',
             'until_then' => 'Letters are the ones somebody adds. No mailbox is read.',
+        ],
+        'outgoing_mail' => [
+            'name' => 'A service that sends mail',
+            'who' => 'Whoever runs the company’s mail. None is supplied.',
+            'until_then' => 'An invitation and the link to a room are passed on by whoever makes them. The platform sends neither.',
+        ],
+        'professional_register' => [
+            'name' => 'A professional body’s register',
+            'who' => 'The body that licenses accountants or lawyers in the place, where it lets its register be asked.',
+            'until_then' => 'A licence is recorded as somebody here was shown it. The body that issued it was not asked.',
         ],
     ],
 
