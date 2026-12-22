@@ -15,6 +15,7 @@ use App\Models\Approval;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\LegalSource;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * What waits for a person and has no day of its own: a decision somebody asked for, and an official
@@ -27,7 +28,7 @@ final class WaitingNotices
     /** @return list<Candidate> the requests about this entity, or about none and no company either */
     public function decisions(?LegalEntity $entity): array
     {
-        return Approval::query()->pending()
+        return self::pending()
             ->when(
                 $entity === null,
                 static fn ($q) => $q->where('scope_kind', Approval::SCOPE_GLOBAL),
@@ -46,13 +47,24 @@ final class WaitingNotices
     {
         $names = Company::query()->whereKey($companyIds)->get()->keyBy('id');
 
-        return Approval::query()->pending()
+        return self::pending()
             ->where('scope_kind', Approval::SCOPE_COMPANY)->whereIn('company_id', $companyIds)
             ->orderBy('id')->get()
             ->map(fn (Approval $request): Candidate => $this->decision(
                 $request, $names->get($request->company_id)?->displayName(), $names->get($request->company_id)?->displayName(),
             ))
             ->all();
+    }
+
+    /**
+     * Not the ones for an operation a guardrail holds: the guardrail says that itself, and says it
+     * again when nobody has answered.
+     *
+     * @return Builder<Approval>
+     */
+    private static function pending(): Builder
+    {
+        return Approval::query()->pending()->where('operation', '!=', ApprovalOperation::GUARDRAIL_RELEASE);
     }
 
     /** @return list<Candidate> */
