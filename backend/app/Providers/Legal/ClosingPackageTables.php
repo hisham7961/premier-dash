@@ -11,6 +11,7 @@ use App\Domain\Intelligence\ValueType;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportColumn;
@@ -443,7 +444,7 @@ final readonly class ClosingPackageTables
             'rule_version' => ['Rule version', 'إصدار القاعدة', ValueType::COUNT],
             'why' => ['Why no rate', 'سبب غياب النسبة', 'text'],
         ]), array_map(fn (array $shape): array => [
-            'sales' => $this->kindOfSale((array) $shape['attributes']),
+            'sales' => SaleAttribute::describe((array) $shape['attributes'], $this->arabic),
             'lines' => $shape['lines'],
             'base' => $this->figure($shape['base']),
             'currency' => $shape['base']['currency'] ?? null,
@@ -695,33 +696,6 @@ final readonly class ClosingPackageTables
             $currency === null => (string) $amount,
             default => Money::of((string) $amount, $currency)->toResponseString(),
         };
-    }
-
-    /** @param array<string, mixed> $attributes */
-    private function kindOfSale(array $attributes): string
-    {
-        $words = [
-            'product_category' => ['category', 'الفئة'],
-            'product_kind' => ['kind', 'النوع'],
-            'product_reference' => ['product', 'المنتج'],
-            'customer_country' => ['customer country', 'دولة العميل'],
-            'supply_country' => ['supplied from', 'دولة التوريد'],
-            'customer_is_a_business' => ['customer is a business', 'العميل منشأة'],
-            'customer_has_a_tax_number' => ['customer has a tax number', 'للعميل رقم ضريبي'],
-            'fiscal_position' => ['fiscal position', 'الوضع الضريبي'],
-        ];
-        $said = [];
-
-        foreach ($attributes as $key => $value) {
-            [$en, $ar] = $words[$key] ?? [$key, $key];
-            $said[] = $this->say($en, $ar).': '.match (true) {
-                is_bool($value) => $this->yes($value),
-                $value === null || $value === '' => $this->say('not recorded', 'غير مسجَّل'),
-                default => (string) $value,
-            };
-        }
-
-        return $said === [] ? $this->say('All sales', 'كل المبيعات') : implode($this->say('; ', '؛ '), $said);
     }
 
     private static function moment(?string $at): ?string

@@ -15,6 +15,8 @@ use App\Models\InvoiceItem;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -103,6 +105,8 @@ final class RateDecision
      *
      * @param  list<int>  $companies  verified companies only; the caller decides which
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $rules  rate rules in force, from `RulesInForce`
+     * @param  (Closure(Builder): mixed)|null  $only  which of those sales, where the tax is charged by
+     *                                                place: `pa` is the customer on the document
      * @return array{
      *     groups: list<array<string, mixed>>,
      *     attributes_read: list<string>,
@@ -111,7 +115,7 @@ final class RateDecision
      *     problem_ar: ?string,
      * }
      */
-    public function over(array $companies, string $from, string $to, array $rules, ?string $currency): array
+    public function over(array $companies, string $from, string $to, array $rules, ?string $currency, ?Closure $only = null): array
     {
         $rates = $this->ratesAmong($rules);
 
@@ -123,7 +127,7 @@ final class RateDecision
         }
 
         $attributes = $this->attributesRead($rates);
-        $rows = $this->salesBy($attributes, $companies, $from, $to);
+        $rows = $this->salesBy($attributes, $companies, $from, $to, $only);
 
         if (count($rows['groups']) > $this->maxSignatures) {
             return [
@@ -228,7 +232,7 @@ final class RateDecision
      * @param  list<int>  $companies
      * @return array{groups: list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}>}
      */
-    private function salesBy(array $attributes, array $companies, string $from, string $to): array
+    private function salesBy(array $attributes, array $companies, string $from, string $to, ?Closure $only): array
     {
         $columns = [
             SaleAttribute::PRODUCT_CATEGORY => 'pc.complete_name',
@@ -273,6 +277,10 @@ final class RateDecision
         // §13's P1. A cost-of-sale posting carries the product and the quantity of the sale it
         // costs, so without this the same goods are classified twice and taxed twice.
         InvoiceItem::commercialLineCondition($query, 'li.display_type');
+
+        if ($only !== null) {
+            $only($query);
+        }
 
         $select = ['li.currency_code as code', 'li.invoice_date as date'];
         $groupBy = ['li.currency_code', 'li.invoice_date'];

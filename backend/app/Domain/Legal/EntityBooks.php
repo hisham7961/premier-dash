@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Models\Company;
 use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
 
@@ -89,5 +92,47 @@ final class EntityBooks
             ->values();
 
         return $currencies->count() === 1 ? (string) $currencies->first() : null;
+    }
+
+    /**
+     * Whose books these are, or why that is not settled.
+     *
+     * Two entities verified on one set of books is a question about whose law applies, and taking
+     * the lower id would answer it in silence.
+     */
+    public static function entityOf(Company $book): LegalEntity|Metric
+    {
+        $ids = DB::table('legal_entity_companies')
+            ->where('company_id', $book->id)
+            ->where('link_state', 'verified')
+            ->distinct()
+            ->pluck('legal_entity_id')
+            ->all();
+
+        if (count($ids) > 1) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'These books are linked to more than one legal entity, so it is not settled whose rules apply to them.',
+                [],
+                'هذه الدفاتر مرتبطة بأكثر من كيان قانوني، فلم يُحسم أي القواعد تنطبق عليها.',
+            );
+        }
+
+        if ($ids === []) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'These books are not linked to a legal entity with a verified link, so no country\'s rules can be applied to them.',
+                [],
+                'هذه الدفاتر غير مرتبطة بكيان قانوني برابط موثَّق، فلا يمكن تطبيق قواعد أي دولة عليها.',
+            );
+        }
+
+        // Read under the reader's own scope: the link says whose they are, not who may see it.
+        return LegalEntity::query()->find($ids[0]) ?? Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            'The legal entity these books belong to is not among the ones being looked at.',
+            [],
+            'الكيان القانوني الذي تعود إليه هذه الدفاتر ليس ضمن الكيانات المعروضة.',
+        );
     }
 }

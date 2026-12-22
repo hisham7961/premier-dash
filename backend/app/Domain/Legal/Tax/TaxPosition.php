@@ -439,9 +439,10 @@ final class TaxPosition
              * reconciles for an afternoon.
              *
              * An unknown tax is excluded too. A wrong exclusion understates by one rule; a wrong
-             * inclusion overstates by a whole tax.
+             * inclusion overstates by a whole tax. And so is a percentage of something other than
+             * sales: how much purchase tax may be recovered is about this tax and is no rate on it.
              */
-            if (TaxType::of($outcome, (string) $rule->key) !== TaxType::VAT) {
+            if (TaxType::of($outcome, (string) $rule->key) !== TaxType::VAT || RateBasis::of($outcome) !== null) {
                 continue;
             }
 

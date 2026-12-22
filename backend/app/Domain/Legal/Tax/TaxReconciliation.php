@@ -6,9 +6,9 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
 use App\Models\Company;
 use App\Models\LegalEntity;
-use App\Models\LegalEntityCompany;
 
 /**
  * For one book and one period: the tax the accounting source recorded, beside the tax the approved
@@ -32,7 +32,8 @@ final class TaxReconciliation
      */
     public function of(Company $company, string $from, string $to, array $recorded, TaxDisclosure $disclosure): array
     {
-        [$entity, $problem] = $this->entityOf($company);
+        $found = EntityBooks::entityOf($company);
+        [$entity, $problem] = $found instanceof LegalEntity ? [$found, null] : [null, $found];
 
         $position = $entity === null ? null : $this->position->for(
             $entity,
@@ -83,42 +84,6 @@ final class TaxReconciliation
                 'en' => 'What the books recorded and what the approved rules work out to answer two different questions. They are shown side by side and never added together.',
                 'ar' => 'ما سجّلته الدفاتر وما تُفضي إليه القواعد المعتمدة إجابتان عن سؤالين مختلفين. يُعرضان جنباً إلى جنب ولا يُجمعان أبداً.',
             ],
-        ];
-    }
-
-    /**
-     * The legal entity these books belong to, or why the rules cannot be applied to them.
-     *
-     * @return array{0: LegalEntity|null, 1: Metric|null}
-     */
-    private function entityOf(Company $company): array
-    {
-        $ids = LegalEntityCompany::query()
-            ->verified()
-            ->where('company_id', '=', $company->id)
-            ->distinct()
-            ->pluck('legal_entity_id')
-            ->all();
-
-        $entity = count($ids) === 1 ? LegalEntity::query()->find($ids[0]) : null;
-
-        if ($entity instanceof LegalEntity) {
-            return [$entity, null];
-        }
-
-        return [null, count($ids) > 1
-            ? Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                'These books are linked to more than one legal entity, so it is not settled whose rules apply to them.',
-                [],
-                'هذه الدفاتر مرتبطة بأكثر من كيان قانوني، فلم يُحسم أي القواعد تنطبق عليها.',
-            )
-            : Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                'These books are not linked to a legal entity with a verified link, so no country\'s rules can be applied to them.',
-                [],
-                'هذه الدفاتر غير مرتبطة بكيان قانوني برابط موثَّق، فلا يمكن تطبيق قواعد أي دولة عليها.',
-            ),
         ];
     }
 }
