@@ -302,6 +302,8 @@ return [
         'legal.document.share_external' => 'Share a document outside this installation',
         'legal.payment.authorise' => 'Authorise a payment',
         'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
+        'legal.policy.change' => 'Change a guardrail policy that stops nothing',
+        'legal.guardrail.release' => 'Release a held operation, once',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
         'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
         // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
