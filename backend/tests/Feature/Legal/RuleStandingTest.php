@@ -132,6 +132,7 @@ final class RuleStandingTest extends TestCase
         }
 
         $reader = $this->person([Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE], $entity);
+        $reader->companies()->attach($company->id);
         $position = function (string $from, string $to) use ($reader, $entity): array {
             $data = $this->actingAs($reader)
                 ->getJson("/api/v1/legal/entities/{$entity->id}/tax-position?entities={$entity->id}&from={$from}&to={$to}")
