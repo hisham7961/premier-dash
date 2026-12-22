@@ -123,6 +123,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceText;
+use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxAdjustment;
@@ -864,13 +865,13 @@ final class LegalEntityIsolationTest extends TestCase
         CountryPack::class, CountryPackVersion::class, Jurisdiction::class, LegalAuthority::class,
         LegalChangeRecommendation::class, LegalHolidayYear::class, LegalRule::class, LegalRuleMergeReview::class,
         LegalRuleVersion::class, LegalSource::class, LegalSourceChange::class, LegalSourceCheck::class,
-        LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
+        LegalSourceText::class, LegalSourceVersion::class, TaxTreaty::class, TaxTreatyVersion::class,
     ];
 
     /** What an action that takes the bare number looks up with it. */
     private const LOOKED_UP_BY_HAND = [
         'jurisdiction' => Jurisdiction::class, 'authority' => LegalAuthority::class, 'source' => LegalSource::class, 'check' => LegalSourceCheck::class,
-        'sourceVersion' => LegalSourceVersion::class, 'pack' => CountryPack::class, 'review' => LegalRuleMergeReview::class, 'rule' => LegalRule::class,
+        'text' => LegalSourceText::class, 'sourceVersion' => LegalSourceVersion::class, 'pack' => CountryPack::class, 'review' => LegalRuleMergeReview::class, 'rule' => LegalRule::class,
         'version' => LegalRuleVersion::class, 'entity' => LegalEntity::class, 'legalEntity' => LegalEntity::class, 'link' => LegalEntityCompany::class,
         'obligation' => LegalObligation::class, 'task' => Task::class, 'recommendation' => LegalChangeRecommendation::class, 'year' => LegalHolidayYear::class,
         'fact' => LegalEntityFact::class, 'place' => LegalEntityEstablishment::class, 'registration' => LegalEntityRegistration::class,

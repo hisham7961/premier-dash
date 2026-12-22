@@ -189,6 +189,7 @@ final class ContinuousAuditTest extends AuditTestCase
         $job->failed(null);
         Queue::assertPushed(RunBooksAudit::class, 1);
 
+        $this->travel(1)->days();
         $this->link($this->home);
         $this->artisan('premier:audit-books')->assertSuccessful();
         Queue::assertPushed(RunBooksAudit::class, 2);

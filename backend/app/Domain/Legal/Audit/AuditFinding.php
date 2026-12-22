@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Money\CurrencyPrecision;
+
 /**
  * One historical audit finding, carrying all seven of the attributes owner §11 names.
  *
@@ -86,6 +88,17 @@ final readonly class AuditFinding
     public function methodologyFor(string $locale): string
     {
         return $this->methodologyByLocale[$locale === 'ar' ? 'ar' : 'en'];
+    }
+
+    /**
+     * To how many places a finding's amounts are written.
+     *
+     * No account is named: an entity's companies may be read from more than one, and then the finest
+     * any of them publishes loses nobody's smallest unit.
+     */
+    public static function decimalsFor(?string $currency): ?int
+    {
+        return $currency === null ? null : CurrencyPrecision::for($currency);
     }
 
     /**

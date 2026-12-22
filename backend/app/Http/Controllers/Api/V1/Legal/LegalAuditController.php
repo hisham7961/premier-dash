@@ -13,7 +13,6 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
 use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\Tax\TaxDisclosure;
-use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RemediationRequestResource;
 use App\Models\LegalAuditFinding;
@@ -362,9 +361,7 @@ class LegalAuditController extends Controller
             'figures_reason' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'en'),
             'figures_reason_ar' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'ar'),
             'currency' => $maySeeFigures ? $finding->currency_code : null,
-            // No account is named: an entity's companies may be read from more than one, and then the
-            // finest any of them publishes loses nobody's smallest unit.
-            'currency_decimals' => $maySeeFigures && $finding->currency_code !== null ? CurrencyPrecision::for((string) $finding->currency_code) : null,
+            'currency_decimals' => $maySeeFigures ? AuditFinding::decimalsFor($finding->currency_code) : null,
 
             // Never gated. Which approved rule version decided a period is public legal knowledge
             // already readable through the rule registry, and withholding it would leave a reader
