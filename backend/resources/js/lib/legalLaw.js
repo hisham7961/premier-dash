@@ -5,9 +5,10 @@
  * order and the forms.
  */
 import { asWritten, inLocale } from './bilingual.js';
-import { formatDate, formatDateTime, formatPercent } from './format.js';
+import { formatDate, formatDateTime } from './format.js';
 import { daysCovered } from './legalSources.js';
 import { inOneLine, said } from './legalDuty.js';
+import { formatPercent } from './money.js';
 
 /** How far a place is supported. Only a signature that still covers everything is green. */
 export const SUPPORT_TONES = { certified: 'positive', rules_approved: 'info' };
