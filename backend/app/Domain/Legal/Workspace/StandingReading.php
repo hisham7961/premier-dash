@@ -220,7 +220,7 @@ final class StandingReading
          * that deliberately short.
          */
         foreach ($jurisdictionIds as $jurisdictionId) {
-            if ($this->rules->packVersionsFor($jurisdictionId, $date) === []) {
+            if (! $this->rules->covers($jurisdictionId, $date)) {
                 $uncovered[] = [
                     'legal_entity_id' => (int) $entity->id,
                     'jurisdiction_id' => $jurisdictionId,

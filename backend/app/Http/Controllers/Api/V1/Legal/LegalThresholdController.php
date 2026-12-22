@@ -152,6 +152,9 @@ class LegalThresholdController extends Controller
                 'history_to' => $to->toDateString(),
                 'horizon_months' => $horizon,
                 'imported_from' => $importedFrom?->toDateString(),
+                // Why the list is empty or short of a limit, in the position's own words.
+                'problem' => $position['problem'],
+                'problem_ar' => $position['problem_ar'],
                 'forecasts' => $forecasts,
             ],
             'meta' => [
@@ -180,6 +183,7 @@ class LegalThresholdController extends Controller
         $answer = [
             'rule_key' => $row['rule_key'] ?? null,
             'rule_version_id' => $row['rule_version_id'] ?? null,
+            'pack_version' => $row['pack_version'] ?? null,
             'title' => $row['title'] ?? null,
             'title_ar' => $row['title_ar'] ?? null,
             'measures' => $row['measures'] ?? null,

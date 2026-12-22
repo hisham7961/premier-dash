@@ -357,6 +357,34 @@ final class DerivedFiguresTest extends TestCase
         self::assertSame('KWD', $answer['metric']->jsonSerialize()['currency']);
     }
 
+    /**
+     * The invoice says it charged tax and its tax lines never arrived. What was sold is known; what
+     * was taxed is not, and the months before would show it as a dip.
+     */
+    #[Test]
+    public function taxable_sales_missing_a_documents_tax_lines_are_unknown_and_turnover_is_not(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('1000.000', tax: '50.000');
+        $this->sale('400.000', tax: '20.000', date: '2026-06-16');
+        DB::table('invoice_taxes')->where('invoice_date', '2026-06-16')->delete();
+
+        self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $this->figure($entity, DerivedFigure::TAXABLE_TURNOVER)->reason);
+        self::assertSame('1400.000', $this->figure($entity, DerivedFigure::TURNOVER)->decimal());
+
+        $months = static fn (string $figure): array => (new DerivedFigures)->seriesFor(
+            $entity,
+            $figure,
+            CarbonImmutable::parse('2026-05-01'),
+            CarbonImmutable::parse('2026-06-30'),
+        );
+
+        self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $months(DerivedFigure::TAXABLE_TURNOVER)['unavailable_reason']);
+        self::assertSame([], $months(DerivedFigure::TAXABLE_TURNOVER)['buckets']);
+        self::assertNull($months(DerivedFigure::TURNOVER)['unavailable_reason']);
+        self::assertCount(2, $months(DerivedFigure::TURNOVER)['buckets']);
+    }
+
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */

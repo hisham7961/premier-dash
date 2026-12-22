@@ -10,6 +10,7 @@ use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
@@ -46,7 +47,10 @@ final class LegalObligationsTool implements AiTool
     /** The longest horizon the model may ask for, in days. Two years of filings is a list. */
     private const MOST_DAYS = 730;
 
-    public function __construct(private readonly ObligationReading $obligations) {}
+    public function __construct(
+        private readonly ObligationReading $obligations,
+        private readonly RulesInForce $rules,
+    ) {}
 
     public function key(): string
     {
@@ -96,18 +100,21 @@ final class LegalObligationsTool implements AiTool
         $horizon = Argument::whole($arguments, 'horizon_days', 90, 1, self::MOST_DAYS);
 
         $reading = $this->obligations->read($horizon);
+        $version = $this->mostRecentVersion($reading);
+        $governs = $version instanceof LegalRuleVersion && $this->rules->governs($version, $reading['as_of']);
 
         $grounding = GroundingGate::decide(
-            $this->mostRecentVersion($reading),
-            $this->citedSources($reading),
+            $version,
+            self::citedSources($version),
             (bool) $reading['evidence_complete'],
+            $governs,
         );
 
         $arabic = $context->isArabic();
 
         $disclosure = new LegalDisclosure(
             evidence: $this->citations($reading),
-            sourceVersion: $this->sourceVersion($reading),
+            sourceVersion: self::sourceVersion($version, $governs),
             assumptions: [[
                 'en' => 'Overdue and upcoming are measured against '.$reading['as_of'].' and a '
                     .$horizon.'-day horizon. An obligation already accepted or closed is not listed.',
@@ -258,42 +265,32 @@ final class LegalObligationsTool implements AiTool
             ->first();
     }
 
-    /**
-     * @param  array<string, mixed>  $reading
-     * @return list<int>
-     */
-    private function citedSources(array $reading): array
+    /** @return list<int> */
+    private static function citedSources(?LegalRuleVersion $version): array
     {
-        $version = $this->mostRecentVersion($reading);
-
-        if (! $version instanceof LegalRuleVersion) {
-            return [];
-        }
-
-        return array_map(static fn ($source): int => (int) $source->id, $version->sourceVersions()->get()->all());
+        return $version === null
+            ? []
+            : array_map(static fn ($source): int => (int) $source->id, $version->sourceVersions()->get()->all());
     }
 
-    /**
-     * @param  array<string, mixed>  $reading
-     * @return array<string, mixed>|null
-     */
-    private function sourceVersion(array $reading): ?array
+    /** @return array<string, mixed>|null */
+    private static function sourceVersion(?LegalRuleVersion $version, bool $governs): ?array
     {
-        $version = $this->mostRecentVersion($reading);
-
-        if (! $version instanceof LegalRuleVersion) {
+        if ($version === null) {
             return null;
         }
 
         return [
             'rule' => (string) ($version->rule?->key ?? ''),
             'version_id' => (int) $version->id,
-            'status' => (string) $version->status,
+            // The answer a reader needs. The registry's own word for a version whose replacement is
+            // approved and starts later is `superseded`, and it is still the law until then.
+            'status' => $governs ? 'in_force' : (string) $version->status,
             'in_force_from' => $version->effective_from?->toDateString(),
             'in_force_to' => $version->effective_to?->toDateString(),
             'sources' => array_map(
-                static fn ($source): string => 'legal_source_version:'.$source->id,
-                $version->sourceVersions()->get()->all(),
+                static fn (int $id): string => 'legal_source_version:'.$id,
+                self::citedSources($version),
             ),
         ];
     }

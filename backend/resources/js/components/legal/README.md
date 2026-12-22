@@ -68,6 +68,49 @@ const rows = computed(() => closing.data.value?.data ?? []);
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
 `stores/filters.js`, never into a second store.
 
+## Draw what it says
+
+One figure answers the page's question. Set it with `LeadFigure`, put the few it is worked out from in
+a `FigureStrip`, and everything else in a `DataTable`. A grid of equal cards has not decided what the
+page is about. `TaxPositionPage.vue` and `ThresholdsPage.vue` use every piece below.
+
+| Piece | What it is for |
+|---|---|
+| `LeadFigure` | `label`, `metric`, `kind` (`money`, `count`, `percent`). Prints its own reason when there is no figure, and what an estimate rests on. Default slot: what it covers, beside it. Slot `answer`: what follows under the figure. |
+| `FigureStrip` | `figures: [{ key, label, metric, kind?, signed?, to?, tone?, note? }]` in one bordered region. A reason several figures share is printed once. `to` links a count to what it counts; `tone` colours a figure that is not nought. `basis` prints what each estimate rests on. |
+| `PageSection` | A quiet heading (`title`, `subtitle`, slot `actions`) over the region it names. `framed` when that region is a `DataTable`. |
+| `FigureValue` | One figure in a table cell or a sentence, with its currency, its estimate mark or "Not available". |
+| `ExplainNotes` | How the figures are worked out, closed until asked: the notes a payload sends with every answer. A reason a figure is missing today does not go here. |
+| `RatesTable`, `ContestedRules` | The approved rates in force over a period, and the rules that two versions both claim. |
+
+A metric the server sent goes to these pieces whole. Do not read its `value`, choose its decimals or
+write "Not available" in a page.
+
+## Test it
+
+Open the page and read it. `testing/openPage.mjs` mounts a real page through the app's own routes,
+guard, stores and request layer, with no browser; `testing/legal.mjs` has the answers every page of
+this center needs.
+
+```js
+const page = await openPage('/legal/closing', {
+    answers: { '/legal/entities': legalEntities(), '/legal/entities/1/closing': answer, 'POST /legal/closings': (request) => created },
+    locale: 'ar',                    // English without it
+    permissions: ['legal.view'],     // the owner without it
+});
+
+assert.match(page.text(), /…/);                     // a line to each block, figures as they are printed
+assert.deepEqual(page.driftingFigures(), []);       // nothing an Arabic sentence would rearrange
+await page.fill('Filing period', '2026-Q3');
+await page.click('Save');
+assert.deepEqual(page.asked.at(-1).body, { … });
+page.close();                                       // fails if a request went unanswered
+```
+
+An answer may be a function that returns `new Response('{}', { status: 403 })`. A Vue warning fails
+the test. `pages/legal/taxPages.test.mjs` is a worked example: figures, refusals, a reader without a
+permission, a failure and its retry, and Arabic.
+
 ## Before handing a page over
 
 - A reader without the permission for a figure sees that it is withheld, a reader of an entity with

@@ -101,6 +101,7 @@ final class ThresholdPosition
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     thresholds: list<array<string, mixed>>,
+     *     rules_ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      *     problem: ?string,
      *     problem_ar: ?string,
      * }
@@ -123,12 +124,13 @@ final class ThresholdPosition
         if ($entity->jurisdiction_id === null) {
             return $answer + [
                 'thresholds' => [],
+                'rules_ambiguous' => [],
                 'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
                 'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
             ];
         }
 
-        $inForce = $this->rules->forJurisdiction(
+        ['governing' => $inForce, 'ambiguous' => $ambiguous] = $this->rules->governingOn(
             (int) $entity->jurisdiction_id,
             $asOf->toDateString(),
             self::THRESHOLD_KINDS,
@@ -151,14 +153,23 @@ final class ThresholdPosition
             $thresholds[] = $row;
         }
 
+        // A limit two approved versions disagree about is a limit nobody can state, which is not the
+        // same as there being none. It is said beside the limits that are settled as well, or a list
+        // one row short reads as the whole of the law.
+        [$problem, $problemAr] = match (true) {
+            $ambiguous !== [] => RulesInForce::whyAmbiguous($ambiguous),
+            $thresholds === [] => [
+                'No approved rule states a registration threshold for this jurisdiction on this date.',
+                'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في هذا التاريخ.',
+            ],
+            default => [null, null],
+        };
+
         return $answer + [
             'thresholds' => $thresholds,
-            'problem' => $thresholds === []
-                ? 'No approved rule states a registration threshold for this jurisdiction on this date.'
-                : null,
-            'problem_ar' => $thresholds === []
-                ? 'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في هذا التاريخ.'
-                : null,
+            'rules_ambiguous' => $ambiguous,
+            'problem' => $problem,
+            'problem_ar' => $problemAr,
         ];
     }
 
@@ -181,6 +192,7 @@ final class ThresholdPosition
         $row = [
             'rule_key' => (string) $rule->key,
             'rule_version_id' => (int) $version->id,
+            'pack_version' => (string) $version->packVersion?->version_label,
             'title' => $rule->title,
             'title_ar' => $rule->title_ar,
             'amount' => isset($outcome['amount']) ? (string) $outcome['amount'] : null,

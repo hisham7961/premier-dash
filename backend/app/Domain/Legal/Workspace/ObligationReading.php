@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalObligation;
 use Carbon\CarbonImmutable;
 
@@ -39,7 +41,10 @@ use Carbon\CarbonImmutable;
  */
 final class ObligationReading
 {
-    public function __construct(private readonly LegalEntityContext $entities) {}
+    public function __construct(
+        private readonly LegalEntityContext $entities,
+        private readonly RulesInForce $rules,
+    ) {}
 
     /**
      * @return array{as_of: string, horizon_days: int, overdue: list<array<string, mixed>>,
@@ -87,6 +92,7 @@ final class ObligationReading
         $overdue = [];
         $upcoming = [];
         $undecided = [];
+        $inForce = $this->versionsInForce($rows, $date);
 
         foreach ($rows as $row) {
             /*
@@ -105,7 +111,7 @@ final class ObligationReading
                 continue;
             }
 
-            $read = $this->oneObligation($row);
+            $read = $this->oneObligation($row, $inForce);
 
             /*
              * Undecided, and the list of statuses is deliberately NOT
@@ -167,9 +173,10 @@ final class ObligationReading
      * description a curator typed: a reference is what a reader needs to go and look, and a
      * description can hold anything, including a counterparty's name.
      *
+     * @param  array<int, true>  $inForce
      * @return array<string, mixed>
      */
-    private function oneObligation(LegalObligation $row): array
+    private function oneObligation(LegalObligation $row, array $inForce): array
     {
         $version = $row->determinedByVersion;
 
@@ -189,7 +196,9 @@ final class ObligationReading
             'rule_version' => $version === null ? null : [
                 'rule_key' => $version->rule?->key === null ? null : (string) $version->rule->key,
                 'version_id' => (int) $version->id,
-                'status' => (string) $version->status,
+                // The registry's word for a version whose replacement is approved and starts later is
+                // `superseded`, and it is still the law until then.
+                'status' => isset($inForce[(int) $version->id]) ? 'in_force' : (string) $version->status,
                 'effective_from' => $version->effective_from?->toDateString(),
                 'effective_to' => $version->effective_to?->toDateString(),
             ],
@@ -203,5 +212,29 @@ final class ObligationReading
                 'occurred_on' => $evidence->occurred_on?->toDateString(),
             ], $row->evidence->all()),
         ];
+    }
+
+    /**
+     * The rule versions that are the law today, in the jurisdictions these obligations are owed in.
+     *
+     * @param  list<LegalObligation>  $rows
+     * @return array<int, true>
+     */
+    private function versionsInForce(array $rows, string $date): array
+    {
+        $jurisdictions = array_unique(array_filter(array_map(
+            static fn (LegalObligation $row): int => (int) $row->jurisdiction_id,
+            $rows,
+        )));
+
+        $found = [];
+
+        foreach ($jurisdictions as $jurisdiction) {
+            foreach ($this->rules->governingOn($jurisdiction, $date, RuleOutcome::KINDS)['governing'] as [, $version]) {
+                $found[(int) $version->id] = true;
+            }
+        }
+
+        return $found;
     }
 }
