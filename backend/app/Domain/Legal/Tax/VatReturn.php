@@ -373,9 +373,9 @@ final class VatReturn
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                'The output tax or the input tax above is not settled, so what is due is not known.',
+                'The output tax or the input tax is not settled, so what is due is not known.',
                 [],
-                'ضريبة المخرجات أو المدخلات أعلاه غير محسومة، فلا يُعرف المستحق.',
+                'ضريبة المخرجات أو المدخلات غير محسومة، فلا يُعرف المستحق.',
             )
             : Metric::estimated(
                 $output->money()->minus($input->money()),

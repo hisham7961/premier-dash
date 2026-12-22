@@ -420,8 +420,8 @@ final class CorporateTaxComputation
         $due = match (true) {
             $charge->money() === null => Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                'Something above is not settled, so there is no final liability to state.', [],
-                'أمر أعلاه لم يُحسم، فلا توجد مستحقات نهائية تُذكر.',
+                'A part of its working is not settled, so there is no final liability to state.', [],
+                'جزء من احتسابها لم يُحسم، فلا توجد مستحقات نهائية تُذكر.',
             ),
             $credits->money() === null => $credits,
             default => Metric::estimated(
