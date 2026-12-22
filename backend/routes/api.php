@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
+use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
@@ -1755,6 +1756,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * says what the law requires. A crossing DATE without the figure behind it is
                  * this business's own turnover expressed as a date.
                  */
+                Route::get('entities/{entity}/thresholds/forecast', [LegalThresholdController::class, 'forecast'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:finance.view')
+                    ->name('entities.thresholds.forecast');
+
                 /*
                  * R10.18's tax provisions: what this entity expects to owe for a period nobody has
                  * settled yet.
@@ -1799,10 +1805,60 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('provision')->name('tax-provisions.reject');
                 });
 
-                Route::get('entities/{entity}/thresholds/forecast', [LegalThresholdController::class, 'forecast'])
-                    ->whereNumber('entity')
-                    ->middleware('permission:finance.view')
-                    ->name('entities.thresholds.forecast');
+                /*
+                 * §11's continuous financial audit, walked through history.
+                 *
+                 * Under the entity, like the tax position and for the same reason: a historical
+                 * compliance finding is a statement about what one legal person owed under one
+                 * jurisdiction's law, and `LegalEntityScope` on the models decides whether this
+                 * reader reaches it — an entity outside the scope answers 404.
+                 *
+                 *   `legal.view`                      read the sweeps, their coverage and their
+                 *                                     findings. The periods, the reasons a period
+                 *                                     could not be checked, the methodology and the
+                 *                                     rule versions are all readable here: which
+                 *                                     approved version governed a date is public
+                 *                                     legal knowledge already served by the rule
+                 *                                     registry.
+                 *   `finance.view_tax`                the recorded tax inside a finding, applied in
+                 *                                     the presenter.
+                 *   `legal.view_financial_exposure`   the modelled figure beside it, same place.
+                 *   `legal.manage_obligations`        open a sweep, advance one, or record a
+                 *                                     remediation request against a finding.
+                 *
+                 * Neither figure grant is middleware, because a reader holding one of the two is
+                 * owed the finding with its figures NAMED as withheld: a figure that vanishes from
+                 * a payload reads as a figure that is nought, which is §4's mistake about coverage
+                 * and no better about tax.
+                 *
+                 * `legal.manage_obligations` IS middleware, because opening a sweep is a write and
+                 * there is nothing partial to serve a reader who may not make one. It is the grant
+                 * that already covers recording what a business owes and the evidence that closes
+                 * it, and an audit run is a record of the same kind — not a second authority.
+                 *
+                 * Advancing is a POST, not a GET, because it settles periods and advances a stored
+                 * cursor. A GET that did that would be advanced by a browser's prefetch.
+                 */
+                Route::prefix('entities/{entity}/audit-runs')->whereNumber('entity')
+                    ->name('entities.audit-runs.')->group(function (): void {
+                        Route::get('/', [LegalAuditController::class, 'index'])->name('index');
+                        Route::get('{run}', [LegalAuditController::class, 'show'])
+                            ->whereNumber('run')->name('show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [LegalAuditController::class, 'store'])->name('store');
+                            Route::post('{run}/passes', [LegalAuditController::class, 'advance'])
+                                ->whereNumber('run')->name('advance');
+                        });
+                    });
+
+                // The remediation request §11 allows in place of the correction it forbids: one row
+                // in Premier's own table, and nothing reaches the accounting source.
+                Route::post('entities/{entity}/audit-findings/{finding}/remediation-requests',
+                    [LegalAuditController::class, 'requestRemediation'])
+                    ->whereNumber('entity')->whereNumber('finding')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('entities.audit-findings.remediation-requests.store');
 
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
                     Route::get('/', [LegalTaskController::class, 'index'])->name('index');

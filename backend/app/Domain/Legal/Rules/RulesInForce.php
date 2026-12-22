@@ -8,6 +8,7 @@ use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
 
 /**
  * Which approved rules speak on a date — the one walk from a jurisdiction to the rule versions
@@ -110,5 +111,360 @@ final class RulesInForce
         }
 
         return $found;
+    }
+
+    /**
+     * Which versions **governed** a past date, superseded ones included — the historical walk, and
+     * the piece V4 §11 is built on.
+     *
+     * {@see self::forJurisdiction()} answers "what applies now", and narrows to `active` to do it.
+     * That is right for today and wrong for history: the moment a curator activates a successor,
+     * `LegalRuleRegistry::activate()` marks the predecessor `superseded`, and the predecessor is the
+     * version that decided every period it was in force for. The live walk asked about 2024 after the
+     * 2025 rate landed therefore answers "no rule". It keeps that meaning; this adds the other one.
+     *
+     * ## The chain decides, not the calendar
+     *
+     * Several readable versions of one rule usually cover the same date, and that is ordinary rather
+     * than a defect: nobody knows when a law will change on the day it is recorded, so a version is
+     * activated with no end date, the database then freezes its dates, and it still "covers" every
+     * year after its successor took over. What settles it is recorded: a version can only be
+     * activated by naming the live one it supersedes, so the versions of a rule form a chain, and on
+     * any date the governing version is the one nothing else covering that date has replaced.
+     *
+     * Comparing `effective_from` instead looks equivalent and is not. A curator who learns that a
+     * rate started a year earlier than first recorded activates a successor with an *earlier* start,
+     * and "the latest start wins" would hand every period back to the version they had just replaced.
+     *
+     * ## Across pack versions, because that is where a successor lives
+     *
+     * A published pack version refuses new rules, so a rule and its replacement are normally in two
+     * different pack versions, both readable, both possibly covering the date. Settling each pack
+     * version on its own would answer with both rates at once. Three consequences are handled here:
+     *
+     * - a rule the later pack version **does not carry at all** was dropped by it, and stops
+     *   governing from that pack version's own first day — which is what the live walk says too;
+     * - a rule it carries with a **later** start leaves the earlier version governing until then;
+     * - a **withdrawn** pack version still replaces what it superseded and governs nothing itself.
+     *   Bringing its predecessor back would present an answer nobody stands behind any more, for
+     *   exactly the dates somebody took the answer away from.
+     *
+     * ## Two versions with no link between them is reported, never resolved
+     *
+     * The registry cannot produce that; a data repair could. The strictly later start is taken, and
+     * where the starts are equal the pair is returned as ambiguous. Choosing by id or by the order
+     * rows came back in would be this platform deciding which law applied by an accident of storage.
+     *
+     * @param  list<string>  $kinds  `RuleOutcome` kinds the caller can act on
+     * @return array{
+     *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
+     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     * }
+     */
+    public function governingOn(int $jurisdictionId, string $date, array $kinds): array
+    {
+        return $this->settledOn($this->historyOf($jurisdictionId, $kinds), $date);
+    }
+
+    /**
+     * The dates on which a rule of these kinds started or stopped speaking, strictly inside a window.
+     *
+     * What a period needs in order to know the law did not move inside it. A period whose rate
+     * changed on its fifteenth day has no single governing version, and the only answers available
+     * are to apportion — which invents a rule the law may not state — or to say so. §11's audit says
+     * so, and this is how it knows to.
+     *
+     * Read by asking {@see self::settledOn()} at the window's first day and again at every date
+     * inside it where anything opens or closes, and comparing. Listing the windows' own edges would
+     * be shorter and would report changes that never happened: a version corrected away before it
+     * governed anything still has a start date.
+     *
+     * Two things that are not changes. One effective on the window's own first day, which is that
+     * window's law. And a version restating its predecessor word for word, which happens to every
+     * rule each time its pack is republished: either version gives the same answer, so there is
+     * nothing to apportion, and reporting it would withhold a figure over a change of paperwork.
+     *
+     * @param  list<string>  $kinds
+     * @return list<array{date: string, rule_key: string, rule_version_id: int, edge: string}>
+     */
+    public function changesWithin(int $jurisdictionId, string $from, string $to, array $kinds): array
+    {
+        $history = $this->historyOf($jurisdictionId, $kinds);
+        $byId = [];
+        $dates = [];
+
+        foreach ([...$history['rules'], ...$history['packs']] as $row) {
+            $opens = $row->effective_from?->toDateString();
+            $closes = $row->effective_to?->copy()->addDay()->toDateString();
+
+            foreach ([$opens, $closes] as $date) {
+                if ($date !== null && $date > $from && $date <= $to) {
+                    $dates[$date] = true;
+                }
+            }
+        }
+
+        foreach ($history['rules'] as $version) {
+            $byId[(int) $version->id] = $version;
+        }
+
+        ksort($dates);
+
+        $changes = [];
+        $before = self::versionsByRule($this->settledOn($history, $from));
+
+        foreach (array_keys($dates) as $date) {
+            $after = self::versionsByRule($this->settledOn($history, $date));
+
+            foreach (array_unique([...array_keys($before), ...array_keys($after)]) as $rule) {
+                $old = $before[$rule] ?? [];
+                $new = $after[$rule] ?? [];
+
+                if ($old === $new || $this->sayTheSame($old, $new, $byId)) {
+                    continue;
+                }
+
+                foreach (array_diff($old, $new) as $id) {
+                    // The last day it spoke, which is the day before anything changed.
+                    $changes[] = $this->edge($byId[$id], CarbonImmutable::parse($date)->subDay()->toDateString(), 'ceases');
+                }
+
+                foreach (array_diff($new, $old) as $id) {
+                    $changes[] = $this->edge($byId[$id], $date, 'takes_effect');
+                }
+            }
+
+            $before = $after;
+        }
+
+        usort($changes, static fn (array $a, array $b): int => [$a['date'], $a['rule_key'], $a['rule_version_id']]
+            <=> [$b['date'], $b['rule_key'], $b['rule_version_id']]);
+
+        return $changes;
+    }
+
+    /**
+     * Everything a past date in this jurisdiction may be answered from, read once.
+     *
+     * `real()` still excludes the Country Builder's sandbox packs: a draft pack is a workspace, and
+     * nothing in it ever decided anything, in the past or now. The supersession links are read for
+     * every version of these rules, readable or not, because a chain with a link missing in the
+     * middle is two chains, and two chains is an ambiguity nobody created.
+     *
+     * @param  list<string>  $kinds
+     * @return array{
+     *     packs: array<int, CountryPackVersion>,
+     *     rules: list<LegalRuleVersion>,
+     *     replaced_by: array<int, ?int>,
+     * }
+     */
+    private function historyOf(int $jurisdictionId, array $kinds): array
+    {
+        $packs = [];
+
+        $packVersions = CountryPackVersion::query()
+            ->whereIn('country_pack_id', CountryPack::query()->real()
+                ->where('jurisdiction_id', $jurisdictionId)->select('id'))
+            ->whereIn('status', CountryPackVersion::READABLE)
+            ->get();
+
+        foreach ($packVersions as $packVersion) {
+            $packs[(int) $packVersion->id] = $packVersion;
+        }
+
+        $rules = [];
+
+        $versions = LegalRuleVersion::query()
+            ->whereIn('country_pack_version_id', array_keys($packs))
+            ->whereIn('status', LegalRuleVersion::READABLE)
+            ->with(['rule'])
+            ->orderBy('id')
+            ->get();
+
+        foreach ($versions as $version) {
+            if ($version->rule instanceof LegalRule && in_array($version->rule->kind, $kinds, true)) {
+                $rules[] = $version;
+            }
+        }
+
+        $replacedBy = [];
+
+        $links = LegalRuleVersion::query()
+            ->whereIn('legal_rule_id', array_unique(array_map(
+                static fn (LegalRuleVersion $version): int => (int) $version->legal_rule_id,
+                $rules,
+            )))
+            ->pluck('superseded_by_id', 'id');
+
+        foreach ($links as $id => $successor) {
+            $replacedBy[(int) $id] = $successor === null ? null : (int) $successor;
+        }
+
+        return ['packs' => $packs, 'rules' => $rules, 'replaced_by' => $replacedBy];
+    }
+
+    /**
+     * One date, answered from a history already read.
+     *
+     * @param  array{packs: array<int, CountryPackVersion>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
+     * @return array{
+     *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
+     *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
+     * }
+     */
+    private function settledOn(array $history, string $date): array
+    {
+        $packLinks = array_map(
+            static fn (CountryPackVersion $pack): ?int => $pack->superseded_by_id === null ? null : (int) $pack->superseded_by_id,
+            $history['packs'],
+        );
+
+        /** @var array<int, array<int, true>> $carried which rules each pack version carries */
+        $carried = [];
+
+        foreach ($history['rules'] as $version) {
+            $carried[(int) $version->country_pack_version_id][(int) $version->legal_rule_id] = true;
+        }
+
+        /** @var array<int, list<LegalRuleVersion>> $byRule */
+        $byRule = [];
+
+        foreach ($history['rules'] as $version) {
+            $pack = $history['packs'][(int) $version->country_pack_version_id];
+            $rule = (int) $version->legal_rule_id;
+
+            if (! $version->spokeOn($date) || ! $pack->spokeOn($date)) {
+                continue;
+            }
+
+            foreach (self::successorsOf((int) $pack->id, $packLinks) as $later) {
+                $replacement = $history['packs'][$later] ?? null;
+
+                if ($replacement?->spokeOn($date) === true && ! isset($carried[$later][$rule])) {
+                    continue 2;
+                }
+            }
+
+            $byRule[$rule][] = $version;
+        }
+
+        $governing = [];
+        $ambiguous = [];
+
+        foreach ($byRule as $ruleId => $candidates) {
+            $ids = array_map(static fn (LegalRuleVersion $version): int => (int) $version->id, $candidates);
+
+            $standing = array_values(array_filter(
+                $candidates,
+                static fn (LegalRuleVersion $version): bool => array_intersect(
+                    self::successorsOf((int) $version->id, $history['replaced_by']),
+                    $ids,
+                ) === [],
+            ));
+
+            $latest = max(array_map(
+                static fn (LegalRuleVersion $version): string => (string) $version->effective_from?->toDateString(),
+                $standing,
+            ));
+
+            $leaders = array_values(array_filter(
+                $standing,
+                static fn (LegalRuleVersion $version): bool => $version->effective_from?->toDateString() === $latest,
+            ));
+
+            /** @var LegalRule $rule */
+            $rule = $leaders[0]->rule;
+
+            if (count($leaders) > 1) {
+                $ambiguous[] = [
+                    'rule_key' => (string) $rule->key,
+                    'rule_id' => $ruleId,
+                    'version_ids' => array_map(static fn (LegalRuleVersion $version): int => (int) $version->id, $leaders),
+                ];
+
+                continue;
+            }
+
+            if (! $history['packs'][(int) $leaders[0]->country_pack_version_id]->wasWithdrawn()) {
+                $governing[] = [$rule, $leaders[0]];
+            }
+        }
+
+        return ['governing' => $governing, 'ambiguous' => $ambiguous];
+    }
+
+    /**
+     * Everything that replaced this row, directly or through a chain of replacements.
+     *
+     * The visited check is not decoration: nothing in the schema forbids a cycle through three rows,
+     * and an endless walk inside a sweep is a request that never answers.
+     *
+     * @param  array<int, ?int>  $links
+     * @return list<int>
+     */
+    private static function successorsOf(int $id, array $links): array
+    {
+        $found = [];
+        $next = $links[$id] ?? null;
+
+        while ($next !== null && $next !== $id && ! in_array($next, $found, true)) {
+            $found[] = $next;
+            $next = $links[$next] ?? null;
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}  $settled
+     * @return array<int, list<int>>
+     */
+    private static function versionsByRule(array $settled): array
+    {
+        $found = [];
+
+        foreach ($settled['governing'] as [$rule, $version]) {
+            $found[(int) $rule->id] = [(int) $version->id];
+        }
+
+        foreach ($settled['ambiguous'] as $clash) {
+            $found[$clash['rule_id']] = $clash['version_ids'];
+        }
+
+        return $found;
+    }
+
+    /**
+     * Whether one version replaced another without changing what the rule says.
+     *
+     * @param  list<int>  $old
+     * @param  list<int>  $new
+     * @param  array<int, LegalRuleVersion>  $byId
+     */
+    private function sayTheSame(array $old, array $new, array $byId): bool
+    {
+        if (count($old) !== 1 || count($new) !== 1) {
+            return false;
+        }
+
+        // Through the expression's own canonical digest, so a JSON column returning its keys in
+        // another order is not a change of law. `5` against `5.0` does read as one, deliberately:
+        // that costs a reader one look, and the reverse mistake costs them a wrong figure.
+        $said = static fn (LegalRuleVersion $version): string => RuleExpression::digest(
+            [$version->expression, $version->inputs, $version->outcome],
+        );
+
+        return $said($byId[$old[0]]) === $said($byId[$new[0]]);
+    }
+
+    /** @return array{date: string, rule_key: string, rule_version_id: int, edge: string} */
+    private function edge(LegalRuleVersion $version, string $date, string $edge): array
+    {
+        return [
+            'date' => $date,
+            'rule_key' => (string) $version->rule?->key,
+            'rule_version_id' => (int) $version->id,
+            'edge' => $edge,
+        ];
     }
 }

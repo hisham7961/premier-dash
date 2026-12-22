@@ -1,0 +1,497 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\FindingType;
+use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\Company;
+use App\Models\CountryPack;
+use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuditFinding;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalAuditRun;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\BuildsASale;
+use Tests\TestCase;
+
+/**
+ * The §11 historical audit on the wire — R11.23.
+ *
+ * The walk and the arithmetic are `HistoricalAuditTest`'s. This is about the five things an endpoint
+ * adds to an engine, each of which can be got wrong on its own.
+ *
+ * **Who may open one.** A sweep writes rows, so opening and advancing cost
+ * `legal.manage_obligations`. A reader with `legal.view` alone may read every sweep and open none.
+ *
+ * **Which entity.** Bound from the path and narrowed by `LegalEntityScope`; an entity this reader
+ * does not reach answers 404, and a run belonging to a *different* entity the reader does reach is
+ * refused through this entity's URL rather than served under the wrong subject.
+ *
+ * **Which figures.** The record costs `finance.view_tax` and the estimate
+ * `legal.view_financial_exposure`, exactly as the tax position's do. A reader holding neither gets
+ * the finding, its periods, its evidence, its methodology and its rule versions — with the two
+ * numbers named as withheld, never silently absent.
+ *
+ * **What the coverage looks like on the wire.** `not_checked` and `not_attempted` are separate keys
+ * beside `findings`, because a client that rendered only the findings would present a sweep over an
+ * empty mirror as a clean one.
+ *
+ * **What the payload says it is not.** Every response carries the sentence that this is a set of
+ * checks and not an audit opinion, in both languages.
+ */
+final class HistoricalAuditApiTest extends TestCase
+{
+    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+
+    private Company $company;
+
+    private Jurisdiction $jurisdiction;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [, $company] = $this->seedCompanies();
+        $this->company = $company;
+
+        $this->jurisdiction = Jurisdiction::query()->create([
+            'code' => 'AE',
+            'level' => 'country',
+            'country_code' => 'AE',
+            'name' => 'United Arab Emirates',
+            'name_ar' => 'الإمارات العربية المتحدة',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+    }
+
+    #[Test]
+    public function a_sweep_opened_over_http_reports_its_periods_findings_and_coverage(): void
+    {
+        $entity = $this->linkedEntity();
+        [, $new] = $this->twoDatedRates();
+
+        // 2025 sales taxed at the 2024 rate. 2024 has no documents at all.
+        $this->sale('1000.000', '50.000', '2025-06-15');
+
+        // `finance.view` as well as `finance.view_tax`: the catalogue makes the first the parent of
+        // the second, so a reader granted only the narrow one holds neither.
+        $reader = $this->reader([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_TAX,
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+        ]);
+
+        $created = $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::YEAR,
+                'from' => '2024-01-01',
+                'to' => '2025-12-31',
+            ])
+            ->assertCreated()
+            ->json();
+
+        self::assertSame(2, $created['data']['periods']['total']);
+        self::assertSame('2024-01-01', $created['data']['scope']['from']);
+        self::assertSame('2025-12-31', $created['data']['scope']['to']);
+        self::assertSame('2025-06-15', $created['data']['earliest_mirrored_document']);
+        self::assertNotSame('', $created['meta']['not_an_audit_opinion']);
+        self::assertNotSame('', $created['meta']['not_an_audit_opinion_ar']);
+
+        $runId = (int) $created['data']['id'];
+
+        $body = $this->actingAs($reader)
+            ->getJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs/'.$runId)
+            ->assertOk()
+            ->json();
+
+        self::assertSame(['2024', '2025'], array_column($body['data']['periods'], 'key'));
+        self::assertSame([], $body['data']['not_attempted']);
+        self::assertSame([], $body['data']['withheld']);
+
+        // 2024 could not be checked, and the payload says why in both languages rather than leaving
+        // a reader to read an absence as an agreement.
+        self::assertSame('2024', $body['data']['not_checked'][0]['period_key']);
+        self::assertSame(Unavailable::BEFORE_COVERAGE, $body['data']['not_checked'][0]['unavailable_reason']);
+        self::assertNotSame('', $body['data']['not_checked'][0]['reason']);
+        self::assertNotSame('', $body['data']['not_checked'][0]['reason_ar']);
+
+        $difference = collect($body['data']['findings'])
+            ->firstWhere('finding_type', FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE);
+
+        self::assertNotNull($difference);
+        self::assertSame('50.000', $difference['figures']['tax_recorded']);
+        self::assertSame('100.000', $difference['figures']['tax_estimated']);
+        self::assertSame('KWD', $difference['currency']);
+        self::assertSame([(int) $new->id], $difference['rule_version_ids']);
+        self::assertSame(['2025'], $difference['affected_periods']);
+
+        // All seven of owner §11's attributes are present on the wire, which is R11.2's acceptance.
+        foreach (['finding_type', 'scope', 'evidence', 'methodology', 'confidence', 'affected_periods', 'remediation'] as $attribute) {
+            self::assertArrayHasKey($attribute, $difference, "the payload drops §11's {$attribute}");
+            self::assertNotEmpty($difference[$attribute], "§11's {$attribute} is empty on the wire");
+        }
+
+        self::assertNotSame('', $difference['methodology_ar']);
+        self::assertNotSame('', $difference['remediation_ar']);
+        self::assertNotSame('', $difference['finding_type_description_ar']);
+        self::assertNotSame('', $difference['confidence_description_ar']);
+    }
+
+    /**
+     * A reader without the figure grants sees the finding and is told which grants hold the numbers.
+     *
+     * The failure this catches is the quiet one: a presenter that dropped the figures key for an
+     * unauthorised reader would render as a finding whose difference is nothing.
+     */
+    #[Test]
+    public function a_reader_without_the_figure_grants_sees_the_finding_with_its_numbers_named_as_withheld(): void
+    {
+        $entity = $this->linkedEntity();
+        [, $new] = $this->twoDatedRates();
+        $this->sale('1000.000', '50.000', '2025-06-15');
+
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]))
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::YEAR, 'from' => '2025-01-01', 'to' => '2025-12-31',
+            ])->assertCreated();
+
+        $run = LegalAuditRun::query()->withoutLegalEntityScope()->firstOrFail();
+
+        $body = $this->actingAs($this->reader([Permissions::LEGAL_VIEW]))
+            ->getJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs/'.$run->id)
+            ->assertOk()
+            ->json();
+
+        $difference = collect($body['data']['findings'])
+            ->firstWhere('finding_type', FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE);
+
+        self::assertNotNull($difference);
+        self::assertNull($difference['figures']);
+        self::assertSame('not_permitted', $difference['figures_state']);
+        self::assertNotSame('', $difference['figures_reason']);
+        self::assertNotSame('', $difference['figures_reason_ar']);
+        self::assertNull($difference['currency']);
+
+        // Everything that is not a figure is still there, so the finding is readable as a finding.
+        self::assertNotSame('', $difference['methodology']);
+        self::assertSame(['2025'], $difference['affected_periods']);
+        self::assertSame([(int) $new->id], $difference['rule_version_ids']);
+
+        // And what was withheld is named with the grants that would open it.
+        self::assertSame('finding_figures', $body['data']['withheld'][0]['what']);
+        self::assertStringContainsString('finance.view_tax', $body['data']['withheld'][0]['needs']);
+        self::assertStringContainsString('legal.view_financial_exposure', $body['data']['withheld'][0]['needs']);
+    }
+
+    /** Reading is not opening: `legal.view` alone cannot start a sweep or advance one. */
+    #[Test]
+    public function a_reader_without_the_manage_grant_may_read_sweeps_and_open_none(): void
+    {
+        $entity = $this->linkedEntity();
+        $reader = $this->reader([Permissions::LEGAL_VIEW]);
+
+        $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::YEAR, 'to' => '2025-12-31',
+            ])->assertForbidden();
+
+        self::assertSame(0, LegalAuditRun::query()->withoutLegalEntityScope()->count());
+
+        $this->actingAs($reader)
+            ->getJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs')
+            ->assertOk()
+            ->assertJsonPath('data', []);
+    }
+
+    /**
+     * An entity this reader does not reach answers 404, and so does another entity's run asked for
+     * through an entity they do reach.
+     */
+    #[Test]
+    public function a_run_is_reachable_only_through_the_entity_it_belongs_to(): void
+    {
+        $mine = $this->linkedEntity();
+
+        [, $otherCompany] = $this->seedCompanies();
+        $theirs = $this->linkedEntity($otherCompany, 'Somebody Else Trading LLC');
+
+        // Both entities have verified company links, and a request naming no company is answered
+        // for ONE company — so the legal-entity scope would otherwise reach only the first. Asking
+        // across companies is what a reader with two businesses actually does, and it is what makes
+        // this test about the cross-URL refusal rather than about the scope refusing anyway.
+        $owner = $this->reader(
+            [
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                Permissions::REPORTS_VIEW_COMBINED,
+            ],
+            [(int) $this->company->id, (int) $otherCompany->id],
+        );
+
+        $created = $this->actingAs($owner)
+            ->postJson($this->acrossCompanies('/api/v1/legal/entities/'.$theirs->id.'/audit-runs'), [
+                'frequency' => AuditPeriod::YEAR, 'from' => '2025-01-01', 'to' => '2025-12-31',
+            ])->assertCreated()->json();
+
+        $runId = (int) $created['data']['id'];
+
+        // The same reader, the same run, through the wrong entity's URL: refused, because the audit
+        // log would otherwise record the sweep under a subject it is not about.
+        $this->actingAs($owner)
+            ->getJson($this->acrossCompanies('/api/v1/legal/entities/'.$mine->id.'/audit-runs/'.$runId))
+            ->assertNotFound();
+
+        $this->actingAs($owner)
+            ->postJson($this->acrossCompanies('/api/v1/legal/entities/'.$mine->id.'/audit-runs/'.$runId.'/passes'))
+            ->assertNotFound();
+
+        // And a reader who reaches neither entity does not even reach the entity.
+        $stranger = $this->reader([Permissions::LEGAL_VIEW], []);
+
+        $this->actingAs($stranger)
+            ->getJson('/api/v1/legal/entities/'.$theirs->id.'/audit-runs/'.$runId)
+            ->assertNotFound();
+    }
+
+    /** A bounded pass is advanced explicitly, and a finished run says so. */
+    #[Test]
+    public function a_pass_advances_the_run_and_the_payload_reports_what_is_left(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->twoDatedRates();
+        $this->sale('1000.000', '100.000', '2025-06-15');
+
+        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+
+        // Eighteen months of months: more than one pass's budget of twelve, so the first pass
+        // leaves work and the payload has to say how much.
+        $created = $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::MONTH, 'from' => '2025-01-01', 'to' => '2026-06-30',
+            ])->assertCreated()->json();
+
+        self::assertSame(18, $created['data']['periods']['total']);
+        self::assertSame(6, $created['data']['periods']['not_attempted']);
+        self::assertSame(LegalAuditRun::OPEN, $created['data']['state']);
+        self::assertSame(12, $created['meta']['pass']['periods_settled']);
+
+        $advanced = $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs/'.$created['data']['id'].'/passes')
+            ->assertOk()
+            ->json();
+
+        self::assertSame(6, $advanced['meta']['pass']['periods_settled']);
+        self::assertSame(0, $advanced['data']['periods']['not_attempted']);
+        self::assertSame(LegalAuditRun::COMPLETE, $advanced['data']['state']);
+        self::assertSame(2, $advanced['data']['passes_run']);
+    }
+
+    /** An unreasonable window is refused with its reasons rather than written down. */
+    #[Test]
+    public function an_unreasonable_window_is_refused_with_its_reasons(): void
+    {
+        $entity = $this->linkedEntity();
+
+        $body = $this->actingAs($this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]))
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::MONTH, 'from' => '1900-01-01', 'to' => '2025-12-31',
+            ])->assertStatus(422)->json();
+
+        self::assertSame(['too_many_periods:1512'], $body['problems']);
+        self::assertSame(0, LegalAuditRun::query()->withoutLegalEntityScope()->count());
+    }
+
+    /**
+     * A remediation request is recorded in Premier's own table and nothing is sent anywhere.
+     *
+     * R11.25's acceptance. The response says so explicitly, because the one thing a person reading
+     * "remediation requested" might assume is that something was requested *of Odoo*.
+     */
+    #[Test]
+    public function a_remediation_request_is_recorded_here_and_nowhere_else(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->twoDatedRates();
+        $this->sale('1000.000', '50.000', '2025-06-15');
+
+        $reader = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+
+        $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-runs', [
+                'frequency' => AuditPeriod::YEAR, 'from' => '2025-01-01', 'to' => '2025-12-31',
+            ])->assertCreated();
+
+        $finding = LegalAuditFinding::query()->withoutLegalEntityScope()
+            ->where('finding_type', FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE)
+            ->firstOrFail();
+
+        $body = $this->actingAs($reader)
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-findings/'.$finding->id.'/remediation-requests', [
+                'note' => 'Ask the accountant which return this quarter was filed on.',
+            ])->assertCreated()->json();
+
+        self::assertSame(LegalAuditRemediationRequest::REQUESTED, $body['data']['state']);
+        self::assertNotSame('', $body['meta']['nothing_was_sent_to_the_source']);
+        self::assertNotSame('', $body['meta']['nothing_was_sent_to_the_source_ar']);
+
+        self::assertSame(1, LegalAuditRemediationRequest::query()->withoutLegalEntityScope()->count());
+
+        // A reader who may not manage obligations may not record one.
+        $this->actingAs($this->reader([Permissions::LEGAL_VIEW]))
+            ->postJson('/api/v1/legal/entities/'.$entity->id.'/audit-findings/'.$finding->id.'/remediation-requests', [
+                'note' => 'This should not be recorded.',
+            ])->assertForbidden();
+
+        self::assertSame(1, LegalAuditRemediationRequest::query()->withoutLegalEntityScope()->count());
+    }
+
+    // ── Fixtures ──────────────────────────────────────────────────────────────────────
+
+    /** @param  list<string>  $permissions */
+    private function reader(array $permissions, ?array $companyIds = null): User
+    {
+        return $this->userWith($permissions, $companyIds ?? [(int) $this->company->id]);
+    }
+
+    private function linkedEntity(?Company $company = null, string $name = 'Historical Audit Fixture FZ-LLC'): LegalEntity
+    {
+        $company ??= $this->company;
+
+        /** @var LegalEntity $entity */
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => $name,
+            'country_code' => 'AE',
+            'jurisdiction_id' => $this->jurisdiction->id,
+            'functional_currency' => 'KWD',
+        ]);
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $company->id,
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED,
+            'verified_by' => $this->userWith([], [], true)->id,
+            'verified_at' => now(),
+        ]);
+
+        return $entity;
+    }
+
+    private function sale(string $base, ?string $tax, string $date): void
+    {
+        $this->aSale(
+            connectionId: (int) $this->company->odoo_connection_id,
+            companyId: (int) $this->company->id,
+            moveType: 'out_invoice',
+            base: $base,
+            tax: $tax,
+            date: $date,
+        );
+    }
+
+    /**
+     * 5% for 2024, 10% from 2025 — the same two dated versions `HistoricalAuditTest` builds.
+     *
+     * Duplicated rather than shared because the two files differ in what they already have: this one
+     * holds a `Company` and that one a company id, and a trait taking both would be a third shape
+     * nobody reads. If a third file needs it, that is when it moves to `tests/Support`.
+     *
+     * @return array{0: LegalRuleVersion, 1: LegalRuleVersion}
+     */
+    private function twoDatedRates(): array
+    {
+        $packs = app(CountryPackRegistry::class);
+        $rules = app(LegalRuleRegistry::class);
+
+        [$pack] = $packs->createPack([
+            'jurisdiction_id' => $this->jurisdiction->id,
+            'topic' => 'value_added_tax',
+            'code' => 'AE.vat.history',
+            'title' => 'Historical fixture pack',
+            'title_ar' => 'حزمة اختبارية تاريخية',
+        ], $this->ruleCurator());
+
+        /** @var CountryPack $pack */
+        [$packVersion] = $packs->recordVersion($pack, [
+            'version_label' => '2023.01',
+            'effective_from' => '2023-01-01',
+        ], $this->ruleCurator());
+
+        /** @var CountryPackVersion $packVersion */
+        [$rule] = $rules->createRule($pack, [
+            'key' => 'vat.standard',
+            'kind' => RuleOutcome::RATE,
+            'title' => 'Standard rate',
+            'title_ar' => 'النسبة القياسية',
+        ], $this->ruleCurator());
+
+        /** @var LegalRule $rule */
+        $old = $this->activateVersion($rule, $packVersion, '2024.01', '5', '2024-01-01', '2024-12-31', null);
+        $new = $this->activateVersion($rule, $packVersion, '2025.01', '10', '2025-01-01', null, (int) $old->id);
+
+        $this->publishPackVersion($packVersion);
+
+        return [$old->fresh() ?? $old, $new->fresh() ?? $new];
+    }
+
+    private function activateVersion(
+        LegalRule $rule,
+        CountryPackVersion $packVersion,
+        string $label,
+        string $rate,
+        string $from,
+        ?string $to,
+        ?int $supersedes,
+    ): LegalRuleVersion {
+        $rules = app(LegalRuleRegistry::class);
+
+        [$version, $problems] = $rules->recordVersion($rule, $packVersion, [
+            'version_label' => $label,
+            'expression' => ['always' => true],
+            'inputs' => [],
+            'outcome' => ['rate' => $rate, 'unit' => 'percent'],
+            'effective_from' => $from,
+            'effective_to' => $to,
+            'supersedes_id' => $supersedes,
+        ], $this->ruleCurator());
+        self::assertSame([], $problems, 'recordVersion('.$label.')');
+
+        /** @var LegalRuleVersion $version */
+        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->ruleCurator());
+        $version = $version->fresh() ?? $version;
+
+        $rules->cite($version, (int) $this->acceptedSourceText()->id, 'Article 1');
+        $version = $version->fresh() ?? $version;
+
+        [$approval] = $rules->requestActivation($version, $this->ruleCurator());
+        self::assertNotNull($approval);
+
+        [$active, $problems] = $rules->activate(
+            $version,
+            $this->ruleApprover(),
+            (int) $this->decideApproval($approval)->id,
+        );
+        self::assertSame([], $problems, 'activate('.$label.')');
+
+        /** @var LegalRuleVersion $active */
+        return $active;
+    }
+}

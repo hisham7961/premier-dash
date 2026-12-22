@@ -7,6 +7,9 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\FindingConfidence;
+use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
@@ -17,6 +20,10 @@ use App\Models\Company;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalAuditFinding;
+use App\Models\LegalAuditPeriod;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -84,6 +91,10 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
+        yield 'audit run' => [LegalAuditRun::class, 'legal_entity_id'];
+        yield 'audit period' => [LegalAuditPeriod::class, 'legal_entity_id'];
+        yield 'audit finding' => [LegalAuditFinding::class, 'legal_entity_id'];
+        yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -141,6 +152,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
+        $this->auditSweepFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -173,6 +185,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
+            $this->auditSweepFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -904,6 +917,77 @@ final class LegalEntityIsolationTest extends TestCase
             'proposed_by' => $this->userWith([], [], true)->id,
             'proposed_at' => now(),
         ]);
+    }
+
+    /**
+     * One §11 audit sweep: a run, a period, a finding and a remediation request.
+     *
+     * Written directly rather than through `HistoricalAudit`, because the engine's own reads go
+     * through this very scope — a fixture that ran a sweep would need a reader who reaches the
+     * entity, which is the thing under test. The four rows are what a settled period looks like,
+     * and the finding deliberately carries both a period and an `affected_periods` list so the row
+     * exercises the nullable-period foreign key from its non-null side.
+     */
+    private function auditSweepFor(LegalEntity $entity): LegalAuditFinding
+    {
+        /** @var LegalAuditRun $run */
+        $run = LegalAuditRun::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'scope_from' => '2026-01-01',
+            'scope_to' => '2026-12-31',
+            'requested_to' => '2026-12-31',
+            'period_frequency' => AuditPeriod::YEAR,
+            'company_ids' => [],
+            'currency_code' => 'KWD',
+            'state' => LegalAuditRun::COMPLETE,
+            'periods_total' => 1,
+            'periods_examined' => 1,
+            'opened_at' => now(),
+            'finished_at' => now(),
+        ]);
+
+        /** @var LegalAuditPeriod $period */
+        $period = LegalAuditPeriod::query()->withoutLegalEntityScope()->create([
+            'legal_audit_run_id' => $run->id,
+            'legal_entity_id' => $entity->id,
+            'period_key' => '2026',
+            'period_start' => '2026-01-01',
+            'period_end' => '2026-12-31',
+            'state' => LegalAuditPeriod::EXAMINED,
+            'rule_version_ids' => [],
+            'rules_resolved_on' => '2026-01-01',
+            'findings_count' => 1,
+            'settled_at' => now(),
+        ]);
+
+        /** @var LegalAuditFinding $finding */
+        $finding = LegalAuditFinding::query()->withoutLegalEntityScope()->create([
+            'legal_audit_run_id' => $run->id,
+            'legal_entity_id' => $entity->id,
+            'legal_audit_period_id' => $period->id,
+            'finding_type' => FindingType::SALES_WITHOUT_A_DECIDED_RATE,
+            'scope' => ['legal_entity_id' => (int) $entity->id],
+            'evidence' => [],
+            'methodology' => 'Written by the isolation fixture.',
+            'methodology_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'confidence' => FindingConfidence::INCOMPLETE_EVIDENCE,
+            'affected_periods' => ['2026'],
+            'remediation' => 'Written by the isolation fixture.',
+            'remediation_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'figures' => [],
+            'rule_version_ids' => [],
+            'recorded_at' => now(),
+        ]);
+
+        LegalAuditRemediationRequest::query()->withoutLegalEntityScope()->create([
+            'legal_audit_finding_id' => $finding->id,
+            'legal_entity_id' => $entity->id,
+            'note' => 'Written by the isolation fixture.',
+            'state' => LegalAuditRemediationRequest::REQUESTED,
+            'requested_at' => now(),
+        ]);
+
+        return $finding;
     }
 
     private function riskFor(LegalEntity $entity): LegalRisk
