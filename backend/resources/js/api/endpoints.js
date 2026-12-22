@@ -588,6 +588,20 @@ export const legalWork = {
     removeRecurring: (id) => api.delete(`/legal/standing-tasks/${id}`),
 };
 
+/** What is looked at without anybody asking, and what became of each look. */
+export const legalMonitoring = {
+    subjects: (entity, signal) => api.get('/legal/monitoring/subjects', { params: { entity }, signal }),
+    /** The latest first, fifty at a time. */
+    looks: (params, signal) => api.get('/legal/monitoring/runs', { params, signal }),
+};
+
+/** How the center is run: which decisions take two people, how often it looks, what it may spend. */
+export const legalSettings = {
+    read: (signal) => api.get('/legal/settings', { signal }),
+    /** Only what changes. The decisions that take two people are sent as the whole list. */
+    change: (body) => api.patch('/legal/settings', body),
+};
+
 /** Where the law is published, what was read there, and the texts recorded from it. */
 export const legalSources = {
     all: (signal) => api.get('/legal/sources', { signal }),

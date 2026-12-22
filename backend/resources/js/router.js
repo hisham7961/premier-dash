@@ -311,6 +311,19 @@ export const routes = [
                 component: () => import('./pages/legal/InboxPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* What is looked at without anybody asking, and how the center is run. */
+            {
+                path: '/legal/monitoring',
+                name: 'legal.monitoring',
+                component: () => import('./pages/legal/MonitoringPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/settings',
+                name: 'legal.settings',
+                component: () => import('./pages/legal/SettingsPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_settings'] },
+            },
             /* Where the law is published, one source, and one text that changed. */
             {
                 path: '/legal/sources',
