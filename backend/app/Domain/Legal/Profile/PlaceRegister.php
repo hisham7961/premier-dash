@@ -15,6 +15,7 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\User;
 use App\Models\Warehouse;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 /**
  * The places a company operates from, and the one writer of them.
@@ -96,6 +97,16 @@ final class PlaceRegister
 
             return $this->write($entity, $place, $moved, $said, $by);
         });
+    }
+
+    /**
+     * Where the ERP counts stock for the companies this entity is, as far as whoever asks may see.
+     *
+     * @return Collection<int, Warehouse>
+     */
+    public static function warehousesOf(LegalEntity $entity): Collection
+    {
+        return Warehouse::query()->whereIn('company_id', EntityBooks::verifiedCompanies($entity))->orderBy('name')->get();
     }
 
     /**

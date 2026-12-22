@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalFactKey;
 use App\Jobs\ReevaluateAfterChange;
+use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -206,6 +207,51 @@ final class RegisteredAmendmentTest extends TestCase
         $this->assertContains('digest_mismatch', $refused->json('problems'));
         $this->assertSame(['approved' => $draft['content_digest'], 'now' => $changed['content_digest']], $refused->json('digests'));
         $this->assertSame('drafted', $this->read($id)['record_state']);
+    }
+
+    #[Test]
+    public function what_was_asked_for_is_on_the_decision_and_is_carried_out_as_it_was_asked(): void
+    {
+        Queue::fake();
+        $id = (int) $this->draft($this->amendment())['id'];
+        $this->putOnRecord($id);
+
+        $asked = (int) $this->write($id, 'registrations/attestation', [
+            'outcome' => 'registered', 'external_party' => 'Example Registrar', 'requirement' => 'required', 'filed_on' => '2024-05-10',
+            'registered_on' => '2024-05-20', 'authority_reference' => 'EX-REG-7', 'instrument_kind' => 'registry_extract',
+        ])->assertStatus(202)->json('data.approval_id');
+
+        [$request] = $this->read($id)['requests'];
+        $this->assertSame(['attest', $asked, 'pending', 'EX-REG-7'], [$request['does'], $request['approval_id'], $request['status'], $request['says']['authority_reference']]);
+        // One who may not read who is behind the company learns that something is waiting, and not what.
+        $this->assertNull($this->actingAs($this->readerOf($this->company))->getJson($this->entityUrl($this->entity, 'governance-acts/'.$id))->assertOk()->json('data.requests.0.says'));
+
+        // Nothing is carried out before a second person agreed, and then without typing it again.
+        $this->write($id, 'registrations/attest', ['approval_id' => $asked])->assertUnprocessable();
+        $this->agreeTo($asked, $this->entity);
+        $proof = $this->write($id, 'registrations/attest', ['approval_id' => $asked])->assertCreated()->json('data');
+        $this->assertSame(['EX-REG-7', '2024-05-20'], [$proof['authority_reference'], $proof['registered_on']]);
+        $this->assertSame([], $this->read($id)['requests']);
+
+        // A request about another decision enters nothing here.
+        $other = (int) $this->draft(['kind' => GovernanceActKind::NAME_CHANGE, 'title' => 'Another', 'particulars' => ['previous_name' => 'A', 'new_name' => 'B']])['id'];
+        $this->putOnRecord($other);
+        $this->write($other, 'registrations/attest', ['approval_id' => $asked])->assertUnprocessable();
+
+        // The proof is asked back with a reason, which stands beside it and in no request.
+        $back = (int) $this->write($id, 'registrations/'.$proof['id'].'/withdrawal', ['reason' => 'Entered on the wrong company'])->assertStatus(202)->json('data.approval_id');
+        $this->assertStringNotContainsString('wrong company', json_encode(Approval::query()->withoutGlobalScopes()->findOrFail($back)->getAttributes(), JSON_THROW_ON_ERROR));
+        [$request] = $this->read($id)['requests'];
+        $this->assertSame(['withdraw_proof', $proof['id'], 'Entered on the wrong company'], [$request['does'], $request['registration_id'], $request['reason']]);
+        $this->agreeTo($back, $this->entity);
+        $this->write($id, 'registrations/'.$proof['id'].'/withdraw', ['approval_id' => $back])->assertOk()
+            ->assertJsonPath('data.withdrawal_reason', 'Entered on the wrong company');
+
+        // So is the decision.
+        $back = (int) $this->write($id, 'withdrawal', ['reason' => 'It was never passed'])->assertStatus(202)->json('data.approval_id');
+        $this->agreeTo($back, $this->entity);
+        $this->assertSame(['withdraw', 'approved', 'It was never passed'], [($request = $this->read($id)['requests'][0])['does'], $request['status'], $request['reason']]);
+        $this->write($id, 'withdraw', ['approval_id' => $back])->assertOk()->assertJsonPath('data.settled_reason', 'It was never passed');
     }
 
     /** @return array<string, mixed> */

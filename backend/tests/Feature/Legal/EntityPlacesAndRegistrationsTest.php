@@ -94,6 +94,11 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
         $this->write('establishments', $body + ['warehouse_id' => $mine->id])
             ->assertCreated()->assertJsonPath('data.warehouse', 'Example Store');
 
+        // A form offers this entity's stores and nobody else's, even to one who holds both companies.
+        $offered = fn (User $reader): array => array_column($this->actingAs($reader)->getJson($this->entityUrl($this->entity, 'establishments'))->assertOk()->json('meta.warehouses'), 'name');
+        $this->assertSame(['Example Store'], $offered($both));
+        $this->assertSame([], $offered($this->granted(['legal.view'], $this->entity)));
+
         // A reader given the entity and not the company learns that a warehouse is named, not which.
         $guest = $this->granted(['legal.view'], $this->entity);
         $seen = $this->actingAs($guest)->getJson($this->entityUrl($this->entity, 'establishments'))->assertOk();

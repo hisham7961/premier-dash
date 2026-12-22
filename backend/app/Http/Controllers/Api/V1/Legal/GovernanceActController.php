@@ -160,6 +160,7 @@ final class GovernanceActController extends Controller
         return response()->json([
             'data' => [
                 ...$acts->inFull($act),
+                'requests' => $acts->requests($act),
                 'supersedes' => $acts->summary($near->find($act->supersedes_act_id)),
                 'superseded_by' => $acts->summary($near->find($act->superseded_by_act_id)),
                 'authorised_by' => $acts->summary($near->find($act->authorising_act_id)),
@@ -321,13 +322,14 @@ final class GovernanceActController extends Controller
         $this->belongsTo($act, $entity);
 
         $data = $request->validate([
-            'reason' => ['required', 'string', 'max:2000'],
+            // The reason a request was made for is on the act already.
+            'reason' => ['required_without:approval_id', 'nullable', 'string', 'max:2000'],
             'approval_id' => ['sometimes', 'integer'],
         ]);
 
         [$withdrawn, $problems] = $this->registry->withdraw(
             $act,
-            (string) $data['reason'],
+            (string) ($data['reason'] ?? $act->withdrawal_asked_because),
             $this->user($request),
             isset($data['approval_id']) ? (int) $data['approval_id'] : null,
         );
@@ -408,9 +410,14 @@ final class GovernanceActController extends Controller
 
         $data = $request->validate(['approval_id' => ['required', 'integer']]);
 
+        // Sent again, it has to be what was approved. Not sent, it is read from the request.
+        $said = $request->has('outcome')
+            ? $this->proofPayload($request)
+            : $this->registry->askedToAttest($act, (int) $data['approval_id']);
+
         [$proof, $problems] = $this->registry->attest(
             $act,
-            $this->proofPayload($request),
+            $said,
             $this->user($request),
             (int) $data['approval_id'],
         );
@@ -466,13 +473,13 @@ final class GovernanceActController extends Controller
         $this->proofBelongsTo($registration, $act);
 
         $data = $request->validate([
-            'reason' => ['required', 'string', 'max:2000'],
+            'reason' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'approval_id' => ['required', 'integer'],
         ]);
 
         [$withdrawn, $problems, $notices] = $this->registry->withdrawProof(
             $registration,
-            (string) $data['reason'],
+            (string) ($data['reason'] ?? $registration->withdrawal_asked_because),
             $this->user($request),
             (int) $data['approval_id'],
         );

@@ -447,7 +447,7 @@ final class GovernanceRegistry
             return [null, array_values(array_unique($problems))];
         }
 
-        return $this->approvals->request(
+        return $this->asked($act, $reason, $this->approvals->request(
             ApprovalOperation::GOVERNANCE_ACT_WITHDRAW,
             $by,
             $this->withdrawalPayload($act, $reason),
@@ -456,7 +456,22 @@ final class GovernanceRegistry
             subjectId: (int) $act->id,
             subjectVersion: (string) $act->content_digest,
             idempotencyKey: 'governance_act:'.$act->id.':withdraw:'.hash('sha256', trim($reason)),
-        );
+        ));
+    }
+
+    /**
+     * Keep the words of a request beside the record they are about. The request holds their digest.
+     *
+     * @param  array{0: ?Approval, 1: list<string>}  $answer
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    private function asked(LegalGovernanceAct|LegalGovernanceActRegistration $record, string $reason, array $answer): array
+    {
+        if ($answer[0] !== null) {
+            $record->forceFill(['withdrawal_asked_because' => trim($reason)])->save();
+        }
+
+        return $answer;
     }
 
     /**
@@ -717,6 +732,23 @@ final class GovernanceRegistry
     }
 
     /**
+     * What a request to enter a proof of this decision said, for whoever carries it out.
+     *
+     * @return array<string, mixed> empty where the request is about something else
+     */
+    public function askedToAttest(LegalGovernanceAct $act, int $approvalId): array
+    {
+        $payload = Approval::query()
+            ->forOperation(ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST)
+            ->where('subject_type', 'legal_governance_act')
+            ->where('subject_id', $act->id)
+            ->whereKey($approvalId)
+            ->first()?->payload;
+
+        return is_array($payload) ? $payload : [];
+    }
+
+    /**
      * Write the proof.
      *
      * The approval is consumed BEFORE the insert, because the insert trigger demands
@@ -884,7 +916,7 @@ final class GovernanceRegistry
             return [null, $problems];
         }
 
-        return $this->approvals->request(
+        return $this->asked($proof, $reason, $this->approvals->request(
             ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW,
             $by,
             $this->proofWithdrawalPayload($proof, $reason),
@@ -892,7 +924,7 @@ final class GovernanceRegistry
             subjectType: 'legal_governance_act_registration',
             subjectId: (int) $proof->id,
             idempotencyKey: 'governance_registration:'.$proof->id.':withdraw:'.hash('sha256', trim($reason)),
-        );
+        ));
     }
 
     /**
