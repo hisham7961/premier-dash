@@ -169,7 +169,7 @@ final class ThresholdForecastApiTest extends TestCase
     }
 
     #[Test]
-    public function a_limit_already_reached_is_not_given_a_date(): void
+    public function a_limit_already_reached_is_given_a_trajectory_and_not_a_date(): void
     {
         $entity = $this->linkedEntity();
         $this->risingHistory();
@@ -178,12 +178,93 @@ final class ThresholdForecastApiTest extends TestCase
         $body = $this->getJson($this->url($entity))->assertOk()->json();
         $forecast = $body['data']['forecasts'][0];
 
-        // A date for an event that has happened is a contradiction. The position screen has the
-        // fact, and this says so rather than projecting a crossing into the past.
         self::assertTrue($forecast['already_crossed']);
+
+        /*
+         * No date — a date for an event that has happened is a contradiction, and the fold would
+         * put it at the first projected month, which is true and useless.
+         *
+         * But the projection is still run and the window totals published, because a rolling
+         * twelve months drops a month as it gains one: a business over its limit today, with
+         * heavy months about to leave the window, can be well under within five. Refusing the
+         * whole payload here would withhold the one fact a projection can add for a business that
+         * is already over.
+         */
+        self::assertNull($forecast['crossing']);
+        self::assertNotNull($forecast['projection']);
+        self::assertNotEmpty($forecast['window_totals']);
+        self::assertArrayHasKey('still_rising_at_horizon', $forecast);
+        self::assertNotSame('', trim((string) $forecast['reason']));
+    }
+
+    #[Test]
+    public function a_limit_already_reached_on_a_window_that_cannot_fall_gets_no_projection_at_all(): void
+    {
+        $entity = $this->linkedEntity();
+
+        // `since_inception` is placed from the entity's own formation date and is refused without
+        // one, so the window needs a date before it can be crossed at all.
+        $entity->forceFill(['formation_date' => now()->subYears(3)->toDateString()])->save();
+        $this->risingHistory();
+        $this->threshold('375000', window: 'since_inception');
+
+        $body = $this->getJson($this->url($entity))->assertOk()->json();
+        $forecast = $body['data']['forecasts'][0];
+
+        // `since_inception` only ever accumulates, so over is over for good. Here the refusal is
+        // the honest answer and a trajectory would imply a recovery the window cannot have.
         self::assertNull($forecast['projection']);
         self::assertNull($forecast['crossing']);
         self::assertStringContainsString('already', (string) $forecast['reason']);
+    }
+
+    #[Test]
+    public function a_month_before_the_entity_existed_is_not_counted_as_a_month_it_sold_nothing(): void
+    {
+        $entity = $this->linkedEntity();
+        $entity->forceFill(['formation_date' => now()->startOfMonth()->subMonthsNoOverflow(11)->toDateString()])->save();
+        $this->risingHistory();
+        $this->threshold('500000');
+
+        $coverage = $this->getJson($this->url($entity))->assertOk()->json('data.forecasts.0.coverage');
+
+        /*
+         * The span is the 36 complete months ending last month; the entity was formed at the start
+         * of the eleventh month back, so eleven of those months are its own and the other 25
+         * precede it. Left in as measured noughts those 25 would flatten any trend fitted through
+         * them — a company's incorporation read as a recovery from a slump, which is the
+         * unimported-year error arriving from the other end.
+         */
+        self::assertSame(36, $coverage['months_in_span']);
+        self::assertSame(25, $coverage['months_before_formation']);
+        self::assertSame(11, $coverage['months_measured']);
+        self::assertSame(
+            now()->startOfMonth()->subMonthsNoOverflow(11)->toDateString(),
+            $coverage['formation_date'],
+        );
+    }
+
+    #[Test]
+    public function an_empty_month_inside_coverage_is_read_as_a_nought_and_counted(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('20000.000', months: 2);
+        $this->sale('20000.000', months: 1);
+        $this->threshold('500000');
+
+        $coverage = $this->getJson($this->url($entity))->assertOk()->json('data.forecasts.0.coverage');
+
+        /*
+         * Thirty-four of the thirty-six months hold no rows. Nothing in `sync_checkpoints` can say
+         * whether those are months the business did not trade or months whose rows never arrived —
+         * a backfill that walked past a month and failed a batch leaves exactly this hole, and the
+         * commercial-line guard can empty a month too. Refusing on any empty month would refuse
+         * every business with a quiet season; reading them as noughts silently would present the
+         * ambiguity as a measurement. So: read as noughts, and counted.
+         */
+        self::assertSame(36, $coverage['months_measured']);
+        self::assertSame(34, $coverage['months_with_no_rows']);
+        self::assertSame(0, $coverage['months_not_imported']);
     }
 
     #[Test]
@@ -250,7 +331,7 @@ final class ThresholdForecastApiTest extends TestCase
         );
     }
 
-    private function threshold(string $amount): LegalRuleVersion
+    private function threshold(string $amount, string $window = 'rolling_12_months'): LegalRuleVersion
     {
         return $this->approvedRule(
             $this->jurisdiction,
@@ -258,7 +339,7 @@ final class ThresholdForecastApiTest extends TestCase
             [
                 'amount' => $amount,
                 'unit' => 'currency:KWD',
-                'measured_over' => 'rolling_12_months',
+                'measured_over' => $window,
                 'measures' => DerivedFigure::TURNOVER,
             ],
             key: 'vat.registration',

@@ -278,12 +278,37 @@ final class DerivedFigures
         $buckets = [];
         $inSpan = 0;
         $notImported = 0;
+        $beforeFormation = 0;
+        $withNoRows = 0;
         $cursor = $from->startOfMonth();
         $last = $to->startOfMonth();
+
+        /*
+         * A month before the entity existed is not a month it traded nothing.
+         *
+         * Left in, it enters the series as a measured nought, and a trend fitted through a run of
+         * them reads a company's incorporation as a recovery from a slump — the same error
+         * `QueryEngine` documents for an unimported year, arriving from the other end. A young
+         * business then gets a projection flattened by months in which it could not have sold
+         * anything, which understates the figure a registration limit is compared against.
+         *
+         * Read through the entity scope, like every other fact: `windowStart()` already reads it
+         * for `since_inception` and refuses when it is absent, so there is nothing new to trust
+         * here. An entity with no recorded formation date is left exactly as it was — this floors
+         * the span, it does not require the date.
+         */
+        $formation = $this->formationDate($entity);
 
         while ($cursor->lessThanOrEqualTo($last)) {
             $bucket = $cursor->format('Y-m');
             $inSpan++;
+
+            if ($formation !== null && $cursor->endOfMonth()->lessThan($formation)) {
+                $beforeFormation++;
+                $cursor = $cursor->addMonthNoOverflow();
+
+                continue;
+            }
 
             /*
              * The floor is compared against the FIRST day of the month, so a month the backfill
@@ -306,6 +331,23 @@ final class DerivedFigures
             $sum = $sums[$bucket] ?? null;
 
             if ($sum === null) {
+                /*
+                 * Read as a nought, and counted.
+                 *
+                 * This class's own docblock says an empty month inside coverage is ambiguous: it
+                 * is either a month the business did not trade or a month whose rows never
+                 * arrived, and `sync_checkpoints` cannot tell them apart — it records that a
+                 * backfill walked past a month, not that the month's rows landed, so a batch that
+                 * failed mid-walk leaves exactly this hole and no checkpoint can see it. The
+                 * classification guard can empty a month too, and that is "lines nobody has
+                 * classified", not "no trade".
+                 *
+                 * Refusing on any empty month would refuse every business with a quiet season.
+                 * Reading it as a nought and saying nothing would present the ambiguity as a
+                 * measurement. So it is read as a nought and `months_with_no_rows` is published,
+                 * which is the one thing a reader needs to judge a projection fitted to it.
+                 */
+                $withNoRows++;
                 $buckets[$bucket] = '0';
                 $cursor = $cursor->addMonthNoOverflow();
 
@@ -329,7 +371,10 @@ final class DerivedFigures
             'months_in_span' => $inSpan,
             'months_measured' => count($buckets),
             'months_not_imported' => $notImported,
+            'months_before_formation' => $beforeFormation,
+            'months_with_no_rows' => $withNoRows,
             'imported_from' => $importedFrom?->toDateString(),
+            'formation_date' => $formation?->toDateString(),
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
             'unavailable_reason' => null,
@@ -365,6 +410,20 @@ final class DerivedFigures
      *
      * @return array{0: ?CarbonImmutable, 1: ?string}
      */
+    /**
+     * The entity's own recorded formation date, or null where nobody recorded one.
+     *
+     * The same column `windowStart()` reads for `since_inception`. There it refuses when absent,
+     * because a window measured from inception needs an inception; here it only floors a span, so
+     * an entity with no recorded date is left as it was rather than refused.
+     */
+    private function formationDate(LegalEntity $entity): ?CarbonImmutable
+    {
+        return $entity->formation_date === null
+            ? null
+            : CarbonImmutable::parse($entity->formation_date->toDateString());
+    }
+
     private function windowStart(LegalEntity $entity, string $window, CarbonImmutable $asOf): array
     {
         return match ($window) {

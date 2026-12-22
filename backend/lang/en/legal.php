@@ -249,6 +249,10 @@ return [
     'threshold_forecast_needs_finance_view' => 'A projected crossing may only be read by someone '
         .'who may read this business\'s own figures. The limits themselves are public legal '
         .'knowledge and are readable on the threshold screen without this permission.',
+    'threshold_crossed_so_the_trajectory_is_shown' => 'This limit has already been reached, so no '
+        .'date is projected for reaching it. What is projected is where the window is heading: this '
+        .'window drops a month as it gains one, so a business over the limit today can be under it '
+        .'within months, and the totals below say whether this one is.',
     'threshold_already_crossed_so_no_forecast' => 'This limit has already been reached, so there '
         .'is no date to project. What the books record, and when it was reached, is on the '
         .'threshold screen.',

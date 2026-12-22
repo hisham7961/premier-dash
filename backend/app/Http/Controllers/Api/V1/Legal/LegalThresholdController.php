@@ -190,7 +190,18 @@ class LegalThresholdController extends Controller
             'already_crossed' => $row['crossed'] ?? null,
         ];
 
-        if (($row['crossed'] ?? null) === true) {
+        /*
+         * Already over the limit, and the window cannot come back down.
+         *
+         * `since_inception` only ever accumulates, so a business over its limit is over it for
+         * good and a projected date would be a date for an event that has happened. Every other
+         * window can fall: a rolling twelve months over the limit today, with four heavy months
+         * about to leave it, can be well under within five — and that is the fact the owner most
+         * needs, so those windows are projected anyway and the trajectory published. What is not
+         * published for them is a crossing: the fold would date it to the first projected month,
+         * which is true and useless.
+         */
+        if (($row['crossed'] ?? null) === true && ($row['measured_over'] ?? null) === 'since_inception') {
             return $answer + [
                 'projection' => null,
                 'crossing' => null,
@@ -250,16 +261,22 @@ class LegalThresholdController extends Controller
 
         // The engine buckets a month as its first day; the fold counts in `Y-m`.
         $projected = [];
-        $upper = [];
 
         foreach ($projection->points as $point) {
-            $bucket = substr((string) $point['bucket'], 0, 7);
-            $projected[$bucket] = (string) $point['value'];
-
-            if (($point['upper'] ?? null) !== null) {
-                $upper[$bucket] = (string) $point['upper'];
-            }
+            $projected[substr((string) $point['bucket'], 0, 7)] = (string) $point['value'];
         }
+
+        /*
+         * The projected months republished as the fold read them, keyed `Y-m`.
+         *
+         * The engine keys a month by its first day and this fold counts in `Y-m`, so a client
+         * plotting the measured line against the projected one would otherwise have to reconcile
+         * two formats inside one payload — `series` and `window_totals` in `Y-m`, the engine's own
+         * `points` in `Y-m-d`. The engine's payload is left exactly as it is, because it is not
+         * this route's to reshape; this is the same numbers under the keys the rest of this
+         * answer uses.
+         */
+        $answer += ['projected' => $projected];
 
         $crossing = $this->crossings->fold(
             $entity,
@@ -270,31 +287,52 @@ class LegalThresholdController extends Controller
             $asOf,
         );
 
-        /*
-         * The same fold against the band's upper bound, where the engine published one.
-         *
-         * A single date from a point estimate reads as more certain than it is. The upper bound is
-         * the same arithmetic over the top of the measured backtest spread, so it answers "how
-         * early could this happen if the method has been running as wrong as it has measured
-         * itself to be" — which is the honest companion to the central answer, and it is withheld
-         * rather than invented where the engine itself withheld the band.
-         */
-        $earliest = $upper === [] ? null : $this->crossings->fold(
-            $entity,
-            (string) $row['measured_over'],
-            (string) $row['amount'],
-            $series['buckets'],
-            $upper,
-            $asOf,
-        );
+        if (($row['crossed'] ?? null) === true) {
+            return $answer + [
+                // The totals, not a date. A business already over its limit is told where the
+                // window is heading, which is the only new thing a projection can tell it.
+                'crossing' => null,
+                'window_totals' => $crossing['window_totals'],
+                'still_rising_at_horizon' => $crossing['still_rising_at_horizon'],
+                'reason' => __('legal.threshold_crossed_so_the_trajectory_is_shown'),
+                'reason_ar' => __('legal.threshold_crossed_so_the_trajectory_is_shown', [], 'ar'),
+            ];
+        }
 
         return $answer + [
             'crossing' => $crossing,
-            'earliest_crossing_in_band' => $earliest,
             'reason' => $crossing['reason'],
             'reason_ar' => $crossing['reason_ar'],
         ];
     }
+
+    /*
+     * ## There is no band on the crossing month, and that is a correction
+     *
+     * An earlier draft of this action folded the engine's per-month UPPER bounds into a second
+     * window total and published the result as the earliest crossing the band admits. An
+     * independent review refuted it with figures, and it was right.
+     *
+     * The engine's band is "1.96 times the spread of the backtest errors measured at that same
+     * distance ahead" — a per-step quantity resting on those errors being independent. Summing
+     * twelve upper bounds asserts that all twelve months simultaneously land at their own 97.5th
+     * percentile, which is not a 2.5% event; on the independence assumption the band itself rests
+     * on, a band on a twelve-month SUM is sqrt(12)/12 — about 0.29 — of the summed width. Measured
+     * on a real 24-bucket `linear_trend` fit, the summed band came out roughly 3.5x too wide and
+     * dated the crossing three months before the central estimate.
+     *
+     * Three months early, on a registration threshold, is the exact harm this whole requirement
+     * exists to prevent, arriving through the one part of it that was not window arithmetic. And
+     * the docblock that shipped with it claimed "no new statistics are invented — the engine's own
+     * band through the engine's own arithmetic", which was false: the sum was a new statistic.
+     *
+     * So the central crossing month is published alone, with the engine's per-month `lower` and
+     * `upper` travelling untouched inside the projection for whoever wants to see the spread of
+     * the monthly line. A defensible band on the crossing would need `ForecastEngine::project()`
+     * run over a series of window TOTALS, so the backtest measures the error of the quantity the
+     * limit is actually compared against. That is a different design, and inventing it here to
+     * keep a field would be the same mistake a second time.
+     */
 
     /**
      * What the series rested on, published beside every answer drawn from it.
@@ -311,7 +349,14 @@ class LegalThresholdController extends Controller
             'months_in_span' => $series['months_in_span'],
             'months_measured' => $series['months_measured'],
             'months_not_imported' => $series['months_not_imported'],
+            'months_before_formation' => $series['months_before_formation'],
+            // An empty month inside coverage is either a month the business did not trade or one
+            // whose rows never arrived, and nothing in `sync_checkpoints` tells them apart. Read
+            // as a nought so a quiet season does not refuse the forecast, and counted here so a
+            // reader can see how much of the fitted series was silence.
+            'months_with_no_rows' => $series['months_with_no_rows'],
             'imported_from' => $series['imported_from'],
+            'formation_date' => $series['formation_date'],
             'companies_counted' => $series['companies_counted'],
             'companies_excluded_unverified' => $series['companies_excluded_unverified'],
             'currency' => $series['currency'],

@@ -83,6 +83,7 @@ final class ThresholdCrossing
      *     limit: string,
      *     window: string,
      *     months_examined: int,
+     *     still_rising_at_horizon: ?bool,
      *     window_totals: array<string, string>,
      *     unavailable_reason: ?string,
      *     reason: ?string,
@@ -105,6 +106,7 @@ final class ThresholdCrossing
             'limit' => $limit,
             'window' => $window,
             'months_examined' => 0,
+            'still_rising_at_horizon' => null,
             'window_totals' => [],
         ];
 
@@ -237,19 +239,50 @@ final class ThresholdCrossing
             }
         }
 
+        /*
+         * Whether the window total was still climbing when the horizon ran out.
+         *
+         * A rolling window drops a month as it gains one, so once only projected months remain in
+         * it the total is wholly determined by the projected rates — and if those rates are no
+         * longer lifting it by the last month examined, extending the horizon cannot reach the
+         * limit either. A twelve-month window at a flat rate settles at exactly twelve times that
+         * rate and stays there for ever.
+         *
+         * Said because the alternative is worse. "Not reached within the 12 months projected" is
+         * true, and it invites the reader to ask for 24 — which, at these rates, returns the same
+         * answer after the same wait. This is arithmetic over totals already computed above, not a
+         * projection past them, and it is deliberately the weaker claim: that the total is not
+         * rising at the horizon, never that it never will.
+         */
+        $rising = null;
+
+        if (count($totals) >= 2) {
+            $tail = array_slice($totals, -2);
+            $rising = BigDecimal::of(end($tail))->isGreaterThan(BigDecimal::of(reset($tail)));
+        }
+
         return array_replace($answer, [
             'crosses' => false,
             'months_examined' => $examined,
             'window_totals' => $totals,
+            'still_rising_at_horizon' => $rising,
             'unavailable_reason' => null,
             'reason' => sprintf(
                 'The limit is not reached within the %d month(s) projected. That is not a '
-                .'statement about any month after them.',
+                .'statement about any month after them.%s',
                 $examined,
+                $rising === false
+                    ? ' At the rates projected the window total is no longer rising by the end of '
+                      .'that horizon, so asking for a longer one would not reach this limit.'
+                    : '',
             ),
             'reason_ar' => sprintf(
-                'لم يُبلَغ الحدّ خلال الأشهر المتوقَّعة البالغة %d. وهذا ليس حكمًا على أي شهر بعدها.',
+                'لم يُبلَغ الحدّ خلال %d شهرًا مُسقَطًا. وهذا ليس حكمًا على أي شهر بعدها.%s',
                 $examined,
+                $rising === false
+                    ? ' وعند المعدّلات المُسقَطة لم يعد إجمالي النافذة يرتفع بنهاية هذا الأفق، '
+                      .'فطلب أفق أطول لن يبلغ هذا الحدّ.'
+                    : '',
             ),
         ]);
     }
