@@ -3,7 +3,6 @@
 import { computed, nextTick, ref } from 'vue';
 import SearchBox from '../SearchBox.vue';
 import UiModal from '../UiModal.vue';
-import WaitingCount from './WaitingCount.vue';
 import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
@@ -47,7 +46,7 @@ defineExpose({ look });
           :class="{ 'sheet__page--current': page.current }"
           :aria-current="page.current ? 'page' : undefined"
           @click="$emit('close')"
-        >{{ t(`legal.modules.${page.key}`) }}<WaitingCount v-if="page.key === 'approvals'" /></router-link>
+        >{{ t(`legal.modules.${page.key}`) }}</router-link>
       </section>
     </div>
   </UiModal>

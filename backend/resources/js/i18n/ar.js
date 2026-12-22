@@ -149,7 +149,6 @@ export default {
         adminAccounts: 'تصنيف الحسابات',
         legal: 'القانون والامتثال',
         waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
-        legalWaiting: { one: 'طلب واحد ينتظر قرارك', two: 'طلبان ينتظران قرارك', few: '{n} طلبات تنتظر قرارك', many: '{n} طلبًا تنتظر قرارك', other: '{n} طلب تنتظر قرارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
         groupPlanning: 'التخطيط',

@@ -16,6 +16,7 @@ use App\Domain\Legal\Intake\RecordsFile;
 use App\Domain\Legal\Intake\RecordsImport;
 use App\Domain\Legal\Intake\TableFile;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Support\PeriodName;
 use App\Http\Support\EntityRecords;
 use App\Http\Support\Words;
 use App\Jobs\RenewLicences;
@@ -236,6 +237,7 @@ final class EntityIntakeController extends EntityRecordController
         }
 
         $actor = $this->actor($request);
+        $today = $this->today($request);
         $this->stored = $this->attachments->storeForLegalEntity((int) $company->id, $actor, EntityBooks::verifiedCompanies($company), $request->file('file'));
 
         if ($this->stored->isQuarantined()) {
@@ -247,8 +249,8 @@ final class EntityIntakeController extends EntityRecordController
         [$paper, $problems] = $this->documents->record([
             'legal_entity_id' => (int) $company->id,
             'classification' => $holds === RecordsFile::FACTS && RecordsImport::namesAParty($rows) ? DocumentCategory::SHAREHOLDER_DOCUMENT : DocumentCategory::UNCLASSIFIED,
-            'title' => __('legal_intake.titles.'.$holds, ['on' => $this->today()], 'en'),
-            'title_ar' => __('legal_intake.titles.'.$holds, ['on' => $this->today()], 'ar'),
+            'title' => __('legal_intake.titles.'.$holds, ['on' => PeriodName::day($today, 'en')], 'en'),
+            'title_ar' => __('legal_intake.titles.'.$holds, ['on' => PeriodName::day($today, 'ar')], 'ar'),
         ], $actor, $this->stored);
 
         return $paper ?? throw new RuntimeException('The file was not filed: '.implode(', ', $problems));
