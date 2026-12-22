@@ -64,7 +64,7 @@ const plainValue = computed(() => {
 
 <template>
     <component :is="to ? 'router-link' : 'div'" :to="to ?? undefined" class="tile" :class="{ 'tile--link': to }">
-        <div class="tile__head">
+        <div v-if="icon || percent || points" class="tile__head">
             <span v-if="icon" class="tile__icon" :class="`tile__icon--${accent}`">
                 <UiIcon :name="icon" :size="17" />
             </span>

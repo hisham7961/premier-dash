@@ -135,6 +135,14 @@ class ApiClient {
   /// English would still return Arabic alert text. Settings keeps this in step.
   String locale = 'ar';
 
+  /// The companies the reader is looking at, named on every request that does not name its own.
+  ///
+  /// The server answers a request that names none for the selection stored last, which a web tab
+  /// may have moved: the list said one company, and a record opened from it was looked for in
+  /// another and not found.
+  Iterable<int> Function() readCompanies = _noCompanies;
+  static Iterable<int> _noCompanies() => const [];
+
   /// The contract the server reported on its last answer. Shown in Settings next to the
   /// build's own number, so a mismatch can be read off the screen rather than guessed at.
   int? serverContract;
@@ -174,7 +182,7 @@ class ApiClient {
       _guarded(() => _withReauth(() => _openDownload(path)));
 
   Future<DownloadHandle> _openDownload(String path) async {
-    final uri = Uri.parse('$baseUrl$path');
+    final uri = _uri(path);
     final token = await readToken();
 
     final request = http.Request('GET', uri)
@@ -246,7 +254,7 @@ class ApiClient {
   }) async {
     final token = await readToken();
 
-    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+    final request = http.MultipartRequest('POST', _uri(path))
       ..headers['Accept'] = 'application/json'
       ..headers['X-Requested-With'] = 'PremierDashboard'
       ..headers['X-Locale'] = locale
@@ -402,7 +410,7 @@ class ApiClient {
     Map<String, dynamic>? query,
     Map<String, dynamic>? body,
   }) async {
-    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: _flatten(query));
+    final uri = _uri(path, query: query, body: body);
     final token = await readToken();
 
     final request = http.Request(method, uri)
@@ -438,6 +446,24 @@ class ApiClient {
     } catch (_) {
       throw ApiException(status: 0, code: 'network', message: 'network');
     }
+  }
+
+  /// Where a request goes, with the reader's companies on it where it names none itself.
+  ///
+  /// Not under `/auth/`: signing in and the session are about the reader, not a company.
+  Uri _uri(String path, {Map<String, dynamic>? query, Map<String, dynamic>? body}) {
+    final uri = Uri.parse('$baseUrl$path');
+    final silent =
+        !path.startsWith('/auth/') &&
+        query?['companies'] == null &&
+        body?['companies'] == null &&
+        !uri.queryParametersAll.keys.any((key) => key.startsWith('companies'));
+    final companies = silent ? (readCompanies().toList()..sort()) : const <int>[];
+    final flat = _flatten({...?query, if (companies.isNotEmpty) 'companies': companies});
+    if (flat == null) return uri;
+
+    // Added to whatever the path already carries: `replace` alone would drop it.
+    return uri.replace(queryParameters: {...uri.queryParametersAll, ...flat});
   }
 
   /// The API takes repeated keys for lists (`companies[]=1&companies[]=2`).

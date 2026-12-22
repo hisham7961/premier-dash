@@ -107,6 +107,7 @@ const namedOne = computed(
                 chip's own label would be the word twice: `labelled` is false here.
             -->
             <CompanyChip v-if="namedOne" :company-id="scope.id" size="sm" :labelled="false" />
+            <span v-else-if="scope.kind === 'none'">{{ t('filters.companies') }}</span>
             <span v-else-if="scope.kind === 'all'">{{ t('filters.allCompanies') }}</span>
             <span v-else>{{ tn('filters.nCompanies', scope.count) }}</span>
             <span aria-hidden="true" class="pill__caret">&#9662;</span>
