@@ -522,8 +522,8 @@ return [
     'costs_are_never_one_number' => 'Money already spent, money still owed and a projection are three figures. They are published separately and never added into one total.',
 
     // §19's recommendations (R19.19).
-    'recommendations_are_about_the_record' => 'Every recommendation here is an observation about this platform\'s own records — a fact claimed and not verified, a market the study asks about and nothing on file, a figure in the question that differs from the figure recorded. None of them states what any law requires; the comparison answers that from published rules, or says it cannot.',
-    'recommendations_exclude_proposals' => 'Facts a model proposed are excluded from the derivation and listed separately. A proposal is not a finding, and reviewing one may change what this study can answer.',
+    'recommendations_are_about_the_record' => 'Each of these is about what is on file here: something stated and not checked, a market with nothing recorded, a number that differs from the one on file. None of them says what a law requires. The comparison answers that from published rules, or says it cannot.',
+    'recommendations_exclude_proposals' => 'What the assistant put forward and nobody has reviewed is left out and listed apart.',
 
     // The compliance registers, sanctions lists and notices.
     'notice_is_never_delivered_from_here' => 'Nothing is delivered from here. Once the exact text is approved, a person gives it to whoever it is for and records that they did.',

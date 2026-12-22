@@ -128,7 +128,7 @@ final class ComparisonMatrix
          */
         $this->mayReadMoney = $reader === null
             || $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
-        $comparable = $this->comparableJurisdictions($jurisdictionIds);
+        $comparable = self::covered($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
         $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
@@ -408,18 +408,18 @@ final class ComparisonMatrix
              */
             return Metric::estimated(
                 Money::of($priced[0]->amount, $currency),
-                'published_schedule_as_of_'.$asOf->toDateString(),
+                'As read on '.$asOf->toDateString().'.',
                 $meta,
-                'جدول منشور بتاريخ '.$asOf->toDateString(),
+                'كما قُرئ في '.$asOf->toDateString().'.',
             );
         }
 
         return Metric::range(
             Money::of($priced[0]->amount, $currency),
             Money::of($priced[1]->amount, $currency),
-            'published_schedule_as_of_'.$asOf->toDateString(),
+            'As read on '.$asOf->toDateString().'.',
             $meta,
-            'جدول منشور بتاريخ '.$asOf->toDateString(),
+            'كما قُرئ في '.$asOf->toDateString().'.',
         );
     }
 
@@ -476,6 +476,7 @@ final class ComparisonMatrix
             'as_of' => $fact?->as_of?->toDateString(),
             'assumptions' => $fact?->assumptions ?? [],
             'applicability' => $fact?->conditions() ?? [],
+            'holds_under' => Conditions::inWords($fact),
 
             /*
              * R19.5. A cell is `authoritative` only where somebody has looked: not a model's
@@ -647,7 +648,7 @@ final class ComparisonMatrix
      * @param  list<int>  $ids
      * @return array<int, true>
      */
-    private function comparableJurisdictions(array $ids): array
+    public static function covered(array $ids): array
     {
         if ($ids === []) {
             return [];

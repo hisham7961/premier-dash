@@ -330,8 +330,9 @@ final class ExpansionAdvisorTest extends TestCase
             ->assertCreated()->assertJsonPath('data.revises_id', $first)->json('data.id');
 
         // The list offers the latest; the earlier one is still there as it was asked.
-        self::assertSame([$second], array_column(
-            $this->actingAs($this->author)->getJson('/api/v1/legal/expansion-studies')->json('data'), 'id',
+        self::assertSame([[$second, 2]], array_map(
+            static fn (array $study): array => [$study['id'], $study['version']],
+            $this->actingAs($this->author)->getJson('/api/v1/legal/expansion-studies')->json('data'),
         ));
 
         $old = $this->actingAs($this->author)->getJson('/api/v1/legal/expansion-studies/'.$first)->assertOk()->json('data');

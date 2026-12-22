@@ -1,6 +1,8 @@
 <script setup>
 /* The fields of a form, drawn from the list `lib/formFields.js` describes. */
 import { computed, useId } from 'vue';
+import PickSeveral from './PickSeveral.vue';
+import RowsField from './RowsField.vue';
 import TwoLanguages from './TwoLanguages.vue';
 import UiField from '../UiField.vue';
 import UiInput from '../UiInput.vue';
@@ -19,7 +21,9 @@ const id = useId();
 const shown = computed(() => shownFields(props.fields, values.value));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
-const WIDE = ['long', 'both', 'bothLong', 'several'];
+const WIDE = ['long', 'both', 'bothLong', 'several', 'words'];
+/** More than this is a list to choose from, not one to tick through. */
+const TICKED = 12;
 const idOf = (field) => `${id}-${field.key}`;
 
 function tick(field, value, on) {
@@ -40,7 +44,17 @@ function tick(field, value, on) {
         :long="field.type === 'bothLong'"
         :required="Boolean(field.required)"
       />
-      <fieldset v-else-if="field.type === 'several'" class="fields__wide several">
+      <RowsField
+        v-else-if="field.type === 'rows'"
+        v-model="values[field.key]"
+        class="fields__wide"
+        :label="field.label"
+        :hint="field.hint"
+        :required="Boolean(field.required)"
+        :of="field.of"
+        :add="field.add"
+      />
+      <fieldset v-else-if="field.type === 'several' && field.options.length <= TICKED" class="fields__wide several">
         <legend class="t-label several__label">{{ field.label }}</legend>
         <div class="several__all">
           <label v-for="option in field.options" :key="option.value" class="several__one">
@@ -59,6 +73,13 @@ function tick(field, value, on) {
         :required="Boolean(field.required)"
       >
         <UiTextArea v-if="field.type === 'long'" :id="idOf(field)" v-model="values[field.key]" />
+        <PickSeveral
+          v-else-if="field.type === 'several' || field.type === 'words'"
+          :id="idOf(field)"
+          v-model="values[field.key]"
+          :options="field.options"
+          :free="field.type === 'words'"
+        />
         <UiSelect
           v-else-if="field.type === 'choice' || field.type === 'yes_no'"
           :id="idOf(field)"
@@ -70,20 +91,25 @@ function tick(field, value, on) {
           <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
           <UiInput v-model="values[field.currency]" dir="ltr" maxlength="3" :aria-label="`${field.label}: ${t('legal.frame.currency')}`" />
         </div>
-        <div v-else-if="field.type === 'share'" class="share">
+        <div v-else-if="field.type === 'share' || field.type === 'percent'" class="share">
           <UiInput :id="idOf(field)" v-model="values[field.key]" inputmode="decimal" numeric />
           <span class="share__sign" aria-hidden="true">%</span>
         </div>
-        <UiInput
-          v-else
-          :id="idOf(field)"
-          v-model="values[field.key]"
-          :type="field.type === 'date' ? 'date' : 'text'"
-          :inputmode="field.type === 'number' ? 'decimal' : null"
-          :numeric="field.type === 'number'"
-          :placeholder="field.placeholder"
-          :dir="field.type === 'text' ? 'auto' : null"
-        />
+        <template v-else>
+          <UiInput
+            :id="idOf(field)"
+            v-model="values[field.key]"
+            :type="field.type === 'date' ? 'date' : 'text'"
+            :inputmode="field.type === 'number' ? 'decimal' : null"
+            :numeric="field.type === 'number'"
+            :placeholder="field.placeholder"
+            :dir="field.type === 'text' ? 'auto' : null"
+            :list="field.options ? `${idOf(field)}-known` : null"
+          />
+          <datalist v-if="field.options" :id="`${idOf(field)}-known`">
+            <option v-for="option in field.options" :key="option.value" :value="option.value">{{ option.label === option.value ? null : option.label }}</option>
+          </datalist>
+        </template>
       </UiField>
     </template>
   </div>

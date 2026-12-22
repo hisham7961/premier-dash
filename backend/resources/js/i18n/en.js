@@ -2001,6 +2001,12 @@ export default {
                 liftReason: 'Why it is lifted',
             },
         },
+        form: {
+            remove: 'Remove {name}',
+            removeRow: 'Remove row {n}',
+            addWord: 'Type one and press Enter',
+            addAnother: 'Add another',
+        },
     },
     auth: {
         lead: 'Every figure from your companies, in one place.',
@@ -4802,6 +4808,7 @@ export default {
                     risk_remediation_moved: 'Handling of a risk changed',
                     risk_closure_requested: 'Asked to close a risk',
                     risk_closed: 'Risk closed',
+                    place_researched: 'What was found about a place recorded',
                 },
                 notifications: {
                     rule_created: 'Alert rule created',

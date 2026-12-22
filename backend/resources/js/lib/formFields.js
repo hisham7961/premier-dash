@@ -8,14 +8,17 @@
  *
  * | type | what it asks for |
  * |---|---|
- * | `text`, `long`, `date` | words, several lines of them, a day |
+ * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
  * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar` |
  * | `number` | a figure, sent as the plain decimal the server reads |
  * | `share` | a percentage, sent as a part of one |
+ * | `percent` | a percentage, sent as it is written |
  * | `money` | an amount in `key` and its currency in `currency` |
  * | `choice` | one of `options` |
  * | `yes_no` | yes, no, or not said |
  * | `several` | any number of `options` |
+ * | `words` | any number of words, those in `options` suggested |
+ * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
  */
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
@@ -27,7 +30,8 @@ export function plainNumber(typed) {
         .replace(/[,\u066c\s]/g, '');
 }
 
-const empty = (field) => (field.type === 'several' ? [] : '');
+const LISTS = ['several', 'words'];
+const empty = (field) => (LISTS.includes(field.type) ? [] : '');
 const twoOf = (field) => [field.key, `${field.key}_ar`];
 const unsaid = (value) => value === '' || value === null || value === undefined;
 
@@ -44,6 +48,7 @@ export function openWith(fields, held = {}) {
 
     for (const field of fields) {
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach((key) => put(key, ''));
+        else if (field.type === 'rows') values[field.key] = (held[field.key]?.length ? held[field.key] : [{}]).map((row) => openWith(field.of, row));
         else if (boxed[field.type] && !unsaid(held[field.key])) values[field.key] = boxed[field.type](held[field.key]);
         else put(field.key, field.start ?? empty(field));
 
@@ -69,10 +74,14 @@ export function sendable(fields, values, held = {}) {
         const value = values[field.key];
 
         if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
-        else if (field.type === 'number') put(field.key, plainNumber(value));
+        else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
         else if (field.type === 'share') put(field.key, plainNumber(value) === '' ? '' : Number(plainNumber(value)) / 100);
         else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
-        else if (field.type === 'several') { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
+        else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
+        else if (field.type === 'rows') {
+            const rows = value.map((row) => sendable(field.of, row)).filter((row) => Object.keys(row).length > 0);
+            if (rows.length > 0 || held[field.key]?.length > 0) body[field.key] = rows;
+        }
         else if (field.type === 'money') {
             const amount = plainNumber(value);
             put(field.key, amount);

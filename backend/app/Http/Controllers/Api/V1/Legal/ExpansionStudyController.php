@@ -6,13 +6,17 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Expansion\ComparisonMatrix;
 use App\Domain\Legal\Expansion\ExpansionDimension;
+use App\Domain\Legal\Expansion\ExpansionProfile;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
+use App\Domain\Legal\Expansion\StudyChoices;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
 use App\Domain\Legal\Expansion\StudyRecommendations;
+use App\Domain\Legal\Modules\Records\Places;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\ExpansionStudy;
+use App\Models\Jurisdiction;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,6 +67,16 @@ final class ExpansionStudyController extends Controller
         ]);
     }
 
+    /** What the form offers. An activity that is not here may still be typed. */
+    public function choices(): JsonResponse
+    {
+        return response()->json(['data' => [
+            'activities' => StudyChoices::activities(),
+            'countries' => StudyChoices::countries(),
+            'currencies' => Currency::codes(),
+        ]]);
+    }
+
     /** The latest version of each study. A place narrows the list and never widens who reads it. */
     public function index(Request $request): JsonResponse
     {
@@ -75,8 +89,14 @@ final class ExpansionStudyController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        $places = $this->places($studies->flatMap(static fn (ExpansionStudy $study): array => $study->jurisdictionIds())->unique()->values()->all());
+        $versions = $this->studies->versionNumbers();
+
         return response()->json([
-            'data' => $studies->map(fn (ExpansionStudy $study): array => $this->present($study))->all(),
+            'data' => $studies->map(fn (ExpansionStudy $study): array => [
+                ...$this->present($study, $places),
+                'version' => $versions[$study->id] ?? 1,
+            ])->all(),
             'meta' => [
                 'count' => $studies->count(),
                 'note' => 'A study holds the question and no figures: the comparison is recomputed '
@@ -193,8 +213,10 @@ final class ExpansionStudyController extends Controller
                 'fact_kinds_read' => StudyRecommendations::KINDS,
                 // Said in the envelope, because it is the thing a reader is most likely to assume
                 // the other way round: these are observations about the record, not about the law.
-                'scope_note' => __('legal.recommendations_are_about_the_record'),
-                'exclusion_note' => __('legal.recommendations_exclude_proposals'),
+                'scope_note' => __('legal.recommendations_are_about_the_record', [], 'en'),
+                'scope_note_ar' => __('legal.recommendations_are_about_the_record', [], 'ar'),
+                'exclusion_note' => __('legal.recommendations_exclude_proposals', [], 'en'),
+                'exclusion_note_ar' => __('legal.recommendations_exclude_proposals', [], 'ar'),
             ],
         ]);
     }
@@ -202,10 +224,13 @@ final class ExpansionStudyController extends Controller
     /**
      * One study, as a reader sees it.
      *
+     * @param  array<int, array<string, mixed>>|null  $places  already read, by id
      * @return array<string, mixed>
      */
-    private function present(ExpansionStudy $study): array
+    private function present(ExpansionStudy $study, ?array $places = null): array
     {
+        $places ??= $this->places($study->jurisdictionIds());
+
         return [
             'id' => (int) $study->id,
             'title' => $study->title,
@@ -220,11 +245,55 @@ final class ExpansionStudyController extends Controller
             'revises_id' => $study->revises_id === null ? null : (int) $study->revises_id,
 
             'jurisdiction_ids' => $study->jurisdictionIds(),
+
+            // In the order they were written, each with whether anything reviewed is on file.
+            'places' => array_values(array_filter(array_map(
+                static fn (int $id): ?array => $places[$id] ?? null,
+                $study->jurisdictionIds(),
+            ))),
             'reporting_currency' => (string) $study->reporting_currency,
             'profile' => $study->profile,
+            'named' => $this->named($study),
             'definition_version' => (int) $study->definition_version,
             'author' => $study->author?->name,
             'recorded_at' => $study->recorded_at?->toJSON(),
+        ];
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, array<string, mixed>>
+     */
+    private function places(array $ids): array
+    {
+        $covered = ComparisonMatrix::covered($ids);
+
+        return Jurisdiction::query()->whereIn('id', $ids)->with('parent:id,name,name_ar')->get()
+            ->keyBy('id')
+            ->map(static fn (Jurisdiction $place): array => [
+                'id' => (int) $place->id,
+                'name' => $place->name,
+                'name_ar' => $place->name_ar,
+                'within' => $place->parent?->name,
+                'within_ar' => $place->parent?->name_ar,
+                'is_covered' => isset($covered[$place->id]),
+            ])
+            ->all();
+    }
+
+    /**
+     * The codes of the question as a person reads them.
+     *
+     * @return array{activities: list<string>, target_markets: list<array<string, string>>, owner_nationalities: list<array<string, string>>}
+     */
+    private function named(ExpansionStudy $study): array
+    {
+        $profile = ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : []);
+
+        return [
+            'activities' => array_map(static fn (string $activity): string => str_replace('_', ' ', $activity), $profile->activities),
+            'target_markets' => array_map(Places::named(...), $profile->targetMarkets),
+            'owner_nationalities' => array_map(Places::named(...), $profile->ownerNationalities),
         ];
     }
 

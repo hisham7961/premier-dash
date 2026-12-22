@@ -7,6 +7,8 @@ namespace Tests\Unit\Legal;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Cases\CaseProblems;
 use App\Domain\Legal\Expansion\ExpansionProfile;
+use App\Domain\Legal\Expansion\PlaceResearch;
+use App\Domain\Legal\Expansion\ResearchProblems;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Expansion\StudyProblems;
 use App\Domain\Legal\Risk\PenaltyEstimates;
@@ -36,6 +38,7 @@ final class RefusalsAreSentencesTest extends TestCase
         yield 'a case file' => [CaseFile::class, CaseProblems::class];
         yield 'an expansion study' => [StudyLibrary::class, StudyProblems::class];
         yield 'an expansion profile' => [ExpansionProfile::class, StudyProblems::class, 'profile.'];
+        yield 'a finding about a place' => [PlaceResearch::class, ResearchProblems::class];
     }
 
     /**

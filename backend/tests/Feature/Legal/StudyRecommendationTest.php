@@ -69,7 +69,7 @@ final class StudyRecommendationTest extends TestCase
 
         self::assertSame(StudyRecommendations::NO_FACTS_ON_RECORD, $answer['state']);
         self::assertSame([], $answer['facts_considered']);
-        self::assertStringContainsString('not the same as nothing to record', (string) $answer['reason']);
+        self::assertStringContainsString('does not mean there is nothing to record', (string) $answer['reason']);
     }
 
     #[Test]
