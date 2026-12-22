@@ -101,7 +101,9 @@ final class NoticeEscalationTest extends TestCase
             ->postJson("/api/v1/notifications/{$mine->id}/acknowledge")
             ->assertOk()
             ->assertJsonPath('data.acknowledged_by', $this->clerk->name)
-            ->assertJsonPath('data.already_answered', false);
+            ->assertJsonPath('data.already_answered', false)
+            // Their own, and not the copies of the two others who were told.
+            ->assertJsonPath('data.notices', [$mine->id]);
 
         self::assertSame(3, Notification::query()->whereNotNull('acknowledged_at')
             ->where('acknowledged_by', $this->clerk->id)->count());

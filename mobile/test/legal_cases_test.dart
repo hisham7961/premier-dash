@@ -52,7 +52,7 @@ Future<LegalScreen> _case(
     locale: locale,
     textScale: textScale,
   );
-  await page.tap(locale == 'ar' ? 'استئناف قرار الرفض' : 'Appeal against the refusal');
+  await page.tap(locale == 'ar' ? 'استئناف رفض خصم 15%' : 'Appeal against the refusal');
 
   return page;
 }
@@ -306,7 +306,7 @@ void main() {
       allOf(
         // The server reads a draft whole, so what was not touched is sent as it stood.
         containsPair('title', 'Appeal against the refusal'),
-        containsPair('description_ar', 'رُفض الاعتراض.'),
+        containsPair('description_ar', 'رُفض الاعتراض على 25%.'),
         containsPair('type', 'claim'),
         containsPair('contests_case_id', null),
         containsPair('forum_name', null),

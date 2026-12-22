@@ -263,7 +263,9 @@ test('every address a notice can carry opens a page of this client', () => {
     const files = ['Domain/Notifications', 'Providers/Legal', 'Console/Commands'].flatMap((folder) => readdirSync(new URL(`${folder}/`, app), { recursive: true })
         .filter((name) => name.endsWith('.php'))
         .map((name) => new URL(`${folder}/${name}`, app)));
-    const addresses = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/(?:deepLink: |'deep_link' => )(['"])(\/[^'"]*)\1(\.)?/g)]
+    // Every address on the line: one that depends on what was found is written beside the other.
+    const addresses = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/(?:deepLink: |'deep_link' => )(.+)/g)])
+        .flatMap(([, written]) => [...written.matchAll(/(['"])(\/[^'"]*)\1(\.)?/g)]
         // What stands in the address for a record is any number.
         .map(([, , address, carriesOn]) => address.replace(/\{[^}]+\}/g, '1').replace(/["']$/, '') + (carriesOn ? '1' : '')));
 

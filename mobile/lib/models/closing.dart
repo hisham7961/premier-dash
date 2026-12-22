@@ -1,0 +1,67 @@
+/// How a closing period is put into words and signals. The rules are the web's (`lib/closing.js`),
+/// so that both clients say the same of the same period.
+library;
+
+import '../core/formats.dart';
+import '../l10n/strings.dart';
+import 'compliance.dart' show Signal;
+import 'json.dart';
+import 'papers.dart';
+
+/// Where a period stands in its life. The word beside it says the same.
+Signal stageSignal(Object? status) => switch (status) {
+  'in_progress' || 'in_review' => Signal.info,
+  'approved' => Signal.positive,
+  'reopened' => Signal.warning,
+  _ => Signal.none,
+};
+
+/// How ready it is to be signed.
+Signal readinessSignal(Object? state) => switch (state) {
+  'blocked' => Signal.warning,
+  'approval_recorded' => Signal.positive,
+  'approval_invalidated' => Signal.danger,
+  _ => Signal.none,
+};
+
+String periodName(Strings strings, Json one) =>
+    inLanguage(strings, one['name'], one['name_ar']) ?? '${one['label'] ?? ''}';
+
+/// Reasons a close is held that the page already shows as rows of their own: a step, a question.
+const _rows = {'checklist_item_outstanding', 'missing_data_unanswered'};
+
+/// What holds the close and is nobody's step: the calendar, and the books themselves.
+List<Json> heldByTheBooks(Json readiness) => [
+  for (final hold in rowsOf(readiness['holding_the_close']))
+    if (!_rows.contains(hold['reason'])) hold,
+];
+
+/// What is still to be done on one period: "3 steps and 1 answer missing". Null when nothing is.
+String? stillOpen(Strings strings, Object? work) {
+  final open = mapOf(work);
+  int count(String key) => (open[key] as num?)?.toInt() ?? 0;
+  final said = [
+    if (count('steps') > 0) strings.plural('legal.closing.steps', count('steps')),
+    if (count('missing') > 0) strings.plural('legal.closing.answers', count('missing')),
+  ];
+
+  return said.isEmpty ? null : Formats(strings.locale.languageCode).list(said);
+}
+
+/// A period not finished comes before one whose filing is further away, and an older one before a
+/// newer.
+int bySoonest(Json a, Json b) {
+  String due(Json row) => '${mapOf(row['next_filing'])['due_on'] ?? '9999-12-31'}';
+  final first = due(a).compareTo(due(b));
+
+  return first != 0 ? first : '${a['period_start']}'.compareTo('${b['period_start']}');
+}
+
+/// The stage somebody may be asked for next, or null.
+String? stageToAsk(Json one) => [
+  'review',
+  'approval',
+].where((stage) => mapOf(one['may'])['request_$stage'] == true).firstOrNull;
+
+/// A period is asked about once nothing holds it. Until then the page says what does.
+bool nothingHolds(Json one) => listOf(mapOf(one['readiness'])['holding_the_close']).isEmpty;

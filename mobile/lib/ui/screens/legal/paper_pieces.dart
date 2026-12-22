@@ -17,6 +17,7 @@ import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/choice_menu.dart';
+import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
@@ -261,13 +262,14 @@ class RecordHead extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              isolated(title),
+              written(title),
               style: theme.textTheme.headlineSmall?.copyWith(
                 color: quiet ? PremierColors.of(context).muted : null,
               ),
             ),
           ),
-          for (final line in lines.nonNulls) ProseText(line, style: theme.textTheme.bodyMedium),
+          for (final line in lines.nonNulls)
+            if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodyMedium),
         ],
       ),
     );
@@ -625,7 +627,7 @@ class QuoteText extends StatelessWidget {
         spacing: 2,
         children: [
           Text(
-            quote,
+            isolateFiguresInProse(quote),
             textDirection: directionOf(quote),
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.text),
           ),

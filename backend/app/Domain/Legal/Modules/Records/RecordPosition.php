@@ -40,9 +40,7 @@ final readonly class RecordPosition
             return new self(RecordVocabulary::STANDING_EXPIRED, $missing, $daysLeft);
         }
 
-        $openEnded = ($record->data['open_ended'] ?? null) === true;
-
-        if ($kind?->expires === true && $ends === null && ! $openEnded) {
+        if (self::lacksItsLastDay($record)) {
             return new self(RecordVocabulary::STANDING_UNDATED, $missing, null);
         }
 
@@ -61,6 +59,14 @@ final readonly class RecordPosition
             $daysLeft !== null && $daysLeft <= RecordVocabulary::WARNING_DAYS => RecordVocabulary::STANDING_EXPIRING,
             default => RecordVocabulary::STANDING_CURRENT,
         }, [], $daysLeft);
+    }
+
+    /** It is a kind that runs out, and nobody said when. */
+    public static function lacksItsLastDay(ComplianceRecord $record): bool
+    {
+        return $record->definition()?->expires === true
+            && $record->ends_on === null
+            && ($record->data['open_ended'] ?? null) !== true;
     }
 
     /** Whether the record can be relied on today: nothing missing, settled, begun, and not run out. */

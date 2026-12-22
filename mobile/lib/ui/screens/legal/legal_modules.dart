@@ -12,16 +12,19 @@ import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
 import 'cases_screen.dart';
+import 'closing_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
 import 'cross_border_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
+import 'expansion_screen.dart';
 import 'governance_screen.dart';
 import 'guardrails_screen.dart';
 import 'inbox_screen.dart';
 import 'industries_screen.dart';
+import 'monitoring_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
@@ -65,12 +68,14 @@ enum LegalModule {
   thresholds(LegalGroup.tax, ['legal.view']),
 
   audit(LegalGroup.audit, ['legal.view']),
+  closing(LegalGroup.audit, ['legal.view']),
 
   industries(LegalGroup.industry, ['legal.view']),
   products(LegalGroup.industry, ['legal.view']),
   technology(LegalGroup.industry, ['legal.view']),
 
   crossBorder(LegalGroup.crossBorder, ['legal.view']),
+  expansion(LegalGroup.crossBorder, ['legal.view']),
 
   risks(LegalGroup.risks, ['legal.view']),
   cases(LegalGroup.risks, ['legal.view']),
@@ -82,6 +87,7 @@ enum LegalModule {
   calendar(LegalGroup.work, ['legal.view']),
   inbox(LegalGroup.work, ['legal.view']),
   approvals(LegalGroup.work, ['legal.view']),
+  monitoring(LegalGroup.work, ['legal.view']),
 
   guardrails(LegalGroup.settings, ['legal.view']);
 
@@ -115,6 +121,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
+    closing => ClosingScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
     products => ProductsScreen(auth: auth, filters: filters),
     risks => RisksScreen(auth: auth, filters: filters),
@@ -123,10 +130,12 @@ enum LegalModule {
     // One page over two lists of areas; the server says which areas those are.
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
     crossBorder => CrossBorderScreen(auth: auth, filters: filters),
+    expansion => ExpansionScreen(auth: auth, filters: filters),
     correspondence => CorrespondenceScreen(auth: auth, filters: filters),
     calendar => CalendarScreen(auth: auth, filters: filters),
     inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
+    monitoring => MonitoringScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }

@@ -32,7 +32,7 @@ const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.le
       <li v-for="risk in risks" :key="risk.id" class="breach">
         <div class="breach__what">
           <router-link :to="{ name: 'legal.risk', params: { risk: risk.id } }" class="breach__title">
-            {{ titleOf(risk, locale) ?? t('legal.risk.titleWithheld') }}
+            {{ nameIn(titleOf(risk, locale) ?? t('legal.risk.titleWithheld')) }}
           </router-link>
           <p class="breach__when">
             <template v-if="risk.statutory_deadline">

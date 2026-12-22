@@ -142,18 +142,25 @@ class Piece {
     }
 }
 
-/** A line without the runs that are kept apart from it, however deep one sits inside another. */
-function outsideIsolates(line) {
-    let depth = 0;
-    let out = '';
+/* A sign, a per-cent sign or a currency code beside digits, with nothing to keep it there. */
+const LOOSE_FIGURE = /[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b/g;
 
-    for (const character of line) {
-        if (/[\u2066-\u2068]/.test(character)) depth += 1;
-        else if (character === '\u2069') depth = Math.max(0, depth - 1);
-        else if (depth === 0) out += character;
+/**
+ * The figures in one line that an Arabic sentence would rearrange. A sentence set apart whole is
+ * read like any other: the marks around it keep nothing inside it in order.
+ */
+function loose(line) {
+    const found = [];
+    const read = (words) => { if (/[\u0600-\u06ff]/.test(words)) found.push(...words.match(LOOSE_FIGURE) ?? []); };
+    let left = line;
+
+    for (let held; (held = /[\u2066-\u2068]([^\u2066-\u2069]*)\u2069/.exec(left));) {
+        read(held[1]);
+        left = `${left.slice(0, held.index)} ${left.slice(held.index + held[0].length)}`;
     }
+    read(left);
 
-    return out;
+    return found;
 }
 
 function detach(piece) {
@@ -321,10 +328,7 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
          * The figures an Arabic sentence would rearrange: a sign, a per-cent sign or a currency code
          * beside digits that nothing keeps apart from the words around them. Empty on a sound page.
          */
-        driftingFigures: () => root.raw().split('\n')
-            .filter((line) => /[\u0600-\u06ff]/.test(line))
-            .map(outsideIsolates)
-            .flatMap((line) => line.match(/[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b/g) ?? []),
+        driftingFigures: () => root.raw().split('\n').flatMap(loose),
 
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,

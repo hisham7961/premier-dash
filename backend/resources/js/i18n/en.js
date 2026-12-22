@@ -4384,7 +4384,7 @@ export default {
             share: 'Shown to be met',
             back: 'Compliance status',
             notHere: 'This duty is not here',
-            notHereBody: 'It may belong to another legal entity, or to a company you cannot open.',
+            notHereBody: 'It may belong to another legal entity, or to a company that is not selected or that you cannot open.',
             since: 'Since {date}',
             judgedInstead: 'Judged by {name} on {date}: "{reason}"',
             judgedUntil: 'Until {date}.',
@@ -4999,6 +4999,7 @@ export default {
             moreCompanies: { one: '1 more withheld from you', other: '{n} more withheld from you' },
             none: 'Nobody has looked at this yet',
             noneBody: 'Its first look is still to come.',
+            howItWorks: 'How a look works',
             howRead: 'A look reads the records of the entity as they stand and changes none of them.',
             howNew: 'What is new was not there at the look before.',
             howTold: 'A notice that was written is not one that arrived, so the two are counted apart.',
@@ -5218,7 +5219,7 @@ export default {
             group: {
                 eligibility: 'Whether it can be done there',
                 cost: 'What it costs',
-                tax: 'Tax',
+                tax: 'What is taxed',
                 trade: 'Trade',
                 operations: 'Running the business',
                 risk: 'Risks',
@@ -5300,7 +5301,7 @@ export default {
             need: {
                 residence_needed: 'Residence',
                 premises_needed: 'Premises',
-                warehousing_needed: 'A warehouse',
+                warehousing_needed: 'Warehouse',
             },
             zone: {
                 mainland: 'On the mainland',
@@ -8240,7 +8241,6 @@ export default {
         revoked_combined_not_permitted: 'Covers several companies or legal entities, and your role no longer includes combined reporting',
         revoked_not_permitted: 'Your role no longer includes these figures',
         revoked_entity_revoked: 'About a legal entity you no longer have access to',
-        revoked_legal_entity_revoked: 'About a legal entity you no longer have access to',
         generate: 'Generate',
         generating: 'Generating…',
         // The four statuses the API sends, spelled as it spells them. These read 'pending'
@@ -8315,6 +8315,7 @@ export default {
         takeOnOf: 'Take it on: {what}',
         takenOn: '{name} took it on, {date}.',
         raised: 'It was raised to you because nobody had taken it on.',
+        nowShowing: 'Now showing {company}',
         ways: 'How alerts reach you',
         reaches: 'Alerts reach you this way.',
         quiet: 'Nothing is pushed to a phone between {from} and {to}, unless an alert says otherwise. It waits here meanwhile.',

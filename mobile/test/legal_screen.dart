@@ -199,14 +199,29 @@ class LegalScreen {
 
   /// The figures an Arabic sentence would rearrange: a sign, a per-cent sign or a currency code
   /// beside digits that nothing keeps apart from the words around them. Empty on a sound page.
-  List<String> driftingFigures() => [
-    for (final line in _lines)
-      if (RegExp('[\u0600-\u06ff]').hasMatch(line))
-        for (final match in RegExp(
-          r'[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b',
-        ).allMatches(line.replaceAll(RegExp('[\u2066-\u2068][^\u2069]*\u2069'), ' ')))
-          match[0]!,
-  ];
+  ///
+  /// A sentence set apart whole is read like any other: the marks around it keep nothing inside it
+  /// in order.
+  List<String> driftingFigures() {
+    final innermost = RegExp('[\u2066-\u2068]([^\u2066-\u2069]*)\u2069');
+    final figure = RegExp(r'[-+−]\d[\d.,]*|\d[\d.,]*\s?%|\d[\d.,]*\s[A-Z]{3}\b');
+    final found = <String>[];
+    void read(String words) {
+      if (RegExp('[\u0600-\u06ff]').hasMatch(words)) {
+        found.addAll([for (final match in figure.allMatches(words)) match[0]!]);
+      }
+    }
+
+    for (var line in _lines) {
+      for (var held = innermost.firstMatch(line); held != null; held = innermost.firstMatch(line)) {
+        read(held[1]!);
+        line = line.replaceRange(held.start, held.end, ' ');
+      }
+      read(line);
+    }
+
+    return found;
+  }
 
   /// Presses what says exactly this, but for the invisible marks [lines] leaves out as well.
   Future<void> tap(String label) async {
