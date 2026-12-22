@@ -131,6 +131,168 @@ final class DerivedFigures
     }
 
     /**
+     * The figure month by month, as a series a forecaster can read — R10.13.
+     *
+     * Built from the same rows `self::sum()` reads, through the same `MoneySum`, converting each
+     * row at its own date. That is the point of putting it here rather than writing a second
+     * query: a forecast whose history is assembled differently from the figure printed beside it
+     * is a forecast of a different quantity, and the difference would show up as a crossing date
+     * that disagrees with the headroom on the same screen.
+     *
+     * ## A month with no rows is not always a nought
+     *
+     * The mirror holds rows where there was activity, so an empty month is ambiguous: it is
+     * either a month the business did not trade, or a month nobody has imported yet. Filling both
+     * with `0` and fitting a line through them is the specific failure
+     * `HistoricalCoverage::importedFrom()` was written to stop in the analytics engine, and its
+     * docblock puts it better than this one could — a projection fitted on fabricated noughts
+     * "reads a year nobody has ever read as a year the business did not trade, and draws the
+     * recovery as growth".
+     *
+     * So `$importedFrom` is a floor, and the caller supplies it. A month before it is left out of
+     * the series and counted in `months_not_imported`; a month on or after it with no rows is a
+     * real nought and stays one. The floor is not read here because it comes from a module this
+     * one may not import, which is the same reason the projecting happens in the controller.
+     *
+     * @return array{
+     *     buckets: array<string, string>,
+     *     currency: ?string,
+     *     months_in_span: int,
+     *     months_measured: int,
+     *     months_not_imported: int,
+     *     imported_from: ?string,
+     *     companies_counted: int,
+     *     companies_excluded_unverified: int,
+     *     unavailable_reason: ?string,
+     * }
+     */
+    public function seriesFor(
+        LegalEntity $entity,
+        string $figure,
+        CarbonImmutable $from,
+        CarbonImmutable $to,
+        ?CarbonImmutable $importedFrom = null,
+    ): array {
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
+
+        $empty = [
+            'buckets' => [],
+            'currency' => $currency,
+            'months_in_span' => 0,
+            'months_measured' => 0,
+            'months_not_imported' => 0,
+            'imported_from' => $importedFrom?->toDateString(),
+            'companies_counted' => count($companies),
+            'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
+        ];
+
+        if (! DerivedFigure::exists($figure)) {
+            return $empty + ['unavailable_reason' => Unavailable::DATA_NOT_AVAILABLE];
+        }
+
+        if ($companies === []) {
+            return $empty + ['unavailable_reason' => Unavailable::NO_COMPANY_IN_SCOPE];
+        }
+
+        if ($currency === null) {
+            return $empty + ['unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE];
+        }
+
+        $declared = DerivedFigure::catalogue()[$figure];
+        $moveTypes = $declared['customer'] ? Invoice::CUSTOMER_TYPES : Invoice::SUPPLIER_TYPES;
+
+        $rows = $declared['from_tax_rows']
+            ? $this->taxRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)
+            : $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
+
+        /** @var array<string, MoneySum> $sums */
+        $sums = [];
+
+        foreach ($rows as $row) {
+            $bucket = CarbonImmutable::parse((string) $row->date)->format('Y-m');
+
+            $sums[$bucket] ??= new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
+            $sums[$bucket]->add((string) $row->amount, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+        }
+
+        $buckets = [];
+        $inSpan = 0;
+        $notImported = 0;
+        $cursor = $from->startOfMonth();
+        $last = $to->startOfMonth();
+
+        while ($cursor->lessThanOrEqualTo($last)) {
+            $bucket = $cursor->format('Y-m');
+            $inSpan++;
+
+            /*
+             * The floor is compared against the END of the month, not its start. A backfill that
+             * reached the 10th of a month has imported part of it, and a part-month summed as if
+             * it were whole understates that month — which, in a series a trend is fitted to,
+             * reads as a dip the business never had.
+             */
+            if ($importedFrom !== null && $cursor->endOfMonth()->lessThan($importedFrom)) {
+                $notImported++;
+                $cursor = $cursor->addMonthNoOverflow();
+
+                continue;
+            }
+
+            $sum = $sums[$bucket] ?? null;
+
+            if ($sum === null) {
+                $buckets[$bucket] = '0';
+                $cursor = $cursor->addMonthNoOverflow();
+
+                continue;
+            }
+
+            if (! $sum->isComplete()) {
+                return $empty + [
+                    'months_in_span' => $inSpan,
+                    'unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE,
+                ];
+            }
+
+            $buckets[$bucket] = (string) $sum->total()->amount;
+            $cursor = $cursor->addMonthNoOverflow();
+        }
+
+        return [
+            'buckets' => $buckets,
+            'currency' => $currency,
+            'months_in_span' => $inSpan,
+            'months_measured' => count($buckets),
+            'months_not_imported' => $notImported,
+            'imported_from' => $importedFrom?->toDateString(),
+            'companies_counted' => count($companies),
+            'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
+            'unavailable_reason' => null,
+        ];
+    }
+
+    /**
+     * Where this window starts, if it were measured on some other date — R10.13.
+     *
+     * The same placement `self::for()` uses, reachable by a forecast that has to ask the question
+     * once per future month. It exists so there is exactly one answer to *where does a rolling
+     * year begin* in this module: a forecast that placed the window itself would, the first time
+     * somebody edited one of the two, start crossing a limit in a window the position screen
+     * beside it does not have.
+     *
+     * @return array{0: ?CarbonImmutable, 1: ?string} The first day, or why there is none.
+     */
+    public function windowStartOn(LegalEntity $entity, string $window, CarbonImmutable $on): array
+    {
+        if (! DerivedFigure::isWindow($window)) {
+            return [null, 'this_platform_cannot_place_that_window_on_a_date'];
+        }
+
+        return $this->windowStart($entity, $window, $on);
+    }
+
+    /**
      * The first day of the window, or why it has none.
      *
      * Every window ends on the date being asked about. `since_inception` and `fiscal_year` are the
