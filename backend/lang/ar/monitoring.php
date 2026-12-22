@@ -9,6 +9,7 @@ return [
     'notice_needs_no_answer' => 'هذا التنبيه للعلم فقط، ولا يتطلب من أحد أن يتولّاه.',
     'it_was_refused' => 'لم يتغيّر شيء.',
     'calendar_span' => 'اختر يومًا أخيرًا لا يسبق الأول ولا يتجاوزه بأكثر من سنة.',
+    'standing_task_not_found' => 'هذا العمل المتكرر غير مسجل.',
     'company_out_of_reach' => 'لم يُعثر على هذه الشركة.',
 
     'replay' => [
@@ -252,6 +253,7 @@ return [
         'filings' => 'الإقرارات السنوية',
         'renewals' => 'التجديدات',
         'annual_audit' => 'التدقيق السنوي',
+        'standing_task' => 'عمل متكرر',
     ],
 
     // What came of one pass over one entity.
@@ -380,6 +382,49 @@ return [
         'other' => 'تسجيل',
     ],
 
+    'inbox_kind' => [
+        'task' => 'عمل أُسند إليك',
+        'decision' => 'بانتظار قرارك',
+        'step_in' => 'طُلب منك التدخل',
+    ],
+    'due_state' => [
+        'overdue' => 'متأخر',
+        'next_7_days' => 'خلال 7 أيام',
+        'next_30_days' => 'خلال 30 يومًا',
+        'later' => 'لاحقًا',
+        'no_date' => 'بلا تاريخ',
+    ],
+    'work_state' => [
+        'open' => 'لم يبدأ',
+        'in_progress' => 'قيد العمل',
+        'blocked' => 'متوقف',
+        'done' => 'منجز',
+        'cancelled' => 'أُلغي',
+        'waiting' => 'بالانتظار',
+    ],
+    'task_kind' => [
+        'obligation_filing' => 'تجهيز إقرار',
+        'obligation_evidence' => 'إحضار دليل',
+        'obligation_review' => 'مراجعة التزام',
+        'source_review' => 'قراءة نص رسمي تغيّر',
+        'rule_review' => 'مراجعة قاعدة',
+        'registration_renewal' => 'تجديد تسجيل',
+        'risk_corrective_action' => 'معالجة خطر',
+        'general' => 'عمل قانوني آخر',
+    ],
+    'cadence' => [
+        'daily' => 'كل يوم',
+        'weekly' => 'كل أسبوع',
+        'monthly' => 'كل شهر',
+        'quarterly' => 'كل ربع سنة',
+        'annual' => 'كل سنة',
+    ],
+    'standing_outcome' => [
+        'opened' => 'فُتحت مهمة',
+        'still_open' => 'المهمة السابقة لم تُنجز، فلم تُفتح مهمة ثانية',
+        'refused' => 'لم يُسمح بذلك',
+        'failed' => 'انقطع العمل قبل أن يكتمل',
+    ],
     'refusal' => [
         'something_else' => 'رُفض لسبب لا تملك هذه الشاشة صيغة له.',
         'evidence_not_found' => 'هذا الدليل غير مسجَّل هنا.',
@@ -500,5 +545,10 @@ return [
         'the_company_is_not_one_of_this_entitys' => 'هذه الشركة غير مرتبطة بهذا الكيان.',
         'whoever_set_it_may_no_longer_give_out_work' => 'لم يعد يحق لمن أعدّ هذه المهمة توزيع العمل القانوني هنا.',
         'the_entity_is_no_longer_in_use' => 'لم يعد الكيان مستخدمًا.',
+        'already_done' => 'هذا العمل منجز بالفعل.',
+        'already_cancelled' => 'أُلغي هذا العمل.',
+        'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
+        'title_is_blank' => 'اكتب له عنوانًا.',
+        'it_did_not_finish' => 'انقطع العمل قبل أن يكتمل.',
     ],
 ];

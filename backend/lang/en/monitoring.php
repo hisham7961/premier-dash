@@ -9,6 +9,7 @@ return [
     'notice_needs_no_answer' => 'This notice is news. There is nothing in it to take on.',
     'it_was_refused' => 'Nothing was changed.',
     'calendar_span' => 'Choose a last day on or after the first, no more than a year later.',
+    'standing_task_not_found' => 'That recurring work is not on record.',
     'company_out_of_reach' => 'That company was not found.',
 
     // What working an old answer out again came to.
@@ -257,6 +258,7 @@ return [
         'filings' => 'Annual filings',
         'renewals' => 'Renewals',
         'annual_audit' => 'Annual audit',
+        'standing_task' => 'Recurring work',
     ],
 
     // What came of one pass over one entity.
@@ -386,6 +388,49 @@ return [
     ],
 
     // Why something was refused, by the code the server answers with.
+    'inbox_kind' => [
+        'task' => 'Work given to you',
+        'decision' => 'Waits for your decision',
+        'step_in' => 'You were asked to step in',
+    ],
+    'due_state' => [
+        'overdue' => 'Overdue',
+        'next_7_days' => 'In the next 7 days',
+        'next_30_days' => 'In the next 30 days',
+        'later' => 'Later',
+        'no_date' => 'No date',
+    ],
+    'work_state' => [
+        'open' => 'Not started',
+        'in_progress' => 'In progress',
+        'blocked' => 'Stopped',
+        'done' => 'Done',
+        'cancelled' => 'Called off',
+        'waiting' => 'Waiting',
+    ],
+    'task_kind' => [
+        'obligation_filing' => 'Prepare a filing',
+        'obligation_evidence' => 'Bring evidence',
+        'obligation_review' => 'Review an obligation',
+        'source_review' => 'Read a changed official text',
+        'rule_review' => 'Review a rule',
+        'registration_renewal' => 'Renew a registration',
+        'risk_corrective_action' => 'Put a risk right',
+        'general' => 'Other legal work',
+    ],
+    'cadence' => [
+        'daily' => 'Every day',
+        'weekly' => 'Every week',
+        'monthly' => 'Every month',
+        'quarterly' => 'Every quarter',
+        'annual' => 'Every year',
+    ],
+    'standing_outcome' => [
+        'opened' => 'A task was opened',
+        'still_open' => 'The last one is not finished, so no second one was opened',
+        'refused' => 'It was not allowed',
+        'failed' => 'It was cut off before it finished',
+    ],
     'refusal' => [
         'something_else' => 'It was refused for a reason this screen has no words for.',
         'evidence_not_found' => 'This evidence is not on record here.',
@@ -506,5 +551,10 @@ return [
         'the_company_is_not_one_of_this_entitys' => 'That company is not linked to this entity.',
         'whoever_set_it_may_no_longer_give_out_work' => 'Whoever set this up may no longer give out legal work here.',
         'the_entity_is_no_longer_in_use' => 'The entity is no longer in use.',
+        'already_done' => 'This work is already finished.',
+        'already_cancelled' => 'This work was called off.',
+        'blocked_states_no_reason' => 'Say what is stopping it.',
+        'title_is_blank' => 'Give it a title.',
+        'it_did_not_finish' => 'It was cut off before it finished.',
     ],
 ];

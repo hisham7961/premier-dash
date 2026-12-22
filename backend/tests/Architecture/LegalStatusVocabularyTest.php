@@ -6,8 +6,10 @@ namespace Tests\Architecture;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\Calendar\HolidayLists;
 use App\Domain\Legal\Calendar\LegalCalendar;
 use App\Domain\Legal\Calendar\WorkingDay;
 use App\Domain\Legal\Derived\DerivedFigures;
@@ -31,6 +33,8 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\RuleStanding;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Status\StatusOverrides;
+use App\Domain\Legal\Work\Inbox;
+use App\Domain\Legal\Work\StandingTasks;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Domain\Reporting\Definition\StatusLabels;
 use App\Models\LegalChangeImpact;
@@ -42,6 +46,8 @@ use App\Models\LegalObligationEvidence;
 use App\Models\LegalRestatement;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceText;
+use App\Models\LegalStandingTask;
+use App\Models\Task;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -129,6 +135,7 @@ final class LegalStatusVocabularyTest extends TestCase
         foreach ([
             EvidenceRegister::class, StatusOverrides::class, ObligationDesk::class, ObligationRegistry::class, ApprovalGate::class,
             SourceRegistry::class, SourceChanges::class, SourceTexts::class, SourceCoverage::class, ChangeRecommendations::class, Restatements::class,
+            HolidayLists::class, StandingTasks::class,
         ] as $class) {
             $source = self::source($class);
 
@@ -139,6 +146,13 @@ final class LegalStatusVocabularyTest extends TestCase
                 $codes[] = $code;
             }
         }
+
+        // What the board refuses a person who moves their own task, and what a turn can be refused with.
+        $codes = [
+            ...$codes,
+            'already_'.Task::DONE, 'already_'.Task::CANCELLED, 'blocked_states_no_reason', 'title_is_blank', 'it_did_not_finish',
+            StandingTasks::NAMES_ANOTHER_COMPANY, StandingTasks::OWNER_MAY_NOT, StandingTasks::ENTITY_IS_GONE,
+        ];
 
         // A state is appended to these two, so each state it could be is asked for by name.
         foreach (LegalObligationEvidence::REVIEW_STATES as $state) {
@@ -154,8 +168,8 @@ final class LegalStatusVocabularyTest extends TestCase
             'evidence_is_', 'evidence_is_already_', 'evidence_is_already_awaiting', 'the_text_is_',
             // Answers of the evaluation run itself, which no person is refused with.
             'already_filed', 'left_as_filed', 'no_obligation_answers_to',
-            // A column the registry names, not something it says.
-            'legal_source_text_id',
+            // Columns that are named beside a refusal, not something anybody is told.
+            'legal_source_text_id', 'days',
         ])));
 
         self::assertGreaterThan(50, count($codes));
@@ -199,6 +213,12 @@ final class LegalStatusVocabularyTest extends TestCase
             'calendar_moment' => ['ceases', ...self::writtenInTheCalendar(
                 "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to)' => '([a-z_]+)'/",
             )],
+            'inbox_kind' => Inbox::KINDS,
+            'due_state' => Inbox::DUE,
+            'work_state' => [...Task::STATES, Inbox::WAITING],
+            'task_kind' => Task::KINDS,
+            'cadence' => Recurrence::ALL,
+            'standing_outcome' => LegalStandingTask::OUTCOMES,
             'date_because' => array_diff(self::writtenInTheCalendar(
                 "/because: '([a-z_]+)'|(?:CONFIRMED|RECORDED|UNCERTAIN|NOT_WORKED_OUT), '([a-z_]+)'|(?:\?| :) '([a-z]+_[a-z_]+)'/",
             ), array_keys(MissingFacts::NO_DATE)),

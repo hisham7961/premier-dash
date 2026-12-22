@@ -146,6 +146,29 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'reports the failure runs as nobody. The entity id is the one the job was given, and '
                 .'the lift covers finding that entity\'s record for the day and closing it.',
         ],
+        'Domain/Legal/Work/Inbox.php::elsewhere' => [
+            'kinds' => ['enumerates'],
+            'why' => 'Choosing one company narrows every legal page to it, and a person\'s own list would '
+                .'then read as empty while work for another of their entities waits. This counts only what '
+                .'is assigned to the reader, only in entities they are granted, and answers a number.',
+        ],
+        'Console/Commands/OpenStandingTasks.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly choice of which recurring work is due, made by a schedule that has no '
+                .'signed-in reader. It reads ids and queues a job each; the job asks again whether whoever '
+                .'set the work may still give it out for that entity.',
+        ],
+        'Jobs/OpenStandingTask.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'One turn of one instruction, whose id the job was given, on a queue that runs as '
+                .'nobody. The entity is the instruction\'s own, and the grant of the person who set it and '
+                .'of the person who gets it are both read again before anything is opened.',
+        ],
+        'Jobs/OpenStandingTask.php::failed' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A turn that was cut off has to say so on the instruction it belongs to and on its '
+                .'run record. Both are found by the id the job was given, and nothing else is read.',
+        ],
         'Jobs/ReevaluateLegalEntity.php::handle' => [
             'kinds' => ['given_its_subject'],
             'why' => 'A rule, a source or a fact moved and one entity is looked at again on the queue, '

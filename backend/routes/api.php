@@ -60,6 +60,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalCostController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
+use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
@@ -82,6 +83,7 @@ use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
 use App\Http\Controllers\Api\V1\Legal\SourceTextController;
+use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -2351,6 +2353,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 // Every date that already stands on a record, read where it is kept.
                 Route::get('calendar', [LegalCalendarController::class, 'index'])->name('calendar');
+
+                // What waits for the person asking. Whoever holds a task says how far along it is, on
+                // `legal.view` alone, because work can be given to somebody who may only read.
+                Route::get('inbox', [LegalInboxController::class, 'index'])->name('inbox');
+                Route::post('inbox/tasks/{task}/progress', [LegalInboxController::class, 'progress'])
+                    ->whereNumber('task')->name('inbox.tasks.progress');
+
+                // Work that comes round again. Each turn opens one task and asks again who may.
+                Route::prefix('standing-tasks')->name('standing-tasks.')->group(function (): void {
+                    Route::get('/', [StandingTaskController::class, 'index'])->name('index');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::get('people', [StandingTaskController::class, 'people'])->name('people');
+                        Route::post('/', [StandingTaskController::class, 'store'])->name('store');
+                        Route::put('{standing}', [StandingTaskController::class, 'update'])
+                            ->whereNumber('standing')->name('update');
+                        Route::delete('{standing}', [StandingTaskController::class, 'destroy'])
+                            ->whereNumber('standing')->name('destroy');
+                    });
+                });
 
                 // The days nobody works somewhere, with where each was read. A date is never moved by
                 // them: what happens to a deadline on a holiday is for the rule that set it.

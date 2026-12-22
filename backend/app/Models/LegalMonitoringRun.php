@@ -23,6 +23,9 @@ class LegalMonitoringRun extends Model
     /** The subject of a pass started by a rule, a source or a fact that moved. */
     public const RE_EVALUATION = 're_evaluation';
 
+    /** One turn of a piece of work somebody set to come round again. */
+    public const STANDING_TASK = 'standing_task';
+
     public const BY_SCHEDULE = 'schedule';
 
     public const BY_RULE = 'rule_change';

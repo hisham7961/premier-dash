@@ -250,6 +250,18 @@ Schedule::command('premier:evaluate-obligations')
     ->onOneServer()
     ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
 
+/*
+ * Recurring legal work, each piece due at its own hour where its entity is. Hourly, and a turn is
+ * taken by one conditional UPDATE, so a second run in the same hour opens nothing.
+ */
+Schedule::command('premier:open-standing-tasks')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-standing-tasks')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Open the recurring legal tasks whose turn has come');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

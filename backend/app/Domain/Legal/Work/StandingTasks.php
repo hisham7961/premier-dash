@@ -126,17 +126,41 @@ final class StandingTasks
         );
     }
 
+    /** The day its next turn falls on, where the entity is, or null where it never comes round. */
+    public function nextOn(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): ?string
+    {
+        $day = $now->setTimezone($this->clock->zoneOf($entity)['zone'])->startOfDay();
+
+        for ($ahead = 0; $ahead <= 366; $ahead++) {
+            $asked = $day->addDays($ahead)->setTime((int) $standing->hour, 0);
+
+            if (Recurrence::isDue((string) $standing->cadence, $asked, (int) $standing->hour, $standing->weekday, $standing->day_of_month, $standing->month)
+                && Recurrence::slot((string) $standing->cadence, $asked) !== $standing->last_slot) {
+                return $asked->toDateString();
+            }
+        }
+
+        return null;
+    }
+
+    /** The name of the turn a moment belongs to, on the entity's own clock. */
+    public function slotOf(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $at): string
+    {
+        return Recurrence::slot((string) $standing->cadence, $at->setTimezone($this->clock->zoneOf($entity)['zone']));
+    }
+
     /**
      * Take this turn, or null where somebody else already has it.
      *
      * One conditional update and nothing before it. Of two runs started in the same minute one
-     * changes a row and the other changes none.
+     * changes a row and the other changes none. The caller has been handed the entity and has lifted
+     * the scope around it, because a schedule runs as nobody.
      */
     public function claim(LegalStandingTask $standing, LegalEntity $entity, CarbonImmutable $now): ?string
     {
-        $slot = Recurrence::slot((string) $standing->cadence, $now->setTimezone($this->clock->zoneOf($entity)['zone']));
+        $slot = $this->slotOf($standing, $entity, $now);
 
-        $claimed = LegalStandingTask::query()->withoutLegalEntityScope()
+        $claimed = LegalStandingTask::query()
             ->whereKey($standing->id)
             ->where('enabled', true)
             ->where(fn ($q) => $q->whereNull('last_slot')->orWhere('last_slot', '!=', $slot))
@@ -177,6 +201,12 @@ final class StandingTasks
         return $this->conclude($standing, $task->wasRecentlyCreated ? LegalStandingTask::OPENED : LegalStandingTask::STILL_OPEN, null, $task);
     }
 
+    /** A turn that was taken and cut off. */
+    public function failed(LegalStandingTask $standing): void
+    {
+        $this->conclude($standing, LegalStandingTask::FAILED, 'it_did_not_finish', null);
+    }
+
     private function whyNot(LegalStandingTask $standing, LegalEntity $entity, ?User $owner, ?User $assignee, ?int $companyId): ?string
     {
         if (! $owner instanceof User || ! $owner->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS)
@@ -201,7 +231,7 @@ final class StandingTasks
     /** @return array{outcome: string, why: ?string, task: ?Task} */
     private function conclude(LegalStandingTask $standing, string $outcome, ?string $why, ?Task $task): array
     {
-        LegalStandingTask::query()->withoutLegalEntityScope()->whereKey($standing->id)->update([
+        LegalStandingTask::query()->whereKey($standing->id)->update([
             'last_outcome' => $outcome, 'last_why' => $why, 'last_task_id' => $task?->id, 'updated_at' => CarbonImmutable::now(),
         ]);
 
