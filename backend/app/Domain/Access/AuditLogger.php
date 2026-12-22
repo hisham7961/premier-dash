@@ -124,6 +124,7 @@ class AuditLogger
         'legal.closing_approval_refused',
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
+        'legal.closing_document_altered',
         'legal.closing_package_downloaded',
 
         // What was said to an authority in the owner's name: signed, refused, taken out of here,

@@ -1928,6 +1928,7 @@ export default {
                 removeTitle: 'إزالة هذا المستند',
                 removeBody: 'يُحذف الملف، ويبقى في السجل أنه كان هنا ومن أزاله.',
                 withheld: 'محجوب عن دورك',
+                setAside: 'عُزل بعد فحص البرمجيات الخبيثة، فلا يمكن فتحه. اطلبه من جديد.',
                 said: 'أُرفق المستند.',
             },
             signing: {
@@ -10583,6 +10584,7 @@ export default {
                     closing_finding_explained: 'شُرحت ملاحظة في إغلاق',
                     closing_document_attached: 'أُرفق مستند بإغلاق',
                     closing_document_downloaded: 'نُزّل مستند إغلاق',
+                    closing_document_altered: 'مستند إغلاق لم يعد مطابقاً لما أُرفق',
                     closing_package_downloaded: 'نُزّلت حزمة إغلاق',
                     tax_provision: {
                         proposed: 'اقتُرح مخصص ضريبي',

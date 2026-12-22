@@ -32,8 +32,9 @@ return static function (LegalDemoWorld $world): void {
         RateLimiter::for($limited, static fn (): Limit => Limit::none());
     }
 
-    // A signature covers the books as they are, so the entries the audit is shown on come first.
+    // A signature covers the books as they are, so whoever writes into them comes first.
     $world->section('b1');
+    $world->section('c1');
 
     $today = BusinessTime::today();
     [$medical, $emirates] = Company::query()->orderBy('id')->get()->all();
@@ -136,18 +137,18 @@ return static function (LegalDemoWorld $world): void {
         $signed($world->owner, $period, 'approval', 'Owner');
     });
 
-    // Reviewed, and waiting for the final approval.
-    $waiting = $at($month->subMonths(1)->addDays(9)->addHours(10), static function () use ($opened, $steps, $answered, $asked, $signed, $medical, $month, $reviewer, $put, $accountant): int {
-        $period = $opened($medical, 'month', $month->subMonths(2));
-        $steps($period);
-        $answered($period);
-        $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
-        $asked($period, 'review');
-        $signed($reviewer, $period, 'review', 'Outside accountant');
-        $asked($period, 'approval');
-
-        return $period;
-    });
+    // Reviewed, and waiting for the final approval. Once every section has written into the month.
+    $world->afterwards[] = static function () use ($at, $opened, $steps, $answered, $asked, $signed, $medical, $month, $reviewer, $put, $accountant): void {
+        $at($month->subMonths(1)->addDays(9)->addHours(10), static function () use ($opened, $steps, $answered, $asked, $signed, $medical, $month, $reviewer, $put, $accountant): void {
+            $period = $opened($medical, 'month', $month->subMonths(2));
+            $steps($period);
+            $answered($period);
+            $put($accountant, "/legal/closing/periods/{$period}/reviewer", ['reviewer_id' => $reviewer->id]);
+            $asked($period, 'review');
+            $signed($reviewer, $period, 'review', 'Outside accountant');
+            $asked($period, 'approval');
+        });
+    };
 
     // Last month: what is done, what is not, and what somebody still has to send.
     $current = $opened($medical, 'month', $month->subMonth());

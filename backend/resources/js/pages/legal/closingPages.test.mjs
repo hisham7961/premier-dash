@@ -390,11 +390,13 @@ test('a document is attached to a step, and one this reader may not open keeps i
     const documents = [
         { id: 1, state: 'available', withheld: false, item_key: 'bank_and_cash_reconciled', name: 'statement.pdf', bytes: 1536000, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' },
         { id: 2, state: 'withheld', withheld: true, item_key: null, name: null, bytes: null, attached_by: null, attached_at: null },
+        { id: 3, state: 'available', withheld: false, set_aside: true, item_key: null, name: 'count.xlsx', bytes: 2048, attached_by: 'Example accountant', attached_at: '2026-12-16T06:00:00Z' },
     ];
 
     await visit('/legal/closing/11?view=documents', { [at]: whole(november), [`${at}/documents`]: { data: documents }, [`POST ${at}/documents`]: { data: {} } }, {}, async (page) => {
         inOrder(page.text(), 'statement.pdf', 'Bank and cash accounts are reconciled', '1.5 MB, attached by Example accountant, Dec 16, 2026', 'Withheld from your role', 'The period as a whole');
-        assert.equal(times(page.text(), 'Download'), 1);
+        inOrder(page.text(), 'count.xlsx', 'A malware scan set it aside');
+        assert.equal(times(page.text(), 'Download'), 1, 'neither the withheld one nor the one set aside');
 
         await page.click('Attach a document');
         const input = page.all('input').find((piece) => piece.props.type === 'file');
