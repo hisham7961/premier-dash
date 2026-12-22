@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import 'duty_screen.dart';
+import 'guardrail_decision_screen.dart';
+import 'guardrail_pieces.dart';
+import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
 import 'legal_modules.dart';
 import 'paper_pieces.dart';
@@ -31,6 +34,14 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   return switch (match[1]) {
     '/legal/status' => DutyScreen(
       desk: Desk(auth: auth, filters: filters, entity: {'id': asked('entity')}),
+      id: id,
+    ),
+    '/legal/guardrails/decisions' => GuardrailDecisionScreen(
+      desk: GuardrailDesk(auth: auth, filters: filters),
+      id: id,
+    ),
+    '/legal/guardrails/policies' => GuardrailPolicyScreen(
+      desk: GuardrailDesk(auth: auth, filters: filters),
       id: id,
     ),
     '/legal/products' => ProductMarketsScreen(auth: auth, filters: filters, id: id),
