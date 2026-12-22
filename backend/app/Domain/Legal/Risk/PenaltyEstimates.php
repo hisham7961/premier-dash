@@ -351,7 +351,7 @@ final class PenaltyEstimates
      *
      * @return list<array{input: string, label: string, label_ar: string}>
      */
-    private static function waitingFor(RuleVerdict $verdict, LegalRuleVersion $version): array
+    public static function waitingFor(RuleVerdict $verdict, LegalRuleVersion $version): array
     {
         $declared = is_array($version->inputs) ? $version->inputs : [];
 
