@@ -278,7 +278,12 @@ return [
     'period_result_is_not_accounting_profit' => 'A taxable result is what somebody recorded for a '
         .'period, with the basis they wrote for it. It is not accounting profit: a tax law makes '
         .'its own adjustments to that, no approved rule here states them, and nothing on this '
-        .'register is taken from the books.',
+        .'register is taken from the books. It is recorded before any loss brought forward is taken '
+        .'off it: the loss schedule does that, and a result recorded after it would have the same '
+        .'loss taken twice.',
+    'loss_schedule_is_not_a_return' => 'These balances are worked out from results somebody '
+        .'recorded and approved rules that were in force. No authority has agreed them, and what a '
+        .'return may claim is for whoever files it to settle.',
     'period_result_was_refused' => 'This result could not be recorded. The reasons are listed.',
     'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
         .'carry it out. It does not carry it out: the act is performed separately and spends the '

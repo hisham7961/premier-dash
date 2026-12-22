@@ -52,6 +52,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
@@ -1817,6 +1818,20 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->name($register.'.'.$step);
                     }
                 }
+
+                /*
+                 * R10.17's loss schedule: what the recorded results add up to under the approved
+                 * relief that governed each period.
+                 *
+                 * Read only, and there is nothing to write. The balances are worked out on each
+                 * read and kept nowhere, so correcting one means correcting the result it came
+                 * from, on the register above. The same grant as that register, because the
+                 * schedule is those figures added up.
+                 */
+                Route::get('entities/{entity}/tax-loss-schedule', [LegalLossScheduleController::class, 'show'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-loss-schedule');
 
                 /*
                  * §11's continuous financial audit, walked through history.

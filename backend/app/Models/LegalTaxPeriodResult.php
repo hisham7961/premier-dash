@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Model;
  * nought is a period with neither. One row rather than a losses table and a profits table, because
  * a period has one result and two tables could both claim to hold it.
  *
+ * It is the period's own result, before any loss brought forward is taken off it. That is the
+ * schedule's to do, and a figure recorded after it would have the same loss taken twice.
+ *
  * It is asserted and not derived. Accounting profit is not taxable profit — the adjustments a tax
  * law makes to it are exactly what this platform holds no approved rule for — so a figure taken
  * from the books here would be the wrong figure under a right-looking name.
