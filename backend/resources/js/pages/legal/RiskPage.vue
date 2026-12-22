@@ -234,7 +234,7 @@ const said = (field, value) => ({
         <DataTable :columns="workedColumns" :rows="worked">
           <template #cell-rule="{ row }">
             <span class="paper">{{ inLanguage(locale, row.rule?.title, row.rule?.title_ar) }}</span>
-            <span class="paper__says">{{ termsInWords(row.terms, { t, locale }) }}</span>
+            <span class="paper__says">{{ termsInWords(row.terms, { t, tn, locale }) }}</span>
           </template>
           <template #cell-from="{ row }">
             {{ workedFrom(row) }}

@@ -13,6 +13,7 @@ use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
@@ -397,6 +398,8 @@ trait LegalRuleHarness
 
         $packs->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
+
+        self::assertSame([], app(PackDryRuns::class)->run($version, $this->curator())[1]);
 
         [$approval, $problems] = $packs->requestPublication($version, $this->curator());
 

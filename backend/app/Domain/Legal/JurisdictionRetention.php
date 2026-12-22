@@ -76,6 +76,10 @@ final class JurisdictionRetention
         // Removed with the country, a refusal somebody relied on would stop without a word.
         'legal_guardrail_policies',
 
+        // Which parts of the centre are on there. Removed with the place, a part somebody turned off
+        // would be on again without a word.
+        'legal_module_switches',
+
         // What was filed under this country's law, with whom and when.
         'legal_filings',
 

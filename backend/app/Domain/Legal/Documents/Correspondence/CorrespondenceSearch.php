@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Documents\DocumentSearch;
+use App\Models\Jurisdiction;
 use App\Models\LegalCorrespondence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -76,14 +77,14 @@ final class CorrespondenceSearch
     }
 
     /**
-     * What the inbox asks of somebody, over the letters this reader reaches.
+     * What the inbox asks of somebody, over the letters this reader reaches, in one place or in all.
      *
      * @param  list<int>  $companyIds
      * @return array<string, int>
      */
-    public function summary(array $companyIds, ?int $entityId = null): array
+    public function summary(array $companyIds, ?int $entityId = null, ?int $jurisdictionId = null): array
     {
-        $letters = fn (): Builder => $this->reached($entityId, $companyIds);
+        $letters = fn (): Builder => self::in($this->reached($entityId, $companyIds), $jurisdictionId);
 
         return [
             'total' => $letters()->count(),
@@ -99,13 +100,13 @@ final class CorrespondenceSearch
      * The letter to answer first: the one whose confirmed day is nearest, or furthest past.
      *
      * Asked over everything the reader reaches and not over a page, because what is most pressing
-     * does not change with a filter.
+     * does not change with a filter. A place is what the whole page is about, and narrows this too.
      *
      * @param  list<int>  $companyIds
      */
-    public function next(array $companyIds, ?int $entityId = null): ?LegalCorrespondence
+    public function next(array $companyIds, ?int $entityId = null, ?int $jurisdictionId = null): ?LegalCorrespondence
     {
-        $open = $this->reached($entityId, $companyIds)
+        $open = self::in($this->reached($entityId, $companyIds), $jurisdictionId)
             ->unanswered()
             ->whereNotNull('response_due_reviewed_at')
             ->whereNotNull('response_due_at');
@@ -135,6 +136,17 @@ final class CorrespondenceSearch
                 ...CorrespondenceVocabulary::TERMINAL, CorrespondenceVocabulary::INCOMING, CorrespondenceVocabulary::SENT,
             ])
             ->orderByDesc('legal_correspondence.id');
+    }
+
+    /**
+     * @param  Builder<LegalCorrespondence>  $letters
+     * @return Builder<LegalCorrespondence>
+     */
+    private static function in(Builder $letters, ?int $jurisdictionId): Builder
+    {
+        return $jurisdictionId === null
+            ? $letters
+            : $letters->whereIn('legal_correspondence.jurisdiction_id', Jurisdiction::idsWithin($jurisdictionId));
     }
 
     /** @return Builder<LegalCorrespondence> */
@@ -179,10 +191,14 @@ final class CorrespondenceSearch
      */
     private function narrow(Builder $query, array $filters): Builder
     {
-        foreach (['direction', 'classification', 'severity', 'state', 'authority_id', 'jurisdiction_id'] as $column) {
+        foreach (['direction', 'classification', 'severity', 'state', 'authority_id'] as $column) {
             if (isset($filters[$column])) {
                 $query->where('legal_correspondence.'.$column, $filters[$column]);
             }
+        }
+
+        if (isset($filters['jurisdiction_id'])) {
+            self::in($query, (int) $filters['jurisdiction_id']);
         }
 
         if (($filters['live'] ?? false) === true) {

@@ -24,7 +24,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'estimated']);
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const { busy, refusals, run, forget } = useAct();
 
@@ -97,7 +97,7 @@ async function submit() {
     <ResourceState :resource="rules" :rows="2">
       <p v-if="answer.rules.length === 0" class="note">{{ t(risk.jurisdiction_id === null ? 'legal.risk.estimate.noPlace' : 'legal.risk.estimate.noRules') }}</p>
       <template v-else-if="chosen">
-        <p class="note note--terms">{{ termsInWords(chosen.terms, { t, locale }) }}</p>
+        <p class="note note--terms">{{ termsInWords(chosen.terms, { t, tn, locale }) }}</p>
         <p v-if="waiting.length > 0" class="note">{{ t('legal.risk.estimate.unsettled', { inputs: formatList(waiting, locale) }) }}</p>
       </template>
       <p v-if="governed && answer.rules.length > 0" class="note">{{ governed }}</p>

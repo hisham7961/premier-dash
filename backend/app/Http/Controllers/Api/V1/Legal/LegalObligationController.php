@@ -19,6 +19,7 @@ use App\Domain\Legal\Status\MissingFacts;
 use App\Domain\Legal\Status\ObligationJudge;
 use App\Domain\Legal\Status\StatusView;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEscalation;
@@ -90,10 +91,12 @@ class LegalObligationController extends Controller
             ])
             ->withCount('evidence');
 
-        foreach (['legal_entity_id', 'jurisdiction_id'] as $parameter) {
-            if ($request->filled($parameter)) {
-                $query->where($parameter, (int) $request->input($parameter));
-            }
+        if ($request->filled('legal_entity_id')) {
+            $query->where('legal_entity_id', (int) $request->input('legal_entity_id'));
+        }
+
+        if ($request->filled('jurisdiction_id')) {
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $request->input('jurisdiction_id')));
         }
 
         foreach (['topic', 'compliance_status', 'lifecycle_state', 'applicability', 'recurrence'] as $parameter) {

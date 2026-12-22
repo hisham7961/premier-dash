@@ -28,7 +28,7 @@ import { formatDate, formatList } from '../../lib/format.js';
 import { figureNotes } from '../../lib/figureNotes.js';
 import { filingPeriodLabel } from '../../lib/filingPeriods.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
-import { leadRow, taxRows } from '../../lib/otherTaxes.js';
+import { creditFigures, leadRow, taxRows } from '../../lib/otherTaxes.js';
 
 const { t, tn, locale } = useI18n();
 const { period } = useFilingPeriod();
@@ -79,18 +79,7 @@ const scopeNotes = computed(() => {
     return say(base, excluded?.amount).filter((text) => !say(estimated).includes(text));
 });
 
-/** What the credits on the register do to the estimate, where there are any. */
-const credits = computed(() => {
-    const held = lead.value.credits;
-
-    if (![held?.counted, held?.review_required, held?.excluded].some((list) => list?.length > 0)) return [];
-
-    return [
-        { key: 'applied', label: t('legal.otherTax.creditsApplied'), metric: held.credits_applied },
-        { key: 'after', label: t('legal.otherTax.afterCredits'), metric: held.liability_after_credits },
-        { key: 'unused', label: t('legal.otherTax.creditUnused'), metric: held.credit_unused },
-    ];
-});
+const credits = computed(() => creditFigures(lead.value.credits, t));
 
 const rateChanged = computed(() => {
     const dates = lead.value.changedOn.map((date) => formatDate(date, locale.value));

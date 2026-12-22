@@ -15,9 +15,11 @@ import StateBlock from '../../components/StateBlock.vue';
 import UiButton from '../../components/UiButton.vue';
 import { useI18n } from '../../i18n/index.js';
 import { useNamedEntity } from '../../composables/useNamedEntity.js';
+import { useNamedPlace } from '../../composables/useLegalScope.js';
 
 const { t } = useI18n();
 const { state, forget } = useNamedEntity();
+useNamedPlace();
 </script>
 
 <template>

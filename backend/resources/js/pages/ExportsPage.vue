@@ -23,6 +23,7 @@ import UiSelect from '../components/UiSelect.vue';
 import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
+import { isolateFigures } from '../components/figureText.js';
 import { exportsApi } from '../api/endpoints.js';
 import { inLocale } from '../lib/bilingual.js';
 import { saveResponse, tokenOf } from '../lib/download.js';
@@ -241,7 +242,7 @@ onMounted(async () => {
                     <span v-else-if="row.cancel_requested && ['queued', 'running'].includes(row.status)" class="muted">
                         {{ t('exports.cancelRequested') }}
                     </span>
-                    <span v-else-if="row.error" class="error"><bdi>{{ row.error }}</bdi></span>
+                    <span v-else-if="row.error" class="error">{{ isolateFigures(inLocale(row, 'error', locale)) }}</span>
                     <!--
                         The row stays — the owner ran it, and that is history — but the file
                         is no longer theirs to fetch. Saying which of the two reasons it is

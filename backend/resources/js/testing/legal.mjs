@@ -23,6 +23,23 @@ export function legalEntities(...entities) {
     return { data: rows, meta: { registered: rows.length, planned: 0, scope: { entity_ids: rows.map((row) => row.id), is_combined: false, connection_ids: [1] } } };
 }
 
+/** `GET /legal/choices/view`: the places and the activities a register can be narrowed to. */
+export const legalChoices = () => ({
+    data: {
+        places: [
+            { id: 1, parent_id: null, level: 'country', name: 'Kuwait', name_ar: 'الكويت', is_yours: true },
+            { id: 2, parent_id: null, level: 'country', name: 'Oman', name_ar: 'عُمان', is_yours: false },
+            { id: 3, parent_id: null, level: 'country', name: 'United Arab Emirates', name_ar: 'الإمارات العربية المتحدة', is_yours: true },
+            { id: 4, parent_id: 3, level: 'emirate', name: 'Dubai', name_ar: 'دبي', is_yours: true },
+            { id: 5, parent_id: 4, level: 'free_zone', name: 'Example Free Zone', name_ar: 'المنطقة الحرة المثال', is_yours: false },
+        ],
+        activities: [
+            { code: 'cosmetics', label: 'Cosmetics', label_ar: 'مستحضرات التجميل' },
+            { code: 'import_export', label: 'Import and export', label_ar: 'الاستيراد والتصدير' },
+        ],
+    },
+});
+
 /** A figure as the server sends one. */
 export const money = (value, over = {}) => ({ state: 'ok', value, currency: 'KWD', decimals: 3, ...over });
 

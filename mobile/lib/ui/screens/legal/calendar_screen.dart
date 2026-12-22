@@ -13,6 +13,7 @@ import '../../../l10n/strings.dart';
 import '../../../models/dates.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -40,14 +41,19 @@ class CalendarScreen extends StatelessWidget {
     title: Strings.of(context)('legal.calendar.title'),
     auth: auth,
     filters: filters,
-    regions: (context, _) => [
+    follows: const {ViewPart.place},
+    regions: (context, subject) => [
       AsyncSection<(Json, Json)>(
         rows: 6,
         panel: true,
-        load: () => bothOf(DatesRepository(auth.api).dates(), LegalRepository(auth.api).entities()),
+        load: () => bothOf(
+          DatesRepository(auth.api).dates(view: subject.view),
+          LegalRepository(auth.api).entities(),
+        ),
         builder: (context, answers) => _Calendar(
           auth: auth,
           filters: filters,
+          view: subject.view,
           first: answers.$1,
           entities: rowsOf(answers.$2['data']),
         ),
@@ -60,14 +66,16 @@ class _Calendar extends StatefulWidget {
   const _Calendar({
     required this.auth,
     required this.filters,
+    required this.view,
     required this.first,
     required this.entities,
   });
 
   final AuthController auth;
   final FiltersController filters;
+  final Map<String, String> view;
 
-  /// The dates the server answers with when nobody narrows anything.
+  /// The dates the server answers with when nobody narrows anything here.
   final Json first;
   final List<Json> entities;
 
@@ -99,6 +107,7 @@ class _CalendarState extends State<_Calendar> {
       entity: filters['entity'],
       kind: filters['kind'],
       settledToo: filters['settled'] != null,
+      view: widget.view,
     );
   }
 
@@ -200,6 +209,7 @@ class _CalendarState extends State<_Calendar> {
           load: () => _ask(_filters),
           builder: (context, answer) => _Dates(
             answer: answer,
+            viewed: widget.view.isNotEmpty,
             link: (address) =>
                 legalLink(context, address, auth: widget.auth, filters: widget.filters),
           ),
@@ -210,9 +220,12 @@ class _CalendarState extends State<_Calendar> {
 }
 
 class _Dates extends StatelessWidget {
-  const _Dates({required this.answer, required this.link});
+  const _Dates({required this.answer, required this.viewed, required this.link});
 
   final Json answer;
+
+  /// Only one place's dates are here, so none is not the whole calendar being empty.
+  final bool viewed;
   final VoidCallback? Function(String address) link;
 
   @override
@@ -282,7 +295,7 @@ class _Dates extends StatelessWidget {
                 child: StateBlock(
                   state: LoadState.empty,
                   title: strings('legal.calendar.none'),
-                  body: strings('legal.calendar.noneBody'),
+                  body: strings(viewed ? 'legal.view.nothing' : 'legal.calendar.noneBody'),
                 ),
               )
             else ...[

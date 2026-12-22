@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\Profiles\BusinessActivity;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityEstablishment;
+use App\Models\LegalEntityRegistration;
+use App\Models\LegalObligation;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +54,40 @@ final class LegalChoiceController extends Controller
             ])->values()->all(),
             'meta' => ['has_more' => $rows->count() > self::MOST],
         ]);
+    }
+
+    /**
+     * What every page of the center can be narrowed to: a country or a part of one, and an activity.
+     *
+     * Where the reader's own entities have something is marked, so that a menu can begin there.
+     */
+    public function view(): JsonResponse
+    {
+        $places = Jurisdiction::query()->where('is_active', true)->orderBy('name')->get(['id', 'parent_id', 'level', 'name', 'name_ar'])->keyBy('id');
+        $own = [];
+
+        foreach ([LegalEntity::class, LegalObligation::class, LegalEntityRegistration::class, LegalEntityEstablishment::class] as $record) {
+            foreach ($record::query()->whereNotNull('jurisdiction_id')->distinct()->pluck('jurisdiction_id') as $id) {
+                // Something in Dubai is something in the United Arab Emirates.
+                for ($id = (int) $id; $id !== 0 && ! isset($own[$id]); $id = (int) $places->get($id)?->parent_id) {
+                    $own[$id] = true;
+                }
+            }
+        }
+
+        return response()->json(['data' => [
+            'places' => $places->map(static fn (Jurisdiction $place): array => [
+                'id' => (int) $place->id,
+                'parent_id' => $place->parent_id === null ? null : (int) $place->parent_id,
+                'level' => $place->level,
+                'name' => $place->name,
+                'name_ar' => $place->name_ar,
+                'is_yours' => isset($own[(int) $place->id]),
+            ])->values()->all(),
+            'activities' => array_values(array_map(static fn (BusinessActivity $one): array => [
+                'code' => $one->key, 'label' => $one->label, 'label_ar' => $one->labelAr,
+            ], ActivityRegistry::all())),
+        ]]);
     }
 
     /** The people who can open what a task about this company points at. */

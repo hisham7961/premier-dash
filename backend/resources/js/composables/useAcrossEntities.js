@@ -7,7 +7,7 @@
  */
 import { computed, shallowRef, watch } from 'vue';
 import { useAddressFilters } from './useAddressFilters.js';
-import { useCompanyResource } from './useLegalScope.js';
+import { useCompanyResource, useLegalView } from './useLegalScope.js';
 import { useLegalEntityStore } from '../stores/legalEntities.js';
 import { inLocale } from '../lib/bilingual.js';
 import { useI18n } from '../i18n/index.js';
@@ -15,13 +15,18 @@ import { useI18n } from '../i18n/index.js';
 /**
  * @param {(params: object, signal: AbortSignal) => Promise<object>} loader
  * @param {string[]} names the filters this page understands, `entity` among them where it has it
+ * @param {Array<'place'|'activity'|'day'>} follows what the whole center is narrowed to that this page follows
  */
-export function useAcrossEntities(loader, names) {
+export function useAcrossEntities(loader, names, follows = []) {
     const directory = useLegalEntityStore();
     const { t, locale } = useI18n();
     const { asked, filters, address, set, clear } = useAddressFilters(names);
+    const { view, viewed, forget } = useLegalView(follows);
 
-    const resource = useCompanyResource((signal) => loader(asked.value, signal), () => JSON.stringify(asked.value));
+    const resource = useCompanyResource(
+        (signal) => loader({ ...view.value, ...asked.value }, signal),
+        () => JSON.stringify([view.value, asked.value]),
+    );
 
     /** The last whole answer. What was on screen stays there while a filter brings another. */
     const answer = shallowRef(null);
@@ -38,9 +43,14 @@ export function useAcrossEntities(loader, names) {
             { value: '', label: t('legal.across.everyEntity') },
             ...directory.rows.map((row) => ({ value: String(row.id), label: row.display_name || inLocale(row, 'name', locale.value) })),
         ])),
-        narrowed: computed(() => Object.keys(asked.value).length),
+        narrowed: computed(() => Object.keys(asked.value).length + Object.keys(view.value).length),
+        viewed,
         address,
         set,
-        clear,
+        clear() {
+            forget();
+
+            return clear();
+        },
     };
 }

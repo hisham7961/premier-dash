@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
@@ -102,22 +103,26 @@ final class DocumentSearch
     }
 
     /**
-     * How many documents ask for something, over the ones this reader reaches.
+     * How many documents ask for something, over the ones this reader reaches, in one place or in all.
      *
      * @param  list<int>  $companyIds
      * @return array<string, int>
      */
-    public function summary(array $companyIds, ?int $entityId = null): array
+    public function summary(array $companyIds, ?int $entityId = null, ?int $jurisdictionId = null): array
     {
-        $current = fn (): Builder => $this->reached($entityId, $companyIds)->where('legal_documents.state', LegalDocument::ACTIVE);
+        $papers = fn (): Builder => $this->reached($entityId, $companyIds)->when(
+            $jurisdictionId !== null,
+            static fn (Builder $query): Builder => $query->whereIn('legal_documents.jurisdiction_id', Jurisdiction::idsWithin((int) $jurisdictionId)),
+        );
+        $current = static fn (): Builder => $papers()->where('legal_documents.state', LegalDocument::ACTIVE);
 
         return [
-            'total' => $this->reached($entityId, $companyIds)->count(),
+            'total' => $papers()->count(),
             'current' => $current()->count(),
             'lapsed' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSED)->count(),
             'lapsing' => $this->expiry->standing($current()->withAuthoritativeExpiry(), DocumentExpiry::LAPSING)->count(),
             'awaiting_review' => self::awaitingReview($current())->count(),
-            'on_hold' => $this->reached($entityId, $companyIds)->where('legal_documents.legal_hold', true)->count(),
+            'on_hold' => $papers()->where('legal_documents.legal_hold', true)->count(),
         ];
     }
 
@@ -149,10 +154,14 @@ final class DocumentSearch
      */
     private function narrow(Builder $query, array $filters): Builder
     {
-        foreach (['classification', 'state', 'authority_id', 'jurisdiction_id'] as $column) {
+        foreach (['classification', 'state', 'authority_id'] as $column) {
             if (isset($filters[$column])) {
                 $query->where('legal_documents.'.$column, $filters[$column]);
             }
+        }
+
+        if (isset($filters['jurisdiction_id'])) {
+            $query->whereIn('legal_documents.jurisdiction_id', Jurisdiction::idsWithin((int) $filters['jurisdiction_id']));
         }
 
         if (isset($filters['held'])) {

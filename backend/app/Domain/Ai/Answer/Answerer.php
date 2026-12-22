@@ -6,6 +6,7 @@ namespace App\Domain\Ai\Answer;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Agents\AgentProfile;
+use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Agents\TaskClassifier;
 use App\Domain\Ai\Attachments\Attached;
 use App\Domain\Ai\Budget\BudgetKeeper;
@@ -27,6 +28,7 @@ use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Ai\Tools\ToolResult;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Simulation\SimulationGuard;
+use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Support\Figures;
 use App\Domain\Support\Redactor;
 use App\Models\AiAttachment;
@@ -362,6 +364,7 @@ final class Answerer implements Answers
         $caveats = [];
         /** @var array<string, array<string, mixed>> Reports that were really run, by their own key. */
         $reports = [];
+        $legal = new LegalBasis;
         /** @var list<string> Tools whose result was too sensitive for the route it would have left by. */
         $withheld = [];
         /** @var list<string> Identities that were still readable in what was sent. */
@@ -476,6 +479,7 @@ final class Answerer implements Answers
 
                     if ($outcome instanceof ToolResult && ($record['withheld'] ?? null) === null) {
                         $payloadOf = $outcome->payload();
+                        $legal->take((string) $call['name'], $outcome);
 
                         /*
                          * A report that was run belongs to the answer whatever is called next.
@@ -612,15 +616,24 @@ final class Answerer implements Answers
             $text = $minimiser->restore($text);
         }
 
+        // 9b. A sentence that settles a question of law, against the rules that were read. Decided
+        //     here and not asked of the model, and before the words are stored: a claim nothing
+        //     stands behind is not replayed to the model as something it established.
+        $isLegal = $agent->key === AgentRegistry::LEGAL || $legal->touched();
+        $weighed = $legal->weigh($text, $isLegal, $locale === 'ar');
+        $text = $weighed['text'];
+        $doubts = $weighed['notes'];
+
         // 10. Words only, in a vocabulary a client renders by type — and then the figures the
         //     application itself measured, appended as blocks it built from the tool's own
         //     rows. The model's prose explains them; it does not supply them.
         $blocks = [
             ...Prose::blocks($text),
+            ...array_map(static fn (array $doubt): array => Block::note($doubt[$locale === 'ar' ? 'ar' : 'en'], 'warning'), $doubts),
             // Every report that was actually run, before its figures: the reader sees what
             // they are looking at, and the offers to open or export it, above the table.
             ...array_map(static fn (array $report): array => Block::report($report), array_values($reports)),
-            ...$this->measured($measured, $locale === 'ar'),
+            ...($legal->tables() === [] ? $this->measured($measured, $locale === 'ar') : $this->legalTables($legal, $measured, $locale === 'ar')),
         ];
 
         // 11. Every number in the prose, against every number the application measured —
@@ -629,6 +642,12 @@ final class Answerer implements Answers
         //     the check for an empty measurement set would skip it in the one case that
         //     matters: *"never fabricate a number to make the conversation appear helpful."*
         $unverified = $figures->unmatched($text);
+
+        if ($isLegal) {
+            // Whatever ran, and also when nothing did. The same sentence a legal tool brings with it,
+            // under the same key, so it is said once.
+            $caveats[LegalDisclosure::STATEMENT_EN] ??= LegalDisclosure::statement();
+        }
 
         // The tools' own caveats first, before anything said about this particular reply.
         $notes = [...$notes, ...array_values($caveats)];
@@ -692,7 +711,32 @@ final class Answerer implements Answers
             toolCalls: count($evidence),
             task: $class,
             movements: self::movements($measured),
+            legal: $isLegal ? $legal->toArray($weighed['withdrawn']) : null,
         );
+    }
+
+    /**
+     * The table of every legal tool that was asked, each under its own name.
+     *
+     * One question about the law is often three readings, of the rule, of the duty and of the paper
+     * behind it, and the last one alone would be drawn as if it were the whole of the answer. What
+     * another tool measured last is drawn after them.
+     *
+     * @param  array<string, mixed>|null  $last
+     * @return list<array<string, mixed>>
+     */
+    private function legalTables(LegalBasis $legal, ?array $last, bool $arabic): array
+    {
+        $blocks = [];
+        $drawn = false;
+
+        foreach ($legal->tables() as $table) {
+            // By its columns and rows: the payload kept for the answer also carries the note.
+            $drawn = $drawn || ($last !== null && ($last['rows'] ?? null) === ($table['payload']['rows'] ?? null) && $last['columns'] === $table['payload']['columns']);
+            $blocks = [...$blocks, ...$this->measured($table['payload'], $arabic, $table['title'][$arabic ? 'ar' : 'en'], 1)];
+        }
+
+        return $drawn ? $blocks : [...$blocks, ...$this->measured($last, $arabic)];
     }
 
     /**
@@ -847,9 +891,10 @@ final class Answerer implements Answers
      * and never as a zero. *"Never mark unavailable data as zero."*
      *
      * @param  array<string, mixed>|null  $payload
+     * @param  int  $least  fewer rows than this are not drawn as a table
      * @return list<array<string, mixed>>
      */
-    private function measured(?array $payload, bool $arabic): array
+    private function measured(?array $payload, bool $arabic, ?string $title = null, int $least = 2): array
     {
         if ($payload === null) {
             return [];
@@ -900,7 +945,7 @@ final class Answerer implements Answers
         $rows = is_array($payload['rows'] ?? null) ? $payload['rows'] : [];
 
         // One row is the total said twice. The figures block above already said it.
-        if (count($rows) < 2) {
+        if (count($rows) < $least) {
             return $blocks;
         }
 
@@ -935,6 +980,7 @@ final class Answerer implements Answers
             // The tool caps a model's request at 100 rows. The engine counted the groups
             // before the cap applied, so the table can say five of how many.
             is_int($payload['total_groups'] ?? null) ? $payload['total_groups'] : null,
+            $title,
         );
 
         return $blocks;
@@ -968,6 +1014,13 @@ final class Answerer implements Answers
 
         $state = $metric['state'] ?? null;
         $value = $metric['value'] ?? null;
+
+        if ($state === Metric::RANGE && isset($metric['low'], $metric['high'])) {
+            // A band has no value of its own, and it was measured.
+            return Figures::group((string) $metric['low']).' – '.Figures::group((string) $metric['high'])
+                .(($metric['currency'] ?? null) === null ? '' : ' '.$metric['currency'])
+                .($arabic ? ' (تقديري)' : ' (estimated)');
+        }
 
         if ($value === null || $state === Metric::UNAVAILABLE) {
             return $arabic ? 'غير متاح' : 'not available';
@@ -1106,6 +1159,7 @@ final class Answerer implements Answers
                 'label' => (string) ($source['label'] ?? $record ?? ''),
                 'href' => isset($source['href']) ? (string) $source['href'] : null,
                 'company_id' => isset($source['company_id']) ? (int) $source['company_id'] : null,
+                'legal_entity_id' => isset($source['legal_entity_id']) ? (int) $source['legal_entity_id'] : null,
             ];
         }
 

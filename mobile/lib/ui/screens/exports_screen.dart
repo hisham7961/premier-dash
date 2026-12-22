@@ -472,11 +472,11 @@ class _HistoryRow extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
             ),
-          if (export.hasFailed && export.error != null)
+          if (export.errorSaid(strings.isArabic) case final why? when export.hasFailed)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                isolated(isolateFiguresInProse(export.error!)),
+                isolated(isolateFiguresInProse(why)),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: PremierColors.of(context).negative),
               ),

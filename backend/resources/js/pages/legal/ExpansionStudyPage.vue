@@ -21,6 +21,8 @@ import ResourceState from '../../components/ResourceState.vue';
 import RulesOnFile from '../../components/legal/expansion/RulesOnFile.vue';
 import StudyForm from '../../components/legal/expansion/StudyForm.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
 import { expansion as api } from '../../api/endpoints.js';
 import { figure, isolateFigures } from '../../components/figureText.js';
 import { useCompanyResource, useRecordId } from '../../composables/useLegalScope.js';
@@ -38,7 +40,14 @@ const router = useRouter();
 const id = useRecordId('study');
 
 const record = useCompanyResource((signal) => api.one(id.value, signal), () => id.value);
-const matrix = useCompanyResource((signal) => api.comparison(id.value, signal), () => id.value);
+/** A company opened next year is taxed by next year's rules. What people looked up keeps the day it was looked up on. */
+const rulesOn = ref('');
+const matrix = useCompanyResource((signal) => api.comparison(id.value, rulesOn.value, signal), () => `${id.value}/${rulesOn.value}`);
+
+/** A year is typed one figure at a time, and 0002 is nobody's day. */
+function readOn(day) {
+    if (day === '' || day >= '1900') rulesOn.value = day;
+}
 const advice = useCompanyResource((signal) => api.suggestions(id.value, signal), () => id.value);
 
 const one = computed(() => record.data.value?.data ?? null);
@@ -125,6 +134,11 @@ const changedIn = (version) => (version.changed.length === 0
   <LegalPage :title="isolateFigures(title)">
     <template v-if="mayAsk && one && isLatest" #actions>
       <UiButton variant="secondary" @click="doing = 'change'">{{ t('legal.expansion.form.change') }}</UiButton>
+    </template>
+    <template v-if="one?.runnable && covered.length > 0" #choices>
+      <UiField :label="t('legal.expansion.rulesOn')" for-id="study-rules-on">
+        <UiInput id="study-rules-on" type="date" :model-value="rulesOn || (comparison?.rules_as_of ?? '')" @update:model-value="readOn" />
+      </UiField>
     </template>
     <nav class="back" :aria-label="t('legal.expansion.title')"><router-link :to="{ name: 'legal.expansion' }">{{ t('legal.expansion.back') }}</router-link></nav>
 

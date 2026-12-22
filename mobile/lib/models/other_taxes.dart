@@ -7,12 +7,19 @@ library;
 
 import 'json.dart';
 import 'metric.dart';
+import 'papers.dart' show Json, rowsOf;
 
 /// The taxes the endpoint answers, in the order they are read.
 ///
 /// A fixed list and not the payload's own keys: a tax missing from a screen reads as a tax with
 /// nothing owed, so one the server left out is a row that says so.
-const otherTaxes = <String>['withholding', 'payroll', 'customs', 'corporate_income'];
+const otherTaxes = <String>[
+  'withholding',
+  'payroll',
+  'customs',
+  'corporate_income',
+  'digital_services',
+];
 
 enum TaxStanding {
   /// A figure, with what it rests on.
@@ -42,6 +49,8 @@ class OtherTax {
     required this.credits,
     required this.excluded,
     required this.missing,
+    required this.places,
+    required this.waiting,
   });
 
   factory OtherTax._from(String tax, Map<String, dynamic>? row) => OtherTax._(
@@ -54,6 +63,8 @@ class OtherTax {
     credits: TaxCredits.from(row?['credits']),
     excluded: ExcludedSuppliers.from(row?['excluded_for_unknown_residence']),
     missing: row == null,
+    places: [for (final place in rowsOf(row?['places'])) TaxInAPlace._(place)],
+    waiting: rowsOf(row?['waiting_for']),
   );
 
   /// Every tax of the answer's `data`.
@@ -89,6 +100,16 @@ class OtherTax {
   /// The payload never mentioned this tax, which is a fault and not a refusal.
   final bool missing;
 
+  /// Where a tax is worked out country by country, each with its own figures. They are never added.
+  final List<TaxInAPlace> places;
+
+  /// What was left out of the figure until somebody records it: `{key, text, text_ar}`.
+  final List<Json> waiting;
+
+  /// A tax worked out country by country may have a figure in one of them and none for them all.
+  bool get isWorkedOut =>
+      estimated.isAvailable || places.any((place) => place.estimated.isAvailable);
+
   TaxStanding get standing {
     // Told apart by the server's own code: `not_permitted` is about the reader, and every other
     // reason is about the records.
@@ -100,6 +121,22 @@ class OtherTax {
 
     return rules.isEmpty ? TaxStanding.nothing : TaxStanding.rulesOnly;
   }
+}
+
+/// A tax as one country works it out.
+class TaxInAPlace {
+  const TaxInAPlace._(this._row);
+
+  final Json _row;
+
+  /// `{id, name, name_ar}`.
+  Object? get place => _row['jurisdiction'];
+  Metric get base => Metric.from(_row['base']);
+  Metric get estimated => Metric.from(_row['estimated']);
+
+  /// Null where credits have no part in this tax.
+  Metric? get afterCredits =>
+      _row['after_credits'] == null ? null : Metric.from(_row['after_credits']);
 }
 
 /// What the credits on the register do to an estimate.

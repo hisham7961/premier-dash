@@ -30,6 +30,12 @@ final _notMirrored = unavailable(
   'لا سجلات من هذا النوع.',
 );
 
+final _unclassified = unavailable(
+  'data_not_available',
+  'Nobody has said which services were supplied online.',
+  'لم يحدد أحد الخدمات التي قُدِّمت عبر الإنترنت.',
+);
+
 Map<String, dynamic> _withheld(String permission) => unavailable(
   'not_permitted',
   'This figure needs the $permission permission.',
@@ -88,6 +94,7 @@ Map<String, dynamic> _position([Map<String, Map<String, dynamic>?> taxes = const
       }),
       'customs': _tax(),
       'corporate_income': _tax(),
+      'digital_services': _tax({'base': _unclassified}),
       ...taxes,
     },
     'sales_tax_is_elsewhere': {
@@ -143,6 +150,7 @@ void main() {
         ('Payroll tax', 'Charged on wages.'),
         ('Customs duty', 'Charged on the customs value of imports.'),
         ('Corporate income tax', 'Charged on taxable profit'),
+        ('Digital services tax', 'Nobody has said which services were supplied online.'),
       ]) {
         final at = page.lines.indexOf(tax);
         expect(at, isNot(-1), reason: tax);
@@ -172,10 +180,34 @@ void main() {
     // Payroll has a rate and nothing to apply it to: the law is still listed.
     expect(page.lines, containsAllInOrder(['Payroll tax', 'Social security', '5%']));
     expect(
-      page.says('over this period for: Customs duty and Corporate income tax.'),
+      page.says('for: Customs duty, Corporate income tax and Digital services tax.'),
       isTrue,
       reason: 'and for these there is no rate either',
     );
+  });
+
+  testWidgets('a tax each country works out by itself keeps their figures apart', (tester) async {
+    Map<String, dynamic> of(String name, String base, String tax) => {
+      'jurisdiction': {'id': name.length, 'name': name, 'name_ar': name},
+      'base': estimate(base),
+      'estimated': estimate(tax),
+      'after_credits': null,
+    };
+    final several = unavailable('mixed_currency', 'Each country works out its own.');
+    final page = await open(
+      tester,
+      _position({
+        'corporate_income': _tax({
+          'base': several,
+          'estimated': several,
+          'places': [of('Kuwait', '8000.000', '1200.000'), of('Oman', '3000.000', '450.000')],
+        }),
+      }),
+    );
+
+    expect(page.lines, containsAllInOrder(['Kuwait', '8,000.000 KWD', '1,200.000 KWD']));
+    expect(page.lines, containsAllInOrder(['Oman', '3,000.000 KWD', '450.000 KWD']));
+    expect(page.says('1,650.000'), isFalse, reason: 'nobody owes the two together');
   });
 
   group('The lead figure', () {

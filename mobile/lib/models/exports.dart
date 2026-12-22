@@ -77,6 +77,7 @@ class ExportRecord {
     this.cancelRequested = false,
     this.fileSize,
     this.error,
+    this.errorAr,
     this.expiresAt,
     this.createdAt,
     this.downloadToken,
@@ -113,7 +114,10 @@ class ExportRecord {
   final bool cancelRequested;
 
   final int? fileSize;
+
+  /// Why there is no file, where something stopped it.
   final String? error;
+  final String? errorAr;
   final DateTime? expiresAt;
   final DateTime? createdAt;
 
@@ -146,6 +150,7 @@ class ExportRecord {
       (arabic ? nameAr : null) ?? name ?? report.replaceAll(RegExp('[_.]'), ' ');
 
   String? kindSaid(bool arabic) => (arabic ? kindAr : null) ?? kind;
+  String? errorSaid(bool arabic) => (arabic ? errorAr : null) ?? error;
 
   /// What the file should be called once it is on the handset. A page with facts in it opens as the
   /// page it is.
@@ -172,6 +177,7 @@ class ExportRecord {
     cancelRequested: map['cancel_requested'] == true,
     fileSize: map['file_size'] as int?,
     error: map['error'] as String?,
+    errorAr: map['error_ar'] as String?,
     expiresAt: _utc(map['expires_at'] as String?),
     createdAt: _utc(map['created_at'] as String?),
     downloadToken: tokenOf(map['download_url'] as String?),

@@ -364,7 +364,9 @@ final class LegalDocumentController extends Controller
                 // confirmed values were searched.
                 'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
-                'summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id),
+                'summary' => $this->search->summary(
+                    $companies, $entity === null ? null : (int) $entity->id, isset($filters['jurisdiction_id']) ? (int) $filters['jurisdiction_id'] : null,
+                ),
             ],
         ]);
     }

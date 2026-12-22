@@ -11,6 +11,7 @@ import UiField from './UiField.vue';
 import UiInput from './UiInput.vue';
 import UiSelect from './UiSelect.vue';
 import SegmentedTabs from './SegmentedTabs.vue';
+import ViewChoices from './legal/ViewChoices.vue';
 import { useFilterStore, RANGE_PRESETS, companyGroups } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -26,8 +27,13 @@ const props = defineProps({
      * chips below them. That is most of why note 1 reads as "the company selector is missing"
      * when it has been here all along. Nothing about the sheet's structure changes — the
      * section asked for is scrolled to and its first control focused.
+     *
+     * `jurisdiction` is the exception: the registers of the Legal & Compliance Center have no
+     * period, currency or tax basis, so for them the sheet holds their own choices alone.
      */
-    section: { type: String, default: 'range' }, // range | companies
+    section: { type: String, default: 'range' }, // range | companies | jurisdiction
+    /** On `jurisdiction`, which of its choices the page behind the sheet follows. */
+    follows: { type: Array, default: () => ['place', 'activity', 'day'] },
 });
 /*
  * `close` only. `applied` was declared and emitted and nothing anywhere bound to it: the
@@ -49,6 +55,12 @@ const currency = ref(filters.currency ?? '');
 const taxBasis = ref(filters.taxBasis);
 const error = ref(null);
 
+/** The center's own choices, taken up only by Apply like the rest of the sheet. */
+const legal = computed(() => props.section === 'jurisdiction');
+const NOTHING = { jurisdiction: null, activity: null, asOf: null };
+const view = ref(NOTHING);
+const isNarrowed = computed(() => Object.values(view.value).some((value) => value !== null));
+
 /* The companies section, so the sheet can be opened on it rather than at the top. */
 const companySection = ref(null);
 
@@ -63,6 +75,7 @@ watch(
         currency.value = filters.currency ?? '';
         taxBasis.value = filters.taxBasis;
         error.value = null;
+        view.value = { jurisdiction: filters.jurisdiction, activity: filters.activity, asOf: filters.asOf };
 
         if (props.section === 'companies') revealCompanies();
     },
@@ -180,6 +193,12 @@ function isWhole(group) {
 }
 
 function apply() {
+    if (legal.value) {
+        filters.setLegalView(view.value);
+        emit('close');
+        return;
+    }
+
     if (range.value === 'custom') {
         if (!start.value || !end.value) {
             error.value = t('filters.custom');
@@ -206,8 +225,9 @@ function apply() {
 </script>
 
 <template>
-    <UiModal :open="open" :title="t('filters.range')" @close="$emit('close')">
-        <div class="sheet">
+    <UiModal :open="open" :title="t(legal ? 'legal.view.title' : 'filters.range')" @close="$emit('close')">
+        <ViewChoices v-if="legal" v-model="view" :follows="follows" />
+        <div v-else class="sheet">
             <div class="sheet__section">
                 <p class="t-label sheet__legend">{{ t('filters.range') }}</p>
                 <div class="presets">
@@ -329,6 +349,7 @@ function apply() {
         </div>
 
         <template #footer>
+            <UiButton v-if="legal && isNarrowed" variant="ghost" @click="view = NOTHING">{{ t('legal.view.everything') }}</UiButton>
             <UiButton variant="ghost" @click="$emit('close')">{{ t('app.cancel') }}</UiButton>
             <UiButton variant="primary" @click="apply">{{ t('filters.apply') }}</UiButton>
         </template>
