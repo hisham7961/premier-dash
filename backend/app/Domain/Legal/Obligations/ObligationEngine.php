@@ -11,7 +11,6 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\CountryPack;
-use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
@@ -153,8 +152,25 @@ final class ObligationEngine
                     continue;
                 }
 
-                foreach ($this->packVersionsFor($jurisdictionId, $date) as [$pack, $packVersion]) {
-                    foreach ($this->ruleVersionsIn($packVersion, $date) as [$rule, $version]) {
+                $settled = (new RulesInForce)->governingOn(
+                    $jurisdictionId,
+                    $date,
+                    [...self::OBLIGATION_KINDS, RuleOutcome::EXEMPTION],
+                );
+
+                foreach ($settled['ambiguous'] as $clash) {
+                    // Two versions of one rule claim today and neither replaced the other. Which of
+                    // them is the law is a question for a curator, so nothing is recorded from
+                    // either and the walk says it is not complete.
+                    $summary['declined'][] = [
+                        'rule' => $clash['rule_key'],
+                        'jurisdiction_id' => $jurisdictionId,
+                        'reason' => 'two_versions_of_the_rule_claim_the_date',
+                    ];
+                }
+
+                foreach (self::byPack($settled['governing']) as [$pack, $duties, $exemptions]) {
+                    foreach ($duties as [$rule, $version]) {
                         $summary['considered']++;
 
                         $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
@@ -171,7 +187,7 @@ final class ObligationEngine
                      * exemption in another pack is about another topic, so it could not name this
                      * obligation even if it tried.
                      */
-                    foreach ($this->exemptionVersionsIn($packVersion, $date) as [$rule, $version]) {
+                    foreach ($exemptions as [$rule, $version]) {
                         $summary['considered']++;
 
                         $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
@@ -442,16 +458,6 @@ final class ObligationEngine
                 'obligation_id' => (int) $row->id,
             ];
         }
-    }
-
-    /**
-     * Exemption versions in force in this pack version, newest of each rule.
-     *
-     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
-     */
-    private function exemptionVersionsIn(CountryPackVersion $packVersion, string $date): array
-    {
-        return (new RulesInForce)->ruleVersionsIn($packVersion, $date, [RuleOutcome::EXEMPTION]);
     }
 
     /**
@@ -738,31 +744,28 @@ final class ObligationEngine
     }
 
     /**
-     * The real packs of a jurisdiction whose active version speaks on a date.
+     * The governing versions pack by pack, duties apart from exemptions.
      *
-     * Delegated to {@see RulesInForce}, which is the one walk from a jurisdiction to the rules
-     * that may decide something. It was private here until the tax engine needed the same answer;
-     * a second copy of "which rules apply" is the worst thing in this codebase to have two of,
-     * because the copies drift and the symptom is two screens disagreeing about what the business
-     * owes with nothing in either to say why.
-     *
-     * @return list<array{0: CountryPack, 1: CountryPackVersion}>
+     * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $governing
+     * @return list<array{0: CountryPack, 1: list<array{0: LegalRule, 1: LegalRuleVersion}>, 2: list<array{0: LegalRule, 1: LegalRuleVersion}>}>
      */
-    private function packVersionsFor(int $jurisdictionId, string $date): array
+    private static function byPack(array $governing): array
     {
-        return (new RulesInForce)->packVersionsFor($jurisdictionId, $date);
-    }
+        $packs = [];
 
-    /**
-     * The rule versions in this pack version that can owe something, in force on a date.
-     *
-     * The kinds are this engine's: an obligation is owed by a filing requirement or a
-     * registration threshold, and a rate is not an obligation.
-     *
-     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
-     */
-    private function ruleVersionsIn(CountryPackVersion $packVersion, string $date): array
-    {
-        return (new RulesInForce)->ruleVersionsIn($packVersion, $date, self::OBLIGATION_KINDS);
+        foreach ($governing as [$rule, $version]) {
+            $pack = $version->packVersion?->pack;
+
+            if (! $pack instanceof CountryPack) {
+                continue;
+            }
+
+            $packs[(int) $pack->id] ??= [$pack, [], []];
+            $packs[(int) $pack->id][$rule->kind === RuleOutcome::EXEMPTION ? 2 : 1][] = [$rule, $version];
+        }
+
+        ksort($packs);
+
+        return array_values($packs);
     }
 }

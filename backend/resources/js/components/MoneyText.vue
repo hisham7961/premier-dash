@@ -62,31 +62,31 @@ const basis = computed(() => basisText(props.metric, t, locale.value));
 </script>
 
 <template>
-    <span v-if="available" class="money num" :class="{ 'money--negative': negative }">
-        <span class="money__value">{{ text }}</span>
-        <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
+    <span v-if="available" class="money" :class="{ 'money--negative': negative }">
+        <span class="money__figure num">
+            <span class="money__value">{{ text }}</span>
+            <span v-if="showCurrency && code" class="money__code">{{ code }}</span>
+        </span>
         <abbr v-if="estimated" class="money__estimate" :title="basis">{{ t('metric.estimate') }}</abbr>
     </span>
     <span v-else class="money money--unavailable" :title="reason">{{ reason }}</span>
 </template>
 
 <style scoped>
-.money {
+/*
+ * The figure is one left-to-right run whatever language is around it. The badge is a word of the
+ * page's own language, so it follows the figure in the direction the page is read.
+ *
+ * The digits never break. The code and the badge may drop beneath them where there is no room for
+ * all three: bound into one unbreakable run, the badge's width once pushed a whole page 54 px
+ * sideways on a 390 px phone.
+ */
+.money,
+.money__figure {
     display: inline-flex;
-    direction: ltr;
-    unicode-bidi: isolate;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 5px;
-    /*
-     * The numeral and its currency code stay together — breaking "1,234.567" from "KWD" is
-     * how a figure becomes two — but the estimate badge is prose and may wrap.
-     *
-     * Bound into the same nowrap run it was, so the badge's width counted towards the
-     * element's min-content width and no ancestor could shrink the track. /dashboards slid
-     * 54 px sideways in English and 5 px in Arabic on a 390 px phone, and the page-level
-     * scroll was the whole document, not the card.
-     */
-    flex-wrap: wrap;
     white-space: nowrap;
 }
 .money--negative {
@@ -99,7 +99,8 @@ const basis = computed(() => basisText(props.metric, t, locale.value));
     letter-spacing: 0.02em;
 }
 .money__estimate {
-    font-size: 0.68em;
+    /* A label beside the figure and never part of it, however large the figure is set. */
+    font-size: clamp(11px, 0.68em, 13px);
     font-weight: 600;
     text-transform: none;
     text-decoration: none;

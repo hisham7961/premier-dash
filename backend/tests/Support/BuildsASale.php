@@ -141,6 +141,10 @@ trait BuildsASale
      * that bore no tax. That shape is the one the rate decision exists to catch, so it has to be
      * expressible.
      *
+     * `$companyBase` is what Odoo posted the document at in the company's own currency, for one
+     * issued in another. It is what `amount_untaxed_signed` holds, signed as Odoo signs it: a
+     * supplier's bill is negative and the credit note against it positive.
+     *
      * @param  array{product?: ?int, customer?: ?int, fiscal_position?: ?int, display_type?: ?string}  $on
      */
     private function aSale(
@@ -155,8 +159,11 @@ trait BuildsASale
         string $date = '2026-02-15',
         string $currency = 'KWD',
         array $on = [],
+        ?string $companyBase = null,
     ): int {
         $odooId = $this->anOdooId();
+        $companyBase ??= $base;
+        $addsToTheBooks = in_array($moveType, ['out_invoice', 'out_receipt', 'in_refund'], true);
 
         $invoiceId = DB::table('invoices')->insertGetId([
             'odoo_connection_id' => $connectionId,
@@ -175,7 +182,9 @@ trait BuildsASale
             'amount_tax' => $tax ?? '0',
             'amount_total' => bcadd($base, $tax ?? '0', 3),
             'amount_residual' => '0',
+            'amount_untaxed_signed' => $addsToTheBooks ? $companyBase : bcmul($companyBase, '-1', 3),
             'company_currency_code' => 'KWD',
+            'removed_at' => $removed ? now() : null,
             'synced_at' => now(),
             'created_at' => now(),
             'updated_at' => now(),
@@ -216,7 +225,7 @@ trait BuildsASale
                 'move_odoo_id' => $odooId,
                 'company_id' => $companyId,
                 'name' => 'VAT',
-                'base_amount_company' => $base,
+                'base_amount_company' => $companyBase,
                 'tax_amount_company' => $tax,
                 'tax_amount' => $tax,
                 'currency_code' => $currency,

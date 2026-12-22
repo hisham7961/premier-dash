@@ -56,7 +56,7 @@ class LegalOtherTaxesController extends Controller
         return response()->json([
             'data' => $this->position->for($entity, $period['from'], $period['to'], $disclosure),
             'meta' => [
-                'estimate_note' => __('legal.tax_position_estimate_is_not_a_filing'),
+                'estimate_note' => __('legal.other_taxes_estimate_is_not_a_filing'),
                 // The sentence this endpoint exists to carry. Without it a reader sees most of
                 // these reported as unavailable and concludes the sync is broken, which it is not.
                 'unmeasured_note' => __('legal.other_taxes_some_bases_are_not_mirrored'),

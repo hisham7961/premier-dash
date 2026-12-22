@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityRegistration;
@@ -105,7 +106,7 @@ final readonly class DeadlineResolver
         $version = $this->datingVersion($filingRule, $key, $asOf);
 
         if (! $version instanceof LegalRuleVersion) {
-            return Deadline::none('the_dating_rule_has_no_version_in_force');
+            return Deadline::none($version);
         }
 
         [$evidence, $gaps] = FactEvidence::gather(
@@ -206,13 +207,13 @@ final readonly class DeadlineResolver
     }
 
     /**
-     * The version of the named dating rule that is active and in force on this date.
+     * The version of the named dating rule that governs this date, or why there is none.
      *
      * Same pack as the filing requirement — the registry checked that when the key was written, and
      * checking it again here means a pack whose rules were edited around the check still cannot date
      * a filing from another country's rule.
      */
-    private function datingVersion(LegalRule $filingRule, string $key, CarbonImmutable $asOf): ?LegalRuleVersion
+    private function datingVersion(LegalRule $filingRule, string $key, CarbonImmutable $asOf): LegalRuleVersion|string
     {
         $rule = LegalRule::query()
             ->where('country_pack_id', $filingRule->country_pack_id)
@@ -221,14 +222,16 @@ final readonly class DeadlineResolver
             ->first();
 
         if (! $rule instanceof LegalRule) {
-            return null;
+            return 'the_dating_rule_has_no_version_in_force';
         }
 
-        return LegalRuleVersion::query()
-            ->where('legal_rule_id', $rule->id)
-            ->where('status', LegalRuleVersion::ACTIVE)
-            ->inForceOn($asOf->toDateString())
-            ->first();
+        $settled = (new RulesInForce)->ofRule($rule, $asOf->toDateString());
+
+        if ($settled['ambiguous'] !== []) {
+            return 'two_versions_of_the_dating_rule_claim_the_date';
+        }
+
+        return $settled['governing'][0][1] ?? 'the_dating_rule_has_no_version_in_force';
     }
 
     /**

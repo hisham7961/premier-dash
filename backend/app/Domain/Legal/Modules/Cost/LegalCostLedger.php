@@ -240,7 +240,7 @@ final readonly class LegalCostLedger
                 Unavailable::MISSING_EXCHANGE_RATE,
                 $sum->failureSummary(),
                 ['state' => $state],
-                null,
+                $sum->failureSummaryAr(),
             );
         }
 

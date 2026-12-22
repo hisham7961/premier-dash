@@ -80,12 +80,10 @@ final class LegalWorkspaceGroundingTest extends TestCase
     }
 
     /**
-     * A version that is readable is not a version that is in force.
-     *
      * `LegalRuleVersion::READABLE` includes `superseded`, because the registry serves a past
      * version so a past period can be answered on the law that governed it. A claim about today
-     * made on a superseded version is the "outdated law" failure mode, so this gate asks for
-     * `active` and nothing else.
+     * made on law that has been replaced is the "outdated law" failure mode, so a caller that does
+     * not say whether the version governs gets `active` and nothing else.
      */
     #[Test]
     public function a_version_that_is_not_in_force_refuses_by_its_own_status(): void
@@ -101,6 +99,32 @@ final class LegalWorkspaceGroundingTest extends TestCase
             self::assertSame(GroundingGate::NOT_IN_FORCE, $verdict['reason']);
             self::assertStringContainsString($status, $verdict['said']['en']);
         }
+    }
+
+    /**
+     * What the rules say about the date outranks the word the registry keeps.
+     *
+     * A version whose replacement is approved for January is `superseded` in December and still the
+     * law; the replacement is `active` and is not yet. Refusing the first is an assistant that will
+     * not cite the law in force, and passing the second is one that cites next year's.
+     */
+    #[Test]
+    public function the_law_on_the_date_decides_and_not_the_status(): void
+    {
+        $version = new LegalRuleVersion;
+        $version->id = 7;
+        $version->status = LegalRuleVersion::SUPERSEDED;
+
+        self::assertSame(GroundingGate::GROUNDED, GroundingGate::decide($version, [11], true, governs: true)['state']);
+        self::assertSame(GroundingGate::NOT_IN_FORCE, GroundingGate::decide($version, [11], true, governs: false)['reason']);
+
+        $version->status = LegalRuleVersion::ACTIVE;
+        $early = GroundingGate::decide($version, [11], true, governs: false);
+
+        self::assertSame(GroundingGate::REFUSED, $early['state']);
+        self::assertSame(GroundingGate::NOT_IN_FORCE, $early['reason']);
+        self::assertStringContainsString('approved and does not apply on this date', $early['said']['en']);
+        self::assertStringContainsString('معتمدة ولا تسري في هذا التاريخ', $early['said']['ar']);
     }
 
     /** A rule in force with nothing cited behind it is the hallucinated-citation case. */

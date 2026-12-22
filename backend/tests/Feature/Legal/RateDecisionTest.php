@@ -246,6 +246,78 @@ final class RateDecisionTest extends TestCase
         self::assertArrayHasKey('vat.reduced', $group['gaps']);
     }
 
+    /**
+     * The standard rate says yes to everything, and the reduced one could not be asked because
+     * nobody classified the product. Settling on the standard rate would charge goods that may be
+     * the ones the reduced rate was written for.
+     */
+    #[Test]
+    public function a_different_rate_that_could_not_be_answered_leaves_the_sale_unsettled(): void
+    {
+        $this->sale('1000.000', ['product' => $this->aProduct($this->connectionId, category: null)]);
+
+        $this->categoryRule('0', 'All / Food', 'vat.reduced', publish: false);
+        $this->rateRule('5', 'vat.standard');
+
+        $group = $this->shapes()[0];
+
+        self::assertSame(RateDecision::NOT_SETTLED, $group['state']);
+        self::assertNull($group['rate']);
+        self::assertNull($group['rule_version_id']);
+        self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
+        self::assertStringContainsString('vat.reduced (0%)', (string) $group['reason']);
+        self::assertStringContainsString('vat.reduced (0%)', (string) $group['reason_ar']);
+        self::assertSame(['where'], $group['gaps']['vat.reduced']['inputs_unanswered']);
+    }
+
+    /** `5` and `5.0` are how two curators wrote one number. */
+    #[Test]
+    public function one_rate_written_two_ways_is_one_rate(): void
+    {
+        $this->sale('1000.000');
+
+        $this->rateRule('5', 'vat.standard', publish: false);
+        $this->rateRule('5.0', 'vat.services');
+
+        $group = $this->shapes()[0];
+
+        self::assertSame(RateDecision::DECIDED, $group['state']);
+        self::assertSame('5', $group['rate']);
+        self::assertSame(['vat.services'], $group['agreed_with']);
+    }
+
+    /**
+     * Two approved versions of a rule claiming the date are one rule that has not answered. What
+     * either of them would charge is what decides whether that matters.
+     */
+    #[Test]
+    public function a_rule_two_versions_of_which_claim_the_date_counts_as_unanswered(): void
+    {
+        $this->sale('1000.000');
+        $this->rateRule('5', 'vat.standard');
+
+        $same = $this->decision(contested: ['vat.reduced' => ['5', '5.0']])['groups'][0];
+        self::assertSame(RateDecision::DECIDED, $same['state']);
+
+        $other = $this->decision(contested: ['vat.reduced' => ['5', '0']])['groups'][0];
+        self::assertSame(RateDecision::NOT_SETTLED, $other['state']);
+        self::assertStringContainsString('vat.reduced (5%, 0%)', (string) $other['reason']);
+        self::assertSame(
+            ['two_versions_of_the_rule_claim_the_date'],
+            $other['gaps']['vat.reduced']['evidence_refused'],
+        );
+    }
+
+    /** Every answer names the published pack a person can look the rate up in. */
+    #[Test]
+    public function a_settled_sale_names_the_pack_version_its_rate_was_published_in(): void
+    {
+        $this->sale('1000.000');
+        $this->rateRule('5', 'vat.standard');
+
+        self::assertSame('2026.01', $this->shapes()[0]['pack_version']);
+    }
+
     // ── The grouping is derived from the question ─────────────────────────────────────
 
     #[Test]
@@ -310,6 +382,7 @@ final class RateDecisionTest extends TestCase
 
         self::assertSame([], $decision['groups']);
         self::assertSame(3, $decision['signatures']);
+        self::assertSame('300.000', $decision['sales']?->decimal(), 'what was sold is known either way');
         self::assertStringContainsString('more than the 2 this platform will classify', (string) $decision['problem']);
         self::assertNotSame('', trim((string) $decision['problem_ar']));
     }
@@ -393,14 +466,24 @@ final class RateDecisionTest extends TestCase
         );
     }
 
+    /**
+     * A period nobody has a rate for is not a period nothing was sold in, so the sales come back
+     * with what they came to and the reason beside them.
+     */
     #[Test]
-    public function with_no_rate_rule_in_force_nothing_is_classified_and_the_reason_says_so(): void
+    public function with_no_rate_rule_in_force_the_sales_come_back_and_none_of_them_is_settled(): void
     {
         $this->sale('1000.000');
 
         $decision = $this->decision();
+        $group = $decision['groups'][0];
 
-        self::assertSame([], $decision['groups']);
+        self::assertCount(1, $decision['groups']);
+        self::assertSame(RateDecision::NO_RULE_APPLIES, $group['state']);
+        self::assertNull($group['rate']);
+        self::assertSame('1000.000', $group['base']->decimal());
+        self::assertSame('1000.000', $decision['sales']?->decimal());
+        self::assertStringContainsString('No approved rule states a percentage rate', (string) $group['reason']);
         self::assertStringContainsString('No approved rule states a percentage rate', (string) $decision['problem']);
         self::assertNotSame('', trim((string) $decision['problem_ar']));
     }
@@ -433,9 +516,10 @@ final class RateDecisionTest extends TestCase
     }
 
     /**
-     * @return array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, problem: ?string, problem_ar: ?string}
+     * @param  array<string, list<string>>  $contested
+     * @return array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, sales: ?Metric, problem: ?string, problem_ar: ?string}
      */
-    private function decision(?int $maxSignatures = null): array
+    private function decision(?int $maxSignatures = null, array $contested = []): array
     {
         $engine = $maxSignatures === null ? new RateDecision : new RateDecision(null, $maxSignatures);
 
@@ -443,8 +527,9 @@ final class RateDecisionTest extends TestCase
             [$this->companyId],
             self::FROM,
             self::TO,
-            (new RulesInForce)->forJurisdiction((int) $this->jurisdiction->id, self::TO, [RuleOutcome::RATE]),
+            (new RulesInForce)->governingOn((int) $this->jurisdiction->id, self::TO, [RuleOutcome::RATE])['governing'],
             'KWD',
+            $contested,
         );
     }
 
