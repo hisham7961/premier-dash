@@ -43,7 +43,7 @@ final class DocumentLinks
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly DocumentRegister $documents,
-        private readonly ObligationRegistry $obligations = new ObligationRegistry,
+        private readonly ObligationRegistry $obligations,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -78,38 +78,43 @@ final class DocumentLinks
             }
         }
 
-        $link = DB::transaction(function () use ($document, $column, $target, $note, $asEvidence, $by): ?LegalDocumentLink {
+        [$link, $problems] = DB::transaction(function () use ($document, $column, $target, $note, $asEvidence, $by): array {
             // Held, so that two people linking the same paper to the same record make one link.
             LegalDocument::query()->whereKey($document->id)->lockForUpdate()->first();
 
             if (LegalDocumentLink::query()->where('legal_document_id', $document->id)->where($column, $target->getKey())->exists()) {
-                return null;
+                return [null, ['already_linked']];
             }
 
-            $link = LegalDocumentLink::query()->create([
+            if ($asEvidence && $target instanceof LegalObligation) {
+                // Offered, and it proves nothing until somebody accepts it. The file goes with it by
+                // its hash, so that one replaced later can be told from the one that was read.
+                [, $problems] = $this->obligations->recordEvidence($target, [
+                    'kind' => LegalObligationEvidence::DOCUMENT,
+                    // The document by number. Its title may name somebody.
+                    'reference' => sprintf('Document %1$d, version %2$d / المستند %1$d، الإصدار %2$d', $document->id, $document->version),
+                    'legal_document_id' => (int) $document->id,
+                    'occurred_on' => $document->issued_on?->toDateString(),
+                    'valid_until' => $document->expires_on?->toDateString(),
+                ], $by);
+
+                if ($problems !== []) {
+                    return [null, $problems];
+                }
+            }
+
+            return [LegalDocumentLink::query()->create([
                 'legal_entity_id' => (int) $document->legal_entity_id,
                 'legal_document_id' => (int) $document->id,
                 $column => (int) $target->getKey(),
                 'note' => $note === null || trim($note) === '' ? null : trim($note),
                 'linked_by' => $by->id,
                 'linked_at' => CarbonImmutable::now(),
-            ]);
-
-            if ($asEvidence && $target instanceof LegalObligation) {
-                $this->obligations->recordEvidence($target, [
-                    'kind' => LegalObligationEvidence::DOCUMENT,
-                    // The document by number and the file by hash. Its title may name somebody.
-                    'reference' => sprintf('Document %1$d, version %2$d / المستند %1$d، الإصدار %2$d', $document->id, $document->version),
-                    'description' => 'sha256 '.$document->attachment?->sha256,
-                    'occurred_on' => $document->issued_on?->toDateString(),
-                ], $by);
-            }
-
-            return $link;
+            ]), []];
         });
 
         if ($link === null) {
-            return [null, ['already_linked']];
+            return [null, $problems];
         }
 
         $this->audit->log('legal.document.linked', $document, [], [

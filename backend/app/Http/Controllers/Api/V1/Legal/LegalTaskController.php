@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
 use App\Models\Task;
@@ -52,7 +52,7 @@ class LegalTaskController extends Controller
 {
     public function __construct(
         private readonly TaskBoard $board,
-        private readonly AuditLogger $audit,
+        private readonly TaskTrail $trail,
     ) {}
 
     /** The board: what is open, who holds it, and how it stands against the statute. */
@@ -147,6 +147,9 @@ class LegalTaskController extends Controller
             ], 422);
         }
 
+        // The board hands back the task already open for this duty, and nothing was opened then.
+        $wasOpened = $task->wasRecentlyCreated;
+        $before = $this->trail->of($task);
         $assignmentProblems = [];
 
         if (($validated['assign_to'] ?? null) !== null) {
@@ -162,10 +165,11 @@ class LegalTaskController extends Controller
             }
         }
 
-        $this->audit->log('legal.task.opened', $task, [], [
-            'kind' => $task?->kind,
-            'obligation_id' => $subject->id,
-        ], $request->user());
+        if ($wasOpened) {
+            $this->trail->opened($task, $request->user(), ['obligation_id' => (int) $subject->id]);
+        } elseif ($this->trail->of($task) !== $before) {
+            $this->trail->changed($task, $before, $request->user(), 'legal.task.assigned');
+        }
 
         return response()->json([
             'data' => $this->present($task, $this->maySeeParties($request)),
@@ -199,6 +203,7 @@ class LegalTaskController extends Controller
 
         $problems = [];
         $current = $subject;
+        $before = $this->trail->of($subject);
 
         if (($validated['state'] ?? null) !== null) {
             [$moved, $stateProblems] = $this->board->move(
@@ -242,10 +247,7 @@ class LegalTaskController extends Controller
             ], 422);
         }
 
-        $this->audit->log('legal.task.updated', $current, [], array_filter([
-            'state' => $validated['state'] ?? null,
-            'progress_percent' => $validated['progress_percent'] ?? null,
-        ], static fn ($v): bool => $v !== null), $request->user());
+        $this->trail->changed($current, $before, $request->user());
 
         return response()->json(['data' => $this->present($current->fresh() ?? $current, $this->maySeeParties($request))]);
     }
@@ -278,25 +280,19 @@ class LegalTaskController extends Controller
             ], 422);
         }
 
+        $before = $this->trail->of($subject);
         [$assigned, $problems] = $this->board->assign($subject, $assignee, $actor);
 
-        if ($problems !== []) {
+        if ($problems !== [] || ! $assigned instanceof Task) {
             return response()->json([
                 'message' => __('legal.task_rejected'),
                 'problems' => $problems,
             ], 422);
         }
 
-        $this->audit->log('legal.task.assigned', $assigned, [], [
-            'assigned_to' => $assignee->id,
-        ], $actor);
+        $this->trail->changed($assigned, $before, $actor, 'legal.task.assigned');
 
-        return response()->json([
-            'data' => $this->present(
-                $assigned instanceof Task ? $assigned : $subject,
-                $this->maySeeParties($request),
-            ),
-        ]);
+        return response()->json(['data' => $this->present($assigned, $this->maySeeParties($request))]);
     }
 
     // ---------------------------------------------------------------- presentation

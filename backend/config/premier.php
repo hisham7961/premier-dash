@@ -210,6 +210,12 @@ return [
         // whether or not everything in it was read.
         'detector_row_limit' => (int) env('PREMIER_DETECTOR_ROW_LIMIT', 200),
         'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+        // Alerts by e-mail, once a mail service that actually sends is configured in
+        // config/mail.php. Off, and the `log` mailer is not counted as one: a person must not be
+        // able to choose a channel that reaches nobody.
+        'email_enabled' => (bool) env('NOTIFICATIONS_EMAIL_ENABLED', false),
+        // How long a legal notice may go unanswered before the people who can act are told again.
+        'escalate_after_hours' => (int) env('NOTIFICATIONS_ESCALATE_AFTER_HOURS', 48),
         // How much notice to give on an expiring lot when no threshold rule covers it.
         // Matches the schema default on inventory_thresholds.expiry_warning_days, so a
         // product with a rule and one without are judged by the same number until the
@@ -337,6 +343,13 @@ return [
     | would make the allowlist decorative.
     */
     'legal' => [
+        /*
+         * How many days before its due date an obligation with nothing to show for it is called at
+         * risk. A warning distance chosen here, not a notice period any law states, so every answer
+         * that used it says so.
+         */
+        'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
+
         'fetch' => [
             /*
              * The hosts this installation may fetch from. Exact lowercase names, matched against
@@ -373,6 +386,10 @@ return [
             // again on its schedule, and a burst of a thousand outbound requests from one tick is
             // how an installation gets itself rate-limited by a tax authority.
             'batch_size' => (int) env('LEGAL_MONITORING_BATCH_SIZE', 25),
+
+            // How long somebody has to read a changed text before the task to do so is late. Chosen
+            // here, not by any law.
+            'days_to_read_a_change' => (int) env('LEGAL_DAYS_TO_READ_A_CHANGE', 7),
 
             // How long after a check a source is due for another one.
             //

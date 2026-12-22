@@ -10,6 +10,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -291,7 +292,7 @@ class LegalEntityController extends Controller
     }
 
     /** Record a dated fact. */
-    public function recordFact(Request $request, int $entity): JsonResponse
+    public function recordFact(Request $request, int $entity, ReEvaluation $again): JsonResponse
     {
         /** @var User $actor */
         $actor = $request->user();
@@ -324,6 +325,8 @@ class LegalEntityController extends Controller
             'fact_key' => $fact->fact_key,
             'provenance' => $fact->provenance,
         ], $actor);
+
+        $again->afterFact(LegalEntity::query()->findOrFail($entity), (int) $fact->id, $actor);
 
         return response()->json(['data' => $this->presentFact($fact, $request)], 201);
     }

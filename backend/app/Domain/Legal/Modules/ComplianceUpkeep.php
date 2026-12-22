@@ -44,7 +44,7 @@ final readonly class ComplianceUpkeep
         return $this->context->runUnscoped(function () use ($entity, $now, $today): array {
             $erased = $this->retention->eraseWhatIsPast($entity, $today);
 
-            if ($entity->isPlanned() || ! $entity->isGoingConcern()) {
+            if (! $entity->isRegisteredAndLive()) {
                 return ['erased' => $erased, 'runs_opened' => 0, 'clocks_moved' => 0, 'requirements' => null];
             }
 

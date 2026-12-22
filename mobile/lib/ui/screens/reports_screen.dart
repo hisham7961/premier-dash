@@ -30,6 +30,9 @@ import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 
+/// The cadences that name a day of the month: the quarter's first month, and January.
+const _onADayOfTheMonth = ['monthly', 'quarterly', 'annual'];
+
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key, required this.auth, required this.filters, this.opening});
 
@@ -571,7 +574,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 _Chips(
                   label: strings('reports.cadenceLabel'),
                   options: [
-                    for (final c in const ['daily', 'weekly', 'monthly'])
+                    for (final c in const ['daily', 'weekly', ..._onADayOfTheMonth])
                       (id: c, label: strings('reports.cadence.$c')),
                   ],
                   selected: cadence,
@@ -586,7 +589,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     onSelect: (value) => refresh(() => weekday = int.parse(value)),
                   ),
                 ],
-                if (cadence == 'monthly') ...[
+                if (_onADayOfTheMonth.contains(cadence)) ...[
                   const SizedBox(height: 12),
                   // Capped at the 28th, because a schedule set for the 31st would skip
                   // February in silence and read as a schedule that broke.
@@ -651,7 +654,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         cadence: cadence,
         hour: hour,
         weekday: cadence == 'weekly' ? weekday : null,
-        dayOfMonth: cadence == 'monthly' ? day : null,
+        dayOfMonth: _onADayOfTheMonth.contains(cadence) ? day : null,
         definition: _definition,
       );
       if (!mounted) return;
@@ -1207,6 +1210,8 @@ class _DeliveryTile extends StatelessWidget {
         'day': strings('weekday.${row.weekday ?? 0}'),
         'at': at,
       }),
+      'quarterly' => strings('reports.cadenceQuarterly', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
+      'annual' => strings('reports.cadenceAnnual', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
       _ => strings('reports.cadenceMonthly', {'day': '${row.dayOfMonth ?? 1}', 'at': at}),
     };
 

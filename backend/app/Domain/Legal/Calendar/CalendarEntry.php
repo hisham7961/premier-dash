@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Calendar;
+
+/**
+ * One date that already stands on a record, or the place where one should be.
+ *
+ * It points at the record and copies nothing out of it but the day, so correcting the record corrects
+ * the calendar.
+ */
+final readonly class CalendarEntry
+{
+    /**
+     * @param  string  $kind  what sort of record it is
+     * @param  string  $moment  what the day is for that record
+     * @param  string|null  $on  the calendar day where it falls, or null where it cannot be worked out
+     * @param  string|null  $because  why it stands as it does
+     * @param  array{en: ?string, ar: ?string}  $title
+     * @param  bool  $namesSomebody  its title can name a person or another company
+     */
+    public function __construct(
+        public string $kind,
+        public int $id,
+        public string $moment,
+        public ?string $on,
+        public string $standing,
+        public ?string $because,
+        public array $title,
+        public ?int $legalEntityId = null,
+        public ?int $companyId = null,
+        public ?int $jurisdictionId = null,
+        public ?string $zone = null,
+        public ?string $link = null,
+        public ?int $holderId = null,
+        public ?int $ruleVersionId = null,
+        public bool $settled = false,
+        public bool $namesSomebody = false,
+    ) {}
+
+    /** What tells this day from every other, across records and across one record's several days. */
+    public function key(): string
+    {
+        return $this->kind.':'.$this->id.':'.$this->moment;
+    }
+}

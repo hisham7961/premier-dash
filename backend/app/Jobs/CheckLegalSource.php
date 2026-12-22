@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
 use App\Models\LegalSource;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Look at one legal source and write down what came back. V4 §8's change monitoring.
@@ -111,17 +113,32 @@ class CheckLegalSource implements ShouldBeUnique, ShouldQueue
              * A candidate amendment. Said plainly in the log, in the words the platform will keep
              * using: a *difference*, not an amendment, and a review task rather than a finding.
              *
-             * Deliberately not a notification yet. §9's obligation lifecycle is where a legal change
-             * becomes something a person is asked to act on, and raising an alert from here would
-             * put the AI's reading in front of a reviewer before the review queue exists to hold it.
-             * The row is in `legal_source_checks` with `changed = true` and `reviewed_at = null`, and
-             * the partial index is built for the query that lists them.
+             * No notice is sent from here. The registry has opened the change and given somebody the
+             * task of reading it; the alert pass tells them, and says so again if nobody acts.
              */
             Log::channel('security')->info('legal.source_text_differs', [
                 'source_id' => $source->id,
                 'check_id' => $check->id,
                 'compared_to_version_id' => $check->compared_to_version_id,
             ]);
+        }
+    }
+
+    /**
+     * A look that was cut off is a look that did not complete, and is recorded as one.
+     *
+     * Otherwise the source would keep the health it had before, and a night on which nothing could be
+     * read would look like a night on which nothing changed.
+     */
+    public function failed(?Throwable $e): void
+    {
+        $source = LegalSource::find($this->sourceId);
+
+        if ($source !== null) {
+            app(SourceRegistry::class)->recordFetch(
+                $source,
+                FetchOutcome::refused('did_not_complete', null, $source->url, 0, 'the check was cut off'),
+            );
         }
     }
 }

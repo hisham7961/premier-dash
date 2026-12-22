@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Legal\Guardrails\FindingReader;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -45,6 +47,10 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
             'legal' => $app->make(LegalSearch::class)->definitions(...),
         ]));
+
+        // The one set of file readers and the one screen for text that addresses an assistant, both of
+        // which belong to the uploader's module. `Domain\Legal` names what it needs and not where it is.
+        $this->app->bind(ReadsSourceText::class, LegalTextReader::class);
     }
 
     public function boot(): void

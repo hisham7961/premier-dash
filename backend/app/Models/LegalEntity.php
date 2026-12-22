@@ -46,13 +46,13 @@ class LegalEntity extends Model
 
     public const KIND_PLANNED = 'planned';
 
-    /** The statuses of a business that still exists. */
-    private const GOING_CONCERN = ['active', 'dormant', 'suspended', 'liquidating'];
-
     public const KINDS = [self::KIND_REGISTERED, self::KIND_PLANNED];
 
     /** §18's lifecycle. Dissolution is recorded; a row is never deleted to represent it. */
     public const STATUSES = ['draft', 'active', 'dormant', 'suspended', 'liquidating', 'dissolved'];
+
+    /** Still a going concern: neither dissolved nor a draft nobody finished entering. */
+    public const LIVE = ['active', 'dormant', 'suspended', 'liquidating'];
 
     protected $table = 'legal_entities';
 
@@ -121,13 +121,13 @@ class LegalEntity extends Model
     /** Still a going concern: not dissolved, not a draft nobody finished entering. */
     public function scopeLive(Builder $query): Builder
     {
-        return $query->whereIn('status', self::GOING_CONCERN);
+        return $query->whereIn('status', self::LIVE);
     }
 
-    /** What {@see self::scopeLive()} asks of a query, asked of one row. */
-    public function isGoingConcern(): bool
+    /** What the two scopes above ask of a query, asked of one row. */
+    public function isRegisteredAndLive(): bool
     {
-        return in_array($this->status, self::GOING_CONCERN, true);
+        return $this->kind === self::KIND_REGISTERED && in_array($this->status, self::LIVE, true);
     }
 
     public function isPlanned(): bool

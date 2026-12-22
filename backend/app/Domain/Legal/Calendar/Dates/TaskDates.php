@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Calendar\Dates;
+
+use App\Domain\Legal\Calendar\CalendarEntry;
+use App\Domain\Legal\Calendar\CalendarSpan;
+use App\Domain\Legal\Calendar\DatedRecords;
+use App\Domain\Legal\Calendar\DateStanding;
+use App\Models\Task;
+use Illuminate\Database\Eloquent\Builder;
+
+/** The day the team gave itself for a piece of work. Never the day the law gives. */
+final class TaskDates implements DatedRecords
+{
+    public function kind(): string
+    {
+        return 'task';
+    }
+
+    public function between(CalendarSpan $span): iterable
+    {
+        $tasks = $span->on(
+            $span->ofTheEntity(Task::query())
+                ->when(! $span->withSettled, fn (Builder $q): Builder => $q->live()),
+            'target_on',
+        )->orderBy('target_on')->orderBy('id')->get();
+
+        foreach ($tasks as $task) {
+            yield new CalendarEntry(
+                kind: $this->kind(),
+                id: (int) $task->id,
+                moment: 'aimed_for',
+                on: $task->target_on->toDateString(),
+                standing: DateStanding::OURS,
+                because: 'the_team_chose_it',
+                // Written once, by whoever opened it, in whichever language they work in.
+                title: ['en' => $task->title, 'ar' => $task->title],
+                legalEntityId: $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+                companyId: $task->company_id === null ? null : (int) $task->company_id,
+                jurisdictionId: $task->jurisdiction_id === null ? null : (int) $task->jurisdiction_id,
+                link: '/legal/inbox?task='.$task->id,
+                holderId: $task->assigned_to === null ? null : (int) $task->assigned_to,
+                settled: $task->isSettled(),
+                namesSomebody: $task->kind === Task::RISK_CORRECTIVE_ACTION,
+            );
+        }
+    }
+
+    public function withoutADate(CalendarSpan $span): iterable
+    {
+        return [];
+    }
+}

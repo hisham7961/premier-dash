@@ -36,6 +36,21 @@ final class RecordQuestion
     ): array {
         $declared = is_array($version->inputs) ? $version->inputs : [];
 
+        return self::answer($version, $declared, ...self::gather($declared, $values, $entity, $asOf));
+    }
+
+    /**
+     * Everything the rule is given, protected values among it, and why each missing one is missing.
+     *
+     * For a caller that seals what was read. Whatever is served or kept readable takes `held` from
+     * {@see self::ask()} instead.
+     *
+     * @param  array<string, mixed>  $declared  the version's own inputs
+     * @param  array<string, mixed>  $values  keyed by {@see RecordAttribute}
+     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     */
+    public static function gather(array $declared, array $values, ?LegalEntity $entity, CarbonImmutable $asOf): array
+    {
         [$evidence, $gaps] = RecordEvidence::gather($declared, $values);
 
         if ($entity instanceof LegalEntity) {
@@ -50,7 +65,7 @@ final class RecordQuestion
             $gaps += $unknown;
         }
 
-        return self::answer($version, $declared, $evidence, $gaps);
+        return [$evidence, $gaps];
     }
 
     /**

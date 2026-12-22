@@ -54,9 +54,13 @@ final class PushScopeTest extends TestCase
         $this->second = $second->id;
     }
 
+    /**
+     * Holds the permission the alert's own type costs. The type is asked for at send time now, as the
+     * company is, so a recipient without it would be refused for that and not for what is under test.
+     */
     private function recipient(array $companies): User
     {
-        return $this->userWith([Permissions::DASHBOARD_VIEW], $companies);
+        return $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], $companies);
     }
 
     private function device(User $user): DeviceToken
@@ -133,6 +137,22 @@ final class PushScopeTest extends TestCase
         self::assertSame(0, $transport->sendCount, 'the alert went to the phone anyway');
         self::assertSame('no_longer_permitted', $notification->refresh()->push_result);
         self::assertNull($notification->push_sent_at);
+    }
+
+    /** The same rule for the other half of the grant: the permission the alert's type costs. */
+    #[Test]
+    public function a_push_is_not_sent_once_the_permission_behind_its_type_is_withdrawn(): void
+    {
+        $recipient = $this->userWith([Permissions::DASHBOARD_VIEW], [$this->first]);
+        $this->device($recipient);
+
+        $notification = $this->notification($recipient, $this->first);
+
+        $transport = $this->transport();
+        (new SendPushNotification((int) $notification->id))->handle($transport);
+
+        self::assertSame(0, $transport->sendCount, 'a sales alert went to somebody who may not read sales');
+        self::assertSame('no_longer_permitted', $notification->refresh()->push_result);
     }
 
     /** The control: a company the recipient still holds is still pushed. */

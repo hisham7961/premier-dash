@@ -36,7 +36,7 @@ class ReportScheduleRequest extends FormRequest
             // Capped at the 28th so that every month has the day: a schedule set for the
             // 31st would skip February entirely, which reads as a schedule that broke.
             'day_of_month' => [
-                'required_if:cadence,monthly', 'nullable', 'integer',
+                'required_if:cadence,'.implode(',', ReportSchedule::ON_A_DAY_OF_THE_MONTH), 'nullable', 'integer',
                 'min:1', 'max:'.ReportSchedule::LAST_SAFE_DAY,
             ],
             'enabled' => ['sometimes', 'boolean'],
@@ -61,7 +61,7 @@ class ReportScheduleRequest extends FormRequest
     {
         return [
             'weekday.required_if' => 'A weekly report needs a day of the week.',
-            'day_of_month.required_if' => 'A monthly report needs a day of the month.',
+            'day_of_month.required_if' => 'A report that repeats by the month, the quarter or the year needs a day of the month.',
             'day_of_month.max' => 'Choose a day from 1 to 28, so that every month has it.',
         ];
     }

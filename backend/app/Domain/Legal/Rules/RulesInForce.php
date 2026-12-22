@@ -9,6 +9,7 @@ use App\Models\CountryPackVersion;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -75,6 +76,13 @@ final class RulesInForce
      *
      * Every version comes back with its rule, its pack version and its pack already read.
      *
+     * ## Two clocks
+     *
+     * `$date` is when the law speaks. `$knownAt` is when this platform is asked: given a past
+     * instant, the answer is the one it would have given then, before whatever it has learned since.
+     * Both are needed to explain an old filing, because "that was the law" and "that was what we
+     * knew of the law" are different defences.
+     *
      * @param  list<string>  $kinds  `RuleOutcome` kinds the caller can act on
      * @param  ?Closure(LegalRule, LegalRuleVersion): bool  $about  which of them the question is about
      * @return array{
@@ -82,9 +90,9 @@ final class RulesInForce
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
      * }
      */
-    public function governingOn(int $jurisdictionId, string $date, array $kinds, ?Closure $about = null): array
+    public function governingOn(int $jurisdictionId, string $date, array $kinds, ?Closure $about = null, ?CarbonInterface $knownAt = null): array
     {
-        $history = $this->historyOf($jurisdictionId, $kinds);
+        $history = $this->historyOf($jurisdictionId, $kinds, $knownAt);
 
         return self::only($this->settledOn($history, $date), self::byId($history), $about);
     }
@@ -241,15 +249,18 @@ final class RulesInForce
      * @param  list<string>  $kinds
      * @return array{
      *     packs: array<int, CountryPackVersion>,
+     *     pack_replaced_by: array<int, ?int>,
+     *     withdrawn: array<int, bool>,
      *     rules: list<LegalRuleVersion>,
      *     replaced_by: array<int, ?int>,
      * }
      */
-    private function historyOf(int $jurisdictionId, array $kinds): array
+    private function historyOf(int $jurisdictionId, array $kinds, ?CarbonInterface $knownAt = null): array
     {
         return $this->read(
             CountryPack::query()->where('jurisdiction_id', $jurisdictionId),
             LegalRule::query()->whereIn('kind', $kinds),
+            $knownAt,
         );
     }
 
@@ -258,16 +269,23 @@ final class RulesInForce
      * chain with a link missing in the middle is two chains, and two chains is an ambiguity nobody
      * created.
      *
+     * With an instant, whatever was put in force after it is left out, and so is every replacement
+     * and withdrawal made after it. A version whose day of activation nobody recorded was not known
+     * on any past day this can vouch for, so it is left out as well.
+     *
      * @param  Builder<CountryPack>  $among
      * @param  Builder<LegalRule>  $asked
      * @return array{
      *     packs: array<int, CountryPackVersion>,
+     *     pack_replaced_by: array<int, ?int>,
+     *     withdrawn: array<int, bool>,
      *     rules: list<LegalRuleVersion>,
      *     replaced_by: array<int, ?int>,
      * }
      */
-    private function read(Builder $among, Builder $asked): array
+    private function read(Builder $among, Builder $asked, ?CarbonInterface $knownAt = null): array
     {
+        $known = static fn (mixed $at): bool => $knownAt === null || ($at !== null && $at <= $knownAt);
         $packs = $among->real()->get()->keyBy('id');
         $rules = $asked->whereIn('country_pack_id', $packs->modelKeys())->get()->keyBy('id');
         $packVersions = [];
@@ -276,7 +294,9 @@ final class RulesInForce
             ->whereIn('country_pack_id', $packs->modelKeys())
             ->whereIn('status', CountryPackVersion::READABLE)
             ->get() as $packVersion) {
-            $packVersions[(int) $packVersion->id] = $packVersion->setRelation('pack', $packs[$packVersion->country_pack_id]);
+            if ($known($packVersion->activated_at)) {
+                $packVersions[(int) $packVersion->id] = $packVersion->setRelation('pack', $packs[$packVersion->country_pack_id]);
+            }
         }
 
         $versions = [];
@@ -287,6 +307,10 @@ final class RulesInForce
             ->whereIn('status', LegalRuleVersion::READABLE)
             ->orderBy('id')
             ->get() as $version) {
+            if (! $known($version->activated_at)) {
+                continue;
+            }
+
             /** @var LegalRule $rule */
             $rule = $rules[$version->legal_rule_id];
             $version->setRelation('rule', $rule);
@@ -294,26 +318,42 @@ final class RulesInForce
             $versions[] = $version;
         }
 
-        $replacedBy = [];
-
-        $links = LegalRuleVersion::query()
+        $chain = LegalRuleVersion::query()
             ->whereIn('legal_rule_id', array_unique(array_map(
                 static fn (LegalRuleVersion $version): int => (int) $version->legal_rule_id,
                 $versions,
             )))
-            ->pluck('superseded_by_id', 'id');
+            ->get(['id', 'superseded_by_id', 'activated_at'])
+            ->keyBy('id');
 
-        foreach ($links as $id => $successor) {
-            $replacedBy[(int) $id] = $successor === null ? null : (int) $successor;
+        $replacedBy = [];
+
+        foreach ($chain as $link) {
+            $successor = $link->superseded_by_id === null ? null : (int) $link->superseded_by_id;
+            $replacedBy[(int) $link->id] = $successor !== null && $known($chain->get($successor)?->activated_at) ? $successor : null;
         }
 
-        return ['packs' => $packVersions, 'rules' => $versions, 'replaced_by' => $replacedBy];
+        $packReplacedBy = $withdrawn = [];
+
+        foreach ($packVersions as $id => $pack) {
+            $successor = $pack->superseded_by_id === null ? null : (int) $pack->superseded_by_id;
+            $packReplacedBy[$id] = $successor !== null && ($knownAt === null || isset($packVersions[$successor])) ? $successor : null;
+            $withdrawn[$id] = $pack->wasWithdrawn() && $known($pack->withdrawn_at);
+        }
+
+        return [
+            'packs' => $packVersions,
+            'pack_replaced_by' => $packReplacedBy,
+            'withdrawn' => $withdrawn,
+            'rules' => $versions,
+            'replaced_by' => $replacedBy,
+        ];
     }
 
     /**
      * Every date strictly inside a window where a version or its pack opens or has just closed.
      *
-     * @param  array{packs: array<int, CountryPackVersion>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
+     * @param  array{packs: array<int, CountryPackVersion>, pack_replaced_by: array<int, ?int>, withdrawn: array<int, bool>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
      * @return list<string>
      */
     private static function edgesWithin(array $history, string $from, string $to): array
@@ -371,7 +411,7 @@ final class RulesInForce
     }
 
     /**
-     * @param  array{packs: array<int, CountryPackVersion>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
+     * @param  array{packs: array<int, CountryPackVersion>, pack_replaced_by: array<int, ?int>, withdrawn: array<int, bool>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
      * @return array<int, LegalRuleVersion>
      */
     private static function byId(array $history): array
@@ -388,7 +428,7 @@ final class RulesInForce
     /**
      * One date, answered from a history already read.
      *
-     * @param  array{packs: array<int, CountryPackVersion>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
+     * @param  array{packs: array<int, CountryPackVersion>, pack_replaced_by: array<int, ?int>, withdrawn: array<int, bool>, rules: list<LegalRuleVersion>, replaced_by: array<int, ?int>}  $history
      * @return array{
      *     governing: list<array{0: LegalRule, 1: LegalRuleVersion}>,
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>,
@@ -396,11 +436,6 @@ final class RulesInForce
      */
     private function settledOn(array $history, string $date): array
     {
-        $packLinks = array_map(
-            static fn (CountryPackVersion $pack): ?int => $pack->superseded_by_id === null ? null : (int) $pack->superseded_by_id,
-            $history['packs'],
-        );
-
         /** @var array<int, array<int, true>> $carried which rules each pack version carries */
         $carried = [];
 
@@ -419,7 +454,7 @@ final class RulesInForce
                 continue;
             }
 
-            foreach (self::successorsOf((int) $pack->id, $packLinks) as $later) {
+            foreach (self::successorsOf((int) $pack->id, $history['pack_replaced_by']) as $later) {
                 $replacement = $history['packs'][$later] ?? null;
 
                 if ($replacement?->spokeOn($date) === true && ! isset($carried[$later][$rule])) {
@@ -471,7 +506,7 @@ final class RulesInForce
                 continue;
             }
 
-            if (! $history['packs'][(int) $leaders[0]->country_pack_version_id]->wasWithdrawn()) {
+            if (! $history['withdrawn'][(int) $leaders[0]->country_pack_version_id]) {
                 $governing[] = [$rule, $leaders[0]];
             }
         }
@@ -554,13 +589,6 @@ final class RulesInForce
             return false;
         }
 
-        // Through the expression's own canonical digest, so a JSON column returning its keys in
-        // another order is not a change of law. `5` against `5.0` does read as one, deliberately:
-        // that costs a reader one look, and the reverse mistake costs them a wrong figure.
-        $said = static fn (LegalRuleVersion $version): string => RuleExpression::digest(
-            [$version->expression, $version->inputs, $version->outcome],
-        );
-
-        return $said($byId[$old[0]]) === $said($byId[$new[0]]);
+        return $byId[$old[0]]->saysTheSameAs($byId[$new[0]]);
     }
 }

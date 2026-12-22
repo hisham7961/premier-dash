@@ -128,12 +128,18 @@ class AiAttachment extends Model
     /**
      * The legal person this file belongs to, where no conversation does.
      *
-     * Exactly one of these two is set; see the CHECK in the migration that made
+     * Exactly one owner is set; see the CHECK in the migration that made
      * `ai_conversation_id` nullable for why that is a constraint rather than a convention.
      */
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    /** The published source this file is a copy of, where neither of the other two owns it. */
+    public function legalSource(): BelongsTo
+    {
+        return $this->belongsTo(LegalSource::class, 'legal_source_id');
     }
 
     /**

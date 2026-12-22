@@ -173,10 +173,29 @@ final class Attachments
     }
 
     /**
+     * Take in an official text somebody downloaded themselves, and attach it to its legal source.
+     *
+     * The same intake as every other file. A published law belongs to no company, so the row names
+     * none and everybody who may read the source may read it.
+     *
+     * @throws AttachmentRefused
+     */
+    public function storeForLegalSource(int $legalSourceId, User $user, UploadedFile $file): AiAttachment
+    {
+        return $this->ingest(
+            $file,
+            $user,
+            [],
+            sprintf('legal-sources/%d', $legalSourceId),
+            ['legal_source_id' => $legalSourceId],
+        );
+    }
+
+    /**
      * The one path from an uploaded file to bytes on the private disk and a row describing them.
      *
      * Every step either refuses or records, in the order the class docblock sets out. `$owner` is
-     * the only thing that differs between the two callers, and a database CHECK requires exactly
+     * the only thing that differs between the callers, and a database CHECK requires exactly
      * one owner column to be set — a row with neither would be a file nothing reaches and
      * nothing deletes, and a row with both would be a file reachable through two grants.
      *

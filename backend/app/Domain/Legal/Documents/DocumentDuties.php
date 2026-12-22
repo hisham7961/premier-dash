@@ -36,7 +36,7 @@ final class DocumentDuties
 
     public function __construct(
         private readonly LegalEntityContext $entities,
-        private readonly ObligationRegistry $obligations = new ObligationRegistry,
+        private readonly ObligationRegistry $obligations,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 

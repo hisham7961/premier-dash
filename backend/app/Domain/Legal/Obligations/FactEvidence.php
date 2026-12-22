@@ -256,6 +256,44 @@ final class FactEvidence
     }
 
     /**
+     * Which dated rows the declared inputs were answered from, by id.
+     *
+     * What an evaluation keeps so that somebody can find the facts it rested on. Ids and kinds
+     * only: the kind says where to look, and what the row holds is read there by somebody allowed
+     * to. A kind that is itself disclosive names no rows, because a list of four ids says how many
+     * shareholders there are.
+     *
+     * @param  array<string, mixed>  $declared
+     * @return list<array{input: string, fact_key: string, fact_ids: list<int>, withheld: bool}>
+     */
+    public static function rowsRead(LegalEntity $entity, array $declared, CarbonImmutable $asOf): array
+    {
+        $read = [];
+
+        foreach ($declared as $name => $input) {
+            $key = is_array($input) ? (string) ($input['fact_key'] ?? '') : '';
+
+            if (! is_string($name) || $key === '' || ($input['source'] ?? '') !== RuleInputs::FROM_FACT || ! LegalFactKey::exists($key)) {
+                continue;
+            }
+
+            $withheld = LegalFactKey::isSensitive($key);
+
+            $read[] = [
+                'input' => $name,
+                'fact_key' => $key,
+                'fact_ids' => $withheld ? [] : array_map(
+                    static fn (LegalEntityFact $fact): int => (int) $fact->id,
+                    self::factsFor($entity, $key, $asOf),
+                ),
+                'withheld' => $withheld,
+            ];
+        }
+
+        return $read;
+    }
+
+    /**
      * One `derived`-sourced input, computed or explained.
      *
      * A derived input names the figure it means and the window it means it over, and either can

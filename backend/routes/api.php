@@ -66,6 +66,7 @@ use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalArrangementController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
+use App\Http\Controllers\Api\V1\Legal\LegalCalendarController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
@@ -78,6 +79,8 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
+use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
@@ -105,8 +108,17 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
+use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
+use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
+use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
+use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
+use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
+use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
 use App\Http\Controllers\Api\V1\Legal\SanctionsController;
+use App\Http\Controllers\Api\V1\Legal\SourceChangeController;
+use App\Http\Controllers\Api\V1\Legal\SourceTextController;
+use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1026,6 +1038,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::prefix('notifications')->name('notifications.')->group(function (): void {
             Route::get('/', [NotificationController::class, 'index'])->name('index');
             Route::post('read', [NotificationController::class, 'markRead'])->name('read');
+            // Resolved by the controller and not by the route, because a notice this reader may no
+            // longer read has to be absent here exactly as it is absent from the list.
+            Route::post('{notification}/acknowledge', [NotificationController::class, 'acknowledge'])
+                ->whereNumber('notification')->name('acknowledge');
             Route::delete('{notification}', [NotificationController::class, 'destroy'])
                 ->whereNumber('notification')->name('destroy');
 
@@ -1784,12 +1800,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{source}/checks', [LegalSourceController::class, 'checks'])
                         ->whereNumber('source')->name('checks');
 
+                    // The copies held, how each one came, and the words of one of them.
+                    Route::get('{source}/texts', [SourceTextController::class, 'index'])
+                        ->whereNumber('source')->name('texts.index');
+                    Route::get('{source}/texts/{text}', [SourceTextController::class, 'show'])
+                        ->whereNumber('source')->whereNumber('text')->name('texts.show');
+
+                    // Texts a person has to bring, and what is on record country by country.
+                    Route::get('requests', [SourceTextController::class, 'requests'])->name('requests');
+                    Route::get('coverage', [SourceTextController::class, 'coverage'])->name('coverage');
+
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [LegalSourceController::class, 'store'])->name('store');
                         Route::patch('{source}', [LegalSourceController::class, 'update'])
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+                        Route::post('{source}/texts', [SourceTextController::class, 'store'])
+                            ->whereNumber('source')->name('texts.store');
+                        Route::put('{source}/reader', [LegalSourceController::class, 'nameReader'])
+                            ->whereNumber('source')->name('reader');
 
                         // Acknowledging a detected difference. The curator's permission and not
                         // `legal.approve_rules`, because it puts no text in force: it records that
@@ -1801,6 +1831,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                     Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        // Signing for everything on record for one country. Asked for by anybody who
+                        // may approve; given only by somebody who states what qualifies them.
+                        Route::post('coverage/{jurisdiction}/certification', [SourceTextController::class, 'requestCertification'])
+                            ->whereNumber('jurisdiction')->name('coverage.certification');
+                        Route::middleware('reauth')->post('coverage/{jurisdiction}/certify', [SourceTextController::class, 'certify'])
+                            ->whereNumber('jurisdiction')->name('coverage.certify');
+
                         Route::post('{source}/review', [LegalSourceController::class, 'review'])
                             ->whereNumber('source')->name('review');
                         Route::post('{source}/versions/{version}/acceptance', [LegalSourceController::class, 'requestAcceptance'])
@@ -1826,6 +1863,65 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('fetch-permission');
                     });
                 });
+
+                /*
+                 * Differences found in official texts, and what a person decided about each.
+                 *
+                 *   `legal.view`                   read them, with the comparison and whom they concern.
+                 *   `legal.manage_jurisdictions`   say what kind of change it is, record the new text,
+                 *                                  propose what to do about it.
+                 *   `legal.approve_rules`          decide. A recent sign-in too, because the decision
+                 *                                  is what a later rule is defended with.
+                 *
+                 * Nothing here changes a rule: that is done on the rule, with its own approval.
+                 */
+                Route::prefix('changes')->name('changes.')->group(function (): void {
+                    Route::get('/', [SourceChangeController::class, 'index'])->name('index');
+                    Route::get('forthcoming', [SourceChangeController::class, 'forthcoming'])->name('forthcoming');
+                    Route::get('{change}', [SourceChangeController::class, 'show'])
+                        ->whereNumber('change')->name('show');
+                    Route::get('{change}/impact', [SourceChangeController::class, 'impact'])
+                        ->whereNumber('change')->name('impact');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::patch('{change}', [SourceChangeController::class, 'update'])
+                            ->whereNumber('change')->name('update');
+                        Route::post('{change}/version', [SourceChangeController::class, 'recordVersion'])
+                            ->whereNumber('change')->name('version');
+                        Route::post('{change}/recommendations', [SourceChangeController::class, 'recommend'])
+                            ->whereNumber('change')->name('recommendations.store');
+                        Route::post('{change}/decision', [SourceChangeController::class, 'requestDecision'])
+                            ->whereNumber('change')->name('decision');
+                    });
+
+                    Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        Route::post('{change}/recommendations/{recommendation}/accept', [SourceChangeController::class, 'acceptRecommendation'])
+                            ->whereNumber('change')->whereNumber('recommendation')->name('recommendations.accept');
+                        Route::post('{change}/recommendations/{recommendation}/reject', [SourceChangeController::class, 'rejectRecommendation'])
+                            ->whereNumber('change')->whereNumber('recommendation')->name('recommendations.reject');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{change}/accept', [SourceChangeController::class, 'accept'])
+                                ->whereNumber('change')->name('accept');
+                            Route::post('{change}/refuse', [SourceChangeController::class, 'refuse'])
+                                ->whereNumber('change')->name('refuse');
+                        });
+                    });
+                });
+
+                // Which rule spoke on a day, as this platform knew it then, and where two disagree.
+                Route::get('rules/in-force', [RuleStandingController::class, 'inForce'])->name('rules.in-force');
+                Route::get('rules/conflicts', [RuleStandingController::class, 'conflicts'])->name('rules.conflicts');
+
+                /*
+                 * The passes over each entity, and what was settled under a rule that has moved since.
+                 * Both are read through the entity, so another entity's are not there.
+                 */
+                Route::get('monitoring/runs', [MonitoringRunController::class, 'index'])->name('monitoring.runs');
+                Route::get('restatements', [MonitoringRunController::class, 'restatements'])->name('restatements.index');
+                Route::middleware('permission:legal.approve_actions')
+                    ->post('restatements/{restatement}/answer', [MonitoringRunController::class, 'answer'])
+                    ->whereNumber('restatement')->name('restatements.answer');
 
                 /*
                  * §6's compliance packs and §7's rules — what this platform actually holds about a
@@ -1963,6 +2059,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 });
 
                 /*
+                 * Whether each duty is met, on what evidence, since when, and what nobody knows.
+                 *
+                 * Read only, and derived on every read. Bound through the model's own scope, so an
+                 * entity out of this reader's reach answers 404. The two registers have addresses of
+                 * their own because each is a list of work and is read without the rest.
+                 */
+                Route::prefix('status')->name('status.')->group(function (): void {
+                    Route::get('/', [ObligationStatusController::class, 'index'])->name('index');
+                    Route::get('{legalEntity}', [ObligationStatusController::class, 'show'])
+                        ->whereNumber('legalEntity')->name('show');
+                    Route::get('{legalEntity}/missing', [ObligationStatusController::class, 'missing'])
+                        ->whereNumber('legalEntity')->name('missing');
+                    Route::get('{legalEntity}/uncovered', [ObligationStatusController::class, 'uncovered'])
+                        ->whereNumber('legalEntity')->name('uncovered');
+                });
+
+                /*
                  * §9's obligations: what each entity owes, why, and what has been done about it.
                  *
                  * Scoped by `LegalEntityScope` on the model rather than by a clause here, so an
@@ -1989,11 +2102,51 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{obligation}', [LegalObligationController::class, 'show'])
                         ->whereNumber('obligation')->name('show');
 
+                    // Every answer it was ever given, and any one of them worked out again.
+                    Route::get('{obligation}/evaluations', [ObligationStatusController::class, 'history'])
+                        ->whereNumber('obligation')->name('evaluations.index');
+                    Route::get('{obligation}/evaluations/{evaluation}/replay', [ObligationStatusController::class, 'replay'])
+                        ->whereNumber('obligation')->whereNumber('evaluation')->name('evaluations.replay');
+
+                    // Open to a reader, because the person asked to step in need not be somebody who
+                    // manages obligations. The desk refuses anybody but them.
+                    Route::post('{obligation}/escalations/{escalation}/answer', [ObligationWorkController::class, 'answer'])
+                        ->whereNumber('obligation')->whereNumber('escalation')->name('escalations.answer');
+
+                    // Deciding on a judgement that replaces the worked-out status is an approval, and
+                    // costs what every approval of an action costs.
+                    Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                        Route::post('{obligation}/overrides/{override}/approve', [ObligationOverrideController::class, 'approve'])
+                            ->middleware('reauth')
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.approve');
+                        Route::post('{obligation}/overrides/{override}/reject', [ObligationOverrideController::class, 'reject'])
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.reject');
+                    });
+
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                         Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
                             ->whereNumber('obligation')->name('evidence.store');
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
+
+                        foreach (['accept', 'reject', 'withdraw', 'hold', 'release'] as $decision) {
+                            Route::post('{obligation}/evidence/{evidence}/'.$decision, [ObligationEvidenceController::class, $decision])
+                                ->whereNumber('obligation')->whereNumber('evidence')->name('evidence.'.$decision);
+                        }
+
+                        Route::post('{obligation}/overrides', [ObligationOverrideController::class, 'store'])
+                            ->whereNumber('obligation')->name('overrides.store');
+                        Route::post('{obligation}/overrides/{override}/end', [ObligationOverrideController::class, 'end'])
+                            ->whereNumber('obligation')->whereNumber('override')->name('overrides.end');
+
+                        Route::get('{obligation}/people', [ObligationWorkController::class, 'people'])
+                            ->whereNumber('obligation')->name('people');
+                        Route::post('{obligation}/assign', [ObligationWorkController::class, 'assign'])
+                            ->whereNumber('obligation')->name('assign');
+                        Route::post('{obligation}/progress', [ObligationWorkController::class, 'progress'])
+                            ->whereNumber('obligation')->name('progress');
+                        Route::post('{obligation}/escalate', [ObligationWorkController::class, 'escalate'])
+                            ->whereNumber('obligation')->name('escalate');
 
                         // Opening work is done from the obligation it is about, never from a generic
                         // route taking a subject type and id: `TaskBoard::scopeOf()` derives a task's
@@ -2938,6 +3091,40 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('answers/{determination}/conclusion', [LegalPresenceController::class, 'conclude'])->name('conclusion.store');
                         });
                     });
+
+                // Every date that already stands on a record, read where it is kept.
+                Route::get('calendar', [LegalCalendarController::class, 'index'])->name('calendar');
+
+                // What waits for the person asking. Whoever holds a task says how far along it is, on
+                // `legal.view` alone, because work can be given to somebody who may only read.
+                Route::get('inbox', [LegalInboxController::class, 'index'])->name('inbox');
+                Route::post('inbox/tasks/{task}/progress', [LegalInboxController::class, 'progress'])
+                    ->whereNumber('task')->name('inbox.tasks.progress');
+
+                // Work that comes round again. Each turn opens one task and asks again who may.
+                Route::prefix('standing-tasks')->name('standing-tasks.')->group(function (): void {
+                    Route::get('/', [StandingTaskController::class, 'index'])->name('index');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::get('people', [StandingTaskController::class, 'people'])->name('people');
+                        Route::post('/', [StandingTaskController::class, 'store'])->name('store');
+                        Route::put('{standing}', [StandingTaskController::class, 'update'])
+                            ->whereNumber('standing')->name('update');
+                        Route::delete('{standing}', [StandingTaskController::class, 'destroy'])
+                            ->whereNumber('standing')->name('destroy');
+                    });
+                });
+
+                // The days nobody works somewhere, with where each was read. A date is never moved by
+                // them: what happens to a deadline on a holiday is for the rule that set it.
+                Route::get('jurisdictions/{jurisdiction}/holidays', [LegalHolidayController::class, 'index'])
+                    ->whereNumber('jurisdiction')->name('jurisdictions.holidays.index');
+                Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                    Route::put('jurisdictions/{jurisdiction}/holidays/{year}', [LegalHolidayController::class, 'record'])
+                        ->whereNumber('jurisdiction')->where('year', '(19|20|21)[0-9]{2}')->name('jurisdictions.holidays.record');
+                    Route::put('jurisdictions/{jurisdiction}/weekend', [LegalHolidayController::class, 'weekend'])
+                        ->whereNumber('jurisdiction')->name('jurisdictions.weekend');
+                });
             });
 
         /*

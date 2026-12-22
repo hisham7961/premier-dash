@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ComplianceDateDetector implements Detector
 {
-    /** @param  Closure(CarbonImmutable): iterable<array{key: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>}>  $due */
+    /** @param  Closure(CarbonImmutable): iterable<array{key: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
     public function __construct(private readonly Closure $due) {}
 
     public function type(): string
@@ -54,6 +54,9 @@ final class ComplianceDateDetector implements Detector
                 daysComparison: 'at_most',
                 ageExempt: true,
                 announceOnFirstRun: true,
+                legalEntityId: $date['entity'],
+                // A register only some may open is announced to them and to nobody else.
+                alsoRequires: $date['requires'],
             );
         }
     }

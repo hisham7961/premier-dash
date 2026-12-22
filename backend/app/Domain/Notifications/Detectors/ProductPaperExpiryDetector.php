@@ -89,6 +89,7 @@ final class ProductPaperExpiryDetector implements Detector
                 daysComparison: 'at_most',
                 ageExempt: true,
                 announceOnFirstRun: true,
+                legalEntityId: $paper['entity'],
             );
         }
     }

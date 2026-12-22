@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Notifications;
 
+use App\Domain\Notifications\Channels\Channels;
 use Carbon\CarbonImmutable;
 
 /**
@@ -32,7 +33,17 @@ final readonly class EffectiveRule
 
     public function wantsPush(): bool
     {
-        return in_array('push', $this->channels, true);
+        return in_array(Channels::PUSH, $this->channels, true);
+    }
+
+    /**
+     * The channels that leave the application: everything this person chose except the inbox.
+     *
+     * @return list<string>
+     */
+    public function outwardChannels(): array
+    {
+        return array_values(array_diff($this->channels, [Channels::IN_APP]));
     }
 
     public function wantsInApp(): bool

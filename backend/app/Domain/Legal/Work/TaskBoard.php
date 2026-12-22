@@ -13,6 +13,9 @@ use App\Models\LegalDocument;
 use App\Models\LegalGuardrailDecision;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceChange;
+use App\Models\LegalStandingTask;
 use App\Models\ProductRecall;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
@@ -87,6 +90,16 @@ final class TaskBoard
         if ($assignTo === null && in_array($kind, Task::MUST_BE_ASSIGNED, true)) {
             // Named here rather than left to the constraint, so a caller that forgot reads why.
             return [null, ['this_kind_names_somebody:'.$kind]];
+        }
+
+        $problems = $assignTo === null ? [] : WorkHolder::problems(
+            $assignTo,
+            $scope['legal_entity_id'] ?? null,
+            $scope['company_id'] ?? null,
+        );
+
+        if ($problems !== []) {
+            return [null, $problems];
         }
 
         return DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
@@ -170,6 +183,18 @@ final class TaskBoard
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
+        }
+
+        // Asked of the person being named. A task on the list of somebody who cannot open what it is
+        // about is a task nobody is doing.
+        $problems = WorkHolder::problems(
+            $to,
+            $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            $task->company_id === null ? null : (int) $task->company_id,
+        );
+
+        if ($problems !== []) {
+            return [$task, $problems];
         }
 
         $task->forceFill([
@@ -436,11 +461,37 @@ final class TaskBoard
             ];
         }
 
+        // Work that comes round belongs to whoever it was set up for, company included.
+        if ($subject instanceof LegalStandingTask) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'company_id' => $subject->company_id === null ? null : (int) $subject->company_id,
+                ],
+                [],
+            ];
+        }
+
         if ($subject instanceof LegalGuardrailDecision) {
             // A decision is about one legal person, or one company nobody has matched to one yet.
             return $subject->legal_entity_id === null
                 ? [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->company_id], []]
                 : [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
+        }
+
+        // The law is the same for everybody, so work on reading it belongs to nobody's company. What a
+        // change means for one entity is worked out separately and read through that entity.
+        if ($subject instanceof LegalSourceChange || $subject instanceof LegalRuleVersion) {
+            $jurisdictionId = $subject instanceof LegalSourceChange
+                ? $subject->source?->jurisdiction_id
+                : $subject->packVersion?->pack?->jurisdiction_id;
+
+            return [
+                Task::SCOPE_GLOBAL,
+                ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
+                [],
+            ];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

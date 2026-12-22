@@ -8,10 +8,12 @@ use App\Domain\Legal\Documents\DocumentDuties;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Models\Concerns\LegalEntityScoped;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -57,6 +59,37 @@ class LegalObligation extends Model
         self::COMPLIANT, self::PENDING, self::AT_RISK, self::NON_COMPLIANT,
         self::UNKNOWN, self::NOT_APPLICABLE, self::UNDER_REVIEW,
     ];
+
+    /** What each status is called, wherever this platform writes it out itself. */
+    public const LABELS = [
+        self::COMPLIANT => ['en' => 'Compliant', 'ar' => 'ملتزم'],
+        self::PENDING => ['en' => 'Pending', 'ar' => 'لم يُستوفَ بعد'],
+        self::AT_RISK => ['en' => 'At risk', 'ar' => 'معرّض للمخالفة'],
+        self::NON_COMPLIANT => ['en' => 'Non-compliant', 'ar' => 'مخالف'],
+        self::UNKNOWN => ['en' => 'Unknown', 'ar' => 'غير معروف'],
+        self::NOT_APPLICABLE => ['en' => 'Not applicable', 'ar' => 'لا ينطبق'],
+        self::UNDER_REVIEW => ['en' => 'Under review', 'ar' => 'قيد المراجعة'],
+    ];
+
+    /** Where a possible breach ends and a real one begins, said to every reader who sees either. */
+    public const BOUNDARY = [
+        'en' => 'At risk means nothing accepted shows the duty was met and its date is near or has '
+            .'passed, or a forecast says it is about to apply. Non-compliant means accepted evidence '
+            .'shows that a duty under an approved rule was not met.',
+        'ar' => 'يعني «معرّض للمخالفة» أنه لا يوجد دليل مقبول على الوفاء بالالتزام وقد اقترب موعده أو '
+            .'فات، أو أن التوقعات تشير إلى قرب انطباقه. أما «مخالف» فيعني أن دليلاً مقبولاً يُظهر عدم '
+            .'الوفاء بالتزام تفرضه قاعدة معتمدة.',
+    ];
+
+    /** The forecast says a registration threshold will be crossed. It has not been. */
+    public const THRESHOLD_FORECAST = 'threshold_forecast_to_be_crossed';
+
+    /**
+     * What may put a duty at risk before anything has happened.
+     *
+     * @var list<string>
+     */
+    public const INDICATIONS = [self::THRESHOLD_FORECAST];
 
     /**
      * The statuses an obligation may hold while its applicability is unknown.
@@ -125,6 +158,8 @@ class LegalObligation extends Model
             'period_end' => 'date',
             'due_on' => 'date',
             'determined_at' => 'datetime',
+            'status_since' => 'immutable_datetime',
+            'indicated_for' => 'date',
         ];
     }
 
@@ -187,6 +222,29 @@ class LegalObligation extends Model
     public function contributions(): HasMany
     {
         return $this->hasMany(LegalObligationContribution::class, 'legal_obligation_id');
+    }
+
+    /** Every answer this obligation has been given, and what each one rested on. */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(LegalObligationEvaluation::class, 'legal_obligation_id');
+    }
+
+    public function overrides(): HasMany
+    {
+        return $this->hasMany(LegalObligationOverride::class, 'legal_obligation_id');
+    }
+
+    /** The one override that stands or waits. The database allows no second. */
+    public function liveOverride(): HasOne
+    {
+        return $this->hasOne(LegalObligationOverride::class, 'legal_obligation_id')
+            ->whereIn('state', LegalObligationOverride::LIVE);
+    }
+
+    public function escalations(): HasMany
+    {
+        return $this->hasMany(LegalObligationEscalation::class, 'legal_obligation_id');
     }
 
     public function owner(): BelongsTo
@@ -265,15 +323,40 @@ class LegalObligation extends Model
     }
 
     /**
-     * Whether this is a breach rather than a risk of one.
+     * Whether this is a breach rather than a risk of one. {@see self::BOUNDARY} is the line.
      *
-     * §9: "distinguish actual breach from possible risk". `at_risk` is a deadline approaching with
-     * the work unfinished; `non_compliant` is the deadline passed or a filing rejected. Conflating
-     * them turns every approaching deadline into a violation and every violation into a worry.
+     * A date that passed with nothing recorded is still only a risk: the duty may have been met
+     * outside this platform and nobody said so. It becomes a breach when evidence that it was not
+     * met is accepted.
      */
     public function isBreach(): bool
     {
         return $this->compliance_status === self::NON_COMPLIANT;
+    }
+
+    /**
+     * Why it reads as it does. An override answers for itself: the worked-out reason explains a
+     * status that is no longer the one shown.
+     */
+    public function saysWhy(): string
+    {
+        return $this->computed_status !== null && $this->computed_status !== $this->compliance_status
+            ? 'an_approved_override'
+            : (string) $this->status_because;
+    }
+
+    /**
+     * What the duty is called, in both languages, falling back to its key where no rule names it.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function called(): array
+    {
+        $title = trim((string) $this->rule?->title);
+        $title = $title === '' ? (string) $this->obligation_key : $title;
+        $arabic = trim((string) $this->rule?->title_ar);
+
+        return ['en' => $title, 'ar' => $arabic === '' ? $title : $arabic];
     }
 
     /** Which inputs the determination could not read. Empty where it read everything it needed. */
@@ -290,6 +373,28 @@ class LegalObligation extends Model
     public function scopeDecided(Builder $query): Builder
     {
         return $query->whereIn('applicability', ['yes', 'no']);
+    }
+
+    /**
+     * Due before today, on the calendar each obligation itself is due by.
+     *
+     * Compared in the database, row by row, because one list can hold a filing due in Dubai and one
+     * due in Kuwait, and at eleven at night in one of them it is already tomorrow.
+     */
+    public function scopePastDueAt(Builder $query, CarbonInterface $instant): Builder
+    {
+        return $query->whereNotNull('due_on')
+            ->whereRaw('due_on < (cast(? as timestamptz) at time zone due_timezone)::date', [$instant->toIso8601String()]);
+    }
+
+    /** Due from today to `$days` days from now, each on its own calendar. */
+    public function scopeDueWithin(Builder $query, CarbonInterface $instant, int $days): Builder
+    {
+        return $query->whereNotNull('due_on')->whereRaw(
+            'due_on between (cast(? as timestamptz) at time zone due_timezone)::date'
+            .' and (cast(? as timestamptz) at time zone due_timezone)::date + ?::int',
+            [$instant->toIso8601String(), $instant->toIso8601String(), $days],
+        );
     }
 
     /** Due on or before a date and not yet settled. The calendar's query. */
