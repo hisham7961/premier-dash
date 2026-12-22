@@ -155,6 +155,7 @@ final class FilingSubmissions
             if ($input['outcome'] === LegalFilingSubmission::ACCEPTED) {
                 // The bytes are the ones that were approved. What is known about them has changed.
                 $submission->artifact?->export?->forceFill(['artifact_class' => ArtifactClass::ACCEPTED_SUBMISSION])->save();
+                PublishedProof::from($submission);
             }
 
             $this->audit->log(self::OUTCOME_RECORDED, $submission, [
