@@ -265,4 +265,41 @@ return [
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',
 
+    /*
+    |--------------------------------------------------------------------------
+    | §11's continuous financial audit
+    |--------------------------------------------------------------------------
+    |
+    | Every sentence a reader of a historical sweep is owed, and three of them are refusals.
+    | `audit_is_not_an_audit_opinion` travels on every response from the controller: the single
+    | most likely misuse of this feature is somebody forwarding a clean sweep to a bank as
+    | assurance, which owner §11 forbids in as many words.
+    */
+    'audit_is_not_an_audit_opinion' => 'This is a set of checks against recorded data and approved '
+        .'rules, not an audit opinion, an assurance conclusion, a certification or a sign-off. It '
+        .'establishes no fact about anyone’s conduct, and a period with no finding is a period in '
+        .'which these particular checks found nothing — not a period that has been cleared.',
+
+    'audit_judges_each_period_on_its_own_law' => 'Each period is judged against the approved rule '
+        .'version that was in force during that period, not against the rules in force today. The '
+        .'version used is named beside every period and every finding, so a conclusion about a past '
+        .'period can be checked against the law that applied to it.',
+
+    'audit_reads_the_source_and_never_writes' => 'The audit reads the accounting source and never '
+        .'writes to it. Nothing here corrects a document, and a remediation is a note recorded in '
+        .'this platform for a person to act on.',
+
+    'audit_figures_need_both_grants' => 'The figures in a finding put tax the accounting source '
+        .'posted beside tax an approved rule states, so seeing them needs permission to view tax '
+        .'and permission to view estimated liability. The finding, its periods, its evidence and '
+        .'the rule versions behind it are shown without them.',
+
+    'audit_remediation_is_a_request_only' => 'This was recorded in this platform only. Nothing was '
+        .'sent to the accounting source and no document was changed.',
+
+    'audit_run_rejected' => 'This audit could not be opened. The reasons are listed.',
+    'audit_run_not_found' => 'No such audit run for this legal entity.',
+    'audit_finding_not_found' => 'No such audit finding for this legal entity.',
+    'audit_window_ends_before_it_starts' => 'The end of the audit window is before its start.',
+
 ];

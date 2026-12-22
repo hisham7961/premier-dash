@@ -1,0 +1,392 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Legal\Audit\AuditFinding;
+use App\Domain\Legal\Audit\AuditPeriod;
+use App\Domain\Legal\Audit\FindingConfidence;
+use App\Domain\Legal\Audit\FindingType;
+use App\Domain\Legal\Audit\HistoricalAudit;
+use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Http\Controllers\Controller;
+use App\Models\LegalAuditFinding;
+use App\Models\LegalAuditPeriod;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalAuditRun;
+use App\Models\LegalEntity;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The continuous financial audit over HTTP — V4 §11's R11.23.
+ *
+ * The engine is {@see HistoricalAudit}; this is the period, the permissions and the sentences. Four
+ * reads and two writes, under the one `legal/` prefix §35 makes binding.
+ *
+ * ## Opening a sweep is a write, and advancing it is another
+ *
+ * Both cost `legal.manage_obligations`, which is the grant that already covers recording what a
+ * business owes and the evidence that closes it. They are separate routes because they are separate
+ * decisions: opening enumerates the work, and a caller that wanted to know how much work there is
+ * before committing to it should be able to ask. Advancing is a POST rather than a GET for the
+ * reason every bounded pass in this codebase is: it changes the stored state, and a GET that
+ * advanced a cursor would be advanced by a browser's prefetch.
+ *
+ * ## Reading is gated three times, and a withheld figure is still named
+ *
+ * `legal.view` reaches the workspace. The figures inside a finding are the same two disclosures the
+ * tax position makes — tax Odoo posted costs `finance.view_tax`, what a rule says it should have
+ * been costs `legal.view_financial_exposure` — so {@see TaxDisclosure} decides them here as well. A
+ * legal surface must not be a second, cheaper address for figures a narrower grant already gates.
+ *
+ * What a reader lacking a grant gets is the finding **with its figures named as withheld**, not a
+ * finding with no figures: §4's rule about coverage applies to money, and a figure absent from a
+ * payload reads as a figure that is nought. `withheld` lists what was held back and which grant
+ * opens it, which is the same shape `BooksAudit` uses for a check a reader may not run.
+ *
+ * ## Every payload says what it is not
+ *
+ * R11.26. `meta.not_an_audit_opinion` is on every response from this controller, in both languages,
+ * and it is not decoration: the single most likely misuse of this feature is a reader forwarding a
+ * clean sweep to a bank or a buyer as assurance. The engine cannot stop that; saying so in the
+ * payload, on every surface that renders it, is what can.
+ */
+class LegalAuditController extends Controller
+{
+    public function __construct(private readonly HistoricalAudit $audit) {}
+
+    /** Every sweep recorded for this entity, newest first. */
+    public function index(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $runs = LegalAuditRun::query()
+            ->where('legal_entity_id', $entity->id)
+            ->orderByDesc('opened_at')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get();
+
+        return response()->json([
+            'data' => $runs->map(fn (LegalAuditRun $run): array => $this->runPayload($run))->all(),
+            'meta' => $this->meta(),
+        ]);
+    }
+
+    /**
+     * Open a sweep and run its first pass.
+     *
+     * The first pass is run here rather than left to a second call because a run with no settled
+     * period is indistinguishable, on a screen, from a run that found nothing — and the caller who
+     * just asked for an audit is the one most likely to read it that way.
+     */
+    public function store(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $validated = $request->validate([
+            'frequency' => ['required', 'string', 'in:'.implode(',', AuditPeriod::FREQUENCIES)],
+            // Nullable, and null means from the entity's formation — R11.20's "from-formation
+            // scope". It is not defaulted to a date, because a default would silently decide how far
+            // back the owner's audit reaches.
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['required', 'date_format:Y-m-d'],
+        ]);
+
+        if (isset($validated['from']) && $validated['from'] > $validated['to']) {
+            throw ValidationException::withMessages(['to' => __('legal.audit_window_ends_before_it_starts')]);
+        }
+
+        [$run, $problems] = $this->audit->open(
+            $entity,
+            $validated['frequency'],
+            $validated['from'] ?? null,
+            $validated['to'],
+            $request->user(),
+        );
+
+        if (! $run instanceof LegalAuditRun) {
+            return response()->json([
+                'message' => __('legal.audit_run_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
+
+        $pass = $this->audit->advance($run);
+
+        return response()->json([
+            'data' => $this->runPayload($run->fresh() ?? $run),
+            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+        ], 201);
+    }
+
+    /** Settle the next bounded batch of periods. */
+    public function advance(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
+    {
+        if ((int) $run->legal_entity_id !== (int) $entity->id) {
+            // The scope already refuses a run belonging to an entity this reader cannot reach; this
+            // refuses one that belongs to an entity they CAN reach but which is not the entity in
+            // the path. Without it a caller could advance any of their runs through any entity's
+            // URL, and the audit log would record the wrong subject.
+            return response()->json(['message' => __('legal.audit_run_not_found')], 404);
+        }
+
+        $pass = $this->audit->advance($run);
+
+        return response()->json([
+            'data' => $this->runPayload($run->fresh() ?? $run),
+            'meta' => array_merge($this->meta(), ['pass' => $pass]),
+        ]);
+    }
+
+    /**
+     * One sweep: its periods, its findings, and what was withheld from this reader.
+     *
+     * The periods are returned in full and always — they are the coverage disclosure, and a payload
+     * that paginated them would let a reader see the findings without seeing which periods were
+     * never examined. A run is capped at {@see HistoricalAudit::MAX_PERIODS} for exactly this
+     * reason: so the whole coverage statement fits in one answer.
+     */
+    public function show(Request $request, LegalEntity $entity, LegalAuditRun $run): JsonResponse
+    {
+        if ((int) $run->legal_entity_id !== (int) $entity->id) {
+            return response()->json(['message' => __('legal.audit_run_not_found')], 404);
+        }
+
+        $disclosure = TaxDisclosure::visibleTo($request->user());
+
+        $periods = LegalAuditPeriod::query()
+            ->where('legal_audit_run_id', $run->id)
+            ->orderBy('period_start')
+            ->get();
+
+        $findings = LegalAuditFinding::query()
+            ->where('legal_audit_run_id', $run->id)
+            ->orderBy('id')
+            ->get();
+
+        return response()->json([
+            'data' => array_merge($this->runPayload($run), [
+                'periods' => $periods->map(fn (LegalAuditPeriod $period): array => [
+                    'key' => (string) $period->period_key,
+                    'start' => $period->period_start?->toDateString(),
+                    'end' => $period->period_end?->toDateString(),
+                    'state' => (string) $period->state,
+                    'unavailable_reason' => $period->unavailable_reason,
+                    'reason' => $period->reason,
+                    'reason_ar' => $period->reason_ar,
+                    'rule_version_ids' => $period->ruleVersionIds(),
+                    'rules_resolved_on' => $period->rules_resolved_on?->toDateString(),
+                    'findings_count' => (int) $period->findings_count,
+                ])->all(),
+
+                // The coverage statement, separated out so a client cannot render the findings
+                // without it. §35: a check that could not run is not a clean check.
+                'not_checked' => $periods
+                    ->where('state', LegalAuditPeriod::NOT_CHECKED)
+                    ->map(fn (LegalAuditPeriod $period): array => [
+                        'period_key' => (string) $period->period_key,
+                        'unavailable_reason' => $period->unavailable_reason,
+                        'reason' => $period->reason,
+                        'reason_ar' => $period->reason_ar,
+                    ])->values()->all(),
+
+                'not_attempted' => $periods
+                    ->where('state', LegalAuditPeriod::NOT_ATTEMPTED)
+                    ->pluck('period_key')
+                    ->values()
+                    ->all(),
+
+                'findings' => $findings
+                    ->map(fn (LegalAuditFinding $finding): array => $this->findingPayload($finding, $disclosure))
+                    ->all(),
+
+                'withheld' => $this->withheld($disclosure),
+            ]),
+            'meta' => $this->meta(),
+        ]);
+    }
+
+    /**
+     * Record a request for somebody to do something about a finding.
+     *
+     * R11.25's other half. It writes one row in Premier's own table and nothing else happens: no
+     * correction is queued, nothing is sent to the accounting source, and the next sweep is what
+     * decides whether the condition is still there.
+     */
+    public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
+    {
+        if ((int) $finding->legal_entity_id !== (int) $entity->id) {
+            return response()->json(['message' => __('legal.audit_finding_not_found')], 404);
+        }
+
+        $validated = $request->validate([
+            'note' => ['required', 'string', 'min:3', 'max:4000'],
+            'state' => ['nullable', 'string', 'in:'.implode(',', LegalAuditRemediationRequest::STATES)],
+        ]);
+
+        /** @var LegalAuditRemediationRequest $recorded */
+        $recorded = LegalAuditRemediationRequest::query()->create([
+            'legal_audit_finding_id' => $finding->id,
+            'legal_entity_id' => $entity->id,
+            'note' => $validated['note'],
+            'state' => $validated['state'] ?? LegalAuditRemediationRequest::REQUESTED,
+            'requested_by' => $request->user()?->id,
+            'requested_at' => now(),
+        ]);
+
+        return response()->json([
+            'data' => [
+                'id' => (int) $recorded->id,
+                'legal_audit_finding_id' => (int) $finding->id,
+                'note' => (string) $recorded->note,
+                'state' => (string) $recorded->state,
+                'requested_at' => $recorded->requested_at?->toIso8601String(),
+            ],
+            'meta' => array_merge($this->meta(), [
+                'nothing_was_sent_to_the_source' => __('legal.audit_remediation_is_a_request_only', [], 'en'),
+                'nothing_was_sent_to_the_source_ar' => __('legal.audit_remediation_is_a_request_only', [], 'ar'),
+            ]),
+        ], 201);
+    }
+
+    /** @return array<string, mixed> */
+    private function runPayload(LegalAuditRun $run): array
+    {
+        return [
+            'id' => (int) $run->id,
+            'legal_entity_id' => (int) $run->legal_entity_id,
+            'state' => (string) $run->state,
+            'period_frequency' => (string) $run->period_frequency,
+            'from_formation' => (bool) $run->from_formation,
+            'scope' => [
+                'from' => $run->scope_from?->toDateString(),
+                'to' => $run->scope_to?->toDateString(),
+                'requested_from' => $run->requested_from?->toDateString(),
+                'requested_to' => $run->requested_to?->toDateString(),
+                'company_count' => count($run->companyIds()),
+                'currency' => $run->currency_code,
+            ],
+            // What the window was anchored on, so a from-formation sweep says which of the two it
+            // used — and a reader is never left to infer that an empty early year means a clean one.
+            'formation_on_record' => $run->formation_on_record?->toDateString(),
+            'earliest_mirrored_document' => $run->earliest_mirrored_document?->toDateString(),
+            'periods' => [
+                'total' => (int) $run->periods_total,
+                'examined' => (int) $run->periods_examined,
+                'not_checked' => (int) $run->periods_not_checked,
+                'not_attempted' => $run->periodsNotAttempted(),
+            ],
+            'passes_run' => (int) $run->passes_run,
+            'opened_at' => $run->opened_at?->toIso8601String(),
+            'finished_at' => $run->finished_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * One finding, with its seven attributes and its figures gated.
+     *
+     * @return array<string, mixed>
+     */
+    private function findingPayload(LegalAuditFinding $finding, TaxDisclosure $disclosure): array
+    {
+        $type = (string) $finding->finding_type;
+        $confidence = (string) $finding->confidence;
+
+        // Both halves, because a finding of this kind puts a figure Odoo posted beside a figure a
+        // rule produced and there is no useful half of that pair. A reader holding one grant gets
+        // the finding, its periods, its evidence and its methodology — everything except the two
+        // numbers — and is told which grant would open them.
+        $maySeeFigures = $disclosure->recorded && $disclosure->modelled;
+
+        return [
+            'id' => (int) $finding->id,
+            'legal_audit_period_id' => $finding->legal_audit_period_id === null
+                ? null
+                : (int) $finding->legal_audit_period_id,
+
+            // ── Owner §11's seven, in his order ──
+            'finding_type' => $type,
+            'finding_type_description' => FindingType::describe($type)['en'],
+            'finding_type_description_ar' => FindingType::describe($type)['ar'],
+            'scope' => $finding->scope,
+            'evidence' => $finding->evidence,
+            'methodology' => (string) $finding->methodology,
+            'methodology_ar' => (string) $finding->methodology_ar,
+            'confidence' => $confidence,
+            'confidence_description' => FindingConfidence::describe($confidence)['en'],
+            'confidence_description_ar' => FindingConfidence::describe($confidence)['ar'],
+            'affected_periods' => $finding->affectedPeriodKeys(),
+            'remediation' => (string) $finding->remediation,
+            'remediation_ar' => (string) $finding->remediation_ar,
+
+            // ── The figures and the law behind them ──
+            'figures' => $maySeeFigures ? $finding->figures : null,
+            'figures_state' => $maySeeFigures ? 'ok' : 'not_permitted',
+            'figures_reason' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'en'),
+            'figures_reason_ar' => $maySeeFigures ? null : __('legal.audit_figures_need_both_grants', [], 'ar'),
+            'currency' => $maySeeFigures ? $finding->currency_code : null,
+
+            // Never gated. Which approved rule version decided a period is public legal knowledge
+            // already readable through the rule registry, and withholding it would leave a reader
+            // unable to tell a finding about the law from a finding about the books.
+            'rule_version_ids' => array_map(intval(...), is_array($finding->rule_version_ids) ? $finding->rule_version_ids : []),
+            'recorded_at' => $finding->recorded_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * What this reader was not shown, named with the grant that would show it.
+     *
+     * @return list<array<string, string>>
+     */
+    private function withheld(TaxDisclosure $disclosure): array
+    {
+        if ($disclosure->recorded && $disclosure->modelled) {
+            return [];
+        }
+
+        $missing = [];
+
+        if (! $disclosure->recorded) {
+            $missing[] = 'finance.view_tax';
+        }
+
+        if (! $disclosure->modelled) {
+            $missing[] = 'legal.view_financial_exposure';
+        }
+
+        return [[
+            'what' => 'finding_figures',
+            'needs' => implode(', ', $missing),
+            'reason' => __('legal.audit_figures_need_both_grants', [], 'en'),
+            'reason_ar' => __('legal.audit_figures_need_both_grants', [], 'ar'),
+        ]];
+    }
+
+    /**
+     * The sentences every response from this controller carries, in both languages.
+     *
+     * Both locales are asked for explicitly rather than letting the request's locale decide, because
+     * these pairs follow the `reason` / `reason_ar` convention the rest of V4's JSON uses: a client
+     * rendering Arabic beside English, or caching one payload for both, needs the two strings in the
+     * one answer. A single locale-driven string would put Arabic in the `en` field for an Arabic
+     * reader and leave the client with nothing to show in the other column.
+     *
+     * @return array<string, mixed>
+     */
+    private function meta(): array
+    {
+        return [
+            // R11.26, on every response. See the class docblock for why this is not decoration.
+            'not_an_audit_opinion' => __('legal.audit_is_not_an_audit_opinion', [], 'en'),
+            'not_an_audit_opinion_ar' => __('legal.audit_is_not_an_audit_opinion', [], 'ar'),
+            'law_in_force_note' => __('legal.audit_judges_each_period_on_its_own_law', [], 'en'),
+            'law_in_force_note_ar' => __('legal.audit_judges_each_period_on_its_own_law', [], 'ar'),
+            'source_is_read_only' => __('legal.audit_reads_the_source_and_never_writes', [], 'en'),
+            'source_is_read_only_ar' => __('legal.audit_reads_the_source_and_never_writes', [], 'ar'),
+            'pass_budget' => HistoricalAudit::BUDGET,
+            'max_periods' => HistoricalAudit::MAX_PERIODS,
+            'finding_attributes' => AuditFinding::ATTRIBUTES,
+        ];
+    }
+}
