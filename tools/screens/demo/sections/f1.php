@@ -6,6 +6,7 @@ use App\Domain\Ai\Attachments\Scanning\FileScanner;
 use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Attachments\Scanning\ScanVerdict;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\LegalAuthority;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
@@ -72,9 +73,13 @@ return static function (LegalDemoWorld $world): void {
         ] + $fields)['data'];
     };
 
-    $office = static fn (int $place, string $code, string $kind, string $name, string $nameAr): int => (int) $world->call($world->owner, 'POST', "/legal/jurisdictions/{$place}/authorities", [
-        'code' => $code, 'kind' => $kind, 'name' => $name, 'name_ar' => $nameAr,
-    ])['data']['id'];
+    // Another section may have put the same invented office on record already.
+    $office = static fn (int $place, string $code, string $kind, string $name, string $nameAr): int => (int) (
+        LegalAuthority::query()->where('jurisdiction_id', $place)->where('code', $code)->value('id')
+        ?? $world->call($world->owner, 'POST', "/legal/jurisdictions/{$place}/authorities", [
+            'code' => $code, 'kind' => $kind, 'name' => $name, 'name_ar' => $nameAr,
+        ])['data']['id']
+    );
 
     $tax = $office($world->kuwait->id, 'EXAMPLE-TAX', 'tax', 'Example Tax Office', 'مكتب الضرائب المثال');
     $trade = $office($world->kuwait->id, 'EXAMPLE-TRADE', 'registrar', 'Example Commercial Registry', 'السجل التجاري المثال');

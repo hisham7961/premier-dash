@@ -101,12 +101,27 @@ final class RuleOutcome
      */
     public const MEETING_QUORUM = 'meeting_quorum';
 
+    /**
+     * One form a company may take in a place, and what the law asks of whoever owns it.
+     *
+     * A field left out is something the rule does not say. It is never read as "no limit": a place
+     * whose ceiling on foreign ownership nobody looked up is not a place without one.
+     */
+    public const ENTITY_FORM = 'entity_form';
+
+    /** A duty that starts with something happening, and not with a period ending. */
+    public const EVENT_DUTY = 'event_duty';
+
+    /** How often a licence is renewed, and how long before or after its last day. */
+    public const RENEWAL_CYCLE = 'renewal_cycle';
+
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
         self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
         self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
+        self::ENTITY_FORM, self::EVENT_DUTY, self::RENEWAL_CYCLE,
     ];
 
     /**
@@ -240,7 +255,9 @@ final class RuleOutcome
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
      * `breach` (one of `BREACHES`), `period_days` (1-366), `currency` (three capital letters),
      * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
-     * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them).
+     * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them),
+     * `form_code` (what a register calls a form of company), `duty_event` (one of `DutyEvent`'s),
+     * `renewable` (one of `DutyEvent::RENEWABLE`).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -438,7 +455,56 @@ final class RuleOutcome
             // The document required or the safeguard that makes a transfer lawful.
             'names' => ['text', false],
         ],
+
+        self::ENTITY_FORM => [
+            // Short and in capitals or small letters as the register writes it, so that the same
+            // form in two versions of a pack is the same form.
+            'form' => ['form_code', true],
+            'called' => ['text', true],
+            'called_ar' => ['text', true],
+            'least_capital' => ['decimal', false],
+            // The currency the capital is stated in.
+            'unit' => ['unit', false],
+            // The most that people and companies from outside may hold between them, as a percentage.
+            'most_held_from_abroad' => ['decimal', false],
+            'needs_a_local_partner' => ['boolean', false],
+            'needs_a_resident_manager' => ['boolean', false],
+            'least_owners' => ['integer', false],
+            'most_owners' => ['integer', false],
+            // What has to be held before the company may be registered, in the words of the text.
+            'licence_first' => ['text', false],
+            'licence_first_ar' => ['text', false],
+        ],
+
+        self::EVENT_DUTY => [
+            'form' => ['text', true],
+            'on_event' => ['duty_event', true],
+            // For something that is still to come, such as a licence ending: how many days before it
+            // the duty is put in front of somebody.
+            'notice_days' => ['integer', false],
+            // The `due_date` rule that counts the time allowed, from the day it happened.
+            'dated_by' => ['rule_key', false],
+            'tax' => ['tax_type', false],
+            'channel' => ['text', false],
+        ],
+
+        self::RENEWAL_CYCLE => [
+            'renews' => ['renewable', true],
+            // Which one, as it is written on the company's own record. Left out where the text
+            // speaks of every licence of the place.
+            'names' => ['text', false],
+            'every_months' => ['integer', true],
+            'notice_days' => ['integer', true],
+            // The last day to renew, counted back from the end or on from it. Neither is the end itself.
+            'days_before_end' => ['integer', false],
+            'days_after_end' => ['integer', false],
+            'on_a_day_off' => ['day_off', false],
+            'channel' => ['text', false],
+        ],
     ];
+
+    /** What a register calls a form of company: `llc`, `free_zone_company`. */
+    private const FORM_CODE = '/^[a-z][a-z0-9_]{1,47}$/';
 
     /**
      * What is wrong with this outcome for a rule of this kind, or an empty list.
@@ -533,6 +599,9 @@ final class RuleOutcome
             'taxable_base' => is_string($value) && array_key_exists($value, RateTerms::BASES) ? [] : $wrong,
             'conversion_basis' => in_array($value, RateTerms::CONVERSIONS, true) ? [] : $wrong,
             'relief_treatment' => in_array($value, TaxRelief::TREATMENTS, true) ? [] : $wrong,
+            'form_code' => is_string($value) && preg_match(self::FORM_CODE, $value) === 1 ? [] : $wrong,
+            'duty_event' => in_array($value, DutyEvent::ALL, true) ? [] : $wrong,
+            'renewable' => in_array($value, DutyEvent::RENEWABLE, true) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }
@@ -549,7 +618,7 @@ final class RuleOutcome
         $has = static fn (string $field): bool => array_key_exists($field, $outcome) && $outcome[$field] !== null;
 
         // A figure with no unit is a number whose meaning depends on the reader.
-        foreach (['amount', 'rate', 'cap', 'limit'] as $figure) {
+        foreach (['amount', 'rate', 'cap', 'limit', 'least_capital'] as $figure) {
             if ($has($figure) && ! $has('unit')) {
                 $problems[] = 'needs_a_unit:'.$figure;
             }
@@ -631,6 +700,30 @@ final class RuleOutcome
             }
         }
 
+        if ($kind === self::ENTITY_FORM) {
+            array_push($problems, ...self::problemsWithAForm($outcome, $has));
+        }
+
+        if ($kind === self::EVENT_DUTY && $has('notice_days') && ! in_array($outcome['on_event'] ?? null, DutyEvent::STILL_TO_COME, true)) {
+            // Nobody can be told thirty days before a thing that is only known once it has happened.
+            $problems[] = 'notice_is_for_something_still_to_come:event_duty';
+        }
+
+        if ($kind === self::RENEWAL_CYCLE) {
+            if (($outcome['every_months'] ?? null) === 0) {
+                $problems[] = 'a_cycle_is_at_least_a_month:renewal_cycle';
+            }
+
+            if ($has('days_before_end') && $has('days_after_end')) {
+                $problems[] = 'before_the_end_or_after_it:renewal_cycle';
+            }
+
+            if (is_int($outcome['notice_days'] ?? null) && is_int($outcome['days_before_end'] ?? null)
+                && $outcome['notice_days'] <= $outcome['days_before_end']) {
+                $problems[] = 'the_notice_comes_before_the_last_day:renewal_cycle';
+            }
+        }
+
         if ($kind === self::EXEMPTION && ($outcome['full'] ?? null) === true && $has('rate')) {
             $problems[] = 'a_full_exemption_has_no_rate:exemption';
         }
@@ -671,6 +764,39 @@ final class RuleOutcome
             if ($has('restriction') !== $has('restriction_ar')) {
                 $problems[] = 'needs_both_languages:restriction';
             }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * @param  array<string, mixed>  $outcome
+     * @param  \Closure(string): bool  $has
+     * @return list<string>
+     */
+    private static function problemsWithAForm(array $outcome, \Closure $has): array
+    {
+        $problems = [];
+
+        if ($has('unit') && ! (is_string($outcome['unit']) && str_starts_with($outcome['unit'], 'currency:'))) {
+            $problems[] = 'a_capital_is_in_a_currency:entity_form';
+        }
+
+        if ($has('unit') && ! $has('least_capital')) {
+            $problems[] = 'a_unit_needs_its_figure:entity_form';
+        }
+
+        if ($has('most_held_from_abroad') && ! self::isAShareOfAWhole($outcome['most_held_from_abroad'])) {
+            $problems[] = 'a_holding_is_between_0_and_100:entity_form';
+        }
+
+        if (is_int($outcome['least_owners'] ?? null) && is_int($outcome['most_owners'] ?? null)
+            && $outcome['least_owners'] > $outcome['most_owners']) {
+            $problems[] = 'the_least_is_more_than_the_most:entity_form';
+        }
+
+        if ($has('licence_first') !== $has('licence_first_ar')) {
+            $problems[] = 'needs_both_languages:licence_first';
         }
 
         return $problems;

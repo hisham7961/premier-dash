@@ -55,6 +55,7 @@ final class NotificationDispatcher
         'pushed' => 0,
         'quiet_hours' => 0,
         'unscoped' => 0,
+        'turned_off' => 0,
     ];
 
     /** @var array<int, list<int>> user id => the legal entities they may reach */
@@ -66,6 +67,7 @@ final class NotificationDispatcher
         private readonly ChannelRegistry $channels,
         private readonly DeliveryLog $deliveries,
         private readonly AuditLogger $audit,
+        private readonly PartsAtRest $resting,
     ) {}
 
     /**
@@ -112,6 +114,12 @@ final class NotificationDispatcher
                 'type' => $candidate->type,
                 'dedupe_key' => $candidate->dedupeKey,
             ]);
+
+            return;
+        }
+
+        if ($this->resting->silences($candidate->type, $candidate->legalEntityId, $candidate->companyId)) {
+            $this->outcomes['turned_off']++;
 
             return;
         }

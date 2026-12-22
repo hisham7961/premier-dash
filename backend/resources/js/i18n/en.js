@@ -10648,6 +10648,11 @@ export default {
                     standing_task_changed: 'Repeating task changed',
                     standing_task_removed: 'Repeating task removed',
                     settings_changed: 'Legal settings changed',
+                    module: {
+                        turned_on: 'Part of the compliance center turned on',
+                        turned_off: 'Part of the compliance center turned off',
+                        left_to_the_rest: 'Decision about a part of the compliance center taken back',
+                    },
                     holidays_recorded: 'Public holidays recorded',
                     weekend_recorded: 'Weekend days recorded',
                     notice_raised: 'Legal alert raised',
