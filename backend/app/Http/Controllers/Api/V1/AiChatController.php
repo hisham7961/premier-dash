@@ -433,6 +433,11 @@ class AiChatController extends Controller
     {
         $this->myFile($request, $attachment);
 
+        // The conversation says that such a file cannot be downloaded, and so it cannot.
+        if ($attachment->isQuarantined()) {
+            throw AttachmentRefused::quarantined()->asValidation($this->locale($request));
+        }
+
         abort_if($attachment->path === null, 404);
 
         $disk = Storage::disk($attachment->disk());
