@@ -292,18 +292,24 @@ class _Asked extends StatelessWidget {
     builder: (context, answer) {
       final strings = Strings.of(context);
       final words = mapOf(mapOf(answer['meta'])['words']);
+      final rows = rowsOf(answer['data']);
+      final nothing = whyNothingAsked([area], planned: desk.planned);
+      // An approved rule nobody has worked through is what such a page waits for, so that is the
+      // button on it and not one of the things behind another.
+      final waiting = rows.isEmpty && nothing == 'notDrawnUp';
 
       return RequirementsCard(
         desk,
-        rowsOf(answer['data']),
+        rows,
         words: words,
-        nothing: whyNothingAsked([area], planned: desk.planned),
+        nothing: nothing,
         totals: rowsOf(mapOf(area['requirements'])['by_source']),
         open: true,
         head: [
           if (desk.mayWrite)
             ActBar(
               desk,
+              first: waiting ? _askTheRules(strings) : null,
               others: [
                 PageAct.asking(
                   strings('legal.compliance.requirement.add'),
@@ -317,27 +323,30 @@ class _Asked extends StatelessWidget {
                   ),
                 ),
                 // A company that does not exist yet has no rules to ask.
-                if (!desk.planned)
-                  PageAct(strings('legal.compliance.requirement.askTheRules'), (_) async {
-                    final found = mapOf((await desk.repository.askTheRules())['data']);
-                    final [added, changed, retired] = [
-                      for (final key in const ['added', 'changed', 'retired']) countOf(found[key]),
-                    ];
-
-                    return added + changed + retired == 0
-                        ? strings('legal.compliance.requirement.nothingNew')
-                        : strings('legal.compliance.requirement.asked', {
-                            'added': added,
-                            'changed': changed,
-                            'retired': retired,
-                          });
-                  }),
+                if (!waiting && !desk.planned) _askTheRules(strings),
               ],
             ),
         ],
       );
     },
   );
+
+  /// Works out again what the approved rules ask, and says what came of it.
+  PageAct _askTheRules(Strings strings) =>
+      PageAct(strings('legal.compliance.requirement.askTheRules'), (_) async {
+        final found = mapOf((await desk.repository.askTheRules())['data']);
+        final [added, changed, retired] = [
+          for (final key in const ['added', 'changed', 'retired']) countOf(found[key]),
+        ];
+
+        return added + changed + retired == 0
+            ? strings('legal.compliance.requirement.nothingNew')
+            : strings('legal.compliance.requirement.asked', {
+                'added': added,
+                'changed': changed,
+                'retired': retired,
+              });
+      });
 }
 
 // ─── Registers ───
