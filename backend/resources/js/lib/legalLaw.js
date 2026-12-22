@@ -6,6 +6,7 @@
  */
 import { asWritten, inLocale } from './bilingual.js';
 import { formatDate, formatDateTime } from './format.js';
+import { formatPercent } from './money.js';
 import { daysCovered } from './legalSources.js';
 import { inOneLine, said } from './legalDuty.js';
 import { formatPercent } from './money.js';
