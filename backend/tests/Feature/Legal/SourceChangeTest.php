@@ -485,6 +485,34 @@ final class SourceChangeTest extends TestCase
     }
 
     #[Test]
+    public function an_amendment_is_written_into_the_draft_of_that_rules_own_pack_whoever_names_it(): void
+    {
+        [$change, $version] = $this->changeUnderARule();
+        $this->read($change, 'amendment', '2027-01-01');
+        $this->asJustSignedIn($this->watcher())->postJson("/api/v1/legal/changes/{$change->id}/accept")->assertOk();
+        $path = "/api/v1/legal/changes/{$change->id}/recommendations";
+        $drafted = [];
+
+        foreach (['Returns become monthly.', 'The form changes too.'] as $i => $what) {
+            $rows = $this->actingAs($this->watcher())->postJson($path, [
+                'kind' => 'amend_rule', 'what' => $what, 'legal_rule_version_id' => $version->id,
+                'proposed' => ['version_label' => '2027.0'.($i + 1)],
+            ])->assertCreated()->json('data.recommendations');
+            $answer = $this->actingAs($this->watcher())->postJson("$path/{$rows[2 + $i]['id']}/accept")->assertOk();
+            $drafted[] = $answer->json('data.recommendations.'.(2 + $i).'.drafted');
+        }
+
+        self::assertSame(['2027.01', '2027.02'], array_column($drafted, 'version_label'));
+        self::assertSame(['draft', 'draft'], array_column($drafted, 'status'));
+
+        $pack = CountryPackVersion::query()->whereKeyNot($version->country_pack_version_id)->sole();
+        self::assertSame(CountryPackVersion::DRAFT, $pack->status, 'nothing was published');
+        self::assertSame((int) $version->country_pack_version_id, (int) $pack->supersedes_id);
+        self::assertSame(2, $pack->ruleVersions()->count(), 'the second went into the draft the first one opened');
+        self::assertSame(LegalRuleVersion::ACTIVE, $version->fresh()?->status);
+    }
+
+    #[Test]
     public function declining_a_recommendation_needs_a_reason_and_changes_nothing(): void
     {
         [$change] = $this->changeUnderARule();

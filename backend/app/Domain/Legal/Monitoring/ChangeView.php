@@ -63,7 +63,7 @@ final class ChangeView
     {
         $change->loadMissing([
             ...self::LOADS, 'afterText', 'beforeText', 'suggestion',
-            'recommendations.rule', 'recommendations.ruleVersion.rule', 'recommendations.proposer:id,name', 'recommendations.decider:id,name',
+            'recommendations.rule', 'recommendations.ruleVersion.rule', 'recommendations.draftedVersion:id,version_label,status', 'recommendations.proposer:id,name', 'recommendations.decider:id,name',
         ]);
 
         return self::many(new Collection([$change]))[0] + [
@@ -111,6 +111,7 @@ final class ChangeView
             'decided_at' => $row->decided_at?->toIso8601String(),
             'decision_note' => $row->decision_note,
             'drafted_version_id' => $row->drafted_version_id === null ? null : (int) $row->drafted_version_id,
+            'drafted' => $row->draftedVersion?->only(['id', 'version_label', 'status']),
         ];
     }
 
@@ -124,6 +125,7 @@ final class ChangeView
         return [
             'id' => (int) $text->id,
             'came_from' => $text->came_from,
+            'from' => Worded::of('text_from', $text->came_from),
             'obtained_at' => $text->obtained_at->toIso8601String(),
             'original_name' => $text->original_name,
             'content_type' => $text->content_type,

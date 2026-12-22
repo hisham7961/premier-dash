@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\SourceDigest;
 use App\Models\Approval;
+use App\Models\AppSetting;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalSource;
@@ -232,6 +233,14 @@ final class LegalSourceApiTest extends TestCase
             ->postJson('/api/v1/legal/sources', $this->sourcePayload(['kind' => 'rumour']))
             ->assertStatus(422)
             ->assertJsonPath('problems', ['unknown:kind']);
+
+        // The sentence is the one about this field, and a code with none of its own has its family's.
+        $answer = $this->actingAs($this->curator())->postJson('/api/v1/legal/sources', $this->sourcePayload(['url' => '', 'country_code' => '12']))->assertStatus(422);
+        self::assertSame(
+            ['That is not a two-letter country code.', 'This kind of source needs its web address.'],
+            array_column($answer->json('refusals'), 'en'),
+        );
+        self::assertSame('هذا النوع من المصادر يحتاج إلى عنوانه على الشبكة.', $answer->json('refusals.1.ar'));
     }
 
     #[Test]
@@ -405,6 +414,69 @@ final class LegalSourceApiTest extends TestCase
 
         self::assertNotSame('', (string) $response->json('meta.note'));
         $this->assertDatabaseHas('audit_logs', ['action' => 'legal.source_version.accepted']);
+    }
+
+    #[Test]
+    public function whoever_may_decide_accepts_a_text_in_one_act_and_says_what_qualifies_them(): void
+    {
+        $this->seedPermissions();
+        [$version, $approver] = $this->versionAwaitingAcceptance();
+        $url = $this->acceptUrl($version);
+
+        // Without a qualification nothing is accepted, and the request it raised is still open.
+        $this->asToken($this->tokenFor($approver), 'post', $url)->assertStatus(422)
+            ->assertJsonPath('problems', ['needs_a_stated_qualification'])
+            ->assertJsonPath('refusals.0.en', 'State the qualification you decide with.');
+        self::assertSame(LegalSourceVersion::DRAFT, $version->fresh()?->status);
+        $this->actingAs($approver)->getJson("/api/v1/legal/sources/{$version->legal_source_id}")
+            ->assertJsonPath('data.versions.0.request.status', 'pending')
+            ->assertJsonPath('data.versions.0.request.asked_by', $approver->name);
+
+        $this->asToken($this->tokenFor($approver), 'post', $url, ['qualification' => 'Tax agent'])->assertOk()
+            ->assertJsonPath('data.status', LegalSourceVersion::ACCEPTED);
+        self::assertSame(1, Approval::query()->where('operation', ApprovalOperation::SOURCE_ACCEPT)->count(), 'the open request was used, not a second one');
+        self::assertSame('Tax agent', $this->pendingApproval()->decider_qualification);
+        $this->actingAs($approver)->getJson("/api/v1/legal/sources/{$version->legal_source_id}")->assertJsonPath('data.versions.0.request', null);
+
+        $this->asToken($this->tokenFor($approver), 'post', $url, ['qualification' => 'Tax agent'])
+            ->assertStatus(422)->assertJsonPath('problems', ['not_awaiting_acceptance']);
+    }
+
+    #[Test]
+    public function where_two_people_are_needed_the_one_who_asked_cannot_be_the_one_who_accepts(): void
+    {
+        $this->seedPermissions();
+        [$version, $first] = $this->versionAwaitingAcceptance();
+        $second = $this->approver();
+        AppSetting::set(ApprovalOperation::SECOND_PERSON_SETTING, [ApprovalOperation::SOURCE_ACCEPT]);
+        $url = $this->acceptUrl($version);
+
+        foreach ([1, 2] as $ignored) {
+            $this->asToken($this->tokenFor($first), 'post', $url, ['qualification' => 'Tax agent'])->assertStatus(422)
+                ->assertJsonPath('problems', ['needs_a_second_person']);
+        }
+        self::assertSame(1, Approval::query()->where('operation', ApprovalOperation::SOURCE_ACCEPT)->count(), 'asked for once however often it is pressed');
+        self::assertSame(LegalSourceVersion::DRAFT, $version->fresh()?->status);
+
+        $this->asToken($this->tokenFor($second), 'post', $url, ['qualification' => 'Lawyer'])->assertOk();
+        self::assertSame((int) $first->id, (int) $this->pendingApproval()->requested_by);
+        self::assertSame((int) $second->id, (int) $this->pendingApproval()->decided_by);
+    }
+
+    #[Test]
+    public function a_text_with_no_first_day_is_refused_before_anybody_grants_anything(): void
+    {
+        $this->seedPermissions();
+        $source = $this->source();
+        $this->acceptSource($source);
+        $id = $this->actingAs($this->curator())->postJson("/api/v1/legal/sources/{$source->id}/versions", [
+            'version_label' => 'Undated circular', 'original_text' => 'Article 1. Keep your invoices.',
+        ])->assertCreated()->json('data.id');
+
+        $this->asToken($this->tokenFor($this->approver()), 'post', "/api/v1/legal/sources/{$source->id}/versions/{$id}/accept", ['qualification' => 'Tax agent'])
+            ->assertStatus(422)->assertJsonPath('problems', ['missing:effective_from'])
+            ->assertJsonPath('refusals.0.en', 'Say from which day it applies.');
+        self::assertSame(0, Approval::query()->where('operation', ApprovalOperation::SOURCE_ACCEPT)->count());
     }
 
     #[Test]
