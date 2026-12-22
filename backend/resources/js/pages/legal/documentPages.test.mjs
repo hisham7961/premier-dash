@@ -56,7 +56,7 @@ test('a paper says when it ends only when it is of a kind that ends', async () =
     assert.match(text, /Trade licence[\s\S]*In 40 days/);
     assert.equal(times(text, 'No end date'), 1, 'an audit report has no end date to be missing');
     assert.match(text, /12 days ago/);
-    assert.match(text, /Read licence[\s\S]*Jan 31, 2027\nRead from the paper, not confirmed/);
+    assert.match(text, /Read licence[\s\S]*Jan 31, 2027\nRead from the document, not confirmed/);
 });
 
 test('a filter brings its own rows, starts from the first page, and leaves the counts where they are', async () => {
@@ -133,7 +133,7 @@ test('a date read off a paper is shown as a date and not counted, until somebody
     const confirmed = { data: { ...paper().data, expiry: ends('2027-01-31', 40) } };
 
     await record(paper({ expiry: proposed }), {}, async (page) => {
-        assert.match(page.text(), /End date\nJan 31, 2027\nThe date was read from the paper\./);
+        assert.match(page.text(), /End date\nJan 31, 2027\nThe date was read from the document\./);
         assert.ok(!page.text().includes('40'));
 
         await page.click('Confirm this date');
@@ -328,7 +328,7 @@ test('whoever may read a privileged paper is told that it is one, why, and for w
         assert.equal(page.all('a').find((link) => link.text() === 'Open its case').props.href, '/legal/cases/12?entity=1');
     });
 
-    assert.match(text, /Only people who may read privileged papers see this one\.\s+Marked as privileged by Counsel on Jan 12, 2027: Advice on the objection/);
+    assert.match(text, /Only people who may read privileged documents see this one\.\s+Marked as privileged by Counsel on Jan 12, 2027: Advice on the objection/);
     assert.ok(!(await record(paper())).includes('privileged'));
 
     // On a phone a row leaves out what is so of most papers. This is not, nor is any of the others.

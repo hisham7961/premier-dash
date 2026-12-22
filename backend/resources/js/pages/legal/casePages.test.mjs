@@ -221,7 +221,7 @@ test('privileged papers are asked for only by somebody who may read them, and no
     const paper = { id: 4, title: 'Advice', title_ar: 'رأي', classification_label: 'Legal opinion', classification_label_ar: 'رأي قانوني', privileged_by: 'Owner', privileged_at: '2026-12-17T09:00:00Z', privilege_reason: 'Written by counsel.' };
     const text = await read('/legal/cases/3', answers({ '/legal/entities/1/cases/3/privileged-documents': { data: [paper] } }), { permissions: ['legal.view', 'legal.view_privileged'] });
     assert.match(text, /Advice ?Written by counsel\.\nLegal opinion\nOwner, on Dec 17, 2026/);
-    assert.ok(!text.includes('Mark a paper as privileged'), 'an act that would be refused');
+    assert.ok(!text.includes('Mark a document as privileged'), 'an act that would be refused');
 });
 
 test('a reader without the names or the money sees the shape of the matter and that the rest is withheld', async () => {

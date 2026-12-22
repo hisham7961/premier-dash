@@ -2,7 +2,7 @@
  * The books behind the chosen legal entity, and which of them a page reads.
  *
  * An entity may answer for several companies and each keeps its own books, in its own currency. One
- * set is read at a time, and only those of the companies the reader is looking at are offered.
+ * set is read at a time, and every one this reader holds is offered, whichever companies the lists show.
  */
 import { computed } from 'vue';
 import { useLegalEntity } from './useLegalScope.js';

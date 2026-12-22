@@ -12,6 +12,7 @@ use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\NamedPlaces;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\ExpansionFact;
 use App\Models\ExpansionStudy;
@@ -328,27 +329,27 @@ final class ComparisonMatrix
         if (! $hasRules) {
             return Metric::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule of this place is in force on '.$on.', so what it charges is unknown.',
+                'No approved rule of this place is in force on '.PeriodName::day($on, 'en').', so what it charges is unknown.',
                 [...$meta, 'reason' => 'no_rules'],
-                'لا قاعدة معتمدة لهذه الولاية القضائية سارية في '.$on.'، فما تفرضه غير معروف.',
+                'لا قاعدة معتمدة لهذه الولاية القضائية سارية في '.PeriodName::day($on, 'ar').'، فما تفرضه غير معروف.',
             );
         }
 
         if ($contested) {
             return Metric::unavailable(
                 Unavailable::RATE_NOT_SETTLED,
-                'Two approved versions of a rule claim '.$on.' and nothing recorded says which replaced the other, so neither is quoted.',
+                'Two approved versions of a rule claim '.PeriodName::day($on, 'en').' and nothing recorded says which replaced the other, so neither is quoted.',
                 $meta,
-                'نسختان معتمدتان من قاعدة واحدة تسريان في '.$on.' ولا سجلّ يبيّن أيّهما حلّت محلّ الأخرى، فلا يُستشهد بأيّ منهما.',
+                'نسختان معتمدتان من قاعدة واحدة تسريان في '.PeriodName::day($on, 'ar').' ولا سجلّ يبيّن أيّهما حلّت محلّ الأخرى، فلا يُستشهد بأيّ منهما.',
             );
         }
 
         return $dimension === ExpansionDimension::TAXES
             ? Metric::unavailable(
                 Unavailable::NO_RATE_RULE_IN_FORCE,
-                'The approved rules of this place state no rate of tax on '.$on.'. That is not a rate of nought.',
+                'The approved rules of this place state no rate of tax on '.PeriodName::day($on, 'en').'. That is not a rate of nought.',
                 $meta,
-                'لا تنصّ القواعد المعتمدة لهذه الولاية القضائية على أي نسبة ضريبة في '.$on.'. وهذا لا يعني أن النسبة صفر.',
+                'لا تنصّ القواعد المعتمدة لهذه الولاية القضائية على أي نسبة ضريبة في '.PeriodName::day($on, 'ar').'. وهذا لا يعني أن النسبة صفر.',
             )
             : Metric::unavailable(
                 Unavailable::NOT_YET_MEASURED,
@@ -446,9 +447,9 @@ final class ComparisonMatrix
                  */
                 return Metric::unavailable(
                     Unavailable::MISSING_EXCHANGE_RATE,
-                    'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.$asOf->toDateString().'.',
+                    'No exchange rate on file from '.$fact->currency.' to '.$currency.' for '.PeriodName::day($asOf->toDateString(), 'en').'.',
                     ['from' => $fact->currency, 'to' => $currency, 'as_of' => $asOf->toDateString(), ...$native],
-                    'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.' بتاريخ '.$asOf->toDateString().'.',
+                    'لا يوجد سعر صرف مسجَّل من '.$fact->currency.' إلى '.$currency.' بتاريخ '.PeriodName::day($asOf->toDateString(), 'ar').'.',
                 );
             }
         }
@@ -462,18 +463,18 @@ final class ComparisonMatrix
              */
             return Metric::estimated(
                 Money::of($priced[0]->amount, $currency),
-                'As read on '.$asOf->toDateString().'.',
+                'As read on '.PeriodName::day($asOf->toDateString(), 'en').'.',
                 $meta,
-                'كما قُرئ في '.$asOf->toDateString().'.',
+                'كما قُرئ في '.PeriodName::day($asOf->toDateString(), 'ar').'.',
             );
         }
 
         return Metric::range(
             Money::of($priced[0]->amount, $currency),
             Money::of($priced[1]->amount, $currency),
-            'As read on '.$asOf->toDateString().'.',
+            'As read on '.PeriodName::day($asOf->toDateString(), 'en').'.',
             $meta,
-            'كما قُرئ في '.$asOf->toDateString().'.',
+            'كما قُرئ في '.PeriodName::day($asOf->toDateString(), 'ar').'.',
         );
     }
 
@@ -487,7 +488,9 @@ final class ComparisonMatrix
             $low === $high => Metric::ok(Money::of($low, $quoted)),
             default => Metric::range(
                 Money::of($low, $quoted), Money::of($high, $quoted),
-                'As read on '.$fact->as_of?->toDateString().'.', [], 'كما قُرئ في '.$fact->as_of?->toDateString().'.',
+                'As read on '.PeriodName::day((string) $fact->as_of?->toDateString(), 'en').'.',
+                [],
+                'كما قُرئ في '.PeriodName::day((string) $fact->as_of?->toDateString(), 'ar').'.',
             ),
         };
     }

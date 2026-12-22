@@ -6,6 +6,7 @@ namespace App\Providers\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Risk\PenaltyEstimates;
 use App\Domain\Legal\Risk\PenaltySchedule;
@@ -49,6 +50,7 @@ final readonly class TaxLateness
         private TaxBalances $balances,
         private TaxSettlements $register,
         private RulesInForce $rules,
+        private ReadableBooks $books,
     ) {}
 
     /**
@@ -68,7 +70,7 @@ final readonly class TaxLateness
             $paid = $payments->filter(static fn (LegalTaxPayment $one): bool => $one->jurisdiction_id === $row['place']['id'] && $one->tax_domain === $row['tax']
                 && $one->period_from->toDateString() === $row['period']['from'] && $one->period_to->toDateString() === $row['period']['to']);
             $delays = array_values(array_filter([
-                Lateness::ofTheReturn($row['due_on'], $this->handedInOn($row), $asOf, $row['due'], $paid),
+                Lateness::ofTheReturn($row['due_on'], $this->handedInOn($row, $book), $asOf, $row['due'], $paid),
                 Lateness::ofThePayment($row['due_on'], $asOf, $row['due'], $paid),
             ]));
 
@@ -99,13 +101,15 @@ final readonly class TaxLateness
     }
 
     /** @param  array<string, mixed>  $row */
-    private function handedInOn(array $row): ?string
+    private function handedInOn(array $row, Company $book): ?string
     {
         if ($row['filing'] === null) {
             return null;
         }
 
-        return FiledTax::firstHandedInOn(LegalFiling::query()->with('obligation')->findOrFail($row['filing']['id'])) ?? $row['filing']['submitted_on'];
+        $filing = $this->books->opened([(int) $book->id], static fn (): LegalFiling => LegalFiling::query()->with('obligation')->findOrFail($row['filing']['id']));
+
+        return FiledTax::firstHandedInOn($filing) ?? $row['filing']['submitted_on'];
     }
 
     /**

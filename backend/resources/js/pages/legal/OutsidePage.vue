@@ -29,7 +29,6 @@ import { useAct } from '../../composables/useAct.js';
 import { useChoices } from '../../composables/useChoices.js';
 import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { useLegalWaitingStore } from '../../stores/legalWaiting.js';
 import { useNamedRow } from '../../composables/useNamedRow.js';
 import { useUiStore } from '../../stores/ui.js';
 
@@ -154,10 +153,6 @@ const recordFields = computed(() => [
     { key: 'reference', type: 'text', label: words('reference') },
 ]);
 
-function asked() {
-    useLegalWaitingStore().again();
-    outside.load();
-}
 async function carryOut() {
     if (!await run(() => api.attempt(entityId.value, { operation: doing.value.operationKey, approval_id: doing.value.key }))) return;
     useUiStore().toast(words('handedOver'), 'success');
@@ -223,7 +218,7 @@ async function carryOut() {
       :send="(body) => api.ask(entityId, askBody(body))"
       :said="words('asked')"
       @close="asking = false"
-      @done="asked"
+      @done="outside.load()"
     />
     <ActForm
       :open="recording !== null"

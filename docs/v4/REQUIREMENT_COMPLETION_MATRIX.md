@@ -41,8 +41,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | State | Count |
 |---|---:|
 | `planned` | 121 |
-| `partial` | 125 |
-| `implemented` | 58 |
+| `partial` | 123 |
+| `implemented` | 60 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -53,7 +53,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M1 | 14 | 33 | 6 | 45 | 37 | — | 135 |
 | M2 | 2 | 16 | 11 | 35 | 15 | 4 | 83 |
 | M3 | 6 | 20 | 31 | 29 | 21 | 1 | 108 |
-| M4 | 7 | 12 | 3 | 52 | 42 | — | 116 |
+| M4 | 7 | 10 | 5 | 52 | 42 | — | 116 |
 | M5 | 1 | 1 | 1 | 15 | 78 | — | 96 |
 | M6 | 5 | 1 | 3 | 65 | 18 | — | 92 |
 | M7 | 25 | 7 | 1 | 2 | 43 | 4 | 82 |
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**39** now `partial`, **52** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 659 of 878 sub-capabilities.
+**38** now `partial`, **54** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 660 of 878 sub-capabilities.
 
 ## Index
 
@@ -3784,7 +3784,7 @@ milestones.
 
 Owner §11 asks for a continuous financial and accounting audit that runs over seventeen named areas of the books — sales and invoices, purchases and expenses, missing invoices, undocumented payments, bank reconciliations, ledger-versus-sales differences, unusual entries, duplicates, owner and partner transfers, loans and dividends, taxes collected and paid, possibly deductible expenses, deferred revenue, subscription revenue, cross-border and related-party transactions, and the quality of accounting evidence. Each finding must record its type, scope, evidence, methodology, confidence, affected periods and remediation, and the audit must be runnable retroactively from the company's formation, resolving the law in force at each transaction's own date and disclosing wherever historical coverage is incomplete. The audit reads only: it may not edit source entries or touch Odoo, may not treat an anomaly as fraud or a candidate deduction as settled, and may not present its results as an audit opinion.
 
-| `partial` | `tested` | `verified` |
+| `implemented` | `tested` | `verified` |
 |---|---|---|
 | 2 | 17 | 7 |
 
@@ -3796,7 +3796,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.4` | M4 | `tested` ⟵ | Audit purchases and expenses: checks over posted supplier documents and expense postings (purchase order vs invoice vs payment agreement, expenses posted to unclassified accounts, supplier documents with no counterparty), using the company's own expense-account classification rather than inferring one from an account name. |
 | `R11.5` | M4 | `tested` ⟵ | Detect missing invoices: delivered or fulfilled sales (and received purchases) with no corresponding posted invoice, and gaps in document numbering sequences, reported as a count with the affected documents as evidence. |
 | `R11.6` | M4 | `tested` ⟵ | Detect undocumented payments: posted payments with no matched invoice or reconciliation, and payments whose counterparty or supporting document reference is absent, distinguished from payments that are merely still open. |
-| `R11.7` | M4 | `partial` | Bank reconciliation checks: compare liquidity-account movement in the ledger against the bank side, reporting unreconciled bank items, items reconciled with a residual, and periods where the bank side cannot be read at all. |
+| `R11.7` | M4 | `implemented` ⟵ | Bank reconciliation checks: compare liquidity-account movement in the ledger against the bank side, reporting unreconciled bank items, items reconciled with a residual, and periods where the bank side cannot be read at all. |
 | `R11.8` | M4 | `tested` ⟵ | Detect differences between the accounts and sales: reconcile revenue recognised in the general ledger against invoiced sales for the same company, currency and period, reporting the difference with both figures rather than asserting which side is right. |
 | `R11.9` | M4 | `tested` ⟵ | Detect unusual accounting entries: manual journal entries in automated journals, entries posted outside business hours or dated before the period they belong to, round-number postings at material amounts, and period totals that the measured series does not explain. |
 | `R11.10` | M4 | `tested` ⟵ | Detect duplicate transactions: the same invoice, bill or payment entered twice — matching counterparty, amount, currency and date within a stated window — reported as candidate duplicates with every leg as evidence, never merged or suppressed. |
@@ -3808,7 +3808,7 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 | `R11.16` | M4 | `tested` ⟵ | Audit subscription revenue: recurring billing against what was actually invoiced and collected — subscriptions billed without an invoice, invoices without a subscription, plan amount versus billed amount, and periods the subscription history does not cover. |
 | `R11.17` | M4 | `tested` ⟵ | Audit cross-border transactions: posted documents whose counterparty, place of supply or currency crosses a border, listed with the jurisdictions involved and the tax treatment recorded, flagged where the recorded treatment and the counterparty's country disagree. |
 | `R11.18` | M4 | `tested` ⟵ | Audit related-party transactions: documents whose counterparty is a related party, listed per company and period with the relationship basis recorded, and cross-entity links shown only where an authorised relationship exists and the viewer reaches both sides. |
-| `R11.19` | M4 | `partial` ⟵ | Assess the quality of accounting evidence and documents: for each audited period report how many posted documents carry supporting evidence, which carry none, and which could not be assessed, as coverage rather than a score. |
+| `R11.19` | M4 | `implemented` ⟵ | Assess the quality of accounting evidence and documents: for each audited period report how many posted documents carry supporting evidence, which carry none, and which could not be assessed, as coverage rather than a score. |
 | `R11.20` | M4 | `verified` ⟵ | Run the audit retroactively from the company's formation date, not only over a requested period: the audit accepts a from-formation scope, walks it in bounded resumable passes, and records per-period results so an incomplete sweep can be continued rather than restarted. |
 | `R11.21` | M4 | `verified` ⟵ | Resolve the law in force at each transaction's own date for every historical finding, and attach the approved rule version used to that finding, so a historical conclusion is reproducible against the rules that applied then rather than the rules that apply now. |
 | `R11.22` | M4 | `verified` ⟵ | Show incomplete historical coverage explicitly: for every audited period state how far back the data actually reaches, which checks could not run and why, and never report a check that could not run as clean or a period with no data as having nothing wrong. |
@@ -3892,15 +3892,17 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* Source columns already exist: App\Models\Payment casts is_reconciled and is_internal_transfer; App\Models\AccountingReconciliation mirrors account.partial.reconcile with max_date so 'was this still open as of date X' is answerable. An unmatched payment is not by itself misconduct — the finding wording is bound by R11.21.
 
-**`R11.7` — M4 · `partial`**
+**`R11.7` — M4 · `implemented`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* A bank-reconciliation check appears in BooksAudit::checks() and returns CheckResult::NOT_CHECKED with a stated reason when no bank-statement data is mirrored, FOUND with statement-line evidence when it is; a Feature test covers both branches.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/UnreconciledItems.php finds what stays open on the clearing accounts between the ledger and the bank. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php answers that the bank side was not checked, and why, on every page and in every file.
+*Evidence.* app/Domain/Odoo/ModelRegistry.php asks Odoo for bank statements and their lines through the one registry, and app/Domain/Sync/Mappers/BankStatementLineMapper.php copies the day, the amount, the currency, the journal, the entry behind the line, whether it is matched and what is left of it. The payer, the account number and the words on the line are never asked for. app/Domain/Intelligence/Audit/Checks/BankStatementAgreement.php holds the liquidity accounts against that for each company, journal and month that has ended: lines nobody matched, lines matched in part with what is left open, statements that do not add up or do not continue the one before, balances that differ with the month the difference arose in, and months with nothing from the bank. app/Domain/Intelligence/Audit/BankBalances.php works out both balances. Where the bank side is not here the check says that it was not made and why, and is never clean.
 
-*Tests.* `the_bank_side_is_never_called_clean_because_no_statement_is_held`, `an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough`
+*Tests.* `where_the_bank_side_is_not_here_the_reason_is_said_and_it_is_never_clean`, `the_bank_side_is_never_called_clean_because_no_statement_is_held`, `a_line_nobody_matched_and_one_matched_in_part_are_found_with_what_is_left_of_them`, `a_balance_that_differs_is_shown_with_the_month_it_arose_in_and_without_an_amount_to_add_up`, `a_statement_that_does_not_add_up_or_does_not_continue_the_one_before_is_found`, `a_month_with_nothing_from_the_bank_is_found_and_no_difference_is_claimed_for_it`, `months_in_which_both_sides_agree_are_clean`, `what_another_odoo_account_recorded_changes_no_balance_here`, `what_the_bank_recorded_is_copied_and_never_who_paid`, `nothing_private_is_ever_asked_of_odoo`, `an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day`, `an_item_left_open_on_a_clearing_account_is_found_once_it_is_old_enough`
 
-*Remaining.* Bank statements are not copied from Odoo, so nothing can be compared line by line with what the bank recorded. What is missing is a new read-only dataset, not a check: an entry in app/Domain/Odoo/ModelRegistry.php, a mapper, a table with its isolation and its retention, and a decision on who may see the payers named in it.
+*Remaining.* The tests have not been run. No statement of a real Odoo has been read, so the figures have still to be held against real books.
 
 *Notes.* The statement side has NO source today: app/Domain/Odoo/ModelRegistry.php mirrors account.move, account.move.line, account.payment and account.partial.reconcile but NOT account.bank.statement or account.bank.statement.line. A genuine bank reconciliation therefore needs a new read-only sync step first — and every new table carrying odoo_connection_id must be added to the right constant in app/Domain/Odoo/ConnectionRetention.php or ConnectionRetentionTest fails by design. Until then this check must say NOT_CHECKED, not clean.
 
@@ -4042,17 +4044,17 @@ Owner §11 asks for a continuous financial and accounting audit that runs over s
 
 *Notes.* grep -rli 'related.party|related_party' over app/ returns only incidental hits (AccountingEntryLine docblock, KpiService, FinanceMetrics, ReportCatalogue, IntercompanyTransfers) — there is no related-party register and no relationship table. The counterparty-masking isolation requirement is §29/§35's and is the harder half of this row. IntercompanyTransfers' rule that a pair is never matched across Odoo connections is the isolation precedent to keep.
 
-**`R11.19` — M4 · `partial`**
+**`R11.19` — M4 · `implemented`**
 
 > Moved from `planned` (M4).
 
 *Acceptance.* An evidence-coverage finding stating documents examined, documents with evidence, documents without, and documents not assessable, with the reason for the last; the check returns UNKNOWN (never healthy) where no attachment source is available.
 
-*Evidence.* app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php counts the documents posted in the period, says how many they are and that not one of them could be assessed and why, and leaves the other two counts unknown rather than nought.
+*Evidence.* app/Domain/Sync/Mappers/DocumentPaperMapper.php copies from the attachments of Odoo only that a file hangs on an accounting document, on which one and since when. Its name, its type, its text and its contents are never asked for. app/Domain/Intelligence/Audit/Checks/EvidenceCoverage.php says for the period and for each month how many posted documents have a file, how many have none and how many could not be assessed and why, as counts and never a score, and names a file that was there and is gone. app/Providers/Audit/PapersGivenForFindings.php adds the papers somebody gave from this platform's own archive when they were asked for one. Where the list of files cannot be read, no document is said to have its paper or to lack it.
 
-*Tests.* `no_coverage_of_evidence_is_stated_while_attachments_are_not_read`
+*Tests.* `every_document_is_in_one_of_three_counts`, `where_nobody_could_ask_it_is_unknown_with_the_reason_and_never_clean`, `no_coverage_of_evidence_is_stated_while_attachments_are_not_read`, `a_file_that_was_there_and_is_gone_is_said_with_its_two_days`, `a_file_in_another_odoo_account_is_none_here`, `a_paper_given_from_the_archive_counts_and_a_record_without_one_does_not`, `only_that_a_file_hangs_on_a_document_is_copied_with_the_company_of_the_document`, `nothing_private_is_ever_asked_of_odoo`, `an_account_without_them_is_as_healthy_as_it_was_and_is_not_asked_again_that_day`
 
-*Remaining.* The list of attachments is not copied from Odoo, so how many documents have their evidence cannot be counted. What is missing is a new read-only dataset, not a check: which documents have a file, never the files themselves, with an entry in app/Domain/Odoo/ModelRegistry.php, a mapper and a table.
+*Remaining.* The tests have not been run, and no real Odoo has been asked for its attachments.
 
 *Notes.* Hard prerequisite: Odoo attachments are NOT mirrored — app/Domain/Odoo/ModelRegistry.php lists 33 models and ir.attachment is not among them, and no invoice/payment migration carries an attachment or evidence column. docs/v4/ARCHITECTURE_AND_REUSE.md:2815 states fetching attachment bytes is 'the one case in V4 where a genuinely new provider method may be needed' — and such a method must be mirrored in Json2OdooProvider, MockOdooProvider, RecordingProvider, TableOdooProvider and Odoo19KeysetProvider, and must not be a generic call()/execute() (ReadOnlyGuaranteeTest::the_provider_interface_offers_no_write_method forbids those names).
 

@@ -150,24 +150,6 @@ class LegalApprovalController extends Controller
     }
 
     /**
-     * How many requests wait, and how many of them this reader could answer.
-     *
-     * Asked for by the frame around every page, so it says two numbers and nothing about what they are of.
-     */
-    public function waiting(Request $request): JsonResponse
-    {
-        $user = $request->user();
-        $rows = Approval::query()->pending()->orderByDesc('requested_at')->limit(self::MOST)->get();
-        $this->withheld = $this->letters->withheldAmong($rows);
-
-        return response()->json(['data' => [
-            'waiting' => $rows->count(),
-            'yours' => $rows->filter(fn (Approval $row): bool => $this->mayDecideNow($row, $user))->count(),
-            'or_more' => $rows->count() === self::MOST,
-        ]]);
-    }
-
-    /**
      * One request, with the payload a decider is deciding on and the digest of it.
      *
      * ## Who may read the payload, and why it is not everyone who may read the queue

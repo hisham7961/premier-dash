@@ -93,9 +93,8 @@ return [
 
     'redacted' => [
         'title' => ':title, redacted copy',
-        'mark' => '[removed]',
         'heading' => 'Redacted copy',
-        'said' => 'Made from version :version of a document on record. Passages were removed: :count. The layout, pictures and signatures of the original are not in this copy.',
+        'said' => 'Made from version :version of a document on record. Words were removed in :count places, each shown as :mark. The layout, pictures and signatures of the original are not in this copy.',
         'kinds' => [
             'person' => 'A person',
             'identity' => 'An identity or account number',
@@ -104,7 +103,7 @@ return [
             'advice' => 'Legal advice',
             'other' => 'Something else',
         ],
-        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. Read the copy before you share it: only what you named is gone.',
+        'means' => 'A redacted copy is a new document made from the words of the original without the passages you name. The words are not covered over; they are not in the file. A passage is removed everywhere it stands, inside a longer word too. Read the copy before you share it: only what you named is gone.',
     ],
 
     'problems' => [
@@ -152,9 +151,10 @@ return [
         'nothing_named' => 'Name at least one passage to remove.',
         'passage_too_short' => 'A passage to remove needs at least 2 characters.',
         'passage_not_found' => 'One of the passages does not stand in the text as it was read. Copy it from there.',
-        'passage_in_the_title' => 'The title of the copy still says one of the passages to be removed.',
+        'passage_in_the_title' => 'The title of the copy, or the reason, still says one of the passages to be removed.',
         'nothing_left' => 'Nothing would be left of the text.',
         'still_there' => 'A passage could still be read in the finished copy, so it was not kept.',
         'why_missing' => 'Say why the passages are removed.',
+        'words_withheld' => 'The document can name people you may not see, so its words are not shown to you.',
     ],
 ];

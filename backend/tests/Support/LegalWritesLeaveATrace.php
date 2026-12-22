@@ -6,6 +6,8 @@ namespace Tests\Support;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Events\RouteMatched;
@@ -82,6 +84,9 @@ trait LegalWritesLeaveATrace
     /** @var list<QueryExecuted>|null what the request in hand has changed; null between requests */
     private ?array $changes = null;
 
+    /** @var array<int, int> transaction level => how much had been changed when it began */
+    private array $before = [];
+
     private int $trailBefore = 0;
 
     /** @var array<string, int> whose a row was before it was deleted, by the statement that deleted it */
@@ -103,6 +108,7 @@ trait LegalWritesLeaveATrace
 
             $this->trailBefore = (int) DB::table('audit_logs')->max('id');
             $this->changes = [];
+            $this->before = [];
             $this->deleted = [];
         });
 
@@ -116,6 +122,18 @@ trait LegalWritesLeaveATrace
         $events->listen(QueryExecuted::class, function (QueryExecuted $query): void {
             if ($this->changes !== null && preg_match('/^(insert|update|delete)/i', $query->sql) === 1) {
                 $this->changes[] = $query;
+            }
+        });
+
+        // What was undone inside the request changed nothing: a file is looked at by writing its rows
+        // and putting them all back.
+        $events->listen(TransactionBeginning::class, function (TransactionBeginning $began): void {
+            $this->before[$began->connection->transactionLevel()] = count($this->changes ?? []);
+        });
+
+        $events->listen(TransactionRolledBack::class, function (TransactionRolledBack $undone): void {
+            if ($this->changes !== null) {
+                $this->changes = array_slice($this->changes, 0, $this->before[$undone->connection->transactionLevel() + 1] ?? 0);
             }
         });
 

@@ -40,6 +40,8 @@ const route = useRoute();
 const filters = useFilterStore();
 /** Who opens a company is for the people who may change it. The server asks for either as well. */
 const mayGiveAccess = computed(() => useAuthStore().canAny(['legal.manage_entities', 'legal.manage_advisors']));
+/** A file joins the company's papers, so bringing one in takes that permission besides what its rows take. */
+const mayBringIn = computed(() => useAuthStore().can('legal.manage_documents') && useAuthStore().canAny(['legal.manage_entities', 'legal.manage_obligations']));
 const named = useRecordId('entity');
 const entityId = computed(() => Number(named.value));
 const { company, dialog, held } = provideEntityRecord(entityId);
@@ -63,7 +65,10 @@ const says = computed(() => (company.value === null ? null : [
     <div v-if="company" class="company__state">
       <StatusChip v-if="company.kind !== 'planned' && company.status !== 'active'" tone="warning" :label="t(`legal.governance.entityStatus.${company.status}`)" />
       <StatusChip :tone="SOURCE_TONES[company.source] ?? 'neutral'" :label="t(`legal.entities.source.${company.source}`)" />
-      <router-link v-if="mayGiveAccess" class="company__access" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
+      <span class="company__links">
+        <router-link v-if="mayBringIn" :to="{ name: 'legal.entity-file', params: { entity: company.id } }">{{ t('legal.fromFile.title') }}</router-link>
+        <router-link v-if="mayGiveAccess" :to="{ name: 'legal.entity-access', params: { entity: company.id } }">{{ t('legal.access.link') }}</router-link>
+      </span>
     </div>
     <CompanyHere>
       <ModuleTabs :tabs="tabs" :label="title" />
@@ -76,5 +81,6 @@ const says = computed(() => (company.value === null ? null : [
 
 <style scoped>
 .company__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.company__access { margin-inline-start: auto; font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.company__links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-inline-start: auto; font-size: 13.5px; font-weight: 600; }
+.company__links a { color: var(--brand-ink); }
 </style>

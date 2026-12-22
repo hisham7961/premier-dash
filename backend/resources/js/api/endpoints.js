@@ -486,8 +486,6 @@ export const legal = {
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
-    // How many wait, and how many of those for this reader. For the number beside the menu.
-    approvalsWaiting: (signal) => api.get('/legal/approvals/waiting', { signal }),
     approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
     approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
     rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
@@ -1203,6 +1201,11 @@ export const entityRecord = {
     },
     acceptBooks: (entity, one) => api.post(recordOf(entity, `/books/${one}/accept`), {}),
     closeBooks: (entity, one, payload) => api.post(recordOf(entity, `/books/${one}/close`), payload),
+
+    /** `holds` is `facts` or `evidence`: what a file is about, and the address it is sent to. */
+    fileNeeds: (entity, holds, signal) => api.get(recordOf(entity, `/${holds}/from-file`), { signal }),
+    lookAtFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file/look`), payload),
+    takeFile: (entity, holds, payload) => upload(recordOf(entity, `/${holds}/from-file`), payload),
 
     onboardings: (signal) => api.get('/legal/onboarding', { signal }),
     /** Who a company of this name might already be, among all the reader may open. */
