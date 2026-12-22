@@ -16,12 +16,12 @@ import RecordTrail from '../../components/legal/RecordTrail.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import RiskActions from '../../components/legal/risk/RiskActions.vue';
 import RiskClosing from '../../components/legal/risk/RiskClosing.vue';
+import RiskConditions from '../../components/legal/risk/RiskConditions.vue';
 import RiskEstimate from '../../components/legal/risk/RiskEstimate.vue';
 import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
@@ -120,9 +120,15 @@ const evidenceFields = computed(() => [
     { key: 'description', type: 'long', label: t('legal.risk.evidence.says') },
 ]);
 
-const confirmFields = computed(() => (next.value === 'determined'
-    ? [{ key: 'determining_document', type: 'text', label: t('legal.risk.confirm.document'), hint: t('legal.risk.confirm.documentHint'), required: true, wide: true }]
-    : []));
+/** Something the rule turns on is open, so only an authority's own decision confirms it as it stands. */
+const isOpen = computed(() => risk.value.applicability.rule !== null && risk.value.applicability.answer !== 'matched');
+const confirmFields = computed(() => {
+    const decision = { key: 'determining_document', type: 'text', label: t('legal.risk.confirm.document'), wide: true };
+
+    if (next.value === 'determined') return [{ ...decision, hint: t('legal.risk.confirm.documentHint'), required: true }];
+
+    return isOpen.value ? [{ ...decision, hint: t('legal.risk.confirm.documentInstead') }] : [];
+});
 
 const facts = computed(() => {
     const one = risk.value;
@@ -134,7 +140,6 @@ const facts = computed(() => {
         { key: 'confidence', label: t('legal.risk.confidenceLabel'), value: confidence },
         { key: 'standing', label: t('legal.risk.standing'), value: t(`legal.risk.determination.${one.determination}`), note: one.attested_by ? t('legal.risk.confirmedBy', { name: nameIn(one.attested_by), date: formatDate(one.attested_at, locale.value) }) : t(`legal.risk.determinationNote.${one.determination}`) },
         { key: 'document', label: t('legal.risk.confirm.document'), value: one.determining_document },
-        { key: 'rule', label: t('legal.risk.ruleBroken'), value: inLanguage(locale.value, one.rule_title, one.rule_title_ar), note: one.source_locator },
         { key: 'plan', label: t('legal.risk.form.plan'), value: one.remediation_plan },
         { key: 'needed', label: t('legal.risk.form.neededToClose'), value: one.required_closure_documents.map((kind) => t(`legal.risk.evidenceKind.${kind}`)).join(locale.value === 'ar' ? '، ' : ', ') },
     ];
@@ -155,14 +160,14 @@ const said = (field, value) => ({
     determination: () => t(`legal.risk.determination.${value}`),
     remediation_state: () => t(`legal.risk.remediation.${value}`),
     evidence: () => t(`legal.risk.evidenceKind.${value}`),
+    conditions: () => t(`legal.risk.rule.answered.${value}`),
     closed_as: () => t(`legal.risk.remediation.${value}`),
     close_as: () => t(`legal.risk.remediation.${value}`),
 }[field]?.() ?? null);
 </script>
 
 <template>
-  <LegalPage :title="isolateFigures(title)">
-    <WhoseRecord list="legal.risks" :label="t('legal.risk.back')" />
+  <LegalPage :title="isolateFigures(title)" whose>
     <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
       <div class="about">
         <p class="about__where"><RiskMarks :risk="risk" /> <span>{{ isolateFigures(found) }}</span></p>
@@ -227,6 +232,7 @@ const said = (field, value) => ({
         </DataTable>
       </PageSection>
 
+      <PageSection :title="t('legal.risk.ruleBroken')"><RiskConditions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
       <PageSection :title="t('legal.risk.work.title')"><RiskActions :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
       <PageSection :title="t('legal.risk.closingWords.title')"><RiskClosing :risk="risk" :may-write="mayWrite" @changed="changed" /></PageSection>
 
@@ -234,7 +240,7 @@ const said = (field, value) => ({
         <DataTable :columns="workedColumns" :rows="worked">
           <template #cell-rule="{ row }">
             <span class="paper">{{ inLanguage(locale, row.rule?.title, row.rule?.title_ar) }}</span>
-            <span class="paper__says">{{ termsInWords(row.terms, { t, locale }) }}</span>
+            <span class="paper__says">{{ termsInWords(row.terms, { t, tn, locale }) }}</span>
           </template>
           <template #cell-from="{ row }">
             {{ workedFrom(row) }}

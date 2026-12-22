@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Capabilities;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\LegalEntityContext;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityModuleSwitch;
+use App\Models\LegalModuleSwitch;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Turns a part of the centre on or off: for the installation, for a place, or for one legal entity.
+ *
+ * Nothing that was recorded is touched. A part that is off keeps its records and shows them again
+ * the day it is on. Taking a decision back leaves the entity or the place to what holds above it.
+ */
+final readonly class CapabilitySwitches
+{
+    public const UNKNOWN = 'unknown_part';
+
+    public const ALWAYS_ON = 'always_on';
+
+    public const UNKNOWN_PLACE = 'unknown_place';
+
+    public const ONE_AT_A_TIME = 'an_entity_or_a_place';
+
+    public function __construct(
+        private CapabilityStates $states,
+        private LegalEntityContext $entities,
+        private AuditLogger $audit,
+    ) {}
+
+    /**
+     * What was decided, for whoever may decide: for the installation, for places, and for the
+     * entities this person can open.
+     *
+     * @return array<string, array{everywhere: ?bool, places: list<array<string, mixed>>, entities: list<array<string, mixed>>}>
+     */
+    public function decisions(): array
+    {
+        $found = array_fill_keys(CapabilityRegister::thatMayRest(), ['everywhere' => null, 'places' => [], 'entities' => []]);
+
+        foreach (LegalModuleSwitch::query()->with(['jurisdiction:id,name,name_ar', 'decider:id,name'])->orderBy('id')->get() as $row) {
+            if (! isset($found[$row->module])) {
+                continue;
+            }
+
+            if ($row->jurisdiction_id === null) {
+                $found[$row->module]['everywhere'] = $row->is_on;
+            } else {
+                $found[$row->module]['places'][] = [
+                    'id' => (int) $row->jurisdiction_id, 'name' => $row->jurisdiction?->name, 'name_ar' => $row->jurisdiction?->name_ar,
+                    'on' => $row->is_on, 'by' => $row->decider?->name, 'at' => $row->updated_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        foreach (LegalEntityModuleSwitch::query()->with(['legalEntity:id,name,name_ar', 'decider:id,name'])->orderBy('id')->get() as $row) {
+            if (isset($found[$row->module])) {
+                $found[$row->module]['entities'][] = [
+                    'id' => (int) $row->legal_entity_id, 'name' => $row->legalEntity?->name, 'name_ar' => $row->legalEntity?->name_ar,
+                    'on' => $row->is_on, 'by' => $row->decider?->name, 'at' => $row->updated_at?->toIso8601String(),
+                ];
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @param  bool|null  $on  null takes back what was decided at this place
+     * @return list<string> why nothing was changed, or none. `unknown:legal_entity` for one the
+     *                      person cannot open, which is what a number nobody has gets.
+     */
+    public function decide(string $key, ?bool $on, User $by, ?int $legalEntityId = null, ?int $jurisdictionId = null): array
+    {
+        if ($legalEntityId !== null && ! $this->entities->allows($legalEntityId)) {
+            return ['unknown:legal_entity'];
+        }
+
+        $problems = array_values(array_filter([
+            match (CapabilityRegister::find($key)?->mayRest) {
+                null => self::UNKNOWN,
+                false => self::ALWAYS_ON,
+                true => null,
+            },
+            $legalEntityId !== null && $jurisdictionId !== null ? self::ONE_AT_A_TIME : null,
+            $jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists() ? self::UNKNOWN_PLACE : null,
+        ]));
+
+        if ($problems !== []) {
+            return $problems;
+        }
+
+        DB::transaction(function () use ($key, $on, $by, $legalEntityId, $jurisdictionId): void {
+            DB::statement("select pg_advisory_xact_lock(hashtext('legal.module_switches'))");
+            $held = $legalEntityId === null
+                ? LegalModuleSwitch::query()->where('module', $key)->where('jurisdiction_id', $jurisdictionId)
+                : LegalEntityModuleSwitch::query()->where('module', $key)->where('legal_entity_id', $legalEntityId);
+            $row = $held->lockForUpdate()->first();
+            $was = $row?->is_on;
+
+            if ($was === $on) {
+                return;
+            }
+
+            if ($on === null) {
+                $row->delete();
+            } elseif ($row !== null) {
+                $row->update(['is_on' => $on, 'decided_by' => $by->id]);
+            } elseif ($legalEntityId === null) {
+                LegalModuleSwitch::query()->create(['module' => $key, 'jurisdiction_id' => $jurisdictionId, 'is_on' => $on, 'decided_by' => $by->id]);
+            } else {
+                LegalEntityModuleSwitch::query()->create(['module' => $key, 'legal_entity_id' => $legalEntityId, 'is_on' => $on, 'decided_by' => $by->id]);
+            }
+
+            $this->audit->log(
+                match ($on) {
+                    true => 'legal.module.turned_on',
+                    false => 'legal.module.turned_off',
+                    null => 'legal.module.left_to_the_rest',
+                },
+                $legalEntityId === null ? null : LegalEntity::query()->find($legalEntityId),
+                ['is_on' => ['from' => $was, 'to' => $on]],
+                array_filter(['module' => $key, 'legal_entity_id' => $legalEntityId, 'jurisdiction_id' => $jurisdictionId], static fn (mixed $one): bool => $one !== null),
+                $by,
+            );
+        });
+
+        // After the change is there to be read, or the next request would keep the old answer.
+        DB::afterCommit(fn () => $this->states->forget());
+
+        return [];
+    }
+}

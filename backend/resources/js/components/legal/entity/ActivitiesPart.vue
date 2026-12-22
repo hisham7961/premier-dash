@@ -16,7 +16,7 @@ import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDateRange, formatList } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { nameIn } from '../../../lib/legalRisk.js';
-import { nameOf } from '../../../lib/entityWords.js';
+import { activityName, nameOf } from '../../../lib/entityWords.js';
 import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -26,7 +26,7 @@ const { facts } = useEntityRecord();
 const twin = useAbout((entity, signal) => api.twin(entity, signal));
 const footprint = useAbout((entity, signal) => api.footprint(entity, signal));
 
-const labelOf = (id) => (facts.data.value?.data ?? []).find((fact) => fact.id === id)?.value.label ?? null;
+const labelOf = (id) => activityName((facts.data.value?.data ?? []).find((fact) => fact.id === id), locale.value);
 const compared = computed(() => twin.data.value?.data.sections.find(({ key }) => key === 'activities')?.compared ?? null);
 
 const TONES = { licensed: 'positive', not_licensed: 'danger', not_matched: 'warning', nothing_licensed_on_record: 'warning' };

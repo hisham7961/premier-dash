@@ -234,7 +234,7 @@ const closure = (over = {}) => ({
 
 const one = (over = {}) => ({
     data: {
-        ...risk(), conditions: [], condition_trace: [], citations: [], remediation_plan: null, closure_note: null, required_closure_documents: ['filing_receipt'],
+        ...risk(), applicability: { rule: null, answer: null, on: null, on_because: null, checked_at: null, trace: null, missing: [], asks: [], may_change: false }, citations: [], remediation_plan: null, closure_note: null, required_closure_documents: ['filing_receipt'],
         evidence: [{ id: 3, kind: 'calculation', reference: 'WORKING-3', description: 'Line by line.', masked: false, provenance: 'observed', recorded_at: '2026-12-20T09:00:00Z' }],
         corrective_actions: [], cases: [], closure: closure(), may_move_to: ['in_hand', 'awaiting_review', 'accepted', 'withdrawn'], may_promote_to: ['determined'], ...over,
     },

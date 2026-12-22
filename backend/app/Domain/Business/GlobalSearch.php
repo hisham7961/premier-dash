@@ -57,6 +57,26 @@ final class GlobalSearch
      */
     public function run(User $user, string $term, int $perGroup = self::DEFAULT_PER_GROUP): array
     {
+        return $this->answer($this->askedOf($user), $term, $perGroup);
+    }
+
+    /**
+     * The same search over the records of one other module, for the box that stands inside it. There
+     * each kind its reader may not search is named by itself.
+     *
+     * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
+     */
+    public function within(string $family, User $user, string $term, int $perGroup = self::DEFAULT_PER_GROUP): array
+    {
+        return $this->answer(self::permitted($user, $this->families[$family]($user)), $term, $perGroup);
+    }
+
+    /**
+     * @param  array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>  $asked
+     * @return array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}
+     */
+    private function answer(array $asked, string $term, int $perGroup): array
+    {
         $perGroup = min(max($perGroup, 1), self::MAX_PER_GROUP);
         $like = '%'.$this->escapeLike($term).'%';
 
@@ -64,7 +84,7 @@ final class GlobalSearch
         $searched = [];
         $skipped = [];
 
-        foreach ($this->askedOf($user) as $type => $definition) {
+        foreach ($asked as $type => $definition) {
             if ($definition === null) {
                 $skipped[] = ['type' => $type, 'reason' => 'not_permitted'];
 
@@ -109,19 +129,26 @@ final class GlobalSearch
      */
     private function askedOf(User $user): array
     {
-        $permitted = static fn (array $definitions): array => array_map(
-            static fn (array $definition): ?array => $user->hasPermission($definition['permission']) ? $definition : null,
-            $definitions,
-        );
-
-        $asked = $permitted($this->definitions());
+        $asked = self::permitted($user, $this->definitions());
 
         foreach ($this->families as $name => $family) {
-            $its = $permitted($family($user));
+            $its = self::permitted($user, $family($user));
             $asked += array_filter($its) === [] ? [$name => null] : $its;
         }
 
         return $asked;
+    }
+
+    /**
+     * @param  array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>  $definitions
+     * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}|null>
+     */
+    private static function permitted(User $user, array $definitions): array
+    {
+        return array_map(
+            static fn (array $definition): ?array => $user->hasPermission($definition['permission']) ? $definition : null,
+            $definitions,
+        );
     }
 
     /**

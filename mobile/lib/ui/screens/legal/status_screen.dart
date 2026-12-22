@@ -10,6 +10,7 @@ import '../../../data/duties_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -27,10 +28,13 @@ import 'paper_pieces.dart';
 import 'searched_list.dart';
 
 class StatusScreen extends StatelessWidget {
-  const StatusScreen({super.key, required this.auth, required this.filters});
+  const StatusScreen({super.key, required this.auth, required this.filters, this.only = const {}});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The part of the list a link was about.
+  final Map<String, String> only;
 
   @override
   Widget build(BuildContext context) => LegalPage(
@@ -39,14 +43,17 @@ class StatusScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    follows: const {ViewPart.place, ViewPart.activity},
     regions: (context, subject) => [
       AsyncSection<Json>(
         rows: 5,
         panel: true,
-        load: () => DutiesRepository(auth.api).report(subject.entityId),
+        load: () => DutiesRepository(auth.api).report(subject.entityId, subject.view),
         builder: (context, answer) => _Report(
           desk: Desk(auth: auth, filters: filters, entity: subject.entity),
+          view: subject.view,
           answer: answer,
+          only: only,
         ),
       ),
     ],
@@ -54,9 +61,11 @@ class StatusScreen extends StatelessWidget {
 }
 
 class _Report extends StatefulWidget {
-  const _Report({required this.desk, required this.answer});
+  const _Report({required this.desk, required this.view, required this.answer, required this.only});
 
   final Desk desk;
+  final Map<String, String> view;
+  final Map<String, String> only;
 
   /// All of it, with no duty left out. What is true of the entity stays on screen while the list
   /// under it is narrowed.
@@ -68,11 +77,16 @@ class _Report extends StatefulWidget {
 
 class _ReportState extends State<_Report> {
   final _list = GlobalKey();
-  Map<String, String> _filters = const {};
+  late Map<String, String> _filters = widget.only;
 
   Desk get _desk => widget.desk;
   Json get _data => mapOf(widget.answer['data']);
   DutiesRepository get _duties => DutiesRepository(_desk.auth.api);
+  int get _soon => (mapOf(widget.answer['meta'])['due_soon_days'] as num?)?.toInt() ?? 30;
+
+  String _due(Strings strings, String day) => day == 'overdue'
+      ? strings('legal.duty.pastItsDay')
+      : strings('legal.duty.withinDays', {'days': formatsOf(context).count(_soon)});
 
   Future<void> _open(int id) async {
     await openPage<void>(context, DutyScreen(desk: _desk, id: id));
@@ -111,6 +125,9 @@ class _ReportState extends State<_Report> {
             for (final topic in listOf(_data['topics']))
               ('$topic', strings('legal.topic.$topic'), null),
           ]),
+          FormAsk.choice('due', strings('legal.duty.due'), [
+            for (final day in const ['overdue', 'soon']) (day, _due(strings, day), null),
+          ]),
         ],
       ),
     );
@@ -137,11 +154,13 @@ class _ReportState extends State<_Report> {
         if (counts['total'] == 0)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
-            child: StateBlock(
-              state: LoadState.unknown,
-              title: strings('legal.duty.nothingYet'),
-              body: strings('legal.duty.nothingYetBody'),
-            ),
+            child: widget.view.isEmpty
+                ? StateBlock(
+                    state: LoadState.unknown,
+                    title: strings('legal.duty.nothingYet'),
+                    body: strings('legal.duty.nothingYetBody'),
+                  )
+                : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
           )
         else ...[
           _share(context, strings, score, counts, uncovered),
@@ -213,6 +232,7 @@ class _ReportState extends State<_Report> {
         said: {
           if (_filters['status'] case final status?) 'status': strings('legal.status.$status'),
           if (_filters['topic'] case final topic?) 'topic': strings('legal.topic.$topic'),
+          if (_filters['due'] case final day?) 'due': _due(strings, day),
         },
         onMore: () => _more(strings),
         onDrop: (name) => _narrow({..._filters, name: ''}),
@@ -225,7 +245,7 @@ class _ReportState extends State<_Report> {
         child: AsyncSection<Json>(
           key: ValueKey('$_filters'),
           initial: _filters.isEmpty ? widget.answer : null,
-          load: () => _duties.report(_desk.entityId, _filters),
+          load: () => _duties.report(_desk.entityId, {...widget.view, ..._filters}),
           builder: (context, answer) => _rows(context, strings, mapOf(answer['data'])),
         ),
       ),

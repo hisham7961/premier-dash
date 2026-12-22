@@ -40,6 +40,7 @@ final class ApiContract
                 426,
                 'client_outdated',
                 'This version of the app is too old for this server. Please update it.',
+                'إصدار التطبيق أقدم مما يقبله هذا الخادم. حدّث التطبيق.',
                 $contract,
                 $oldest,
                 $client,
@@ -53,6 +54,7 @@ final class ApiContract
                 409,
                 'server_outdated',
                 'This server is older than the app. The server needs updating.',
+                'هذا الخادم أقدم من التطبيق ويحتاج إلى تحديث.',
                 $contract,
                 $oldest,
                 $client,
@@ -142,6 +144,7 @@ final class ApiContract
         int $status,
         string $error,
         string $message,
+        string $arabic,
         int $contract,
         int $oldest,
         int $client,
@@ -150,6 +153,7 @@ final class ApiContract
             ->json([
                 'error' => $error,
                 'message' => $message,
+                'message_ar' => $arabic,
                 'contract' => [
                     'server' => $contract,
                     'oldest_supported_client' => $oldest,

@@ -6,6 +6,8 @@ namespace App\Domain\Legal\Modules\Due;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Support\Figures;
@@ -29,6 +31,7 @@ final readonly class DueNotices
     public function __construct(
         private LegalEntityContext $context,
         private DueItems $items,
+        private CapabilityStates $parts,
     ) {}
 
     /** @return list<DueNotice> */
@@ -39,8 +42,11 @@ final readonly class DueNotices
             $notices = [];
 
             foreach (LegalEntity::query()->registered()->live()->orderBy('id')->get() as $entity) {
-                foreach ($this->items->of($entity, self::STEPS[0], $now)['items'] as $item) {
-                    $step = self::stepOf($item);
+                // A register is kept on one of two pages, and is silent while its page is off.
+                $on = array_filter(ComplianceModule::WORKSPACES, fn (string $page): bool => $this->parts->isOn($page, (int) $entity->id));
+
+                foreach ($on === [] ? [] : $this->items->of($entity, self::STEPS[0], $now)['items'] as $item) {
+                    $step = array_intersect(ComplianceModuleRegistry::get($item->module)->workspaces, $on) === [] ? null : self::stepOf($item);
 
                     if ($step !== null) {
                         $notices[] = $this->noticeOf((int) $entity->id, $item, $step);

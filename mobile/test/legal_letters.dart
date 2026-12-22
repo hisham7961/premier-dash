@@ -243,6 +243,7 @@ Json approvalRequest([Json over = const {}]) => {
   'operation_label': 'Send a letter to an authority',
   'subject_type': r'App\Models\LegalCorrespondence',
   'subject_id': 2,
+  'record': '/legal/correspondence/2?entity=1',
   'subject_version': 'text 1',
   'legal_entity_id': 1,
   'is_mine': false,

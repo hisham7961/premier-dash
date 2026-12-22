@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalCorrespondence;
@@ -51,7 +52,8 @@ final class ReplySources
     }
 
     /**
-     * None where the letter names no place: which law applies is not something to assume.
+     * None where the letter names no place: which law applies is not something to assume. A letter
+     * from an office in an emirate may be about the law of the whole country, so that is offered too.
      *
      * @return list<array{rule_version_id: int, rule_key: string, title: string, title_ar: string, version: string}>
      */
@@ -63,7 +65,9 @@ final class ReplySources
             return [];
         }
 
-        return collect($this->rules->governingOn($jurisdiction, BusinessTime::today()->toDateString(), RuleOutcome::KINDS)['governing'])
+        $today = (new EntityClock)->today($reply->loadMissing('legalEntity')->legalEntity)->toDateString();
+
+        return collect($this->rules->governingOn(LawOfAPlace::reaching($jurisdiction), $today, RuleOutcome::KINDS)['governing'])
             ->map(static function (array $pair): array {
                 /** @var array{0: LegalRule, 1: LegalRuleVersion} $pair */
                 [$rule, $version] = $pair;

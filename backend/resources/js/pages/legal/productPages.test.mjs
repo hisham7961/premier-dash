@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { legalChoices } from '../../testing/legal.mjs';
 import { inOrder, times, visit } from '../../testing/visit.mjs';
 
 const KUWAIT = { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -67,14 +68,23 @@ test('a product nobody opened a file for is not recorded anywhere, and that is n
     assert.doesNotMatch(text, /allowed|compliant/i);
 });
 
-test('the list is searched, narrowed and paged on the server, and a new search begins at the first page', async () => {
-    await visit('/legal/products?page=3', { '/legal/product-summary': summary(), '/legal/products': { ...products, meta: { ...products.meta, total: 84, last_page: 4, current_page: 3 } } }, {}, async (page) => {
-        const last = () => page.asked.filter((request) => request.path === '/legal/products').at(-1).query;
+test('the list is searched, narrowed and paged on the server, and a new question begins at the first page', async () => {
+    const answers = {
+        '/legal/product-summary': summary(),
+        '/legal/products': { ...products, meta: { ...products.meta, total: 84, last_page: 4, current_page: 3 } },
+        '/legal/choices/view': legalChoices(),
+    };
+    await visit('/legal/products?page=3', answers, {}, async (page) => {
+        const last = (path = '/legal/products') => page.asked.filter((request) => request.path === path).at(-1).query;
         assert.equal(last().get('page'), '3');
 
-        await page.fill('Market', '2');
-        assert.equal(last().get('jurisdiction_id'), '2');
-        assert.equal(last().get('page'), '1');
+        await page.click('Every country');
+        await page.fill('Country', '2');
+        await page.click('Apply');
+        assert.deepEqual([last().get('jurisdiction_id'), last().get('page')], ['2', '1']);
+        // What leads the page is about the same country as the list under it.
+        assert.equal(last('/legal/product-summary').get('jurisdiction_id'), '2');
+        assert.match(page.text(), /Shown for\nOman/);
     });
 });
 

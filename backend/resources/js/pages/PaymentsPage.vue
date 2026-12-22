@@ -152,7 +152,7 @@ onMounted(load);
             <p v-if="amountsNote" class="t-body-sm note">{{ amountsNote }}</p>
         </UiCard>
 
-        <UiCard padded="false">
+        <UiCard :padded="false">
             <DataTable
                 :columns="columns"
                 :rows="rows"

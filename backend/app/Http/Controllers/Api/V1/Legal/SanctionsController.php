@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Ai\Attachments\AcceptedTypes;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Sanctions\NameComparison;
 use App\Domain\Legal\Modules\Sanctions\SanctionsLists;
@@ -196,8 +197,7 @@ class SanctionsController extends Controller
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('fact_key', array_keys(self::ON_FILE))
-            ->current()
-            ->effectiveOn(now()->toImmutable())
+            ->standingOn((new EntityClock)->date($entity))
             ->orderBy('id')
             ->get();
 

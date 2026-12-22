@@ -91,11 +91,12 @@ class FilingSubmissionController extends Controller
 
     /**
      * Hand it over. Refused, with every reason, for as long as anything at all is missing, and only
-     * then is the password asked for: nobody should type one to be told that sending is off.
+     * then is the password asked for: nobody should type one to be told that sending is off. Having
+     * tried is on record either way.
      */
     public function submit(Request $request, LegalFiling $filing): Response
     {
-        $unmet = $this->gate->unmet($filing, self::reader($request));
+        $unmet = $this->gate->turnAway($filing, self::reader($request));
 
         return $unmet !== [] ? self::refused($unmet) : app(EnsureRecentAuthentication::class)->handle($request, function () use ($request, $filing): JsonResponse {
             [$row, $problems] = $this->gate->send($filing, self::reader($request));

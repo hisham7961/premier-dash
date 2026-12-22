@@ -242,8 +242,7 @@ final readonly class ModuleRules
                 ->where('legal_entity_id', $entity->id)
                 ->ofKind($key)
                 ->conclusive($key)
-                ->current()
-                ->effectiveOn($asOf)
+                ->standingOn($asOf)
                 ->get();
 
             foreach ($facts as $fact) {

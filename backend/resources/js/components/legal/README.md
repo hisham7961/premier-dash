@@ -22,8 +22,36 @@ chosen legal entity and one filing period, remembered from page to page. This is
 3. **Its name**, `legal.modules.closing`, in `i18n/en.js` and `i18n/ar.js`. One to three words: it is
    read in a column 200 pixels wide. The groups already have names.
 
-`legalModules.test.mjs` fails when any of the three is missing. A detail page, such as
-`/legal/cases/12`, needs only its route: the navigation keeps the longest listed address lit.
+`legalModules.test.mjs` fails when any of the three is missing.
+
+**The page of one record**, such as `/legal/cases/12`, has no entry in the navigation, which keeps the
+longest listed address lit. Its route says which list it belongs to and what it is called on the way
+back to it, in words that end "Back to …":
+
+```js
+{ path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view', within: 'legal.cases', label: 'legal.trail.case' } },
+```
+
+`within` may also be `{ name, query }`. A page that only a module's own tabs lead to needs the `label`
+and no `within`. A form that writes a record is `passing: true`, and nobody is sent back to it.
+
+### What a search finds
+
+The box in the top bar and the one above the center's navigation ask the same search, which knows the
+kinds of legal record from `app/Domain/Legal/Workspace/LegalSearch.php`. A new register joins it there,
+with the permission its words cost and the part of the center it belongs to, a trigram index for every
+column searched, and a name under `search.groups` on both clients. A kind its reader may not open is not
+searched, and the box says so.
+
+### The way back
+
+`LegalPage` draws it above the title of every record, and no page draws its own: the list, then the
+page the reader came from. A guard writes that page into the record's address (`?back=/legal`) when a
+link is followed, so a reload keeps it; only an address of this application that the reader may open is
+drawn; one step is kept and not a chain. The rules are in `lib/legalTrail.js`. Where a record belongs to
+somebody, give `LegalPage` a name in `whose`, or `whose` alone for the chosen entity. Give it `within`
+(`{ label, query }`) where only the record knows what its list is called or what narrows it. On the
+phone the screens stand on each other and the system's own back button does this.
 
 ## Write the page
 
@@ -58,15 +86,36 @@ const rows = computed(() => closing.data.value?.data ?? []);
 
 | Piece | What it is for |
 |---|---|
-| `LegalPage` | The title and the page's padding. `entity` and `period` draw the two choosers; its content is drawn only once there is an entity. Slots: `actions` (beside the title), `choices` (beside the choosers), default. Do not draw your own `PageBody`, `PageHeader` or entity menu. |
+| `LegalPage` | The title and the page's padding. `entity` and `period` draw the two choosers; its content is drawn only once there is an entity. `whose` and `within` serve the way back. Slots: `actions` (beside the title), `choices` (beside the choosers), default. Do not draw your own `PageBody`, `PageHeader`, entity menu or link back. |
 | `useEntityResource(loader, also?)` | An answer about the chosen entity. `loader(entityId, signal)` runs again when the entity changes or when `also()` returns something else, and the previous entity's answer is cleared at once. |
 | `useCompanyResource(loader, also?)` | An answer about the chosen companies, for a page that is not about one entity: `loader(signal)`. |
 | `useLegalEntity()` | `{ entity, entityId, choose }`, when a page needs the entity itself. `?entity=12` in an address opens a page on that entity (see below). |
 | `useFilingPeriod()` | `{ periods, period, choose }`; a period has `key`, `from` and `to`. |
+| `follows` on `LegalPage`, and `useLegalView(follows)` | The country, the activity and the day the center is narrowed to (see below). |
 | `ResourceState` | Loading, empty, refused, failed and offline, for one resource. Give each region that loads on its own one of these, so that one failure does not blank the page. |
 
 A filter that belongs to one page stays in that page. A choice that two pages share goes into
 `stores/filters.js`, never into a second store.
+
+### One country, one activity, one day
+
+A reader chooses a country (or a part of it), an activity and a day once, and every register keeps
+them. A page names the parts its answer can be narrowed by, `['place', 'activity', 'day']`, in two
+places that must agree: `:follows` on `LegalPage`, which draws the choice in words above the page, and
+the loader, which sends them.
+
+```js
+const { view, viewed } = useLegalView(['place', 'day']);
+const summary = useCompanyResource((signal) => api.summary(view.value, signal), () => JSON.stringify(view.value));
+```
+
+`useLegalList(loader, names, follows)` and `useAcrossEntities(loader, names, follows)` do both the
+sending and the asking again, and hand back `view` and `viewed`. A place means that place and
+everything inside it, which the server works out (`Jurisdiction::idsWithin`). While `viewed` is true an
+empty list says `legal.view.nothing`, because "nothing on record" would be about more than was read.
+A page whose answer cannot be narrowed names nothing, and then says nothing about it either: a page
+that shows a choice it does not send lies about every row in it. `legalView.test.mjs` holds the two
+together, and holds the handset to the same parts.
 
 ### An address that names an entity or a company's books
 

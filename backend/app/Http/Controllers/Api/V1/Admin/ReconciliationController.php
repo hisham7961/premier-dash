@@ -67,6 +67,7 @@ final class ReconciliationController extends Controller
                 'error' => 'reconciliation_in_progress',
                 'message' => 'A reconciliation is already running for this connection. Wait for it '
                     .'to finish: it resumes where it stopped rather than starting again.',
+                'message_ar' => 'توجد مطابقة قيد التنفيذ لهذا الاتصال. انتظر حتى تنتهي، فهي تكمل من حيث توقفت ولا تبدأ من جديد.',
                 'meta' => [
                     'run_id' => $open->id,
                     'units_done' => $open->units_done,
@@ -80,6 +81,7 @@ final class ReconciliationController extends Controller
                 'error' => 'sync_in_progress',
                 'message' => 'A synchronisation is running for this connection. A reconciliation '
                     .'started now would compare a mirror that is being written to.',
+                'message_ar' => 'توجد مزامنة قيد التنفيذ لهذا الاتصال. والمطابقة التي تبدأ الآن تقارن بيانات ما زالت تُكتب.',
             ], 409);
         }
 
@@ -235,6 +237,7 @@ final class ReconciliationController extends Controller
             return response()->json([
                 'error' => 'no_reconciliation',
                 'message' => 'No financial reconciliation has been run against this connection yet.',
+                'message_ar' => 'لم تُجرَ لهذا الاتصال أي مطابقة مالية بعد.',
             ], 404);
         }
 

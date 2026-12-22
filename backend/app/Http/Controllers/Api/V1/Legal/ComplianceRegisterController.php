@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Notices\NoticeDisclosure;
@@ -20,6 +20,7 @@ use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\SpokenValidator;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
@@ -98,10 +99,10 @@ class ComplianceRegisterController extends Controller
             ->orderByDesc('id')
             ->paginate((int) ($data['per_page'] ?? 50));
 
-        $today = BusinessTime::today()->toDateString();
+        $today = (new EntityClock)->today($entity);
 
         return response()->json([
-            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record), $page->items()),
+            'data' => array_map(static fn (ComplianceRecord $record): array => $disclosure->line($record, $today), $page->items()),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'total' => $page->total(),
@@ -110,7 +111,7 @@ class ComplianceRegisterController extends Controller
                 'pages' => $page->lastPage(),
                 'live' => (clone $scope)->live()->count(),
                 'ended' => (clone $scope)->whereNotIn('status', Words::LIVE)->count(),
-                'expired' => (clone $scope)->live()->whereDate('ends_on', '<', $today)->count(),
+                'expired' => (clone $scope)->live()->whereDate('ends_on', '<', $today->toDateString())->count(),
                 'may_read_people' => $disclosure->people,
                 'may_read_money' => $disclosure->money,
             ],
@@ -257,7 +258,7 @@ class ComplianceRegisterController extends Controller
             $field = $declared?->field((string) $key);
 
             if ($field === null || $field->type !== RecordField::CHOICE || $field->personal || ! isset($field->options[$value])) {
-                throw ValidationException::withMessages(['filter.'.$key => __('validation.in', ['attribute' => (string) $key])]);
+                throw ValidationException::withMessages(['filter.'.$key => __('validation.in', ['attribute' => SpokenValidator::nameOf((string) $key)])]);
             }
         }
 

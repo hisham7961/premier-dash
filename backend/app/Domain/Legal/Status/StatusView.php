@@ -51,11 +51,14 @@ final class StatusView
         });
     }
 
-    /** @return array<string, mixed> */
-    public static function summary(LegalObligation $obligation): array
+    /**
+     * @param  string|null  $today  the day it is where the duty is owed, where the caller has it already
+     * @return array<string, mixed>
+     */
+    public static function summary(LegalObligation $obligation, ?string $today = null): array
     {
         $version = $obligation->determinedByVersion;
-        $standing = RuleStanding::of($obligation, $version);
+        $standing = RuleStanding::of($obligation, $version, $today);
         $override = $obligation->liveOverride;
 
         return [

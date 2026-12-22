@@ -76,6 +76,10 @@ final class JurisdictionRetention
         // Removed with the country, a refusal somebody relied on would stop without a word.
         'legal_guardrail_policies',
 
+        // Which parts of the centre are on there. Removed with the place, a part somebody turned off
+        // would be on again without a word.
+        'legal_module_switches',
+
         // What was filed under this country's law, with whom and when.
         'legal_filings',
 
@@ -108,6 +112,12 @@ final class JurisdictionRetention
 
         // A bank was asked for an account there. The answer belongs to a place as the account does.
         'legal_bank_openings',
+
+        // What the legal officer suggested about a gap there, and what somebody decided about it.
+        'legal_officer_proposals',
+
+        // Where an adviser may practise. A licence of no country is a licence to do nothing.
+        'advisor_standings',
 
         /*
          * §19's comparison content. Counted among the RECORDS rather than the knowledge, and the

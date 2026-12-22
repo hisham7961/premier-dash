@@ -74,7 +74,7 @@ class CreateOwner extends Command
         $role = Role::query()->where('key', Roles::OWNER)->first();
 
         if ($role === null) {
-            $this->error('The owner role is missing. Run: php artisan db:seed --class=RolePermissionSeeder');
+            $this->error('The owner role is missing. Run: php artisan premier:upgrade');
 
             return self::FAILURE;
         }

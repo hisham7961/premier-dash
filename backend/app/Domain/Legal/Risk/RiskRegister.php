@@ -62,6 +62,8 @@ final class RiskRegister
 
     public const PROMOTED = 'legal.risk_promoted';
 
+    public const RULE_CHECKED = 'legal.risk_rule_checked';
+
     public const PENALTY_ESTIMATED = 'legal.risk_penalty_estimated';
 
     public const REMEDIATION_MOVED = 'legal.risk_remediation_moved';
@@ -75,13 +77,17 @@ final class RiskRegister
         self::RECORDED,
         self::EVIDENCE_ATTACHED,
         self::PROMOTED,
+        self::RULE_CHECKED,
         self::PENALTY_ESTIMATED,
         self::REMEDIATION_MOVED,
         self::CLOSURE_REQUESTED,
         self::CLOSED,
     ];
 
-    public function __construct(private readonly AuditLogger $audit = new AuditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $audit = new AuditLogger,
+        private readonly RiskConditions $conditions = new RiskConditions,
+    ) {}
 
     /**
      * What is wrong with this risk, or an empty list.
@@ -101,6 +107,12 @@ final class RiskRegister
                 // register the owner cannot use in their own language.
                 $problems[] = 'missing:'.$field;
             }
+        }
+
+        if (filled($attributes['conditions'] ?? null) || filled($attributes['condition_trace'] ?? null)) {
+            // Both are read off the approved rule and the company's own record. Taken from a caller,
+            // a condition nobody could check would arrive marked as met.
+            $problems[] = 'conditions_are_the_rules_own';
         }
 
         $severity = $attributes['severity'] ?? $existing?->severity;
@@ -361,8 +373,8 @@ final class RiskRegister
             return [null, $problems];
         }
 
-        /** @var LegalRisk $risk */
-        $risk = LegalRisk::query()->create([
+        $risk = new LegalRisk;
+        $risk->forceFill([
             ...$this->writable($attributes),
             'penalty_exclusivity_group' => $this->exclusivityGroup($attributes),
             'determination' => RiskVocabulary::POSSIBLE,
@@ -370,6 +382,7 @@ final class RiskRegister
             'recorded_at' => CarbonImmutable::now(),
             'recorded_by' => $by?->id,
         ]);
+        $risk->forceFill($this->conditions->weighAgain($risk) ?? [])->save();
 
         /*
          * R21.14's append-only history starts here. What is written is deliberately the shape of
@@ -391,6 +404,7 @@ final class RiskRegister
 
             // Whether there is a penalty, never how much: the figure is gated and this log is not.
             'has_penalty' => $risk->hasPenalty(),
+            'conditions' => self::answerOf($risk),
         ], $by);
 
         return [$risk, []];
@@ -538,6 +552,19 @@ final class RiskRegister
             return [null, ['missing:determining_document']];
         }
 
+        /*
+         * A person confirms a breach on what is known, so a condition nobody can settle stops them
+         * and so does one that does not hold. An authority's own decision does not wait for this
+         * platform's record to catch up with it: the document is named instead, and the trace keeps
+         * saying what could not be settled here.
+         */
+        $weighed = $to === RiskVocabulary::ESTABLISHED ? $this->conditions->weighAgain($risk) : null;
+        $open = blank($determiningDocument) ? RiskConditions::problemsWithConfirming($weighed) : [];
+
+        if ($open !== []) {
+            return [null, $open];
+        }
+
         // Read before the write, because the history's whole value is the pair.
         $was = (string) $risk->determination;
 
@@ -545,7 +572,8 @@ final class RiskRegister
             'determination' => $to,
             'attested_by' => $by->id,
             'attested_at' => CarbonImmutable::now(),
-            'determining_document' => $determiningDocument,
+            'determining_document' => filled($determiningDocument) ? $determiningDocument : null,
+            ...($weighed ?? []),
         ], static fn (mixed $value): bool => $value !== null))->save();
 
         $this->audit->log(self::PROMOTED, $risk, [
@@ -557,9 +585,89 @@ final class RiskRegister
             // That a document was cited, not what it says — the citation may name a counterparty.
             'cites_a_determining_document' => filled($determiningDocument),
             'evidence_count' => $risk->evidence()->count(),
+            'conditions' => self::answerOf($risk),
         ], $by);
 
         return [$risk->fresh(), []];
+    }
+
+    /**
+     * Name the approved rule this breaks, and check its conditions against the company's record.
+     *
+     * What is left out stays as it was, so that the same act with nothing in it is a second look
+     * after somebody has recorded what was missing. Only while the risk is a possibility: what a
+     * reviewer confirmed stays as they saw it.
+     *
+     * @param  array{legal_rule_version_id?: int|null, jurisdiction_id?: int|null, happened_on?: string|null, answers?: array<array-key, mixed>}  $said  a day or an answer sent empty is taken back
+     * @return array{0: LegalRisk|null, 1: list<string>}
+     */
+    public function nameRule(LegalRisk $risk, array $said, User $by): array
+    {
+        if ($risk->isClosed()) {
+            return [null, ['the_risk_is_closed']];
+        }
+
+        if ((string) $risk->determination !== RiskVocabulary::POSSIBLE) {
+            return [null, ['a_confirmed_risk_keeps_its_rule']];
+        }
+
+        $before = self::answerOf($risk);
+        $was = $risk->legal_rule_version_id === null ? null : (int) $risk->legal_rule_version_id;
+        $versionId = (int) ($said['legal_rule_version_id'] ?? $was);
+        $version = $versionId === 0 ? null : RiskConditions::version($versionId);
+
+        if ($version === null) {
+            return [null, [$versionId === 0 ? 'missing:legal_rule_version_id' : 'unknown:legal_rule_version_id']];
+        }
+
+        // A place is only ever added. One already on the risk is what everything else on it was
+        // recorded under, and moving it would move the penalty to another country's law.
+        $risk->jurisdiction_id ??= $said['jurisdiction_id'] ?? null;
+
+        $kept = is_array($risk->conditions) && $versionId === $was ? $risk->conditions : [];
+        $happenedOn = $said['happened_on'] ?? null;
+
+        if (array_key_exists('happened_on', $said) && blank($happenedOn)) {
+            // Taken back, and not merely left alone: the day is worked out again from the risk.
+            $risk->conditions = [];
+        }
+
+        $refused = $this->conditions->whyNotThisRule($risk, $version, $happenedOn);
+
+        if ($refused !== []) {
+            return [null, $refused];
+        }
+
+        // One at a time, like the rest: whoever may not read an answer must not wipe it by saving.
+        [$answers, $problems] = RiskConditions::readAnswers($version, [...($kept['answers'] ?? []), ...($said['answers'] ?? [])]);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $risk->forceFill([
+            'legal_rule_version_id' => $versionId,
+            ...$this->conditions->weigh($risk, $version, $happenedOn, $answers),
+        ])->save();
+
+        // Which rule and how it came out. Never what was answered: that can name people.
+        $this->audit->log(self::RULE_CHECKED, $risk, [
+            'conditions' => ['from' => $before, 'to' => self::answerOf($risk)],
+        ], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'legal_rule_version_id' => $versionId,
+            'legal_rule_version_id_before' => $was,
+        ], $by);
+
+        return [$risk->fresh(), []];
+    }
+
+    /** What the conditions of the rule it names came to, or null where they were never checked. */
+    private static function answerOf(LegalRisk $risk): ?string
+    {
+        $answer = is_array($risk->condition_trace) ? ($risk->condition_trace['answer'] ?? null) : null;
+
+        return in_array($answer, RiskConditions::STATES, true) ? $answer : null;
     }
 
     /**
@@ -764,7 +872,7 @@ final class RiskRegister
             'title', 'title_ar', 'description', 'description_ar',
             'severity', 'likelihood', 'confidence', 'provenance',
             'legal_rule_version_id', 'legal_source_version_id', 'source_locator',
-            'conditions', 'condition_trace', 'citations',
+            'citations',
             'penalty_amount', 'penalty_low', 'penalty_high', 'penalty_currency', 'penalty_basis',
             'penalty_exclusivity_group', 'legal_obligation_id',
             'financial_impact', 'financial_impact_currency', 'amount_unavailable_reason',

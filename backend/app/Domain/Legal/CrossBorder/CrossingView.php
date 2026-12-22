@@ -149,7 +149,7 @@ final readonly class CrossingView
             ->orderBy('name')->orderBy('id')
             ->paginate($perPage);
 
-        $held = (clone $standing)->whereIn('product_id', collect($page->items())->pluck('id'))->orderBy('id')->get()->keyBy('product_id');
+        $held = (clone $standing)->with('document:id')->whereIn('product_id', collect($page->items())->pluck('id'))->orderBy('id')->get()->keyBy('product_id');
 
         return [
             'data' => collect($page->items())->map(static fn (Product $product): array => [
@@ -177,7 +177,7 @@ final readonly class CrossingView
             'kind' => $row->kind,
             'basis' => $row->basis,
             'legal_source_version_id' => $row->legal_source_version_id === null ? null : (int) $row->legal_source_version_id,
-            'legal_document_id' => $row->legal_document_id === null ? null : (int) $row->legal_document_id,
+            'legal_document_id' => $row->document === null ? null : (int) $row->document->id,
             ...$row->provenanceBlock(),
         ];
     }
@@ -257,7 +257,7 @@ final readonly class CrossingView
 
         $held = SupplyClassification::query()
             ->where('legal_entity_id', $entity->id)->whereIn('product_id', $ids)
-            ->authoritative()->standingOn($supply->on)->orderBy('id')->get()->keyBy('product_id');
+            ->authoritative()->standingOn($supply->on)->with('document:id')->orderBy('id')->get()->keyBy('product_id');
 
         return Product::query()->withoutCompanyScope()->withRemoved()->whereKey($ids)->orderBy('name')->get()
             ->map(static fn (Product $product): array => [

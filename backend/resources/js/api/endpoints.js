@@ -608,6 +608,9 @@ export const risks = {
     grid: (entity, params, signal) => api.get(`/legal/entities/${entity}/risk-heatmap`, { params, signal }),
     forecast: (entity, params, signal) => api.get(`/legal/entities/${entity}/penalty-forecast`, { params, signal }),
     record: (entity, payload) => api.post(risksOf(entity), payload),
+    rules: (entity, risk, params, signal) => api.get(`${risksOf(entity)}/${risk}/rules`, { params, signal }),
+    // The conditions of the rule are read again each time, so nothing sent is a second look.
+    nameRule: (entity, risk, payload) => api.put(`${risksOf(entity)}/${risk}/rule`, payload),
     confirm: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/promotion`, payload),
     move: (entity, risk, state) => api.post(`${risksOf(entity)}/${risk}/remediation`, { remediation_state: state }),
     addEvidence: (entity, risk, payload) => api.post(`${risksOf(entity)}/${risk}/evidence`, payload),
@@ -747,6 +750,8 @@ export const compliance = {
 
 /* What a form of the center offers to choose from, asked for when the form is opened. */
 export const legalChoices = {
+    // The center's own records by a word in them. `meta.skipped` names what the reader may not search.
+    search: (params, signal) => api.get('/legal/search', { params, signal }),
     // The countries, their parts and the activities every page of the center can be narrowed to.
     view: (signal) => api.get('/legal/choices/view', { signal }),
     places: (signal) => api.get('/legal/jurisdictions', { signal }),
@@ -937,6 +942,13 @@ export const legalSettings = {
     read: (signal) => api.get('/legal/settings', { signal }),
     /** Only what changes. The decisions that take two people are sent as the whole list. */
     change: (body) => api.patch('/legal/settings', body),
+};
+
+/** The parts of the center: which are on, and what each needs from outside. */
+export const legalParts = {
+    all: (signal) => api.get('/legal/modules', { signal }),
+    /** `on` is true, false, or null to take the decision back. For one place or one entity when it is named. */
+    decide: (part, body) => api.put(`/legal/modules/${part}`, body),
 };
 
 /** Where the law is published, what was read there, and the texts recorded from it. */
@@ -1271,7 +1283,8 @@ export const expansion = {
     choices: (signal) => api.get('/legal/expansion-choices', { signal }),
     list: (signal) => api.get('/legal/expansion-studies', { signal }),
     one: (id, signal) => api.get(`/legal/expansion-studies/${id}`, { signal }),
-    comparison: (id, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { signal }),
+    /** `on` is the day whose rules are read, today where it is empty. */
+    comparison: (id, on, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { params: on ? { as_of: on } : {}, signal }),
     suggestions: (id, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { signal }),
     save: (payload) => api.post('/legal/expansion-studies', payload),
     record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),

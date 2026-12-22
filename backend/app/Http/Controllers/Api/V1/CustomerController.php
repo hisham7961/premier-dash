@@ -375,6 +375,7 @@ final class CustomerController extends Controller
             return response()->json([
                 // @redaction-exempt — this application's own validation sentence, as above.
                 'message' => $invalid->getMessage(),
+                'message_ar' => $invalid->arabic,
                 // @redaction-exempt — the same sentence, under the field it is about.
                 'errors' => [$invalid->field => [$invalid->getMessage()]],
             ], 422);

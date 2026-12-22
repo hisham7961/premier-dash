@@ -145,10 +145,7 @@ final class OdooConnectionController extends Controller
         try {
             HostGuard::fromConfig()->assertSafe($data['base_url']);
         } catch (OdooException $e) {
-            return response()->json([
-                'error' => 'host_not_allowed',
-                'message' => Redactor::string($e->getMessage()),
-            ], 422);
+            return self::hostRefused('host_not_allowed', $e);
         }
 
         $connection = OdooConnection::query()->create($data + [
@@ -208,36 +205,20 @@ final class OdooConnectionController extends Controller
         return response()->json([
             'data' => $inventory,
             'meta' => [
-                'keeping_the_data' => 'Disable this connection. Nothing is read from Odoo for it again and every '
-                    .'mirrored row stays where it is. The connection row cannot be removed while its rows remain: '
-                    .'it is what records which Odoo account they came from.',
-                'deleting_the_data' => $inventory['mirror_total'] > 0
-                    ? 'Purge the data first, then delete the connection. Both steps need your password and the '
-                        .'connection name typed back.'
-                    : 'This connection holds nothing. It can be deleted directly.',
-                'legal_records_warning' => ConnectionRetention::whyItIsKept($connection),
+                'keeping_the_data' => __('odoo.removal.keep'),
+                'deleting_the_data' => __($inventory['mirror_total'] > 0 ? 'odoo.removal.purge_first' : 'odoo.removal.empty'),
+                'legal_records_warning' => ConnectionRetention::whyItIsKept($connection, app()->getLocale()),
                 'local_configuration_warning' => $inventory['local_configuration_total'] > 0
-                    ? 'Purging also deletes work that is yours, not Odoo\'s: '
-                        .implode(', ', array_keys($inventory['local_configuration']))
-                        .'. None of it can be re-read from Odoo.'
+                    ? __('odoo.removal.work_too', ['what' => implode(app()->getLocale() === 'ar' ? '، ' : ', ', array_map(
+                        static fn (string $table): string => (string) __('odoo.removal.work.'.$table),
+                        array_keys($inventory['local_configuration']),
+                    ))])
                     : null,
                 // Reported apart from the mirror and apart from the local configuration, because
                 // the remedy is different: a legal link is not purged from here, it is ended in
                 // the Legal & Compliance Center by whoever is entitled to decide it.
                 'legal_identity_warning' => $inventory['legal_identity_total'] > 0
-                    ? sprintf(
-                        '%s legal company link(s) name this connection. Purging removes them with the '
-                        .'companies they point at, and Odoo cannot restore what it never held%s. The '
-                        .'legal entities themselves are kept; only their route to this account\'s '
-                        .'books is lost.',
-                        number_format($inventory['legal_identity_total']),
-                        $inventory['legal_entities_losing_their_last_company'] === []
-                            ? ''
-                            : '; '.implode(', ', array_column(
-                                $inventory['legal_entities_losing_their_last_company'],
-                                'name',
-                            )).' would be left with no company at all',
-                    )
+                    ? self::aboutTheLinks('links', $inventory, app()->getLocale())
                     : null,
             ],
         ]);
@@ -257,6 +238,7 @@ final class OdooConnectionController extends Controller
                 'error' => 'connection_is_live',
                 'message' => 'Disable this connection before purging its data, or the next scheduled sync will '
                     .'begin re-importing it while the purge is still running.',
+                'message_ar' => 'عطّل هذا الاتصال قبل حذف بياناته، وإلا بدأت المزامنة المجدولة التالية استيرادها من جديد أثناء الحذف.',
             ], 422);
         }
 
@@ -264,6 +246,7 @@ final class OdooConnectionController extends Controller
             return response()->json([
                 'error' => 'connection_holds_legal_records',
                 'message' => $why,
+                'message_ar' => ConnectionRetention::whyItIsKept($connection, 'ar'),
                 'data' => ConnectionRetention::inventory($connection),
             ], 409);
         }
@@ -302,18 +285,8 @@ final class OdooConnectionController extends Controller
 
             return response()->json([
                 'error' => 'connection_holds_legal_links',
-                'message' => sprintf(
-                    'This connection is still named by %s live legal company link(s)%s. End them in '
-                    .'the Legal & Compliance Center, or purge this connection\'s data, which removes '
-                    .'them along with the companies they point at.',
-                    number_format($inventory['legal_identity_total']),
-                    $inventory['legal_entities_losing_their_last_company'] === []
-                        ? ''
-                        : ', and '.implode(', ', array_column(
-                            $inventory['legal_entities_losing_their_last_company'],
-                            'name',
-                        )).' would be left with no company at all',
-                ),
+                'message' => self::aboutTheLinks('links_first', $inventory, 'en'),
+                'message_ar' => self::aboutTheLinks('links_first', $inventory, 'ar'),
                 'data' => $inventory,
             ], 409);
         }
@@ -323,8 +296,8 @@ final class OdooConnectionController extends Controller
 
             return response()->json([
                 'error' => 'connection_holds_data',
-                'message' => 'This connection still holds '.number_format($inventory['mirror_total'])
-                    .' mirrored row(s). Disable it to keep them, or purge its data first.',
+                'message' => __('odoo.removal.still_holds', ['count' => number_format($inventory['mirror_total'])], 'en'),
+                'message_ar' => __('odoo.removal.still_holds', ['count' => number_format($inventory['mirror_total'])], 'ar'),
                 'data' => $inventory,
             ], 409);
         }
@@ -358,7 +331,7 @@ final class OdooConnectionController extends Controller
             $this->audit->log('admin.odoo_connection_destructive_rejected', $connection, context: ['reason' => 'bad_password']);
 
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 
@@ -423,10 +396,7 @@ final class OdooConnectionController extends Controller
                 // The message names the host that was turned away, which is the whole point of
                 // it; the redactor leaves that intact and masks the userinfo of a pasted
                 // https://user:pass@host, which must not come back out in a response (SEC-07).
-                return response()->json([
-                    'error' => 'host_not_allowed',
-                    'message' => Redactor::string($e->getMessage()),
-                ], 422);
+                return self::hostRefused('host_not_allowed', $e);
             }
         }
 
@@ -475,7 +445,7 @@ final class OdooConnectionController extends Controller
             $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
 
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 
@@ -529,7 +499,7 @@ final class OdooConnectionController extends Controller
 
         if (! Hash::check($request->string('current_password')->value(), $request->user()->password)) {
             return response()->json([
-                'errors' => ['current_password' => ['That password is not correct.']],
+                'errors' => ['current_password' => [__('auth.password_wrong')]],
             ], 422);
         }
 
@@ -575,6 +545,7 @@ final class OdooConnectionController extends Controller
                 return response()->json([
                     'error' => 'no_api_key',
                     'message' => 'Install an API key before switching to the live connection.',
+                    'message_ar' => 'ثبّت مفتاح API قبل التحويل إلى الاتصال المباشر.',
                 ], 422);
             }
 
@@ -582,28 +553,29 @@ final class OdooConnectionController extends Controller
                 return response()->json([
                     'error' => 'api_key_expired',
                     'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
+                    'message_ar' => 'انتهت صلاحية مفتاح API المحفوظ. أنشئ مفتاحاً جديداً في Odoo وثبّته أولاً.',
                 ], 422);
             }
 
             /*
              * V3 §10: "Do not claim support for an untested version."
              *
-             * JSON-2 is the only transport this codebase has, and Odoo introduced the
-             * `/json/2/<model>/<method>` endpoint in 19. Against 18 or earlier it does not
-             * exist, so every read 404s — a connection that tested green on its version probe
-             * and then returns nothing at all, with the owner left to guess why. The series
-             * is therefore stated before the switch, in both languages, and going ahead takes
-             * a second explicit acknowledgement. It is not refused outright: the owner may
-             * know something the registry does not, and this is their server.
+             * Odoo introduced the `/json/2/<model>/<method>` endpoint in 19. Against 18 or
+             * earlier it does not exist, so every read 404s — a connection that tested green on
+             * its version probe and then returns nothing at all, with the owner left to guess
+             * why. The series is therefore stated before the switch, in both languages, and
+             * going ahead takes a second explicit acknowledgement. It is not refused outright:
+             * the owner may know something the registry does not, and this is their server.
              */
-            // Asked about the transport it is switching TO: while it is still on the demo
-            // fixtures, the current transport's answer is always `demo`.
-            $identity = ServerIdentity::of($connection)->as('json2');
+            // Asked about the protocol it will speak: while it is still on the demo fixtures,
+            // the current transport's answer is always `demo`.
+            $identity = ServerIdentity::of($connection)->as($connection->protocol ?? OdooProtocol::DEFAULT);
 
             if ($identity->support() === 'unverified' && ! $request->boolean('acknowledge_unverified_version')) {
                 return response()->json([
                     'error' => 'version_not_verified',
                     'message' => $identity->describe()['en'],
+                    'message_ar' => $identity->describe()['ar'],
                     'data' => ['server' => $identity->toArray()],
                     'meta' => [
                         'acknowledge_with' => 'acknowledge_unverified_version',
@@ -638,7 +610,7 @@ final class OdooConnectionController extends Controller
             'server_series' => $connection->server_series,
             // Recorded so that "we went live on a version nothing had been tested against"
             // is answerable later from the trail rather than from memory.
-            'version_support' => ServerIdentity::of($connection)->as($data['provider'])->support(),
+            'version_support' => ServerIdentity::of($connection)->support(),
         ]);
 
         return response()->json([
@@ -918,6 +890,33 @@ final class OdooConnectionController extends Controller
                 'capabilities_failed_at' => $ladder->failedAt(),
             ],
         ]);
+    }
+
+    /** An address this server would not open. It may have been typed with a password in it, so it is redacted. */
+    private static function hostRefused(string $error, OdooException $e): JsonResponse
+    {
+        $arabic = $e instanceof UnsafeOdooHostException ? $e->messageAr : null;
+
+        return response()->json([
+            'error' => $error,
+            'message' => Redactor::string($e->getMessage()),
+            'message_ar' => $arabic === null ? null : Redactor::string($arabic),
+        ], 422);
+    }
+
+    /**
+     * The legal links that name this account, and the entities that would be left without a company.
+     *
+     * @param  array{legal_identity_total: int, legal_entities_losing_their_last_company: list<array{id: int, name: string}>}  $inventory
+     */
+    private static function aboutTheLinks(string $sentence, array $inventory, string $locale): string
+    {
+        $names = array_column($inventory['legal_entities_losing_their_last_company'], 'name');
+
+        return (string) __('odoo.removal.'.$sentence, [
+            'count' => number_format($inventory['legal_identity_total']),
+            'without' => $names === [] ? '' : __('odoo.removal.'.$sentence.'_without', ['names' => implode($locale === 'ar' ? '، ' : ', ', $names)], $locale),
+        ], $locale);
     }
 
     /**
@@ -1390,11 +1389,7 @@ final class OdooConnectionController extends Controller
                 resolveDns: (bool) config('odoo.resolve_dns', true),
             ))->assertSafe('https://'.$host.'/');
         } catch (UnsafeOdooHostException $e) {
-            return response()->json([
-                'error' => 'host_not_reachable_safely',
-                'message' => Redactor::string($e->getMessage()),
-                'message_ar' => $e->messageAr === null ? null : Redactor::string($e->messageAr),
-            ], 422);
+            return self::hostRefused('host_not_reachable_safely', $e);
         }
 
         $existing = OdooAuthorizedHost::query()->where('host', $host)->first();
@@ -1498,10 +1493,7 @@ final class OdooConnectionController extends Controller
         try {
             HostGuard::fromConfig()->assertSafe((string) $connection->base_url);
         } catch (OdooException $e) {
-            return response()->json([
-                'error' => 'host_not_allowed',
-                'message' => Redactor::string($e->getMessage()),
-            ], 422);
+            return self::hostRefused('host_not_allowed', $e);
         }
 
         $approval = HostApprovals::approve($connection, $current, $request->user(), $data['note'] ?? null);

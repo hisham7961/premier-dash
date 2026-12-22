@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\Approval;
 use App\Models\CountryPack;
@@ -144,6 +146,8 @@ final class CountryPackRegistry
                 // Both languages, always. §3 asks for Arabic and English throughout, and a pack titled
                 // in one of them is a pack half of this platform's readers meet untitled.
                 $problems[] = 'missing:'.$field;
+            } elseif (mb_strlen(trim($value)) > 255) {
+                $problems[] = 'too_long:'.$field;
             }
         }
 
@@ -258,8 +262,8 @@ final class CountryPackRegistry
             }
         }
 
-        $from = $attributes['effective_from'] ?? $existing?->effective_from?->toDateString();
-        $to = $attributes['effective_to'] ?? $existing?->effective_to?->toDateString();
+        $from = array_key_exists('effective_from', $attributes) ? $attributes['effective_from'] : $existing?->effective_from?->toDateString();
+        $to = array_key_exists('effective_to', $attributes) ? $attributes['effective_to'] : $existing?->effective_to?->toDateString();
 
         if (is_string($from) && is_string($to) && $from !== '' && $to !== '' && $to < $from) {
             $problems[] = 'ends_before_it_starts:effective_to';
@@ -326,6 +330,44 @@ final class CountryPackRegistry
     }
 
     /**
+     * Correct a version nobody has published: its name, its dates and what it says about itself.
+     *
+     * It goes back to being a draft. What was checked was the version as it stood.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?CountryPackVersion, 1: list<string>}
+     */
+    public function reviseVersion(CountryPackVersion $version, array $attributes): array
+    {
+        if ($version->isReadable()) {
+            return [null, [$version->isActive() ? 'already_published' : 'what_was_in_force_stays_as_it_was']];
+        }
+
+        $problems = $this->versionProblemsWith($version->pack()->firstOrFail(), $attributes, $version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $written = ['status' => CountryPackVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
+
+        foreach (['version_label', 'published_on', 'effective_from', 'effective_to', 'summary', 'summary_ar'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $written[$field] = $this->textOrNull($attributes[$field]);
+            }
+        }
+
+        if (array_key_exists('supersedes_id', $attributes)) {
+            $written['supersedes_id'] = $attributes['supersedes_id'];
+        }
+
+        $version->forceFill($written)->save();
+        $this->refreshCoverage($version);
+
+        return [$version->fresh(), []];
+    }
+
+    /**
      * Move a version along the states that need no authority: researched, draft, verified, reviewed.
      *
      * `active` is deliberately not reachable here. Reaching it is publication, which consumes an
@@ -354,6 +396,11 @@ final class CountryPackRegistry
             // draft would leave the figures already computed from it with nothing behind them and
             // nothing saying why.
             return [null, ['already_published']];
+        }
+
+        if ($version->isReadable()) {
+            // Replaced or withdrawn, it still says what the law was while it was in force.
+            return [null, ['what_was_in_force_stays_as_it_was']];
         }
 
         $version->forceFill([
@@ -392,6 +439,19 @@ final class CountryPackRegistry
             'effective_from' => $version->effective_from?->toDateString(),
             'effective_to' => $version->effective_to?->toDateString(),
             'rule_versions' => $this->ruleVersionIds($version),
+            // What came of trying it out, so that whoever signs is told how much of it was tried.
+            ...self::triedOut($version),
+        ];
+    }
+
+    /** @return array{cases_passed: int, rules_without_cases: int}|array{} */
+    private static function triedOut(CountryPackVersion $version): array
+    {
+        $run = PackDryRuns::last($version);
+
+        return $run === null ? [] : [
+            'cases_passed' => (int) $run->cases_passed,
+            'rules_without_cases' => (int) $run->rules_without_cases,
         ];
     }
 
@@ -407,7 +467,7 @@ final class CountryPackRegistry
         $rules = LegalRuleVersion::query()
             ->where('country_pack_version_id', $version->id)
             ->orderBy('id')
-            ->get(['id', 'legal_rule_id', 'version_label', 'status', 'expression_digest', 'inputs', 'outcome', 'effective_from', 'effective_to']);
+            ->get(['id', 'legal_rule_id', 'version_label', 'status', 'expression_digest', 'inputs', 'outcome', 'cases', 'effective_from', 'effective_to']);
 
         $material = $rules->map(static fn (LegalRuleVersion $rule): array => [
             'rule_id' => (int) $rule->legal_rule_id,
@@ -421,6 +481,7 @@ final class CountryPackRegistry
             // question of the business while every digest a reviewer saw stays identical.
             'inputs' => RuleExpression::digest($rule->inputs),
             'outcome' => $rule->outcome,
+            'cases' => RuleExpression::digest($rule->cases ?? []),
             'from' => $rule->effective_from?->toDateString(),
             'to' => $rule->effective_to?->toDateString(),
         ])->all();
@@ -485,13 +546,15 @@ final class CountryPackRegistry
 
         $rules = LegalRuleVersion::query()->where('country_pack_version_id', $version->id)->count();
 
-        if ($rules === 0 && ! ($version->pack?->isSynthetic() ?? false)) {
+        if ($rules === 0) {
             // A published pack with no rules reads as "this topic is covered" and answers nothing.
             // §4's "No coverage means unknown" is defeated as much by an empty pack as by a missing one.
-            $problems[] = 'carries_no_rules';
+            return ($version->pack?->isSynthetic() ?? false) ? $problems : [...$problems, 'carries_no_rules'];
         }
 
-        return $problems;
+        // Last, because it is the last thing done: a version nobody tried out, tried out in another
+        // wording, or that failed one of its own cases is not put in force.
+        return [...$problems, ...PackDryRuns::problemsWith($version)];
     }
 
     /**
@@ -511,7 +574,12 @@ final class CountryPackRegistry
         $problems = $this->publicationProblemsWith($version);
 
         if ($problems !== []) {
-            return [null, $problems];
+            // An approval was given for the wording that was tried out. Once that moved, neither the
+            // run nor the approval is of this one, and a reader told only of the first would try it
+            // out again and be refused a second time.
+            return [null, in_array('dry_run_is_stale', $problems, true) && ! $this->isApprovedAsItStands($version, $approvalId)
+                ? [...$problems, 'digest_mismatch']
+                : $problems];
         }
 
         $live = CountryPackVersion::query()
@@ -526,17 +594,21 @@ final class CountryPackRegistry
             return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
         }
 
-        [$consumed, $approvalProblems] = $this->approvals->consume(
-            $approvalId,
-            $by,
-            $this->publicationPayload($version),
-        );
+        [$published, $refused] = DB::transaction(function () use ($version, $by, $approvalId, $live): array {
+            // Held while the approval is spent: a rule or a case written into it in between would
+            // otherwise be published on an approval that never saw it.
+            CountryPackVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
 
-        if ($consumed === null) {
-            return [null, $approvalProblems];
-        }
+            [$consumed, $approvalProblems] = $this->approvals->consume(
+                $approvalId,
+                $by,
+                $this->publicationPayload($version),
+            );
 
-        DB::transaction(function () use ($version, $by, $consumed, $live): void {
+            if ($consumed === null) {
+                return [null, $approvalProblems];
+            }
+
             if ($live !== null) {
                 $live->forceFill([
                     'status' => CountryPackVersion::SUPERSEDED,
@@ -551,11 +623,24 @@ final class CountryPackRegistry
                 'activated_at' => now(),
                 'content_digest' => $this->contentDigest($version),
             ])->save();
+
+            return [$version, []];
         });
+
+        if ($published === null) {
+            return [null, $refused];
+        }
 
         $this->refreshCoverage($version);
 
         return [$version->fresh(), []];
+    }
+
+    private function isApprovedAsItStands(CountryPackVersion $version, int $approvalId): bool
+    {
+        $digest = Approval::query()->whereKey($approvalId)->value('payload_digest');
+
+        return is_string($digest) && hash_equals($digest, ApprovalDigest::of($this->publicationPayload($version)));
     }
 
     /**

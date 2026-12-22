@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Intelligence\Audit\BooksSweep;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Jobs\RunBooksAudit;
 use App\Models\BooksAuditSweep;
 use App\Models\Company;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  * Open today's run of the checks on the books for each company, and pick up any that stopped.
  *
  * Which companies: those a legal entity answers for with a verified link, on an Odoo account that is
- * read and has been read once in full. What a run finds is shown on the entity's own page, so a
+ * read and has been read once in full, where the financial audit is turned on. What a run finds is shown on the entity's own page, so a
  * company nobody has linked has nowhere to show it. And a run over books that are still arriving
  * would be what every later one is compared with, so all that arrived after it would be news.
  *
@@ -30,13 +32,14 @@ final class AuditBooks extends Command
 
     protected $description = 'Run every check on the books of each company a legal entity answers for';
 
-    public function handle(BooksSweep $sweeps): int
+    public function handle(BooksSweep $sweeps, CapabilityStates $parts): int
     {
         $companies = $this->companies();
+        $companies = $companies->whereIn('id', $parts->awakeCompanies(CapabilityRegister::AUDIT, $companies->modelKeys()))->values();
 
         if ($companies->isEmpty()) {
             $this->line(($this->option('company') === null ? 'No company' : 'That company does not qualify: it')
-                .' needs a verified link to a legal entity and an Odoo account that is active and has been read once in full.');
+                .' needs a verified link to a legal entity, an Odoo account that is active and has been read once in full, and the financial audit turned on.');
 
             return $this->option('company') === null ? self::SUCCESS : self::FAILURE;
         }

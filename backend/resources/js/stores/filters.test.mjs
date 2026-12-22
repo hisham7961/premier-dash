@@ -55,6 +55,35 @@ test('a period in the link beats the one saved from an earlier page', () => {
     assert.equal(useFilterStore().range, 'last_7_days');
 });
 
+/* ── What the legal center is narrowed to ─────────────────────────────────────────────── */
+
+test('a country, an activity and a day are sent under the names the server narrows by', () => {
+    const store = storeFor('');
+    assert.deepEqual(store.legalQuery, {});
+
+    store.setLegalView({ jurisdiction: 3 });
+    store.setLegalView({ activity: 'cosmetics', asOf: '2026-06-30' });
+    assert.deepEqual(store.legalQuery, { jurisdiction_id: 3, activity_code: 'cosmetics', as_of: '2026-06-30' });
+
+    // Taking one back leaves the others, and a sales figure is asked for without any of them.
+    store.setLegalView({ activity: null });
+    assert.deepEqual(store.legalQuery, { jurisdiction_id: 3, as_of: '2026-06-30' });
+    assert.ok(!('jurisdiction_id' in store.query) && !('as_of' in store.query));
+});
+
+test('what was chosen is there when the page is opened again, and what is not a choice is dropped', () => {
+    storeFor('').setLegalView({ jurisdiction: 3, activity: 'cosmetics', asOf: '2026-06-30' });
+    setActivePinia(createPinia());
+    assert.deepEqual(useFilterStore().legalQuery, { jurisdiction_id: 3, activity_code: 'cosmetics', as_of: '2026-06-30' });
+
+    for (const saved of [{ jurisdiction: '3; DROP' }, { activity: '<b>' }, { asOf: '2026-02-31' }, { asOf: 'yesterday' }]) {
+        window.location.search = '';
+        sessionStorage._v = JSON.stringify(saved);
+        setActivePinia(createPinia());
+        assert.deepEqual(useFilterStore().legalQuery, {}, JSON.stringify(saved));
+    }
+});
+
 /*
  * One switch, two parameters, and they must never disagree.
  *

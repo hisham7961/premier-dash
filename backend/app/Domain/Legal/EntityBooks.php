@@ -52,6 +52,12 @@ final class EntityBooks
             ->all();
     }
 
+    /** One of those companies, for what their currency was worth on a day; null where there is none. */
+    public static function anyOf(LegalEntity $entity): ?Company
+    {
+        return Company::query()->find(self::verifiedCompanies($entity)[0] ?? null);
+    }
+
     /** Linked but not verified: counted, named as excluded, and never summed. */
     public static function proposedCompanyCount(LegalEntity $entity): int
     {
@@ -116,6 +122,20 @@ final class EntityBooks
             ->value('id');
 
         return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * The Odoo accounts these companies' books come from. Figures out of two of them are never added:
+     * nothing says that a record in one is not also in the other.
+     *
+     * @param  list<int>  $companies
+     * @return list<int>
+     */
+    public static function connectionsOf(array $companies): array
+    {
+        return DB::table('companies')->whereIn('id', $companies)->whereNotNull('odoo_connection_id')
+            ->distinct()->orderBy('odoo_connection_id')->pluck('odoo_connection_id')
+            ->map(static fn ($id): int => (int) $id)->all();
     }
 
     /**

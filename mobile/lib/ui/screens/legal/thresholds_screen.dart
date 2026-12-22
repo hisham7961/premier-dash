@@ -12,6 +12,7 @@ import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/registration_limits.dart';
 import '../../../state/app_state.dart';
@@ -23,6 +24,8 @@ import '../../widgets/states.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
+import 'market_pieces.dart';
+import 'period_words.dart' show windowText;
 
 class ThresholdsScreen extends StatelessWidget {
   const ThresholdsScreen({super.key, required this.auth, required this.filters});
@@ -49,6 +52,14 @@ class ThresholdsScreen extends StatelessWidget {
               _Limits(position: position, forecast: forecast, forecastFailed: failed),
         ),
       ),
+      WaysOn([
+        (
+          title: Strings.of(context)('legal.threshold.openRegistrations'),
+          figure: null,
+          signal: Signal.none,
+          page: () => LegalModule.taxRegistrations.screen(auth, filters),
+        ),
+      ]),
     ],
   );
 }
@@ -125,12 +136,7 @@ class _Limits extends StatelessWidget {
             ),
           )
         else ...[
-          _Nearest(
-            limit: nearest,
-            figures: figures,
-            crossingNote: meta['crossing_note'] as String?,
-            forecastFailed: forecastFailed,
-          ),
+          _Nearest(limit: nearest, figures: figures, notes: meta, forecastFailed: forecastFailed),
           if (others.isNotEmpty)
             SectionCard(
               title: strings('legal.threshold.others'),
@@ -170,7 +176,7 @@ String _measured(Strings strings, RegistrationLimit limit, Map<String, dynamic> 
       ? name
       : strings('legal.threshold.over', {
           'figure': name,
-          'window': strings('legal.threshold.window.${limit.measuredOver}'),
+          'window': windowText(strings, limit.measuredOver),
         });
 }
 
@@ -190,7 +196,11 @@ String? _outlook(Strings strings, RegistrationLimit limit) {
 
 Widget _stateChip(BuildContext context, LimitState state) => StatusChip(
   Strings.of(context)('legal.threshold.state.${state.name}'),
-  tone: state == LimitState.crossed ? PremierColors.of(context).warning : null,
+  tone: switch (state) {
+    LimitState.crossed => PremierColors.of(context).warning,
+    LimitState.near => PremierColors.of(context).info,
+    _ => null,
+  },
 );
 
 /// The limit this business is nearest to, and how near.
@@ -198,13 +208,15 @@ class _Nearest extends StatelessWidget {
   const _Nearest({
     required this.limit,
     required this.figures,
-    required this.crossingNote,
+    required this.notes,
     required this.forecastFailed,
   });
 
   final RegistrationLimit limit;
   final Map<String, dynamic> figures;
-  final String? crossingNote;
+
+  /// What the server says about a limit that was reached, and about one that is near.
+  final Map<String, dynamic> notes;
   final bool forecastFailed;
 
   @override
@@ -222,7 +234,8 @@ class _Nearest extends StatelessWidget {
     // The server words one refusal for the figure and for the limit; the figure has said it already.
     final saidByFigure = figureNotes([('', limit.figure)], strings).isNotEmpty;
     final said = switch (limit.state) {
-      LimitState.crossed => crossingNote,
+      LimitState.crossed => notes['crossing_note'] as String?,
+      LimitState.near => notes['near_note'] as String?,
       _ => saidByFigure ? null : limit.reason(strings.isArabic),
     };
 
@@ -273,6 +286,7 @@ class _Nearest extends StatelessWidget {
             _stateChip(context, limit.state),
           ],
         ),
+        if (limit.whose(strings) case final whose?) Text(whose, style: small),
         const SizedBox(height: 2),
         line(strings('legal.threshold.limit'), MetricText(limit.limit, strong: true)),
         if (limit.room case final room?)
@@ -325,6 +339,7 @@ class _OtherLimit extends StatelessWidget {
             ),
             end: _stateChip(context, limit.state),
           ),
+          if (limit.whose(strings) case final whose?) Text(whose, style: small),
           ProseText(_measured(strings, limit, figures), style: small),
           FigureRow(
             start: Text(strings('legal.threshold.figure'), style: theme.textTheme.bodyMedium),

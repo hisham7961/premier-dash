@@ -6,12 +6,14 @@ use App\Domain\Access\CombinedScopeNotPermitted;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
 use App\Domain\Platform\ErrorCapture;
+use App\Domain\Support\RefusedInBoth;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnforceGuardrail;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\KeepAdvisersToTheirEngagement;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
@@ -19,6 +21,8 @@ use App\Http\Middleware\ResolveLegalEntityContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use App\Http\Middleware\StampPlatformState;
+use App\Http\Support\Refusal;
+use App\Http\Support\SpokenValidator;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -73,6 +77,13 @@ return Application::configure(basePath: dirname(__DIR__))
             append: EnsureAccountActive::class,
         );
 
+        // Ahead of the two scopes below, because for somebody from outside the business both follow
+        // from the engagement the request is held to. Built first, so it runs first.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: KeepAdvisersToTheirEngagement::class,
+        );
+
         // Ahead of route model binding, which is where this one was quietly broken. Binding
         // resolves `/orders/{order}` by running a query, and every scoped model carries the
         // company scope, which fails closed to `1 = 0` until the caller's companies have been
@@ -110,6 +121,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ApiContract::class,
             SetRequestLocale::class,
             EnsureAccountActive::class,
+            KeepAdvisersToTheirEngagement::class,
             ResolveCompanyContext::class,
             ResolveLegalEntityContext::class,
             RecordsStandUnderTheirAddress::class,
@@ -208,7 +220,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         /*
-         * One error shape for the whole API, and no internal detail in it.
+         * One error shape for the whole API, in both languages, and no internal detail in it.
          *
          * A stack trace, a SQL fragment or a class name in a production response tells an
          * attacker about the system; the detail belongs in the log, which is where it goes.
@@ -218,41 +230,45 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            [$status, $error, $message] = match (true) {
+            [$status, $error, [$english, $arabic]] = match (true) {
                 // An illegal analytical question is the caller's mistake, and saying which part of
                 // it was illegal is the whole value of the message. These are written for a person to
                 // read and carry no internal detail — the field name and the registries' own labels.
                 $e instanceof InvalidAnalyticsQuery => [
                     $e->status,
                     $e->status === 403 ? 'forbidden' : 'invalid_query',
-                    $e->getMessage(),
+                    [$e->getMessage(), $e->arabic ?? (string) __('refusals.query', ['attribute' => SpokenValidator::nameOf($e->field, 'ar')], 'ar')],
                 ],
-                $e instanceof ValidationException => [422, 'validation_failed', 'The information you sent is not valid.'],
-                $e instanceof AuthenticationException => [401, 'unauthenticated', 'Please sign in.'],
-                $e instanceof AuthorizationException => [403, 'forbidden', 'You do not have permission to do this.'],
+                $e instanceof ValidationException => [422, 'validation_failed', Refusal::words('invalid')],
+                $e instanceof AuthenticationException => [401, 'unauthenticated', Refusal::words('signed_out')],
+                $e instanceof AuthorizationException => [403, 'forbidden', Refusal::words('forbidden')],
                 // Its own code rather than the generic one, because the dashboard acts on it:
                 // a client that asked to combine companies and may not falls back to the one
                 // company it was already showing instead of displaying an error page.
-                $e instanceof CombinedScopeNotPermitted => [403, 'combined_scope_forbidden', $e->getMessage()],
+                $e instanceof CombinedScopeNotPermitted => [403, 'combined_scope_forbidden', Refusal::inBoth($e->getMessage(), 403)],
                 $e instanceof ModelNotFoundException,
-                $e instanceof NotFoundHttpException => [404, 'not_found', 'That does not exist.'],
+                $e instanceof NotFoundHttpException => [404, 'not_found', Refusal::words('not_found')],
+                $e instanceof RefusedInBoth => [$e->getStatusCode(), 'http_error', [$e->getMessage(), $e->arabic]],
                 $e instanceof HttpExceptionInterface => [
                     $e->getStatusCode(),
                     'http_error',
-                    $e->getMessage() !== '' ? $e->getMessage() : 'The request could not be completed.',
+                    Refusal::inBoth($e->getMessage(), $e->getStatusCode()),
                 ],
-                default => [500, 'server_error', 'Something went wrong on our side.'],
+                default => [500, 'server_error', Refusal::words('our_fault')],
             };
 
-            $payload = ['error' => $error, 'message' => $message];
+            $payload = ['error' => $error, 'message' => $english, 'message_ar' => $arabic];
+            $inArabic = app()->getLocale() === 'ar';
 
+            // What was wrong with each field is said in the reader's language alone, so the first of
+            // it takes the place of the general sentence in that language and not in the other.
             if ($e instanceof ValidationException) {
                 $payload['errors'] = $e->errors();
-                $payload['message'] = $e->getMessage();
+                $payload[$inArabic ? 'message_ar' : 'message'] = $e->getMessage();
             }
 
             if ($e instanceof InvalidAnalyticsQuery) {
-                $payload['errors'] = [$e->field => [$e->getMessage()]];
+                $payload['errors'] = [$e->field => [$inArabic ? $arabic : $english]];
             }
 
             // Only outside production, and only for the unexpected: a developer needs the

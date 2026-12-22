@@ -11,6 +11,7 @@ import '../../../data/cross_border_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/figures.dart';
@@ -40,22 +41,35 @@ class PresenceScreen extends StatelessWidget {
     auth: auth,
     filters: filters,
     entity: true,
+    follows: const {ViewPart.place, ViewPart.day},
     regions: (context, subject) => [
       AsyncSection<Json>(
-        load: () => CrossBorderRepository(auth.api, subject.entityId).presences(),
+        load: () => CrossBorderRepository(auth.api, subject.entityId).presences(subject.view),
         panel: true,
         rows: 5,
-        builder: (context, answer) =>
-            _Abroad(answer, auth: auth, filters: filters, entity: subject.entityId),
+        builder: (context, answer) => _Abroad(
+          answer,
+          viewed: subject.viewed,
+          auth: auth,
+          filters: filters,
+          entity: subject.entityId,
+        ),
       ),
     ],
   );
 }
 
 class _Abroad extends StatelessWidget {
-  const _Abroad(this.answer, {required this.auth, required this.filters, required this.entity});
+  const _Abroad(
+    this.answer, {
+    required this.viewed,
+    required this.auth,
+    required this.filters,
+    required this.entity,
+  });
 
   final Json answer;
+  final bool viewed;
   final AuthController auth;
   final FiltersController filters;
   final int entity;
@@ -103,7 +117,8 @@ class _Abroad extends StatelessWidget {
             ProseText(inLanguage(strings, meta['note'], meta['note_ar']) ?? '', style: small),
           ],
         ),
-        if (countries.isEmpty) Card(child: NothingYet(said('none'))),
+        if (countries.isEmpty)
+          Card(child: NothingYet(viewed ? strings('legal.view.nothing') : said('none'))),
         for (final country in countries)
           _Country(country, acts: acts, auth: auth, filters: filters, mayWrite: mayWrite),
         if (proposals.isNotEmpty)

@@ -8,7 +8,10 @@ explicit about what it has actually been run against. This file is that statemen
 `unverified` or `unknown`, and the product says so on the connection screen rather than
 guessing.
 
-Last checked 2026-12-18 against `app/Domain/Odoo/`.
+Last checked 2026-12-18 against `app/Domain/Odoo/`. Since then two older protocols were written and
+more kinds of record are read. Which protocol, series, edition and hosting were tried, and what of the
+legal centre depends on each, is now written from the code itself:
+[LEGAL_CAPABILITIES.md](../LEGAL_CAPABILITIES.md) §4 and §5. Where the two differ, that one is right.
 
 ---
 
@@ -17,8 +20,8 @@ Last checked 2026-12-18 against `app/Domain/Odoo/`.
 | Transport | Status | Verified against |
 |---|---|---|
 | JSON-2 (`/json/2/<model>/<method>`, bearer API key) | **in use** | Odoo **19.0** |
-| XML-RPC | not implemented | — |
-| JSON-RPC (`/jsonrpc`, Odoo ≤ 18) | not implemented | — |
+| XML-RPC (`/xmlrpc/2/`) | written later; tried with invented answers only | no series |
+| JSON-RPC (`/jsonrpc`) | written later; tried with invented answers only | no series |
 
 `ServerIdentity::VERIFIED` holds exactly `['json2' => ['19.0']]`. Adding a series to that list
 without a test that exercises it is the claim §10 forbids, and the comment above the constant
@@ -151,7 +154,8 @@ because nothing has been probed is stating a fact about the business that it doe
 Stated plainly, because §10 forbids the opposite:
 
 - **Only 19.0 has been run against.** 17.0 and 18.0 are not verified. The JSON-2 transport does
-  not exist before 19.0, so an older server would need the JSON-RPC provider that is not written.
+  not exist before 19.0, so an older server is read over JSON-RPC or XML-RPC. Both are written now, and
+  neither has been tried with a server.
 - **Community edition has not been run against.** The code paths that handle a missing
   `sale.subscription` are exercised by the mock provider and by tests, not by a real Community
   database.

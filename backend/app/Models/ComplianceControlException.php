@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,11 @@ class ComplianceControlException extends Model
         ];
     }
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     public function control(): BelongsTo
     {
         return $this->belongsTo(ComplianceControl::class, 'compliance_control_id');
@@ -81,7 +87,7 @@ class ComplianceControlException extends Model
             return false;
         }
 
-        return $this->target_date->toDateString() < ($asOf ?? CarbonImmutable::now())->toDateString();
+        return $this->target_date->toDateString() < ($asOf ?? (new EntityClock)->today($this->loadMissing('legalEntity')->legalEntity))->toDateString();
     }
 
     /**

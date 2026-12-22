@@ -31,11 +31,12 @@ class RisksRepository {
 
   // ─── What it comes to, over the risks found between two days ───
 
-  Future<Json> exposure(String from, String to) =>
-      _data(_api.get('$_entity/penalty-exposure', query: {'from': from, 'to': to}));
+  Future<Json> exposure(String from, String to, [Map<String, String> view = const {}]) =>
+      _data(_api.get('$_entity/penalty-exposure', query: {...view, 'from': from, 'to': to}));
 
-  Future<Json> grid(String from, String to) =>
-      _data(_api.get('$_entity/risk-heatmap', query: {'from': from, 'to': to, 'open': '1'}));
+  Future<Json> grid(String from, String to, [Map<String, String> view = const {}]) => _data(
+    _api.get('$_entity/risk-heatmap', query: {...view, 'from': from, 'to': to, 'open': '1'}),
+  );
 
   Future<Json> forecast(String from, String to, {required int months}) => _data(
     _api.get('$_entity/penalty-forecast', query: {'from': from, 'to': to, 'horizon': '$months'}),
@@ -64,6 +65,22 @@ class RisksRepository {
 
   Future<Json> close(int id, int approval) =>
       _data(_api.post('$_risks/$id/closure', body: {'approval_id': approval}));
+
+  // ─── The rule it breaks ───
+
+  /// The approved rules of [place] on [day], or of the risk's own place and day where it has them,
+  /// with what each asks that no record answers.
+  Future<Json> rules(int id, {String? day, int? place}) => _data(
+    _api.get(
+      '$_risks/$id/rules',
+      query: {'happened_on': ?day, if (place != null) 'jurisdiction_id': '$place'},
+    ),
+  );
+
+  /// Names the rule, or answers what it asks. With nothing in [body] the conditions are looked at
+  /// again.
+  Future<Json> nameRule(int id, [Json body = const {}]) =>
+      _data(_api.put('$_risks/$id/rule', body: body));
 
   // ─── What an approved rule would charge ───
 

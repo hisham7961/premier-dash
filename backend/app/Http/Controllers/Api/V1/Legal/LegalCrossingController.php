@@ -12,6 +12,7 @@ use App\Domain\Legal\CrossBorder\Crossings;
 use App\Domain\Legal\CrossBorder\CrossingView;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\CrossBorder\Supply;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Http\Controllers\Controller;
@@ -43,6 +44,7 @@ final class LegalCrossingController extends Controller
         private readonly Crossings $crossings,
         private readonly ReadableBooks $books,
         private readonly CrossingView $view,
+        private readonly EntityClock $clock,
     ) {}
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -55,7 +57,7 @@ final class LegalCrossingController extends Controller
             'search' => ['sometimes', 'nullable', 'string', 'max:120'],
         ]);
 
-        [$from, $to] = self::period($data);
+        [$from, $to] = self::period($entity, $data);
         $companies = $this->books->of($entity);
         $names = $request->user()->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
 
@@ -197,7 +199,7 @@ final class LegalCrossingController extends Controller
         ]);
 
         return response()->json($this->view->classifications(
-            $entity, $this->books, CarbonImmutable::parse($data['as_of'] ?? 'today'),
+            $entity, $this->books, $this->clock->asked($entity, $data['as_of'] ?? null),
             $data['search'] ?? null, $data['only'] ?? null, (int) ($data['per_page'] ?? ListQuery::DEFAULT_PER_PAGE),
         ));
     }
@@ -224,7 +226,7 @@ final class LegalCrossingController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => CrossingView::classification($row)], 201);
+            : response()->json(['data' => CrossingView::classification($row->load('document:id'))], 201);
     }
 
     public function confirmClassification(Request $request, LegalEntity $entity, SupplyClassification $classification, CrossBorderRecords $records): JsonResponse
@@ -239,7 +241,7 @@ final class LegalCrossingController extends Controller
 
         return $row === null
             ? Refusal::because($problems, self::CATALOGUE)
-            : response()->json(['data' => CrossingView::classification($row)]);
+            : response()->json(['data' => CrossingView::classification($row->load('document:id'))]);
     }
 
     /** @return array<string, mixed> the fields a description may fill in */
@@ -272,12 +274,14 @@ final class LegalCrossingController extends Controller
     }
 
     /**
+     * The days asked about, or the year that ends today where the entity is.
+     *
      * @param  array<string, mixed>  $data
      * @return array{0: CarbonImmutable, 1: CarbonImmutable}
      */
-    public static function period(array $data): array
+    public static function period(LegalEntity $entity, array $data): array
     {
-        $to = CarbonImmutable::parse($data['to'] ?? 'today');
+        $to = (new EntityClock)->asked($entity, $data['to'] ?? null);
 
         return [
             isset($data['from']) ? CarbonImmutable::parse($data['from']) : $to->subMonths(self::MONTHS_SHOWN)->addDay(),
@@ -295,7 +299,7 @@ final class LegalCrossingController extends Controller
     private function classOf(LegalEntity $entity, CrossBorderFact $class): ?Supply
     {
         return (int) $class->legal_entity_id === (int) $entity->id && $class->transaction_class !== null
-            ? $this->crossings->ofClass($entity, $class, CarbonImmutable::today())
+            ? $this->crossings->ofClass($entity, $class, $this->clock->date($entity))
             : null;
     }
 

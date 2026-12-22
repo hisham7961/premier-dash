@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Legal\Filings\PublishedProof;
+use App\Models\LegalFiling;
 use App\Models\LegalFormDefinition;
 use App\Models\LegalTaxonomy;
 
@@ -43,6 +45,21 @@ final class ReferencePresenter
             'approved_at' => $row->approval?->decided_at?->toIso8601String(),
             'request_id' => $waiting === null ? null : (int) $waiting->id,
             'may_change' => $standing === $row::DRAFT,
+            // The day its authority first accepted something made with it. Approved here is not proven.
+            'proven_on' => $row->proven_on?->toDateString(),
         ];
+    }
+
+    /** @return list<array<string, mixed>> the filings that prove it, of those this reader may open */
+    public static function provenBy(LegalFormDefinition|LegalTaxonomy $row): array
+    {
+        return PublishedProof::behind($row)
+            ->map(static fn (LegalFiling $filing): array => [
+                'id' => (int) $filing->id,
+                'legal_entity' => $filing->legalEntity?->name,
+                'legal_entity_ar' => $filing->legalEntity?->name_ar ?? $filing->legalEntity?->name,
+                ...FilingPresenter::period($filing->period_from, $filing->period_to),
+            ])
+            ->all();
     }
 }

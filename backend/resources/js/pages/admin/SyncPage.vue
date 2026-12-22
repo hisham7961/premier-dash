@@ -507,7 +507,7 @@ onMounted(async () => {
                 </dl>
             </UiCard>
 
-            <UiCard :title="t('admin.sync.step')" padded="false">
+            <UiCard :title="t('admin.sync.step')" :padded="false">
                 <DataTable :columns="stepColumns" :rows="steps" row-key="step_key">
                     <template #cell-step_key="{ row }">
                         <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
@@ -564,7 +564,7 @@ onMounted(async () => {
                 </p>
             </UiCard>
 
-            <UiCard :title="t('admin.sync.lastRun')" padded="false">
+            <UiCard :title="t('admin.sync.lastRun')" :padded="false">
                 <DataTable :columns="jobColumns" :rows="jobs">
                     <template #cell-step_key="{ row }">
                         <span :title="row.step_key">{{ stepName(row.step_key) }}</span>
@@ -586,7 +586,7 @@ onMounted(async () => {
                 </DataTable>
             </UiCard>
 
-            <UiCard :title="t('admin.sync.completeness.title')" :subtitle="checksMeta?.checked_at ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.checked_at, locale) }) : null" padded="false">
+            <UiCard :title="t('admin.sync.completeness.title')" :subtitle="checksMeta?.checked_at ? t('admin.sync.completeness.checkedAt', { date: formatDateTime(checksMeta.checked_at, locale) }) : null" :padded="false">
                 <DataTable
                     :columns="checkColumns"
                     :rows="checks"
@@ -608,7 +608,7 @@ onMounted(async () => {
                 </DataTable>
             </UiCard>
 
-            <UiCard :title="t('admin.sync.errors')" padded="false">
+            <UiCard :title="t('admin.sync.errors')" :padded="false">
                 <template #actions>
                     <UiButton v-if="errorRows.length" size="sm" @click="resolveVisible">{{ t('admin.sync.resolve') }}</UiButton>
                 </template>

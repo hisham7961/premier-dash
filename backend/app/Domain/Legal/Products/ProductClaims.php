@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OpenApprovals;
+use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -31,6 +32,7 @@ final readonly class ProductClaims
         private AuditLogger $audit,
         private ApprovalGate $approvals,
         private ProductRequirements $requirements,
+        private EntityClock $clock = new EntityClock,
     ) {}
 
     /**
@@ -105,7 +107,7 @@ final readonly class ProductClaims
         }
 
         $version = $this->requirements->governingVersion(
-            (int) $file->jurisdiction_id, (int) ($values['legal_rule_version_id'] ?? 0), CarbonImmutable::today(),
+            (int) $file->jurisdiction_id, (int) ($values['legal_rule_version_id'] ?? 0), $this->clock->date($file->legalEntity),
         );
 
         $outcome = is_array($version?->outcome) ? $version->outcome : [];
@@ -193,10 +195,10 @@ final readonly class ProductClaims
             return [null, ['this_verdict_is_already_settled']];
         }
 
-        $file = $verdict->profile;
+        $file = $verdict->profile?->loadMissing('legalEntity');
 
         if ($file === null || $this->requirements->governingVersion(
-            (int) $file->jurisdiction_id, (int) $verdict->legal_rule_version_id, CarbonImmutable::today(),
+            (int) $file->jurisdiction_id, (int) $verdict->legal_rule_version_id, $this->clock->date($file->legalEntity),
         ) === null) {
             return [null, ['the_rule_behind_it_is_no_longer_in_force']];
         }
@@ -262,7 +264,7 @@ final readonly class ProductClaims
      */
     public function inMarket(ProductComplianceProfile $file): array
     {
-        $verdicts = $file->claimVerdicts()->with('ruleVersion.rule')->orderByDesc('id')->get();
+        $verdicts = $file->claimVerdicts()->with(['ruleVersion.rule', 'document:id'])->orderByDesc('id')->get();
         $open = OpenApprovals::of(ProductClaimVerdict::class, $verdicts->where('state', 'proposed')->pluck('id'));
         $verdicts = $verdicts->groupBy('product_claim_id');
 
@@ -301,7 +303,7 @@ final readonly class ProductClaims
             'provenance' => $verdict->provenance,
             'confidence' => $verdict->confidence,
             'reasoning' => $verdict->reasoning,
-            'legal_document_id' => $verdict->legal_document_id === null ? null : (int) $verdict->legal_document_id,
+            'legal_document_id' => $verdict->document === null ? null : (int) $verdict->document->id,
             'rule_version_id' => $verdict->legal_rule_version_id === null ? null : (int) $verdict->legal_rule_version_id,
             'rule_title' => $verdict->ruleVersion?->rule?->title,
             'rule_title_ar' => $verdict->ruleVersion?->rule?->title_ar,

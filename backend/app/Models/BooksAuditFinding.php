@@ -32,6 +32,12 @@ final class BooksAuditFinding extends Model
         return $this->belongsTo(Company::class);
     }
 
+    /** The other side of a transaction between two of the group's own companies. */
+    public function otherCompany(): BelongsTo
+    {
+        return $this->belongsTo(Company::class, 'other_company_id');
+    }
+
     /** How it was found. */
     public function how(): BelongsTo
     {

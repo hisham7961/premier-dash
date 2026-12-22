@@ -7,11 +7,19 @@ namespace Tests\Architecture;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Work\RequestedRecords;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Models\ClosingPeriod;
+use App\Models\ComplianceNotice;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceWorkflow;
+use App\Models\ComplianceWorkflowRun;
+use App\Models\ComplianceWorkflowRunStep;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditRemediationRequest;
-use App\Models\LegalRuleVersion;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalStandingTask;
+use App\Models\LegalTaxonomy;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -26,7 +34,6 @@ final class RecordPagesTest extends TestCase
 {
     /** What a task can be about and no page is. */
     private const HAS_NO_PAGE = [
-        LegalRuleVersion::class => 'the rules of a country are read with their pack',
         LegalStandingTask::class => 'the task says all there is, and who set it up changes it in the settings',
     ];
 
@@ -72,6 +79,58 @@ final class RecordPagesTest extends TestCase
                 }
             }
         }
+    }
+
+    /** Whoever decides on a request can open what it is about, whatever kind of thing that is. */
+    #[Test]
+    public function every_kind_of_thing_a_decision_is_asked_about_leads_to_a_page(): void
+    {
+        // Three name themselves: the ones a method shared by several kinds asks about.
+        $kinds = [...array_values(RequestedRecords::CALLED), ClosingPeriod::class, LegalFormDefinition::class, LegalTaxonomy::class];
+
+        foreach (self::phpFiles() as $file => $code) {
+            preg_match_all('/subjectType: (?:(\w+)::class|\'(\w+)\')/', $code, $asked, PREG_SET_ORDER);
+
+            foreach ($asked as $one) {
+                if (isset($one[2])) {
+                    self::assertArrayHasKey($one[2], RequestedRecords::CALLED, "{$file} asks about {$one[2]}, and nothing says what record that is");
+                }
+
+                $kinds[] = isset($one[2]) ? RequestedRecords::CALLED[$one[2]] : 'App\\Models\\'.$one[1];
+            }
+        }
+
+        self::assertGreaterThan(28, count(array_unique($kinds)), 'what decisions are asked about could not be read');
+
+        foreach (array_unique($kinds) as $class) {
+            $path = RecordPage::about(self::standIn($class));
+            self::assertNotNull($path, "{$class} has no page: give it one in RecordPage");
+            $on = (string) parse_url($path, PHP_URL_PATH);
+            self::assertNotEmpty(array_filter(self::pages(), static fn (string $page): bool => preg_match($page, $on) === 1), "{$path} leads nowhere");
+        }
+    }
+
+    /** @param  class-string<Model>  $class */
+    private static function standIn(string $class): Model
+    {
+        $area = array_key_first(ComplianceModuleRegistry::every());
+        $record = (new $class)->forceFill([
+            'id' => 41, 'legal_entity_id' => 7, 'module_key' => $area,
+            'country_pack_id' => 5, 'product_compliance_profile_id' => 5,
+            ...(isset(RecordPage::PART_OF[$class]) ? [RecordPage::PART_OF[$class][0] => 5] : []),
+        ]);
+
+        // A notice is read with its record, and a step with whatever its workflow is run for.
+        if ($record instanceof ComplianceNotice) {
+            $record->setRelation('record', (new ComplianceRecord)->forceFill(['id' => 5, 'module_key' => $area]));
+        }
+
+        if ($record instanceof ComplianceWorkflowRunStep) {
+            $run = (new ComplianceWorkflowRun)->setRelations(['record' => null, 'requirement' => null, 'obligation' => null]);
+            $record->setRelation('run', $run->setRelation('workflow', (new ComplianceWorkflow)->forceFill(['module_key' => $area])));
+        }
+
+        return $record;
     }
 
     /** What was asked about a finding in the books, and about one in a past period. */

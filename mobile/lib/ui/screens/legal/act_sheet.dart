@@ -37,8 +37,8 @@ Color? toneColor(BuildContext context, Urgency? tone) {
 /// Why the server would not do something, as sentences for the person who asked. Never empty.
 ///
 /// It answers in one of five shapes: a sentence for each problem in both languages, the reason of
-/// the policy that stopped it, the name of each problem, which `legal.problem` has the words for, one
-/// message in both, or a line for each field it would not take, already in the reader's language.
+/// the policy that stopped it, the name of each problem, which `legal.problem` has the words for, a
+/// line for each field it would not take, already in the reader's language, or one message in both.
 List<String> refusalsOf(Strings strings, ApiException cause) {
   if (cause.isOffline) return [strings('legal.frame.refusedOffline')];
 
@@ -67,12 +67,13 @@ List<String> refusalsOf(Strings strings, ApiException cause) {
   }..remove('');
   if (known.isNotEmpty) return known.toList();
 
+  // Ahead of the message, which repeats the first of these and only counts the others.
+  final fields = {for (final messages in cause.errors.values) ...messages};
+  if (fields.isNotEmpty) return fields.toList();
+
   if (cause.payload['message_ar'] != null) {
     return [?inLanguage(strings, cause.payload['message'], cause.payload['message_ar'])];
   }
-
-  final fields = {for (final messages in cause.errors.values) ...messages};
-  if (fields.isNotEmpty) return fields.toList();
 
   return [
     strings(cause.isForbidden ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown'),
@@ -86,6 +87,9 @@ mixin Acts<W extends StatefulWidget> on State<W> {
 
   /// The last refusal whole, for what a page can offer because of it.
   ApiException? refused;
+
+  /// In what words it is said, for a page that has better ones for a refusal of its own.
+  List<String> explain(ApiException cause) => refusalsOf(Strings.of(context), cause);
 
   /// Runs it once, however often the button is pressed. True when it was done.
   Future<bool> act(Future<void> Function() work) async {
@@ -104,7 +108,7 @@ mixin Acts<W extends StatefulWidget> on State<W> {
     } on ApiException catch (cause) {
       if (mounted) {
         setState(() {
-          refusals = refusalsOf(Strings.of(context), cause);
+          refusals = explain(cause);
           refused = cause;
         });
       }

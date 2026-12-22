@@ -973,6 +973,7 @@ void main() {
             rate(21, 'Tax on profit', {'rate_percent': '9.00', 'charged_on': 'profit'}),
             rate(22, 'Relief for a small company', {'relief': 'full'}),
             rate(23, 'Yearly minimum', {'amount': '1200', 'amount_currency': 'AED', 'per': 'year'}),
+            rate(24, 'Goods sent abroad', {'relief': 'full', 'relief_label': 'Taxed at nought'}),
           ],
         },
       },
@@ -990,6 +991,8 @@ void main() {
         '1,200 AED for each year',
         'Charged on',
         'The rule does not say',
+        'Goods sent abroad',
+        'Taxed at nought',
       ]),
       isTrue,
     );

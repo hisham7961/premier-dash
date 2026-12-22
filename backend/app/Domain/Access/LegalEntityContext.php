@@ -234,6 +234,11 @@ final class LegalEntityContext
                 ->all();
         }
 
+        // Somebody from outside is let in by an engagement and by nothing else.
+        if ($this->user->isFromOutside()) {
+            return $this->grantedIds = $this->letIntoByName($this->user);
+        }
+
         $throughCompanies = DB::table('legal_entity_companies as l')
             ->join('user_company_access as a', 'a.company_id', '=', 'l.company_id')
             ->where('a.user_id', $this->user->id)
@@ -296,6 +301,10 @@ final class LegalEntityContext
     /** @return list<int> */
     private function letIntoByName(User $user): array
     {
+        if ($user->isFromOutside()) {
+            return app(EngagementInForce::class)->entityIds($user);
+        }
+
         return StandingGrant::only(DB::table(StandingGrant::TABLE))
             ->where('user_id', $user->id)
             ->distinct()
@@ -484,6 +493,26 @@ final class LegalEntityContext
     }
 
     /**
+     * Run a callback with some of the entities in scope left out, for the same reader.
+     *
+     * It only takes away: whoever is asking stays who they are, and nothing from outside the scope
+     * comes in.
+     *
+     * @param  list<int>  $entityIds
+     */
+    public function runWithout(array $entityIds, callable $callback): mixed
+    {
+        $before = [$this->entityIds, $this->connectionIds];
+        [$this->entityIds, $this->connectionIds] = [array_values(array_diff($this->entityIds, $entityIds)), null];
+
+        try {
+            return $callback();
+        } finally {
+            [$this->entityIds, $this->connectionIds] = $before;
+        }
+    }
+
+    /**
      * The same, for keeping the papers themselves: reading a file, or removing one at the end of its retention.
      *
      * A paper marked privileged is absent for whoever may not read it, and here nobody is reading. It is in
@@ -504,6 +533,30 @@ final class LegalEntityContext
     public function isUpkeep(): bool
     {
         return $this->upkeep && $this->user === null;
+    }
+
+    /**
+     * Run a callback over all that one reader may open, whichever companies they are looking at.
+     *
+     * For what is about the reader and not about a company, such as how much waits for them. It ends
+     * at their grants, as every page does, and both scopes are put back whatever the callback did.
+     * Several companies meet in it, so what comes out may count the reader's own work and never add
+     * up what is in anybody's books.
+     */
+    public function runOverGranted(User $reader, callable $callback): mixed
+    {
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole];
+
+        try {
+            return $this->companies->preserving(function () use ($reader, $callback): mixed {
+                $this->companies->resolve($reader);
+                $this->resolveAll($reader);
+
+                return $callback();
+            });
+        } finally {
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole] = $before;
+        }
     }
 
     public function isUnscoped(): bool

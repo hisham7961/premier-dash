@@ -2,7 +2,8 @@
 /// they were asked to step in on.
 ///
 /// It keeps nothing of its own. A decision is taken where the request can be read and a duty is
-/// answered on its own page; only a piece of work is started, stopped and finished from here.
+/// answered on its own page; only a piece of work is started, stopped and finished from here. What
+/// they were told about the center and have not read stands beneath it.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import '../../../data/work_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/records.dart';
 import '../../../models/work.dart';
@@ -22,6 +24,8 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../notice_pieces.dart';
+import '../notifications_screen.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'legal_links.dart';
@@ -48,15 +52,16 @@ class InboxScreen extends StatelessWidget {
       title: strings('legal.inbox.title'),
       auth: auth,
       filters: filters,
-      regions: (context, _) => [
+      follows: const {ViewPart.place},
+      regions: (context, subject) => [
         AsyncSection<(Json, Json)>(
           rows: 5,
           panel: true,
-          load: () =>
-              bothOf(WorkRepository(auth.api).inbox(), LegalRepository(auth.api).entities()),
+          load: () => bothOf(_read(subject.view), LegalRepository(auth.api).entities()),
           builder: (context, answers) => _Inbox(
             auth: auth,
             filters: filters,
+            view: subject.view,
             answer: answers.$1,
             entities: rowsOf(answers.$2['data']),
             task: task,
@@ -70,12 +75,20 @@ class InboxScreen extends StatelessWidget {
       ],
     );
   }
+
+  Future<Json> _read(Map<String, String> view) async {
+    final answer = await WorkRepository(auth.api).inbox(view);
+    auth.heardWaiting((mapOf(answer['meta'])['waiting'] as num?)?.toInt());
+
+    return answer;
+  }
 }
 
 class _Inbox extends StatefulWidget {
   const _Inbox({
     required this.auth,
     required this.filters,
+    required this.view,
     required this.answer,
     required this.entities,
     this.task,
@@ -83,8 +96,9 @@ class _Inbox extends StatefulWidget {
 
   final AuthController auth;
   final FiltersController filters;
+  final Map<String, String> view;
 
-  /// All that waits, with nothing left out. How much there is stays on screen while the list under
+  /// All that waits there, with nothing else left out. How much there is stays on screen while the list under
   /// it is narrowed.
   final Json answer;
   final List<Json> entities;
@@ -186,7 +200,9 @@ class _InboxState extends State<_Inbox> {
             child: StateBlock(
               state: LoadState.empty,
               title: strings(elsewhere == null ? 'legal.inbox.none' : 'legal.inbox.noneHere'),
-              body: elsewhere ?? strings('legal.inbox.noneBody'),
+              body:
+                  elsewhere ??
+                  strings(widget.view.isEmpty ? 'legal.inbox.noneBody' : 'legal.view.nothing'),
             ),
           )
         else ...[
@@ -214,10 +230,12 @@ class _InboxState extends State<_Inbox> {
             AsyncSection<Json>(
               key: ValueKey('$_filters'),
               rows: 4,
-              load: () => _work.inbox(_filters),
+              load: () => _work.inbox({...widget.view, ..._filters}),
               builder: (context, answer) => _list(context, strings, answer),
             ),
         ],
+        if (rowsOf(mapOf(_meta['alerts'])['latest']).isNotEmpty)
+          _Alerts(auth: widget.auth, filters: widget.filters, alerts: mapOf(_meta['alerts'])),
         _Recurring(auth: widget.auth, entities: widget.entities, entity: _filters['entity']),
       ],
     );
@@ -230,14 +248,14 @@ class _InboxState extends State<_Inbox> {
     // One entity needs no name beside every line of it.
     final whose = _filters['entity'] == null && widget.entities.length > 1;
 
+    Future<void> Function()? leads(Object? address) =>
+        legalLink(context, address as String?, auth: widget.auth, filters: widget.filters);
     _Item row(Json item) => _Item(
       item,
       whose: whose,
       work: _work,
-      open: switch (item['link']) {
-        final String link => legalLink(context, link, auth: widget.auth, filters: widget.filters),
-        _ => null,
-      },
+      open: leads(item['link']),
+      record: leads(item['record']),
     );
 
     final followed = _following
@@ -287,7 +305,13 @@ class _InboxState extends State<_Inbox> {
 
 /// One thing that waits: what it is, whose, by when, and how far along they say it is.
 class _Item extends StatelessWidget {
-  const _Item(this.item, {required this.whose, required this.work, required this.open});
+  const _Item(
+    this.item, {
+    required this.whose,
+    required this.work,
+    required this.open,
+    required this.record,
+  });
 
   final Json item;
 
@@ -295,6 +319,10 @@ class _Item extends StatelessWidget {
   final bool whose;
   final WorkRepository work;
   final VoidCallback? open;
+
+  /// What a decision is about, on its own page. The row itself opens the request, where it is
+  /// decided.
+  final Future<void> Function()? record;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +338,16 @@ class _Item extends StatelessWidget {
     final on = item['on'];
     final law = item['statutory_due_on'];
     final state = mapOf(item['state']);
+    final acts = [
+      for (final (index, step) in stepsFor(item).indexed)
+        _act(strings, step, title, quiet: index > 0),
+      if (record case final open?)
+        RecordAct(
+          strings('legal.approval.openRecord'),
+          () => open().then((_) => true),
+          quiet: true,
+        ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -379,13 +417,10 @@ class _Item extends StatelessWidget {
               ProseText(strings('legal.inbox.since', {'date': since}), style: small),
           ],
         ),
-        if (stepsFor(item) case final steps when steps.isNotEmpty)
+        if (acts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: ActRow([
-              for (final (index, step) in steps.indexed)
-                _act(strings, step, title, quiet: index > 0),
-            ], done: (answer) => _done(context, answer)),
+            child: ActRow(acts, done: (answer) => _done(context, answer)),
           ),
       ],
     );
@@ -433,6 +468,57 @@ Future<void> _done(BuildContext context, Object answer) {
   if (answer is String) sayDone(context, answer);
 
   return SectionedPage.refresh(context);
+}
+
+/// The latest this person was told about the center and has not read. All of it, read or not, is a
+/// list of its own.
+class _Alerts extends StatelessWidget {
+  const _Alerts({required this.auth, required this.filters, required this.alerts});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final Json alerts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Panel(
+      title: strings('legal.inbox.alerts.title'),
+      note: strings.plural('notifications.unread', (alerts['unread'] as num?)?.toInt() ?? 0),
+      rows: [for (final row in rowsOf(alerts['latest'])) _row(context, row)],
+      foot: ActRow([
+        RecordAct(
+          strings('legal.inbox.alerts.all'),
+          () => openPage<void>(
+            context,
+            NotificationsScreen(auth: auth, filters: filters),
+          ).then((_) => true),
+          quiet: true,
+        ),
+      ], done: (answer) => _done(context, answer)),
+    );
+  }
+
+  Widget _row(BuildContext context, Json row) {
+    final follow = followNotice(context, row, auth: auth, filters: filters);
+
+    return PanelRow(
+      onTap: follow == null
+          ? null
+          : () async {
+              await openNotice(context, row, follow, auth: auth, filters: filters);
+              if (context.mounted) await SectionedPage.refresh(context);
+            },
+      children: [
+        NoticeWords(
+          row,
+          takeOn: () => auth.notifications.takeOn(idOf(row['id'])),
+          onTaken: (_) => SectionedPage.refresh(context),
+        ),
+      ],
+    );
+  }
 }
 
 /// Work that comes round: when each turn is, who does it, and what became of the last one.

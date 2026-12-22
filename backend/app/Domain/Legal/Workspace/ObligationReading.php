@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalObligation;
@@ -44,6 +46,7 @@ final class ObligationReading
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly RulesInForce $rules,
+        private readonly EntityClock $clock = new EntityClock,
     ) {}
 
     /**
@@ -53,9 +56,7 @@ final class ObligationReading
      */
     public function read(int $horizonDays = 90, ?CarbonImmutable $asOf = null): array
     {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
-        $date = $asOf->toDateString();
-        $until = $asOf->addDays($horizonDays)->toDateString();
+        $date = ($asOf ?? BusinessTime::today())->toDateString();
 
         if ($this->entities->ids() === []) {
             return [
@@ -134,15 +135,17 @@ final class ObligationReading
                 continue;
             }
 
+            // Late by the day it is where the duty is owed, where nobody asked about one.
+            $today = $asOf === null ? $this->clock->dayFor($row) : $date;
             $due = $row->due_on->toDateString();
 
-            if ($due < $date) {
+            if ($due < $today) {
                 $overdue[] = $read;
 
                 continue;
             }
 
-            if ($due <= $until) {
+            if ($due <= CarbonImmutable::parse($today)->addDays($horizonDays)->toDateString()) {
                 $upcoming[] = $read;
             }
         }

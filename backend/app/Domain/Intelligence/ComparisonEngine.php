@@ -39,7 +39,7 @@ final class ComparisonEngine
         $comparisonRange = ComparisonMode::resolve($mode, $context->range, $start, $end);
 
         if ($comparisonRange === null) {
-            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.');
+            throw new InvalidAnalyticsQuery('compare', 'No comparison was asked for.', arabic: 'لم تُختر فترة للمقارنة.');
         }
 
         $this->refuseSnapshots($query);
@@ -121,6 +121,7 @@ final class ComparisonEngine
                     'compare',
                     "'{$definition->label}' is stock as it stands now, not a flow. It cannot be set beside "
                     .'another period, because nothing here records what the balance was on a past date.',
+                    arabic: "«{$definition->labelAr}» رصيد قائم الآن وليس حركة على مدى فترة، ولم يُسجَّل هنا كم كان في تاريخ سابق، فلا يُقارن بفترة أخرى.",
                 );
             }
         }

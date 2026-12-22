@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
+use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Officer\OfficerProposals;
+use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Registry\LegalRecords;
+use App\Models\BooksAuditFinding;
+use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalObligation;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalSourceChange;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+
+/**
+ * What the records something is about are called, to one reader.
+ *
+ * Asked for the records of one kind by their numbers, it answers for those the reader may open and says
+ * nothing of the rest, so whoever asked can say how many were kept back. A name its register keeps from
+ * the reader is kept from them here: the record is there, by its number.
+ */
+final class RecordNames
+{
+    /** Loaded with each kind, for its name. */
+    private const NAMED_FROM = [
+        'duty' => ['rule:id,title,title_ar'],
+        'filing' => ['obligation.rule:id,title,title_ar'],
+        'proposal' => OfficerProposals::SAID_FROM,
+        'source_change' => ['source:id,name,name_ar'],
+        'document' => ['attachment:id,company_ids,legal_entity_id'],
+        'finding' => ['how:id,title,title_ar'],
+    ];
+
+    /** The names of these say who a matter is with, and their own pages ask the same for them. */
+    private const NAME_A_PARTY = ['letter', 'risk', 'case', 'recall'];
+
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly CorrespondenceSearch $letters,
+    ) {}
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, array{title: ?string, title_ar: ?string, to: ?string}> by number
+     */
+    public function of(string $kind, array $ids, User $reader): array
+    {
+        if ($ids === [] || ! LegalRecords::has($kind)) {
+            return [];
+        }
+
+        $companies = $this->companies->grantedIds();
+        $asked = $kind === 'letter' ? $this->letters->reached(null, $companies) : LegalRecords::get($kind)->model::query();
+
+        /** @var Collection<int, Model> $rows */
+        $rows = $asked->with(self::NAMED_FROM[$kind] ?? [])->whereKey(array_values(array_unique($ids)))->get();
+        $named = [];
+
+        foreach ($rows as $row) {
+            // Not every kind stands under a company or an entity, and asking a record for a column it has not got is an error.
+            $company = $row->getAttributes()['company_id'] ?? null;
+
+            // A letter has been asked for with its own rule about companies already.
+            if ($company !== null && $kind !== 'letter' && ! in_array((int) $company, $companies, true)) {
+                continue;
+            }
+
+            [$title, $arabic] = $this->nameOf($kind, $row, $reader);
+            $entity = $row instanceof LegalEntity ? (int) $row->id : ($row->getAttributes()['legal_entity_id'] ?? null);
+            $named[(int) $row->getKey()] = [
+                'title' => $title,
+                'title_ar' => $arabic ?? $title,
+                'to' => RecordPage::of(RecordPage::about($row), $entity === null ? null : (int) $entity),
+            ];
+        }
+
+        return $named;
+    }
+
+    /** @return array{0: ?string, 1: ?string} */
+    private function nameOf(string $kind, Model $row, User $reader): array
+    {
+        $parties = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+
+        if (in_array($kind, self::NAME_A_PARTY, true) && ! $parties) {
+            return [null, null];
+        }
+
+        return match (true) {
+            $row instanceof LegalObligation => self::withPeriod($row->called(), $row->period_key),
+            $row instanceof LegalFiling => self::withPeriod(
+                $row->obligation?->called() ?? ['en' => (string) $row->form_code, 'ar' => (string) $row->form_code],
+                $row->period_to?->toDateString(),
+            ),
+            $row instanceof LegalOfficerProposal => array_values(OfficerProposals::say($row)['title']),
+            $row instanceof BooksAuditFinding => [$row->how?->title, $row->how?->title_ar],
+            $row instanceof LegalSourceChange => [$row->source?->name, $row->source?->name_ar],
+            $row instanceof LegalDocument => DocumentDisclosure::visibleTo($reader)->showsWordsOf($row)
+                && ($row->attachment === null || $row->attachment->stillReadableBy($this->companies->grantedIds()))
+                ? [$row->title, $row->title_ar] : [null, null],
+            $row instanceof Task => in_array((string) $row->kind, Task::NAMES_PARTIES, true) && ! $parties
+                ? [null, null] : [$row->title, $row->title],
+            $row instanceof LegalEntity => [$row->displayName('en'), $row->displayName('ar')],
+            default => [self::first($row, ['title', 'subject', 'name', 'label']), self::first($row, ['title_ar', 'subject_ar', 'name_ar', 'label_ar'])],
+        };
+    }
+
+    /**
+     * @param  array{en: string, ar: string}  $called
+     * @return array{0: string, 1: string}
+     */
+    private static function withPeriod(array $called, ?string $period): array
+    {
+        return [
+            $period === null ? $called['en'] : $called['en'].', '.$period,
+            $period === null ? $called['ar'] : $called['ar'].'، '.$period,
+        ];
+    }
+
+    /** @param  list<string>  $columns */
+    private static function first(Model $row, array $columns): ?string
+    {
+        foreach ($columns as $column) {
+            if (is_string($value = $row->getAttributes()[$column] ?? null) && trim($value) !== '') {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+}

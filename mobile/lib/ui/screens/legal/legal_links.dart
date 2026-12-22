@@ -13,9 +13,10 @@ import 'legal_modules.dart';
 import 'legal_records.dart';
 import 'of_entity.dart';
 
-/// Opens the page a link names, on the entity it names. Null where this phone has no such page or
-/// the reader may not open it, so the caller can draw no tap target at all.
-VoidCallback? legalLink(
+/// Opens the page a link names, on the entity it names, and is done when the reader has come back
+/// from it. Null where this phone has no such page or the reader may not open it, so the caller can
+/// draw no tap target at all.
+Future<void> Function()? legalLink(
   BuildContext context,
   String? link, {
   required AuthController auth,
@@ -40,6 +41,7 @@ VoidCallback? legalLink(
         '',
   );
   final books = int.tryParse(address.queryParameters['company'] ?? '');
+  final place = int.tryParse(address.queryParameters['jurisdiction_id'] ?? '');
 
   return () {
     // Before the page is built, so that it never opens on another entity or other books first.
@@ -47,9 +49,14 @@ VoidCallback? legalLink(
     if (books != null) {
       entity == null ? filters.legal.openBooks(books) : filters.legal.chooseBooks(books);
     }
+    // The place a link names becomes the center's own, as it does on the web.
+    if (place != null) {
+      final view = filters.legal;
+      view.setView(place: place, activity: view.activity, asOf: view.asOf);
+    }
     final page = record ?? module.screen(auth, filters);
 
-    Navigator.of(context).push(
+    return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => entity == null && books == null
             ? page

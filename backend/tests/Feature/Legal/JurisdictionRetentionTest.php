@@ -160,6 +160,8 @@ final class JurisdictionRetentionTest extends TestCase
         // is not enough on its own — nothing would error, the rows would simply stop saying where they
         // are.
         self::assertSame([
+            // A licence to practise is one country's, and says nothing once the country has gone.
+            'advisor_standings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
             // The compliance registers refuse too: a permit or a counted deadline that belongs to no
@@ -252,6 +254,7 @@ final class JurisdictionRetentionTest extends TestCase
 
             // A guardrail about one country's law. Removing the country would switch it off.
             'legal_guardrail_policies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_module_switches.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A list of holidays that belonged to nowhere would answer for nowhere.
             'legal_holiday_years.jurisdiction_id -> jurisdictions' => 'RESTRICT',
@@ -263,6 +266,9 @@ final class JurisdictionRetentionTest extends TestCase
             // imposed it would be a duty owed nowhere. The jurisdiction guard refuses the delete and
             // the inventory tells the owner how many obligations are holding it up.
             'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // A suggestion that a place has no law, or that a duty is late there, says nothing without it.
+            'legal_officer_proposals.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // The third, and §21's own reason. A risk is a statement about somebody's conduct
             // *under a named country's law*: nulled, it becomes a finding nobody can place, and

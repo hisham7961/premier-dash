@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Monitoring\Restatements;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalObligationEvaluation;
@@ -23,11 +24,14 @@ use Throwable;
  * What it changed is in the obligation's own history, with the cause. What was already filed is not
  * touched: where another version now governs its dates, a question is raised beside it instead.
  */
-class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
+class ReevaluateLegalEntity implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> Its turn is taken before the work. What broke is on the run, and the nightly evaluation follows. */
+    public array $backoff = [];
 
     public int $timeout = 300;
 
@@ -40,7 +44,7 @@ class ReevaluateLegalEntity implements ShouldBeUnique, ShouldQueue
         public readonly ?int $changeId = null,
         public readonly ?int $askedBy = null,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

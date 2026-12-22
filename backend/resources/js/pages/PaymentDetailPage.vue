@@ -146,7 +146,7 @@ onMounted(load);
                 </dl>
             </UiCard>
 
-            <UiCard :title="t('payments.settles')" padded="false">
+            <UiCard :title="t('payments.settles')" :padded="false">
                 <StateBlock
                     v-if="unreadable"
                     state="unavailable"

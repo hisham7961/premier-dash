@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/states.dart';
@@ -52,6 +53,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      follows: const {ViewPart.place},
       floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.add(),
@@ -64,11 +66,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
         return [
           AsyncSection<(Json, PaperWords)>(
-            load: () => bothOf(desk.papers.documents(const {}), PaperWords.of(desk)),
+            load: () => bothOf(desk.papers.documents(subject.view), PaperWords.of(desk)),
             panel: true,
             rows: 4,
-            builder: (context, read) =>
-                _Register(key: _register, desk: desk, first: read.$1, words: read.$2),
+            builder: (context, read) => _Register(
+              key: _register,
+              desk: desk,
+              view: subject.view,
+              first: read.$1,
+              words: read.$2,
+            ),
           ),
         ];
       },
@@ -77,9 +84,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 }
 
 class _Register extends StatefulWidget {
-  const _Register({super.key, required this.desk, required this.first, required this.words});
+  const _Register({
+    super.key,
+    required this.desk,
+    required this.view,
+    required this.first,
+    required this.words,
+  });
 
   final Desk desk;
+  final Map<String, String> view;
   final Json first;
   final PaperWords words;
 
@@ -111,11 +125,13 @@ class _RegisterState extends State<_Register> {
     if (summary['total'] == 0) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: strings('legal.document.emptyTitle'),
-          body: strings('legal.document.emptyBody'),
-        ),
+        child: widget.view.isEmpty
+            ? StateBlock(
+                state: LoadState.empty,
+                title: strings('legal.document.emptyTitle'),
+                body: strings('legal.document.emptyBody'),
+              )
+            : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
       );
     }
 
@@ -129,7 +145,8 @@ class _RegisterState extends State<_Register> {
       child: SearchedList(
         named: 'legal.document',
         first: widget.first,
-        ask: (filters, page) => widget.desk.papers.documents(filters, page: page),
+        ask: (filters, page) =>
+            widget.desk.papers.documents({...widget.view, ...filters}, page: page),
         views: _views,
         viewName: view,
         figures: [

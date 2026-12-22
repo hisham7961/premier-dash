@@ -130,6 +130,7 @@ final class AiBenchmarkController extends Controller
         if (! BenchmarkCorpus::exists()) {
             return response()->json([
                 'message' => 'No evaluation corpus is installed. Run php artisan premier:ai-corpus.',
+                'message_ar' => 'لا توجد مجموعة تقييم مثبّتة. يثبّتها مسؤول الخادم بالأمر php artisan premier:ai-corpus.',
                 'reason' => 'no_corpus',
             ], 422);
         }
@@ -148,6 +149,7 @@ final class AiBenchmarkController extends Controller
         if ($hosted->isNotEmpty() && (! $authorised || $budget <= 0)) {
             return response()->json([
                 'message' => 'A benchmark against a hosted provider needs explicit authorisation and a budget above nought.',
+                'message_ar' => 'قياس نموذج لدى مزوّد خارجي يحتاج إلى إذن صريح وميزانية أكبر من صفر.',
                 'reason' => 'authorisation_required',
                 'hosted_models' => $hosted->pluck('name')->values(),
             ], 422);
@@ -291,6 +293,7 @@ final class AiBenchmarkController extends Controller
         if ($run->state !== AiBenchmarkRun::COMPLETE) {
             return response()->json([
                 'message' => 'Only a run that finished can support a routing change.',
+                'message_ar' => 'لا يُبنى تغيير التوجيه إلا على قياس اكتمل.',
                 'reason' => 'run_unfinished',
                 'state' => $run->state,
             ], 422);
@@ -299,6 +302,7 @@ final class AiBenchmarkController extends Controller
         if ($run->corpus_version !== BenchmarkCorpus::version()) {
             return response()->json([
                 'message' => 'This run was measured on an older corpus. Re-run it against the corpus in use before routing to it.',
+                'message_ar' => 'أُجري هذا القياس على مجموعة تقييم أقدم. أعد القياس على المجموعة الحالية قبل التوجيه إليه.',
                 'reason' => 'stale_corpus',
                 'run_corpus_version' => $run->corpus_version,
                 'corpus_version' => BenchmarkCorpus::version(),
@@ -310,6 +314,7 @@ final class AiBenchmarkController extends Controller
         if (! $model instanceof AiModel || ! $model->generationVerified()) {
             return response()->json([
                 'message' => 'A model nothing has ever been generated through is not routed to, whatever it scored.',
+                'message_ar' => 'لا يُوجَّه العمل إلى نموذج لم يولّد شيئاً من قبل، مهما كانت نتيجته.',
                 'reason' => 'model_unverified',
             ], 422);
         }

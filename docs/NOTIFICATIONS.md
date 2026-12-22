@@ -239,8 +239,11 @@ verdict.
 1. Create a Firebase project and add the Android and iOS apps.
 2. Upload an APNs authentication key to the Firebase console for iOS.
 3. Create a service account with the Firebase Cloud Messaging API role; download its JSON.
-4. Put the file somewhere the application can read and nothing else can.
-5. Set `PUSH_DRIVER=fcm`, `FCM_ENABLED=true`, `FCM_SERVICE_ACCOUNT_PATH=/path/to/key.json`.
+4. Put the file somewhere the application can read and nothing else can. Under Docker that is
+   `infrastructure/secrets/fcm-service-account.json`, which the containers see as
+   `/run/premier/fcm-service-account.json`; `infrastructure/secrets/README.md` says whose it must be.
+5. Set `PUSH_DRIVER=fcm`, `FCM_ENABLED=true`, `FCM_SERVICE_ACCOUNT_PATH=/path/to/key.json` in `.env.prod`
+   (or in `backend/.env` on a host), and start the containers again.
 6. Add the Firebase SDK to the Flutter app and register the device token against
    `POST /api/v1/auth/devices` — the endpoint and the client call already exist; the
    messaging SDK does not.

@@ -115,7 +115,7 @@ class ClosingFiguresController extends Controller
     private function bookOf(ClosingPeriod $period): array
     {
         return [
-            Company::query()->findOrFail($period->company_id),
+            $period->company,
             (string) $period->period_start?->toDateString(),
             (string) $period->period_end?->toDateString(),
         ];

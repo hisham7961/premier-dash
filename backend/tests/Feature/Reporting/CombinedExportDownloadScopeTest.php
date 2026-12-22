@@ -308,7 +308,7 @@ final class CombinedExportDownloadScopeTest extends TestCase
         foreach ($recorded as $view => $file) {
             self::assertContains($view, $classified, implode("\n", [
                 "{$file} records the ad-hoc view '{$view}' and nothing classifies it.",
-                'Add it to ExportController::AD_HOC_VIEW_PERMISSIONS with the permissions its',
+                'Add it to ExportContents::AD_HOC_VIEW_PERMISSIONS with the permissions its',
                 'export route checks, and to this test\'s adHocViews() provider — otherwise its',
                 'files are produced, offered and then refused for the whole retention window.',
             ]));

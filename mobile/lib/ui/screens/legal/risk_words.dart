@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../core/money.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/json.dart' show mapOf;
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../theme/app_theme.dart';
@@ -17,6 +18,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
+import 'period_words.dart';
 
 /* What each menu of the register offers, the gravest or the surest first. */
 const severities = ['critical', 'high', 'medium', 'low', 'none'];
@@ -90,9 +92,7 @@ String? termsInWords(Strings strings, Json? terms) {
               inLanguage(strings, terms['charged_on_label'], terms['charged_on_label_ar']) ??
               strings('legal.risk.terms.unsaidBase'),
         });
-  final often = terms['per'] == null
-      ? charge
-      : strings('legal.risk.terms.per.${terms['per']}', {'charge': charge});
+  final often = chargeText(strings, charge, terms['per']);
 
   return terms['cap'] == null
       ? often
@@ -103,6 +103,22 @@ String? termsInWords(Strings strings, Json? terms) {
               : amountIn(strings, terms['cap_figure']),
         });
 }
+
+/// Something the rule turns on is open, so only an authority's own decision confirms it as it stands.
+bool ruleIsOpen(Json risk) {
+  final about = mapOf(risk['applicability']);
+
+  return about['rule'] != null && about['answer'] != 'matched';
+}
+
+/// How loudly a severity is said. The word stands with the colour everywhere.
+Color? severityTone(BuildContext context, Object? severity) =>
+    toneColor(context, switch (severity) {
+      'critical' => Urgency.danger,
+      'high' => Urgency.warning,
+      'medium' => Urgency.info,
+      _ => null,
+    });
 
 /// How bad a risk is, how sure anybody is of it, and that the assistant only proposed it.
 class RiskMarks extends StatelessWidget {
@@ -122,12 +138,7 @@ class RiskMarks extends StatelessWidget {
         if (severity != null)
           StatusChip(
             strings('legal.risk.severity.$severity'),
-            tone: toneColor(context, switch (severity) {
-              'critical' => Urgency.danger,
-              'high' => Urgency.warning,
-              'medium' => Urgency.info,
-              _ => null,
-            }),
+            tone: severityTone(context, severity),
           ),
         if (risk['is_proposal'] == true)
           StatusChip(strings('legal.risk.proposed'), tone: PremierColors.of(context).brand)

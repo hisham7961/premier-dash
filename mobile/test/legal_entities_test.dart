@@ -476,6 +476,41 @@ void main() {
       then: ['This part', ?open],
     );
 
+    testWidgets('an activity the platform knows is read in the reader\u2019s language', (
+      tester,
+    ) async {
+      const known = {
+        'code': {'name': 'Import and export', 'name_ar': 'الاستيراد والتصدير', 'withheld': false},
+      };
+      final page = await openCompany(
+        tester,
+        recordOf(
+          kinds: [activity],
+          facts: [
+            factOf(
+              'actual_activity',
+              {'label': 'Import and export', 'code': 'import_export'},
+              {'names': known},
+            ),
+            factOf(
+              'actual_activity',
+              {'label': 'Example glassware', 'code': 'import_export'},
+              {'id': 91, 'names': known},
+            ),
+          ],
+          sections: [sectionOf('activities', 'This part', 'unknown')],
+        ),
+        then: ['This part'],
+        locale: 'ar',
+      );
+
+      expect(page.says('الاستيراد والتصدير'), isTrue);
+      // What somebody wrote in their own words stays as it was written.
+      expect(page.says('Example glassware'), isTrue);
+      expect(page.says('import_export'), isFalse);
+      expect(page.says('Import and export'), isFalse);
+    });
+
     testWidgets('a part with nothing in it says so', (tester) async {
       expect((await part(tester, 'presence')).says('No place is on record.'), isTrue);
       expect((await part(tester, 'registrations')).says('No registration is on record.'), isTrue);

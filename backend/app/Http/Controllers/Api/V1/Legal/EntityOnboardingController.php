@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;
@@ -42,12 +43,11 @@ final class EntityOnboardingController extends EntityRecordController
     {
         $begun = LegalOnboarding::query()->unfinished()->with(['legalEntity', 'startedBy'])->orderByDesc('updated_at')->get()
             ->filter(static fn (LegalOnboarding $row): bool => $row->legalEntity !== null);
-        $free = $this->directory->unclaimed(Company::query()->where('is_active', true)->pluck('id')->map(intval(...))->all());
 
         return response()->json([
             'data' => [
                 'unfinished' => $begun->map(fn (LegalOnboarding $row): array => $this->begun($row))->values()->all(),
-                'companies' => Company::query()->whereKey($free)->orderBy('name')->get()
+                'companies' => $this->directory->unclaimedCompanies()
                     ->map(static fn (Company $company): array => [
                         'id' => (int) $company->id, 'name' => $company->name,
                         'legal_name' => $company->legal_name, 'country_code' => $company->country_code, 'currency' => $company->currency_code,
@@ -125,7 +125,7 @@ final class EntityOnboardingController extends EntityRecordController
         /** @var LegalEntity $entity */
         $entity = $this->reach((int) $begun->legal_entity_id);
         $mayReadParties = $this->records($request)->mayReadParties();
-        $gaps = Completeness::of(EntityOnADay::read($entity, $this->today()), $mayReadParties);
+        $gaps = Completeness::of(EntityOnADay::read($entity, (new EntityClock)->today($entity)->toDateString()), $mayReadParties);
         $said = $begun->steps ?? [];
         $steps = array_map(static function (string $step) use ($gaps, $said, $mayReadParties): array {
             // "Waiting for the other partner's papers" says who the other partner is.

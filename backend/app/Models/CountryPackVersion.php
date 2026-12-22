@@ -74,6 +74,9 @@ class CountryPackVersion extends Model
     /** The statuses a reader's answer may be drawn from. A superseded version answers a past question. */
     public const READABLE = [self::ACTIVE, self::SUPERSEDED];
 
+    /** Somebody is still writing it or reading it over. */
+    public const ON_THE_WAY = [self::RESEARCHED, self::DRAFT, self::VERIFIED, self::REVIEWED];
+
     /** Statuses that say coverage was attempted and did not arrive. */
     public const WITHOUT_LAW = [self::UNAVAILABLE, self::UNSUPPORTED];
 
@@ -100,6 +103,12 @@ class CountryPackVersion extends Model
     public function ruleVersions(): HasMany
     {
         return $this->hasMany(LegalRuleVersion::class, 'country_pack_version_id');
+    }
+
+    /** Every time this version was tried out, the last one first. */
+    public function dryRuns(): HasMany
+    {
+        return $this->hasMany(CountryPackDryRun::class, 'country_pack_version_id')->orderByDesc('id');
     }
 
     public function approval(): BelongsTo

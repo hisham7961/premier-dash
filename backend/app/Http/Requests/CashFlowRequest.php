@@ -50,7 +50,7 @@ final class CashFlowRequest extends AnalyticsRequest
     {
         return [
             ...parent::messages(),
-            'horizon.max' => 'A cash flow statement runs at most '.Horizon::MAX_DAYS.' days forward.',
+            'horizon.max' => (string) __('requests.cash_flow_horizon', ['days' => Horizon::MAX_DAYS]),
         ];
     }
 

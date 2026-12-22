@@ -54,9 +54,9 @@ class AnalyticsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'start.required_if' => 'A custom range needs a start date.',
-            'end.required_if' => 'A custom range needs an end date.',
-            'end.after_or_equal' => 'The end date cannot be before the start date.',
+            'start.required_if' => (string) __('requests.custom_needs_a_start'),
+            'end.required_if' => (string) __('requests.custom_needs_an_end'),
+            'end.after_or_equal' => (string) __('requests.ends_before_it_starts'),
         ];
     }
 

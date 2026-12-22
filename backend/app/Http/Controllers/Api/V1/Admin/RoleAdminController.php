@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Roles;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
@@ -88,6 +89,7 @@ final class RoleAdminController extends Controller
             return response()->json([
                 'error' => 'owner_role_immutable',
                 'message' => 'The owner role always holds every permission and cannot be edited.',
+                'message_ar' => 'دور المالك يملك كل الصلاحيات دائماً، ولا يمكن تعديله.',
             ], 422);
         }
 
@@ -99,10 +101,19 @@ final class RoleAdminController extends Controller
             'permissions.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
 
+        if (Roles::isOutside($role->key) && array_key_exists('permissions', $data)) {
+            return response()->json([
+                'error' => 'outside_role',
+                'message' => __('legal_advisers.accounts.role_opens_nothing', locale: 'en'),
+                'message_ar' => __('legal_advisers.accounts.role_opens_nothing', locale: 'ar'),
+            ], 422);
+        }
+
         if (Escalation::isOwnAuthority($request->user(), role: $role)) {
             return response()->json([
                 'error' => 'own_role',
                 'message' => 'You cannot edit the role you hold yourself. Ask the owner to change it.',
+                'message_ar' => 'لا يمكنك تعديل الدور الذي تحمله. اطلب من المالك تغييره.',
             ], 422);
         }
 
@@ -152,6 +163,7 @@ final class RoleAdminController extends Controller
             return response()->json([
                 'error' => 'system_role',
                 'message' => 'The roles that ship with the platform cannot be deleted. Edit their permissions instead.',
+                'message_ar' => 'لا تُحذف الأدوار التي تأتي مع المنصة. عدّل صلاحياتها بدلاً من ذلك.',
             ], 422);
         }
 
@@ -159,6 +171,7 @@ final class RoleAdminController extends Controller
             return response()->json([
                 'error' => 'role_in_use',
                 'message' => 'Move the people in this role to another role first.',
+                'message_ar' => 'انقل مستخدمي هذا الدور إلى دور آخر أولاً.',
                 'user_count' => $role->users()->count(),
             ], 422);
         }
@@ -177,6 +190,7 @@ final class RoleAdminController extends Controller
         return response()->json([
             'error' => 'permission_not_held',
             'message' => 'You can only grant permissions you hold yourself.',
+            'message_ar' => 'لا تمنح إلا الصلاحيات التي تملكها.',
             'permission' => $permission,
         ], 422);
     }

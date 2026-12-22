@@ -225,6 +225,12 @@ FormSheet confirmRiskSheet(Strings strings, Desk desk, Json risk, String standin
         strings('legal.risk.confirm.document'),
         hint: strings('legal.risk.confirm.documentHint'),
         required: true,
+      )
+    else if (ruleIsOpen(risk))
+      FormAsk.words(
+        'determining_document',
+        strings('legal.risk.confirm.document'),
+        hint: strings('legal.risk.confirm.documentInstead'),
       ),
   ],
   send: (answers) async {

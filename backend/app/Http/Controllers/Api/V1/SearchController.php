@@ -7,6 +7,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\GlobalSearch;
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,6 +28,21 @@ final class SearchController extends Controller
 
     public function __invoke(Request $request): JsonResponse
     {
+        return $this->answer($request, $this->search->run(...));
+    }
+
+    /** The box inside the legal center: its own records, and which of them its reader may not search. */
+    public function legal(Request $request): JsonResponse
+    {
+        return $this->answer(
+            $request,
+            fn (User $reader, string $term, int $perGroup): array => $this->search->within('legal', $reader, $term, $perGroup),
+        );
+    }
+
+    /** @param  Closure(User, string, int): array{groups: list<array<string, mixed>>, searched: list<string>, skipped: list<array{type: string, reason: string}>}  $look */
+    private function answer(Request $request, Closure $look): JsonResponse
+    {
         $data = $request->validate([
             // Two characters is the floor. One character matches most of the mirror and
             // answers nothing; it is a cost, not a search.
@@ -33,11 +50,7 @@ final class SearchController extends Controller
             'per_group' => ['sometimes', 'integer', 'min:1', 'max:'.GlobalSearch::MAX_PER_GROUP],
         ]);
 
-        $result = $this->search->run(
-            $request->user(),
-            $data['q'],
-            (int) ($data['per_group'] ?? GlobalSearch::DEFAULT_PER_GROUP),
-        );
+        $result = $look($request->user(), $data['q'], (int) ($data['per_group'] ?? GlobalSearch::DEFAULT_PER_GROUP));
 
         return response()->json([
             'data' => ['groups' => $result['groups']],

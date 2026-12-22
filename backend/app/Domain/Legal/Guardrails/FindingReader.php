@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Guardrails;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleVerdict;
@@ -57,27 +59,29 @@ final class FindingReader implements ReadsFindings
                 throw new InvalidArgumentException('no such legal person');
             }
 
+            // What is recorded with a time is asked by the moment, and what is recorded with a date by the entity's own day.
+            $day = CarbonImmutable::parse(BusinessTime::dayOf($asOf, (new EntityClock)->zoneOf($entity)['zone']));
             $findings = [
-                ...$this->fromRisks($entity, $asOf),
-                ...$this->fromObligations($entity, $asOf),
+                ...$this->fromRisks($entity, $asOf, $day),
+                ...$this->fromObligations($entity, $asOf, $day),
             ];
 
             return new EntityStanding(
                 legalEntityId: $legalEntityId,
                 jurisdictionLineage: $this->lineage($entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id),
-                activityCodes: $this->activities($entity, $asOf),
+                activityCodes: $this->activities($entity, $day),
                 findings: $findings,
-                staleRules: $this->staleRules($findings, $asOf),
+                staleRules: $this->staleRules($findings, $day),
             );
         });
     }
 
     /** @return list<Finding> */
-    private function fromRisks(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function fromRisks(LegalEntity $entity, CarbonImmutable $asOf, CarbonImmutable $day): array
     {
         $risks = LegalRisk::query()
             ->where('legal_entity_id', $entity->id)
-            ->whereDate('detected_on', '<=', $asOf->toDateString())
+            ->whereDate('detected_on', '<=', $day->toDateString())
             ->where(fn ($open) => $open->stillOpen()->orWhere('closed_at', '>', $asOf))
             ->with(['ruleVersion.rule', 'obligation.contributions'])
             ->orderBy('id')
@@ -109,16 +113,16 @@ final class FindingReader implements ReadsFindings
 
             $findings[] = $finding->kind === FindingKind::PROPOSED || $version === null
                 ? $finding
-                : $this->settleApplicability($finding, $entity, $version, $asOf);
+                : $this->settleApplicability($finding, $entity, $version, $day);
         }
 
         return $findings;
     }
 
     /** @return list<Finding> */
-    private function fromObligations(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function fromObligations(LegalEntity $entity, CarbonImmutable $asOf, CarbonImmutable $day): array
     {
-        $today = $asOf->toDateString();
+        $today = $day->toDateString();
 
         $obligations = LegalObligation::query()
             ->where('legal_entity_id', $entity->id)
@@ -192,12 +196,12 @@ final class FindingReader implements ReadsFindings
      * says it does not reach this business; one of the two is mistaken, nobody here can say which,
      * and that is what unknown means.
      */
-    private function settleApplicability(Finding $finding, LegalEntity $entity, LegalRuleVersion $version, CarbonImmutable $asOf): Finding
+    private function settleApplicability(Finding $finding, LegalEntity $entity, LegalRuleVersion $version, CarbonImmutable $day): Finding
     {
         [$evidence, $gaps] = FactEvidence::gather(
             $entity,
             is_array($version->inputs) ? $version->inputs : [],
-            $asOf,
+            $day,
         );
 
         try {
@@ -223,7 +227,7 @@ final class FindingReader implements ReadsFindings
      * @param  list<Finding>  $findings
      * @return array<int, string>
      */
-    private function staleRules(array $findings, CarbonImmutable $asOf): array
+    private function staleRules(array $findings, CarbonImmutable $day): array
     {
         $ids = array_values(array_unique(array_filter(array_map(
             static fn (Finding $finding): ?int => $finding->ruleVersionId,
@@ -233,7 +237,7 @@ final class FindingReader implements ReadsFindings
         $stale = [];
 
         foreach (LegalRuleVersion::query()->whereKey($ids)->get() as $version) {
-            $reason = RuleStanding::staleness($version, $asOf->toDateString());
+            $reason = RuleStanding::staleness($version, $day->toDateString());
 
             if ($reason !== null) {
                 $stale[(int) $version->id] = $reason;
@@ -244,13 +248,13 @@ final class FindingReader implements ReadsFindings
     }
 
     /** @return list<string> */
-    private function activities(LegalEntity $entity, CarbonImmutable $asOf): array
+    private function activities(LegalEntity $entity, CarbonImmutable $day): array
     {
         $codes = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('fact_key', [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY])
             ->authoritative()
-            ->effectiveOn($asOf)
+            ->effectiveOn($day)
             ->get()
             ->map(static fn (LegalEntityFact $fact): mixed => $fact->value['code'] ?? null)
             ->filter(static fn (mixed $code): bool => is_string($code) && $code !== '')

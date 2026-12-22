@@ -4,10 +4,10 @@
 #
 #   scripts/tests/backup-restore.test.sh
 #
-# Takes a real encrypted backup of a scratch database it creates itself, then restores it three
-# ways and checks the exit code and the leftovers each time. Nothing outside the databases and
-# the working directory this script creates is touched, and both are removed on the way out,
-# including on an interrupt.
+# Takes a real encrypted backup of a scratch database it creates itself and of a few files beside it,
+# then restores it several ways and checks the exit code and the leftovers each time. Nothing outside
+# the databases and the working directory this script creates is touched, and both are removed on the
+# way out, including on an interrupt.
 #
 # Two defects this pins, both found in the pre-V4 review:
 #
@@ -72,6 +72,7 @@ work="$(mktemp -d)"
 export PREMIER_ENV_FILE="${work}/env"
 export BACKUP_IDENTITY="${work}/backup.key"
 export BACKUP_DIR="${work}/backups"
+export PREMIER_STORAGE_DIR="${work}/storage"
 
 cat > "${PREMIER_ENV_FILE}" <<ENV
 DB_HOST=${PGHOST:-127.0.0.1}
@@ -95,7 +96,15 @@ CREATE TABLE ledger (id bigserial PRIMARY KEY, memo text NOT NULL, amount numeri
 INSERT INTO ledger (memo, amount)
 SELECT 'entry ' || g || ' ' || repeat('x', 40), (g * 1.125)::numeric(20,6)
 FROM generate_series(1, 2000) AS g;
+CREATE TABLE ai_attachments (id bigserial PRIMARY KEY, path text);
+INSERT INTO ai_attachments (path) VALUES ('legal-documents/7/a paper.pdf'), ('legal-documents/8/another.pdf'), (NULL);
 SQL
+
+papers="${PREMIER_STORAGE_DIR}/private/legal-documents"
+mkdir -p "${papers}/7" "${papers}/8" "${PREMIER_STORAGE_DIR}/public"
+echo "an invented paper" > "${papers}/7/a paper.pdf"
+echo "another one" > "${papers}/8/another.pdf"
+echo "in no row" > "${papers}/8/left over.pdf"
 
 echo "Taking a backup of ${scratch_db}…"
 bash "${root}/scripts/backup.sh" >/dev/null
@@ -103,6 +112,7 @@ archive="$(ls -1 "${BACKUP_DIR}"/premier-*.sql.gz.age)"
 base="${archive%.sql.gz.age}"
 
 [[ -f "${base}.manifest" ]] || { echo "FAIL: backup.sh wrote no manifest"; exit 1; }
+[[ -f "${base}.files.tar.gz.age" ]] || { echo "FAIL: backup.sh took no files"; exit 1; }
 
 # ---------------------------------------------------------------- 1. the intact drill
 
@@ -114,6 +124,10 @@ bash "${root}/scripts/restore.sh" "${archive}" > "${work}/intact.log" 2>&1 || st
 check "exits 0" 0 "${status}"
 check "says how many tables it compared" \
       yes "$(grep -qE 'Restore verified: [1-9][0-9]* tables' "${work}/intact.log" && echo yes || echo no)"
+check "says how many files it compared" \
+      yes "$(grep -q 'and 3 stored files' "${work}/intact.log" && echo yes || echo no)"
+check "the manifest names no file" \
+      no "$(grep -q 'paper' "${base}.manifest" && echo yes || echo no)"
 check "drops the scratch copy when it is done" \
       no "$(database_exists "${scratch_db}_restore_check")"
 
@@ -186,6 +200,55 @@ check "exits 2" 2 "${status}"
 check "the live database still has its rows" \
       2000 "$(psql -h "${PGHOST:-127.0.0.1}" -U "${PGUSER:-premier}" -d "${scratch_db}" \
               -At -c 'SELECT count(*) FROM ledger;')"
+
+# ---------------------------------------------------------------- 7. the files left behind
+
+echo
+echo "7. the archive of files not copied with the rest"
+mv "${base}.files.tar.gz.age" "${work}/files.kept"
+status=0
+bash "${root}/scripts/restore.sh" "${archive}" > "${work}/nofiles.log" 2>&1 || status=$?
+
+check "does not exit 0 — the papers were not compared" 7 "${status}"
+check "does not say verified" \
+      no "$(grep -q 'Restore verified' "${work}/nofiles.log" && echo yes || echo no)"
+
+echo
+echo "8. an archive of files that is not the one that was taken"
+head -c 200 "${work}/files.kept" > "${base}.files.tar.gz.age"
+status=0
+bash "${root}/scripts/restore.sh" "${archive}" > "${work}/tampered.log" 2>&1 || status=$?
+
+check "exits 4" 4 "${status}"
+mv "${work}/files.kept" "${base}.files.tar.gz.age"
+
+# ---------------------------------------------------------------- 9. over the live database
+
+echo
+echo "9. over the live database, with one paper gone and one changed since"
+rm "${papers}/7/a paper.pdf"
+echo "changed since" > "${papers}/8/another.pdf"
+status=0
+PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it bash "${root}/scripts/restore.sh" "${archive}" "${scratch_db}" \
+    > "${work}/over.log" 2>&1 || status=$?
+
+check "exits 0" 0 "${status}"
+check "the paper that was gone is back" "an invented paper" "$(cat "${papers}/7/a paper.pdf")"
+check "the one that is there is left alone" "changed since" "$(cat "${papers}/8/another.pdf")"
+
+# ---------------------------------------------------------------- 10. a backup without its files
+
+echo
+echo "10. a storage directory that is not where the files are"
+status=0
+PREMIER_STORAGE_DIR="${work}/nowhere" BACKUP_DIR="${work}/second" bash "${root}/scripts/backup.sh" \
+    > "${work}/nowhere.log" 2>&1 || status=$?
+
+check "exits 3" 3 "${status}"
+check "keeps the database it took" \
+      1 "$(find "${work}/second" -name '*.sql.gz.age' | wc -l | tr -d ' ')"
+check "its manifest does not claim any files" \
+      0 "$(grep -c '^files:' "${work}"/second/*.manifest || true)"
 
 # ----------------------------------------------------------------
 

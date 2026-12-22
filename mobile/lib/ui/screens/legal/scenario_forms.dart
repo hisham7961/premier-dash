@@ -23,6 +23,7 @@ import 'choosing.dart' as choosing show Finder, pickAsk, yesNoAsk;
 import 'expansion_words.dart' show wordsOf;
 import 'form_asks.dart';
 import 'legal_rates.dart' show percentOf;
+import 'period_words.dart' show windowText;
 import 'scenario_words.dart';
 import 'searched_list.dart' show bothOf;
 
@@ -616,6 +617,73 @@ Future<Json> answerChoices(ApiClient api, List<Json> questions) =>
     ? ExpansionRepository(api).choices()
     : Future.value(const {});
 
+/// One thing a rule asks that no record answers, as a field of a form. [hint] takes the place of
+/// what the field says about itself.
+FormAsk ruleAsk(Strings strings, List<Choice> countries, Json one, {String? hint}) {
+  final name = '${one['input']}';
+  final label = questionInWords(strings, one);
+  final said =
+      hint ??
+      [
+        if (one['period'] != null)
+          strings('legal.scenario.askedOver', {'window': windowText(strings, one['period'])}),
+        // Nothing says who asks where one rule is being looked at and its name is already there.
+        if (rowsOf(one['asked_by']).isNotEmpty) askedBy(strings, one),
+      ].join(' ');
+  final about = said.isEmpty ? null : said;
+  final suggested = [
+    for (final value in listOf(one['suggested'])) ('$value', '$value', null as String?),
+  ];
+  final listed = one['type'] == 'country_code' ? countries : _valuesOf(strings, one);
+
+  if (one['reads'] != 'one') {
+    return pickAsk(
+      name,
+      label,
+      listed.isEmpty ? suggested : listed,
+      other: listed.isEmpty ? orWritten(strings) : null,
+      hint: about,
+    );
+  }
+
+  return switch (one['type']) {
+    _ when listed.isNotEmpty => choosing.pickAsk(name, label, choices: listed, hint: about),
+    'boolean' => choosing.yesNoAsk(strings, name, label, hint: about),
+    'decimal' || 'integer' => FormAsk.words(name, label, number: true, hint: about),
+    'date' => FormAsk.day(name, label, hint: about),
+    _ when suggested.isNotEmpty => choosing.pickAsk(
+      name,
+      label,
+      search: _listedOrTyped(strings, () async => suggested),
+      hint: about,
+    ),
+    _ => FormAsk.words(name, label, hint: about),
+  };
+}
+
+List<Choice> _valuesOf(Strings strings, Json one) => [
+  for (final value in rowsOf(one['values'])) ('${value['value']}', _called(strings, value), null),
+];
+
+/// What [one] was answered with, as its field holds it.
+Object? answerHeld(Strings strings, List<Choice> countries, Json one) => switch (one['value']) {
+  null => null,
+  // Chosen from a list, so it is shown by its name there.
+  final String value when one['reads'] == 'one' && one['type'] != 'date' => switch (one['type']) {
+    'decimal' || 'integer' => value,
+    'country_code' => _Question._of(countries, value),
+    _ when rowsOf(one['values']).isNotEmpty || listOf(one['suggested']).isNotEmpty =>
+      _valuesOf(strings, one).where((listed) => listed.$1 == value).firstOrNull ??
+          (value, wordsOf(strings, one, 'says') ?? value, null),
+    _ => value,
+  },
+  final value => value,
+};
+
+/// The answer to [one] as the server reads it, and nothing for what was left blank.
+Object? answerSent(Json one, Object? value) =>
+    _sent(value, figure: one['type'] == 'decimal' || one['type'] == 'integer');
+
 /// The questions the rules ask, one field each. What is said here is kept with the scenario, as
 /// something its author supposed.
 FormSheet answerSheet(
@@ -627,67 +695,6 @@ FormSheet answerSheet(
 }) {
   final countries = countriesOffered(strings, offered);
 
-  FormAsk asked(Json one) {
-    final name = '${one['input']}';
-    final label = questionInWords(strings, one);
-    final hint = [
-      if (one['period'] != null)
-        strings('legal.scenario.askedOver', {
-          'window': strings('legal.threshold.window.${one['period']}'),
-        }),
-      askedBy(strings, one),
-    ].join(' ');
-    final suggested = [
-      for (final value in listOf(one['suggested'])) ('$value', '$value', null as String?),
-    ];
-    final listed = one['type'] == 'country_code'
-        ? countries
-        : [
-            for (final value in rowsOf(one['values']))
-              ('${value['value']}', _called(strings, value), null as String?),
-          ];
-
-    if (one['reads'] != 'one') {
-      return pickAsk(
-        name,
-        label,
-        listed.isEmpty ? suggested : listed,
-        other: listed.isEmpty ? orWritten(strings) : null,
-        hint: hint,
-      );
-    }
-
-    return switch (one['type']) {
-      _ when listed.isNotEmpty => choosing.pickAsk(name, label, choices: listed, hint: hint),
-      'boolean' => choosing.yesNoAsk(strings, name, label, hint: hint),
-      'decimal' || 'integer' => FormAsk.words(name, label, number: true, hint: hint),
-      'date' => FormAsk.day(name, label, hint: hint),
-      _ when suggested.isNotEmpty => choosing.pickAsk(
-        name,
-        label,
-        search: _listedOrTyped(strings, () async => suggested),
-        hint: hint,
-      ),
-      _ => FormAsk.words(name, label, hint: hint),
-    };
-  }
-
-  Object? held(Json one) => switch (one['value']) {
-    null => null,
-    // Chosen from a list, so it is shown by its name there.
-    final String value when one['reads'] == 'one' && one['type'] != 'date' => switch (one['type']) {
-      'decimal' || 'integer' => value,
-      'country_code' => _Question._of(countries, value),
-      _ when rowsOf(one['values']).isNotEmpty || listOf(one['suggested']).isNotEmpty => (
-        value,
-        wordsOf(strings, one, 'says') ?? value,
-        null as String?,
-      ),
-      _ => value,
-    },
-    final value => value,
-  };
-
   return FormSheet(
     title: strings('legal.scenario.answer.form'),
     body: strings(
@@ -696,18 +703,15 @@ FormSheet answerSheet(
           : 'legal.scenario.answer.introAsked',
     ),
     action: strings('legal.scenario.form.again'),
-    held: {for (final one in questions) '${one['input']}': held(one)},
-    asks: (_) => [for (final one in questions) asked(one)],
+    held: {for (final one in questions) '${one['input']}': answerHeld(strings, countries, one)},
+    asks: (_) => [for (final one in questions) ruleAsk(strings, countries, one)],
     send: (answers) async {
       await ScenarioRepository(api).save(
         restated(
           scenario,
           answers: {
             for (final one in questions)
-              '${one['input']}': _sent(
-                answers['${one['input']}'],
-                figure: one['type'] == 'decimal' || one['type'] == 'integer',
-              ),
+              '${one['input']}': answerSent(one, answers['${one['input']}']),
           },
         ),
       );

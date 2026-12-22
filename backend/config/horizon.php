@@ -104,6 +104,7 @@ return [
         'redis:sync-4' => 300,
         'redis:notifications' => 60,  // an alert that waits minutes is a late alert
         'redis:exports' => 180,
+        'redis:legal' => 900,         // the nightly evaluation of every entity stands in one line
     ],
 
     /*
@@ -277,6 +278,28 @@ return [
         ],
 
         /*
+         * legal — evaluating duties, reading official pages and documents, looking through books,
+         * and the legal officer's runs. Long and never urgent, so it has workers of its own and
+         * cannot stand in front of a sync, a notice or an export. Two at a time: most of it is
+         * one entity after another, and all of it reads the same database the screens do. The
+         * timeout is above the longest job on it and below `retry_after`.
+         */
+        'supervisor-legal' => [
+            'connection' => 'redis',
+            'queue' => ['legal'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 2,
+            'minProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 512,
+            'tries' => 1,
+            'timeout' => 960,
+            'nice' => 10,
+        ],
+
+        /*
          * default — everything else: audit writes, mail, housekeeping.
          */
         'supervisor-default' => [
@@ -316,6 +339,7 @@ return [
             'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 4, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'supervisor-exports' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
+            'supervisor-legal' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
@@ -323,6 +347,7 @@ return [
             'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 2],
             'supervisor-exports' => ['maxProcesses' => 1],
+            'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
@@ -332,6 +357,7 @@ return [
             'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 1],
             'supervisor-exports' => ['maxProcesses' => 1],
+            'supervisor-legal' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],
         ],
     ],

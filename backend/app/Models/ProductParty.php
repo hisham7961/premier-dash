@@ -24,6 +24,11 @@ class ProductParty extends Model
 
     protected $guarded = ['id'];
 
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
     /** The same party in the mirror, where the books know it. */
     public function partner(): BelongsTo
     {

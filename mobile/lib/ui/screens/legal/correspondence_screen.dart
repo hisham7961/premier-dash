@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../widgets/figures.dart';
@@ -49,6 +50,7 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      follows: const {ViewPart.place},
       floatingAction: widget.auth.user?.can('legal.manage_documents') ?? false
           ? FloatingActionButton.extended(
               onPressed: () => _inbox.currentState?.record(),
@@ -61,11 +63,11 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
 
         return [
           AsyncSection<(Json, LetterWords)>(
-            load: () => bothOf(desk.papers.letters(const {}), LetterWords.of(desk)),
+            load: () => bothOf(desk.papers.letters(subject.view), LetterWords.of(desk)),
             panel: true,
             rows: 4,
             builder: (context, read) =>
-                _Inbox(key: _inbox, desk: desk, first: read.$1, words: read.$2),
+                _Inbox(key: _inbox, desk: desk, view: subject.view, first: read.$1, words: read.$2),
           ),
           // The last row stays clear of the button that floats over the page.
           Padding(
@@ -85,9 +87,16 @@ class _CorrespondenceScreenState extends State<CorrespondenceScreen> {
 }
 
 class _Inbox extends StatefulWidget {
-  const _Inbox({super.key, required this.desk, required this.first, required this.words});
+  const _Inbox({
+    super.key,
+    required this.desk,
+    required this.view,
+    required this.first,
+    required this.words,
+  });
 
   final Desk desk;
+  final Map<String, String> view;
   final Json first;
   final LetterWords words;
 
@@ -120,11 +129,13 @@ class _InboxState extends State<_Inbox> {
     if (summary['total'] == 0) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
-        child: StateBlock(
-          state: LoadState.empty,
-          title: strings('legal.letter.emptyTitle'),
-          body: strings('legal.letter.emptyBody'),
-        ),
+        child: widget.view.isEmpty
+            ? StateBlock(
+                state: LoadState.empty,
+                title: strings('legal.letter.emptyTitle'),
+                body: strings('legal.letter.emptyBody'),
+              )
+            : StateBlock(state: LoadState.empty, body: strings('legal.view.nothing')),
       );
     }
 
@@ -134,7 +145,7 @@ class _InboxState extends State<_Inbox> {
     return SearchedList(
       named: 'legal.letter',
       first: widget.first,
-      ask: (filters, page) => widget.desk.papers.letters(filters, page: page),
+      ask: (filters, page) => widget.desk.papers.letters({...widget.view, ...filters}, page: page),
       lead: [_lead(summary, mapOrNull(meta['next_to_answer']))],
       // What each figure asks for. The server counts the same letters.
       views: {

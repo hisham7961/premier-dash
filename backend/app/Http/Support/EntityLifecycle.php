@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\LifecyclePlan;
 use App\Domain\Legal\LegalFactKey;
@@ -107,7 +107,7 @@ final readonly class EntityLifecycle
                 'owner' => $task->assignee?->name,
                 'due_on' => $task->target_on?->toDateString(),
                 'is_late' => ! $stage->isSettled() && $task->target_on !== null
-                    && $task->target_on->toDateString() < BusinessTime::today()->toDateString(),
+                    && $task->target_on->toDateString() < (new EntityClock)->today($case->loadMissing('legalEntity')->legalEntity)->toDateString(),
                 'blocked_reason' => $task->blocked_reason,
             ],
             'outcome' => $stage->outcome,
@@ -175,8 +175,9 @@ final readonly class EntityLifecycle
             'checklist' => array_map(fn (array $line): array => [
                 'what' => $protect($line['what'] ?? null),
                 'sent_on' => $line['sent_on'] ?? null,
-                'document_id' => $line['document_id'] ?? null,
-                'document' => isset($line['document_id']) ? $this->records->paper($papers[(int) $line['document_id']] ?? null) : null,
+                // By number only where the paper itself is one this reader is told of.
+                'document_id' => isset($papers[(int) ($line['document_id'] ?? 0)]) ? (int) $line['document_id'] : null,
+                'document' => $this->records->paper($papers[(int) ($line['document_id'] ?? 0)] ?? null),
             ], $list),
             'still_to_send' => count(array_filter($list, static fn (array $line): bool => ($line['sent_on'] ?? null) === null)),
             'account_fact_id' => $opening->legal_entity_fact_id === null ? null : (int) $opening->legal_entity_fact_id,

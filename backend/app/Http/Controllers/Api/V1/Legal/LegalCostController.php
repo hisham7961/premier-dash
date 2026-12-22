@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Forecast\LegalCostOutlook;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Cost\LegalCostEntries;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
@@ -17,7 +18,6 @@ use App\Http\Controllers\Controller;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -81,7 +81,7 @@ class LegalCostController extends Controller
             ]);
         }
 
-        $to = CarbonImmutable::now();
+        $to = (new EntityClock)->date($entity);
         $from = $to->subMonths(LegalCostVocabulary::HISTORY_MONTHS)->startOfMonth();
 
         $recorded = $this->ledger->recorded($currency, $from, $to->addYear(), (int) $entity->id);

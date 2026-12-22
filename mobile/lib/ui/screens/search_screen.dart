@@ -1,4 +1,4 @@
-/// One box, every kind of record the reader may open.
+/// One box, every kind of record the reader may open. Opened from the legal center, its records alone.
 ///
 /// A full screen rather than a bar on the dashboard: on a handset a results list that drops
 /// over the page it came from leaves nowhere to put the keyboard, and the reader loses the
@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
+import '../../data/legal_choices.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart';
 import '../../state/app_state.dart';
@@ -38,10 +39,18 @@ import 'record_detail_screens.dart';
 import 'suppliers_screen.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key, required this.auth, required this.filters});
+  const SearchScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.ofTheCenter = false,
+  });
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// Whether only what the Legal & Compliance Center holds is searched.
+  final bool ofTheCenter;
 
   /// The server's own floor. Below it the endpoint answers 422, so the screen does not ask.
   static const int minimumTerm = 2;
@@ -112,7 +121,9 @@ class _SearchScreenState extends State<SearchScreen> {
     final mine = ++_issued;
 
     try {
-      final answer = await widget.auth.records.search(term);
+      final answer = widget.ofTheCenter
+          ? await LegalChoices(widget.auth.api).search(term)
+          : await widget.auth.records.search(term);
       if (!mounted || mine != _issued) return;
       setState(() {
         _answer = answer;
@@ -221,7 +232,7 @@ class _SearchScreenState extends State<SearchScreen> {
             if (term.length >= SearchScreen.minimumTerm) _run(term);
           },
           decoration: InputDecoration(
-            hintText: strings('search.hint'),
+            hintText: strings(widget.ofTheCenter ? 'legal.search.label' : 'search.hint'),
             border: InputBorder.none,
             isDense: true,
             suffixIcon: _field.text.isEmpty

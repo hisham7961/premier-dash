@@ -83,6 +83,23 @@ x-app-env: &app-env
   # Empty on this image, which installs Chromium where ReportWriter looks first. Here so that
   # an installation whose browser is elsewhere can say where without editing the compose file.
   CHROMIUM_BINARY: ${CHROMIUM_BINARY}
+  # Alerts on a telephone and by e-mail. Each has a default here and not only in the template, so
+  # that an installation whose .env.prod is older than these lines keeps sending nothing instead of
+  # being handed an empty driver. The key file is a file: see the mount below.
+  PUSH_DRIVER: ${PUSH_DRIVER:-null}
+  FCM_ENABLED: ${FCM_ENABLED:-false}
+  FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+  FCM_SERVICE_ACCOUNT_PATH: ${FCM_SERVICE_ACCOUNT_PATH:-/run/premier/fcm-service-account.json}
+  NOTIFICATIONS_EMAIL_ENABLED: ${NOTIFICATIONS_EMAIL_ENABLED:-false}
+  NOTIFICATIONS_ESCALATE_AFTER_HOURS: ${NOTIFICATIONS_ESCALATE_AFTER_HOURS:-48}
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_SCHEME: ${MAIL_SCHEME:-}
+  MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Premier Dashboard}
   # The Odoo API key is deliberately absent: it is installed through the admin panel and kept
   # encrypted in the database. See SECURITY.md §4.
 
@@ -120,8 +137,13 @@ x-app-base: &app-base
   restart: unless-stopped
   environment: *app-env
   volumes:
+    # Every paper, receipt and export this installation keeps. scripts/backup.sh takes it with the
+    # database, because a row that names a paper is no use without the paper.
     - app-storage:/var/www/html/storage/app
     - app-logs:/var/www/html/storage/logs
+    # Key files that are handed over as files and not as variables: the push service's is one.
+    # Empty until somebody puts one there, and never committed.
+    - ./secrets:/run/premier:ro
   # `default` for the business stack, `ai` to reach the model gateway when it is running. The
   # gateway publishes no port; this network is the only way to it.
   networks: [default, ai]
@@ -190,7 +212,9 @@ services:
       timeout: 5s
       retries: 3
 
-  # One migration, before anything that reads the schema starts.
+  # One upgrade, before anything that reads the schema starts. It checks what this release needs of
+  # the database and the keys before it changes anything, and changes nothing the second time.
+  # docs/UPGRADE.md has the order around it, and how to ask it first what it would do.
   #
   # `restart: 'no'` is load-bearing: this container is meant to exit, and the default
   # `unless-stopped` would restart it forever and never satisfy `service_completed_successfully`.
@@ -200,7 +224,7 @@ services:
   migrate:
     <<: *app-base
     restart: 'no'
-    command: ['php', 'artisan', 'migrate', '--force']
+    command: ['php', 'artisan', 'premier:upgrade']
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}

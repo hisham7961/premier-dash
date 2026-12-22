@@ -91,7 +91,7 @@ final class ExpansionStudyController extends Controller
         $studies = ExpansionStudy::query()
             ->whereDoesntHave('revisedBy')
             ->when($place !== null, static fn ($query) => $query->whereJsonContains('jurisdiction_ids', (int) $place))
-            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
+            ->with(['legalEntity:id,jurisdiction_id,name,name_ar,kind', 'author:id,name'])
             ->orderByDesc('id')
             ->get();
 
@@ -165,10 +165,13 @@ final class ExpansionStudyController extends Controller
      * Its own route because computing it reads every pack, every rule version in force and every
      * source behind them for two or more jurisdictions: a list that computed each row's comparison
      * would do that work for studies nobody opened.
+     *
+     * `as_of` is the day whose rules are read. A company opened next year is taxed by next year's.
      */
     public function comparison(Request $request, int $study): JsonResponse
     {
         $row = $this->readable($study);
+        $on = $request->validate(['as_of' => ['sometimes', 'nullable', 'date_format:Y-m-d']])['as_of'] ?? null;
         $replay = $this->studies->replay($row);
 
         if (! $replay['runnable']) {
@@ -194,6 +197,7 @@ final class ExpansionStudyController extends Controller
                 $replay['profile'],
                 $this->user($request),
                 $this->rates->companyFor($row),
+                $on,
             ),
         ]);
     }
@@ -341,7 +345,7 @@ final class ExpansionStudyController extends Controller
     private function readable(int $id): ExpansionStudy
     {
         $study = ExpansionStudy::query()
-            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
+            ->with(['legalEntity:id,jurisdiction_id,name,name_ar,kind', 'author:id,name'])
             ->whereKey($id)
             ->first();
 

@@ -38,7 +38,7 @@ class PasswordController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $policy = PasswordPolicy::current();
+        $policy = PasswordPolicy::for($user);
 
         $data = $request->validate([
             'current_password' => ['required', 'string'],
@@ -54,7 +54,7 @@ class PasswordController extends Controller
 
         if (Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
-                'password' => ['Choose a password you have not used here before.'],
+                'password' => [__('auth.password_same')],
             ]);
         }
 

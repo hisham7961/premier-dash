@@ -1,96 +1,36 @@
-/// The Global Legal Control Tower on a handset — V4 §4, and §3's landing view for the Legal &
-/// Compliance Center.
+/// How the group stands with the law today: what is wrong, what wants somebody, the share of duties
+/// shown to be met, and beneath them what each company owes and what the rules reach.
 ///
-/// The rule that governs every pixel here is §4's: **no coverage means unknown, not 100%
-/// compliance.** The server holds that in the type — the score arrives `unavailable` with
-/// `no_legal_coverage` where nothing is covered, and `estimated` where part of the scope is — and
-/// this screen's only job is not to undo it. A widget that reads a figure's value without
-/// branching on its state draws an empty string where the platform means "not measured", which is
-/// a clean bill of health rendered in whitespace. Every figure here goes through [Metric].
-///
-/// ## Why the score is the one large figure, and why that is right when it says Unknown
-///
-/// The design standard asks for hierarchy by weight: one figure answers the screen's question and
-/// is set large and alone. Here that figure will frequently read "Unknown", and **that is the
-/// point**. An owner opening this on a tenant with no published pack should see, in the largest
-/// type on the screen, that the platform is not claiming anything. A grid of equal tiles would
-/// bury that sentence among twenty-two others.
-///
-/// Beside it the denominator is written out rather than implied: how many obligations were
-/// counted, how many excluded and why. A percentage whose population is a mystery is not a figure
-/// anybody can act on.
-///
-/// ## Why the unmeasured figures are collected rather than scattered
-///
-/// Six of the twenty-three cannot be measured yet. Spread through the screen as tiles reading
-/// "Not measured" they would look like six failures of this screen; collected under one quiet
-/// heading that says so once, they read as what they are — the part of §4 that is not built.
-/// Omitting them is worse than either, because a figure absent from a dashboard reads as zero.
-///
-/// ## What this screen does not send
-///
-/// Only the company selection. §4's figures are as-at-now by definition — an obligation is overdue
-/// today or it is not — so the shared filter's period, currency and tax basis say nothing about
-/// them, and the range is deliberately not shown in the bar above. See [LegalRepository].
+/// Every figure is read from the server as at now and none is worked out here. One nobody can give
+/// arrives with its reason and is named at the foot under it: left out, it would be read as nought.
+/// Where no approved rules reach, the share is a word, because a share of nothing would read as a
+/// clean one.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formats.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
+import '../../../models/papers.dart';
+import '../../../models/tower.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/figure_text.dart';
+import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart';
 import 'duty_pieces.dart';
 import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-import 'paper_pieces.dart' show LinkText;
-
-/// The groups, in the order an owner reads them: what needs them, what is owed, then the work.
-///
-/// Each entry is the server's own key for the figure and this app's key for its name. The two
-/// lists are deliberately the same shape as the web's, in the same order, so a reader who has
-/// learned one client has learned the other — and so a figure added to §4 is added in one place
-/// on each side rather than being drawn by one and silently dropped by the other.
-const _needsYou = <(String, String)>[
-  ('obligations_in_breach', 'inBreach'),
-  ('obligations_overdue', 'overdue'),
-  ('approvals_pending', 'approvalsPending'),
-  ('source_changes_to_review', 'sourceChanges'),
-  ('cross_border_to_review', 'crossBorderToReview'),
-];
-
-const _owed = <(String, String)>[
-  ('obligations_on_record', 'onRecord'),
-  ('obligations_applicable', 'applicable'),
-  ('obligations_compliant', 'compliant'),
-  ('obligations_at_risk', 'atRisk'),
-  ('obligations_due_soon', 'dueSoon'),
-  ('obligations_applicability_unknown', 'applicabilityUnknown'),
-  ('obligations_compliance_unknown', 'complianceUnknown'),
-  ('obligations_uncovered', 'uncoveredDuties'),
-  ('obligations_not_applicable', 'notApplicable'),
-];
-
-const _work = <(String, String)>[('tasks_open', 'tasksOpen'), ('tasks_blocked', 'tasksBlocked')];
-
-const _scope = <(String, String)>[('legal_entities_live', 'entities'), ('coverage', 'coverage')];
-
-const _notMeasured = <(String, String)>[
-  ('estimated_tax_liability', 'taxLiability'),
-  ('potential_penalty_exposure', 'penaltyExposure'),
-  ('legal_cost_forecast', 'costForecast'),
-  ('cases_open', 'casesOpen'),
-  ('audit_readiness', 'auditReadiness'),
-  ('legal_health', 'legalHealth'),
-];
+import 'paper_pieces.dart';
+import 'tower_parts.dart';
+import 'tower_pieces.dart';
 
 class ControlTowerScreen extends StatelessWidget {
   const ControlTowerScreen({super.key, required this.auth, required this.filters});
@@ -104,286 +44,202 @@ class ControlTowerScreen extends StatelessWidget {
     title: Strings.of(context)('legal.title'),
     auth: auth,
     filters: filters,
-    regions: (context, _) => [
-      AsyncSection<Map<String, dynamic>>(
+    follows: const {ViewPart.place},
+    regions: (context, subject) => [
+      AsyncSection<Json>(
         rows: 5,
         panel: true,
-        load: () => LegalRepository(auth.api).controlTower(companies: filters.companyIds.toList()),
-        builder: (context, payload) => _Body(
-          data: mapOf(payload['data']),
-          link: (address) => legalLink(context, address, auth: auth, filters: filters),
+        load: () =>
+            LegalRepository(auth.api)
+                .controlTower(companies: filters.companyIds.toList(), view: subject.view),
+        builder: (context, answer) => _Tower(
+          data: mapOf(answer['data']),
+          meta: mapOf(answer['meta']),
+          viewed: subject.viewed,
+          link: (address) => legalLink(context, address as String?, auth: auth, filters: filters),
+          onPlace: (id) => filters.legal.place == id ? null : () => filters.legal.choosePlace(id),
         ),
       ),
     ],
   );
 }
 
-class _Body extends StatelessWidget {
-  const _Body({required this.data, required this.link});
+/// The group's duties, in the order that asks for attention after the first two.
+const _duties = <(String key, String label, Urgency? tone)>[
+  ('obligations_on_record', 'onRecord', null),
+  ('obligations_compliant', 'compliant', null),
+  ('obligations_in_breach', 'inBreach', Urgency.danger),
+  ('obligations_overdue', 'overdue', Urgency.danger),
+  ('obligations_due_soon', 'dueSoon', null),
+  ('obligations_at_risk', 'atRisk', Urgency.warning),
+  ('obligations_compliance_unknown', 'complianceUnknown', null),
+];
 
-  final Map<String, dynamic> data;
-  final VoidCallback? Function(String address) link;
+class _Tower extends StatelessWidget {
+  const _Tower({
+    required this.data,
+    required this.meta,
+    required this.viewed,
+    required this.link,
+    required this.onPlace,
+  });
+
+  final Json data;
+  final Json meta;
+
+  /// One place is being read, so a page with nothing on it is not an empty center.
+  final bool viewed;
+  final TowerLink link;
+  final VoidCallback? Function(int id) onPlace;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
+    String t(String key, [Map<String, Object?>? args]) => strings('legal.tower.$key', args);
 
     final figures = mapOf(data['figures']);
     final scope = mapOf(data['scope']);
-    final uncovered = listOf(scope['jurisdictions_without_a_pack']);
-
-    Metric figure(String key) => Metric.from(figures[key]);
-
-    List<Widget> tiles(List<(String, String)> group) => [
-      for (final (key, label) in group)
-        MetricTile(label: strings('legal.tower.$label'), metric: figure(key), dense: true),
-    ];
-
-    final entities = figure('legal_entities_live');
-
-    // Nothing in scope is not an empty score; it is a different screen. A tower drawn over no
-    // legal entity would read as a business with nothing to comply with.
-    if (entities.isAvailable && (entities.count ?? 0) == 0) {
-      return StateBlock(
-        state: LoadState.empty,
-        title: strings('legal.tower.emptyTitle'),
-        body: strings('legal.tower.emptyBody'),
-      );
-    }
+    final companies = rowsOf(data['companies']);
+    final score = Metric.from(figures['compliance_score']);
+    final shares = sharesShown(figures);
+    final amounts = amountsShown(figures, companies);
+    final missing = figuresMissing(strings, figures, companies);
+    final nobody = Metric.from(figures['legal_entities_live']).count == 0 && companies.isEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
       children: [
-        // Above the score: a share of ninety-eight says nothing about the breach it left out.
-        if (mapOf(data['confirmed_critical']) case final found when (found['count'] ?? 0) != 0) ...[
+        // Above every share: one of ninety-eight says nothing about the breach it left out.
+        if (mapOf(data['confirmed_critical']) case final found when (found['count'] ?? 0) != 0)
           ConfirmedFindings(found, link: link, named: true),
-          const SizedBox(height: 14),
-        ],
-        _Score(score: figure('compliance_score'), more: link(LegalModule.status.address)),
-        const SizedBox(height: 18),
-
-        _Group(title: strings('legal.tower.needsYou'), children: tiles(_needsYou)),
-        const SizedBox(height: 14),
-        _Group(title: strings('legal.tower.whatIsOwed'), children: tiles(_owed)),
-        const SizedBox(height: 14),
-        _Group(title: strings('legal.tower.workInHand'), children: tiles(_work)),
-        const SizedBox(height: 14),
-        _Group(title: strings('legal.tower.scope'), children: tiles(_scope)),
-        const SizedBox(height: 14),
-
-        // Not tiles. Six tiles all reading "Not measured" look like six faults of this screen;
-        // one heading that says it once reads as the part of §4 that is not built. Omitting them
-        // would be worse again: a figure missing from a dashboard reads as a figure that is zero.
-        SectionCard(
-          title: strings('legal.tower.notMeasured'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (key, label) in _notMeasured)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          strings('legal.tower.$label'),
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ),
-                      // The server's own reason for each, which is more specific than any
-                      // sentence this file could compose.
-                      Flexible(
-                        child: Text(
-                          Metric.from(figures[key]).reasonText(
-                                strings.isArabic,
-                                strings.or,
-                                strings('metric.unavailable'),
-                              ) ??
-                              strings('metric.unavailable'),
-                          textAlign: TextAlign.end,
-                          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+        if (nobody)
+          StateBlock(
+            state: LoadState.empty,
+            title: t('emptyTitle'),
+            body: viewed ? strings('legal.view.nothing') : t('emptyBody'),
+          )
+        else ...[
+          NeedsYou(
+            today: mapOrNull(data['today']),
+            attention: mapOrNull(data['attention']),
+            link: link,
           ),
-        ),
-        const SizedBox(height: 14),
-
-        SectionCard(
-          title: strings('legal.tower.uncovered'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                uncovered.isEmpty
-                    ? strings('legal.tower.noUncovered')
-                    : strings('legal.tower.uncoveredBody'),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-              if (uncovered.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final row in uncovered.whereType<Map>())
-                      StatusChip(
-                        '${row['name'] ?? row['country_code'] ?? '—'}',
-                        tone: colors.muted,
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-
-        if (data['as_of'] != null) ...[
-          const SizedBox(height: 14),
-          Text(
-            // One key with its figure in it, never two fragments the layout puts in order:
-            // Arabic and English do not order this sentence the same way.
-            isolateFiguresInProse(
-              strings('legal.tower.asOfLine', {'date': formats.date('${data['as_of']}')}),
+          _lead(context, strings, score, scope),
+          if (inLanguage(strings, scope['of_the_whole_company'], scope['of_the_whole_company_ar'])
+              case final String whole)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: ProseText(whole, style: Theme.of(context).textTheme.bodySmall),
             ),
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
+          if (shares.isNotEmpty)
+            Panel(
+              title: t('readiness'),
+              rows: [
+                for (final share in shares)
+                  ShareFold(
+                    share,
+                    metric: Metric.from(figures[share.key]),
+                    companies: companies,
+                    link: link,
+                  ),
+              ],
+            ),
+          FigureStrip(
+            title: t('whatIsOwed'),
+            figures: [
+              for (final (key, label, tone) in _duties)
+                if (figures[key] != null)
+                  Figure(
+                    t(label),
+                    Metric.from(figures[key]),
+                    kind: MetricKind.count,
+                    tone: toneColor(context, tone),
+                    note: key == 'obligations_due_soon'
+                        ? t('dueSoonWindow', {
+                            'days': formatsOf(context).count(meta['due_soon_days'] as num? ?? 30),
+                          })
+                        : null,
+                  ),
+            ],
           ),
+          if (companies.isNotEmpty) CompaniesOwing(companies, link: link),
+          if (amounts.isNotEmpty)
+            Panel(
+              title: t('amounts'),
+              rows: [
+                for (final amount in amounts)
+                  AmountFold(
+                    amount,
+                    metric: Metric.from(figures[amount.key]),
+                    companies: companies,
+                    link: link,
+                  ),
+              ],
+            ),
+          WorkInHand(figures, link: link),
+          PlacesInScope(
+            places: rowsOf(data['places']),
+            uncovered: rowsOf(scope['jurisdictions_without_a_pack']),
+            coverage: mapOf(data['coverage_by_kind']),
+            onPlace: onPlace,
+          ),
+          if (missing.isNotEmpty) NotMeasured(missing),
+          ExplainNotes([
+            meta['coverage_note'],
+            meta['score_note'],
+            saidOf(strings, mapOf(score.meta['method'])['how_this_was_measured']),
+            meta['legal_cost_note'],
+          ]),
         ],
       ],
     );
   }
-}
 
-/// The one figure that answers this screen's question, set large and alone.
-///
-/// It reads "Unknown" more often than not, and the layout is built for that rather than around
-/// it: an owner on a tenant with no published pack must see in the largest type here that nothing
-/// is being claimed. The denominator and the exclusions are written underneath in whole sentences
-/// — a percentage whose population is a mystery is not a figure anybody can act on.
-class _Score extends StatelessWidget {
-  const _Score({required this.score, required this.more});
+  /// The share of duties shown to be met, and what it was counted over.
+  Widget _lead(BuildContext context, Strings strings, Metric score, Json scope) {
+    final small = Theme.of(context).textTheme.bodySmall;
+    final formats = formatsOf(context);
+    final over = score.meta;
+    int of(String key) => (over[key] as num?)?.toInt() ?? 0;
+    String t(String key, Map<String, Object?> args) => strings('legal.tower.$key', args);
 
-  final Metric score;
-
-  /// Opens the duties the score is a share of.
-  final VoidCallback? more;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final meta = score.meta;
-
-    String count(Object? value) => '${(value as num?)?.toInt() ?? 0}';
-
-    // The server sends its own reason for an unavailable figure and its own basis for an
-    // estimate. Either is more specific than a phrase composed here, so both are preferred.
-    final note = score.state == MetricState.unavailable
-        ? score.reasonText(strings.isArabic, strings.or, strings('metric.unavailable'))
-        : score.state == MetricState.estimated
-        ? (strings.isArabic ? (score.basisAr ?? score.basis) : score.basis)
-        : null;
-
-    final lines = <String>[
-      strings('legal.tower.scoreDenominator', {
-        'counted': count(meta['numerator']),
-        'total': count(meta['denominator']),
-      }),
-      if ((meta['excluded_applicability_unknown'] as num?) != null &&
-          (meta['excluded_applicability_unknown'] as num) > 0)
-        strings('legal.tower.excludedUnknown', {
-          'n': count(meta['excluded_applicability_unknown']),
-        }),
-      if ((meta['excluded_not_applicable'] as num?) != null &&
-          (meta['excluded_not_applicable'] as num) > 0)
-        strings('legal.tower.excludedNotApplicable', {'n': count(meta['excluded_not_applicable'])}),
-    ];
-
-    return SectionCard(
-      title: strings('legal.tower.scoreLabel'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // `value` is never read without the state deciding first. Unknown is a word here, not
-          // an empty space where a percentage would be — which is the whole of §4's rule, and
-          // the one thing this screen exists not to undo.
-          //
-          // Through `MoneyText` with `percent: true` rather than a string built here: a
-          // percentage is not money and its precision is a presentation choice, and the house
-          // widget is where that distinction is already drawn. It also isolates the figure, so
-          // the sign does not travel to the far end of an Arabic line.
-          if (score.isAvailable)
-            MoneyText(
-              score.raw,
-              percent: true,
-              decimals: 2,
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            )
-          else
-            Text(
-              strings('legal.tower.scoreUnknown'),
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colors.muted,
-              ),
-            ),
-          if (note != null && note.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(note, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-          ],
-          const SizedBox(height: 10),
-          for (final line in lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Text(
-                isolateFiguresInProse(line),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-              ),
-            ),
-          if (more case final open?) LinkText(strings('legal.tower.everyDuty'), onTap: open),
-        ],
-      ),
-    );
-  }
-}
-
-/// One bounded region per question, with a single quiet heading over it.
-class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8, left: 2, right: 2),
-          child: Text(
-            title,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.muted,
-              fontWeight: FontWeight.w700,
-            ),
+    return LeadFigure(
+      label: strings('legal.tower.scoreLabel'),
+      metric: score,
+      kind: MetricKind.percent,
+      statement: score.isAvailable ? null : strings('legal.tower.scoreUnknown'),
+      answer: [
+        if (!score.isAvailable)
+          ProseText(
+            score.reasonText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+                strings('metric.unavailable'),
+            style: small,
           ),
-        ),
-        MetricGrid(children: children),
+        if (link(LegalModule.status.address) case final open?)
+          LinkText(strings('legal.tower.everyDuty'), onTap: open),
+      ],
+      scope: [
+        for (final line in [
+          if (over['denominator'] != null)
+            t('scoreDenominator', {
+              'counted': formats.count(of('numerator')),
+              'total': formats.count(of('denominator')),
+            }),
+          if (of('excluded_applicability_unknown') case final n when n > 0)
+            t('excludedUnknown', {'n': formats.count(n)}),
+          if (of('excluded_not_applicable') case final n when n > 0)
+            t('excludedNotApplicable', {'n': formats.count(n)}),
+          if (of('uncovered') case final n when n > 0) strings.plural('legal.tower.onNoRule', n),
+          if ((scope['jurisdictions'] as num? ?? 0) > 0)
+            t('placesWithRules', {
+              'covered': formats.count(scope['jurisdictions_covered'] as num?),
+              'total': formats.count(scope['jurisdictions'] as num?),
+            }),
+          if (data['as_of'] case final String day)
+            t('asOfLine', {'date': isolated(formats.date(day))}),
+        ])
+          ProseText(line, style: small?.copyWith(color: PremierColors.of(context).subtle)),
       ],
     );
   }

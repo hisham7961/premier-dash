@@ -157,7 +157,7 @@ const withUnit = (value) => {
 .places {
     display: grid;
     gap: 12px;
-    padding: 12px 14px 14px;
+    padding: 12px 20px 14px;
     background: var(--surface-sunken);
     border-radius: 10px;
 }

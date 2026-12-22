@@ -41,6 +41,8 @@ class AiConversation extends Model
             'company_ids' => 'array',
             'connection_ids' => 'array',
             'title_company_ids' => 'array',
+            'legal_entity_ids' => 'array',
+            'title_entity_ids' => 'array',
             'is_archived' => 'boolean',
             'last_message_at' => 'datetime',
         ];
@@ -89,13 +91,21 @@ class AiConversation extends Model
      * redaction. A conversation with no title has nothing to withhold.
      *
      * @param  list<int>  $allowed  the companies the reader may see right now
+     * @param  list<int>  $entities  and the legal entities
      */
-    public function titleReadableBy(array $allowed): bool
+    public function titleReadableBy(array $allowed, array $entities = []): bool
     {
         if ($this->title === null || $this->title === '') {
             return true;
         }
 
-        return array_diff($this->titleCompanyIds(), $allowed) === [];
+        return array_diff($this->titleCompanyIds(), $allowed) === []
+            && array_diff(array_map(intval(...), $this->title_entity_ids ?? []), $entities) === [];
+    }
+
+    /** @return list<int> the legal entities any of its turns was about */
+    public function legalEntityIds(): array
+    {
+        return array_map(intval(...), $this->legal_entity_ids ?? []);
     }
 }

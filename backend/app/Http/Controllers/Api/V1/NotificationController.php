@@ -6,11 +6,11 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
-use App\Domain\Access\LegalEntityContext;
 use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
 use App\Http\Controllers\Controller;
+use App\Http\Support\NoticeRows;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -58,41 +58,8 @@ final class NotificationController extends Controller
             ->orderByDesc('id')
             ->paginate(perPage: $request->integer('per_page', 30));
 
-        $locale = app()->getLocale();
-        $rows = collect($notifications->items());
-        $companiesFor = LegalEntityContext::companiesFor(
-            $rows->pluck('legal_entity_id')->filter()->map(intval(...))->unique()->values()->all(),
-            $allowed,
-        );
-
         return response()->json([
-            'data' => $rows->map(fn (Notification $n): array => [
-                'id' => $n->id,
-                'type' => $n->type,
-                'severity' => $n->severity,
-                'title' => $locale === 'ar' ? ($n->title_ar ?? $n->title) : $n->title,
-                'body' => $locale === 'ar' ? ($n->body_ar ?? $n->body) : $n->body,
-                'title_en' => $n->title,
-                'title_ar' => $n->title_ar,
-                'body_en' => $n->body,
-                'body_ar' => $n->body_ar,
-                'data' => $n->data,
-                'deep_link' => $n->deep_link,
-                'company_id' => $n->company_id,
-                'legal_entity_id' => $n->legal_entity_id,
-                // One of these has to be selected for the page it opens to show what it is about.
-                'companies' => $n->legal_entity_id === null
-                    ? array_values(array_filter([$n->company_id]))
-                    : ($companiesFor[$n->legal_entity_id] ?? []),
-                'level' => $n->level,
-                // A notice somebody has to take on, and has not yet. Reading it is not answering it.
-                'needs_answer' => $n->acknowledged_at === null
-                    && NotificationTypes::escalatesTo((string) $n->type) !== null,
-                'acknowledged_at' => $n->acknowledged_at?->toIso8601String(),
-                'acknowledged_by' => $n->acknowledger?->name,
-                'read_at' => $n->read_at?->toIso8601String(),
-                'created_at' => $n->created_at?->toIso8601String(),
-            ])->all(),
+            'data' => NoticeRows::of(collect($notifications->items()), $allowed),
             'meta' => [
                 'total' => $notifications->total(),
                 // The same scope as the list. A badge counting rows the list will not show

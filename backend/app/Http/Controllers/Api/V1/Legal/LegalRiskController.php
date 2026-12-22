@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
+use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskMoney;
@@ -91,6 +92,8 @@ final class LegalRiskController extends Controller
         'penaltyRuleVersion.rule:id,key,title,title_ar',
         'responsible:id,name',
         'attester:id,name',
+        // Whose day a deadline is counted on.
+        'legalEntity',
     ];
 
     public function __construct(
@@ -205,7 +208,7 @@ final class LegalRiskController extends Controller
             ->when(
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->whereNotNull('statutory_deadline')
-                    ->whereDate('statutory_deadline', '<', BusinessTime::today()->toDateString())
+                    ->whereDate('statutory_deadline', '<', (new EntityClock)->today($entity)->toDateString())
                     ->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES),
             )
             ->with(self::RELATIONS)
@@ -304,8 +307,9 @@ final class LegalRiskController extends Controller
         return response()->json([
             'data' => [
                 ...$this->present($risk, $disclosure),
-                'conditions' => $risk->conditions,
-                'condition_trace' => $risk->condition_trace,
+
+                // The rule it names, and whether each of that rule's conditions is met.
+                'applicability' => RiskConditions::shown($risk, $disclosure),
 
                 // R21.22: what a generated narrative quoted, and from where — stored rather than
                 // interpolated into the prose, because a citation inside prose is one nothing can

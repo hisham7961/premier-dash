@@ -112,7 +112,7 @@ final class TradeScenario implements ScenarioBlocks
         array $limits,
     ): array {
         $decision = ScenarioRates::decide(ScenarioRates::read(
-            $run, $place, [TaxType::VAT], $supposed,
+            $run, $place, TaxType::ON_SALES, $supposed,
             about: static fn (LegalRuleVersion $version): bool => ! ChargeBasis::isAtTheBorder($version->outcome['basis'] ?? null),
         ));
         $line = null;
@@ -187,7 +187,7 @@ final class TradeScenario implements ScenarioBlocks
             $answer['ruled_out'] = [...$answer['ruled_out'], ...$found['ruled_out']];
             $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $supposed, $found['entries'])];
 
-            $rates = ScenarioRates::read($run, $place, [TaxType::CUSTOMS, TaxType::VAT], $supposed, asks: $definition->text('classification_code') !== null);
+            $rates = ScenarioRates::read($run, $place, [TaxType::CUSTOMS, ...TaxType::ON_SALES], $supposed, asks: $definition->text('classification_code') !== null);
             [$duty, $dutyAmount] = $this->duty($run, $place, $rates, $value, $currency);
             [$tax, $taxAmount] = $this->importTax($run, $place, $rates, $value, $dutyAmount, $currency);
 
@@ -275,7 +275,7 @@ final class TradeScenario implements ScenarioBlocks
     {
         $label = ['en' => 'Tax on importing', 'ar' => 'ضريبة الاستيراد'];
         $onImports = array_values(array_filter(
-            ScenarioRates::ofTax($rates, TaxType::VAT),
+            ScenarioRates::ofTax($rates, ...TaxType::ON_SALES),
             static fn (RuleReading $r): bool => $r->isAbout('import')
                 || ChargeBasis::isAtTheBorder($r->outcome()['basis'] ?? null),
         ));

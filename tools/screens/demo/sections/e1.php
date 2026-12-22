@@ -384,7 +384,26 @@ return static function (LegalDemoWorld $world): void {
         // The agent quotes in a currency no rate is on file for, so one cost cannot be converted.
         Currency::query()->firstOrCreate(['code' => 'GBP'], ['name' => 'GBP', 'symbol' => 'GBP', 'decimal_places' => 2, 'is_active' => true]);
         cache()->forget('currency_codes');
+        $learned($this->kuwait, 'dissolution', 'The partners decide, a liquidator closes the books and the register strikes the company off (example).', 'يقرر الشركاء، ويقفل المصفي الدفاتر، ثم يُشطب قيد الشركة (مثال).', ['days_low' => 90, 'days_high' => 150, 'items' => [
+            ['label' => 'Appoint a liquidator', 'label_ar' => 'تعيين مصفٍّ', 'days' => 10, 'amount' => '350', 'currency' => 'KWD'],
+            ['label' => 'Notice to the creditors', 'label_ar' => 'إخطار الدائنين', 'days' => 60],
+            ['label' => 'Strike the company off the register', 'label_ar' => 'شطب الشركة من السجل', 'days' => 20, 'amount' => '75', 'currency' => 'KWD', 'as_of' => $day(-210)],
+        ]]);
         $learned($this->dubai, 'dissolution', 'Closing the company through an agent, about two months (example).', 'إغلاق الشركة عن طريق وكيل، نحو شهرين (مثال).', ['amount' => '1900', 'currency' => 'GBP', ...$doubtful], 40);
+
+        // What could go wrong there. One of them names the rule that sets its penalty.
+        $risk = static fn (string $about, string $severity, string $said, string $saidAr, array $more = []): array => [
+            'category' => $about, 'severity' => $severity, 'statement' => $said, 'statement_ar' => $saidAr, 'source_locator' => 'Example compliance guide, page '.strlen($said), ...$more,
+        ];
+        $late = ($penalties['penalty.late_return'] ?? null)?->legal_rule_id;
+        $learned($this->kuwait, 'risks', 'Three things a new trading company tends to get wrong (example).', 'ثلاثة أمور تخطئ فيها الشركة التجارية الجديدة عادةً (مثال).', ['risks' => [
+            $risk('corporate_tax', 'high', 'The first return falls due before the first set of accounts is closed.', 'يحلّ موعد أول إقرار قبل إقفال أول حسابات.', $late === null ? [] : ['legal_rule_id' => $late]),
+            $risk('licensing', 'critical', 'Selling before the health permit is issued.', 'البيع قبل صدور التصريح الصحي.'),
+            $risk('payroll_and_social', 'medium', 'Staff on the site who are not on the company\'s file.', 'عاملون في الموقع غير مقيّدين على ملف الشركة.'),
+        ]]);
+        $learned($this->dubai, 'risks', 'What an agent warned of (example).', 'ما حذّر منه أحد الوكلاء (مثال).', [...$doubtful, 'risks' => [
+            $risk('company_formation', 'low', 'The desk rented for the licence is not renewed with it.', 'لا يُجدَّد المكتب المستأجر للرخصة معها.'),
+        ]], 40);
 
         $question = [
             'title' => 'Where to open the second medical supplies company', 'title_ar' => 'أين تُفتح الشركة الثانية للمستلزمات الطبية',

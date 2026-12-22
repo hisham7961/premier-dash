@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents\Correspondence;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\Reading\Passages;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalCorrespondence;
@@ -318,7 +318,7 @@ final class StatementSupport
         }
 
         $jurisdiction = (int) $rule->pack?->jurisdiction_id;
-        $inForce = collect($this->rules->governingOn($jurisdiction, BusinessTime::today()->toDateString(), [(string) $rule->kind])['governing'])
+        $inForce = collect($this->rules->governingOn($jurisdiction, (new EntityClock)->today($reply->loadMissing('legalEntity')->legalEntity)->toDateString(), [(string) $rule->kind])['governing'])
             ->contains(static fn (array $pair): bool => (int) $pair[1]->id === (int) $version->id);
 
         return [

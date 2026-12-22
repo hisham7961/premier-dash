@@ -116,6 +116,7 @@ final class BrandController extends Controller
             return response()->json([
                 'error' => 'brand_in_use',
                 'message' => "This brand is assigned to {$assigned} products. Deactivate it instead, so past reports still make sense.",
+                'message_ar' => "عدد المنتجات المرتبطة بهذه العلامة: {$assigned}. عطّلها بدلاً من حذفها كي تبقى التقارير السابقة مفهومة.",
                 'product_count' => $assigned,
             ], 422);
         }

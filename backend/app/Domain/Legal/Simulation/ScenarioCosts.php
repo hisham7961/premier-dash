@@ -276,9 +276,10 @@ final class ScenarioCosts
 
     private static function firstCurrencyOf(ExpansionFact $fact): ?string
     {
-        $code = is_array($fact->items) ? ($fact->items[0]['currency'] ?? null) : null;
+        // A step of the way out may be on file before anybody has priced it.
+        $code = array_values(array_filter(array_column(is_array($fact->items) ? $fact->items : [], 'currency')))[0] ?? null;
 
-        return is_string($code) && $code !== '' ? mb_strtoupper($code) : null;
+        return is_string($code) ? mb_strtoupper($code) : null;
     }
 
     /**

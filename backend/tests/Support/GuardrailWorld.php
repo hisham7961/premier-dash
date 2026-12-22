@@ -126,8 +126,11 @@ trait GuardrailWorld
         return $version;
     }
 
-    /** A breach a named person looked at and established. */
-    protected function establishedBreach(?LegalRuleVersion $rule = null, ?LegalEntity $entity = null, string $severity = RiskVocabulary::HIGH): LegalRisk
+    /**
+     * A breach a named person looked at and established, on an authority's document where the rule
+     * cannot be shown to apply from what is on record.
+     */
+    protected function establishedBreach(?LegalRuleVersion $rule = null, ?LegalEntity $entity = null, string $severity = RiskVocabulary::HIGH, ?string $decidedIn = null): LegalRisk
     {
         $risk = $this->suspectedBreach($rule, $entity, $severity);
         $register = app(RiskRegister::class);
@@ -136,7 +139,7 @@ trait GuardrailWorld
             'kind' => LegalRiskEvidence::FILING_RECEIPT, 'reference' => 'FIX-1', 'provenance' => 'fixture',
         ], $this->owner);
 
-        [$promoted, $problems] = $register->promote($risk->fresh() ?? $risk, RiskVocabulary::ESTABLISHED, $this->owner);
+        [$promoted, $problems] = $register->promote($risk->fresh() ?? $risk, RiskVocabulary::ESTABLISHED, $this->owner, $decidedIn);
         self::assertSame([], $problems);
 
         /** @var LegalRisk $promoted */

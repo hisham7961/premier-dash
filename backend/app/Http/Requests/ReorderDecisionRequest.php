@@ -43,10 +43,10 @@ class ReorderDecisionRequest extends AnalyticsRequest
     {
         return [
             ...parent::messages(),
-            'company.required' => 'Name the company this decision is for.',
-            'product.required' => 'Name the product this decision is about.',
-            'status.in' => 'A decision is approved, rejected, ordered or cleared.',
-            'against_quantity.regex' => 'The quantity you are deciding against must be a plain number.',
+            'company.required' => (string) __('requests.decision_company'),
+            'product.required' => (string) __('requests.decision_product'),
+            'status.in' => (string) __('requests.decision_status'),
+            'against_quantity.regex' => (string) __('requests.decision_quantity'),
         ];
     }
 

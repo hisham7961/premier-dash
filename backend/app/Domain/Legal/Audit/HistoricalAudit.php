@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
@@ -381,7 +381,7 @@ final class HistoricalAudit
         // Its invoices are still being written, so a comparison made now is about the part of it
         // that happens to be posted, and stored as "examined, nothing found" it would go on saying
         // that after the rest arrives. The live tax screen answers for a period in progress.
-        if ($period->end->toDateString() >= BusinessTime::today()->toDateString()) {
+        if ($period->end->toDateString() >= (new EntityClock)->today($entity)->toDateString()) {
             return $this->notChecked($row, Unavailable::NOT_YET_MEASURED, [
                 'en' => 'This period had not ended when the audit reached it, so its books were still open. It is not reported as clean: open an audit over it once it has ended.',
                 'ar' => 'لم تكن هذه الفترة قد انتهت حين وصل إليها التدقيق، فكانت دفاترها ما زالت مفتوحة. ولا تُذكر بوصفها سليمة: افتح تدقيقاً عليها بعد انتهائها.',

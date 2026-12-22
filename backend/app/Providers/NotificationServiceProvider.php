@@ -27,6 +27,7 @@ use App\Domain\Notifications\Detectors\ExpiringStockDetector;
 use App\Domain\Notifications\Detectors\LargeOrderDetector;
 use App\Domain\Notifications\Detectors\LargePaymentDetector;
 use App\Domain\Notifications\Detectors\LegalNoticeDetector;
+use App\Domain\Notifications\Detectors\LegalWorkDetector;
 use App\Domain\Notifications\Detectors\LowStockDetector;
 use App\Domain\Notifications\Detectors\OverdueInvoiceDetector;
 use App\Domain\Notifications\Detectors\ProductPaperExpiryDetector;
@@ -46,6 +47,7 @@ use App\Domain\Notifications\Push\PushTransport;
 use App\Domain\Notifications\RuleResolver;
 use App\Providers\Legal\ClosingDeadlineDetector;
 use App\Providers\Legal\GuardrailDetector;
+use App\Providers\Legal\WorkWatch;
 use Illuminate\Support\ServiceProvider;
 
 class NotificationServiceProvider extends ServiceProvider
@@ -59,6 +61,7 @@ class NotificationServiceProvider extends ServiceProvider
         NotificationTypes::LEGAL_APPROVAL_PENDING,
         NotificationTypes::LEGAL_MONITORING,
         NotificationTypes::LEGAL_SOURCE_UNREACHABLE,
+        NotificationTypes::LEGAL_OFFICER,
     ];
 
     public function register(): void
@@ -84,6 +87,7 @@ class NotificationServiceProvider extends ServiceProvider
             ...[
                 new SyncFailingDetector,
                 new SecurityEventDetector,
+                new LegalWorkDetector(static fn ($now): array => $app->make(WorkWatch::class)->inTrouble($now)),
                 new LargeOrderDetector,
                 new LargePaymentDetector,
                 new OverdueInvoiceDetector,

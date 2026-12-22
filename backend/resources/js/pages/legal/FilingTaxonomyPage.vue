@@ -4,7 +4,6 @@
  * what each figure is called there. Another version begins with no names, whatever this one has.
  */
 import { computed } from 'vue';
-import BackLink from '../../components/legal/BackLink.vue';
 import LegalDialog from '../../components/legal/LegalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import PublishedStanding from '../../components/legal/filings/PublishedStanding.vue';
@@ -39,7 +38,6 @@ const facts = computed(() => [{ key: 'entry', label: t('legal.filing.taxonomies.
 
 <template>
   <LegalPage :title="inLocale(one, 'title', locale) ?? t('legal.filing.taxonomies.one')" :subtitle="one && t('legal.filing.versionOf', { n: one.version })">
-    <BackLink :to="{ name: 'legal.filing.taxonomies' }" :label="t('legal.filing.taxonomies.back')" />
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.taxonomies.notHere')" :body="t('legal.filing.published.notHere')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <PublishedStanding kind="taxonomies" :one="one" :dialog="dialog" :facts="facts" />

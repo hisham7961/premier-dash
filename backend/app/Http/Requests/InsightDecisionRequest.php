@@ -58,8 +58,8 @@ final class InsightDecisionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'kind.in' => 'That is not a check this platform runs, so there is no finding to decide about.',
-            'companies.*.in' => 'That company is not in the scope this answer was computed for.',
+            'kind.in' => (string) __('requests.no_such_check'),
+            'companies.*.in' => (string) __('requests.company_outside_the_answer'),
         ];
     }
 

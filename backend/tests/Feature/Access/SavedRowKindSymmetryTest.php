@@ -167,6 +167,17 @@ final class SavedRowKindSymmetryTest extends TestCase
         self::assertSame(SavedAnalysis::KIND_ANALYSIS, $listed->json('meta.kind'));
     }
 
+    #[Test]
+    public function the_analyses_page_does_not_write_a_row_of_the_other_kind(): void
+    {
+        $this->actingAs($this->analysisReader())->postJson('/api/v1/saved-analyses', [
+            'name' => 'Kept as a report', 'kind' => SavedAnalysis::KIND_REPORT,
+            'definition' => ['metrics' => ['revenue'], 'range' => 'last_30_days'],
+        ])->assertUnprocessable()->assertJsonValidationErrors('kind');
+
+        self::assertSame(0, SavedAnalysis::query()->count());
+    }
+
     /** And nothing a holder of dashboard.view asks returns a report row's description. */
     #[Test]
     public function no_analyses_route_discloses_a_saved_reports_description(): void

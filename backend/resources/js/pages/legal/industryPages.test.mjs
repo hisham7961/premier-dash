@@ -5,7 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalEntities } from '../../testing/legal.mjs';
+import { legalChoices, legalEntities } from '../../testing/legal.mjs';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 
 const KUWAIT = { code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
@@ -164,10 +164,16 @@ test('a country with nothing researched is listed like the others and says so', 
 });
 
 test('one activity is read across every country', async () => {
-    const text = await visit('/legal/industries/coverage?activity=import_export', { '/legal/activity-coverage': coverage });
+    await visit('/legal/industries/coverage', { '/legal/activity-coverage': coverage, '/legal/choices/view': legalChoices() }, {}, async (page) => {
+        await page.click('Every country');
+        await page.fill('Activity', 'import_export');
+        await page.click('Apply');
 
-    assert.match(text, /Countries with approved rules about Import and export\n0/);
-    inOrder(text, 'Kuwait', 'Recorded, none in force', 'Oman', 'Not researched');
+        assert.match(page.text(), /Countries with approved rules about Import and export\n0/);
+        inOrder(page.text(), 'Kuwait', 'Recorded, none in force', 'Oman', 'Not researched');
+        // Every activity comes with every country, so choosing one of them asks for nothing new.
+        assert.equal(page.asked.filter(({ path }) => path === '/legal/activity-coverage').length, 1);
+    });
 });
 
 test('both pages read in Arabic, with their figures where they were written', async () => {

@@ -53,7 +53,7 @@ final class RecordedRelatedParties implements RelatedParties
     /** @return list<RelatedParty> */
     private static function onTheRegister(int $companyId, int $connectionId, string $from, string $to): array
     {
-        $rows = self::standing('related_parties', $companyId, $from, $to)
+        $rows = self::standing('related_parties', 'superseded_by_id', $companyId, $from, $to)
             ->leftJoin('partners as chosen', static fn (JoinClause $join): JoinClause => $join
                 ->on('chosen.id', '=', 'r.partner_id')
                 ->where('chosen.odoo_connection_id', $connectionId))
@@ -92,7 +92,7 @@ final class RecordedRelatedParties implements RelatedParties
     /** @return list<RelatedParty> */
     private static function amongTheFacts(int $companyId, int $connectionId, string $from, string $to): array
     {
-        $facts = self::standing('legal_entity_facts', $companyId, $from, $to)
+        $facts = self::standing('legal_entity_facts', 'withdrawn_at', $companyId, $from, $to)
             ->where('r.fact_key', LegalFactKey::RELATED_PARTY)
             ->selectRaw("r.effective_from, r.effective_to, r.value->>'identifier' as identifier, r.value->>'relationship' as relationship")
             ->get();
@@ -108,8 +108,13 @@ final class RecordedRelatedParties implements RelatedParties
         ))->all();
     }
 
-    /** What a person recorded for the company's entity that has not been corrected and holds on some day of the period. */
-    private static function standing(string $table, int $companyId, string $from, string $to): Builder
+    /**
+     * What a person recorded for the company's entity that held on some day of the period.
+     *
+     * One that something else followed held until then, and its dates say so. One recorded in error never did:
+     * the register marks it with the row that put it right, and a fact with the day it was taken back.
+     */
+    private static function standing(string $table, string $mistaken, int $companyId, string $from, string $to): Builder
     {
         return DB::table($table.' as r')
             ->whereIn('r.legal_entity_id', DB::table('legal_entity_companies')
@@ -117,7 +122,7 @@ final class RecordedRelatedParties implements RelatedParties
                 ->where('link_state', 'verified')
                 ->select('legal_entity_id'))
             ->whereIn('r.provenance', LegalFactKey::AUTHORITATIVE)
-            ->whereNull('r.superseded_by_id')
+            ->whereNull('r.'.$mistaken)
             ->where('r.effective_from', '<=', $to)
             ->where(static fn (Builder $until): Builder => $until->whereNull('r.effective_to')->orWhere('r.effective_to', '>=', $from))
             ->orderBy('r.id');

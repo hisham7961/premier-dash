@@ -137,7 +137,7 @@ onMounted(load);
                 </dl>
             </UiCard>
 
-            <UiCard :title="t('orders.lines')" padded="false">
+            <UiCard :title="t('orders.lines')" :padded="false">
                 <DataTable
                     v-if="items.length"
                     :columns="columns"

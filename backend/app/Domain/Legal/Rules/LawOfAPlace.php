@@ -54,4 +54,38 @@ final class LawOfAPlace
 
         return $found;
     }
+
+    /**
+     * Why a version is not the law of this place on this day, or nothing where it is.
+     *
+     * Each reason is a different thing to do next, so none of them is folded into another. A rule
+     * nobody approved is named with the state it is in: "cannot be used" would leave a reader
+     * wondering whether the law was wrong or merely unread.
+     *
+     * @return list<string>
+     */
+    public function whyItDoesNotGovern(int $jurisdictionId, LegalRuleVersion $version, string $date): array
+    {
+        if (! in_array((string) $version->status, [LegalRuleVersion::ACTIVE, LegalRuleVersion::SUPERSEDED], true)) {
+            return ['not_an_approved_rule:'.$version->status];
+        }
+
+        $found = $this->governingOn($jurisdictionId, $date, [(string) $version->rule?->kind]);
+
+        foreach ($found['ambiguous'] as $contested) {
+            if (in_array((int) $version->id, array_map(intval(...), $contested['version_ids']), true)) {
+                return ['two_versions_claim_the_day'];
+            }
+        }
+
+        foreach ($found['governing'] as [, $governing]) {
+            if ((int) $governing->id === (int) $version->id) {
+                return [];
+            }
+        }
+
+        return [in_array((int) $version->packVersion?->pack?->jurisdiction_id, self::reaching($jurisdictionId), true)
+            ? 'not_in_force_on:'.$date
+            : 'another_jurisdictions_rule'];
+    }
 }

@@ -278,7 +278,7 @@ function bandFor(cuts, score, descending) {
         <UiCard
             v-if="chosenSegment"
             :title="t('segments.inSegment', { segment: name(chosenSegment) })"
-            padded="false"
+            :padded="false"
         >
             <DataTable
                 :columns="columns"

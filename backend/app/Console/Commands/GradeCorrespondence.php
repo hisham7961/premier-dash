@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Models\LegalCorrespondence;
 use Illuminate\Console\Command;
@@ -22,14 +24,15 @@ final class GradeCorrespondence extends Command
 
     protected $description = 'Grade again the letters from authorities that still wait for an answer, now that a day has passed';
 
-    public function handle(CorrespondenceThread $letters, LegalEntityContext $context): int
+    public function handle(CorrespondenceThread $letters, LegalEntityContext $context, CapabilityStates $parts): int
     {
-        $entities = $context->runUnscoped(static fn (): array => LegalCorrespondence::query()
+        $entities = $parts->awake(CapabilityRegister::CORRESPONDENCE, $context->runUnscoped(static fn (): array => LegalCorrespondence::query()
             ->unanswered()
             ->distinct()
             ->orderBy('legal_entity_id')
             ->pluck('legal_entity_id')
-            ->all());
+            ->map(intval(...))
+            ->all()));
 
         $changed = 0;
 

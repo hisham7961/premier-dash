@@ -31,6 +31,21 @@ final readonly class ImpactFigure
     /** @return array{period: array{from: string, to: string}, currency: ?string, total: Metric, rules: list<array<string, mixed>>} */
     public function for(LegalSourceChange $change, LegalEntity $entity, string $from, string $to, TaxDisclosure $may): array
     {
+        return $this->ofRates($this->ratesProposed($change), $entity, $from, $to, $may, [
+            'Nobody has recorded a new rate for this change.',
+            'لم يسجّل أحد نسبة جديدة لهذا التغيير.',
+        ]);
+    }
+
+    /**
+     * What several rates would have come to, each beside the version of the rule it would replace.
+     *
+     * @param  list<array{0: LegalRuleVersion, 1: string, 2: array<string, mixed>}>  $rates  the version in force, the rate proposed, and what else its line should carry
+     * @param  array{0: string, 1: string}  $none  what to say where there is no new rate, in English and in Arabic
+     * @return array{period: array{from: string, to: string}, currency: ?string, total: Metric, rules: list<array<string, mixed>>}
+     */
+    public function ofRates(array $rates, LegalEntity $entity, string $from, string $to, TaxDisclosure $may, array $none): array
+    {
         $answer = static fn (Metric $total, ?string $currency = null, array $rules = []): array => [
             'period' => ['from' => $from, 'to' => $to],
             'currency' => $currency,
@@ -44,15 +59,8 @@ final readonly class ImpactFigure
             }
         }
 
-        $rates = $this->ratesProposed($change);
-
         if ($rates === []) {
-            return $answer(Metric::unavailable(
-                Unavailable::NOTHING_TO_COMPARE,
-                'Nobody has recorded a new rate for this change.',
-                [],
-                'لم يسجّل أحد نسبة جديدة لهذا التغيير.',
-            ));
+            return $answer(Metric::unavailable(Unavailable::NOTHING_TO_COMPARE, $none[0], [], $none[1]));
         }
 
         // Asked before anything is added up: sales nobody may read, or nobody has imported, come to
@@ -76,7 +84,7 @@ final readonly class ImpactFigure
         $total = Money::zero($currency);
         $rules = [];
 
-        foreach ($rates as [$version, $new, $recommendation]) {
+        foreach ($rates as [$version, $new, $also]) {
             $old = (string) $version->outcome['rate'];
             $base = Money::zero($currency);
             $missing = null;
@@ -102,7 +110,7 @@ final readonly class ImpactFigure
             $rules[] = [
                 'rule_key' => $version->rule?->key,
                 'rule_version_id' => (int) $version->id,
-                'recommendation_id' => (int) $recommendation->id,
+                ...$also,
                 'rate_now' => $old,
                 'rate_proposed' => $new,
                 'base' => Metric::ok($base),
@@ -121,7 +129,7 @@ final readonly class ImpactFigure
     /**
      * Each rate the change proposes to replace, with the latest proposal that names a new one.
      *
-     * @return list<array{0: LegalRuleVersion, 1: string, 2: LegalChangeRecommendation}>
+     * @return list<array{0: LegalRuleVersion, 1: string, 2: array{recommendation_id: int}}>
      */
     private function ratesProposed(LegalSourceChange $change): array
     {
@@ -140,7 +148,7 @@ final readonly class ImpactFigure
 
             if ($version?->rule?->kind === RuleOutcome::RATE && is_numeric($new)
                 && ($version->outcome['unit'] ?? null) === 'percent' && isset($version->outcome['rate'])) {
-                $found[(int) $version->id] = [$version, (string) $new, $row];
+                $found[(int) $version->id] = [$version, (string) $new, ['recommendation_id' => (int) $row->id]];
             }
         }
 

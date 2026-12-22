@@ -45,8 +45,21 @@ export function valueText(field, value, { value: all, names = {}, locale, t }) {
         case 'user':
         case 'jurisdiction': return names[field.key]?.withheld ? t('legal.shared.withheld') : nameOf(names[field.key], locale) ?? String(value);
         case 'whole': return formatNumber(value, { locale });
-        default: return String(value);
+        default: return nameOf(names[field.key], locale) ?? String(value);
     }
+}
+
+/**
+ * What a company does, as this reader reads it.
+ *
+ * Somebody wrote it down in one language. Where those are the platform's own words for the activity
+ * they are read in the reader's language, and anybody's own words stay as they were written.
+ */
+export function activityName(fact, locale) {
+    const label = fact?.value?.label ?? null;
+    const known = fact?.names?.code;
+
+    return known && [known.name, known.name_ar].includes(label) ? nameOf(known, locale) : label;
 }
 
 /** What a row of a list says beside the name, by kind. */
@@ -125,18 +138,21 @@ export function behind(record, { t, locale }) {
  */
 export function factRow(fact, kind, words) {
     const { locale } = words;
-    const value = fact.value ?? {};
+    const known = fact.names?.code;
+    const value = known ? { ...fact.value, label: activityName(fact, locale) } : fact.value ?? {};
     const said = (key) => {
         const field = kind.fields.find((one) => one.key === key);
 
         return field ? valueText(field, value[key], { value, names: fact.names, locale, t: words.t }) : null;
     };
     const [first] = kind.fields;
-    const beside = (BESIDE[kind.key] ?? []).map(said).filter(Boolean)[0] ?? null;
     const { label, tone } = standingOf(fact, words);
     const name = fact.masked && isWithheld(value[first.key])
         ? words.t(first.type === 'text' ? 'legal.record.nameWithheld' : 'legal.shared.withheld')
         : nameOfFact(kind, value, said, words) ?? '';
+    // An activity the platform knows is named once, by its name and not by its key.
+    const again = (key) => Boolean(known) && key === 'code' && said(key) === name;
+    const beside = (BESIDE[kind.key] ?? []).filter((key) => !again(key)).map(said).filter(Boolean)[0] ?? null;
 
     return {
         key: `${fact.fact_key}-${fact.id}`,
@@ -151,7 +167,7 @@ export function factRow(fact, kind, words) {
         record: fact,
         facts: [
             // The row is already called by its first field, or says that it is withheld.
-            ...kind.fields.filter(({ key }) => key !== first.key || (said(key) !== name && !isWithheld(value[key])))
+            ...kind.fields.filter(({ key }) => !again(key) && (key !== first.key || (said(key) !== name && !isWithheld(value[key]))))
                 .map((field) => ({ key: field.key, label: nameOf(field, locale), value: said(field.key) })),
             ...behind(fact, words),
         ],
