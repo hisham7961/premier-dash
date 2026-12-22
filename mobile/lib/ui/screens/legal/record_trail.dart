@@ -28,8 +28,11 @@ class RecordTrail extends StatelessWidget {
           final now => switch (value['from']) {
             null => now,
             final from => switch (words?.call(field, from)) {
-              null => now,
-              final before => strings('legal.frame.was', {'now': now, 'before': before}),
+              final before? when before != now => strings('legal.frame.was', {
+                'now': now,
+                'before': before,
+              }),
+              _ => now,
             },
           },
         },
