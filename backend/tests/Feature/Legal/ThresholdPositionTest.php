@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxDomain;
+use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\KeepsBooks;
 use Tests\TestCase;
 
 /**
@@ -40,7 +45,7 @@ use Tests\TestCase;
  */
 final class ThresholdPositionTest extends TestCase
 {
-    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+    use BuildsAnApprovedRule, BuildsASale, KeepsBooks, RefreshDatabase;
 
     private const AS_OF = '2026-12-20';
 
@@ -105,6 +110,153 @@ final class ThresholdPositionTest extends TestCase
         self::assertSame('0.000', $row['headroom']);
     }
 
+    /** @return iterable<string, array{string, string, string}> */
+    public static function howNear(): iterable
+    {
+        yield 'a fils short of the mark is below it' => ['79999.999', ThresholdPosition::BELOW, '79.9'];
+        yield 'on the mark is near' => ['80000.000', ThresholdPosition::APPROACHING, '80.0'];
+        yield 'a fils short of the limit is near, and is not all of it' => ['99999.999', ThresholdPosition::APPROACHING, '99.9'];
+        yield 'on the limit is reached' => ['100000.000', ThresholdPosition::CROSSED, '100.0'];
+        yield 'past the limit is more than all of it' => ['250500.000', ThresholdPosition::CROSSED, '250.5'];
+    }
+
+    #[Test]
+    #[DataProvider('howNear')]
+    public function a_limit_is_below_near_or_reached_and_says_how_much_of_it_is_used(string $sold, string $position, string $share): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale($sold, tax: '1.000');
+        $this->threshold('100000', DerivedFigure::TURNOVER);
+
+        $row = $this->first($entity);
+
+        self::assertSame([$position, $share], [$row['position'], $row['share_used']]);
+        self::assertSame($position === ThresholdPosition::CROSSED, $row['crossed']);
+    }
+
+    /** More given back than sold leaves none of the limit used, and not less than none. */
+    #[Test]
+    public function more_given_back_than_sold_uses_none_of_a_limit(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('-500.000', tax: '-25.000');
+        $this->threshold('100000', DerivedFigure::TURNOVER);
+
+        $row = $this->first($entity);
+
+        self::assertSame([ThresholdPosition::BELOW, '0.0', '100500.000'], [$row['position'], $row['share_used'], $row['headroom']]);
+    }
+
+    /**
+     * Odoo is read newest first. Until the reading reaches the day the window opens, what is held
+     * adds up to less than was sold, and "below the limit" would be a guess in the wrong direction.
+     */
+    #[Test]
+    public function a_window_only_part_of_which_has_been_read_is_unknown_and_not_below(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('300000.000', tax: '15000.000');
+        $this->threshold('375000', DerivedFigure::TURNOVER);
+
+        $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00', heldFrom: '2026-02-01');
+        $row = $this->first($entity);
+
+        self::assertSame([ThresholdPosition::UNKNOWN, null, null, null], [$row['position'], $row['crossed'], $row['headroom'], $row['share_used']]);
+        self::assertSame(Unavailable::BEFORE_COVERAGE, $row['figure']->reason);
+        self::assertStringContainsString('2026-02-01', (string) $row['figure']->detail);
+        self::assertStringContainsString('2026-02-01', (string) $row['figure']->detailAr);
+
+        // Read back to the day the window opens, there is nothing left to be missing.
+        $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00', heldFrom: (string) $row['window_from']);
+        self::assertSame(ThresholdPosition::APPROACHING, $this->first($entity)['position']);
+    }
+
+    /** What was never sold cannot be missing: the days before a company was formed are not a gap. */
+    #[Test]
+    public function the_days_before_a_company_was_formed_are_not_missing_from_its_window(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('300000.000', tax: '15000.000');
+        $this->threshold('375000', DerivedFigure::TURNOVER);
+        $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00', heldFrom: '2026-03-01');
+
+        $entity->forceFill(['formation_date' => '2026-02-28'])->save();
+        self::assertSame(ThresholdPosition::UNKNOWN, $this->first($entity->refresh())['position']);
+
+        $entity->forceFill(['formation_date' => '2026-03-01'])->save();
+        self::assertSame(ThresholdPosition::APPROACHING, $this->first($entity->refresh())['position']);
+    }
+
+    /**
+     * A business that has not registered charges no tax, so nothing in its books is taxable by them.
+     * It is the one business a registration limit is there to warn, and it would be told it is at nought.
+     */
+    #[Test]
+    public function sales_that_carry_no_tax_are_unknown_against_a_limit_on_taxable_sales_and_never_nought(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('900000.000');
+        $this->threshold('375000', DerivedFigure::TAXABLE_TURNOVER);
+
+        $row = $this->first($entity);
+
+        self::assertSame([ThresholdPosition::UNKNOWN, null, null], [$row['position'], $row['crossed'], $row['share_used']]);
+        self::assertSame(Unavailable::DATA_NOT_AVAILABLE, $row['figure']->reason);
+        self::assertSame('No sale in these books carries a tax, so how much of them is taxable is not known.', $row['figure']->detail);
+
+        // Once a sale carries a tax the books do answer, and only the taxed ones count.
+        $this->sale('300000.000', tax: '15000.000');
+        $row = $this->first($entity);
+
+        self::assertSame('300000.000', $row['figure']->decimal());
+        self::assertSame(ThresholdPosition::APPROACHING, $row['position']);
+    }
+
+    /** Books that were read and hold no sale at all do say nought, and that is below any limit. */
+    #[Test]
+    public function books_that_were_read_and_hold_no_sale_are_at_nought(): void
+    {
+        $entity = $this->linkedEntity();
+        $this->threshold('375000', DerivedFigure::TAXABLE_TURNOVER);
+
+        self::assertSame(Unavailable::NEVER_SYNCED, $this->first($entity)['figure']->reason, 'nobody has read them yet');
+
+        $this->booksRead(Company::query()->findOrFail($this->companyId), '2026-12-19 22:00:00');
+        $row = $this->first($entity);
+
+        self::assertSame(['0.000', ThresholdPosition::BELOW, '0.0'], [$row['figure']->decimal(), $row['position'], $row['share_used']]);
+    }
+
+    /** @return iterable<string, array{string, array<string, string>, ?string}> */
+    public static function whoseLimit(): iterable
+    {
+        yield 'read off the name of the rule' => ['vat.registration', [], 'vat'];
+        yield 'said by the rule, whatever it is called' => ['nexus.sales', ['tax' => 'sales_tax'], 'sales_tax'];
+        yield 'said by neither' => ['nexus.sales', [], null];
+    }
+
+    /** @param  array<string, string>  $says */
+    #[Test]
+    #[DataProvider('whoseLimit')]
+    public function a_limit_names_the_tax_and_the_place_it_is_of(string $key, array $says, ?string $tax): void
+    {
+        $entity = $this->linkedEntity();
+        $this->sale('100.000', tax: '5.000');
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::REGISTRATION_THRESHOLD,
+            ['amount' => '375000', 'unit' => 'currency:KWD', 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TURNOVER, ...$says],
+            key: $key,
+            packCode: 'AE.vat',
+        );
+
+        $row = $this->first($entity);
+
+        self::assertSame($tax, $row['tax']['key'] ?? null);
+        self::assertSame($tax === null ? null : TaxDomain::labelAr($tax), $row['tax']['label_ar'] ?? null);
+        self::assertSame(['id' => (int) $this->jurisdiction->id, 'name' => 'United Arab Emirates', 'name_ar' => 'الإمارات العربية المتحدة'], $row['jurisdiction']);
+    }
+
     #[Test]
     public function crossing_a_threshold_is_never_reported_as_an_obligation(): void
     {
@@ -121,9 +273,9 @@ final class ThresholdPositionTest extends TestCase
         // owner to register on the strength of a sum.
         self::assertTrue($row['crossed']);
         self::assertSame(
-            ['amount', 'basis', 'crossed', 'currency', 'decimals', 'figure', 'headroom',
-                'measured_over', 'measures', 'pack_version', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
-                'title', 'title_ar', 'unit', 'window_from', 'window_to'],
+            ['amount', 'basis', 'crossed', 'currency', 'decimals', 'figure', 'headroom', 'jurisdiction',
+                'measured_over', 'measures', 'pack_version', 'position', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
+                'share_used', 'tax', 'title', 'title_ar', 'unit', 'window_from', 'window_to'],
             $this->sortedKeys($row),
         );
     }

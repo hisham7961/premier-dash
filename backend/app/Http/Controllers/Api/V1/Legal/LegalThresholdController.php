@@ -76,6 +76,8 @@ class LegalThresholdController extends Controller
                 'rule_trust' => (object) RuleProvenance::of(array_column($position['thresholds'] ?? [], 'rule_version_id')),
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
                 'no_forecast_note' => __('legal.threshold_has_no_forecast'),
+                'near_from' => ThresholdPosition::NEAR_FROM,
+                'near_note' => __('legal.threshold_near_is_our_own_mark', ['share' => ThresholdPosition::NEAR_FROM]),
                 'may_read_figures' => $mayReadFigures && $everyBookIsOpen,
                 // What a curator may write a threshold against, so a screen can name a figure it
                 // has never seen before without a dictionary entry per key.

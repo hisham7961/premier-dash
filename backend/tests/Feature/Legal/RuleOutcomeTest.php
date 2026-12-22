@@ -624,7 +624,7 @@ final class RuleOutcomeTest extends TestCase
         // One table, so what a curator is shown and what the validator accepts cannot drift.
         $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
 
-        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'dated_by'], array_keys($fields));
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures', 'tax', 'dated_by'], array_keys($fields));
         self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
         self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
 

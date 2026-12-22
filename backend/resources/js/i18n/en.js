@@ -4777,6 +4777,7 @@ export default {
                 crossed: 'Limit reached',
                 under: 'Under the limit',
                 unknown: 'Not compared',
+                near: 'Near the limit',
             },
             window: {
                 calendar_year: 'this calendar year',
@@ -4791,6 +4792,7 @@ export default {
             },
             rolling: { one: 'the last month', other: 'the last {n} months' },
             openRegistrations: 'Open the tax registrations',
+            ofTax: '{tax}, {place}',
         },
         // The seven statuses a duty can have, worded as the server words them.
         status: {

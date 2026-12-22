@@ -14,11 +14,14 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\TaxDomain;
+use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 
 /**
@@ -67,6 +70,25 @@ final class ThresholdPosition
 {
     /** The rule kinds that state a limit. */
     private const THRESHOLD_KINDS = [RuleOutcome::REGISTRATION_THRESHOLD];
+
+    /**
+     * From this share of a limit on, in per cent, a business is said to be near it.
+     *
+     * This platform's own mark and no law's, so an answer says so wherever it uses the word.
+     */
+    public const NEAR_FROM = '80';
+
+    public const BELOW = 'below';
+
+    public const APPROACHING = 'approaching';
+
+    public const CROSSED = 'crossed';
+
+    /** Not compared, for the reason beside it. Never the same as below. */
+    public const UNKNOWN = 'unknown';
+
+    /** @var list<string> */
+    public const POSITIONS = [self::BELOW, self::APPROACHING, self::CROSSED, self::UNKNOWN];
 
     public function __construct(
         private readonly LawOfAPlace $rules = new LawOfAPlace,
@@ -145,7 +167,9 @@ final class ThresholdPosition
             if (! $mayReadFigures) {
                 $row['figure'] = self::withheld();
                 $row['crossed'] = null;
+                $row['position'] = null;
                 $row['headroom'] = null;
+                $row['share_used'] = null;
                 $row['window_from'] = null;
                 $row['reason'] = 'The limit is shown; what this business has done against it needs permission to view finance.';
                 $row['reason_ar'] = 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.';
@@ -196,6 +220,8 @@ final class ThresholdPosition
             'pack_version' => (string) $version->packVersion?->version_label,
             'title' => $rule->title,
             'title_ar' => $rule->title_ar,
+            'tax' => self::taxOf($rule, $outcome),
+            'jurisdiction' => self::placeOf($version),
             'amount' => isset($outcome['amount']) ? (string) $outcome['amount'] : null,
             'unit' => isset($outcome['unit']) ? (string) $outcome['unit'] : null,
             // The limit is the statute's own number, stored as the curator typed it — `375000`,
@@ -209,8 +235,10 @@ final class ThresholdPosition
             'window_from' => null,
             'window_to' => $asOf->toDateString(),
             'figure' => null,
+            'position' => self::UNKNOWN,
             'crossed' => null,
             'headroom' => null,
+            'share_used' => null,
             'reason' => null,
             'reason_ar' => null,
         ];
@@ -281,8 +309,47 @@ final class ThresholdPosition
         // is the question an owner asks in both directions and the one a bare boolean cannot
         // answer.
         $row['headroom'] = (string) $limit->minus($figure);
+        $row['share_used'] = self::shareOf($figure, $limit);
+        $row['position'] = match (true) {
+            $row['crossed'] => self::CROSSED,
+            $figure->multipliedBy(100)->isGreaterThanOrEqualTo($limit->multipliedBy(self::NEAR_FROM)) => self::APPROACHING,
+            default => self::BELOW,
+        };
 
         return $row;
+    }
+
+    /**
+     * How much of a limit is used, in per cent to one place, or null where the limit is nought.
+     *
+     * Cut and never rounded up: a limit with a dinar left would otherwise read as used in full.
+     */
+    private static function shareOf(BigDecimal $figure, BigDecimal $limit): ?string
+    {
+        return $limit->isPositive()
+            ? (string) BigDecimal::max(BigDecimal::zero(), $figure->multipliedBy(100))->dividedBy($limit, 1, RoundingMode::Down)
+            : null;
+    }
+
+    /**
+     * Which tax the limit is one of, or null where neither the rule nor its name says.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{key: string, label: string, label_ar: string}|null
+     */
+    private static function taxOf(LegalRule $rule, array $outcome): ?array
+    {
+        $tax = TaxType::of($outcome, (string) $rule->key);
+
+        return TaxDomain::valid($tax) ? ['key' => $tax, 'label' => TaxDomain::label($tax), 'label_ar' => TaxDomain::labelAr($tax)] : null;
+    }
+
+    /** @return array{id: int, name: string, name_ar: string|null}|null */
+    private static function placeOf(LegalRuleVersion $version): ?array
+    {
+        $place = $version->loadMissing('packVersion.pack.jurisdiction')->packVersion?->pack?->jurisdiction;
+
+        return $place === null ? null : ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => $place->name_ar];
     }
 
     /**
@@ -341,6 +408,7 @@ final class ThresholdPosition
     private function undecided(array $row, string $reason, string $reasonAr): array
     {
         $row['crossed'] = null;
+        $row['position'] = self::UNKNOWN;
         $row['headroom'] = null;
         $row['reason'] = $reason;
         $row['reason_ar'] = $reasonAr;

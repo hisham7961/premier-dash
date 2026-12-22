@@ -83,9 +83,9 @@ final class RecordAttributeCoverageTest extends TestCase
         }
 
         // A reason is a sentence written with underscores: at least three words, returned beside a
-        // null, put in the gaps, or handed to the one helper that names a missing figure.
+        // null, put in the gaps, chosen between, or handed to the one helper that names a missing figure.
         preg_match_all(
-            "/(?:null, |\\?\\? |\\] = |: |->gap\\(\\s*\\\$answer,\\s*)'([a-z]+(?:_[a-z]+){2,})'/",
+            "/(?:null, |\\?\\? |\\] = |: |=> |->gap\\(\\s*\\\$answer,\\s*)'([a-z]+(?:_[a-z]+){2,})'/",
             $source,
             $found,
         );
@@ -96,7 +96,7 @@ final class RecordAttributeCoverageTest extends TestCase
         foreach ([
             'nobody_recorded_it', 'nobody_supplied_it', 'the_figure_could_not_be_computed',
             'no_company_is_linked_to_this_entity_with_a_verified_link',
-            'the_figures_could_not_be_stated_in_one_currency',
+            'the_figures_could_not_be_stated_in_one_currency', 'part_of_the_window_has_not_been_read',
             'the_rule_asks_for_a_field_this_record_does_not_have',
         ] as $known) {
             self::assertContains($known, $reasons);
