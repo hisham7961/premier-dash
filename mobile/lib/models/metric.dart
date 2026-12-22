@@ -168,7 +168,8 @@ class Metric {
   /// `reason` is a machine code and was being printed straight onto the screen, so a phone
   /// showed `never_synced` where the web showed "Nothing has been synchronised yet" — in
   /// Arabic too. The web has carried a dictionary of these sentences since cycle 1; this is
-  /// the same dictionary and the same precedence, in one place both widgets can reach.
+  /// the same dictionary, in one place both widgets can reach. The web prints the server's own
+  /// sentence first, which is longer; a tile here is a third of a phone wide.
   ///
   /// The order is deliberate. A code this build has a sentence for is answered from the
   /// dictionary, because the dictionary is translated and the server's `detail` is only
@@ -193,6 +194,26 @@ class Metric {
     final sentence = arabic && (detailAr?.isNotEmpty ?? false) ? detailAr : detail;
 
     return (sentence?.isNotEmpty ?? false) ? sentence : null;
+  }
+
+  /// Why this figure is missing, said in full: the server's own sentence, which names what is
+  /// missing or the permission it takes, and the name of the reason only where it sent none.
+  ///
+  /// [reasonText] is the short form, for a tile. This is for the line beneath a figure, and
+  /// answers null where there is nothing to add to "Not available".
+  String? refusalText(
+    bool arabic,
+    String Function(String key, String ifUnknown) lookup,
+    String ifUnknown,
+  ) {
+    if (isAvailable || isRange) return null;
+
+    final sentence = arabic && (detailAr?.isNotEmpty ?? false) ? detailAr : detail;
+    if (sentence?.isNotEmpty ?? false) return sentence;
+
+    final named = reasonText(arabic, lookup, ifUnknown);
+
+    return named == ifUnknown ? null : named;
   }
 
   Decimal? get decimal => raw == null ? null : Decimal.tryParse(raw);

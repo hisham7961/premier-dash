@@ -7,6 +7,7 @@
  * not belong here: `FigureStrip` and `LeadFigure` say that beside the figure.
  */
 import { computed } from 'vue';
+import { isolateFigures } from './figureText.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -23,7 +24,7 @@ const said = computed(() => [...new Set(props.notes.filter(Boolean))]);
   <details v-if="said.length > 0 || $slots.default" class="explain">
     <summary class="explain__title">{{ title ?? t('hint.workedOut') }}</summary>
     <div class="explain__body">
-      <p v-for="note in said" :key="note">{{ note }}</p>
+      <p v-for="note in said" :key="note">{{ isolateFigures(note) }}</p>
       <slot />
     </div>
   </details>

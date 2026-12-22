@@ -132,6 +132,21 @@ final class MoneySum
         return $this->add($money->toDecimalString(), $money->currency, $onDate, $companyId);
     }
 
+    /** Everything another sum in this currency was given, and everything it could not convert. */
+    public function addSum(self $other): self
+    {
+        $this->total = $this->total->plus($other->total);
+        $this->failures = [...$this->failures, ...$other->failures];
+        $this->withoutCurrency += $other->withoutCurrency;
+        $this->zeroesWithoutCurrency += $other->zeroesWithoutCurrency;
+        $this->contributions += $other->contributions;
+        $this->oldestRateAgeDays = $other->oldestRateAgeDays === null
+            ? $this->oldestRateAgeDays
+            : max($this->oldestRateAgeDays ?? 0, $other->oldestRateAgeDays);
+
+        return $this;
+    }
+
     public function isComplete(): bool
     {
         return $this->failures === [];
@@ -192,22 +207,24 @@ final class MoneySum
     }
 
     /**
-     * A short, human-readable explanation of why the figure is unavailable.
+     * Which rates are missing and for which dates, which is what whoever adds them has to know.
+     *
+     * Never how many transactions: most callers add a day's or a month's total in one go, so the
+     * number of amounts that failed is not the number of anything a reader could count.
      */
     public function failureSummary(): ?string
     {
-        [$currencies, $count] = $this->unpriced();
+        [$currencies, $first, $last, $dates] = $this->unpriced();
 
         // Two different absences, and they do not read the same. A missing rate names the
         // currency it could not price; an amount with no currency at all has nothing to name,
         // and calling it a missing rate would send a reader looking for a rate to add.
         return self::sentences(
-            $count === 0 ? null : sprintf(
-                'Missing %s exchange rate%s for %d transaction%s.',
+            $dates === 0 ? null : sprintf(
+                'Missing %s exchange rate%s %s.',
                 implode(', ', $currencies),
                 count($currencies) === 1 ? '' : 's',
-                $count,
-                $count === 1 ? '' : 's',
+                $dates === 1 ? "on {$first}" : "on {$dates} dates between {$first} and {$last}",
             ),
             $this->withoutCurrency === 0 ? null : sprintf(
                 '%d amount%s carr%s no currency code.',
@@ -221,27 +238,33 @@ final class MoneySum
     /** The same in Arabic, each count after its noun, where no plural form depends on it. */
     public function failureSummaryAr(): ?string
     {
-        [$currencies, $count] = $this->unpriced();
+        [$currencies, $first, $last, $dates] = $this->unpriced();
 
         return self::sentences(
-            $count === 0 ? null : sprintf(
-                'أسعار الصرف الناقصة: %s. عدد المعاملات المتأثرة: %d.',
+            $dates === 0 ? null : sprintf(
+                'أسعار الصرف الناقصة: %s. %s.',
                 implode('، ', $currencies),
-                $count,
+                $dates === 1 ? "في تاريخ {$first}" : "عدد التواريخ: {$dates}، بين {$first} و{$last}",
             ),
             $this->withoutCurrency === 0 ? null : sprintf('مبالغ بلا رمز عملة: %d.', $this->withoutCurrency),
         );
     }
 
-    /** @return array{0: list<string>, 1: int} the currencies no rate was found for, and how many amounts were in them */
+    /**
+     * The currencies no rate was found for, in one order whatever order the rows came in, and the
+     * dates one was wanted on.
+     *
+     * @return array{0: list<string>, 1: ?string, 2: ?string, 3: int}
+     */
     private function unpriced(): array
     {
-        $currencies = array_values(array_filter(
-            array_column($this->failures, 'currency'),
-            static fn (string $currency): bool => $currency !== '',
-        ));
+        $unpriced = array_filter($this->failures, static fn (array $failure): bool => $failure['currency'] !== '');
+        $currencies = array_values(array_unique(array_column($unpriced, 'currency')));
+        $dates = array_values(array_unique(array_column($unpriced, 'date')));
+        sort($currencies);
+        sort($dates);
 
-        return [array_values(array_unique($currencies)), count($currencies)];
+        return [$currencies, $dates[0] ?? null, $dates[count($dates) - 1] ?? null, count($dates)];
     }
 
     private static function sentences(?string ...$sentences): ?string

@@ -8,6 +8,7 @@
 /// currency code on the far side of the digits.
 library;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/money.dart';
@@ -226,6 +227,28 @@ void widgetFacts() {
     // The code was a separate child of a row, which an Arabic layout moved to the other
     // end of the figure; nothing is left holding it on its own.
     expect(find.text('KWD'), findsNothing);
+  });
+
+  testWidgets('MetricTile prints a missing figure’s reason to its last word', (tester) async {
+    const missing = Metric(state: MetricState.unavailable, reason: 'missing_exchange_rate');
+
+    await pumpArabic(
+      tester,
+      const SizedBox(
+        width: 120,
+        child: MetricTile(label: 'صافي المبيعات المفوترة', dense: true, metric: missing),
+      ),
+    );
+
+    final strings = Strings.of(tester.element(find.byType(MetricTile)));
+    final said = find.text(strings('metric.reason.missing_exchange_rate'));
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: said, matching: find.byType(RichText)),
+    );
+
+    // More lines than the two it used to be cut at, and nothing after the last of them.
+    expect(paragraph.size.height, greaterThan(40));
+    expect(paragraph.didExceedMaxLines, isFalse);
   });
 
   group('the compact abbreviation', () {

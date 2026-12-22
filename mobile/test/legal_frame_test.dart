@@ -30,6 +30,7 @@ import 'package:premier_dashboard/ui/widgets/states.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layout_fit.dart';
+import 'legal_screen.dart';
 
 class _FakeStore extends SecureStore {
   @override
@@ -315,6 +316,21 @@ void main() {
       expect(find.text('the rest of the app'), findsOneWidget);
     });
 
+    testWidgets('a page reached without its permission says so, and asks for nothing', (
+      tester,
+    ) async {
+      // An alert or a search hit opens a page the navigation never offered.
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.thresholds,
+        answers: const {},
+        permissions: const ['dashboard.view'],
+      );
+
+      expect(page.says('Not permitted'), isTrue);
+      expect(page.asked.where((asked) => asked.path.startsWith('/legal')), isEmpty);
+    });
+
     testWidgets('is not drawn where there is one page to choose from', (tester) async {
       await open(tester, permissions: const []);
 
@@ -540,7 +556,11 @@ void main() {
       filters.setCompanies({6});
       await settle(tester);
       // Another selection of companies reaches other entities, so the list is asked for first.
-      expect(client.asked.sublist(before), ['/legal/entities', '/legal/entities/2/thresholds']);
+      expect(client.asked.sublist(before), [
+        '/legal/entities',
+        '/legal/entities/2/thresholds',
+        '/legal/entities/2/thresholds/forecast',
+      ]);
     });
 
     testWidgets('leaves nothing of one reader’s choice to the next', (tester) async {
