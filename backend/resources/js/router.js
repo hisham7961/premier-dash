@@ -375,6 +375,12 @@ export const routes = [
                 component: () => import('./pages/legal/GovernancePage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /*
+             * The closing of the books, period by period. `legal.view` opens both: what holds a period is
+             * for everybody who may see the center, and the server withholds each figure by its own key.
+             */
+            { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view' } },
         ],
     },
 

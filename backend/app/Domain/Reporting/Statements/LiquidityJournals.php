@@ -36,8 +36,8 @@ final class LiquidityJournals
     {
         $books = StatementBooks::of($company, $from, $to, balances: true);
         $said = [
-            'en' => 'These are the balances the ledger records, not bank statement balances.',
-            'ar' => 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية.',
+            'en' => 'These are the balances the ledger records, not bank statement balances. Statements are not read from Odoo, so none of these has been compared with one.',
+            'ar' => 'هذه أرصدة يسجّلها دفتر الأستاذ، وليست أرصدة كشوف حساب بنكية. لا تُقرأ الكشوف من أودو، فلم يُقارَن أيٌّ منها بكشف.',
         ];
 
         if ($books->problem !== null) {

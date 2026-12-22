@@ -55,7 +55,7 @@ function tick(field, value, on) {
         :add="field.add"
       />
       <fieldset v-else-if="field.type === 'several' && field.options.length <= TICKED" class="fields__wide several">
-        <legend class="t-label several__label">{{ field.label }}</legend>
+        <legend class="t-label several__label">{{ field.label }} <span v-if="field.required" aria-hidden="true" class="several__required">*</span></legend>
         <div class="several__all">
           <label v-for="option in field.options" :key="option.value" class="several__one">
             <input type="checkbox" :checked="values[field.key].includes(option.value)" @change="tick(field, option.value, $event.target.checked)" />
@@ -127,6 +127,7 @@ function tick(field, value, on) {
 .share__sign { color: var(--text-muted); }
 .several { margin: 0; padding: 0; border: 0; min-width: 0; }
 .several__label { padding: 0; color: var(--text-muted); }
+.several__required { color: var(--danger-text); }
 .several__all {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));

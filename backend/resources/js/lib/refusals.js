@@ -1,9 +1,10 @@
 /*
  * Why the server would not do something, as sentences for the person who asked.
  *
- * It answers in one of four shapes: a sentence for each problem in both languages (`details`), the
- * name of each problem (`problems`), which `legal.problem` has the words for, a message in both, or
- * a line for each field it would not take, already in the reader's language.
+ * It answers in one of four shapes: a sentence for each problem in both languages (`details`,
+ * `refusals` or `reasons`), the name of each problem (`problems`), which `legal.problem` has the
+ * words for, a message in both, or a line for each field it would not take, already in the reader's
+ * language.
  */
 const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
 
@@ -18,9 +19,12 @@ function sentenceFor(problem, t) {
 export function refusalsOf(error, t, locale) {
     if (error?.status === 0) return [t('legal.frame.refusedOffline')];
 
-    const { details, message, message_ar: messageAr, problems, refusals } = error?.payload ?? {};
+    const { details, message, message_ar: messageAr, problems, reasons, refusals } = error?.payload ?? {};
 
-    const said = [...(details ?? []), ...(refusals ?? [])].map(({ en, ar }) => inLanguage(locale, en, ar)).filter(Boolean);
+    const said = [
+        ...[...(details ?? []), ...(refusals ?? [])].map(({ en, ar }) => inLanguage(locale, en, ar)),
+        ...(reasons ?? []).map(({ text, text_ar: textAr }) => inLanguage(locale, text, textAr)),
+    ].filter(Boolean);
     if (said.length > 0) return [...new Set(said)];
 
     const named = [...new Set((problems ?? []).map((problem) => sentenceFor(problem, t)).filter(Boolean))];

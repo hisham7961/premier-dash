@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import FigureValue from './FigureValue.vue';
+import { isolateFigures } from './figureText.js';
 import { figureNotes } from '../lib/figureNotes.js';
 import { isAvailable, isRange } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
@@ -17,15 +18,17 @@ const props = defineProps({
     metric: { type: Object, default: null },
     /** money | count | percent */
     kind: { type: String, default: 'money' },
+    /** Words where the answer is not a figure: a date to confirm, or that nothing is waiting. */
+    statement: { type: String, default: null },
 });
 
 const { t, locale } = useI18n();
 
-const known = computed(() => isAvailable(props.metric) || isRange(props.metric));
-const notes = computed(() => figureNotes(
+const known = computed(() => props.statement === null && (isAvailable(props.metric) || isRange(props.metric)));
+const notes = computed(() => (props.statement !== null ? [] : figureNotes(
     [{ label: props.label, metric: props.metric }],
     { t, locale: locale.value, basis: true },
-));
+)));
 </script>
 
 <template>
@@ -33,9 +36,10 @@ const notes = computed(() => figureNotes(
     <div class="lead__answer">
       <h2 class="lead__label">{{ label }}</h2>
       <p class="lead__value" :class="{ 'lead__value--none': !known }">
-        <FigureValue :metric="metric" :kind="kind" />
+        <template v-if="statement !== null">{{ statement }}</template>
+        <FigureValue v-else :metric="metric" :kind="kind" />
       </p>
-      <p v-for="note in notes" :key="note.text" class="lead__note">{{ note.text }}</p>
+      <p v-for="note in notes" :key="note.text" class="lead__note">{{ isolateFigures(note.text) }}</p>
       <slot name="answer" />
     </div>
     <div v-if="$slots.default" class="lead__scope"><slot /></div>
@@ -66,7 +70,7 @@ const notes = computed(() => figureNotes(
     color: var(--text);
     font-variant-numeric: tabular-nums;
 }
-/* A refusal is not set in the type of the figure it stands in for. */
+/* Words are not set in the type of the figure they stand in for. */
 .lead__value--none { font-size: 1.375rem; font-weight: 600; }
 .lead__note {
     margin: 8px 0 0;

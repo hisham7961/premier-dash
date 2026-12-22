@@ -543,6 +543,47 @@ export const legal = {
     openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
+/** A file and what it is attached to, sent as a browser sends one. */
+function upload(path, parts) {
+    const form = new FormData();
+    Object.entries(parts).forEach(([name, value]) => { if (value !== null && value !== undefined && value !== '') form.append(name, value); });
+
+    return api.post(path, form);
+}
+
+/** The closing of each set of books, period by period. */
+const periodAt = (period, rest = '') => `/legal/closing/periods/${period}${rest}`;
+
+export const closing = {
+    catalogue: (signal) => api.get('/legal/closing/catalogue', { signal }),
+    periods: (signal) => api.get('/legal/closing/periods', { signal }),
+    open: (body) => api.post('/legal/closing/periods', body),
+    period: (period, signal) => api.get(periodAt(period), { signal }),
+    move: (period, status) => api.patch(periodAt(period), { status }),
+    complete: (period, step, body) => api.put(periodAt(period, `/checklist/${step}`), body),
+    undo: (period, step) => api.delete(periodAt(period, `/checklist/${step}`)),
+    askFor: (period, body) => api.post(periodAt(period, '/missing-data'), body),
+    settle: (entry, body) => api.post(`/legal/closing/missing-data/${entry}`, body),
+    explain: (period, check, body) => api.put(periodAt(period, `/findings/${check}/explanation`), body),
+    withdrawExplanation: (period, check) => api.delete(periodAt(period, `/findings/${check}/explanation`)),
+    bankAndCash: (period, signal) => api.get(periodAt(period, '/bank-and-cash'), { signal }),
+    tax: (period, signal) => api.get(periodAt(period, '/tax'), { signal }),
+    taxWorkingPaper: (period, signal) => api.get(periodAt(period, '/tax-working-paper'), { signal }),
+    reviewers: (period, signal) => api.get(periodAt(period, '/reviewers'), { signal }),
+    nameReviewer: (period, reviewer) => api.put(periodAt(period, '/reviewer'), { reviewer_id: reviewer }),
+    /** `stage` is `review` or `approval`. */
+    ask: (period, stage) => api.post(periodAt(period, `/${stage}`), {}),
+    decide: (period, stage, body) => api.post(periodAt(period, `/${stage}/decision`), body),
+    reopen: (period, reason) => api.post(periodAt(period, '/reopening'), { reason }),
+    documents: (period, signal) => api.get(periodAt(period, '/documents'), { signal }),
+    attach: (period, file, step) => upload(periodAt(period, '/documents'), { file, item_key: step }),
+    detach: (document) => api.delete(`/legal/closing/documents/${document}`),
+    document: (document) => api.raw(`/legal/closing/documents/${document}/download`),
+    packages: (period, signal) => api.get(periodAt(period, '/packages'), { signal }),
+    makePackage: (period, kind) => api.post(periodAt(period, '/packages'), { kind }),
+    package: (id) => api.raw(`/legal/closing/packages/${id}/download`),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *

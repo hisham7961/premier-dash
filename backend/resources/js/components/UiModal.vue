@@ -6,6 +6,8 @@ const props = defineProps({
     open: { type: Boolean, default: false },
     title: { type: String, required: true },
     size: { type: String, default: 'md' }, // sm | md | lg
+    /** Asked for by another dialog, which stays open beneath it. */
+    above: { type: Boolean, default: false },
 });
 const emit = defineEmits(['close']);
 
@@ -37,7 +39,7 @@ onBeforeUnmount(() => {
 
 <template>
     <Teleport to="body">
-        <div v-if="open" class="overlay" @click.self="$emit('close')">
+        <div v-if="open" class="overlay" :class="{ 'overlay--above': above }" @click.self="$emit('close')">
             <div
                 ref="panel"
                 class="panel"
@@ -69,6 +71,7 @@ onBeforeUnmount(() => {
     z-index: 60;
     padding: 0;
 }
+.overlay--above { z-index: 70; }
 @media (min-width: 640px) {
     .overlay {
         align-items: center;
