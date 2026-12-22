@@ -11659,6 +11659,10 @@ export default {
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
                 },
+                platform_installation: {
+                    settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',
+                    upgraded: 'ترقية التثبيت إلى إصدار جديد',
+                },
                 platform_integration: {
                     configured: 'إعداد تكامل',
                     disabled: 'إيقاف تكامل',

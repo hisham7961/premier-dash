@@ -32,6 +32,7 @@ final class RunbookCommandTest extends TestCase
 {
     /** The documents an operator is told to follow. */
     private const RUNBOOKS = [
+        'docs/UPGRADE.md',
         'DEPLOYMENT.md',
         'docs/RUNBOOK.md',
         'docs/RELEASE.md',

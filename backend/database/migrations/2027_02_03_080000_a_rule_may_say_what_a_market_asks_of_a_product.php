@@ -22,21 +22,17 @@ return new class extends Migration
 
     public function down(): void
     {
-        $added = [RuleOutcome::PRODUCT_REQUIREMENT, RuleOutcome::CROSS_BORDER_TREATMENT];
-
-        // A rule of either kind has nowhere to go back to, and leaving it behind the narrower
-        // constraint would make the rollback fail half way.
-        DB::table('legal_rules')->whereIn('kind', $added)->delete();
-
-        $this->allow(array_values(array_diff(RuleOutcome::KINDS, $added)));
+        // A rule of either kind that is on record stays as it was written, and no more are taken: a
+        // rollback of the code is no reason to throw away what somebody approved.
+        $this->allow(array_values(array_diff(RuleOutcome::KINDS, [RuleOutcome::PRODUCT_REQUIREMENT, RuleOutcome::CROSS_BORDER_TREATMENT])), 'NOT VALID');
     }
 
     /** @param  list<string>  $kinds */
-    private function allow(array $kinds): void
+    private function allow(array $kinds, string $forWhatIsThere = ''): void
     {
         $quoted = implode(', ', array_map(static fn (string $kind): string => "'".$kind."'", $kinds));
 
         DB::statement('ALTER TABLE legal_rules DROP CONSTRAINT IF EXISTS legal_rules_kind_known');
-        DB::statement("ALTER TABLE legal_rules ADD CONSTRAINT legal_rules_kind_known CHECK (kind IN ({$quoted}))");
+        DB::statement("ALTER TABLE legal_rules ADD CONSTRAINT legal_rules_kind_known CHECK (kind IN ({$quoted})) {$forWhatIsThere}");
     }
 };

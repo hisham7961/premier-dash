@@ -27,18 +27,22 @@ return new class extends Migration
         $this->admit(RuleOutcome::KINDS);
     }
 
-    /** Fails, as it should, while a rule of the kind is on record: the rule would have no kind to be. */
+    /**
+     * A rule of this kind that is on record stays as it was written, and no more are taken.
+     *
+     * Refusing to go back while there is one left an installation half way between two releases.
+     */
     public function down(): void
     {
-        $this->admit(array_values(array_diff(RuleOutcome::KINDS, [RuleOutcome::LOSS_RELIEF])));
+        $this->admit(array_values(array_diff(RuleOutcome::KINDS, [RuleOutcome::LOSS_RELIEF])), 'not valid');
     }
 
     /** @param  list<string>  $kinds */
-    private function admit(array $kinds): void
+    private function admit(array $kinds, string $forWhatIsThere = ''): void
     {
         $quoted = implode(', ', array_map(static fn (string $kind): string => "'".$kind."'", $kinds));
 
         DB::statement('alter table legal_rules drop constraint legal_rules_kind_known');
-        DB::statement("alter table legal_rules add constraint legal_rules_kind_known check (kind in ({$quoted}))");
+        DB::statement("alter table legal_rules add constraint legal_rules_kind_known check (kind in ({$quoted})) {$forWhatIsThere}");
     }
 };

@@ -67,6 +67,8 @@ class AuditLogger
         'export.downloaded',
         'audit.integrity_failed',
         'platform_encryption.renewed',
+        'platform_installation.settled_after_restore',
+        'platform_installation.upgraded',
 
         /*
          * V4 §22 R22.16. A legal document's bytes are the densest sensitive material this platform
