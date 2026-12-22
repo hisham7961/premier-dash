@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
+import { recordOf } from '../../testing/company.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
+import { visit } from '../../testing/visit.mjs';
 
 const person = (over = {}) => ({ id: 8, name: 'Example planner', you: false, opens_the_centre: true, ...over });
 const grant = (over = {}) => ({
@@ -191,16 +193,10 @@ test('in Arabic the names keep their own direction and the figures theirs', asyn
 });
 
 test('the way here is on the entity itself, for the people who may change it', async () => {
-    const entity = { ...legalEntities().data[0], identifiers: [], shareholders: [], facts: [], establishments: [], company_links: [] };
-    const answers = { '/legal/entities': legalEntities(), '/legal/entities/1': { data: entity, meta: {} } };
-
     for (const [permissions, shown] of [[['legal.view'], false], [['legal.view', 'legal.manage_advisors'], true], [['legal.view', 'legal.manage_entities'], true]]) {
-        const page = await openPage('/legal/entities', { answers, permissions });
-        try {
+        await visit('/legal/entities/1', recordOf(), { permissions }, (page) => {
             const link = page.all('a').find((one) => one.text() === 'Who can open it');
             assert.equal(link?.props.href, shown ? PATH : undefined);
-        } finally {
-            page.close();
-        }
+        });
     }
 });

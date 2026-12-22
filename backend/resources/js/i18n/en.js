@@ -5390,6 +5390,7 @@ export default {
             details: 'Details',
             withheld: 'Withheld',
             companyOutside: 'A company outside your access',
+            asOf: 'As of',
             namesWithheld: 'Names are withheld. They need the permission to see sensitive parties.',
             amountsWithheld: 'Amounts are withheld. They need the permission to see financial figures.',
             confirm: 'Confirm',

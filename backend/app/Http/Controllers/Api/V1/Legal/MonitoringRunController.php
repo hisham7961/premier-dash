@@ -20,6 +20,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
+use App\Models\LegalObligation;
 use App\Models\LegalRestatement;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -161,7 +162,7 @@ final class MonitoringRunController extends Controller
 
         return $rows->map(static function (LegalRestatement $row) use ($examinedIn): array {
             $page = match ($row->subject_type) {
-                LegalRestatement::OBLIGATION => '/legal/status/'.$row->subject_id,
+                LegalRestatement::OBLIGATION => RecordPage::PAGES[LegalObligation::class].$row->subject_id,
                 default => ($run = $examinedIn->get($row->subject_id)) === null ? null : '/legal/audit/periods/'.$run,
             };
 

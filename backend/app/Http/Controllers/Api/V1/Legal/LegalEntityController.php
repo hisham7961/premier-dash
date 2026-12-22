@@ -426,7 +426,8 @@ class LegalEntityController extends Controller
                 'link_state' => $link->link_state,
                 'verified_at' => $link->verified_at?->toIso8601String(),
                 'unlinked_at' => $link->unlinked_at?->toIso8601String(),
-                'reason' => $link->reason,
+                // Written about the company, and may say its name.
+                'reason' => $named($link) ? $link->reason : null,
             ], $links),
             // §5's four kinds of entity, said out loud rather than left for a client to infer from
             // an empty array — "no ERP" and "an ERP nobody has linked yet" are different states and

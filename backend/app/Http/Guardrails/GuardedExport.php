@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Guardrails;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Guardrails\GuardedOperation;
@@ -13,6 +14,7 @@ use App\Domain\Reporting\CustomReport;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
+use App\Http\Support\NamedEntities;
 use App\Models\ClosingPeriod;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -56,7 +58,8 @@ final class GuardedExport
     public function attempt(Request $request, User $user, string $subject): ?GuardrailAttempt
     {
         return match ($subject) {
-            self::COMPLIANCE_REPORT, self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
+            self::COMPLIANCE_REPORT => $request->route('entity') === null ? $this->aboutEntities($request, $user) : $this->aboutAnEntity($request, $user, $subject),
+            self::AUDIT_FINDINGS, self::WORKPAPER => $this->aboutAnEntity($request, $user, $subject),
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
@@ -114,6 +117,21 @@ final class GuardedExport
         return self::file($user, $subject, $format, self::between($paper->period_from, $paper->period_to), [], [(int) $entity->id], [
             ...self::asked($request), 'workpaper' => (int) $paper->id, 'version' => (int) $paper->version,
         ]);
+    }
+
+    /** One compliance report about several legal persons. A policy of any of them can hold it. */
+    private function aboutEntities(Request $request, User $user): ?GuardrailAttempt
+    {
+        $ids = NamedEntities::ids($request);
+        $format = (string) $request->string('format');
+
+        if (! in_array($format, ReportDefinition::TABLE_FORMATS, true)
+            || (count($ids) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED))
+            || NamedEntities::find($ids) === []) {
+            return null;
+        }
+
+        return self::file($user, self::COMPLIANCE_REPORT, $format, [null, null], [], $ids, self::asked($request));
     }
 
     /** A report somebody put together and kept. The request says nothing about it but its number. */
