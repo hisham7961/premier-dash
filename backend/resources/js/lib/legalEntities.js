@@ -164,6 +164,12 @@ export function hasMaskedFacts(entity) {
 }
 
 /**
+ * `85`, and `33.3333` where thirds are recorded. The server keeps four places for every total, and
+ * zeros nothing needed read as a precision nobody claimed.
+ */
+const trimmed = (digits) => (digits.includes('.') ? digits.replace(/\.?0+$/, '') : digits);
+
+/**
  * The ownership register's arithmetic, in one of four states.
  *
  *   `absent`   nothing recorded. Not nought.
@@ -179,16 +185,16 @@ export function shareholding(entity) {
     const held = entity?.shareholding ?? null;
 
     if (held === null || held === undefined) {
-        return { state: 'absent', total: null, problem: null };
+        return { state: 'absent', percent: null, problem: null };
     }
 
     if (held.withheld === true || hasMaskedFacts(entity)) {
-        return { state: 'withheld', total: null, problem: null };
+        return { state: 'withheld', percent: null, problem: null };
     }
 
     return {
         state: held.problem === null || held.problem === undefined ? 'whole' : 'partial',
-        total: held.total ?? null,
+        percent: held.total === null || held.total === undefined ? null : `${trimmed(String(held.total))}%`,
         problem: held.problem ?? null,
     };
 }

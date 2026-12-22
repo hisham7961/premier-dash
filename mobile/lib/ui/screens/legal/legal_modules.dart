@@ -1,23 +1,13 @@
-/// The Legal & Compliance Center's internal modules, on a handset — V4 §3.
+/// The Legal & Compliance Center's pages and the groups they sit in — V4 §3 and the owner's §35.
 ///
-/// §3 is binding and this file is the whole of how it is kept: **one** main-menu entry, one
-/// unified workspace, and the modules inside it reached from within. `navigation_test` holds the
-/// menu to that — the centre appears once in More and nowhere else — so a second module does not
-/// become a second menu item; it becomes a second destination on this strip.
-///
-/// Drawn only when more than one module is reachable. A strip of one tab makes the centre look
-/// fuller than it is, which was the reason M3b shipped the Control Tower without one.
-///
-/// Each entry carries the **full** permission the screen behind it needs, not a plausible subset,
-/// for the same reason the web's `legalModules.js` records: a strip that offers a reader a tab
-/// they cannot open teaches them the product is broken.
+/// The app's menu holds one entry for all of this; every other page is reached from inside. The
+/// groups, their order and the names are the web's (`resources/js/lib/legalModules.js`), and
+/// `legal_modules_test.dart` holds the two lists to each other.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
-import '../../../theme/app_theme.dart';
 import 'approvals_screen.dart';
 import 'control_tower_screen.dart';
 import 'entities_screen.dart';
@@ -26,116 +16,73 @@ import 'other_taxes_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
-/// Which module a screen is, so the strip can mark the one the reader is standing on.
-enum LegalModule { overview, entities, approvals, taxPosition, otherTaxes, thresholds, governance }
+/// §3's groups, in the order the center draws them. A group with nothing to open is not drawn.
+enum LegalGroup {
+  overview,
+  companies,
+  rules,
+  tax,
+  audit,
+  industry,
+  crossBorder,
+  risks,
+  documents,
+  work,
+  advisors,
+  assistant,
+  settings,
+}
 
-class LegalModuleStrip extends StatelessWidget {
-  const LegalModuleStrip({
-    super.key,
-    required this.current,
-    required this.auth,
-    required this.filters,
-  });
+/// One page of the center. Its name is `legal.modules.<name>`, the same key as on the web.
+///
+/// `permissions` is all the page behind it needs, so the navigation never offers a page that
+/// answers with a refusal.
+enum LegalModule {
+  overview(LegalGroup.overview, ['legal.view']),
 
-  final LegalModule current;
-  final AuthController auth;
-  final FiltersController filters;
+  entities(LegalGroup.companies, ['legal.view']),
+  governance(LegalGroup.companies, ['legal.view']),
 
-  /// The modules this reader may open, in the order the web draws them.
-  ///
-  /// Read from the signed-in reader's own grants rather than assumed: a strip is a promise that
-  /// every tab on it opens, and the only way to keep that promise is to ask.
-  List<(LegalModule, String)> _reachable() {
-    final user = auth.user;
+  taxPosition(LegalGroup.tax, ['legal.view']),
+  otherTaxes(LegalGroup.tax, ['legal.view']),
+  thresholds(LegalGroup.tax, ['legal.view']),
 
-    if (user == null || !user.can('legal.view')) return const [];
+  approvals(LegalGroup.work, ['legal.view']);
 
-    return const [
-      (LegalModule.overview, 'nav.legal'),
-      (LegalModule.entities, 'nav.entities'),
-      (LegalModule.approvals, 'nav.approvals'),
-      (LegalModule.taxPosition, 'nav.taxPosition'),
-      (LegalModule.otherTaxes, 'nav.otherTaxes'),
-      (LegalModule.thresholds, 'nav.thresholds'),
-      (LegalModule.governance, 'nav.governance'),
+  const LegalModule(this.group, this.permissions);
+
+  final LegalGroup group;
+  final List<String> permissions;
+
+  Widget screen(AuthController auth, FiltersController filters) => switch (this) {
+    overview => ControlTowerScreen(auth: auth, filters: filters),
+    entities => EntitiesScreen(auth: auth, filters: filters),
+    governance => GovernanceScreen(auth: auth, filters: filters),
+    taxPosition => TaxPositionScreen(auth: auth, filters: filters),
+    otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
+    thresholds => ThresholdsScreen(auth: auth, filters: filters),
+    approvals => ApprovalsScreen(auth: auth, filters: filters),
+  };
+}
+
+/// The pages of the center that stay at a desk, each with its reason.
+const legalWebOnly = <String, String>{
+  'tax':
+      'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
+      'of the administration of figures, which this app shows and does not change.',
+};
+
+/// What this reader can open, group by group.
+Map<LegalGroup, List<LegalModule>> legalNavigation(bool Function(String permission) can) {
+  final groups = <LegalGroup, List<LegalModule>>{};
+
+  for (final group in LegalGroup.values) {
+    final pages = [
+      for (final module in LegalModule.values)
+        if (module.group == group && module.permissions.every(can)) module,
     ];
+    if (pages.isNotEmpty) groups[group] = pages;
   }
 
-  void _open(BuildContext context, LegalModule module) {
-    if (module == current) return;
-
-    // `pushReplacement`, not `push`. The modules are siblings inside one workspace, and a back
-    // stack that grows a frame every time a reader switches between two tabs is a reader who has
-    // to press back four times to leave the centre.
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => switch (module) {
-          LegalModule.overview => ControlTowerScreen(auth: auth, filters: filters),
-          LegalModule.taxPosition => TaxPositionScreen(
-            auth: auth,
-            now: DateTime.now(),
-            filters: filters,
-          ),
-          LegalModule.otherTaxes => OtherTaxesScreen(
-            auth: auth,
-            now: DateTime.now(),
-            filters: filters,
-          ),
-          LegalModule.entities => EntitiesScreen(auth: auth, filters: filters),
-          LegalModule.approvals => ApprovalsScreen(auth: auth, filters: filters),
-          LegalModule.thresholds => ThresholdsScreen(auth: auth, filters: filters),
-          LegalModule.governance => GovernanceScreen(auth: auth, filters: filters),
-        },
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final colors = PremierColors.of(context);
-    final theme = Theme.of(context);
-    final modules = _reachable();
-
-    if (modules.length < 2) return const SizedBox.shrink();
-
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          for (final (module, label) in modules)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: InkWell(
-                onTap: () => _open(context, module),
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    // A hairline and a change of surface, not a shadow: nothing here floats.
-                    color: module == current
-                        ? colors.brand.withValues(alpha: 0.10)
-                        : Colors.transparent,
-                    border: Border.all(
-                      color: module == current
-                          ? colors.brand.withValues(alpha: 0.45)
-                          : colors.muted.withValues(alpha: 0.28),
-                    ),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    strings(label),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: module == current ? colors.text : colors.muted,
-                      fontWeight: module == current ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  return groups;
 }

@@ -359,7 +359,7 @@ function cycle(days) {
               </p>
               <template v-else>
                 <p class="ent-own">
-                  <span class="ent-own__n figures">{{ ownership.total }}</span>
+                  <span class="ent-own__n figures">{{ ownership.percent }}</span>
                   <span class="ent-own__pc">{{ t('legal.entities.perCent') }}</span>
                 </p>
                 <p class="ent-note">

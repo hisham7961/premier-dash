@@ -174,6 +174,46 @@ final class Unavailable
     public const NO_RATE_RULE_IN_FORCE = 'no_rate_rule_in_force';
 
     /**
+     * No approved rule says how long a loss carries, or how much of a profit it may absorb.
+     *
+     * Its own reason rather than {@see self::NO_RATE_RULE_IN_FORCE}, because the two send a curator
+     * to different work: that one says a pack states no rate, this one says a pack states no loss
+     * relief. Told the wrong one, somebody would add a rate and find the schedule still refusing.
+     *
+     * The refusal matters more than most here. A loss schedule that assumed "no expiry, no cap"
+     * where no rule said otherwise would carry reliefs past the year they lapsed and claim them in
+     * full — understating the tax owed, which is the direction a business cannot defend.
+     */
+    public const NO_LOSS_RELIEF_RULE_IN_FORCE = 'no_loss_relief_rule_in_force';
+
+    /**
+     * Loss relief rules are in force and which of them governs is not settled.
+     *
+     * Several reasons with one remedy, which is that somebody has to decide: two approved rules
+     * state different reliefs, one rule has two versions covering one day, or a fact its
+     * applicability turns on is not recorded. Taking the first the database returned would answer
+     * by accident, and the balance it produced would cite a rule version as though it were chosen.
+     */
+    public const LOSS_RELIEF_NOT_SETTLED = 'loss_relief_not_settled';
+
+    /**
+     * Nobody has recorded what the taxable result of some period came to.
+     *
+     * Not {@see self::DATA_NOT_AVAILABLE}, which sends a reader to look for a sync problem. A
+     * taxable result is not in the mirror at all: somebody records it here, and until they do for
+     * every period in the span, whatever was carried through the missing one is unknown.
+     */
+    public const TAXABLE_RESULT_NOT_RECORDED = 'taxable_result_not_recorded';
+
+    /**
+     * No credit against this tax is on the register for this period.
+     *
+     * Not a nought. A measured nought would say somebody looked at what the business could claim and
+     * found nothing; all this knows is that nobody has recorded a claim.
+     */
+    public const NO_CREDIT_ON_REGISTER = 'no_credit_on_register';
+
+    /**
      * A difference between two figures, where one of them is not a figure.
      *
      * The gap between recorded and estimated tax is the point of a tax position, and it exists
@@ -209,8 +249,9 @@ final class Unavailable
      * Added for §10's other tax types, which is where the distinction has teeth. The Odoo mirror
      * holds invoices, lines, taxes, partners, purchase orders and movements. It holds no
      * employees and no payroll runs, so a payroll tax base cannot be measured; it holds no
-     * customs values and no tariff codes, so a customs base cannot be either. The approved rules
-     * for both may well be in force, and are reported — what is absent is the base, not the law.
+     * customs values and no tariff codes, so a customs base cannot be either; and the profit it
+     * holds is accounting profit, which is not what an income tax is charged on. The approved rules
+     * for all three may well be in force, and are reported — what is absent is the base, not the law.
      *
      * The remedy is not in this platform's hands, which is exactly why it has its own reason: a
      * reader seeing {@see self::DATA_NOT_AVAILABLE} reasonably goes looking for a sync problem,
@@ -342,6 +383,22 @@ final class Unavailable
             self::NOT_YET_MEASURED => [
                 'en' => 'This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement.',
                 'ar' => 'لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس.',
+            ],
+            self::NO_LOSS_RELIEF_RULE_IN_FORCE => [
+                'en' => 'No approved loss relief rule states how long a loss may be carried or how much of a profit it may absorb in this jurisdiction over this period, so the schedule stops rather than assume either. A missing expiry is not the same as no expiry.',
+                'ar' => 'لا توجد قاعدة معتمدة لترحيل الخسائر تنصّ على مدّة ترحيل الخسارة ولا على نسبة الربح التي تستوعبها في هذه الولاية خلال هذه الفترة، فيتوقّف الجدول بدل افتراض أيٍّ منهما. وغياب أمد الانقضاء ليس كعدم وجوده.',
+            ],
+            self::LOSS_RELIEF_NOT_SETTLED => [
+                'en' => 'The approved loss relief rules for this tax disagree, or whether one applies to this entity cannot be settled from what is recorded, so the schedule stops there. No rule is chosen on the business’s behalf.',
+                'ar' => 'القواعد المعتمدة لترحيل خسائر هذه الضريبة متعارضة، أو يتعذّر من السجلات حسم انطباق إحداها على هذا الكيان، فيتوقّف الجدول عندها. ولا تُختار قاعدة نيابةً عن المنشأة.',
+            ],
+            self::TAXABLE_RESULT_NOT_RECORDED => [
+                'en' => 'No approved taxable result covers part of this span, so what was carried through it is unknown. It is not taken as nought: a loss or a profit nobody recorded changes every balance after it.',
+                'ar' => 'لا توجد نتيجة خاضعة للضريبة معتمدة عن جزء من هذه المدة، فما رُحِّل خلالها غير معروف. ولا يُعدّ صفراً، لأن خسارةً أو ربحاً لم يُسجَّل يغيّر كل رصيد بعده.',
+            ],
+            self::NO_CREDIT_ON_REGISTER => [
+                'en' => 'No approved credit against this tax is on the register for this period, so none is applied. That means nothing has been recorded, not that nothing could be claimed.',
+                'ar' => 'لا يوجد في السجل ائتمان ضريبي معتمد على هذه الضريبة لهذه الفترة، فلا يُطبَّق شيء. وهذا يعني أنه لم يُسجَّل شيء، لا أنه لا يمكن المطالبة بشيء.',
             ],
             self::NO_RATE_RULE_IN_FORCE => [
                 'en' => 'No approved rule states a rate for this tax over this period, so nothing is estimated. The tax actually recorded is shown on its own.',
