@@ -5,7 +5,7 @@
  * languages. Nothing here knows the name of a module or of a field, so a register added on the
  * server is drawn without a change to this client.
  */
-import { formatDate, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
+import { formatDate, formatDateRange, formatDateTime, formatList, formatNumber, toApiDate } from './format.js';
 import { plainNumber } from './formFields.js';
 
 const ZONE = globalThis.__PREMIER__?.timezone ?? 'Asia/Kuwait';
@@ -72,6 +72,14 @@ export function standingOf(by, statuses) {
         counts: statuses.filter(({ value }) => value !== 'met' && by[value] > 0).map(({ value }) => ({ value, n: by[value] })),
     };
 }
+
+/** The same duty falls due every quarter, so its period is part of its name. */
+export const forPeriod = (title, { period_start: from, period_end: to }, locale) => together([title, from && to && formatDateRange(from, to, locale)], locale);
+
+/** What one time through a workflow is for, or that the reader may not open the area it is in. */
+export const runIsFor = (t, about, locale) => (about.withheld
+    ? t('legal.compliance.workflow.isForHidden')
+    : t('legal.compliance.workflow.isFor', { what: forPeriod(said(about, locale, 'title'), about, locale) }));
 
 /* ── Addresses ────────────────────────────────────────────────────────────────────────── */
 

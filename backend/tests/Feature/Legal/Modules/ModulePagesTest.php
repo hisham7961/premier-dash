@@ -14,7 +14,6 @@ use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityRegistration;
-use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceVersion;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -147,19 +146,6 @@ final class ModulePagesTest extends TestCase
 
         $trusted = $this->person('trusted', [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES]);
         self::assertStringContainsString('Dismissal of a fixture person', $this->actingAs($trusted)->getJson($this->url('legal-cost-entries'))->assertOk()->getContent());
-    }
-
-    private function owes(LegalEntity $entity, ?LegalRuleVersion $rule): int
-    {
-        return (int) DB::table('legal_obligations')->insertGetId([
-            'legal_entity_id' => $entity->id, 'jurisdiction_id' => $this->country()->id,
-            'obligation_key' => ($rule === null ? 'manual' : 'data_and_privacy').':privacy.notice', 'topic' => 'data_and_privacy',
-            'period_key' => $rule === null ? '2026-05' : '2026-06', 'trigger_key' => '', 'recurrence' => 'periodic',
-            'origin' => $rule === null ? 'manual' : 'derived', 'manual_provenance' => $rule === null ? 'Entered by the fixture.' : null,
-            'legal_rule_id' => $rule?->legal_rule_id, 'determined_rule_version_id' => $rule?->id, 'determined_at' => now(),
-            'applicability' => 'yes', 'applicability_reason' => '{}', 'compliance_status' => 'pending', 'lifecycle_state' => 'draft',
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
     }
 
     private function caseOf(LegalEntity $entity): int

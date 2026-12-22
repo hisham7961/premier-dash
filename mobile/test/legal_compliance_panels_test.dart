@@ -157,9 +157,25 @@ final _markets = _duty(
           requirement(asks: 'contract', over: {'id': 5}),
         ],
       ),
-      country('Germany', 'ألمانيا', state: 'no_approved_rule_version', drafts: 12),
+      country(
+        'Germany',
+        'ألمانيا',
+        state: 'no_approved_rule_version',
+        drafts: 12,
+        rows: [
+          requirement(asks: 'contract', status: 'met', over: {'id': 6}),
+        ],
+      ),
       country('France', 'فرنسا'),
       country('Oman', 'عُمان', state: 'market_not_verified'),
+      country(
+        'Bahrain',
+        'البحرين',
+        state: 'approved_versions_disagree',
+        rows: [
+          requirement(status: 'met', over: {'id': 7}),
+        ],
+      ),
     ],
   },
 );
@@ -507,19 +523,30 @@ void main() {
 
         expect(below('Kuwait'), 'Law: 1 of 3 met, Not assessed: 1, Not met: 1');
         expect(page.lines, contains('Contract: 0 of 1 met, Not assessed: 1'));
-        expect(
-          below('Germany'),
-          'No approved rule covers this market, so what it asks is not known. Drafts waiting for approval: 12.',
-        );
+        inOrder(page, const [
+          'Germany',
+          'Contract: 1 of 1 met',
+          'No approved rule covers this market, so what its law asks is not known. Drafts waiting for approval: 12.',
+          'France',
+        ]);
         expect(
           below('France'),
           'Approved rules cover this market. Nothing has been listed from them yet.',
         );
         expect(
           below('Oman'),
-          'Nobody has verified that the business sells here, so nothing is listed for it.',
+          'Nobody has verified that the business sells here, so its rules are not applied.',
         );
-        expect(page.times('Germany'), 1, reason: 'the same thing is not said twice on the page');
+        inOrder(page, const [
+          'Bahrain',
+          'Law: 1 of 1 met',
+          'Two approved versions of one rule are both in force today, so nothing is concluded from either.',
+        ]);
+        expect(
+          page.lines,
+          isNot(contains('By country and activity')),
+          reason: 'the same thing is not said twice on the page',
+        );
       },
     );
 

@@ -147,6 +147,7 @@ final class ProblemWords
         'not_its_turn' => ['The step before it is not finished.', 'لم تنتهِ الخطوة التي تسبقها.'],
         'the_run_has_ended' => ['This run has ended.', 'انتهى هذا المسار.'],
         'not_active' => ['This workflow is no longer used.', 'لم يعد هذا المسار مستخدماً.'],
+        'one_subject_only' => ['It can be about one thing only.', 'لا يمكن أن يتعلق إلا بأمر واحد.'],
         'already_open_for_this_period' => ['It is already open for this period.', 'هو مفتوح بالفعل لهذه الفترة.'],
         'too_many_steps' => ['There are too many steps.', 'عدد الخطوات أكبر من المسموح.'],
         'too_many_rows' => ['The file holds more lines than can be taken in at once.', 'عدد أسطر الملف أكبر من المسموح في المرة الواحدة.'],

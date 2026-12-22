@@ -27,8 +27,10 @@ const columns = computed(() => [
     { key: 'asks', label: t('legal.compliance.markets.asks') },
 ]);
 
-/** Why nothing is told of what a market asks. */
-function silent(line) {
+/** What is not known of a market's law, whatever a contract there asks for. */
+function unknown(line) {
+    if (line.state === 'covered' && line.by_source.some((group) => group.source_class === 'statute')) return null;
+
     const why = [t(`legal.compliance.markets.${line.state === 'covered' ? 'notListed' : line.state}`)];
     if (line.drafts > 0) why.push(t('legal.compliance.markets.drafts', { n: count(line.drafts) }));
 
@@ -39,7 +41,7 @@ const rows = computed(() => props.module.coverage.map((line, index) => ({
     id: index,
     name: said(line.jurisdiction, locale.value, 'name'),
     asked: line.by_source.map((group) => ({ ...group, ...standingOf(group.by_status, props.statuses) })),
-    silent: line.by_source.length === 0 ? silent(line) : null,
+    unknown: unknown(line),
 })));
 </script>
 
@@ -53,7 +55,7 @@ const rows = computed(() => props.module.coverage.map((line, index) => ({
           <span v-if="group.owed > 0">{{ isolateFigures(t('legal.compliance.requirement.metOf', { met: count(group.met), of: count(group.owed) })) }}</span>
           <span v-for="one in group.counts" :key="one.value" class="asks__count">{{ isolateFigures(t('legal.compliance.countOf', { what: wordFor(statuses, one.value, locale), n: count(one.n) })) }}</span>
         </p>
-        <p v-if="row.silent" class="asks asks--silent">{{ isolateFigures(row.silent) }}</p>
+        <p v-if="row.unknown" class="asks asks--unknown">{{ isolateFigures(row.unknown) }}</p>
       </template>
     </DataTable>
   </PageSection>
@@ -63,5 +65,5 @@ const rows = computed(() => props.module.coverage.map((line, index) => ({
 .market { font-weight: 600; color: var(--text); }
 .asks { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-size: 13.5px; line-height: 1.8; }
 .asks__who { flex: 0 0 auto; font-weight: 600; }
-.asks__count, .asks--silent { color: var(--text-muted); }
+.asks__count, .asks--unknown { color: var(--text-muted); }
 </style>

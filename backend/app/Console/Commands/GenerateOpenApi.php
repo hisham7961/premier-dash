@@ -1235,7 +1235,7 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.compliance-workflows.index' => 'The workflows one entity has defined, with their steps and the latest runs of each.',
         'api.v1.legal.entities.compliance-workflows.store' => 'Define a workflow: its steps, who does each, how long after the start each is due, the proof it wants and whether somebody else has to agree.',
         'api.v1.legal.entities.compliance-workflows.update' => 'Change a workflow. Runs already started keep the steps they started with.',
-        'api.v1.legal.entities.compliance-workflows.runs.start' => 'Start a run of a workflow, about a register entry, a requirement or an obligation, or about nothing in particular.',
+        'api.v1.legal.entities.compliance-workflows.runs.start' => 'Start a run of a workflow, about one register entry, one requirement or one obligation, or about nothing in particular. `about` names it, and says only that it is withheld where the reader may not open the area it is in.',
         'api.v1.legal.entities.compliance-workflows.runs.show' => 'One run with every step: its state, due date, proof, who carried it out and who agreed.',
         'api.v1.legal.entities.compliance-workflows.runs.stop' => 'Stop a run, with a reason.',
         'api.v1.legal.entities.compliance-workflows.run-steps.complete' => 'Finish the current step. Refused while the proof it wants is missing; where somebody else has to agree it waits on the approvals list, and this call finishes it once they have.',

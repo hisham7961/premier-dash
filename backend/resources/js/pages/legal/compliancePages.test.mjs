@@ -111,9 +111,10 @@ test('an area sets what is required beside what is held, and lists its entries w
 /** Four markets: one with rules, one nobody has looked into, one still in draft and one nobody has verified. */
 const markets = [
     country('Kuwait', 'الكويت', { rows: [requirement({ status: 'met' }), requirement({ id: 3, status: 'not_met' }), requirement({ id: 4 }), requirement({ id: 5, source_class: 'contract' })] }),
-    country('Germany', 'ألمانيا', { state: 'no_approved_rule_version', drafts: 12 }),
+    country('Germany', 'ألمانيا', { state: 'no_approved_rule_version', drafts: 12, rows: [requirement({ id: 6, source_class: 'contract', status: 'met' })] }),
     country('France', 'فرنسا'),
     country('Oman', 'عُمان', { state: 'market_not_verified' }),
+    country('Bahrain', 'البحرين', { state: 'approved_versions_disagree', rows: [requirement({ id: 7, status: 'met' })] }),
 ];
 
 test('each market says what it asks for, and one nobody has a rule for is not left out', async () => {
@@ -123,9 +124,10 @@ test('each market says what it asks for, and one nobody has a rule for is not le
         const text = at.text();
 
         assert.match(text, /Kuwait\nLaw ?1 of 3 met ?Not assessed: 1 ?Not met: 1\nContract ?0 of 1 met/, 'a law and a contract are never one figure');
-        assert.match(text, /Germany\nNo approved rule covers this market, so what it asks is not known\. Drafts waiting for approval: 12\./);
+        assert.match(text, /Germany\nContract ?1 of 1 met ?\nNo approved rule covers this market, so what its law asks is not known\. Drafts waiting for approval: 12\./, 'a contract that is met says nothing about the law');
         assert.match(text, /France\nApproved rules cover this market\. Nothing has been listed from them yet\./);
-        assert.match(text, /Oman\nNobody has verified that the business sells here, so nothing is listed for it\./);
+        assert.match(text, /Oman\nNobody has verified that the business sells here, so its rules are not applied\./);
+        assert.match(text, /Bahrain\nLaw ?1 of 1 met ?\nTwo approved versions of one rule are both in force today, so nothing is concluded from either\./);
         assert.equal(times(text, 'Germany'), 1, 'the same thing is not said twice on the page');
     });
 });
@@ -331,6 +333,65 @@ test('a comparison that reached no list is not a clear result, and no name is ev
     });
 });
 
+/* ── Workflows ────────────────────────────────────────────────────────────────────────── */
+
+const workflowTool = area({ key: 'compliance_workflows', label: 'Workflows', label_ar: 'مسارات العمل', panels: ['workflows'], record_kinds: [] });
+const workflowWords = {
+    recurrences: [], run_states: [{ value: 'running', label: 'Under way', label_ar: 'جارٍ' }],
+    step_states: [{ value: 'waiting', label: 'Not its turn yet', label_ar: 'لم يحن دورها' }, { value: 'current', label: 'Now', label_ar: 'الآن' }],
+};
+const duty = { id: 9, rule_title: 'Quarterly return', rule_title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31' };
+const step = (id, title, titleAr, state, over = {}) => ({
+    id, position: id, title, title_ar: titleAr, detail: null, state, due_on: '2026-12-25', due_offset_days: 3, owner: null, evidence_wanted: null, needs_approval: false,
+    evidence: [], note: null, carried_out_by: null, carried_out_at: null, approval: null, done_at: null, ...over,
+});
+const runOf = (id, about) => ({
+    id, state: 'running', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
+    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', due_on: '2026-12-25', overdue: false },
+});
+const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
+const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', period_start: null, period_end: null, withheld: true };
+const workflowAnswers = (under) => ({
+    [`${OF}/compliance-modules/compliance_workflows`]: areaPage({ ...workflowTool, requirements: {}, entries: {}, waiting: {} }),
+    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    '/legal/obligations': { data: [duty] },
+    [`${OF}/compliance-workflows`]: () => ({
+        data: [{
+            id: 2, module: 'licences_permits', title: 'Before a return', title_ar: 'قبل الإقرار', purpose: null, status: 'active', recurrence: null, starts_on: null, owner: null,
+            steps: [step(1, 'Gather the figures', 'جمع الأرقام', 'waiting')], running: under().length, runs: under(),
+        }],
+        meta: { legal_entity_id: 1, words: workflowWords },
+    }),
+    [`${OF}/compliance-workflows/runs/4`]: {
+        data: { ...runOf(4, forDuty), stopped_because: null, workflow: { id: 2, title: 'Before a return', title_ar: 'قبل الإقرار' }, steps: [step(1, 'Gather the figures', 'جمع الأرقام', 'current'), step(2, 'Have them read', 'مراجعتها', 'waiting', { evidence_wanted: 'The signed summary' })] },
+        meta: { legal_entity_id: 1, words: workflowWords },
+    },
+});
+
+test('a workflow is started for one duty, counted from a day, and says which duty it is for', async () => {
+    let under = [];
+
+    await look('/legal/controls/compliance_workflows', {
+        ...workflowAnswers(() => under), [`POST ${OF}/compliance-workflows/2/runs`]: () => { under = [runOf(4, forDuty)]; return { data: { ...under[0], steps: [] } }; },
+    }, {}, async (page) => {
+        await page.click('Start it');
+        await page.fill('The duty it is for', '9');
+        assert.match(page.text(), /Left empty, it counts from today\./);
+        await page.fire(page.all('button').findLast((button) => button.text().trim() === 'Start it'), 'click');
+
+        assert.deepEqual(page.asked.find(({ method }) => method === 'POST').body, { legal_obligation_id: 9, started_on: null });
+        assert.match(page.text(), /For Quarterly return, Oct 1 – Dec 31, 2026/);
+        assert.match(page.text(), /Asks for: The signed summary/, 'its steps are open');
+    });
+});
+
+test('a workflow about something in a closed area says so and names nothing', async () => {
+    await look('/legal/controls/compliance_workflows', workflowAnswers(() => [runOf(5, outOfSight)]), {}, async (page) => {
+        assert.match(page.text(), /For something in an area you may not open/);
+        assert.doesNotMatch(page.text(), /•••/);
+    });
+});
+
 /* ── Reports ──────────────────────────────────────────────────────────────────────────── */
 
 const column = (key, type, label, labelAr) => ({ key, type, label, label_ar: labelAr });
@@ -462,8 +523,9 @@ test('in Arabic every page keeps its figures in place and uses the server\'s Ara
 
     await read('/legal/controls', landing({ modules: [area({ entries: { live: 12, expired: 3 }, requirements: { unknown: 2 } })], due: dueItems([dueItem()]), asked: requirements(...rows) }), [/الرخص والتصاريح/, /قانون/, /قاعدة منصة/]);
     await read('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1 } })], held: [missing] }, rows, due: dueItems([dueItem()]) }), [/تصريح تخزين/, /غير موجود/]);
-    await read('/legal/controls/licences_permits', areaAnswers({ page: { panels: ['markets'], follows_the_market: true, coverage: markets } }), [/ألمانيا\nلا توجد قاعدة معتمدة تغطي هذا السوق/, /مسودات تنتظر الاعتماد: 12/]);
+    await read('/legal/controls/licences_permits', areaAnswers({ page: { panels: ['markets'], follows_the_market: true, coverage: markets } }), [/ألمانيا\n.*\nلا توجد قاعدة معتمدة تغطي هذا السوق/, /مسودات تنتظر الاعتماد: 12/]);
     await read('/legal/controls/compliance_reports', reportAnswers({ meta: { undated: 12 } }), [/12 سطراً لا تحمل تاريخاً/, /سطران محجوبان عنك/]);
+    await read('/legal/controls/compliance_workflows', workflowAnswers(() => [runOf(4, forDuty)]), [/يخص الإقرار الربعي، /, /جمع الأرقام/]);
     await read('/legal/controls/legal_cost_forecast', costAnswers(estimated), [/الاتجاه الخطي/, /الأشهر أقل من أن يُحجز بعضها للاختبار/]);
     await read('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: recordPage({ missing: ['permit_number'] }) }, [/الرخصة التجارية 2026/, /رقم التصريح/]);
     await read('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ due_on: '2027-01-31' }) }, [/حيازة تصريح تخزين/, /الجريدة التجريبية/]);

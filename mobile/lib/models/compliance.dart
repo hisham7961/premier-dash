@@ -46,6 +46,12 @@ String together(Strings strings, List<Object?> parts) => [
     if (kept(part).isNotEmpty) kept(part),
 ].join(strings.isArabic ? '، ' : ', ');
 
+/// A duty by its name and its period, because the same one falls due every quarter.
+String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
+  title,
+  formats.range(row['period_start'] as String?, row['period_end'] as String?),
+]);
+
 /// The words for one value of a closed list the server sent.
 String wordFor(Strings strings, Object? list, Object? value) {
   final one = rowsOf(list).where((row) => row['value'] == value).firstOrNull;

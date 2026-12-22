@@ -11,6 +11,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordField;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
+use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\ComplianceRecord;
 use App\Models\Permission;
@@ -365,6 +366,41 @@ final class RegistersTest extends TestCase
 
         // The approvals page carries fingerprints, never the name.
         self::assertStringNotContainsString('A Person', (string) DB::table('approvals')->where('id', $approval)->value('payload'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function decidedKinds(): iterable
+    {
+        foreach (RecordKindRegistry::all() as $key => $kind) {
+            if ($kind->decided) {
+                yield $key => [$key];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('decidedKinds')]
+    public function whoever_asks_for_a_decision_cannot_give_it(string $key): void
+    {
+        $kind = RecordKindRegistry::get($key);
+        $this->rule('aml.covered');
+        $id = $this->record($key, $kind->namesPeople ? '' : 'Fixture entry', $this->valuesFor($kind), [
+            'jurisdiction_id' => $this->country()->id,
+            ...($kind->parent === null ? [] : ['parent_record_id' => $this->ancestor($kind->parent)]),
+            ...($kind->holdsPersonalData() ? ['retain_until' => '2030-01-01'] : []),
+        ]);
+        $approval = (int) $this->actingAs($this->manager())->postJson($this->url("compliance-records/{$id}/decision-request"))->assertCreated()->json('data.decided.approval_id');
+
+        $everything = Permission::query()->pluck('id');
+        $this->manager()->role->permissions()->syncWithoutDetaching($everything);
+        $seen = ['seen_digest' => Approval::query()->findOrFail($approval)->payload_digest];
+
+        $this->actingAs($this->manager()->fresh())->postJson("/api/v1/legal/approvals/{$approval}/approval", $seen)
+            ->assertUnprocessable()->assertJsonPath('problems', ['needs_a_second_person']);
+        $this->reading($id)->assertJsonPath('data.decided.state', 'pending');
+
+        $this->approve($approval);
+        $this->reading($id)->assertJsonPath('data.decided.state', 'approved');
     }
 
     #[Test]

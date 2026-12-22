@@ -983,6 +983,11 @@ const Map<String, String> _en = {
   'legal.compliance.workflow.running': '{n} running',
   'legal.compliance.workflow.runningOne': '1 running',
   'legal.compliance.workflow.start': 'Start it',
+  'legal.compliance.workflow.duty': 'The duty it is for',
+  'legal.compliance.workflow.countedFrom': 'Count its days from',
+  'legal.compliance.workflow.fromToday': 'Left empty, it counts from today.',
+  'legal.compliance.workflow.isFor': 'For {what}',
+  'legal.compliance.workflow.isForHidden': 'For something in an area you may not open',
   'legal.compliance.workflow.started': 'Started.',
   'legal.compliance.workflow.startedOn': 'Started on {date}',
   'legal.compliance.workflow.doneOf': '{done} of {of} steps done',
@@ -1170,11 +1175,10 @@ const Map<String, String> _en = {
   'legal.compliance.markets.market': 'Market',
   'legal.compliance.markets.asks': 'What it asks',
   'legal.compliance.markets.no_approved_rule_version':
-      'No approved rule covers this market, so what it asks is not known.',
-  'legal.compliance.markets.approved_versions_disagree':
-      'Two approved versions of one rule both claim today, so nothing is concluded from either.',
+      'No approved rule covers this market, so what its law asks is not known.',
+  'legal.compliance.markets.approved_versions_disagree': 'Two approved versions of one rule are both in force today, so nothing is concluded from either.',
   'legal.compliance.markets.market_not_verified':
-      'Nobody has verified that the business sells here, so nothing is listed for it.',
+      'Nobody has verified that the business sells here, so its rules are not applied.',
   'legal.compliance.markets.notListed':
       'Approved rules cover this market. Nothing has been listed from them yet.',
   'legal.compliance.markets.drafts': 'Drafts waiting for approval: {n}.',
@@ -4625,6 +4629,11 @@ const Map<String, String> _ar = {
   'legal.compliance.workflow.runningTwo': 'اثنان جاريان',
   'legal.compliance.workflow.runningFew': '{n} جارية',
   'legal.compliance.workflow.start': 'بدء',
+  'legal.compliance.workflow.duty': 'الالتزام الذي يخصه',
+  'legal.compliance.workflow.countedFrom': 'احتساب أيامه من',
+  'legal.compliance.workflow.fromToday': 'إن تُرك فارغاً احتُسبت من اليوم.',
+  'legal.compliance.workflow.isFor': 'يخص {what}',
+  'legal.compliance.workflow.isForHidden': 'يخص أمراً في مجال لا تملك صلاحية الاطلاع عليه',
   'legal.compliance.workflow.started': 'بدأ.',
   'legal.compliance.workflow.startedOn': 'بدأ في {date}',
   'legal.compliance.workflow.doneOf': 'أُنجز {done} من {of} خطوات',
@@ -4831,11 +4840,11 @@ const Map<String, String> _ar = {
   'legal.compliance.markets.market': 'السوق',
   'legal.compliance.markets.asks': 'ما يطلبه',
   'legal.compliance.markets.no_approved_rule_version':
-      'لا توجد قاعدة معتمدة تغطي هذا السوق، فما يطلبه غير معروف.',
+      'لا توجد قاعدة معتمدة تغطي هذا السوق، فما يطلبه قانونه غير معروف.',
   'legal.compliance.markets.approved_versions_disagree':
       'نسختان معتمدتان من قاعدة واحدة تسريان اليوم معاً، فلا يُبنى حكم على أي منهما.',
   'legal.compliance.markets.market_not_verified':
-      'لم يتحقق أحد من أن المنشأة تبيع هنا، فلم يُدرَج له شيء.',
+      'لم يتحقق أحد من أن المنشأة تبيع هنا، فلا تُطبَّق قواعده.',
   'legal.compliance.markets.notListed':
       'توجد قواعد معتمدة تغطي هذا السوق، ولم يُدرَج منها شيء بعد.',
   'legal.compliance.markets.drafts': 'مسودات تنتظر الاعتماد: {n}.',

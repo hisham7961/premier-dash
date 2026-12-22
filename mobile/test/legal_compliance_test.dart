@@ -8,6 +8,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/compliance.dart' show rowsOf;
+import 'package:premier_dashboard/models/json.dart' show mapOf;
 import 'package:premier_dashboard/ui/screens/legal/compliance_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_record_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/compliance_requirement_screen.dart';
@@ -144,6 +145,18 @@ Json _step(int position, String title, String arabic, String state, [Json over =
   ...over,
 };
 
+/// The duty a run is for: the same one falls due every quarter.
+const _duty = {
+  'subject': 'obligation',
+  'id': 9,
+  'module': null,
+  'title': 'Quarterly return',
+  'title_ar': 'الإقرار الربعي',
+  'period_start': '2026-10-01',
+  'period_end': '2026-12-31',
+  'withheld': false,
+};
+
 final _workflows = {
   'data': [
     {
@@ -163,6 +176,7 @@ final _workflows = {
           'id': 1,
           'state': 'running',
           'started_on': '2026-12-01',
+          'about': _duty,
           'done': 1,
           'of': 3,
           'now': {
@@ -183,6 +197,7 @@ final _runAnswer = {
     'id': 1,
     'state': 'running',
     'started_on': '2026-12-01',
+    'about': _duty,
     'stopped_because': null,
     'steps': [
       _step(1, 'Read the list', 'قراءة القائمة', 'done', const {
@@ -1035,6 +1050,54 @@ void main() {
         ('Read the list', null),
         ('Ask for renewals', 5),
       ]);
+    });
+
+    testWidgets('a workflow is started for one duty and says which one it is for', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_workflows'),
+        permissions: writer,
+        answers: panelOf(_workflowTool, {
+          '$of/compliance-workflows': _workflows,
+          '/legal/obligations': {
+            'data': [
+              {..._duty, 'rule_title': 'Quarterly return', 'rule_title_ar': 'الإقرار الربعي'},
+            ],
+          },
+          'POST $of/compliance-workflows/2/runs': _runAnswer,
+        }),
+      );
+      expect(page.says('For Quarterly return, 1 Oct 2026 – 31 Dec 2026'), isTrue);
+
+      await page.tap('Actions');
+      await page.tap('Start it');
+      await page.choose('The duty it is for', 'Quarterly return, 1 Oct 2026 – 31 Dec 2026');
+      expect(page.says('Left empty, it counts from today.'), isTrue);
+      await page.tap('Start it');
+
+      final sent = writesOf(page).single.body! as Json;
+      expect(sent, {'legal_obligation_id': 9, 'started_on': null});
+    });
+
+    testWidgets('a run about something in a closed area says so and names nothing', (tester) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: _run,
+        answers: {
+          '$of/compliance-workflows/runs/1': {
+            ..._runAnswer,
+            'data': {
+              ...mapOf(_runAnswer['data']),
+              'about': {..._duty, 'title': '•••', 'title_ar': '•••', 'withheld': true},
+            },
+          },
+        },
+      );
+
+      expect(page.lines, contains('For something in an area you may not open'));
+      expect(page.says('•••'), isFalse);
     });
 
     testWidgets('a step waiting for approval says so, and later steps wait for it', (tester) async {

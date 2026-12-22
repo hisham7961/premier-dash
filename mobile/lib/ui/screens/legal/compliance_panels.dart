@@ -318,20 +318,21 @@ class _Markets extends StatelessWidget {
         for (final market in rowsOf(area['coverage']))
           RowTile(
             title: said(strings, market['jurisdiction'], 'name'),
-            lines: switch (rowsOf(market['by_source'])) {
-              [] => [_silent(strings, formatsOf(context), market)],
-              final asked => [
-                for (final source in asked)
-                  '${said(strings, source)}: ${standingWords(strings, formatsOf(context), SourceGroup.counted(source, statuses), statuses)}',
-              ],
-            },
+            lines: [
+              for (final source in rowsOf(market['by_source']))
+                '${said(strings, source)}: ${standingWords(strings, formatsOf(context), SourceGroup.counted(source, statuses), statuses)}',
+              if (market['state'] != 'covered' ||
+                  rowsOf(market['by_source'])
+                      .every((source) => source['source_class'] != 'statute'))
+                _unknown(strings, formatsOf(context), market),
+            ],
           ),
       ],
     );
   }
 
-  /// Why nothing is told of what a market asks.
-  static String _silent(Strings strings, Formats formats, Json market) => [
+  /// What is not known of a market's law, whatever a contract there asks for.
+  static String _unknown(Strings strings, Formats formats, Json market) => [
     strings(
       'legal.compliance.markets.${market['state'] == 'covered' ? 'notListed' : market['state']}',
     ),

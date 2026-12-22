@@ -16,6 +16,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\LegalEntity;
+use App\Models\LegalObligation;
 use App\Models\LegalRule;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -227,7 +228,8 @@ return static function (LegalDemoWorld $world): void {
             ['title' => 'Agree the figures', 'title_ar' => 'إقرار الأرقام', 'due_offset_days' => 6, 'needs_approval' => true],
             ['title' => 'Hand the file to the accountant', 'title_ar' => 'تسليم الملف إلى المحاسب', 'due_offset_days' => 9],
         ]])['id'];
-        $run = $write("compliance-workflows/{$flow}/runs");
+        $return = LegalObligation::query()->withoutLegalEntityScope()->where('legal_entity_id', $trading->id)->where('obligation_key', 'like', '%:vat.return')->value('id');
+        $run = $write("compliance-workflows/{$flow}/runs", ['legal_obligation_id' => $return]);
         $write('compliance-workflows/run-steps/'.$run['steps'][0]['id'].'/evidence', ['legal_document_id' => $mandate]);
         $write('compliance-workflows/run-steps/'.$run['steps'][0]['id'].'/completion', ['note' => 'Reconciled to the fils.']);
 

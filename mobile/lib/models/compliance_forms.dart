@@ -687,6 +687,17 @@ Json workflowPayload(Json sent) => {
   ],
 };
 
+/// What this time through is for, and the day its steps are counted from.
+List<Question> startQuestions(Strings strings) => [
+  Question('legal_obligation_id', 'duty', strings('legal.compliance.workflow.duty')),
+  Question(
+    'started_on',
+    'date',
+    strings('legal.compliance.workflow.countedFrom'),
+    help: strings('legal.compliance.workflow.fromToday'),
+  ),
+];
+
 List<Question> stepQuestions(Strings strings) => [
   Question('note', 'note', strings('legal.compliance.workflow.note')),
 ];
