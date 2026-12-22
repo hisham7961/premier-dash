@@ -248,11 +248,36 @@ final readonly class DigitalServices
                 'jurisdiction' => DeterminationView::place($place),
                 'base' => self::added($rows, TaxCurrency::ofTheBooks($currency, $to)),
                 'tax_currency' => $in instanceof TaxCurrency ? $in : null,
+                // That country's own tax, in the currency it is charged in.
+                'estimated' => self::together($parts),
                 'parts' => $parts,
             ],
             'rules' => $rates['rules'],
             'ambiguous' => $rates['ambiguous'],
         ];
+    }
+
+    /** @param  list<array<string, mixed>>  $parts */
+    private static function together(array $parts): Metric
+    {
+        $total = null;
+
+        foreach ($parts as $part) {
+            $money = $part['estimated']->money();
+
+            if ($money === null) {
+                return $part['estimated'];
+            }
+
+            $total = $total === null ? $money : $total->plus($money);
+        }
+
+        return $total === null
+            ? Metric::unavailable(Unavailable::NOTHING_TO_COMPARE, 'Nothing was supplied online there in this period.', [], 'لم تُقدَّم خدمات عبر الإنترنت هناك في هذه الفترة.')
+            : Metric::estimated(
+                $total, 'The approved rate on the services supplied online to customers there.', [],
+                'النسبة المعتمدة على الخدمات المقدَّمة عبر الإنترنت لعملاء هناك.',
+            );
     }
 
     /**

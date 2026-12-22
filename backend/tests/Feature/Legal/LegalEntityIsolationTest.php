@@ -71,8 +71,11 @@ use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
+use App\Models\LegalTaxRefundClaim;
+use App\Models\LegalTaxRefundStep;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
 use App\Models\ProductClaim;
@@ -155,6 +158,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'tax adjustment' => [LegalTaxAdjustment::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
+        yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
+        yield 'tax refund claim' => [LegalTaxRefundClaim::class, 'legal_entity_id'];
+        yield 'tax refund step' => [LegalTaxRefundStep::class, 'legal_entity_id'];
         yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
         yield 'audit run' => [LegalAuditRun::class, 'legal_entity_id'];
         yield 'audit period' => [LegalAuditPeriod::class, 'legal_entity_id'];
@@ -272,6 +278,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->taxCreditFor($entity);
         $this->taxPeriodResultFor($entity);
         $this->taxAdjustmentFor($entity);
+        $this->taxSettlementsFor($entity);
         $this->auditSweepFor($entity);
         $this->productComplianceFileFor($entity, $first);
         $this->documentFor($entity);
@@ -316,6 +323,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->taxCreditFor($entity);
             $this->taxPeriodResultFor($entity);
             $this->taxAdjustmentFor($entity);
+            $this->taxSettlementsFor($entity);
             $this->auditSweepFor($entity);
             $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
             $this->documentFor($entity);
@@ -1144,6 +1152,27 @@ final class LegalEntityIsolationTest extends TestCase
             'eligibility' => LegalTaxCredit::UNCERTAIN,
             'eligibility_basis' => 'Written by the isolation fixture.',
             'eligibility_basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+        ]);
+    }
+
+    /** A payment to an authority, and a claim against one with its first step. */
+    private function taxSettlementsFor(LegalEntity $entity): void
+    {
+        $of = [
+            'legal_entity_id' => $entity->id,
+            // Its own books where it has some: this register is kept from another company's staff too.
+            'company_id' => LegalEntityCompany::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)->value('company_id')
+                ?? Company::query()->withoutGlobalScopes()->value('id'),
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'tax_domain' => 'vat', 'period_from' => '2026-01-01', 'period_to' => '2026-03-31',
+            'amount' => '10', 'currency_code' => 'KWD', 'recorded_at' => now(),
+        ];
+
+        LegalTaxPayment::query()->create([...$of, 'paid_on' => '2026-04-20', 'reference' => 'FIX-'.$entity->id]);
+        $claim = LegalTaxRefundClaim::query()->create([...$of, 'basis' => 'Paid twice, in this fixture.']);
+        LegalTaxRefundStep::query()->create([
+            'claim_id' => $claim->id, 'legal_entity_id' => $entity->id, 'company_id' => $of['company_id'],
+            'state' => LegalTaxRefundStep::PREPARED, 'happened_on' => '2026-04-21', 'recorded_at' => now(),
         ]);
     }
 

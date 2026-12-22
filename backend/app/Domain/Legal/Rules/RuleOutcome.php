@@ -302,6 +302,9 @@ final class RuleOutcome
         self::FILING_REQUIREMENT => [
             'form' => ['text', true],
             'frequency' => ['period', true],
+            // The tax the return is of. With it, what is owed for a period has the day it is due.
+            // An annual information return is of none and leaves it out.
+            'tax' => ['tax_type', false],
             'channel' => ['text', false],
             'first_period_after_registration' => ['boolean', false],
             // The `due_date` rule in this pack that dates this filing, by its key. Optional: most

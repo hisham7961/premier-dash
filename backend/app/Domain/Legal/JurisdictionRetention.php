@@ -130,6 +130,10 @@ final class JurisdictionRetention
         'cross_border_presences',
         'cross_border_determinations',
 
+        // What was paid to an authority of this country and what was asked back from one.
+        'legal_tax_payments',
+        'legal_tax_refund_claims',
+
         /*
          * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
          * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
@@ -205,6 +209,10 @@ final class JurisdictionRetention
         // nobody can identify, which is the same hole a registration without its registrar is.
         'legal_documents' => ['documents', 'legal documents'],
         'legal_correspondence' => ['correspondence', 'letters'],
+
+        // A payment names who was paid, and a claim who was asked to give something back.
+        'legal_tax_payments' => ['tax_payments', 'tax payments'],
+        'legal_tax_refund_claims' => ['tax_refund_claims', 'tax refund claims'],
 
         // A filing names who it was handed to, and a form and a taxonomy who published them. The
         // address of its system goes with an authority, and is counted so that the refusal says so.

@@ -87,7 +87,7 @@ final class VatReturn
         if ($position['tax_currency_problem'] !== null) {
             $why = $position['tax_currency_problem'];
 
-            return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $why->detail, (string) $why->detailAr);
+            return TaxComputation::refused(self::KIND, $from, $to, $currency, 'currency_not_settled', (string) $why->detail, (string) $why->detailAr, (string) $why->reason);
         }
 
         $in ??= TaxCurrency::ofTheBooks($currency, $to);

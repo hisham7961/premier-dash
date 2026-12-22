@@ -265,15 +265,18 @@ final class JurisdictionRetentionTest extends TestCase
              */
             'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_tax_payments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_provisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_refund_claims.authority_id -> legal_authorities' => 'RESTRICT',
+            'legal_tax_refund_claims.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
             // column on a board rather than a fact about the law. The subject still knows, and the
             // guard still counts the task, so an owner is told before it comes to this.
 
             // Where somebody was harmed. The market may be unknown, and once known it stays.
-            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.
@@ -283,6 +286,7 @@ final class JurisdictionRetentionTest extends TestCase
              */
             'legal_taxonomies.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'product_compliance_profiles.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // And its documents detach from a removed regulator rather than going with it: an
@@ -342,6 +346,8 @@ final class JurisdictionRetentionTest extends TestCase
                 'site_certificates' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
+                'tax_payments' => 0,
+                'tax_refund_claims' => 0,
                 'filings' => 0,
                 'forms' => 0,
                 'taxonomies' => 0,

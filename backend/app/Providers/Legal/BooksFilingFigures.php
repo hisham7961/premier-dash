@@ -10,7 +10,9 @@ use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingFigures;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
+use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
+use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\VatReturn;
@@ -19,6 +21,7 @@ use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\Statement;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 
@@ -100,7 +103,7 @@ final class BooksFilingFigures implements FilingFigures
         return $catalogue;
     }
 
-    public function of(array $names, Company $book, string $from, string $to): array
+    public function of(array $names, Company $book, string $from, string $to, ?Jurisdiction $place = null): array
     {
         $figures = [];
         $rules = [];
@@ -108,7 +111,7 @@ final class BooksFilingFigures implements FilingFigures
         foreach (self::byKind($names) as $kind => $asked) {
             [$found, $behind] = match (true) {
                 $kind === self::POSITION => $this->positions($asked, $book, $from, $to),
-                in_array($kind, RuleWorkings::KINDS, true) => $this->worked($kind, $asked, $book, $from, $to),
+                in_array($kind, RuleWorkings::KINDS, true) => $this->worked($kind, $asked, $book, $from, $to, $place),
                 default => $this->stated($kind, $asked, $book, $from, $to),
             };
 
@@ -164,18 +167,64 @@ final class BooksFilingFigures implements FilingFigures
      * @param  list<string>  $asked
      * @return array{0: array<string, Metric>, 1: list<int>}
      */
-    private function worked(string $kind, array $asked, Company $book, string $from, string $to): array
+    private function worked(string $kind, array $asked, Company $book, string $from, string $to, ?Jurisdiction $place): array
     {
         $working = $this->workings->of($kind, $book, $from, $to);
         $figures = [];
 
         foreach ($asked as $name) {
-            $figures[$kind.'.'.$name] = $kind === VatReturn::KIND && $name === 'sales'
-                ? $working->base(VatReturn::OUTPUT_TAX)
-                : $working->figure($name);
+            $figures[$kind.'.'.$name] = match (true) {
+                $place !== null => $this->inPlace($kind, $name, $working, $place, $book, $to),
+                $kind === VatReturn::KIND && $name === 'sales' => $working->base(VatReturn::OUTPUT_TAX),
+                default => $working->figure($name),
+            };
         }
 
         return [$figures, $working->ruleVersionIds()];
+    }
+
+    /**
+     * The figure of the place whose form it is.
+     *
+     * A state's form states that state's tax and never what its neighbours charge beside it. A tax
+     * on value added is worked out for the entity's own country, so another country's form is told
+     * that rather than given a figure of this one's.
+     */
+    private function inPlace(string $kind, string $name, TaxComputation $working, Jurisdiction $place, Company $book, string $to): Metric
+    {
+        $entity = EntityBooks::entityOf($book);
+        $home = $entity instanceof LegalEntity ? $entity->jurisdiction : null;
+
+        // The working says itself why it is not there.
+        if (! $entity instanceof LegalEntity || $home === null || $working->refused !== null) {
+            return $working->figure($name);
+        }
+
+        if ($kind === SalesTaxByPlace::KIND) {
+            return SalesTaxByPlace::chargedBy($working, $place);
+        }
+
+        if ($kind === CorporateTaxComputation::KIND) {
+            $key = CorporateTaxComputation::keyIn(ProfitTaxPlaces::of($entity, $to), $place, $name);
+
+            return $key === null ? self::notWorkedOutThere($place) : $working->figure($key);
+        }
+
+        if ($place->country_code !== $home->country_code) {
+            return self::notWorkedOutThere($place);
+        }
+
+        return $name === 'sales' ? $working->base(VatReturn::OUTPUT_TAX) : $working->figure($name);
+    }
+
+    private static function notWorkedOutThere(Jurisdiction $place): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NO_RATE_RULE_IN_FORCE,
+            'No approved rule works out this tax for '.$place->name.' from these books.',
+            [],
+            'لا توجد قاعدة معتمدة تحتسب هذه الضريبة في '.($place->name_ar ?? $place->name).' من هذه الدفاتر.',
+        );
     }
 
     /**

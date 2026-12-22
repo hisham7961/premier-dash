@@ -15,6 +15,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\Money;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxAdjustment;
 use App\Models\LegalTaxPeriodResult;
@@ -98,6 +99,17 @@ final class CorporateTaxComputation
         }
 
         return new TaxComputation(self::KIND, $from, $to, $currency, [...self::aboutThePeriod($book, $from, $to), ...$lines]);
+    }
+
+    /**
+     * What one place's figure is called in the working: plain for the first, and by its code for any
+     * other. Null where no rule taxes the profit there.
+     */
+    public static function keyIn(ProfitTaxPlaces $places, Jurisdiction $place, string $figure): ?string
+    {
+        $at = array_search((int) $place->id, $places->ids(), true);
+
+        return $at === false ? null : ($at === 0 ? '' : $place->code.':').$figure;
     }
 
     /**

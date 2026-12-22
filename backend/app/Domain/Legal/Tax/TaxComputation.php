@@ -22,7 +22,7 @@ final readonly class TaxComputation
 
     /**
      * @param  list<TaxComputationLine>  $lines
-     * @param  array{key: string, en: string, ar: string}|null  $refused
+     * @param  array{key: string, reason: string, en: string, ar: string}|null  $refused
      * @param  array{en: string, ar: string}|null  $notApplicable  this tax is not one the entity is under
      */
     public function __construct(
@@ -35,9 +35,10 @@ final readonly class TaxComputation
         public ?array $notApplicable = null,
     ) {}
 
-    public static function refused(string $kind, string $from, string $to, ?string $currency, string $key, string $en, string $ar): self
+    /** @param  string  $reason  what is missing, from the one list of what can be */
+    public static function refused(string $kind, string $from, string $to, ?string $currency, string $key, string $en, string $ar, string $reason = Unavailable::NO_RATE_RULE_IN_FORCE): self
     {
-        return new self($kind, $from, $to, $currency, refused: ['key' => $key, 'en' => $en, 'ar' => $ar]);
+        return new self($kind, $from, $to, $currency, refused: ['key' => $key, 'reason' => $reason, 'en' => $en, 'ar' => $ar]);
     }
 
     public function line(string $key): ?TaxComputationLine
@@ -67,7 +68,7 @@ final readonly class TaxComputation
     private function read(string $key, callable $part): Metric
     {
         if ($this->refused !== null) {
-            return Metric::unavailable(Unavailable::NO_RATE_RULE_IN_FORCE, $this->refused['en'], [], $this->refused['ar']);
+            return Metric::unavailable($this->refused['reason'], $this->refused['en'], [], $this->refused['ar']);
         }
 
         if ($this->notApplicable !== null) {

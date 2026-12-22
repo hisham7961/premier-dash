@@ -101,6 +101,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxSettlementController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
@@ -2188,6 +2189,34 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.tax-workings.store');
                 Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
                     ->whereNumber('working')->name('tax-workings.show');
+
+                /*
+                 * What is owed on each tax for each period, what was paid to an authority and what was
+                 * asked back. A person records all of it after the event: no route here pays, files or
+                 * asks for anything.
+                 *
+                 *   `legal.view_financial_exposure`  the balances and the register behind them. What is
+                 *                                    due is also withheld from a reader who may not open
+                 *                                    the return it is on.
+                 *   `legal.manage_obligations`       record a payment, take one off, and carry a claim
+                 *                                    from one step to the next
+                 */
+                Route::get('entities/{entity}/tax-settlements', [LegalTaxSettlementController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-settlements.index');
+                Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                    Route::post('entities/{entity}/tax-payments', [LegalTaxSettlementController::class, 'storePayment'])
+                        ->whereNumber('entity')->name('entities.tax-payments.store');
+                    Route::delete('tax-payments/{payment}', [LegalTaxSettlementController::class, 'withdrawPayment'])
+                        ->whereNumber('payment')->name('tax-payments.destroy');
+                    Route::post('tax-payments/{payment}/document', [LegalTaxSettlementController::class, 'addPaper'])
+                        ->whereNumber('payment')->name('tax-payments.document');
+                    Route::post('entities/{entity}/tax-refund-claims', [LegalTaxSettlementController::class, 'storeClaim'])
+                        ->whereNumber('entity')->name('entities.tax-refund-claims.store');
+                    Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])
+                        ->whereNumber('claim')->name('tax-refund-claims.steps.store');
+                });
 
                 /*
                  * What stands between the profit in the books and the taxable one. A modelled figure

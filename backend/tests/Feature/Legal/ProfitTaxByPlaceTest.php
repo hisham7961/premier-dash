@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -24,6 +25,7 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
+use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\RuleWorkings;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,6 +106,29 @@ final class ProfitTaxByPlaceTest extends TestCase
         self::assertNotContains('1698.000', array_map(
             static fn (TaxComputationLine $line): ?string => $line->amount?->money()?->toResponseString(), $worked->lines,
         ));
+    }
+
+    /** What is handed to one authority, and what is owed to it, is that authority's own tax. */
+    #[Test]
+    public function a_return_to_a_state_states_the_states_tax_and_one_to_the_country_the_countrys(): void
+    {
+        $this->profitTax($this->country, '10');
+        $this->profitTax($this->state, '4');
+        $elsewhere = $this->place('ZZ-S', 'state', 'Southshire', 'الجنوب', (int) $this->country->id);
+        app(LegalEntityContext::class)->resolve($this->owner);
+
+        $due = fn (?Jurisdiction $place): Metric => app(BooksFilingFigures::class)
+            ->of(['corporate_tax.'.Tax::DUE], $this->company, self::FROM, self::TO, $place)['figures']['corporate_tax.'.Tax::DUE];
+
+        self::assertSame(['1200.000', '480.000', '1200.000'], [$due($this->country)->decimal(), $due($this->state)->decimal(), $due(null)->decimal()]);
+        self::assertNull($due($elsewhere)->money());
+        self::assertStringContainsString('Southshire', (string) $due($elsewhere)->detail);
+
+        $rows = collect($this->actingAs($this->owner)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-settlements?company_id='.$this->company->id.'&from='.self::FROM.'&to='.self::TO)
+            ->assertOk()->json('data.balances'))->where('tax', TaxType::CORPORATE_INCOME)->keyBy(static fn (array $row): string => $row['place']['name']);
+
+        self::assertSame(['1200.000', '480.000'], [$rows['Fixtureland']['due']['value'], $rows['Northshire']['due']['value']]);
     }
 
     #[Test]
