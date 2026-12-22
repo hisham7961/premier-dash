@@ -50,6 +50,7 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 
 /**
  * How the companies in view stand with the law: what waits for somebody, what is owed, what it may
@@ -76,6 +77,12 @@ final readonly class ControlTower
 
     /** A deadline this many days out or nearer is "due soon" rather than merely upcoming. */
     public const DUE_SOON_DAYS = 30;
+
+    /** Where the whole of it is read. */
+    public const PAGE = '/legal';
+
+    /** How many of the things that want somebody are named on a page about something else. */
+    private const SHORT_LIST = 4;
 
     /** How many months back the recorded legal cost figures are read over. */
     public const COST_WINDOW_MONTHS = 12;
@@ -250,6 +257,90 @@ final readonly class ControlTower
             'companies' => $companies,
             'places' => $each->places(),
             'coverage_by_kind' => $this->coverageByKind->of($scope),
+        ];
+    }
+
+    /**
+     * What wants somebody, in as few lines as there are, for a page that is about something else.
+     *
+     * Picked out of the answer the tower's own page shows, so that the two cannot differ. The share
+     * of duties met is never here without what is confirmed wrong, nor without its own reason where
+     * there is none.
+     *
+     * @return array<string, mixed>
+     */
+    public function inShort(User $reader, ?CarbonImmutable $asOf = null): array
+    {
+        $whole = $this->figures($asOf, false, null, $reader);
+        $confirmed = count($whole['confirmed_critical']['items']);
+        ['rows' => $rows, 'none' => $none] = $whole['attention'];
+
+        return [
+            'as_of' => $whole['as_of'],
+            'companies' => $whole['scope']['legal_entities'],
+            'confirmed' => $confirmed === 0 ? null : TowerWords::count('confirmed', $confirmed),
+            // Several companies' things are told apart on the tower's own page.
+            'rows' => array_map(static fn (array $row): array => [
+                ...Arr::only($row, ['key', 'pressing', 'said']),
+                'link' => $row['link'] ?? (count($row['companies']) === 1 ? $row['companies'][0]['link'] : null) ?? self::PAGE,
+            ], array_slice($rows, 0, self::SHORT_LIST)),
+            'more' => max(0, count($rows) - self::SHORT_LIST),
+            'none' => $rows === [] && $confirmed === 0 ? $none : null,
+            'met' => Arr::except($whole['figures']['compliance_score']->jsonSerialize(), ['meta']),
+            'link' => self::PAGE,
+        ];
+    }
+
+    /**
+     * What the records of these companies lack, by company, without the figures around it.
+     *
+     * For the page that says how good the data is. These are the readings the figures above are made
+     * of, under the same switches, so that the two pages cannot tell two stories.
+     *
+     * @return array{
+     *     companies: list<array{
+     *         id: int, name: string, name_ar: string, books: list<int>,
+     *         duties: array<string, int>,
+     *         places: list<Jurisdiction>,
+     *         asked: int, missing: list<array<string, string>>,
+     *         closing: array{held_back: int, not_known: int}|null,
+     *     }>,
+     *     changes: Metric,
+     * }
+     */
+    public function lacking(User $reader, ?CarbonImmutable $asOf = null): array
+    {
+        $scope = TowerScope::read($asOf ?? CarbonImmutable::now(), $reader, false);
+        $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
+        $record = $this->completeness->of($scope);
+        $missing = array_column($record['figure']->meta['missing_fields'], 'missing_fields', 'id');
+        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...))['companies'];
+        $companies = [];
+
+        foreach ($scope->entities as $id => $entity) {
+            // Proof is asked of every duty above, and not only of those that came due in the year.
+            $books = array_filter(
+                isset($readiness[$id]) ? $readiness[$id]->meta['inputs'] : [],
+                static fn (array $one): bool => $one['id'] !== ReadinessForAudit::PROOF,
+            );
+
+            $companies[] = [
+                ...TowerScope::named($entity),
+                'books' => EntityBooks::verifiedCompanies($entity),
+                'duties' => $duties->told(entityId: (int) $id),
+                'places' => $scope->placesOf($entity),
+                'asked' => (int) $record['companies'][$id]->meta['denominator'],
+                'missing' => $missing[$id] ?? [],
+                'closing' => $books === [] ? null : [
+                    'held_back' => array_sum(array_column($books, 'of')) - array_sum(array_column($books, 'met')),
+                    'not_known' => array_sum(array_column($books, 'unknown')),
+                ],
+            ];
+        }
+
+        return [
+            'companies' => $companies,
+            'changes' => $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => ['changes' => $this->changes->of($on)])['changes'],
         ];
     }
 

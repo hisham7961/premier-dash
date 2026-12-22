@@ -11979,6 +11979,7 @@ export default {
         groupLabel: 'أي الحالات تُعرض',
         affects: 'يؤثر في',
         remediation: 'ما العمل حيالها',
+        open: 'افتح الصفحة التي يُعالَج فيها',
         lastVerified: 'آخر تحقق {at}',
         whyNoScore: 'لماذا لا توجد درجة جودة',
         group: {
@@ -12020,6 +12021,9 @@ export default {
             many: '{n} مثالاً مسجلاً',
             other: '{n} مثال مسجل',
         },
+        dataset: {
+            legal_records: 'السجلات القانونية',
+        },
         evidence: {
             table: 'الجدول',
             examples: 'أمثلة',
@@ -12046,6 +12050,16 @@ export default {
             quantity_excluded: 'الكمية المستثناة',
             state: 'الحالة',
             currency_code: 'العملة',
+            duties: 'الالتزامات',
+            past_their_day: 'فات موعدها',
+            could_not_be_decided: 'تعذّر البتّ فيها',
+            places: 'الأماكن',
+            places_without_rules: 'بلا قواعد معتمدة',
+            changes_waiting: 'تنتظر قراراً',
+            details_asked: 'البيانات التي يجب أن يحملها السجل',
+            details_missing: 'البيانات الناقصة',
+            held_back: 'ما يوقف الإقفال',
+            not_known: 'ما تعذّرت معرفته',
         },
     },
 

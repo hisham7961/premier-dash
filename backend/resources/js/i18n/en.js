@@ -11402,6 +11402,7 @@ export default {
         groupLabel: 'Which conditions to show',
         affects: 'Affects',
         remediation: 'What to do about it',
+        open: 'Open the page it is put right on',
         lastVerified: 'Last verified {at}',
         whyNoScore: 'Why there is no quality score',
         group: {
@@ -11439,6 +11440,9 @@ export default {
             one: '{n} example recorded',
             other: '{n} examples recorded',
         },
+        dataset: {
+            legal_records: 'Legal records',
+        },
         evidence: {
             table: 'Table',
             examples: 'Examples',
@@ -11465,6 +11469,16 @@ export default {
             quantity_excluded: 'Quantity left out',
             state: 'State',
             currency_code: 'Currency',
+            duties: 'Duties',
+            past_their_day: 'Past their day',
+            could_not_be_decided: 'Could not be decided',
+            places: 'Places',
+            places_without_rules: 'Without approved rules',
+            changes_waiting: 'Waiting for a decision',
+            details_asked: 'Details the record has to hold',
+            details_missing: 'Missing details',
+            held_back: 'Holding the close back',
+            not_known: 'Could not be told',
         },
     },
 

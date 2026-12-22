@@ -58,6 +58,7 @@ use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
+use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
@@ -76,6 +77,7 @@ use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
+use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Queue;
@@ -141,6 +143,9 @@ class LegalServiceProvider extends ServiceProvider
 
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
+
+        // The data quality page asks what the legal records lack, and may not read them itself.
+        $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
 
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);

@@ -39,6 +39,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'legal/legal_links.dart';
 
 /// Worst first, `healthy` last: it is the longest list and the least interesting. The same
 /// order the web screen reads them in, so learning one client teaches the other.
@@ -157,6 +158,7 @@ class _DataQualityScreenState extends State<DataQualityScreen> {
           severity: _severity,
           refreshedAt: _refreshedAt,
           onFilters: _openFilters,
+          open: (link) => legalLink(context, link, auth: widget.auth, filters: widget.filters),
         ),
       ),
     );
@@ -171,6 +173,7 @@ class _Body extends StatelessWidget {
     required this.severity,
     required this.refreshedAt,
     required this.onFilters,
+    required this.open,
   });
 
   final Map<String, dynamic> report;
@@ -179,6 +182,9 @@ class _Body extends StatelessWidget {
   final String? severity;
   final DateTime? refreshedAt;
   final VoidCallback onFilters;
+
+  /// Opens the page a finding is put right on. Null where this reader has none.
+  final VoidCallback? Function(String? link) open;
 
   @override
   Widget build(BuildContext context) {
@@ -319,7 +325,7 @@ class _Body extends StatelessWidget {
           for (final row in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: _FindingCard(row: row, group: group),
+              child: _FindingCard(row: row, group: group, open: open(row['link'] as String?)),
             ),
 
         // Why there is no score, printed once, at the foot, where a reader who went looking
@@ -483,10 +489,13 @@ class _SelectionBar extends StatelessWidget {
 /// One finding: how bad it is and what it is, on the face of the card; everything else behind
 /// one tap.
 class _FindingCard extends StatelessWidget {
-  const _FindingCard({required this.row, required this.group});
+  const _FindingCard({required this.row, required this.group, this.open});
 
   final Map<String, dynamic> row;
   final String group;
+
+  /// The page the finding is put right on, where it names one.
+  final VoidCallback? open;
 
   @override
   Widget build(BuildContext context) {
@@ -506,7 +515,7 @@ class _FindingCard extends StatelessWidget {
     final where = [
       row['company'],
       row['connection'],
-      row['dataset'],
+      if (row['dataset'] case final String dataset) strings.or('quality.dataset.$dataset', dataset),
     ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
     return Card(
@@ -629,6 +638,12 @@ class _FindingCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+
+          if (open case final go?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(onPressed: go, child: Text(strings('quality.open'))),
             ),
 
           if (row['last_verified_at'] case final String verified when verified.isNotEmpty)

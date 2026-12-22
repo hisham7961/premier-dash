@@ -15,6 +15,7 @@ declare(strict_types=1);
 return [
     'withheld' => 'Your access does not cover this.',
     'nobody_in_view' => 'No registered company is in view.',
+    'confirmed' => '{1} One breach is confirmed.|[2,*] :count breaches are confirmed.',
 
     'amounts' => [
         'recorded' => 'Recorded',
