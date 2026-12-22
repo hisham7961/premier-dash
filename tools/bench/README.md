@@ -80,7 +80,7 @@ to measure the shape of a query, never to demonstrate that history is obtainable
 | Option | Default | |
 |---|---|---|
 | `--database` | `premier_bench` | Must contain `bench` or `perf`, or `--force` |
-| `--fresh` | off | Truncate first |
+| `--fresh` | off | Accepted and not needed: a load wants a new database, because an audit trail cannot be emptied |
 | `--orders` | 60000 | Per company |
 | `--invoices` | 75000 | Per company |
 | `--payments` | 90000 | Per company |
@@ -97,7 +97,7 @@ upcoming renewals and the stockout scan — look **forward** from today. A datas
 year in the past makes all three measure how fast the product reports an empty future. Volumes do
 not depend on it, only the spread of dates, so two runs on different days stay comparable.
 
-It truncates tables, so the database name has to say what it is. That check is the only thing
+It fills a whole database, so the database name has to say what it is. That check is the only thing
 standing between the script and someone's real mirror.
 
 ## `api.php` — the measurement
