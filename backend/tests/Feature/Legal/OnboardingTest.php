@@ -131,7 +131,16 @@ final class OnboardingTest extends TestCase
         $id = $this->begin(['way_in' => 'without_odoo', 'name' => 'Example Consulting', 'country_code' => 'AE'])->json('data.entity.id');
         $reader = $this->readerOf(LegalEntity::query()->withoutGlobalScopes()->findOrFail($id));
 
-        $this->actingAs($reader)->getJson('/api/v1/legal/entities/'.$id.'/onboarding?entities=all')->assertOk();
+        $url = '/api/v1/legal/entities/'.$id.'/onboarding?entities=all';
+
+        foreach (['identity' => 'The registrar is closed', 'ownership' => 'Waiting for Example Partner'] as $step => $note) {
+            $this->actingAs($this->clerk)->patchJson($url, ['step' => $step, 'state' => 'later', 'note' => $note])->assertOk();
+        }
+
+        // A note beside the owners may name one of them, and says that it is withheld.
+        $read = array_column($this->actingAs($reader)->getJson($url)->assertOk()->json('data.steps'), null, 'key');
+        $this->assertSame(['The registrar is closed', false], [$read['identity']['note'], $read['identity']['note_masked']]);
+        $this->assertSame([null, true], [$read['ownership']['note'], $read['ownership']['note_masked']]);
         $this->actingAs($reader)->patchJson('/api/v1/legal/entities/'.$id.'/onboarding?entities=all', ['step' => 'identity', 'state' => 'done'])->assertForbidden();
         $this->actingAs($reader)->postJson('/api/v1/legal/onboarding', ['way_in' => 'planned', 'name' => 'X', 'country_code' => 'AE'])->assertForbidden();
     }

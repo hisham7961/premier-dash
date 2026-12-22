@@ -34,6 +34,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class EntityActs
 {
+    /** What a request to enter a proof says it will enter, for whoever decides or carries it out. */
+    private const SAID_BY_A_PROOF = ['outcome', 'external_party', 'filed_on', 'registered_on', 'authority_reference', 'instrument_kind', 'requirement'];
+
     private function __construct(private bool $mayReadParties, private EntityRecords $records) {}
 
     public static function for(?User $reader): self
@@ -394,16 +397,60 @@ final readonly class EntityActs
     {
         $drafts = $acts->where('record_state', LegalGovernanceAct::DRAFTED)->map(static fn (LegalGovernanceAct $act): int => (int) $act->id);
 
-        return $drafts->isEmpty() ? collect() : Approval::query()
-            ->forOperation(ApprovalOperation::GOVERNANCE_ACT_RECORD)
-            ->where('subject_type', 'legal_governance_act')
-            ->whereIn('subject_id', $drafts->all())
+        return $drafts->isEmpty() ? collect() : self::open(ApprovalOperation::GOVERNANCE_ACT_RECORD, 'legal_governance_act', $drafts->all())
+            ->keyBy('subject_id');
+    }
+
+    /**
+     * Requests somebody has still to decide or to carry out, the oldest first.
+     *
+     * @param  array<array-key, int>  $subjects
+     * @return Collection<int, Approval>
+     */
+    private static function open(string $operation, string $subject, array $subjects): Collection
+    {
+        return Approval::query()
+            ->forOperation($operation)
+            ->where('subject_type', $subject)
+            ->whereIn('subject_id', $subjects)
             ->whereIn('status', [Approval::PENDING, Approval::APPROVED])
             ->whereNull('consumed_at')
             ->where(static fn ($open) => $open->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->orderBy('id')
-            ->get()->toBase()
-            ->keyBy('subject_id');
+            ->get()->toBase();
+    }
+
+    /**
+     * What has been asked for about a decision on record and not been done yet: to enter what an
+     * authority did, to take one of those back, or to take the decision itself back.
+     *
+     * Its words are under the same mask as the decision's own.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function requests(LegalGovernanceAct $act): array
+    {
+        $masked = $this->isMasked($act);
+        $proofs = $act->registrations->keyBy('id');
+        $line = static fn (string $does, Approval $asked, array $more): array => [
+            'does' => $does, 'approval_id' => (int) $asked->id, 'status' => $asked->status, 'registration_id' => null, 'reason' => null, 'says' => null, ...$more,
+        ];
+
+        return [
+            ...self::open(ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST, 'legal_governance_act', [(int) $act->id])
+                ->map(static fn (Approval $asked): array => $line('attest', $asked, [
+                    'says' => $masked ? null : array_intersect_key((array) $asked->payload, array_flip(self::SAID_BY_A_PROOF)),
+                ])),
+            ...self::open(ApprovalOperation::GOVERNANCE_ACT_WITHDRAW, 'legal_governance_act', [(int) $act->id])
+                ->map(static fn (Approval $asked): array => $line('withdraw', $asked, [
+                    'reason' => $masked ? null : $act->withdrawal_asked_because,
+                ])),
+            ...self::open(ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW, 'legal_governance_act_registration', $proofs->keys()->all())
+                ->map(static fn (Approval $asked): array => $line('withdraw_proof', $asked, [
+                    'registration_id' => (int) $asked->subject_id,
+                    'reason' => $masked ? null : $proofs->get($asked->subject_id)?->withdrawal_asked_because,
+                ])),
+        ];
     }
 
     /**

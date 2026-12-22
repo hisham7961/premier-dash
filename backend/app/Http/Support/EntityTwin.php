@@ -19,6 +19,7 @@ use App\Domain\Legal\Profile\FiscalPeriod;
 use App\Domain\Legal\Profile\Gap;
 use App\Domain\Legal\Profile\MinimumEvidence;
 use App\Domain\Legal\Profile\OwnershipRegister;
+use App\Domain\Legal\Profile\PlaceRegister;
 use App\Domain\Legal\Profile\RecordKind;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -333,9 +334,7 @@ final readonly class EntityTwin
             RecordKind::ESTABLISHMENT => $places->filter(static fn (LegalEntityEstablishment $row): bool => RecordKind::ofPlace($row) === RecordKind::ESTABLISHMENT)->map($place)->values()->all(),
             // Under the reader's own companies. Where the ERP counts stock is evidence of a place
             // and is not one, so each says which recorded place it stands for, or that none does.
-            RecordKind::WAREHOUSE => Warehouse::query()
-                ->whereIn('company_id', $links->filter(static fn (LegalEntityCompany $link): bool => $link->isVerified())->pluck('company_id'))
-                ->orderBy('name')->get()
+            RecordKind::WAREHOUSE => PlaceRegister::warehousesOf($day->entity)
                 ->map(static fn (Warehouse $warehouse): array => [
                     'id' => (int) $warehouse->id, 'name' => $warehouse->name, 'name_ar' => null,
                     'company_id' => (int) $warehouse->company_id,
