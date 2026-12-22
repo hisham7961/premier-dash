@@ -1933,6 +1933,7 @@ export default {
             },
             nameWithheld: 'العنوان محجوب',
             suggested: '{kind}، نوع مقترح من نصه',
+            unrecognised: 'لم يُعرف نوعه من نصه',
             ends: {
                 none: 'دون تاريخ انتهاء',
                 unconfirmed: 'قُرئ من المستند ولم يؤكده أحد',

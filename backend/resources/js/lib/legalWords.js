@@ -34,6 +34,13 @@ export function viewOf(views, filters) {
         .sort(([, a], [, b]) => Object.keys(b).length - Object.keys(a).length)[0]?.[0] ?? null;
 }
 
+/** What a paper is, and whether anybody has settled it. `kind` is the name of its classification. */
+export function kindText(row, kind, t) {
+    if (!row.classification_is_suggested) return kind;
+
+    return row.classification === 'unclassified' ? t('legal.document.unrecognised') : t('legal.document.suggested', { kind });
+}
+
 /** What became of a paper's file, as the last part of its key in `legal.document.file`. */
 export const fileKey = (row) => (row?.bytes_discarded_at ? 'removed' : row?.extraction_state ?? 'none');
 

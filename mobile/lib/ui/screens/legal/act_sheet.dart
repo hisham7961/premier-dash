@@ -1,0 +1,796 @@
+/// What a person does something from in the Legal & Compliance Center: the sheet that asks for what
+/// an act needs, the button that does it once, and why the server would not.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/api_client.dart';
+import '../../../core/formats.dart';
+import '../../../data/file_source.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/choice_menu.dart';
+import '../../widgets/figure_text.dart';
+import '../../widgets/primitives.dart';
+
+Formats formatsOf(BuildContext context) => Formats(Localizations.localeOf(context).languageCode);
+
+/// Opens a record as a page of its own, over the one it was opened from.
+Future<T?> openPage<T>(BuildContext context, Widget page) =>
+    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
+
+void sayDone(BuildContext context, String words) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(words)));
+
+Color? toneColor(BuildContext context, Urgency? tone) {
+  final colors = PremierColors.of(context);
+
+  return switch (tone) {
+    Urgency.danger => colors.negative,
+    Urgency.warning => colors.warning,
+    Urgency.info => colors.info,
+    null => null,
+  };
+}
+
+/// Why the server would not do something, as sentences for the person who asked. Never empty.
+///
+/// It answers in one of four shapes: a sentence for each problem in both languages, the name of each
+/// problem, which `legal.problem` has the words for, one message in both, or a line for each field it
+/// would not take, already in the reader's language.
+List<String> refusalsOf(Strings strings, ApiException cause) {
+  if (cause.isOffline) return [strings('legal.frame.refusedOffline')];
+
+  final said = {
+    for (final words in cause.details) strings.isArabic ? words.ar : words.en,
+    for (final words in rowsOf(cause.payload['refusals']))
+      ?inLanguage(strings, words['en'], words['ar']),
+  };
+  if (said.isNotEmpty) return said.toList();
+
+  final known = {
+    for (final problem in cause.problems)
+      strings.or(
+        'legal.problem.$problem',
+        strings.or('legal.problem.${problem.split(':').first}', ''),
+      ),
+  }..remove('');
+  if (known.isNotEmpty) return known.toList();
+
+  if (cause.payload['message_ar'] != null) {
+    return [?inLanguage(strings, cause.payload['message'], cause.payload['message_ar'])];
+  }
+
+  final fields = {for (final messages in cause.errors.values) ...messages};
+  if (fields.isNotEmpty) return fields.toList();
+
+  return [
+    strings(cause.isForbidden ? 'legal.frame.refusedForbidden' : 'legal.frame.refusedUnknown'),
+  ];
+}
+
+/// One thing a person does on a page: whether it is under way, and why it was not done.
+mixin Acts<W extends StatefulWidget> on State<W> {
+  bool busy = false;
+  List<String> refusals = const [];
+
+  /// The last refusal whole, for what a page can offer because of it.
+  ApiException? refused;
+
+  /// Runs it once, however often the button is pressed. True when it was done.
+  Future<bool> act(Future<void> Function() work) async {
+    if (busy) return false;
+
+    setState(() {
+      busy = true;
+      refusals = const [];
+      refused = null;
+    });
+
+    try {
+      await work();
+
+      return true;
+    } on ApiException catch (cause) {
+      if (mounted) {
+        setState(() {
+          refusals = refusalsOf(Strings.of(context), cause);
+          refused = cause;
+        });
+      }
+
+      return false;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+}
+
+/// Words that change how the rest of a page is read, or say why something was not done.
+class NoteBox extends StatelessWidget {
+  const NoteBox({super.key, this.tone, this.title, this.lines = const [], this.action});
+
+  final Urgency? tone;
+  final String? title;
+  final List<String> lines;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = PremierColors.of(context);
+    final color = toneColor(context, tone) ?? colors.muted;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.32)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          if (title case final words?) ProseText(words, style: theme.textTheme.titleMedium),
+          for (final line in lines)
+            ProseText(line, style: theme.textTheme.bodyMedium?.copyWith(color: colors.text)),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
+class RefusalNote extends StatelessWidget {
+  const RefusalNote(this.reasons, {super.key});
+
+  final List<String> reasons;
+
+  @override
+  Widget build(BuildContext context) => reasons.isEmpty
+      ? const SizedBox.shrink()
+      : Semantics(
+          liveRegion: true,
+          child: NoteBox(tone: Urgency.danger, lines: reasons),
+        );
+}
+
+/// A sheet a person acts from, and what it answered with. Null when it was put away.
+Future<T?> showSheet<T>(BuildContext context, Widget sheet) => showModalBottomSheet<T>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => sheet,
+);
+
+/// What will happen, the questions it needs answered, and the button that does it. A refusal is
+/// shown over the button and what was written stays.
+class ActSheet extends StatelessWidget {
+  const ActSheet({
+    super.key,
+    required this.title,
+    required this.action,
+    required this.onDone,
+    required this.busy,
+    required this.refusals,
+    this.body,
+    this.children = const [],
+    this.danger = false,
+    this.other,
+    this.doing,
+  });
+
+  final String title;
+  final String? body;
+  final String action;
+
+  /// Said while it is under way, where that takes longer than a moment.
+  final String? doing;
+
+  /// Null while there is not enough to go on.
+  final VoidCallback? onDone;
+  final bool busy;
+  final List<String> refusals;
+  final List<Widget> children;
+
+  /// What it does is not undone by doing something else afterwards.
+  final bool danger;
+
+  /// A second way to answer, under the first.
+  final Widget? other;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+        children: [
+          Text(title, style: theme.textTheme.titleLarge),
+          if (body case final words?) ...[
+            const SizedBox(height: 4),
+            ProseText(words, style: theme.textTheme.bodyMedium),
+          ],
+          const SizedBox(height: 16),
+          for (final child in children) ...[child, const SizedBox(height: 12)],
+          if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
+          if (doing case final words? when busy) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 6),
+            Text(words, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 12),
+          ],
+          FilledButton(
+            style: danger
+                ? FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
+                  )
+                : null,
+            onPressed: busy ? null : onDone,
+            child: Text(action, textAlign: TextAlign.center),
+          ),
+          if (other case final second?) ...[const SizedBox(height: 8), second],
+          const SizedBox(height: 4),
+          TextButton(
+            onPressed: busy ? null : () => Navigator.of(context).pop(),
+            child: Text(strings('app.cancel')),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── What a form asks for ───
+
+/// A field that opens something to choose from, drawn like the ones that are typed in.
+class PressField extends StatelessWidget {
+  const PressField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.hint,
+    this.error,
+    this.icon = Icons.expand_more_rounded,
+    this.onClear,
+  });
+
+  final String label;
+
+  /// What was chosen, or null while nothing is.
+  final String? value;
+  final VoidCallback? onTap;
+  final String? hint;
+  final String? error;
+  final IconData icon;
+
+  /// Null where an answer cannot be taken back.
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: InputDecorator(
+          isEmpty: value == null,
+          decoration: InputDecoration(
+            labelText: label,
+            helperText: switch (hint) {
+              null => null,
+              final words => strings.isArabic ? isolateFiguresInProse(words) : words,
+            },
+            helperMaxLines: 6,
+            errorText: error,
+            errorMaxLines: 4,
+            suffixIcon: value == null || onClear == null
+                ? Icon(icon, size: 20)
+                : IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                    tooltip: strings('app.clear'),
+                    onPressed: onClear,
+                  ),
+          ),
+          child: switch (value) {
+            null => null,
+            final words => Text(words, style: Theme.of(context).textTheme.bodyLarge),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// `2026-07-15`, the day a calendar gave.
+String isoDay(DateTime day) =>
+    '${day.year.toString().padLeft(4, '0')}-'
+    '${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}';
+
+/// A day, chosen from a calendar. It can be left empty unless it is [required].
+class DayField extends StatelessWidget {
+  const DayField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.hint,
+    this.error,
+    this.required = false,
+    this.from,
+    this.to,
+  });
+
+  final String label;
+
+  /// `2026-07-15`, or null while no day is chosen.
+  final String? value;
+  final ValueChanged<String?> onChanged;
+  final String? hint;
+  final String? error;
+  final bool required;
+
+  /// The first and the last day that make sense for it. A paper can be older than anybody here and
+  /// can run for a generation.
+  final DateTime? from;
+  final DateTime? to;
+
+  Future<void> _choose(BuildContext context) async {
+    final today = Formats.toBusiness(DateTime.now());
+    final here = DateTime.utc(today.year, today.month, today.day);
+    final first = from ?? DateTime.utc(1950);
+    final last = to ?? DateTime.utc(here.year + 60, 12, 31);
+    final chosen = DateTime.tryParse('${value ?? ''}T00:00:00Z');
+    final opened = [chosen, here, first].firstWhere(
+      (day) => day != null && !day.isBefore(first) && !day.isAfter(last),
+      orElse: () => first,
+    );
+
+    final day = await showDatePicker(
+      context: context,
+      initialDate: opened,
+      firstDate: first,
+      lastDate: last,
+    );
+
+    if (day != null) onChanged(isoDay(day));
+  }
+
+  @override
+  Widget build(BuildContext context) => PressField(
+    label: label,
+    value: value == null ? null : formatsOf(context).date(value),
+    hint: hint,
+    error: error,
+    icon: Icons.calendar_today_rounded,
+    onTap: () => _choose(context),
+    onClear: required ? null : () => onChanged(null),
+  );
+}
+
+/// Words, written in whichever direction they turn out to run.
+class WordsField extends StatefulWidget {
+  const WordsField({
+    super.key,
+    required this.label,
+    required this.onChanged,
+    this.value = '',
+    this.hint,
+    this.error,
+    this.lines = 1,
+    this.number = false,
+  });
+
+  final String label;
+
+  /// What it opens with. What is written afterwards is the field's own.
+  final String value;
+  final ValueChanged<String> onChanged;
+  final String? hint;
+  final String? error;
+  final int lines;
+  final bool number;
+
+  @override
+  State<WordsField> createState() => _WordsFieldState();
+}
+
+class _WordsFieldState extends State<WordsField> {
+  late final _words = TextEditingController(text: widget.value);
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _words,
+    builder: (context, written, _) => TextField(
+      controller: _words,
+      onChanged: widget.onChanged,
+      minLines: widget.lines,
+      maxLines: widget.lines == 1 ? 1 : widget.lines + 6,
+      keyboardType: widget.number
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : widget.lines == 1
+          ? null
+          : TextInputType.multiline,
+      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
+      decoration: InputDecoration(
+        labelText: widget.label,
+        alignLabelWithHint: widget.lines > 1,
+        helperText: widget.hint,
+        helperMaxLines: 6,
+        errorText: widget.error,
+        errorMaxLines: 4,
+      ),
+    ),
+  );
+}
+
+/// One of several things, from a list too long or too wordy for a menu.
+class ChoiceField extends StatelessWidget {
+  const ChoiceField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+    this.hint,
+    this.error,
+    this.required = false,
+  });
+
+  final String label;
+  final String? value;
+
+  /// Each with its name and, where a name does not tell it from the others, a line that does.
+  final List<(String, String, String?)> choices;
+  final ValueChanged<String?> onChanged;
+  final String? hint;
+  final String? error;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) => PressField(
+    label: label,
+    value: [
+      for (final (key, name, _) in choices)
+        if (key == value) name,
+    ].firstOrNull,
+    hint: hint,
+    error: error,
+    onTap: choices.isEmpty
+        ? null
+        : () async {
+            final chosen = await showChoiceSheet<String>(
+              context,
+              title: label,
+              value: value,
+              choices: choices,
+            );
+            if (chosen != null) onChanged(chosen);
+          },
+    onClear: required ? null : () => onChanged(null),
+  );
+}
+
+/// A file, from this phone's own or photographed now.
+class FileField extends StatelessWidget {
+  const FileField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.kinds,
+    required this.onChanged,
+    this.hint,
+    this.error,
+  });
+
+  final String label;
+  final ChosenFile? value;
+
+  /// The extensions the server takes, as it lists them.
+  final List<String> kinds;
+  final ValueChanged<ChosenFile> onChanged;
+  final String? hint;
+  final String? error;
+
+  Future<void> _take(Future<ChosenFile?> Function() way) async {
+    final chosen = await way();
+    if (chosen != null) onChanged(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final source = FileSource.instance;
+    final pictures = kinds.contains('jpg') && source.hasCamera;
+    final side = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 44),
+      padding: const EdgeInsets.symmetric(horizontal: 13),
+    );
+
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        contentPadding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+        helperText: switch (hint) {
+          null => null,
+          final words => strings.isArabic ? isolateFiguresInProse(words) : words,
+        },
+        helperMaxLines: 6,
+        errorText: error,
+        errorMaxLines: 4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          if (value case final chosen?)
+            FigureRow(
+              start: Text(isolated(chosen.name), style: theme.textTheme.bodyLarge),
+              end: Text(
+                formatsOf(context).fileSize(chosen.bytes),
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (pictures)
+                OutlinedButton.icon(
+                  style: side,
+                  onPressed: () => _take(source.photograph),
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                  label: Text(strings('legal.document.upload.camera')),
+                ),
+              OutlinedButton.icon(
+                style: side,
+                onPressed: () => _take(() => source.choose(kinds)),
+                icon: const Icon(Icons.folder_open_rounded, size: 18),
+                label: Text(strings('legal.document.upload.files')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _Asks { words, day, choice, yes, file }
+
+/// One thing a [FormSheet] asks for.
+class FormAsk {
+  const FormAsk.words(
+    this.name,
+    this.label, {
+    this.hint,
+    this.required = false,
+    this.lines = 1,
+    this.number = false,
+  }) : _kind = _Asks.words,
+       choices = const [],
+       kinds = const [],
+       from = null,
+       to = null;
+
+  const FormAsk.day(this.name, this.label, {this.hint, this.required = false, this.from, this.to})
+    : _kind = _Asks.day,
+      choices = const [],
+      kinds = const [],
+      lines = 1,
+      number = false;
+
+  const FormAsk.choice(this.name, this.label, this.choices, {this.hint, this.required = false})
+    : _kind = _Asks.choice,
+      kinds = const [],
+      lines = 1,
+      number = false,
+      from = null,
+      to = null;
+
+  const FormAsk.yes(this.name, this.label, {this.hint})
+    : _kind = _Asks.yes,
+      required = false,
+      choices = const [],
+      kinds = const [],
+      lines = 1,
+      number = false,
+      from = null,
+      to = null;
+
+  /// Answered with a [ChosenFile].
+  const FormAsk.file(this.name, this.label, this.kinds, {this.hint, this.required = false})
+    : _kind = _Asks.file,
+      choices = const [],
+      lines = 1,
+      number = false,
+      from = null,
+      to = null;
+
+  final _Asks _kind;
+  final String name;
+  final String label;
+  final String? hint;
+  final bool required;
+  final List<(String, String, String?)> choices;
+  final List<String> kinds;
+  final int lines;
+  final bool number;
+  final DateTime? from;
+  final DateTime? to;
+
+  /// This question, as a field that holds [value].
+  Widget field(Object? value, ValueChanged<Object?> onChanged, {String? error}) => switch (_kind) {
+    _Asks.words => WordsField(
+      key: ValueKey(name),
+      label: label,
+      value: '${value ?? ''}',
+      hint: hint,
+      error: error,
+      lines: lines,
+      number: number,
+      onChanged: onChanged,
+    ),
+    _Asks.day => DayField(
+      label: label,
+      value: value as String?,
+      hint: hint,
+      error: error,
+      required: required,
+      from: from,
+      to: to,
+      onChanged: onChanged,
+    ),
+    _Asks.choice => ChoiceField(
+      label: label,
+      value: value == null ? null : '$value',
+      choices: choices,
+      hint: hint,
+      error: error,
+      required: required,
+      onChanged: onChanged,
+    ),
+    _Asks.yes => SwitchListTile(
+      title: Text(label),
+      subtitle: hint == null ? null : Text(hint!),
+      contentPadding: EdgeInsets.zero,
+      value: value == true,
+      onChanged: onChanged,
+    ),
+    _Asks.file => FileField(
+      label: label,
+      value: value as ChosenFile?,
+      kinds: kinds,
+      hint: hint,
+      error: error,
+      onChanged: onChanged,
+    ),
+  };
+}
+
+/// One act that has to be told something first: its questions, sending them, and why it was refused.
+///
+/// It answers with whatever [send] did, so the page behind it shows the record as it then stands.
+class FormSheet extends StatefulWidget {
+  const FormSheet({
+    super.key,
+    required this.title,
+    required this.action,
+    required this.send,
+    this.asks = _nothing,
+    this.body,
+    this.held = const {},
+    this.head = const [],
+    this.danger = false,
+    this.settle,
+    this.wrong,
+    this.offer,
+    this.doing,
+  });
+
+  static List<FormAsk> _nothing(Json answers) => const [];
+
+  final String title;
+  final String? body;
+  final String action;
+
+  /// The questions, given what was answered so far: one can depend on another.
+  final List<FormAsk> Function(Json answers) asks;
+
+  /// What is already known, by name.
+  final Json held;
+
+  /// Shown above the questions: the words a decision is about.
+  final List<Widget> head;
+  final Future<Object?> Function(Json answers) send;
+  final bool danger;
+  final String? doing;
+
+  /// Changes the other answers that follow from the one just given.
+  final void Function(String name, Json answers)? settle;
+
+  /// Why an answer cannot be sent as it is, said beside its question before it travels.
+  final String? Function(String name, Json answers)? wrong;
+
+  /// What can be done because of a refusal. [again] sends the same answers with something added.
+  final Widget? Function(BuildContext context, ApiException cause, void Function(Json more) again)?
+  offer;
+
+  @override
+  State<FormSheet> createState() => _FormSheetState();
+}
+
+class _FormSheetState extends State<FormSheet> with Acts {
+  late final Json _answers = {...widget.held};
+  bool _tried = false;
+
+  String? _error(FormAsk ask) {
+    if (ask.required && '${_answers[ask.name] ?? ''}'.trim().isEmpty) {
+      return Strings.of(context)('legal.frame.needed');
+    }
+
+    return widget.wrong?.call(ask.name, _answers);
+  }
+
+  Future<void> _send([Json more = const {}]) async {
+    setState(() => _tried = true);
+    if (widget.asks(_answers).any((ask) => _error(ask) != null)) return;
+
+    Object? answer;
+    final done = await act(() async => answer = await widget.send({..._answers, ...more}));
+    if (done && mounted) Navigator.of(context).pop(answer ?? true);
+  }
+
+  void _answer(String name, Object? answer) => setState(() {
+    _answers[name] = answer;
+    widget.settle?.call(name, _answers);
+  });
+
+  @override
+  Widget build(BuildContext context) => ActSheet(
+    title: widget.title,
+    body: widget.body,
+    action: widget.action,
+    danger: widget.danger,
+    doing: widget.doing,
+    busy: busy,
+    refusals: refusals,
+    onDone: _send,
+    other: switch (refused) {
+      final cause? => widget.offer?.call(context, cause, _send),
+      null => null,
+    },
+    children: [
+      ...widget.head,
+      for (final ask in widget.asks(_answers))
+        ask.field(
+          _answers[ask.name],
+          (answer) => _answer(ask.name, answer),
+          error: _tried ? _error(ask) : null,
+        ),
+    ],
+  );
+}

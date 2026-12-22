@@ -11,6 +11,7 @@ import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'control_tower_screen.dart';
+import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
 import 'other_taxes_screen.dart';
@@ -50,6 +51,8 @@ enum LegalModule {
 
   audit(LegalGroup.audit, ['legal.view']),
 
+  documents(LegalGroup.documents, ['legal.view']),
+
   approvals(LegalGroup.work, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -74,6 +77,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
+    documents => DocumentsScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };
 }
@@ -83,6 +87,7 @@ const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
+  'correspondence': 'Not built for the phone yet.',
 };
 
 /// What this reader can open, group by group.

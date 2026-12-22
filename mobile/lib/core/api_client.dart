@@ -22,6 +22,7 @@ class ApiException implements Exception {
     this.details = const [],
     this.serverContract,
     this.reauthWindowMinutes,
+    this.payload = const {},
   });
 
   final int status;
@@ -47,6 +48,10 @@ class ApiException implements Exception {
   /// Minutes a confirmation stays good for, when a `reauth_required` refusal said. Null
   /// where it did not, which the prompt reads as "ask without promising a duration".
   final int? reauthWindowMinutes;
+
+  /// The whole refusal, for what a screen can act on beyond its reason: the paper already on file,
+  /// or whose record it is that this reader may not open.
+  final Map<String, dynamic> payload;
 
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
@@ -549,6 +554,7 @@ class ApiClient {
       // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
       // prompt can tell the reader that is true of this deployment rather than guessed.
       reauthWindowMinutes: int.tryParse('${payload['window_minutes'] ?? ''}'),
+      payload: payload,
     );
   }
 
