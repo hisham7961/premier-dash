@@ -394,7 +394,12 @@ html[dir='rtl'] .table td.num { text-align: left; }
         max-width: 45%;
         font-size: 12px;
         font-weight: 600;
+        /* A long label wraps from its own edge of the card, not from the figure's. */
+        text-align: start;
         color: var(--text-muted);
+    }
+    html[dir='rtl'] .table td.num::before {
+        direction: rtl;
     }
     html[lang^='ar'] .table td::before {
         font-family: var(--font-arabic);

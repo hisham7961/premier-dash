@@ -344,6 +344,9 @@ export const routes = [
             { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/expansion', name: 'legal.expansion', component: () => import('./pages/legal/ExpansionPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/expansion/:study(\\d+)', name: 'legal.expansionStudy', component: () => import('./pages/legal/ExpansionStudyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator', name: 'legal.simulator', component: () => import('./pages/legal/SimulatorPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator/compare/:scenarios([\\d,]+)', name: 'legal.scenarioCompare', component: () => import('./pages/legal/ScenarioComparePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/simulator/:scenario(\\d+)', name: 'legal.scenario', component: () => import('./pages/legal/ScenarioPage.vue'), meta: { permission: 'legal.view' } },
             /*
              * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
              * it, and a reader who may open the centre may see that something needs a decision. The

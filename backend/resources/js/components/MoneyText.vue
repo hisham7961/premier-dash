@@ -9,6 +9,7 @@
 import { computed } from 'vue';
 import { decimalsOf, formatDecimal } from '../lib/money.js';
 import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
+import { figuresAreSupposed } from '../composables/useEstimates.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -57,7 +58,8 @@ const negative = computed(() => available.value && String(amount.value ?? '').tr
  * An estimate is shown, never hidden — and never without saying so. The basis the server
  * states is the title, so hovering says what the estimate was built from.
  */
-const estimated = computed(() => isEstimate(props.metric));
+const saidAlready = figuresAreSupposed();
+const estimated = computed(() => !saidAlready && isEstimate(props.metric));
 const basis = computed(() => basisText(props.metric, t, locale.value));
 </script>
 

@@ -27,7 +27,7 @@ const props = defineProps({
     /** One line said once it is done. */
     said: { type: String, default: null },
 });
-const emit = defineEmits(['close', 'done']);
+const emit = defineEmits(['close', 'done', 'typed']);
 
 const values = ref({});
 const { busy, refusals, run, forget } = useAct();
@@ -37,6 +37,9 @@ watch(() => props.open, (open) => {
     forget();
     values.value = openWith(props.fields, props.held);
 }, { immediate: true });
+
+// For whoever offers something that depends on what has been filled in so far.
+watch(values, (now) => emit('typed', now), { deep: true });
 
 async function submit() {
     let answer = null;
