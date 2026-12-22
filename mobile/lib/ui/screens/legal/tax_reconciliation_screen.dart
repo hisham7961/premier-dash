@@ -83,7 +83,7 @@ class _Compared extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        if (books.isEmpty) Card(child: NothingYet(strings('legal.taxWork.noBooks'))),
+        if (books.isEmpty) NoBooks(desk),
         // One set of books after another, each in its own money. Nothing is added across them.
         for (final book in books) ..._book(context, book),
         ExplainNotes([if (data['every_book_is_here'] == false) strings('legal.taxWork.partial')]),

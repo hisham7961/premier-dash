@@ -14,7 +14,7 @@ import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatList, formatNumber } from '../../lib/format.js';
 import { oftenText } from '../../lib/measuredOver.js';
@@ -29,7 +29,8 @@ const APPLIES = { yes: 'info', no: 'neutral', unknown: 'warning' };
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const { entity, entityId } = useLegalEntity();
-const register = useEntityResource((id, signal) => api.all(id, signal));
+const { view, viewed } = useLegalView(['day']);
+const register = useEntityResource((id, signal) => api.all(id, signal, view.value), () => JSON.stringify(view.value));
 const found = computed(() => register.data.value.data);
 const meta = computed(() => register.data.value.meta);
 
@@ -73,7 +74,7 @@ const us = computed(() => {
     const said = found.value.us_classification;
 
     return said === null
-        ? { key: 'us', name: t('legal.shared.notRecorded'), about: [word('usNone')] }
+        ? { key: 'us', name: t('legal.shared.notRecorded'), about: [viewed.value ? t('legal.view.nothing') : word('usNone')] }
         : { key: 'us', name: inLocale(said, 'label', locale.value), about: [word('usSince', { on: formatDate(said.since, locale.value) }), !said.verified && word('usUnchecked')], quote: said.basis };
 });
 const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.value, part: 'money' } }));
@@ -84,7 +85,7 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity>
+  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity :follows="['day']">
     <TaxRegisterTabs />
 
     <ResourceState :resource="register" :rows="8">
@@ -107,7 +108,7 @@ const facts = computed(() => [
 
       <PageSection :title="word('forms')">
         <RowList v-if="forms.length > 0" :rows="forms" />
-        <NothingYet v-else :text="word('formsNone')" />
+        <NothingYet v-else :text="viewed ? t('legal.view.nothing') : word('formsNone')" />
       </PageSection>
     </ResourceState>
   </LegalPage>

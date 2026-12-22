@@ -29,7 +29,7 @@ import { useI18n } from '../../i18n/index.js';
 const TONES = { record_meets_it: 'info', not_established: 'warning', record_does_not_meet_it: 'neutral' };
 
 const { t, tn, locale } = useI18n();
-const { books, book, choose } = useEntityBooks();
+const { books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 const offered = useEntityResource(
     async (entity, signal) => (book.value === null
@@ -88,7 +88,7 @@ const notes = computed(() => [...new Set(found.value.alternatives.flatMap((one) 
     <TaxPositionTabs />
 
     <ResourceState :resource="offered" :rows="6">
-      <NothingYet v-if="found === null" :text="t('legal.taxWork.noBooks')" />
+      <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
         <StandingLead :label="word('lead')" :standing="standing" :why="why"><FactList :facts="facts" /></StandingLead>
 
