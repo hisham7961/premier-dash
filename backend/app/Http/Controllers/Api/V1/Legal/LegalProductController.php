@@ -86,20 +86,7 @@ final class LegalProductController extends Controller
         $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
         $markets = ($within === null ? $all : $all->whereIn('id', $within)->values())->take(ProductMarketMatrix::MARKETS_SHOWN);
 
-        $files = ProductComplianceProfile::query()
-            ->when($within !== null, fn ($query) => $query->whereIn('jurisdiction_id', $within));
-
-        $query = Product::query()
-            ->where('active', true)
-            ->when($request->filled('search'), function ($query) use ($request): void {
-                $term = '%'.addcslashes($request->string('search')->trim()->value(), '%_\\').'%';
-                $query->where(fn ($inner) => $inner
-                    ->where('name', 'ilike', $term)
-                    ->orWhere('default_code', 'ilike', $term)
-                    ->orWhere('barcode', 'ilike', $term));
-            })
-            ->when($request->boolean('on_file'), fn ($query) => $query->whereIn('id', (clone $files)->select('product_id')));
-
+        $query = $matrix->products($request->string('search')->trim()->value(), $request->boolean('on_file'), $within);
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'name', 'asc');
         $products = collect($page->items());
         $squares = $matrix->squares($products, $markets, $asOf);
@@ -166,7 +153,7 @@ final class LegalProductController extends Controller
 
         usort($expiring, static fn (array $a, array $b): int => [$a['on'], $a['file_id']] <=> [$b['on'], $b['file_id']]);
 
-        $products = Product::query()->where('active', true)->count();
+        $products = $matrix->products()->count();
         $onFile = $here(ProductComplianceProfile::query())->distinct()->count('product_id');
 
         return response()->json(['data' => [

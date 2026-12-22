@@ -18,6 +18,7 @@ use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\RemediationRequests;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Reporting\AuditFindingsView;
 use App\Domain\Reporting\Definition\ReportDefinition;
@@ -70,6 +71,7 @@ final class BooksAuditController extends Controller
         private readonly BooksSweep $sweeps,
         private readonly FindingRegister $register,
         private readonly CompanyContext $companies,
+        private readonly ReadableBooks $books,
         private readonly AuditLogger $log,
     ) {}
 
@@ -282,14 +284,8 @@ final class BooksAuditController extends Controller
             return $this->refused(['period_is_longer_than_months:'.self::LIVE_MONTHS]);
         }
 
-        $granted = $this->companies->grantedIds();
-        $beside = Company::query()
-            ->where('odoo_connection_id', $company->odoo_connection_id)
-            ->whereKeyNot($company->id)->whereKey($granted)
-            ->pluck('id')->map(intval(...))->all();
-
         $report = $this->audit->run(
-            new AuditScope([(int) $company->id], DateRange::of($from, $to), self::LIVE_EVIDENCE, besideIds: $beside),
+            new AuditScope([(int) $company->id], DateRange::of($from, $to), self::LIVE_EVIDENCE, besideIds: $this->books->beside($company)),
             $request->user(),
             [$one->key()],
         );
@@ -466,10 +462,7 @@ final class BooksAuditController extends Controller
     /** @return Collection<int, Company> the entity's own companies that this reader may open */
     private function companiesOf(LegalEntity $entity): Collection
     {
-        return Company::query()
-            ->whereKey(array_values(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds())))
-            ->orderBy('sequence')->orderBy('id')
-            ->get();
+        return $this->books->companies($entity)->sortBy('sequence')->values();
     }
 
     /** @param  Collection<int, Company>  $companies */
@@ -544,9 +537,9 @@ final class BooksAuditController extends Controller
     private function answer(Request $request, LegalEntity $entity, Company $company, BooksAuditFinding $finding): JsonResponse
     {
         $reading = $this->reading($request);
-        $finding->loadMissing(['how', 'company', 'explainer']);
+        $finding->loadMissing(['how', 'company', 'explainer', 'otherCompany']);
         $mayAct = $request->user()->hasPermission(Permissions::LEGAL_MANAGE_OBLIGATIONS);
-        $other = $finding->other_company_id === null ? null : Company::query()->find($finding->other_company_id);
+        $other = $finding->otherCompany;
         $readable = RemediationRequestResource::mayReadWordsOf($finding->explained_by, $request->user());
 
         return response()->json([

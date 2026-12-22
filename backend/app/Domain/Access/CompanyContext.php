@@ -199,6 +199,19 @@ final class CompanyContext
         return $this->user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
     }
 
+    /**
+     * Those of these companies whose names this reader may be shown, by id.
+     *
+     * @param  list<int>  $companyIds
+     * @return Collection<int, Company>
+     */
+    public function nameable(array $companyIds): Collection
+    {
+        return Company::query()
+            ->whereKey(array_values(array_intersect($companyIds, $this->nameableCompanyIds())))
+            ->orderBy('id')->get()->keyBy('id');
+    }
+
     public function administersConnection(int $connectionId): bool
     {
         return $this->isUnscoped() || in_array($connectionId, $this->administeredConnectionIds(), true);

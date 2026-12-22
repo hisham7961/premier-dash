@@ -38,20 +38,19 @@ final class LegalEntityAccessController extends Controller
         /** @var User $reader */
         $reader = $request->user();
         $people = $this->desk->throughCompanies($entity);
-        $named = array_values(array_intersect(array_keys($people), $this->companies->nameableCompanyIds()));
-        $names = Company::query()->whereKey($named)->get()->keyBy('id');
+        $named = $this->companies->nameable(array_keys($people));
 
         return response()->json([
             'data' => [
                 'entity' => ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar],
                 'owners' => $this->desk->owners()->map(fn (User $owner): array => $this->person($owner, $reader))->all(),
-                'companies' => array_map(fn (int $id): array => [
-                    'company' => ['id' => $id, 'name' => (string) $names[$id]?->displayName()],
-                    'people' => $people[$id]->map(fn (User $person): array => $this->person($person, $reader))->all(),
-                ], $named),
+                'companies' => $named->map(fn (Company $company): array => [
+                    'company' => ['id' => (int) $company->id, 'name' => $company->displayName()],
+                    'people' => $people[(int) $company->id]->map(fn (User $person): array => $this->person($person, $reader))->all(),
+                ])->values()->all(),
                 // Said and not named: whoever holds only one of a legal person's companies should
                 // know that others reach these records, and not who they are.
-                'companies_not_named' => count($people) - count($named),
+                'companies_not_named' => count($people) - $named->count(),
                 'grants' => $this->desk->grants($entity)->map(fn (UserLegalEntityAccess $grant): array => $this->grant($grant, $reader))->all(),
             ],
             'meta' => [
