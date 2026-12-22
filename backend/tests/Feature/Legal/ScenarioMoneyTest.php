@@ -232,6 +232,8 @@ final class ScenarioMoneyTest extends TestCase
         $line = $this->lineOf($answer['legal_impact'], $limit);
         self::assertNull($line['crossed'], 'no rate was recorded for that sale, and nought is not what was sold');
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $line['unavailable']['reason']);
+        self::assertStringContainsString('USD', $line['unavailable']['detail_ar']);
+        self::assertDoesNotMatchRegularExpression('/Missing|between/', $line['unavailable']['detail_ar'], 'the reason was handed on in one language');
         self::assertNull($line['supposed']);
         self::assertSame('unknown', $line['applies']);
         self::assertSame([], $answer['taken_as'], 'nothing was counted, so nothing is said to have been');
@@ -312,6 +314,7 @@ final class ScenarioMoneyTest extends TestCase
         $planner = $this->planner([$this->companyId]);
 
         $line = $this->lineOf($this->growth($planner, '10', ['range' => 'custom', 'start' => '2026-05-01', 'end' => '2026-05-31'], entity: null)['legal_impact'], $limit);
+        self::assertFalse($this->actingAs($planner)->getJson('/api/v1/legal/simulations')->assertOk()->json('data.0.is_about_a_prospect'), 'the companies in view exist');
 
         self::assertNull($line['crossed']);
         self::assertNull($line['headroom']);

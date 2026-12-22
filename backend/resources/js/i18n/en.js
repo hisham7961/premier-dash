@@ -1464,6 +1464,7 @@ export default {
                 rates: 'Rates that would apply',
                 chargedOn: 'Charged on',
                 ratesNote: 'How much they come to depends on profits and sales this scenario does not state.',
+                notStated: 'The rule does not say',
             },
             duties: 'What the rules would ask for',
             duty: 'Duty',
@@ -1557,6 +1558,7 @@ export default {
                 same: 'Worked out again from what was kept then, it comes to the same answer.',
                 different: 'Worked out again from what was kept then, it no longer comes to the same answer.',
                 now: 'Show what it says now',
+                earlier: { one: 'One earlier time', other: '{n} earlier times' },
             },
             side: {
                 title: 'Scenarios side by side',
@@ -1609,8 +1611,11 @@ export default {
                 twice: 'One destination is named twice. Put its sales on one line.',
                 nowhere: 'Neither company has a place on file, so there are no rules to read.',
                 twoCompanies: 'Both companies have to be in view. Choose them at the top of the page first.',
+                changesHint: 'With a price or a discount, say how the volume moves too. Write 0 if customers would buy just as much.',
             },
             unasked: 'You also answered {answers}. No rule read here asks about it, so it changes nothing.',
+            noneShared: 'Nobody has shared one with you yet.',
+            inView: 'The companies in view',
         },
     },
     auth: {

@@ -22,7 +22,8 @@ defineProps({
     <FigureValue v-if="row[column.key]" :metric="row[column.key]" :kind="row.kind ?? column.kind" :signed="column.signed === true && decimalSign(row[column.key].value) !== 0" />
     <span v-else class="none">{{ column.none }}</span>
   </template>
-  <template v-else>{{ isolateFigures(row[column.key] ?? '') }}</template>
+  <template v-else-if="row[column.key]">{{ isolateFigures(row[column.key]) }}</template>
+  <span v-else class="none">{{ column.none }}</span>
 </template>
 
 <style scoped>

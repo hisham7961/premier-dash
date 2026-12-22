@@ -175,11 +175,13 @@ test('the list says what each scenario is about, where, and whether it became th
     const text = await read('/legal/simulator', answers({ '/legal/simulations': { data: [
         scenario(),
         scenario({ id: 8, name: 'Dividend of the year', scenario_type: 'dividends', scenario_type_label: 'Paying a dividend', legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', is_about_a_prospect: false, places: [places[KUWAIT]], adoption: { state: 'adopted', approval_id: 4, decided_by: 'Owner', decided_at: '2026-12-01T09:00:00Z' }, last_run_at: null }),
+        scenario({ id: 10, name: 'A strong year', scenario_type: 'sales_growth', scenario_type_label: 'Selling more', is_about_a_prospect: false, places: [places[KUWAIT]] }),
         scenario({ id: 9, name: 'Moving the order desk', scenario_type: 'relocation', scenario_type_label: 'Moving sales between companies', is_about_a_prospect: false, places: Object.values(places), runnable: false, is_mine: false, author: 'Mariam' }),
     ], meta: {} } }));
 
     assert.match(text, /Six people in Dubai ?Hiring people\n?A company not yet formed ?United Arab Emirates\n?Draft\n?Dec 21, 2026/);
     assert.match(text, /Dividend of the year ?Paying a dividend\n?First Trading Company W\.L\.L\. ?Kuwait\n?Adopted as the plan\n?Not yet/);
+    assert.match(text, /A strong year ?Selling more\n?The companies in view ?Kuwait/);
     assert.match(text, /Moving the order desk ?Moving sales between companies\n?Kuwait, United Arab Emirates\n?Cannot be worked out\n?Dec 21, 2026 ?Written by Mariam/);
 });
 
@@ -203,6 +205,11 @@ test('with nothing written yet the page says what one is for', async () => {
 
     assert.match(text, /No scenarios yet/);
     assert.match(text, /hiring in another country or opening a branch/);
+
+    // Whoever may not write one is not told to.
+    const reader = await read('/legal/simulator', answers({ '/legal/simulations': { data: [], meta: {} } }), { permissions: ['legal.view'] });
+    assert.match(reader, /Nobody has shared one with you yet\./);
+    assert.doesNotMatch(reader, /opening a branch/);
 });
 
 test('who may not write one is offered nothing to write, and is still shown the answer', async () => {
@@ -272,9 +279,9 @@ test('lower sales are sent as a negative change of what the books show for the t
         await page.fill('Up or down', 'down');
         await page.fill('By', '12.5');
         await page.fill('Kuwait', true);
-        await page.fill('Company it is about', '1');
         await page.click('Save and work it out');
 
+        // It starts from the company in view, whose own books are what changes.
         const { body } = sent(page);
         assert.deepEqual(body.assumptions, [{ lever: 'sales_volume', change_percent: '-12.5' }]);
         assert.equal(body.range, 'last_quarter');

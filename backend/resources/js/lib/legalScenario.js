@@ -33,6 +33,13 @@ export const STANDING_TONES = { blocked: 'warning', not_asked: 'neutral', waitin
 /** A plan whose rules have changed cannot be answered, whatever was agreed about it. */
 export const standingOf = ({ runnable, adoption }) => (runnable ? adoption.state : 'blocked');
 
+/** Whose decision it is: a company on file, one nobody has formed, or whichever companies are in view. */
+export function aboutWhom(scenario, { t, locale }) {
+    if (scenario.is_about_a_prospect) return t('legal.expansion.notFormed');
+
+    return inLanguage(locale, scenario.legal_entity, scenario.legal_entity_ar) ?? (scenario.scenario_type === 'sales_growth' ? t('legal.scenario.inView') : null);
+}
+
 /* ── What was supposed, in words ───────────────────────────────────────────────────────── */
 
 const amount = (value, currency, locale) => figure(formatDecimal(value, { decimals: decimalsOf(value, 0), locale }), currency);
@@ -112,7 +119,7 @@ const inputsOf = (kind, { meta }) => Object.entries(meta.fields[kind])
  *
  * @param {string} kind
  * @param {object} catalogue the whole answer of `/legal/simulation-types`
- * @param {{places: Array, companies: Array, countries: Array, currencies: string[], currency: string, codes: object, levers: Array, volume: string|null}} offered
+ * @param {{places: Array, companies: Array, countries: Array, currencies: string[], currency: string, codes: object, levers: Array, company: number|null}} offered
  */
 export function fieldsOf(kind, catalogue, offered, { t, locale }) {
     const asks = inputsOf(kind, catalogue);
@@ -162,7 +169,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
             key: 'changes',
             type: 'rows',
             label: t('legal.scenario.form.changes'),
-            hint: offered.volume,
+            hint: t('legal.scenario.form.changesHint'),
             required: true,
             add: t('legal.scenario.form.addChange'),
             of: [
@@ -173,7 +180,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
         }] : []),
         ...asks.map(field),
         ...(placesAreNamed ? [] : [{ key: 'jurisdiction_ids', type: 'several', label: t('legal.scenario.where'), hint: t('legal.scenario.form.whereHint'), options: offered.places, required: true }]),
-        ...(kind === 'relocation' ? [] : [{ key: 'legal_entity_id', type: 'choice', label: t('legal.scenario.form.company'), options: offered.companies, placeholder: t('legal.expansion.notFormed'), wide: true }]),
+        ...(kind === 'relocation' ? [] : [{ key: 'legal_entity_id', type: 'choice', label: t('legal.scenario.form.company'), options: offered.companies, placeholder: t(kind === 'sales_growth' ? 'legal.scenario.inView' : 'legal.expansion.notFormed'), start: kind === 'sales_growth' ? offered.company : null, wide: true }]),
         ...(isFromTheBooks(kind) ? [
             { key: 'range', type: 'choice', label: t('legal.scenario.form.range'), hint: t('legal.scenario.form.rangeHint'), options: RANGES.map((value) => ({ value, label: t(`range.${value}`) })), start: 'last_quarter', required: true },
             { key: 'start', type: 'date', label: t('legal.scenario.form.start'), required: true, when: ({ range }) => range === 'custom' },

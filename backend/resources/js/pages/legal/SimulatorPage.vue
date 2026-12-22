@@ -21,7 +21,7 @@ import { useResource } from '../../composables/useResource.js';
 import { formatDate, formatList } from '../../lib/format.js';
 import { inLanguage, nameIn } from '../../lib/legalRisk.js';
 import { placeName } from '../../lib/legalPlaces.js';
-import { standingOf, STANDING_TONES } from '../../lib/legalScenario.js';
+import { aboutWhom, standingOf, STANDING_TONES } from '../../lib/legalScenario.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 
@@ -43,7 +43,7 @@ const columns = computed(() => [
     { key: 'last', label: t('legal.scenario.lastWorkedOut'), nowrap: true },
 ]);
 
-const about = (row) => (row.is_about_a_prospect ? t('legal.expansion.notFormed') : words(row, 'legal_entity'));
+const about = (row) => aboutWhom(row, { t, locale: locale.value });
 const to = (row) => ({ name: 'legal.scenario', params: { scenario: row.id } });
 
 /* ── Side by side ──────────────────────────────────────────────────────────────────────── */
@@ -68,7 +68,7 @@ const opened = (scenario) => router.push(to(scenario));
     </template>
 
     <ResourceState :resource="scenarios">
-      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.scenario.none')" :body="t('legal.scenario.noneNote')" :retryable="false" />
+      <StateBlock v-if="rows.length === 0" state="empty" :title="t('legal.scenario.none')" :body="t(mayWrite ? 'legal.scenario.noneNote' : 'legal.scenario.noneShared')" :retryable="false" />
       <PageSection v-else :title="t('legal.scenario.many')" framed>
         <template v-if="rows.length > 1" #actions>
           <span class="chosen" aria-live="polite">{{ ticked.length < 2 ? t('legal.scenario.chooseTwo') : isolateFigures(tn('legal.scenario.chosen', ticked.length)) }}</span>
