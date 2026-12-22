@@ -893,7 +893,7 @@ void main() {
       'Not known',
       'Sent to',
     ]);
-    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9, Not classified']);
+    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9. Not classified']);
     expect(
       page.says('None. A duty follows only from an approved rule of the country concerned.'),
       isTrue,
@@ -1000,7 +1000,7 @@ void main() {
       'POST $path': _kinds([]),
     });
     _inOrder(page, ['Products with a kind on record', '0']);
-    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9, In the books: Combination', 'Not classified']);
+    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9. In the books: Combination', 'Not classified']);
 
     await page.tap('Classify');
     await page.tap('For tax and customs');
@@ -1560,7 +1560,7 @@ void main() {
       'Out of 1 file for this period.',
       'Goods',
       'A draft',
-      'Second Trading FZ, Version 1',
+      'Second Trading FZ. Version 1',
       'Resale price, 22.5%',
     ]);
 

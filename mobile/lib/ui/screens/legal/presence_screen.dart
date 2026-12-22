@@ -226,7 +226,7 @@ class _Presence extends StatelessWidget {
         DatedRecord(
           presence,
           says: presence['description'] == null ? kind : '$kind: ${named(presence['description'])}',
-          note: [
+          note: inTurn([
             together(strings, [
               counted('personnel_count', 'legal.crossBorder.presence.people'),
               counted('days_present', 'legal.crossBorder.presence.daysThere'),
@@ -234,15 +234,15 @@ class _Presence extends StatelessWidget {
             switch (presence['has_premises']) {
               true => strings('legal.crossBorder.presence.premises'),
               false => strings('legal.crossBorder.presence.noPremises'),
-              _ => '',
+              _ => null,
             },
             switch (presence['agent_concludes_contracts']) {
               true => strings('legal.crossBorder.presence.signs'),
               false => strings('legal.crossBorder.presence.signsNot'),
-              _ => '',
+              _ => null,
             },
             named(presence['source_note']),
-          ].where((words) => words.isNotEmpty).join('. '),
+          ]),
           acts: acts,
           done: (_) => SectionedPage.refresh(context),
         ),

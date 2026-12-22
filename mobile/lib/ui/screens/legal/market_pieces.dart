@@ -412,6 +412,7 @@ class _FindListState extends State<FindList> {
           builder: (context, answer) {
             final meta = mapOf(answer['meta']);
             final empty = listOf(answer['data']).isEmpty;
+            final total = (meta['total'] as num?)?.toInt() ?? 0;
 
             return Card(
               clipBehavior: Clip.antiAlias,
@@ -425,22 +426,23 @@ class _FindListState extends State<FindList> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 3,
                         children: [
-                          FigureRow(
-                            start: switch (widget.title) {
-                              final title? => Semantics(
+                          if (widget.title case final title?)
+                            FigureRow(
+                              start: Semantics(
                                 header: true,
                                 child: Text(title, style: theme.textTheme.titleMedium),
                               ),
-                              null => _note(theme),
-                            },
-                            end: empty
-                                ? const SizedBox.shrink()
-                                : Text(
-                                    isolated(formatsOf(context).count(meta['total'] as num?)),
-                                    style: theme.textTheme.bodyMedium,
-                                  ),
-                          ),
-                          if (widget.title != null && widget.note != null && !empty) _note(theme),
+                              end: empty
+                                  ? const SizedBox.shrink()
+                                  : Text(
+                                      isolated(formatsOf(context).count(total)),
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                            ),
+                          if (widget.note != null && !empty) _note(theme),
+                          // A number alone says nothing without a title to stand beside.
+                          if (widget.title == null)
+                            Text(recorded(strings, total), style: theme.textTheme.bodySmall),
                         ],
                       ),
                     ),
@@ -531,6 +533,26 @@ class NothingYet extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       PanelRow(children: [ProseText(words, style: Theme.of(context).textTheme.bodyMedium)]);
+}
+
+/// Statements that each stand whole, in one line. What reads on as one sentence is joined by
+/// [together].
+String inTurn(Iterable<String?> statements) =>
+    statements.nonNulls.where((words) => words.isNotEmpty).join('. ');
+
+/// What is on record, and in one line what nobody recorded, so that no row is there only to say so.
+List<Widget> onRecord(Strings strings, List<(String, String?)> facts) {
+  final missing = [
+    for (final (label, value) in facts)
+      if (value == null) label,
+  ];
+
+  return [
+    for (final (label, value) in facts)
+      if (value != null) Fact(label, value),
+    if (missing.isNotEmpty)
+      Fact(strings('legal.shared.notRecorded'), together(strings, missing), quiet: true),
+  ];
 }
 
 /// How many of something is on record, as the line of a part nobody has opened yet.

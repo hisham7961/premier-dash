@@ -203,7 +203,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
         _Step(
           when: days(row['from'], row['to']),
           came: row['interest'],
-          of: together(strings, [
+          of: inTurn([
             strings.plural('legal.crossBorder.agreement.forDays', (row['days'] as num).toInt()),
             '${said('owed')}: ${amountText(strings, row['balance'])}',
           ]),

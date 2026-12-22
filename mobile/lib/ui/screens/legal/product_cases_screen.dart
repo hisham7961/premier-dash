@@ -186,7 +186,7 @@ class ProductRecallsScreen extends StatelessWidget {
             title: isolated('${row['title']}'),
             end: StateChip(said('state.${row['state']}'), recallSignal(row['state'])),
             lines: [
-              together(strings, [named(row['reference']), said('kind.${row['kind']}')]),
+              inTurn([named(row['reference']), said('kind.${row['kind']}')]),
               named(row['product']),
               formatsOf(
                 context,
@@ -311,7 +311,7 @@ class ProductRecallScreen extends StatelessWidget {
         RecordHead(
           title: '${recall['title']}',
           lines: [
-            together(strings, [
+            inTurn([
               strings('legal.products.recalls.numbered', {'reference': named(recall['reference'])}),
               said('kind.${recall['kind']}'),
             ]),
@@ -479,7 +479,7 @@ class _Work extends StatelessWidget {
             end: StateChip(said('taskState.${task['state']}'), _done[task['state']] ?? Signal.info),
             lines: [
               if (task['detail'] != null) named(task['detail']),
-              together(strings, [
+              inTurn([
                 named(task['responsible']),
                 if (task['target_on'] case final String on) '${said('dueOn')} ${formats.date(on)}',
               ]),
@@ -759,8 +759,6 @@ class _Report extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
     String said(String key) => strings('legal.products.reports.$key');
-    Fact fact(String label, String? value) =>
-        Fact(label, value ?? strings('legal.shared.notRecorded'), quiet: value == null);
     String? day(String name) => report[name] == null ? null : formats.date('${report[name]}');
 
     return StandingLead(
@@ -776,20 +774,20 @@ class _Report extends StatelessWidget {
           ),
         ),
       ],
-      facts: [
-        fact(_productWord(auth, strings), isolated('${report['product']}')),
-        fact(
+      facts: onRecord(strings, [
+        (_productWord(auth, strings), isolated('${report['product']}')),
+        (
           strings('legal.products.market'),
           inLanguage(strings, report['market'], report['market_ar']),
         ),
-        fact(
+        (
           strings('legal.products.one.batch'),
           report['batch'] == null ? null : isolated('${report['batch']}'),
         ),
-        fact(said('source'), said('kindOfSource.${report['source']}')),
-        fact(said('reported'), day('reported_on')),
-        fact(said('occurred'), day('occurred_on')),
-      ],
+        (said('source'), said('kindOfSource.${report['source']}')),
+        (said('reported'), day('reported_on')),
+        (said('occurred'), day('occurred_on')),
+      ]),
     );
   }
 }
@@ -821,21 +819,23 @@ class _Person extends StatelessWidget {
       rows: [
         if (report['personal_withheld'] == true)
           NothingYet(said('personWithheld'))
-        else
+        else ...[
           for (final MapEntry(key: name, value: label) in _asked.entries)
+            if (personal[name] case final String words)
+              PanelRow(
+                children: [
+                  Text(said(label), style: theme.textTheme.bodySmall),
+                  ProseText(isolated(words), style: theme.textTheme.bodyLarge),
+                ],
+              ),
+          if (_asked.keys.any((name) => personal[name] == null))
             PanelRow(
-              children: [
-                Text(said(label), style: theme.textTheme.bodySmall),
-                ProseText(
-                  personal[name] == null
-                      ? strings('legal.shared.notRecorded')
-                      : isolated('${personal[name]}'),
-                  style: personal[name] == null
-                      ? theme.textTheme.bodyMedium
-                      : theme.textTheme.bodyLarge,
-                ),
-              ],
+              children: onRecord(strings, [
+                for (final MapEntry(key: name, value: label) in _asked.entries)
+                  if (personal[name] == null) (said(label), null),
+              ]),
             ),
+        ],
       ],
     );
   }
