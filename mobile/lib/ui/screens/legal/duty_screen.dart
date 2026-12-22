@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'duty_pieces.dart';
+import 'law_pieces.dart';
 import 'legal_links.dart';
 import 'paper_pieces.dart';
 
@@ -456,7 +457,13 @@ class _Duty {
         for (final line in lines)
           PanelRow(
             children: [
-              Text(isolated(rule(line['rule'])), style: _text.labelLarge),
+              if (mapOrNull(line['rule_version']) case final version?)
+                LinkText(
+                  isolated(rule(line['rule'])),
+                  onTap: () => openRule(context, desk, version['id']),
+                )
+              else
+                Text(isolated(rule(line['rule'])), style: _text.labelLarge),
               if (lines.length > 1)
                 if (saidOf(strings, line['applies_because']) case final why?) _quiet(why),
               _quiet(
@@ -466,6 +473,8 @@ class _Duty {
                     _w('readFrom', {'texts': formatsOf(context).list(texts)}),
                 ].join('. '),
               ),
+              if (mapOrNull(line['trace_in_words']) case final trace?)
+                FoldedPart(title: _w('howAnswered'), inset: 0, children: [ConditionTree(trace)]),
             ],
           ),
         for (final one in rowsOf(duty['exceptions']))

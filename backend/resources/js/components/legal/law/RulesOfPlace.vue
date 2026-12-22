@@ -47,9 +47,7 @@ const columns = computed(() => [
 const SAID = 3;
 const saysOf = (row) => inOneLine(row.gives.slice(0, SAID).map(({ label, value }) => t('legal.law.pair', { label: said(label, locale.value), value: asWritten(said(value, locale.value)) })), locale.value);
 const addressOf = (row) => ({ name: 'legal.rule', params: { version: row.version_id } });
-const subtitle = computed(() => [
-    props.on && t('legal.view.on', { date: formatDate(props.on, locale.value) }),
-].filter(Boolean).join(' ') || null);
+const subtitle = computed(() => (props.on ? t('legal.place.onDay', { date: formatDate(props.on, locale.value) }) : null));
 </script>
 
 <template>

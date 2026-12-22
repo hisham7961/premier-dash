@@ -47,6 +47,7 @@ async function look() {
     if (asked.value.length > 0) await found.load();
 }
 
+const lookedAt = computed(() => found.data.value?.data.looked_at ?? 0);
 const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
     ...one,
     key: one.entity.id,
@@ -70,7 +71,7 @@ const rows = computed(() => (found.data.value?.data.moved ?? []).map((one) => ({
     <UiButton v-if="!looked" size="sm" @click="look">{{ t('legal.law.effectAsk') }}</UiButton>
     <NothingYet v-else-if="asked.length === 0" :text="t('legal.frame.noEntity')" />
     <ResourceState v-else :resource="found" :rows="3">
-      <p class="looked">{{ isolateFigures(tn('legal.law.effectLooked', found.data.value?.data.looked_at ?? 0)) }}</p>
+      <p class="looked">{{ isolateFigures(lookedAt > 0 ? tn('legal.law.effectLooked', lookedAt) : t('legal.law.effectNobody')) }}</p>
       <section v-for="one in rows" :key="one.key" class="one">
         <h3><bdi>{{ one.name }}</bdi></h3>
         <RowList v-if="one.duties.length > 0" :rows="one.duties" />

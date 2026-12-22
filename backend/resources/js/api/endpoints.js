@@ -1062,8 +1062,6 @@ export const legalRules = {
     askToActivate: (pack, rule, version) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activation`),
     activate: (pack, rule, version, approval) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/activate`, { approval_id: approval }),
     tryIt: (pack, rule, version, evidence) => api.post(`/legal/packs/${pack}/rules/${rule}/versions/${version}/simulate`, { evidence }),
-    /** Accepted texts a rule may quote, found by their words. */
-    texts: (words, signal) => api.get('/legal/choices/accepted-texts', { params: { search: words }, signal }),
 };
 
 /** A file and what it is attached to, sent as a browser sends one. */

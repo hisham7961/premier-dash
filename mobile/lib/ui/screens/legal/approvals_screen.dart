@@ -17,6 +17,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'approval_sheet.dart';
+import 'legal_links.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'letter_screen.dart';
@@ -183,7 +184,16 @@ class _Request extends StatelessWidget {
                 strings('legal.approval.look'),
                 () => ApprovalSheet(auth: auth, filters: filters, id: idOf(row['id'])),
               ),
-            if (letter) RecordAct(strings('legal.letter.openOne'), openLetter, quiet: true),
+            if (letter)
+              RecordAct(strings('legal.letter.openOne'), openLetter, quiet: true)
+            // Where what is to be decided can be read first.
+            else if (legalLink(context, row['page'] as String?, auth: auth, filters: filters)
+                case final open?)
+              RecordAct(strings('legal.approval.openIt'), () async {
+                open();
+
+                return null;
+              }, quiet: true),
           ], done: (_) => SectionedPage.refresh(context)),
         ),
       ],

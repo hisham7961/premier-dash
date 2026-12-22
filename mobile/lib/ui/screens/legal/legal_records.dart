@@ -30,16 +30,19 @@ import 'guardrail_decision_screen.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
+import 'jurisdiction_screen.dart';
 import 'legal_modules.dart';
 import 'letter_screen.dart';
 import 'monitoring_screen.dart';
 import 'of_entity.dart';
+import 'pack_screen.dart';
 import 'paper_pieces.dart';
 import 'pricing_file_screen.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
 import 'risk_screen.dart';
+import 'rule_version_screen.dart';
 import 'source_screen.dart';
 import 'tax_alternatives_screen.dart';
 import 'tax_matters_screen.dart';
@@ -144,6 +147,9 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   return switch (match[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
+    '/legal/jurisdictions' => JurisdictionScreen(auth: auth, filters: filters, id: id),
+    '/legal/rules/packs' => PackScreen(desk: desk, id: id, version: asked('version')),
+    '/legal/rules/versions' => RuleVersionScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
     '/legal/closing' => ClosingPeriodScreen(
