@@ -375,6 +375,162 @@ final class ComparisonMatrixTest extends TestCase
         ]);
     }
 
+    #[Test]
+    public function an_ownership_cap_is_measured_against_the_share_this_study_wants(): void
+    {
+        /*
+         * R19.11's own example, and the reason the narrowing exists: "capped at 49%" beside an
+         * intention to hold 100% is two facts a reader has to put together, and whoever does the
+         * subtraction in their head gets it wrong when the two are close.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FOREIGN_OWNERSHIP, [
+            'outcome' => ExpansionDimension::CAPPED,
+            'cap_percent' => '49.0000',
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::FOREIGN_OWNERSHIP, $kuwait);
+
+        // The general answer is unchanged: a reader still sees what the jurisdiction allows.
+        self::assertSame(ExpansionDimension::CAPPED, $cell['outcome']);
+        self::assertSame('49.0000', $cell['cap_percent']);
+
+        // And the answer to the question asked sits beside it.
+        self::assertSame(ExpansionDimension::CAPPED, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('above the 49.0000% cap', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('local shareholder', $cell['for_this_study']['reason']);
+        self::assertNotSame('', trim($cell['for_this_study']['reason_ar']));
+        self::assertSame('100', $cell['for_this_study']['basis']['intended_percent']);
+    }
+
+    #[Test]
+    public function a_share_within_the_cap_is_permitted_for_this_study(): void
+    {
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FOREIGN_OWNERSHIP, [
+            'outcome' => ExpansionDimension::CAPPED,
+            'cap_percent' => '49.0000',
+        ]);
+
+        // The same cell, a study that wants less than the cap.
+        $study = $this->studyWanting('40');
+        $cell = $this->cellOf($this->matrix($study), ExpansionDimension::FOREIGN_OWNERSHIP, $kuwait);
+
+        self::assertSame(ExpansionDimension::CAPPED, $cell['outcome'], 'the jurisdiction still caps');
+        self::assertSame(ExpansionDimension::PERMITTED, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('within the 49.0000% cap', $cell['for_this_study']['reason']);
+    }
+
+    #[Test]
+    public function an_unresearched_activity_is_unknown_and_never_prohibited(): void
+    {
+        /*
+         * The difference between "this is not allowed" and "nobody checked whether this is
+         * allowed" is the difference between abandoning a plan and commissioning a question.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::PERMITTED_ACTIVITIES, [
+            'outcome' => ExpansionDimension::PERMITTED,
+            'applicability' => ['activities' => ['trading']],
+        ]);
+
+        $study = $this->studyDoing(['trading', 'cosmetics']);
+        $cell = $this->cellOf($this->matrix($study), ExpansionDimension::PERMITTED_ACTIVITIES, $kuwait);
+
+        self::assertSame(ExpansionDimension::PERMITTED, $cell['outcome']);
+        self::assertSame(ExpansionDimension::UNKNOWN, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('Nobody has researched cosmetics', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('not a statement that it is prohibited', $cell['for_this_study']['reason']);
+        self::assertSame(['cosmetics'], $cell['for_this_study']['basis']['unresearched_activities']);
+        self::assertSame(['trading'], $cell['for_this_study']['basis']['covered_activities']);
+    }
+
+    #[Test]
+    public function an_audit_threshold_inside_the_turnover_band_answers_neither_yes_nor_no(): void
+    {
+        /*
+         * R19.12, and the reason it cannot be a yes or a no: nobody knows the turnover of a company
+         * that does not exist, which is why §19 asks for a band. When the threshold falls inside it,
+         * the honest answer is that the question turns on where in the band the business lands —
+         * and answering either end would be picking one and calling it the figure.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::AUDIT_REQUIREMENTS, [
+            'outcome' => ExpansionDimension::PERMITTED,
+            'currency' => 'KWD',
+            'applicability' => ['turnover_threshold' => '300000'],
+        ]);
+
+        // The fixture study's band is 250,000 to 400,000, so the threshold falls inside it.
+        $cell = $this->cellOf($this->matrix($this->studyBanded('250000', '400000')), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
+
+        self::assertSame(ExpansionDimension::CAPPED, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('falls inside the expected turnover band', $cell['for_this_study']['reason']);
+        self::assertSame('300000', $cell['for_this_study']['basis']['turnover_threshold']);
+        self::assertSame('KWD', $cell['for_this_study']['basis']['threshold_currency']);
+        self::assertSame('2026-06-01', $cell['for_this_study']['basis']['as_of']);
+
+        // A band entirely below it: no audit from turnover. Entirely above: an audit.
+        $below = $this->cellOf($this->matrix($this->studyBanded('10000', '90000')), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
+        $above = $this->cellOf($this->matrix($this->studyBanded('500000', '900000')), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
+
+        self::assertSame(ExpansionDimension::PERMITTED, $below['for_this_study']['outcome']);
+        self::assertSame(ExpansionDimension::NOT_PERMITTED, $above['for_this_study']['outcome']);
+        self::assertStringContainsString('Even the low end', $above['for_this_study']['reason']);
+    }
+
+    #[Test]
+    public function a_threshold_nobody_researched_cannot_be_measured_against(): void
+    {
+        // The cell may be perfectly well researched in general and still say nothing about a
+        // threshold. `unknown` with the reason, rather than an assurance either way.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::AUDIT_REQUIREMENTS, [
+            'outcome' => ExpansionDimension::PERMITTED,
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
+
+        self::assertSame(ExpansionDimension::UNKNOWN, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('No statutory audit threshold is researched', $cell['for_this_study']['reason']);
+    }
+
+    #[Test]
+    public function a_prohibition_is_not_made_permissive_by_a_profile(): void
+    {
+        // Nothing in a profile makes a prohibition permissive, and the narrowing says so rather
+        // than quietly returning the general answer as though it had been applied.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::FOREIGN_OWNERSHIP, [
+            'outcome' => ExpansionDimension::NOT_PERMITTED,
+        ]);
+
+        $cell = $this->cellOf($this->matrix($this->studyWanting('5')), ExpansionDimension::FOREIGN_OWNERSHIP, $kuwait);
+
+        self::assertSame(ExpansionDimension::NOT_PERMITTED, $cell['for_this_study']['outcome']);
+        self::assertStringContainsString('whatever the profile asks for', $cell['for_this_study']['reason']);
+    }
+
+    #[Test]
+    public function a_dimension_that_is_not_evaluated_carries_no_narrowed_answer(): void
+    {
+        // Saying `unknown` for a described dimension would be saying something false about a cell
+        // that may be perfectly well researched.
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::BANKING);
+
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::BANKING, $kuwait);
+
+        self::assertNull($cell['for_this_study']);
+        self::assertNotNull($cell['statement']);
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     /** @param list<int>|null $jurisdictionIds */
@@ -391,6 +547,54 @@ final class ComparisonMatrixTest extends TestCase
             'reporting_currency' => 'KWD',
             'jurisdiction_ids' => $ids,
             'profile' => [
+                'activities' => ['trading'],
+                'target_markets' => ['AE'],
+                'owner_nationalities' => ['KW'],
+                'intended_ownership_percent' => '100',
+                'headcount' => 6,
+            ],
+        ], $this->author());
+
+        self::assertSame([], $problems, var_export($problems, true));
+        self::assertInstanceOf(ExpansionStudy::class, $study);
+
+        return $study;
+    }
+
+    /** A study whose profile wants a particular share. */
+    private function studyWanting(string $percent): ExpansionStudy
+    {
+        return $this->studyWithProfile(['intended_ownership_percent' => $percent]);
+    }
+
+    /**
+     * A study whose profile intends particular activities.
+     *
+     * @param  list<string>  $activities
+     */
+    private function studyDoing(array $activities): ExpansionStudy
+    {
+        return $this->studyWithProfile(['activities' => $activities]);
+    }
+
+    /** A study whose expected turnover falls in a particular band. */
+    private function studyBanded(string $low, string $high): ExpansionStudy
+    {
+        return $this->studyWithProfile(['turnover_band' => ['low' => $low, 'high' => $high]]);
+    }
+
+    /** @param array<string, mixed> $profile */
+    private function studyWithProfile(array $profile): ExpansionStudy
+    {
+        [$study, $problems] = app(StudyLibrary::class)->save([
+            'title' => 'Going east',
+            'title_ar' => 'التوسع شرقاً',
+            'reporting_currency' => 'KWD',
+            'jurisdiction_ids' => [
+                (int) $this->jurisdiction('KW', 'active')->id,
+                (int) $this->jurisdiction('BH', 'active')->id,
+            ],
+            'profile' => $profile + [
                 'activities' => ['trading'],
                 'target_markets' => ['AE'],
                 'owner_nationalities' => ['KW'],

@@ -59,7 +59,10 @@ use Illuminate\Support\Facades\DB;
  */
 final class ComparisonMatrix
 {
-    public function __construct(private readonly ?CurrencyConverter $converter = null) {}
+    public function __construct(
+        private readonly ?CurrencyConverter $converter = null,
+        private readonly ProfileOutcome $outcomes = new ProfileOutcome,
+    ) {}
 
     /**
      * The matrix for one study.
@@ -322,6 +325,20 @@ final class ComparisonMatrix
 
             // Which of the profile's own fields this cell is answered against, where it is.
             'answered_against' => $spec['evaluated'] ? $this->profileFieldsFor($dimension, $profile) : [],
+
+            /*
+             * ── The answer to the question actually asked (R19.11, R19.12) ──
+             *
+             * A cell says what the jurisdiction allows. That is true of the jurisdiction and says
+             * nothing about THIS study — "capped at 49%" beside an intention to hold 100% is two
+             * facts a reader has to put together, and whoever does it in their head gets it wrong
+             * when the two are close. So the narrowed answer travels BESIDE the general one, never
+             * instead of it: a reader deciding between two places needs both what is allowed and
+             * whether what they want is.
+             */
+            'for_this_study' => $spec['evaluated']
+                ? $this->outcomes->for($dimension, $fact, $profile)
+                : null,
         ];
     }
 
