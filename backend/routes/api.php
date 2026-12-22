@@ -80,6 +80,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalArrangementController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCalendarController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
+use App\Http\Controllers\Api\V1\Legal\LegalChoiceController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceWorkController;
@@ -3054,6 +3055,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `legal.approve_actions`       decide a verdict on a claim, and let a person use
                  *                                 a text drafted about a recall.
                  */
+                Route::get('choices/accepted-texts', [LegalChoiceController::class, 'acceptedTexts'])->name('choices.accepted-texts');
+                Route::get('choices/people', [LegalChoiceController::class, 'people'])
+                    ->middleware('permission:legal.manage_obligations')->name('choices.people');
+
                 Route::get('product-vocabulary', [LegalProductController::class, 'vocabulary'])->name('product-vocabulary');
                 Route::get('product-summary', [LegalProductController::class, 'summary'])->name('products.summary');
                 Route::get('products', [LegalProductController::class, 'index'])->name('products.index');

@@ -92,6 +92,7 @@ return [
         'say_why' => 'اذكر السبب.',
         'somebody_still_has_work_to_do_on_it' => 'ما زالت لأحدهم مهمة مفتوحة على هذه الحالة. أنهِها أو ألغِها أولاً.',
         'the_recall_is_settled' => 'هذه الحالة مغلقة. افتح حالة جديدة إن عادت المشكلة.',
+        'this_person_cannot_open_the_case' => 'لا يستطيع هذا الشخص فتح الحالة. اختر من له صلاحية على هذه الشركة وعلى المركز القانوني.',
         'say_which_markets_or_batches' => 'حدد الدول أو الدفعات التي تريد إضافتها.',
         'say_who_the_text_is_for' => 'حدد لمن هذا النص.',
         'the_text_is_empty' => 'اكتب النص.',

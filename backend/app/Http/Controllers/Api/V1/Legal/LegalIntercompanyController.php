@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\IntercompanyRelationships;
 use App\Domain\Legal\CrossBorder\TwoSides;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
-use App\Models\Approval;
 use App\Models\IntercompanyRelationship;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -33,11 +33,10 @@ final class LegalIntercompanyController extends Controller
         $people = User::query()->whereKey($rows->flatMap(static fn (IntercompanyRelationship $row): array => [
             $row->requested_by, $row->approved_by, $row->revoked_by,
         ])->filter()->unique())->pluck('name', 'id');
-        $waiting = Approval::query()->pending()->where('subject_type', IntercompanyRelationship::class)
-            ->whereIn('subject_id', $rows->pluck('id'))->pluck('id', 'subject_id');
+        $open = OpenApprovals::of(IntercompanyRelationship::class, $rows->pluck('id'));
 
         return response()->json([
-            'data' => $rows->map(fn (IntercompanyRelationship $row): array => $this->shown($row, $people->all(), $waiting->all()))->all(),
+            'data' => $rows->map(fn (IntercompanyRelationship $row): array => $this->shown($row, $people->all(), $open))->all(),
             'meta' => [
                 'note' => __(self::CATALOGUE.'.notes.what_a_link_allows', locale: 'en'),
                 'note_ar' => __(self::CATALOGUE.'.notes.what_a_link_allows', locale: 'ar'),
@@ -95,10 +94,10 @@ final class LegalIntercompanyController extends Controller
 
     /**
      * @param  array<int, string>  $people
-     * @param  array<int, int>  $waiting
+     * @param  array<int, array{id: int, status: string}>  $open
      * @return array<string, mixed>
      */
-    private function shown(IntercompanyRelationship $row, array $people = [], array $waiting = []): array
+    private function shown(IntercompanyRelationship $row, array $people = [], array $open = []): array
     {
         $named = static fn (?LegalEntity $entity): ?array => $entity === null ? null
             : ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar];
@@ -110,7 +109,8 @@ final class LegalIntercompanyController extends Controller
             'purpose' => $row->purpose,
             'requested_by' => $people[$row->requested_by] ?? null,
             'requested_at' => $row->created_at?->toIso8601String(),
-            'approval_id' => $row->approval_id === null ? ($waiting[(int) $row->id] ?? null) : (int) $row->approval_id,
+            'approval_id' => $row->approval_id === null ? ($open[(int) $row->id]['id'] ?? null) : (int) $row->approval_id,
+            'approval' => $open[(int) $row->id] ?? null,
             'approved_by' => $people[$row->approved_by] ?? null,
             'approved_at' => $row->approved_at?->toIso8601String(),
             'revoked_by' => $people[$row->revoked_by] ?? null,

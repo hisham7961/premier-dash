@@ -389,7 +389,6 @@ final class ObligationEngine
 
         $declared = is_array($version->inputs) ? $version->inputs : [];
         [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
-        $gaps = $ofRecords['gaps'] ?? $gaps;
 
         /*
          * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
@@ -438,6 +437,7 @@ final class ObligationEngine
             ]);
         }
 
+        $gaps = $ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence);
         $recurrence = ObligationPeriod::recurrenceFor($frequency);
 
         // Only a filing requirement has a deadline. A record-keeping duty runs for a span rather than
@@ -687,6 +687,8 @@ final class ObligationEngine
 
         // An exemption whose inputs were not all answered still applied, because the expression
         // reached `yes` without them. Reported so a curator can see what it decided on.
+        $gaps = FactEvidence::outstanding($verdict, $gaps, $evidence);
+
         if ($gaps !== []) {
             $summary['incomplete'][] = [
                 'rule' => $rule->key,

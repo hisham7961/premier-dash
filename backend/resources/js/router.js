@@ -476,6 +476,15 @@ export const routes = [
                 props: { workspace },
                 meta: { permission: 'legal.view' },
             }))),
+            // Products in their markets: the list, one product, one market file, and the cases beside them.
+            { path: '/legal/products', name: 'legal.products', component: () => import('./pages/legal/ProductsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/:id(\\d+)', name: 'legal.product', component: () => import('./pages/legal/ProductMarketsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/files/:file(\\d+)', name: 'legal.product-file', component: () => import('./pages/legal/ProductFilePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/recalls', name: 'legal.product-recalls', component: () => import('./pages/legal/ProductRecallsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/recalls/:recall(\\d+)', name: 'legal.product-recall', component: () => import('./pages/legal/ProductRecallPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/reports', name: 'legal.product-reports', component: () => import('./pages/legal/ProductReportsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/reports/:report(\\d+)', name: 'legal.product-report', component: () => import('./pages/legal/ProductReportPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/products/parties', name: 'legal.product-parties', component: () => import('./pages/legal/ProductPartiesPage.vue'), meta: { permission: 'legal.view' } },
         ],
     },
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\Treaties;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
-use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\TaxTreaty;
 use App\Models\TaxTreatyRate;
@@ -36,11 +36,11 @@ final class LegalTreatyController extends Controller
         $rows = TaxTreaty::query()->with(['countries', 'versions.rates', 'versions.sourceVersion.source'])
             ->when(($data['jurisdiction_id'] ?? null) !== null, static fn ($q) => $q->whereHas('countries', static fn ($q) => $q->whereKey((int) $data['jurisdiction_id'])))
             ->orderBy('title')->get();
-        $waiting = Approval::query()->pending()->where('subject_type', TaxTreatyVersion::class)->pluck('id', 'subject_id')->all();
+        $open = OpenApprovals::of(TaxTreatyVersion::class, $rows->flatMap->versions->pluck('id'));
         $people = self::people($rows->flatMap->versions);
 
         return response()->json([
-            'data' => $rows->map(static fn (TaxTreaty $treaty): array => self::shown($treaty, $people, $waiting))->all(),
+            'data' => $rows->map(static fn (TaxTreaty $treaty): array => self::shown($treaty, $people, $open))->all(),
             'meta' => [
                 'payment_kinds' => CrossBorderVocabulary::PAYMENT_KINDS,
                 'relief_methods' => CrossBorderVocabulary::RELIEF_METHODS,
@@ -199,10 +199,10 @@ final class LegalTreatyController extends Controller
 
     /**
      * @param  array<int, string>  $people
-     * @param  array<int, int>  $waiting
+     * @param  array<int, array{id: int, status: string}>  $open
      * @return array<string, mixed>
      */
-    private static function shown(TaxTreaty $treaty, array $people, array $waiting = []): array
+    private static function shown(TaxTreaty $treaty, array $people, array $open = []): array
     {
         return [
             'id' => (int) $treaty->id,
@@ -211,7 +211,7 @@ final class LegalTreatyController extends Controller
             'title_ar' => $treaty->title_ar,
             'countries' => $treaty->countries->map(DeterminationView::place(...))->values()->all(),
             'versions' => $treaty->versions->sortByDesc('effective_from')
-                ->map(static fn (TaxTreatyVersion $row): array => [...self::version($row, $people), 'approval_id' => $waiting[(int) $row->id] ?? null])->values()->all(),
+                ->map(static fn (TaxTreatyVersion $row): array => [...self::version($row, $people), 'approval_id' => $open[(int) $row->id]['id'] ?? null, 'approval' => $open[(int) $row->id] ?? null])->values()->all(),
         ];
     }
 

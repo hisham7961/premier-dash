@@ -40,13 +40,15 @@ final class LegalProductSafetyController extends Controller
             'product_id' => ['sometimes', 'integer'],
             'state' => ['sometimes', 'string', 'in:'.implode(',', ProductSafetyVocabulary::EVENT_STATES)],
             'severity' => ['sometimes', 'string', 'in:'.implode(',', ProductSafetyVocabulary::SEVERITIES)],
+            'open' => ['sometimes', 'boolean'],
         ]);
 
         $query = ProductAdverseEvent::query()
             ->with(['product:id,name,default_code', 'jurisdiction:id,name,name_ar'])
             ->when($request->filled('product_id'), fn ($query) => $query->where('product_id', $request->integer('product_id')))
             ->when($request->filled('state'), fn ($query) => $query->where('state', $request->string('state')->value()))
-            ->when($request->filled('severity'), fn ($query) => $query->where('severity', $request->string('severity')->value()));
+            ->when($request->filled('severity'), fn ($query) => $query->where('severity', $request->string('severity')->value()))
+            ->when($request->has('open'), fn ($query) => $query->where('state', $request->boolean('open') ? '<>' : '=', ProductSafetyVocabulary::EVENT_CLOSED));
 
         $page = ListQuery::apply($query, $request, self::SORTABLE, 'reported_on', 'desc');
 

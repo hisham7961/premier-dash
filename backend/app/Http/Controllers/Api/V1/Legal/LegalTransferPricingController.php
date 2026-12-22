@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\Workpapers;
 use App\Domain\Legal\CrossBorder\WorkpaperView;
@@ -15,7 +16,6 @@ use App\Domain\Reporting\ReportWriter;
 use App\Domain\Reporting\TransferPricingView;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
-use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\TransferPricingWorkpaper;
 use Carbon\CarbonImmutable;
@@ -197,10 +197,10 @@ final class LegalTransferPricingController extends Controller
 
     private function shown(Request $request, LegalEntity $entity, TransferPricingWorkpaper $row, int $status = 200): JsonResponse
     {
-        $waiting = Approval::query()->pending()->where('subject_type', TransferPricingWorkpaper::class)->where('subject_id', $row->id)->value('id');
+        $open = OpenApprovals::for(TransferPricingWorkpaper::class, (int) $row->id);
 
         return response()->json([
-            'data' => [...$this->view->one($entity, $row->load(['party', 'arrangement']), $request->user()), 'approval_id' => $waiting ?? $row->approval_id],
+            'data' => [...$this->view->one($entity, $row->load(['party', 'arrangement']), $request->user()), 'approval_id' => $open['id'] ?? $row->approval_id, 'approval' => $open],
             'meta' => self::note(),
         ], $status);
     }

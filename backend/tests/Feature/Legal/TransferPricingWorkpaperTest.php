@@ -114,9 +114,10 @@ final class TransferPricingWorkpaperTest extends TestCase
             'say_which_method_and_why', 'it_rests_on_no_benchmark', 'it_has_no_conclusion', 'it_cites_no_approved_rule', 'there_is_nothing_in_it_to_price',
         ], $answer->json('problems'));
 
-        foreach ($answer->json('reasons') as $reason) {
-            self::assertNotSame($reason['key'], $reason['text']);
-            self::assertNotSame($reason['text'], $reason['text_ar']);
+        self::assertSame($answer->json('problems'), array_column($answer->json('details'), 'code'), 'a reason has no sentence');
+        foreach ($answer->json('details') as $reason) {
+            self::assertNotSame($reason['code'], $reason['en']);
+            self::assertNotSame($reason['en'], $reason['ar']);
         }
 
         // A range with one end, and a comparison kept in somebody else's file.
@@ -137,7 +138,9 @@ final class TransferPricingWorkpaperTest extends TestCase
 
         // One more sale of the period is posted between the decision and its use.
         $this->sale('5', '2026-11-28');
-        self::assertTrue($this->ask($this->both, 'GET', $this->papers((string) $paper))->json('data.has_drifted'));
+        $now = $this->ask($this->both, 'GET', $this->papers((string) $paper))->json('data');
+        self::assertTrue($now['has_drifted']);
+        self::assertSame(['id' => $asked['approval_id'], 'status' => 'approved'], $now['approval']);
         $this->ask($this->both, 'POST', $this->papers("{$paper}/approval"), ['approval_id' => $asked['approval_id']])
             ->assertStatus(422)->assertJsonPath('problems', ['the_books_have_changed_since']);
 

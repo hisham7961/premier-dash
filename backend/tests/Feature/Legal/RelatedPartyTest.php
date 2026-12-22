@@ -197,7 +197,7 @@ final class RelatedPartyTest extends TestCase
         $refused = function (array $more, string $why) use ($body): void {
             $answer = $this->ask($this->both, 'POST', $this->registerOf($this->entity), [...$body, ...$more])->assertStatus(422);
             self::assertContains($why, $answer->json('problems'));
-            self::assertNotSame($answer->json('reasons.0.text'), $answer->json('reasons.0.text_ar'));
+            self::assertNotSame($answer->json('details.0.en'), $answer->json('details.0.ar'));
         };
 
         $refused(['partner_id' => $this->sisterAtOurs->id], 'it_is_already_on_the_register');

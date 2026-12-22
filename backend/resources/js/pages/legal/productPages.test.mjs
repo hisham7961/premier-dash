@@ -1,0 +1,350 @@
+/*
+ * Products and their markets, opened and read: that nothing reads as allowed which nobody recorded,
+ * that a proposal is not a verdict, and that a person's details stay with those who may see them.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+import { legalEntities } from '../../testing/legal.mjs';
+
+const KUWAIT = { id: 1, code: 'KW', name: 'Kuwait', name_ar: 'الكويت' };
+const OMAN = { id: 2, code: 'OM', name: 'Oman', name_ar: 'عُمان' };
+
+const status = (over = {}) => ({
+    status: 'registered', permits_marketing: true, reason: 'An approved registration is in force.', reason_ar: 'يوجد تسجيل معتمد نافذ.',
+    caveats: [], expires_on: '2028-02-15', holder_name: 'Example holder', holder_is_recorded: true, ...over,
+});
+
+const requirement = (over = {}) => ({
+    rule_id: 1, rule_key: 'fixture.product.first', rule_version_id: 11, title: 'Registration before sale', title_ar: 'التسجيل قبل البيع',
+    subject: 'registration', requirement: 'market_registration', names: null, limit: null, unit: null, state: 'met',
+    finding: 'held', finding_text: 'The document is in the file.', finding_text_ar: 'الوثيقة في الملف.', evidence: null, gaps: [], ...over,
+});
+
+const SAFETY = ['safety_assessment', 'safety_data_sheet', 'stability_report', 'challenge_test', 'clinical_evidence', 'hazard_and_warning_data', 'product_information_file'];
+
+const file = (over = {}) => ({
+    data: {
+        id: 7, product_id: 39, company_id: 1, legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', role: 'importer', market: KUWAIT,
+        status: status(), restrictions: [], classification: { scheme: 'EXAMPLE', code: 'EX-1', source_version_id: 3, source: 'Example text', source_url: null },
+        research: { state: 'researched', note: 'Read in the example register.', note_ar: 'قُرئ في السجل.', researched_at: '2026-12-01' },
+        requirements: { researched: true, rows: [requirement()], outstanding: 0, ambiguous: [] },
+        documents: [], parties: [], site_certification: { state: 'not_recorded', finding_text: 'No site.', finding_text_ar: 'لا موقع.', certificates: [] },
+        formulation: null, label: { edition: null, languages: [], describes_the_current_formulation: null, reviewed_against: 0, findings: [], faces: [] },
+        claims: [], safety: SAFETY.map((kind) => ({ kind, state: 'absent', document_id: null, reviewed_on: null, review_due_on: null, required_by: null, title: null, summary: null, reviewed_by: null, document: null })),
+        expiry: [], parties_withheld: false, product: { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39' }, ...over,
+    },
+});
+
+const summary = (over = {}) => ({
+    data: {
+        as_of: '2026-12-22', products: 84, products_on_file: 1, files: 1, statuses: { registered: 1 }, expiring: [], expiring_total: 0, expiring_within_days: 90,
+        open_recalls: 0, open_reports: 0, ...over,
+    },
+});
+const paging = { total: 2, per_page: 25, current_page: 1, last_page: 1, from: 1, to: 2, sort: 'name', direction: 'asc' };
+const products = {
+    data: [
+        { id: 39, name: 'Example Hand Gel 50ml', reference: 'EX-39', markets: [{ jurisdiction_id: 1, state: 'registered', files: [] }] },
+        { id: 40, name: 'Example Gauze', reference: 'EX-40', markets: [] },
+    ],
+    meta: { ...paging, markets: [KUWAIT, OMAN], markets_total: 2 },
+};
+
+const READER = ['legal.view'];
+
+async function visit(path, answers, options = {}, look = () => {}) {
+    const page = await openPage(path, { ...options, answers: { '/legal/entities': legalEntities(), '/analytics/metrics': { data: [], meta: {} }, '/ai/capabilities': { data: {} }, ...answers } });
+    try {
+        await look(page);
+
+        return page.text();
+    } finally {
+        page.close();
+    }
+}
+const readFile = (answer, options, look, more = {}) => visit('/legal/products/files/7', { '/legal/product-files/7': answer, ...more }, options, look);
+const times = (text, words) => text.split(words).length - 1;
+
+/* ── The list ─────────────────────────────────────────────────────────────────────────── */
+
+test('a product nobody opened a file for is not recorded anywhere, and that is not called permission', async () => {
+    const text = await visit('/legal/products', { '/legal/product-summary': summary(), '/legal/products': products });
+
+    assert.match(text, /Products with a market file\n1/);
+    assert.match(text, /83 are not recorded in any market\. That does not mean they may be sold\./);
+    // One product is registered in one of two markets: the other three squares say that nothing is known.
+    assert.equal(times(text, 'Not recorded'), 3);
+    assert.equal(times(text, 'Registered'), 1);
+    assert.doesNotMatch(text, /allowed|compliant/i);
+});
+
+test('the list is searched, narrowed and paged on the server, and a new search begins at the first page', async () => {
+    await visit('/legal/products?page=3', { '/legal/product-summary': summary(), '/legal/products': { ...products, meta: { ...products.meta, total: 84, last_page: 4, current_page: 3 } } }, {}, async (page) => {
+        const last = () => page.asked.filter((request) => request.path === '/legal/products').at(-1).query;
+        assert.equal(last().get('page'), '3');
+
+        await page.fill('Market', '2');
+        assert.equal(last().get('jurisdiction_id'), '2');
+        assert.equal(last().get('page'), '1');
+    });
+});
+
+/* ── One market file ──────────────────────────────────────────────────────────────────── */
+
+test('a file leads with how it stands and why, and says whether it supports selling', async () => {
+    const good = await readFile(file());
+    assert.match(good, /How it stands\nRegistered\nAn approved registration is in force\./);
+    assert.match(good, /The file supports selling it here\./);
+
+    const waiting = await readFile(file({ status: status({ status: 'registration_in_progress', permits_marketing: false, reason: 'The authority has not decided.', expires_on: null }) }));
+    assert.match(waiting, /With the authority\nThe authority has not decided\./);
+    assert.match(waiting, /The file does not support selling it here\./);
+    assert.doesNotMatch(waiting, /The file supports selling/);
+});
+
+test('what is still open comes first, and a market without a rule is unknown and not without requirements', async () => {
+    const text = await readFile(file({
+        requirements: {
+            researched: true, outstanding: 1, ambiguous: [],
+            rows: [requirement(), requirement({ rule_version_id: 12, title: 'Arabic on the label', subject: 'label_language', names: 'ar', state: 'not_met', finding_text: 'The label does not carry that language.' })],
+        },
+    }));
+    assert.ok(text.indexOf('Arabic on the label') < text.indexOf('Registration before sale'));
+    assert.match(text, /One is still open\./);
+
+    const unread = await readFile(file({ requirements: { researched: false, rows: [], outstanding: 0, ambiguous: [] } }));
+    assert.match(unread, /what it asks for is unknown\. That is not the same as asking for nothing/);
+    assert.doesNotMatch(unread, /Nothing is open/);
+});
+
+test('a limit on importing stands above a status that would otherwise read as clear', async () => {
+    const text = await readFile(file({
+        restrictions: [{ id: 1, kind: 'quota', summary: 'Up to 20 a year', summary_ar: 'حتى 20 في السنة', quota_quantity: '20.0000', quota_unit: 'boxes', effective_from: '2026-01-01', effective_to: null, in_force: true, rule_version_id: 9, rule_title: 'Import quota', rule_title_ar: 'حصة' }],
+    }));
+
+    assert.ok(text.indexOf('Import quota') < text.indexOf('How it stands'));
+});
+
+test('an approval with no expiry on record does not read as one that never ends', async () => {
+    const paper = { id: 1, kind: 'market_registration', status: 'approved', number: 'EX-REG-1', authority: 'Example authority', authority_ar: 'هيئة', expires_on: null, matches_the_current_version: 'version_binding_unknown', document: null };
+    const text = await readFile(file({ documents: [paper, { ...paper, id: 2, status: 'submitted', number: 'EX-REG-2' }] }));
+
+    assert.equal(times(text, 'No expiry recorded'), 1);
+    assert.equal(times(text, 'It does not say which version'), 2);
+});
+
+/* ── A verdict ────────────────────────────────────────────────────────────────────────── */
+
+const offer = (approval) => ({
+    id: 5, verdict: 'prohibited', state: 'suggested', provenance: 'ai_proposed', confidence: null, reasoning: 'It names the same words.', rule_version_id: 13,
+    rule_title: 'Claims about germs', rule_title_ar: 'ادعاءات', decided_at: null, approval,
+});
+const claimed = (approval) => file({
+    requirements: { researched: true, outstanding: 0, ambiguous: [], rows: [requirement({ rule_version_id: 13, title: 'Claims about germs', subject: 'claim', requirement: 'prohibited', state: 'for_a_person' })] },
+    claims: [{ claim_id: 3, text: 'Kills germs', text_ar: 'يقتل الجراثيم', verdict: 'not_researched', in_force: null, suggested: approval === undefined ? [] : [offer(approval)] }],
+});
+
+test('a proposed verdict is not the verdict, whoever or whatever proposed it', async () => {
+    const text = await readFile(claimed(null));
+
+    assert.match(text, /Kills germs\nNot decided here/);
+    assert.match(text, /Suggested: Prohibited ?Suggested by a model/);
+    assert.match(text, /Ask for approval/);
+    // Carrying it out is not offered before somebody else has agreed.
+    assert.doesNotMatch(text, /\nApprove\b/);
+});
+
+test('an approved request is carried out with its own number, and a waiting one only leads to where it is decided', async () => {
+    const waiting = await readFile(claimed({ id: 47, status: 'pending' }));
+    assert.match(waiting, /Request 47 is waiting for a decision\. ?Open Approvals/);
+    assert.doesNotMatch(waiting, /Ask for approval/);
+
+    await readFile(claimed({ id: 47, status: 'approved' }), {}, async (page) => {
+        await page.click('Approve');
+        await page.click('Approve');
+        const sent = page.asked.find((request) => request.method === 'POST');
+        assert.deepEqual([sent?.path, sent?.body], ['/legal/product-files/7/verdicts/5/approve', { approval_id: 47 }]);
+    }, { 'POST /legal/product-files/7/verdicts/5/approve': file() });
+});
+
+test('a verdict is what the chosen rule says and cannot be typed', async () => {
+    await readFile(claimed(), {}, async (page) => {
+        await page.click('Propose a verdict');
+        assert.match(page.text(), /Claims about germs: Prohibited/);
+        await page.fill('Rule, and what it says', 13);
+        await page.fill('Reasoning', 'The same words.');
+        await page.click('Save');
+
+        const sent = page.asked.find((request) => request.method === 'POST');
+        assert.deepEqual(sent.body, { legal_rule_version_id: '13', reasoning: 'The same words.', verdict: 'prohibited' });
+    }, { 'POST /legal/product-files/7/claims/3/verdicts': file() });
+});
+
+test('without a rule about it neither a verdict nor a limit can be recorded, and the page says so', async () => {
+    const text = await readFile(file({ claims: [{ claim_id: 3, text: 'Kills germs', text_ar: 'يقتل الجراثيم', verdict: 'not_researched', in_force: null, suggested: [] }] }));
+
+    assert.match(text, /No approved rule in force here decides on claims, so no verdict can be proposed\./);
+    assert.match(text, /no approved rule in force here limits imports/i);
+    assert.doesNotMatch(text, /Propose a verdict|Record a limit/);
+});
+
+/* ── Who may do what ──────────────────────────────────────────────────────────────────── */
+
+test('somebody who may only read is offered nothing to press, and is told that names are withheld', async () => {
+    const text = await readFile(file({
+        parties_withheld: true,
+        parties: [{ id: 1, role: 'manufacturer', in_force: true, effective_from: '2025-01-01', effective_to: null, party: { id: 1, name: '••••', country_code: 'DE', registration_number: null, withheld: true }, site: null, document: null }],
+        ...{ claims: claimed(null).data.claims },
+    }), { permissions: READER });
+
+    assert.match(text, /Names are withheld\. They need the permission to see sensitive parties\./);
+    assert.match(text, /Manufacturer\nWithheld/);
+    assert.doesNotMatch(text, /••••/);
+    for (const act of ['Update what is known', 'Add a document', 'Add a party', 'Record a label', 'Add a safety document', 'Ask for approval', 'Turn down']) {
+        assert.doesNotMatch(text, new RegExp(act), act);
+    }
+});
+
+/* ── A form ───────────────────────────────────────────────────────────────────────────── */
+
+const label = file({ label: { edition: 2, languages: ['en'], describes_the_current_formulation: false, reviewed_against: 1, findings: [], faces: [{ id: 1, language: 'en', elements: ['product_name'], text: 'Example', product_formulation_id: null, document: null }] } });
+
+test('a label is added to the edition there is or begins the next, and the server’s reasons stay on the form', async () => {
+    await readFile(label, {}, async (page) => {
+        assert.match(page.text(), /Label\nEdition 2/);
+        assert.match(page.text(), /It describes an earlier composition than the current one\./);
+
+        await page.click('Record a label');
+        await page.click('Save');
+        assert.match(page.text(), /Still needed: Language\./);
+        assert.equal(page.asked.some((request) => request.method === 'POST'), false);
+
+        await page.fill('Edition', 3);
+        await page.fill('Language', 'ar');
+        await page.click('Save');
+        assert.deepEqual(page.asked.find((request) => request.method === 'POST').body, { version: '3', language: 'ar' });
+        assert.match(page.text(), /Tick what the label shows or type its words\./);
+    }, {
+        '/legal/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', formulations: [] } },
+        'POST /legal/product-files/7/labels': () => new Response(JSON.stringify({
+            message: 'This was not saved.', message_ar: 'لم يُحفظ.', problems: ['say_what_the_label_shows'],
+            details: [{ code: 'say_what_the_label_shows', en: 'Tick what the label shows or type its words.', ar: 'حدد ما يظهر على الملصق أو اكتب نصه.' }],
+        }), { status: 422 }),
+    });
+});
+
+/* ── A report of harm ─────────────────────────────────────────────────────────────────── */
+
+const report = (over = {}) => ({
+    data: {
+        id: 1, reference: 'AE-2026-0001', legal_entity_id: 1, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', reported_on: '2026-12-13', occurred_on: null,
+        source: 'consumer', severity: 'serious', state: 'under_assessment', batch: 'LOT-1',
+        personal: { reporter_name: 'Example Reporter', reporter_contact: 'x@example.test', patient_description: null, narrative: 'An invented account.', assessment: null },
+        personal_withheld: false, may_move_to: ['assessed', 'closed'], assessed_at: null, recalls: [], ...over,
+    },
+});
+const MASKED = Object.fromEntries(['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'].map((key) => [key, '••••']));
+
+test('a report says that it exists to everybody and who it is about only to those who may know', async () => {
+    const shown = await visit('/legal/products/reports/1', { '/legal/product-adverse-events/1': report() });
+    assert.match(shown, /What happened\nAn invented account\./);
+    assert.match(shown, /Move it on/);
+
+    const withheld = await visit('/legal/products/reports/1', { '/legal/product-adverse-events/1': report({ personal: MASKED, personal_withheld: true }) }, { permissions: ['legal.view', 'legal.manage_obligations'] });
+    assert.match(withheld, /Report AE-2026-0001/);
+    assert.match(withheld, /Seeing them needs the permission for reports of harm, and every opening is logged\./);
+    assert.doesNotMatch(withheld, /••••|Example Reporter|invented account|Move it on/);
+});
+
+/* ── A recall ─────────────────────────────────────────────────────────────────────────── */
+
+const recall = (over = {}) => ({
+    data: {
+        id: 1, reference: 'RC-2026-0001', legal_entity_id: 1, company_id: 1, product_id: 39, product: 'Example Hand Gel 50ml', kind: 'recall', title: 'A torn seal', state: 'investigating',
+        is_settled: false, opened_at: '2026-12-22T10:00:00+00:00', settled_at: null, markets: [KUWAIT], batches: [{ batch: 'LOT-1', in_the_books: true }, { batch: 'LOT-9', in_the_books: false }],
+        reason: 'An invented reason.', may_move_to: ['acting', 'not_needed'], adverse_event: null,
+        history: [
+            { action: 'opened', from_state: null, to_state: 'open', note: 'An invented reason.', by: 'First Person', at: '2026-12-22T10:00:00+00:00' },
+            { action: 'moved', from_state: 'open', to_state: 'investigating', note: 'Held back.', by: 'Second Person', at: '2026-12-22T11:00:00+00:00' },
+        ],
+        tasks: [], texts: [{ id: 4, audience: 'customers', language: 'en', body: 'Please stop using it.', state: 'draft', approved_by: null, approved_at: null, approval: null }],
+        transmission: 'blocked', transmission_note: 'This platform sends nothing.', transmission_note_ar: 'هذه المنصة لا ترسل شيئاً.', ...over,
+    },
+});
+
+test('a case tells its whole story, names a batch the books do not hold, and says that nothing is sent', async () => {
+    const text = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall() });
+
+    assert.match(text, /The books hold no batch named LOT-9 for this product\./);
+    assert.doesNotMatch(text, /no batch named LOT-1 /);
+    assert.match(text, /This platform sends nothing\./);
+    assert.match(text, /Moved from Open to Investigating\nHeld back\.\nSecond Person/);
+    assert.ok(text.indexOf('Moved from Open') < text.indexOf('First Person'), 'the latest decision first');
+    assert.doesNotMatch(text, /\bSend\b/);
+});
+
+test('work is offered only to those who can open the case, and a closed case takes no more of it', async () => {
+    await visit('/legal/products/recalls/1', {
+        '/legal/product-recalls/1': recall(),
+        '/legal/choices/people': (request) => { assert.equal(request.query.get('company_id'), '1'); return { data: [{ id: 8, name: 'Third Person' }] }; },
+        'POST /legal/product-recalls/1/tasks': recall(),
+    }, {}, async (page) => {
+        await page.click('Add a task');
+        await page.fill('Task', 'Call the distributor');
+        await page.fill('Responsible', 8);
+        await page.click('Save');
+        assert.deepEqual(page.asked.find((request) => request.method === 'POST').body, { title: 'Call the distributor', responsible_user_id: '8' });
+    });
+
+    const closed = await visit('/legal/products/recalls/1', { '/legal/product-recalls/1': recall({ is_settled: true, state: 'closed', may_move_to: [] }) });
+    assert.doesNotMatch(closed, /Add a task|Draft a text|Move the case on|Ask for approval/);
+});
+
+/* ── On the product's own page ────────────────────────────────────────────────────────── */
+
+const inTheBooks = { '/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', sku: 'EX-39', active: true, currency: 'KWD', performance: { state: 'unavailable', reason: 'not_permitted' } }, meta: {} } };
+const aboutIt = (files) => ({ '/legal/products/39': { data: { id: 39, name: 'Example Hand Gel 50ml', files } } });
+
+test('a product’s own page says where it stands in each market, and leads to the file', async () => {
+    const held = { id: 7, role: 'importer', market: KUWAIT, status: status(), next_expiry: { what: 'document', id: 1, kind: 'market_registration', on: '2027-01-24', days: 33 } };
+    const text = await visit('/products/39', { ...inTheBooks, ...aboutIt([held]) }, {}, (page) => {
+        assert.ok(page.all('a').some((link) => link.props.href === '/legal/products/files/7'));
+    });
+    assert.match(text, /Kuwait\nImporter\nRegistered\n33 days ?Market registration/);
+
+    const unknown = await visit('/products/39', { ...inTheBooks, ...aboutIt([]) });
+    assert.match(unknown, /This product is not recorded in any market\. That does not mean it may be sold\./);
+});
+
+test('somebody without the legal center is not asked about it on the product’s page', async () => {
+    const text = await visit('/products/39', inTheBooks, { permissions: ['products.view'] }, (page) => {
+        assert.equal(page.asked.some((request) => request.path.startsWith('/legal/')), false);
+    });
+
+    assert.doesNotMatch(text, /Market files|not recorded in any market/);
+});
+
+/* ── In Arabic, and when it is not there ──────────────────────────────────────────────── */
+
+test('every page reads in Arabic, with its figures where they were written', async () => {
+    const pages = [
+        ['/legal/products', { '/legal/product-summary': summary({ expiring: [{ what: 'document', id: 1, kind: 'market_registration', on: '2026-12-10', days: -12, file_id: 7, product_id: 39, product: 'Example Hand Gel 50ml', market: 'Kuwait', market_ar: 'الكويت', role: 'importer' }], expiring_total: 1 }), '/legal/products': products }, /منذ 12 يوماً/],
+        ['/legal/products/files/7', { '/legal/product-files/7': file({ requirements: { researched: true, outstanding: 2, ambiguous: [], rows: [requirement({ subject: 'ingredient', names: 'Example fragrance', limit: '1.000000', unit: 'percent' })] } }) }, /مطلبان ما زالا مفتوحين/],
+        ['/legal/products/recalls/1', { '/legal/product-recalls/1': recall() }, /لا توجد في الدفاتر دفعة باسم LOT-9 لهذا المنتج/],
+        ['/legal/products/reports/1', { '/legal/product-adverse-events/1': report() }, /البلاغ AE-2026-0001/],
+    ];
+
+    for (const [path, answers, says] of pages) {
+        const text = await visit(path, answers, { locale: 'ar' }, async (page) => assert.deepEqual(page.driftingFigures(), [], path));
+        assert.match(text, says);
+        assert.doesNotMatch(text, /[٠-٩]|legal\.\w+\./, `${path} uses Western digits and has every word`);
+    }
+});
+
+test('a file of another company says that it is not here, and not that something broke', async () => {
+    const text = await readFile(() => new Response('{}', { status: 404 }));
+
+    assert.match(text, /This market file is not here/);
+    assert.match(text, /a company that is not selected above/);
+});

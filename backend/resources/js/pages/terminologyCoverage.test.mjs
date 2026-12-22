@@ -126,6 +126,13 @@ const SUBSTITUTED = {
     'customers.orders': ['orders', { 'components/CustomerSegments.vue': 1, 'pages/CustomersPage.vue': 1 }],
     'customers.recentOrders': ['orders', { 'pages/CustomerDetailPage.vue': 1 }],
     'subscriptions.column.customer': ['customer', { 'pages/SubscriptionsPage.vue': 1 }],
+    'legal.products.product': ['product', {
+        'pages/legal/ProductRecallPage.vue': 1,
+        'pages/legal/ProductRecallsPage.vue': 1,
+        'pages/legal/ProductReportPage.vue': 1,
+        'pages/legal/ProductReportsPage.vue': 1,
+        'pages/legal/ProductsPage.vue': 2,
+    }],
 };
 
 /**
