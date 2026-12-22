@@ -40,7 +40,11 @@ Map<String, dynamic> _limit([Map<String, dynamic> over = const {}]) => {
   'window_to': '2026-12-22',
   'figure': money('412880.000'),
   'crossed': true,
+  'position': 'crossed',
+  'share_used': '110.1',
   'headroom': '-37880.000',
+  'tax': {'key': 'vat', 'label': 'Value added tax', 'label_ar': 'ضريبة القيمة المضافة'},
+  'jurisdiction': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
   'reason': null,
   'reason_ar': null,
   ...over,
@@ -55,13 +59,18 @@ final _relief = _limit({
   'measures': 'turnover',
   'figure': money('612300.000'),
   'crossed': false,
+  'position': 'below',
+  'share_used': '61.2',
   'headroom': '387700.000',
+  'tax': null,
 });
 
 Map<String, dynamic> _uncompared(Map<String, dynamic> figure, String reason, String reasonAr) =>
     _limit({
       'figure': figure,
       'crossed': null,
+      'position': 'unknown',
+      'share_used': null,
       'headroom': null,
       'window_from': null,
       'window_to': null,
@@ -84,6 +93,8 @@ Map<String, dynamic> _position([
   },
   'meta': {
     'crossing_note': 'A figure over a limit means the figure is over the limit.',
+    'near_from': 80,
+    'near_note': 'A limit is called near once 80% of it is used, which is our own mark.',
     'figures': {
       'turnover': {'label': 'Turnover', 'label_ar': 'إجمالي المبيعات'},
       'taxable_turnover': {'label': 'Taxable turnover', 'label_ar': 'المبيعات الخاضعة للضريبة'},
@@ -205,12 +216,41 @@ void main() {
     }
   });
 
+  testWidgets('a limit that is near says whose mark that is, and of which tax and place it is', (
+    tester,
+  ) async {
+    final page = await open(
+      tester,
+      _position([
+        _limit({
+          'figure': money('374999.999'),
+          'crossed': false,
+          'position': 'approaching',
+          'share_used': '99.9',
+          'headroom': '0.001',
+        }),
+      ]),
+    );
+
+    expect(page.lines, containsAllInOrder(['VAT registration', 'Near the limit']));
+    expect(page.lines, contains('Value added tax, Kuwait'));
+    expect(page.lines, contains('99.9% of the limit'));
+    expect(page.says('which is our own mark'), isTrue);
+    expect(page.says('Limit reached'), isFalse, reason: 'near a limit is not at it');
+  });
+
   group('When it is projected to be reached', () {
     testWidgets('is a month marked as an estimate', (tester) async {
       final page = await open(
         tester,
         _position([
-          _limit({'figure': money('300000.000'), 'crossed': false, 'headroom': '75000.000'}),
+          _limit({
+            'figure': money('300000.000'),
+            'crossed': false,
+            'position': 'approaching',
+            'share_used': '80.0',
+            'headroom': '75000.000',
+          }),
         ]),
         forecast: _forecast({
           'crossing': {'crosses': true, 'bucket': '2027-03', 'months_examined': 3},

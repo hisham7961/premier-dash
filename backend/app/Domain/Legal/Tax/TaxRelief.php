@@ -35,6 +35,13 @@ final readonly class TaxRelief
     /** @var list<string> */
     public const TREATMENTS = [self::ZERO_RATED, self::EXEMPT, self::OUTSIDE_SCOPE, self::REDUCED];
 
+    /** @param  array<string, mixed>  $outcome  of an approved exemption */
+    public static function takesAllOfIt(array $outcome): bool
+    {
+        return ($outcome['full'] ?? null) === true
+            || in_array($outcome['treatment'] ?? null, [self::ZERO_RATED, self::EXEMPT, self::OUTSIDE_SCOPE], true);
+    }
+
     /**
      * What a sale or a profit becomes under each, as a reader is told it.
      *

@@ -17,6 +17,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
+import 'period_words.dart';
 
 /* What each menu of the register offers, the gravest or the surest first. */
 const severities = ['critical', 'high', 'medium', 'low', 'none'];
@@ -90,9 +91,7 @@ String? termsInWords(Strings strings, Json? terms) {
               inLanguage(strings, terms['charged_on_label'], terms['charged_on_label_ar']) ??
               strings('legal.risk.terms.unsaidBase'),
         });
-  final often = terms['per'] == null
-      ? charge
-      : strings('legal.risk.terms.per.${terms['per']}', {'charge': charge});
+  final often = chargeText(strings, charge, terms['per']);
 
   return terms['cap'] == null
       ? often

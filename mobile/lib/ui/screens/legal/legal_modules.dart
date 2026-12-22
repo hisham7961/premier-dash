@@ -32,7 +32,9 @@ import 'risks_screen.dart';
 import 'simulator_screen.dart';
 import 'sources_screen.dart';
 import 'status_screen.dart';
+import 'tax_ledger_screen.dart';
 import 'tax_position_screen.dart';
+import 'tax_registrations_screen.dart';
 import 'thresholds_screen.dart';
 
 /// §3's groups, in the order the center draws them. A group with nothing to open is not drawn.
@@ -67,6 +69,8 @@ enum LegalModule {
 
   taxPosition(LegalGroup.tax, ['legal.view']),
   otherTaxes(LegalGroup.tax, ['legal.view']),
+  taxLedger(LegalGroup.tax, ['legal.view']),
+  taxRegistrations(LegalGroup.tax, ['legal.view']),
   thresholds(LegalGroup.tax, ['legal.view']),
   filings(LegalGroup.tax, ['legal.view']),
 
@@ -123,6 +127,8 @@ enum LegalModule {
     sources => SourcesScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
+    taxLedger => TaxLedgerScreen(auth: auth, filters: filters),
+    taxRegistrations => TaxRegistrationsScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     filings => FilingsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
