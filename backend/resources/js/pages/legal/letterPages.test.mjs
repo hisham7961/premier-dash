@@ -99,7 +99,7 @@ test('an empty inbox says how it fills, and a filter that found nothing says so 
 
 test('a search that found nothing says how many letters it could not look through', async () => {
     assert.match(await inbox(letters([], { without_words_count: 2, summary: { total: 5 } })),
-        /2 letters have no paper that could be read, so the search covered only what was written about them\./);
+        /2 letters have no document that could be read, so the search covered only what was written about them\./);
 });
 
 test('subjects are withheld with one reason, and a reader without the permission may record nothing', async () => {

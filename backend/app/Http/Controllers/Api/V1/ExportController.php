@@ -358,7 +358,7 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.self::extensionOf($export);
+        $filename = ExportNames::file($export, app()->getLocale()).'.'.self::extensionOf($export);
         $companies = array_values((array) ($export->filters['companies'] ?? []));
 
         return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(

@@ -49,4 +49,19 @@ final class ExportNames
             ? ['en' => $given, 'ar' => $given]
             : self::VIEWS[$export->filters['view'] ?? ''] ?? ['en' => 'Figures you chose', 'ar' => 'أرقام اخترتها'];
     }
+
+    /**
+     * What the file is saved as, before its ending, for whoever is taking it in this language.
+     *
+     * A report of the catalogue is saved by its key. The views of a screen all share one, so each goes
+     * by its own words, without what a file system does not take in a name.
+     */
+    public static function file(ReportExport $export, string $locale): string
+    {
+        $key = (string) $export->report_key;
+        $said = $key === ReportRunner::AD_HOC ? self::of($export)[$locale === 'ar' ? 'ar' : 'en'] : $key;
+        $name = trim((string) preg_replace('/[\\s\\/\\\\:*?"<>|%\\p{Cc}\\p{Cf}]+/u', ' ', $said), ' .');
+
+        return mb_substr($name === '' ? $key : $name, 0, 80).'-'.$export->created_at?->format('Y-m-d');
+    }
 }

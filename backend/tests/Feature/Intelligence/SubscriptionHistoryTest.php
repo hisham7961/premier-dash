@@ -14,6 +14,7 @@ use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Support\PeriodName;
 use App\Domain\Sync\SubscriptionObserver;
 use App\Models\CurrencyRate;
 use App\Models\OdooConnection;
@@ -383,8 +384,8 @@ final class SubscriptionHistoryTest extends TestCase
         self::assertTrue($bridge['available']);
         self::assertSame('partial', $bridge['coverage']['state']);
         self::assertSame($this->today, $bridge['measured_from'], 'The comparison starts where the measurements start.');
-        self::assertStringContainsString('began on '.$this->today, (string) $bridge['coverage']['detail']);
-        self::assertStringContainsString($this->today, (string) $bridge['coverage']['detail_ar']);
+        self::assertStringContainsString('began on '.PeriodName::day($this->today, 'en'), (string) $bridge['coverage']['detail']);
+        self::assertStringContainsString(PeriodName::day($this->today, 'ar'), (string) $bridge['coverage']['detail_ar']);
     }
 
     // ── A contract Odoo no longer holds ─────────────────────────────────────────────

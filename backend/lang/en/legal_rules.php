@@ -197,7 +197,7 @@ return [
     'field' => [
         'tax' => 'Tax',
         'scope' => 'What it covers',
-        'evidence' => 'Papers it asks for',
+        'evidence' => 'Documents it asks for',
         'restriction' => 'Limited by',
         'amount' => 'Amount',
         'unit' => 'Counted in',

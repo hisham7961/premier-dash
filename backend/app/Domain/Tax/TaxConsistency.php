@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\FiscalPosition;
@@ -412,15 +413,16 @@ final class TaxConsistency
         }
 
         if ($settings->registration_state === CompanyTaxSetting::REGISTERED && $settings->registered_from !== null) {
-            $before = $this->recordedTax($companyId, $range, before: $settings->registered_from->toDateString());
+            $registered = $settings->registered_from->toDateString();
+            $before = $this->recordedTax($companyId, $range, before: $registered);
 
             if ($before['lines'] > 0) {
                 $out[] = $this->finding(
                     self::RECORDED_BEFORE_REGISTRATION, 'high', $companyId, $name,
                     'Tax is recorded before the registration date',
                     'توجد ضريبة مسجَّلة قبل تاريخ التسجيل',
-                    "Odoo posted {$before['lines']} tax line(s) dated before {$settings->registered_from->toDateString()}, the date the settings give for {$name}'s registration. Either the date or the documents need review.",
-                    "سجَّل أودو {$before['lines']} سطراً ضريبياً بتاريخ سابق لـ{$settings->registered_from->toDateString()}، وهو تاريخ التسجيل المحدَّد لـ«{$name}» في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
+                    "Odoo posted {$before['lines']} tax line(s) dated before ".PeriodName::day($registered, 'en').", the date the settings give for {$name}'s registration. Either the date or the documents need review.",
+                    "سجَّل أودو {$before['lines']} سطراً ضريبياً بتاريخ سابق لـ".PeriodName::day($registered, 'ar')."، وهو تاريخ التسجيل المحدَّد لـ«{$name}» في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
                     $before,
                 );
             }
@@ -448,8 +450,8 @@ final class TaxConsistency
                     self::RECORDED_AFTER_REGISTRATION_LAPSED, 'high', $companyId, $name,
                     'Tax is recorded after the registration ended',
                     'توجد ضريبة مسجَّلة بعد انتهاء التسجيل',
-                    "Odoo posted {$after['lines']} tax line(s) dated after {$lapsed}, the date the settings give for the end of {$name}'s registration. Either the date or the documents need review.",
-                    "سجَّل أودو {$after['lines']} سطراً ضريبياً بتاريخ لاحق لـ{$lapsed}، وهو تاريخ انتهاء تسجيل «{$name}» المحدَّد في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
+                    "Odoo posted {$after['lines']} tax line(s) dated after ".PeriodName::day($lapsed, 'en').", the date the settings give for the end of {$name}'s registration. Either the date or the documents need review.",
+                    "سجَّل أودو {$after['lines']} سطراً ضريبياً بتاريخ لاحق لـ".PeriodName::day($lapsed, 'ar')."، وهو تاريخ انتهاء تسجيل «{$name}» المحدَّد في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
                     $after,
                 );
             }
