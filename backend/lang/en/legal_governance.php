@@ -65,6 +65,7 @@ return [
         // The proof an authority gave.
         'reference_needs_a_registered_outcome' => 'Only what an authority has registered has its number and its date.',
         'not_required_states_no_ground' => 'Say why no registration is needed, or name the rule that says so.',
+        'the_ground_is_not_an_approved_rule' => 'Name a rule that has been approved. A draft or an invented one is no ground for this.',
         // A notice and not a refusal: it was done.
         'this_is_the_last_proof_holding_the_entity_in_existence' => 'This was the last proof that the company exists. Its record still says it is registered, and nothing here changes that by itself.',
         'another_proof_from_this_counterpart_stands' => 'A proof from the same authority is already on record for this decision.',

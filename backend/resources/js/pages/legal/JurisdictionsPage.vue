@@ -107,6 +107,7 @@ const addFirst = () => run(async () => {
               <template #cell-law="{ row }">
                 <span v-if="lawOf(row)">{{ isolateFigures(lawOf(row)) }}</span>
                 <span v-else class="quiet">{{ t('legal.place.nothingHeld') }}</span>
+                <span v-if="row.held.invented > 0" class="under">{{ isolateFigures(tn('legal.place.invented', row.held.invented)) }}</span>
               </template>
               <template #cell-certified="{ row }">
                 <span v-if="signedBy(row)">{{ signedBy(row) }}</span>

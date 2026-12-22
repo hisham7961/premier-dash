@@ -156,6 +156,7 @@ class _PlacesState extends State<_Places> {
             strings('legal.place.partOf', {'place': named(above)}),
         ]),
         lawHeld(strings, mapOf(place['held'])) ?? strings('legal.place.nothingHeld'),
+        lawInvented(strings, mapOf(place['held'])),
         // That nobody signed is said on the place's own page. Here it would be said on every row.
         if (signed != null)
           strings('legal.source.signedBy', {

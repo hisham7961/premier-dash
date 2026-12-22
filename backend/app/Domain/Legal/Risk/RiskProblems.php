@@ -36,6 +36,7 @@ final class RiskProblems
         'a_penalty_is_a_point_or_a_band' => ['Give one amount or a range, not both.', 'اذكر مبلغاً واحداً أو نطاقاً، لا كليهما.'],
         'an_imposed_penalty_is_never_a_band' => ['An authority that imposed a penalty imposed one amount, so it cannot be a range.', 'الجهة التي فرضت غرامة فرضت مبلغاً واحداً، فلا تكون نطاقاً.'],
         'a_draft_rule_prices_nothing' => ['The rule this cites has not been approved, so it cannot support an estimate.', 'القاعدة المستشهد بها لم تُعتمد، فلا تصلح سنداً لتقدير.'],
+        'an_invented_rule_prices_nothing' => ['The rule this cites was invented to try the software, so it cannot support an estimate.', 'القاعدة المستشهد بها مخترعة لتجربة البرنامج، فلا تصلح سنداً لتقدير.'],
 
         'unknown:kind' => ['Choose what kind of evidence this is.', 'اختر نوع الدليل.'],
         'missing:reference' => ['Say what was looked at: a file number, an entry, a letter.', 'اذكر ما جرى الاطّلاع عليه: رقم ملف أو قيد أو خطاب.'],

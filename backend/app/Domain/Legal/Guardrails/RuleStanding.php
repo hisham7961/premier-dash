@@ -80,6 +80,11 @@ final class RuleStanding
             $problems[] = 'rule_version_is_not_approved';
         }
 
+        // Approved by the same steps as the law, and nobody's law.
+        if ($version->rule?->pack?->isSynthetic() === true) {
+            $problems[] = 'rule_version_is_invented';
+        }
+
         if (! self::hasOfficialSource($version)) {
             $problems[] = 'rule_version_cites_no_official_source';
         }
