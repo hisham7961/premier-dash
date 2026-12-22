@@ -1120,6 +1120,7 @@ final class LegalEntityIsolationTest extends TestCase
         'policy' => LegalGuardrailPolicy::class,
         'jurisdiction_id' => null,
         'authority_id' => null,
+        'source_id' => null,
         'parent_id' => null,
         'assigned_to' => null,
     ];
@@ -1448,16 +1449,25 @@ final class LegalEntityIsolationTest extends TestCase
         return $numbers;
     }
 
+    /** @var array<string, list<array<string, mixed>>> what each table points at, which takes the database a while to say */
+    private static array $pointsAt = [];
+
     /** Which column of one kind of record says which record of the other it belongs to. */
     private function columnNaming(string $child, string $parent): ?string
     {
-        foreach (Schema::getForeignKeys((new $child)->getTable()) as $key) {
+        $table = (new $child)->getTable();
+        $columns = [];
+
+        foreach (self::$pointsAt[$table] ??= Schema::getForeignKeys($table) as $key) {
             if ($key['foreign_table'] === (new $parent)->getTable()) {
-                return $key['columns'][array_search('id', $key['foreign_columns'], true)] ?? null;
+                $columns[] = $key['columns'][array_search('id', $key['foreign_columns'], true)] ?? null;
             }
         }
 
-        return null;
+        // A record can name two of a kind, itself and the other side. Whose it is has the plain name.
+        $plain = Str::snake(class_basename($parent)).'_id';
+
+        return in_array($plain, $columns, true) ? $plain : ($columns[0] ?? null);
     }
 
     /** @param  array<string, int|string>  $parts  what is public and named by number stands as the first there is */
