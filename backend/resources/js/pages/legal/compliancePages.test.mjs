@@ -196,7 +196,7 @@ test('who an entry is about is withheld by name, and a form of it cannot write o
     page.data.reference = null;
 
     await look('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: page, [`PATCH ${OF}/compliance-records/5`]: { data: permit() } }, { permissions: ['legal.view', 'legal.manage_obligations'] }, async (at) => {
-        assert.match(at.text(), /Permit number\nName withheld/);
+        assert.match(at.text(), /Permit number\nWithheld/);
         assert.doesNotMatch(at.text(), /•••/);
 
         await at.click('Edit');

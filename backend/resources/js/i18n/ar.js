@@ -539,7 +539,7 @@ export default {
             ownedBy: 'المسؤول: {name}',
             notRecorded: 'غير مسجَّل',
             nameWithheld: 'الاسم محجوب',
-            amountWithheld: 'المبلغ محجوب',
+            withheld: 'محجوب',
             erased: 'مُحي بانتهاء مدة الاحتفاظ به',
             closed: 'لا تملك الصلاحية اللازمة لهذا.',
             saved: 'تم الحفظ.',

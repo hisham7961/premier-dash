@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Due;
 
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
+
 /**
  * One date somebody has to meet, and what it is the date of.
  *
@@ -63,11 +65,15 @@ final readonly class DueItem
     /** @return array<string, mixed> */
     public function toArray(): array
     {
+        $module = ComplianceModuleRegistry::get($this->module);
+
         return [
             'key' => $this->key,
             'subject' => $this->subject,
             'subject_id' => $this->subjectId,
             'module' => $this->module,
+            'module_label' => $module?->label,
+            'module_label_ar' => $module?->labelAr,
             'kind' => $this->kind,
             'title' => $this->title,
             'title_ar' => $this->titleAr,
