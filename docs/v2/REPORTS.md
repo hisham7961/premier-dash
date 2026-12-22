@@ -55,7 +55,8 @@ so the reader is never left guessing which day a figure belongs to.
 
 ## 2. The catalogue
 
-Thirty-four reports in five categories, declared in `ReportCatalogue`.
+Thirty-four reports in five categories, declared in `ReportCatalogue`. This is the V2 catalogue;
+what V3 and V4 added is in [`../v3/REPORTS_CENTRE.md`](../v3/REPORTS_CENTRE.md).
 
 | Category | Reports |
 |---|---|
@@ -196,7 +197,7 @@ authority. Nothing is ever written to Odoo.
 
 ## 7. Exports
 
-`ReportDefinition::FORMATS` is `csv`, `xlsx`, `pdf`; a report may offer fewer. Both clients
+A report offers `csv`, `xlsx` and `pdf`, or fewer, and some also `xml` and `json`. Both clients
 default a *delivery* to PDF where it is offered, because a file that arrives on a cadence is
 read rather than re-sorted.
 

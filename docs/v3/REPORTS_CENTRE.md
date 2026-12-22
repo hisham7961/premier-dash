@@ -195,3 +195,46 @@ way to tell which is which is how a total gets added across them.
 - **`ai_benchmark` reports cases that have already been run.** Running a paid benchmark is §40's
   own authorised flow and no report starts one. Nothing in the Centre can incur a charge.
 - **No report writes to Odoo, and none can.** Every source is the local mirror.
+
+---
+
+## 9. What V4 added
+
+The Centre is still one catalogue, one runner, one writer and one row per file. V4 put these into it.
+
+**Twelve reports.** Five statements in `finance`: `trial_balance`, `general_ledger`, `balance_sheet`,
+`profit_and_loss` and `cash_flow_statement`. One in `tax`: `tax_working_paper`. And a category of its
+own, `returns`: `vat_return`, `sales_tax`, `corporate_tax`, `withholding_tax`, `related_party` and
+`transfer_pricing`.
+
+- A statement is one per company, in the currency its books are kept in, and nothing adds two of
+  them. Books that do not balance say by how much, and books not read back to a day do not state a
+  balance for it (`Reporting/Statements`).
+- A return names on every line the approved rule version it was worked out from. With none in force
+  it is refused with the reason. No rate ships with the platform.
+- The two related party reports hold what somebody declared and nothing guessed from a name.
+
+**A period somebody chose.** A report marked `needsPeriod` answers 422 `period_required` without one.
+A statement over a period nobody asked for would look like the answer to a question.
+
+**Two formats for programs.** `xml` and `json`, on the reports that declare a shape. The shape is
+published as a schema and the finished file is read back against it. One that departs from it is
+thrown away and the row says failed (`Reporting/Files/ReportShape`).
+
+**What a file is.** `ArtifactClass` has five kinds: a management report, an accounting statement, a
+workpaper, a draft and an official accepted submission. The kind is on the row and at the head of the
+file, and the last of them needs an acceptance on record, which the database checks.
+
+**Reports people put together.** `CustomReport` keeps figures, what they are split by, the days and
+the format, and answers for whoever opens it with their own companies and permissions. A figure that
+was withdrawn stops it and is named.
+
+**Files something rests on.** A closed period's package and a filing's documents are held: the pruner
+passes them over for as long as the period or the filing stands on them. `zip`, `xbrl` and `ixbrl` are
+written for those and are not offered by any report.
+
+**Why there is no file.** `StoppedExport` says it in both languages. The row keeps what was recorded,
+for whoever runs the server, and a fault's own text is not repeated to a reader.
+
+**How it is drawn.** Both clients read the columns and draw a statement as a statement, a ledger
+account by account and anything else as a list (`lib/reportShape.js`, `lib/models/reports.dart`).
