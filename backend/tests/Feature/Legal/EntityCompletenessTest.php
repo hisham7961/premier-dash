@@ -134,6 +134,21 @@ final class EntityCompletenessTest extends TestCase
     }
 
     #[Test]
+    public function writing_down_that_the_books_are_in_odoo_connects_no_company_there(): void
+    {
+        $alone = $this->let($this->clerk, $this->entityOf(null, ['name' => 'Example Alone']));
+        $books = fn (): array => $this->findingsFor($this->clerk, $alone)['accounting_source'];
+
+        $this->assertSame([[Gap::UNKNOWN, 'nothing_recorded']], $books());
+
+        $this->factOn($alone, LegalFactKey::ACCOUNTING_SOURCE, ['label' => 'Example books', 'kind' => 'erp']);
+        $this->assertSame([[Gap::WARNING, 'no_odoo_company']], $books());
+
+        $this->factOn($alone, LegalFactKey::ACCOUNTING_SOURCE, ['label' => 'Example accountant', 'kind' => 'accountant']);
+        $this->assertSame([[Gap::HEALTHY, 'on_record']], $books());
+    }
+
+    #[Test]
     public function what_is_recorded_with_what_it_needs_is_in_order(): void
     {
         $paper = $this->paperOf($this->entity)->id;

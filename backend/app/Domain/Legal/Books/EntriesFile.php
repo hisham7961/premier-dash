@@ -202,7 +202,7 @@ final class EntriesFile
             'too_long:account_code' => mb_strlen($said('account_code')) > 64,
             'too_long:reference' => mb_strlen($said('reference')) > 120,
             'missing:account_type' => $said('account_type') === '',
-            'unknown:account_type' => $said('account_type') !== '' && $type === null,
+            'not_a_kind_of_account:account_type' => $said('account_type') !== '' && $type === null,
             'not_a_currency:currency' => preg_match('/^[A-Z]{3}$/', $in) !== 1,
         ] as $problem => $is) {
             if ($is) {

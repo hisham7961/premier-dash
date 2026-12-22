@@ -203,7 +203,7 @@ final class ExpansionAndSuccessionTest extends TestCase
             'unknown:structure' => ['structure' => 'a_swap'],
             'not_what_was_decided:structure' => ['structure' => 'share_purchase'],
             'not_yet:effective_on' => ['effective_on' => '2099-01-01'],
-            'out_of_order:effective_on' => ['effective_on' => '2024-01-31'],
+            'before_it_was_decided:effective_on' => ['effective_on' => '2024-01-31'],
             'unknown:caused_by_act_id' => ['caused_by_act_id' => 999999],
         ] as $problem => $different) {
             $this->succeed($this->entity, $different + $whole)->assertUnprocessable()->assertJsonPath('problems', [$problem]);

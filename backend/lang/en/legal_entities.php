@@ -36,6 +36,7 @@ return [
         'not_four_characters' => 'Give the last four characters and no more.',
         'no_such_day_in_that_month' => 'That month has no such day.',
         'out_of_order' => 'This day comes before the one it has to follow.',
+        'before_it_was_decided' => 'The decision behind it was taken after this day.',
         'not_yet' => 'This day has not come yet.',
 
         // Since when, on whose word, by which decision.
@@ -172,6 +173,7 @@ return [
         'not_licensed' => 'The company does this and no licence on record carries its code.',
         'not_matched' => 'The company does this and no licence on record names it in the same words. Compare the two.',
         'link_to_confirm' => 'An Odoo company is proposed as its books, and nobody has confirmed it yet.',
+        'no_odoo_company' => 'Its books are said to be in Odoo, and no company there is linked to it.',
     ],
 
     'needs' => [
