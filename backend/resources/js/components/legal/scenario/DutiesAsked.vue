@@ -15,7 +15,7 @@ import FigureTable from './FigureTable.vue';
 import ListNotes from '../ListNotes.vue';
 import PageSection from '../../PageSection.vue';
 import { inLanguage, nameIn } from '../../../lib/legalRisk.js';
-import { isALimitHere, termsOf } from '../../../lib/scenarioTables.js';
+import { isALimitHere, issuersOf, termsOf } from '../../../lib/scenarioTables.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -40,6 +40,7 @@ const ruled = computed(() => (sideBySide.value ? [] : ['yes', 'unknown'].flatMap
 const ruledOut = computed(() => (sideBySide.value ? [] : [...written.value.filter((entry) => entry.applies === 'no' && !isALimitHere(entry)), ...props.answer.ruled_out]));
 
 const several = (read) => new Set(ruled.value.map(read)).size > 1;
+const issuers = computed(() => issuersOf(ruled.value, props.reader));
 
 const table = computed(() => ({
     columns: [
@@ -51,13 +52,13 @@ const table = computed(() => ({
     rows: ruled.value.map((entry) => ({
         key: `${entry.jurisdiction_id}-${entry.rule_version_id}`,
         what: called(entry),
-        under: termsOf(entry, props.answer, props.reader),
+        under: [...termsOf(entry, props.answer, props.reader), issuers.value.of(entry)].filter(Boolean),
         about: inLanguage(locale.value, props.catalogue.meta.categories[entry.category]?.en, props.catalogue.meta.categories[entry.category]?.ar),
         place: props.reader.placeOf(entry.jurisdiction_id),
         applies: { tone: TONES[entry.applies], label: t(`legal.scenario.applies.${entry.applies}`) },
     })),
     // What is said of a limit stands beside its figures.
-    notes: [...new Set(ruled.value.filter((entry) => !isALimitHere(entry)).map((entry) => words(entry, 'note')).filter(Boolean))],
+    notes: [...new Set([...ruled.value.filter((entry) => !isALimitHere(entry)).map((entry) => words(entry, 'note')), issuers.value.ofAll].filter(Boolean))],
 }));
 
 /** One sentence for each thing nobody has written a rule for, whichever places it is missing in. */

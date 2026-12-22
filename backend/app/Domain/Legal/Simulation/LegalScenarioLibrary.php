@@ -64,6 +64,7 @@ final class LegalScenarioLibrary
     public function __construct(
         private readonly ApprovalGate $approvals,
         private readonly PinnedRuleVersions $pins = new PinnedRuleVersions,
+        private readonly PinnedTreaties $treaties = new PinnedTreaties,
     ) {}
 
     /**
@@ -161,6 +162,7 @@ final class LegalScenarioLibrary
                  */
                 'planning_approval_id' => null,
                 'pinned_rule_versions' => null,
+                'pinned_treaty_versions' => null,
             ],
         );
 
@@ -195,6 +197,7 @@ final class LegalScenarioLibrary
                 ...$problems,
                 ...$definition->missingJurisdictions(),
                 ...$this->pins->problemsWith($scenario->pinned_rule_versions, $definition->asOf, $scenario->last_run_at),
+                ...$this->treaties->problemsWith($scenario->pinned_treaty_versions, $definition->day()),
             ];
         }
 
@@ -207,7 +210,7 @@ final class LegalScenarioLibrary
     }
 
     /**
-     * Record that a run happened, and which rule versions it rested on.
+     * Record that a run happened, and which rule versions and treaty texts it rested on.
      *
      * The pins and `last_run_at` are written in one statement, because a scenario that has run and
      * lost its pins is indistinguishable from one that never ran — and the second of those is
@@ -217,12 +220,14 @@ final class LegalScenarioLibrary
      * must not move `updated_at`, which is what the author's library is sorted by.
      *
      * @param  iterable<LegalRuleVersion>  $versions
+     * @param  array<string, mixed>  $readings  as `ScenarioRecord::all()` gives them
      */
-    public function recordRun(WhatIfScenario $scenario, iterable $versions): void
+    public function recordRun(WhatIfScenario $scenario, iterable $versions, array $readings = []): void
     {
         $scenario->forceFill([
             'last_run_at' => now(),
             'pinned_rule_versions' => $this->pins->pin($versions),
+            'pinned_treaty_versions' => TreatyPosition::readIn($readings),
         ])->saveQuietly();
     }
 

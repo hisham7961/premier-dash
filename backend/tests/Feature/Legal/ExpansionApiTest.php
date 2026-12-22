@@ -80,25 +80,37 @@ final class ExpansionApiTest extends TestCase
         ExpansionFact::query()->create([
             'jurisdiction_id' => $this->jurisdiction('KW', 'active')->id, 'dimension' => ExpansionDimension::PERMITTED_ACTIVITIES,
             'statement' => 'Open.', 'statement_ar' => 'متاح.', 'outcome' => ExpansionDimension::PERMITTED,
-            'applicability' => ['activities' => ['medical_supplies']], 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
+            'applicability' => ['activities' => ['medical_supplies', 'cosmetics']], 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
         ]);
 
         $choices = $this->actingAs($writer)->getJson('/api/v1/legal/expansion-choices')->assertOk()->json('data');
-        self::assertContains(['value' => 'medical_supplies', 'label' => 'medical supplies'], $choices['activities']);
+        self::assertSame([
+            ['value' => 'cosmetics', 'label' => 'Cosmetics and personal care', 'label_ar' => 'مستحضرات التجميل والعناية الشخصية'],
+            ['value' => 'medical_supplies', 'label' => 'medical supplies', 'label_ar' => 'medical supplies'],
+        ], $choices['activities'], 'one this platform lists goes by its own name in each language, and one nobody named by its code');
         self::assertContains(['value' => 'LB', 'label' => 'Lebanon', 'label_ar' => 'لبنان'], $choices['countries']);
         self::assertNotContains('GCC', array_column($choices['countries'], 'value'), 'a region is not somewhere an owner is from');
         self::assertContains('KWD', $choices['currencies']);
 
-        $payload['profile'] = [...$payload['profile'], 'activities' => ['medical_supplies'], 'owner_nationalities' => ['LB']];
+        $payload['profile'] = [...$payload['profile'], 'activities' => ['cosmetics', 'hosting'], 'owner_nationalities' => ['LB']];
         $payload['jurisdiction_ids'] = [(int) $this->jurisdiction('OM', 'unknown')->id, (int) $this->jurisdiction('KW')->id];
         $study = $this->actingAs($writer)->postJson('/api/v1/legal/expansion-studies', $payload)->assertCreated()->json('data');
 
-        self::assertSame(['medical supplies'], $study['named']['activities']);
+        self::assertSame(['مستحضرات التجميل والعناية الشخصية', 'الاستضافة ومراكز البيانات'], array_column($study['named']['activities'], 'name_ar'));
+        self::assertSame($study['named'], $this->getJson('/api/v1/legal/expansion-studies')->assertOk()->json('data.0.named'));
         self::assertSame([['code' => 'LB', 'name' => 'Lebanon', 'name_ar' => 'لبنان']], $study['named']['owner_nationalities']);
         self::assertSame([['OM', false], ['KW', true]], array_map(
             static fn (array $place): array => [$place['name'], $place['is_covered']],
             $study['places'],
         ), 'in the order they were written, each with whether anything reviewed is on file');
+
+        // The comparison says them the same way, in what an answer holds under and in what it says of this study.
+        $cells = collect($this->getJson('/api/v1/legal/expansion-studies/'.$study['id'].'/comparison')->assertOk()->json('data.dimensions'))
+            ->firstWhere('dimension', ExpansionDimension::PERMITTED_ACTIVITIES)['cells'];
+        $here = $cells[(string) $this->jurisdiction('KW')->id];
+        self::assertSame("\u{2068}medical supplies\u{2069}، \u{2068}مستحضرات التجميل والعناية الشخصية\u{2069}", $here['holds_under'][0]['says_ar']);
+        self::assertStringContainsString("Nobody has looked up \u{2068}Hosting and data centres\u{2069} here", $here['for_this_study']['reason']);
+        self::assertStringContainsString('الاستضافة ومراكز البيانات', $here['for_this_study']['reason_ar']);
     }
 
     #[Test]

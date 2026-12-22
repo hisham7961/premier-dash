@@ -20,7 +20,7 @@ const study = (over = {}) => ({
     id: 2, title: 'Where to open next', title_ar: 'أين نفتح تالياً', legal_entity_id: null, legal_entity: null, legal_entity_ar: null, legal_entity_kind: null,
     is_about_a_prospect: true, revises_id: 1, jurisdiction_ids: places.map(({ id }) => id), places, reporting_currency: 'KWD', version: 2,
     profile: { activities: ['medical_supplies_wholesale'], target_markets: ['IQ'], owner_nationalities: ['LB'], intended_ownership_percent: '100', residence_needed: true, headcount: 9, premises_needed: false, warehousing_needed: false, turnover_band: { low: '120000', high: '300000' } },
-    named: { activities: ['medical supplies wholesale'], target_markets: [{ code: 'IQ', name: 'Iraq', name_ar: 'العراق' }], owner_nationalities: [{ code: 'LB', name: 'Lebanon', name_ar: 'لبنان' }] },
+    named: { activities: [{ code: 'medical_supplies_wholesale', name: 'Medical supplies wholesale', name_ar: 'تجارة المستلزمات الطبية بالجملة' }], target_markets: [{ code: 'IQ', name: 'Iraq', name_ar: 'العراق' }], owner_nationalities: [{ code: 'LB', name: 'Lebanon', name_ar: 'لبنان' }] },
     definition_version: 2, author: 'Owner', recorded_at: '2026-12-22T09:00:00Z', ...over,
 });
 
@@ -108,7 +108,7 @@ const matrix = (over = {}) => ({
 
 const suggestions = { data: { state: 'not_about_an_entity', reason: 'Nothing on file.', reason_ar: 'لا شيء على الملف.', recommendations: [], facts_considered: [], facts_excluded: [] }, meta: {} };
 
-const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'medical supplies wholesale' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), places, currencies: ['KWD', 'AED'] } };
+const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'Medical supplies wholesale', label_ar: 'تجارة المستلزمات الطبية بالجملة' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), places, currencies: ['KWD', 'AED'] } };
 
 const subjects = { data: {
     foreign_ownership: { evaluated: true, shape: 'permission', group: 'eligibility', en: 'Foreign ownership', ar: 'الملكية الأجنبية' },
@@ -315,6 +315,7 @@ test('the page reads right in Arabic, with every figure kept in order', async ()
         assert.deepEqual(page.driftingFigures(), []);
         assert.match(page.text(), /لدى مكانين من أصل 3 قواعد مُراجَعة مسجَّلة/);
         assert.match(page.text(), /9% على الربح/);
+        assert.match(page.text(), /تجارة المستلزمات الطبية بالجملة/);
         assert.ok(!/[٠-٩]/.test(page.text()), 'Arabic-Indic digits');
     } finally {
         page.close();

@@ -7,12 +7,15 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\ScenarioComparison;
 use App\Domain\Legal\Simulation\ScenarioEntries;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
+use App\Models\LegalEntityFact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\AsksAScenario;
@@ -258,18 +261,73 @@ final class ScenarioTypesTest extends TestCase
         // Owed by every business here whatever it does, so adding an activity says nothing about it.
         self::assertNotContains($books['accounting.books'], array_column([...$answer['legal_impact'], ...$answer['ruled_out']], 'rule_version_id'));
         self::assertSame('1 duty would come with it', $answer['headline']['statement']);
-        self::assertSame(['No approved rule names the activity astrology.', '1 duty is owed whatever the activity.'], array_column($answer['headline']['also'], 'en'));
+        self::assertSame(["No approved rule names the activity \u{2068}astrology\u{2069}.", '1 duty is owed whatever the activity.'], array_column($answer['headline']['also'], 'en'));
 
         $food = $this->lineOf($answer['legal_impact'], $licences['licence.food']);
         self::assertSame('yes', $food['applies']);
         self::assertSame(ScenarioEntries::LICENCE, $food['category']);
-        self::assertSame('food_trading', $food['because_of']);
+        self::assertSame("\u{2068}food trading\u{2069}", $food['because_of'], 'a person reads a name and never the code');
         self::assertSame('no', $this->lineOf($answer['ruled_out'], $licences['licence.health'])['applies']);
 
         $unnamed = collect($answer['legal_impact'])->firstWhere('kind', 'activity_not_named');
         self::assertSame('astrology', $unnamed['activity']);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $unnamed['unavailable']['reason']);
         self::assertStringContainsString('unknown', $unnamed['note']);
+    }
+
+    #[Test]
+    public function an_activity_goes_by_its_name_and_a_duty_by_the_authority_whose_text_it_was_read_from(): void
+    {
+        $authority = LegalAuthority::query()->create([
+            'code' => 'EX-LIC', 'name' => 'Example Licensing Office', 'name_ar' => 'مكتب الترخيص (مثال)', 'jurisdiction_id' => $this->here->id, 'kind' => 'regulator',
+        ]);
+        $licences = $this->pack($this->here, 'licensing', [
+            'licence.cosmetics' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['any_in' => ['input' => 'activity_codes', 'values' => ['cosmetics', '46.45']]],
+                ['activity_codes' => $this->supplied('string', ['reads' => 'set'])],
+            ],
+        ]);
+        $licences['licence.cosmetics']->sourceVersions()->firstOrFail()->source->forceFill(['authority_id' => $authority->id])->save();
+
+        // What the reader's own file calls a code of the country's list, and what somebody else's does.
+        $mine = $this->entityIn('Perfumes Co', $this->here, $this->companyIds[0], 'AED');
+        $theirs = $this->entityIn('Elsewhere Co', $this->here, $this->companyIds[1], 'AED');
+
+        foreach ([[$mine, 'Wholesale of perfumes'], [$theirs, 'A name nobody here may read']] as [$entity, $label]) {
+            LegalEntityFact::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity->id, 'fact_key' => LegalFactKey::LICENSED_ACTIVITY, 'value' => ['code' => '46.45', 'label' => $label],
+                'provenance' => 'observed', 'effective_from' => '2020-01-01', 'recorded_at' => now(),
+            ]);
+        }
+
+        $planner = $this->planner([$this->companyIds[0]]);
+        $places = ['jurisdiction_ids' => [$this->here->id]];
+        $list = static fn (string $comma, string ...$names): string => implode($comma, array_map(static fn (string $one): string => "\u{2068}{$one}\u{2069}", $names));
+        $codes = $this->actingAs($planner)->getJson('/api/v1/legal/simulation-vocabulary?as_of=2026-06-15&jurisdiction_ids[]='.$this->here->id)->assertOk()->json('data.activity_codes');
+        self::assertSame([['46.45', 'Wholesale of perfumes', 'Wholesale of perfumes'], ['cosmetics', 'Cosmetics and personal care', 'مستحضرات التجميل والعناية الشخصية']], array_map(static fn (array $one): array => [$one['code'], $one['label'], $one['label_ar']], $codes));
+
+        $answer = $this->answered($planner, LegalScenarioType::NEW_ACTIVITY, [...$places, 'activity_codes' => ['cosmetics', '46.45', '01.11']]);
+        $supposed = collect($answer['assumptions'])->firstWhere('input', 'activity_codes');
+        self::assertSame(['cosmetics', '46.45', '01.11'], $supposed['value']);
+        self::assertSame([
+            $list(', ', 'Cosmetics and personal care', 'Wholesale of perfumes', '01.11'),
+            $list('، ', 'مستحضرات التجميل والعناية الشخصية', 'Wholesale of perfumes', '01.11'),
+        ], [$supposed['says'], $supposed['says_ar']]);
+        self::assertStringNotContainsString('nobody here may read', (string) json_encode($answer));
+
+        $duty = $this->lineOf($answer['legal_impact'], $licences['licence.cosmetics']);
+        self::assertSame([['authority_id' => (int) $authority->id, 'name' => 'Example Licensing Office', 'name_ar' => 'مكتب الترخيص (مثال)']], $duty['issued_by']);
+        self::assertSame(
+            [$list(', ', 'Cosmetics and personal care', 'Wholesale of perfumes'), $list('، ', 'مستحضرات التجميل والعناية الشخصية', 'Wholesale of perfumes')],
+            [$duty['because_of'], $duty['because_of_ar']],
+            'a rule that reads the whole list is put down to the activities it names, and not to the last one asked about',
+        );
+
+        $unnamed = $this->answered($planner, LegalScenarioType::NEW_ACTIVITY, [...$places, 'activity_codes' => ['hosting']]);
+        self::assertSame('No approved rule names the activity '.$list('', 'Hosting and data centres').'.', $unnamed['headline']['also'][0]['en']);
+        self::assertStringContainsString('الاستضافة', $unnamed['headline']['also'][0]['ar']);
+        self::assertStringContainsString('"'.$list('', 'Hosting and data centres').'"', collect($unnamed['legal_impact'])->firstWhere('kind', 'activity_not_named')['note']);
     }
 
     #[Test]

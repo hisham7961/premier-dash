@@ -67,7 +67,7 @@ const facts = computed(() => {
 
     return [
         { key: 'about', label: t('legal.expansion.about'), value: one.value.is_about_a_prospect ? t('legal.expansion.notFormed') : words(one.value, 'legal_entity') },
-        { key: 'activities', label: t('legal.expansion.form.activities'), value: names(named.activities), sentence: true },
+        { key: 'activities', label: t('legal.expansion.form.activities'), value: names(named.activities.map((one) => words(one, 'name'))), sentence: true },
         { key: 'share', label: t('legal.expansion.ownership'), value: t('legal.expansion.ownershipOf', { share: formatPercent(profile.intended_ownership_percent, { locale: locale.value, decimals: decimalsOf(profile.intended_ownership_percent, 0) }), nationalities: names(named.owner_nationalities.map((place) => words(place, 'name'))) }), sentence: true },
         { key: 'markets', label: t('legal.expansion.form.markets'), value: names(named.target_markets.map((place) => words(place, 'name'))), sentence: true },
         { key: 'size', label: t('legal.expansion.form.headcount'), value: profile.headcount === null ? null : formatNumber(profile.headcount, { locale: locale.value }) },

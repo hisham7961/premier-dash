@@ -63,8 +63,8 @@ final class LegalSimulationController extends Controller
         private readonly LegalScenarioLibrary $library,
         private readonly LegalSimulation $simulation,
         private readonly SimulationGuard $guard,
+        private readonly ScenarioVocabulary $vocabulary,
         private readonly ScenarioRuns $runs = new ScenarioRuns,
-        private readonly ScenarioVocabulary $vocabulary = new ScenarioVocabulary,
     ) {}
 
     /**
@@ -249,7 +249,7 @@ final class LegalSimulationController extends Controller
         }
 
         $worked = $this->work($request, $row, $replay['definition']);
-        $this->library->recordRun($row, $worked['versions']);
+        $this->library->recordRun($row, $worked['versions'], $worked['record']->all());
         $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['versions'], $worked['record']->all(), $worked['answer']);
 
         return response()->json([

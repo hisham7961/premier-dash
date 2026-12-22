@@ -68,7 +68,7 @@ export function supposedInWords(one, { currency, placeOf, companyOf, t, tn, loca
     if (kind === 'date') return formatDate(value, locale);
     if (kind === 'period') return formatDateRange(value.from, value.to, locale);
     if (kind === 'entity') return companyOf(value);
-    if (kind === 'codes') return formatList(value.map(nameIn), locale);
+    if (kind === 'codes') return inLanguage(locale, one.says, one.says_ar) ?? formatList(value.map(nameIn), locale);
     if (kind === 'amounts_by_jurisdiction') {
         return formatList(Object.entries(value).map(([place, sales]) => t('legal.scenario.amountIn', { amount: amount(sales, currency, locale), place: nameIn(placeOf(place)) })), locale);
     }
@@ -132,7 +132,7 @@ export function fieldsOf(kind, catalogue, offered, { t, locale }) {
 
         return { label: inLanguage(locale, en, ar), hint: inLanguage(locale, help, helpAr) };
     };
-    const named = (name) => (offered.codes?.[CODES_OF[name] ?? name] ?? []).map(({ code }) => ({ value: code, label: code }));
+    const named = (name) => (offered.codes?.[CODES_OF[name] ?? name] ?? []).map(({ code, label, label_ar: labelAr }) => ({ value: code, label: inLanguage(locale, label, labelAr) ?? code }));
     const own = {
         code: (name) => ({ type: 'text', options: named(name) }),
         codes: (name) => ({ type: 'words', options: named(name) }),

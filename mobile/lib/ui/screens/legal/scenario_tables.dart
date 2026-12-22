@@ -13,7 +13,7 @@ import '../../../models/papers.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
-import 'expansion_words.dart' show wordsOf;
+import 'expansion_words.dart' show namesOf, wordsOf;
 import 'legal_rates.dart' show percentOf;
 import 'risk_words.dart' show amountIn;
 import 'scenario_words.dart';
@@ -592,11 +592,28 @@ List<String> termsOf(Reading reading, Json entry) {
       strings('legal.scenario.registerBetween', {
         'days': isolated(formats.range('${by['from']}', '${by['to']}') ?? ''),
       }),
-    if (entry['because_of'] != null)
-      strings('legal.scenario.becauseOf', {'activity': named(entry['because_of'])}),
+    if (reading.words(entry, 'because_of') case final activity?)
+      strings('legal.scenario.becauseOf', {'activity': named(activity)}),
     if (entry['applies'] == 'unknown' && waits.isNotEmpty)
       strings('legal.expansion.turnsOn', {'questions': formats.list(waits)}),
   ];
+}
+
+/// Whose texts a list of duties was read from: [ofAll] in one sentence where it is the same for all of
+/// them, and [of] each where it is not. A text recorded without its authority says nothing about one.
+({String? ofAll, String? Function(Json duty) of}) issuersOf(Reading reading, List<Json> duties) {
+  final Reading(:strings) = reading;
+  String issuers(Json duty) =>
+      namesOf(strings, [for (final one in rowsOf(duty['issued_by'])) ?reading.words(one, 'name')]);
+  final all = {for (final duty in duties) issuers(duty)};
+  final isOne = duties.length > 1 && all.length == 1 && all.first.isNotEmpty;
+
+  return (
+    ofAll: isOne ? strings('legal.scenario.allIssuedBy', {'who': all.first}) : null,
+    of: (duty) => isOne || issuers(duty).isEmpty
+        ? null
+        : strings('legal.scenario.issuedBy', {'who': issuers(duty)}),
+  );
 }
 
 /// The duties that would fall on what was supposed or may, those that would not, and what no rule on
@@ -649,6 +666,10 @@ Difference _difference(Reading reading, Json one) {
   final rows = rowsOf(one['rows']);
   final sides = rowsOf(one['sides']);
   final whereIs = reading.whereOf(rows);
+  final issuers = issuersOf(reading, [
+    for (final row in rows)
+      if (row['effect'] != 'both') row,
+  ]);
 
   List<String> terms(Json row) {
     final duty = reading
@@ -678,7 +699,7 @@ Difference _difference(Reading reading, Json one) {
             if (row['effect'] == effect)
               ScenarioRow(
                 reading.titleOf(row),
-                under: [?whereIs(row), ...terms(row)],
+                under: [?whereIs(row), ...terms(row), ?issuers.of(row)],
                 lines: [
                   for (final side in sides)
                     (
@@ -688,6 +709,7 @@ Difference _difference(Reading reading, Json one) {
                 ],
               ),
       ],
+      notes: [issuers.ofAll],
     ),
     // A rate that applies either way is among the rates.
     same: [

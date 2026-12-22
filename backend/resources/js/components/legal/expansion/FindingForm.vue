@@ -36,7 +36,9 @@ const subjects = computed(() => Object.entries(catalogue.data.value?.data ?? {})
     .map(([value, spec]) => ({ value, label: words(spec) })));
 const shapeOf = (subject) => catalogue.data.value?.data?.[subject]?.shape ?? null;
 const currencies = computed(() => (choices.data.value?.data?.currencies ?? []).map((code) => ({ value: code, label: code })));
-const countries = computed(() => (choices.data.value?.data?.countries ?? []).map((one) => ({ value: one.value, label: words(one, 'label') })));
+const inWords = (one) => ({ value: one.value, label: words(one, 'label') });
+const countries = computed(() => (choices.data.value?.data?.countries ?? []).map(inWords));
+const activities = computed(() => (choices.data.value?.data?.activities ?? []).map(inWords));
 
 const OUTCOMES = {
     foreign_ownership: ['permitted', 'capped', 'not_permitted', 'unknown'],
@@ -81,7 +83,7 @@ const fields = computed(() => [
     ...Object.keys(OUTCOMES).map((subject) => ({ key: `outcome_${subject}`, type: 'choice', label: t(`legal.expansion.finding.${subject}.asks`), options: outcomesOf(subject), required: true, wide: true, when: (values) => values.subject === subject })),
     { key: 'cap_percent', type: 'percent', label: t('legal.expansion.form.limit'), required: true, when: (values) => values[`outcome_${values.subject}`] === 'capped' },
     { key: 'statement', type: 'bothLong', label: t('legal.expansion.form.found'), required: true },
-    { key: 'activities', type: 'words', label: t('legal.expansion.form.lookedUpFor'), hint: t('legal.expansion.form.lookedUpForHint'), options: choices.data.value?.data?.activities ?? [], required: true, when: ({ subject }) => subject === 'permitted_activities' },
+    { key: 'activities', type: 'words', label: t('legal.expansion.form.lookedUpFor'), hint: t('legal.expansion.form.lookedUpForHint'), options: activities.value, required: true, when: ({ subject }) => subject === 'permitted_activities' },
     { key: 'written', type: 'choice', label: t('legal.expansion.form.cost'), options: ['one', 'range', 'parts'].map((value) => ({ value, label: t(`legal.expansion.form.costAs.${value}`) })), placeholder: t('legal.expansion.form.costAs.none'), when: isCost },
     { key: 'amount', type: 'number', label: t('legal.expansion.form.amount'), required: true, when: (values) => isCost(values) && values.written === 'one' },
     { key: 'amount_low', type: 'number', label: t('legal.expansion.form.from'), required: true, when: (values) => isCost(values) && values.written === 'range' },

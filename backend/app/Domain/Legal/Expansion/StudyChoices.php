@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Records\Places;
 use App\Models\ExpansionFact;
@@ -21,18 +22,14 @@ final class StudyChoices
     /**
      * The reader's own companies' activities and the ones places were looked up for, each once.
      *
-     * @return list<array{value: string, label: string}>
+     * @return list<array{value: string, label: string, label_ar: string}>
      */
-    public static function activities(): array
+    public static function activities(ActivityNames $names): array
     {
-        $named = [];
+        $codes = [];
 
         foreach (ExpansionFact::query()->where('dimension', ExpansionDimension::PERMITTED_ACTIVITIES)->get(['applicability']) as $fact) {
-            foreach ((array) ($fact->conditions()['activities'] ?? []) as $activity) {
-                if (is_string($activity) && trim($activity) !== '') {
-                    $named[trim($activity)] = str_replace('_', ' ', trim($activity));
-                }
-            }
+            $codes = [...$codes, ...(array) ($fact->conditions()['activities'] ?? [])];
         }
 
         $own = LegalEntityFact::query()
@@ -40,22 +37,20 @@ final class StudyChoices
             ->current()
             ->get(['id', 'fact_key', 'value']);
 
+        // One recorded without a code goes by the words it was recorded in.
         foreach ($own as $fact) {
-            $label = trim((string) ($fact->value['label'] ?? ''));
-            $code = trim((string) ($fact->value['code'] ?? '')) ?: $label;
-
-            if ($code !== '') {
-                $named[$code] = $label ?: str_replace('_', ' ', $code);
-            }
+            $codes[] = trim((string) ($fact->value['code'] ?? '')) ?: ($fact->value['label'] ?? '');
         }
 
-        asort($named);
-
-        return array_map(
-            static fn (string|int $value, string $label): array => ['value' => (string) $value, 'label' => $label],
-            array_keys($named),
-            $named,
+        $codes = array_values(array_unique(array_filter(array_map(static fn (mixed $one): string => is_string($one) ? trim($one) : '', $codes))));
+        $offered = array_map(
+            static fn (string $code, array $name): array => ['value' => $code, 'label' => $name['en'], 'label_ar' => $name['ar']],
+            $codes,
+            ActivityNames::among($names->of($codes), $codes),
         );
+        usort($offered, static fn (array $one, array $other): int => $one['label'] <=> $other['label']);
+
+        return $offered;
     }
 
     /**

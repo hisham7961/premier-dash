@@ -445,7 +445,7 @@ final class ComparisonMatrixTest extends TestCase
 
         self::assertSame(ExpansionDimension::PERMITTED, $cell['outcome']);
         self::assertSame(ExpansionDimension::UNKNOWN, $cell['for_this_study']['outcome']);
-        self::assertMatchesRegularExpression('/Nobody has looked up \W*cosmetics\W* here/u', $cell['for_this_study']['reason']);
+        self::assertMatchesRegularExpression('/Nobody has looked up \W*Cosmetics and personal care\W* here/u', $cell['for_this_study']['reason']);
         self::assertStringContainsString('does not mean it is prohibited', $cell['for_this_study']['reason']);
         self::assertSame(['cosmetics'], $cell['for_this_study']['basis']['unresearched_activities']);
         self::assertSame(['trading'], $cell['for_this_study']['basis']['covered_activities']);
