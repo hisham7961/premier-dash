@@ -1,4 +1,4 @@
-/// The menu every legal screen chooses a company with.
+/// The two ways a screen offers a choice: a menu in place, and a sheet from the bottom edge.
 ///
 /// The one property worth holding: the company a reader has chosen can be read whole, on the
 /// narrowest handset this is opened on and at one and a half times the text size. A field that
@@ -49,12 +49,10 @@ void main() {
     testWidgets('the chosen company is read whole, closed and open, in $locale', (tester) async {
       await open(
         tester,
-        EntityMenu(
-          entities: const [
-            {'id': 7, 'name': _long, 'name_ar': _longAr},
-            {'id': 8, 'name': 'Fixture Two', 'name_ar': 'المثال الثانية'},
-          ],
+        ChoiceMenu<int>(
+          label: 'Company',
           value: 7,
+          choices: [(7, name), const (8, 'Fixture Two')],
           onChanged: (_) {},
         ),
         locale: locale,
@@ -62,52 +60,82 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text(name), findsWidgets);
-      expect(clippedIn(tester, find.byType(EntityMenu)), isEmpty);
+      expect(clippedIn(tester, find.byType(ChoiceMenu<int>)), isEmpty);
 
-      await tester.tap(find.byType(EntityMenu));
+      await tester.tap(find.byType(ChoiceMenu<int>));
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
       expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
       expect(clippedIn(tester, find.byType(Overlay)), isEmpty);
     });
+
+    testWidgets('a sheet of companies reads each one whole, in $locale', (tester) async {
+      await open(
+        tester,
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showChoiceSheet<int>(
+              context,
+              title: 'Company',
+              value: 7,
+              choices: [(7, name, name), const (8, 'Fixture Two', null)],
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+        locale: locale,
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(name), findsNWidgets(2));
+      expect(clippedIn(tester, find.byType(BottomSheet)), isEmpty);
+    });
   }
 
-  testWidgets('the name is the server’s, and a choice comes back as the entity’s id', (
-    tester,
-  ) async {
-    int? chosen;
+  testWidgets('a sheet marks the one in force, answers with the one tapped, and with nothing when '
+      'it is dismissed', (tester) async {
+    int? chosen = -1;
 
     await open(
       tester,
-      EntityMenu(
-        entities: const [
-          {
-            'id': 7,
-            'name': 'Fixture One',
-            'name_ar': 'المثال الأولى',
-            'display_name': 'Server One',
-          },
-          {
-            'id': 8,
-            'name': 'Fixture Two',
-            'name_ar': 'المثال الثانية',
-            'display_name': 'Server Two',
-          },
-        ],
-        value: 7,
-        onChanged: (value) => chosen = value,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => chosen = await showChoiceSheet<int>(
+            context,
+            title: 'Company',
+            value: 7,
+            choices: const [(7, 'One', 'Its books'), (8, 'Two', null)],
+          ),
+          child: const Text('Open'),
+        ),
       ),
     );
 
-    expect(find.text('Server One'), findsWidgets);
-    expect(find.text('Fixture One'), findsNothing);
-
-    await tester.tap(find.byType(EntityMenu));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Server Two').last);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.text('Its books'), findsOneWidget);
+    await tester.tap(find.text('Two'));
     await tester.pumpAndSettle();
-
     expect(chosen, 8);
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(chosen, isNull);
+  });
+
+  test('a company is named the way the server named it, and by its two names where it did not', () {
+    const row = {'id': 7, 'name': 'Fixture One', 'name_ar': 'المثال الأولى'};
+    const english = Strings(Locale('en'));
+    const arabic = Strings(Locale('ar'));
+
+    expect(legalEntityName(english, {...row, 'display_name': 'Server One'}), 'Server One');
+    expect(legalEntityName(english, row), 'Fixture One');
+    expect(legalEntityName(arabic, row), 'المثال الأولى');
   });
 }

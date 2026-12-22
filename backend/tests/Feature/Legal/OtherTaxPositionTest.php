@@ -68,14 +68,14 @@ final class OtherTaxPositionTest extends TestCase
     // ── What cannot be measured says so, by name ──────────────────────────────────────
 
     #[Test]
-    public function payroll_and_customs_are_unavailable_because_no_base_is_mirrored(): void
+    public function payroll_customs_and_corporate_income_are_unavailable_because_no_base_is_mirrored(): void
     {
         $entity = $this->entity();
         $this->link($entity, 'verified');
 
         $taxes = $this->other($entity)['taxes'];
 
-        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS] as $tax) {
+        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME] as $tax) {
             self::assertSame(Metric::UNAVAILABLE, $taxes[$tax]['base']->state, $tax);
             self::assertSame(Unavailable::BASE_NOT_MIRRORED, $taxes[$tax]['base']->reason, $tax);
             self::assertSame(Metric::UNAVAILABLE, $taxes[$tax]['estimated']->state, $tax);
@@ -94,10 +94,18 @@ final class OtherTaxPositionTest extends TestCase
         $entity = $this->entity();
         $this->link($entity, 'verified');
 
-        $payroll = $this->other($entity)['taxes'][TaxType::PAYROLL]['base'];
+        $taxes = $this->other($entity)['taxes'];
+        $payroll = $taxes[TaxType::PAYROLL]['base'];
 
         self::assertStringContainsString('no employee or payroll records', (string) $payroll->detail);
         self::assertStringContainsString('accounting entry', (string) $payroll->detail);
+
+        // The books do hold a profit, which is why this one has to say it is the wrong profit.
+        $income = $taxes[TaxType::CORPORATE_INCOME]['base'];
+
+        self::assertStringContainsString('taxable profit', (string) $income->detail);
+        self::assertStringContainsString('would be a different figure', (string) $income->detail);
+        self::assertStringContainsString('الربح المحاسبي', (string) $income->detailAr);
     }
 
     /**

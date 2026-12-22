@@ -16,6 +16,7 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\SaleAttribute;
+use App\Domain\Legal\Tax\TaxType;
 use App\Http\Controllers\Controller;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -552,6 +553,10 @@ class LegalRuleController extends Controller
                 ),
                 'periods' => RuleOutcome::PERIODS,
                 'anchors' => RuleOutcome::ANCHORS,
+                // What a `loss_relief` outcome may say: how a loss carries forward, and which taxes
+                // have losses to carry at all.
+                'carry_terms' => RuleOutcome::CARRY_TERMS,
+                'taxes_that_bear_losses' => TaxType::BEARS_LOSSES,
             ],
             'meta' => ['note' => __('legal.legal_rule_grammar_is_closed')],
         ]);

@@ -202,6 +202,27 @@ final class TaxPositionTest extends TestCase
     }
 
     /**
+     * An entity nobody has placed in a jurisdiction yet, which the schema allows and an onboarding
+     * screen produces. No rule applies to it, and that is an answer: what Odoo posted is still
+     * what Odoo posted.
+     */
+    #[Test]
+    public function an_entity_that_names_no_jurisdiction_has_a_record_and_no_estimate(): void
+    {
+        $entity = $this->entity();
+        $entity->forceFill(['jurisdiction_id' => null])->save();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $position = $this->position($entity);
+
+        self::assertSame('50.000', $position['figures']['tax_collected']->money()?->toResponseString());
+        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $position['figures']['tax_estimated']->reason);
+        self::assertStringContainsString('names no jurisdiction', (string) $position['figures']['tax_estimated']->detail);
+        self::assertSame([], $position['basis']['rules_ambiguous']);
+    }
+
+    /**
      * The guess this engine refuses to make. Standard, reduced and zero all apply to the
      * jurisdiction; which one a given sale falls under is not decidable from these records yet.
      */

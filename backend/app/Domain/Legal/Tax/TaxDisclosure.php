@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Models\User;
 
 /**
@@ -58,6 +60,23 @@ final readonly class TaxDisclosure
         return new self(
             recorded: $user->hasPermission(Permissions::FINANCE_VIEW_TAX),
             modelled: $user->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+        );
+    }
+
+    /**
+     * A figure this reader may not see, named rather than dropped.
+     *
+     * §4's rule about coverage applies to money too: a figure absent from a payload reads as a
+     * figure that is nought, so every figure is returned and the ones that are withheld say which
+     * grant would open them.
+     */
+    public static function withheld(string $permission): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the '.$permission.' permission.',
+            ['permission' => $permission],
+            'يتطلب هذا الرقم صلاحية '.$permission.'.',
         );
     }
 

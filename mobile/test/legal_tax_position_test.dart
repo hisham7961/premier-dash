@@ -457,7 +457,7 @@ void main() {
     testWidgets('it is a different screen, not a position of nought', (tester) async {
       await open(tester, _position(), entities: const []);
 
-      expect(find.text('No legal entity yet'), findsOneWidget);
+      expect(find.text('No legal entity for these companies'), findsOneWidget);
       expect(find.text('Net tax on record'), findsNothing);
     });
   });

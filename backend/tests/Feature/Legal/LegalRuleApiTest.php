@@ -94,6 +94,9 @@ final class LegalRuleApiTest extends TestCase
             ['supplier_country', 'customer_country', 'dispatch_country', 'destination_country'],
             $response->json('data.cross_border_questions.place_of_supply'),
         );
+        // The two words a loss relief cannot be written without knowing.
+        self::assertSame(['none', 'years', 'indefinite'], $response->json('data.carry_terms'));
+        self::assertSame(['corporate_income'], $response->json('data.taxes_that_bear_losses'));
         // No arithmetic, no loops, no way to call anything: the grammar is closed on purpose.
         self::assertSame(12, $response->json('data.max_depth'));
         self::assertSame(200, $response->json('data.max_nodes'));
