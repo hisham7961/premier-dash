@@ -86,6 +86,28 @@ void main() {
     expect(page.says('All documents'), isTrue);
   });
 
+  testWidgets('a register or a paper that could not be read says so, and is asked for again', (
+    tester,
+  ) async {
+    for (final (path, answer, seen) in <(String, Object, String)>[
+      (_list, papers([paperRow()]), 'All documents'),
+      (_one, paper(), 'Records it belongs to'),
+    ]) {
+      var failing = true;
+      Object now(Asked _) => failing ? 500 : answer;
+      final page = path == _list ? await _register(tester, now) : await _paper(tester, now);
+
+      expect(page.says('Something went wrong'), isTrue, reason: path);
+      expect(page.says(seen), isFalse);
+      expect(page.lines, isNot(contains('0')), reason: 'a count nobody was given');
+
+      failing = false;
+      await page.tap('Try again');
+      expect(page.says('Something went wrong'), isFalse);
+      expect(page.says(seen), isTrue);
+    }
+  });
+
   testWidgets('a paper says when it ends only when it is of a kind that ends', (tester) async {
     final page = await _register(
       tester,
