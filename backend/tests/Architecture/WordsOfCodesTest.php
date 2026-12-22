@@ -66,6 +66,7 @@ use App\Models\ApprovalEvent;
 use App\Models\BooksAuditSweep;
 use App\Models\ClosingBlocker;
 use App\Models\CountryPack;
+use App\Models\CountryPackDryRun;
 use App\Models\LegalAccountingImport;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -85,6 +86,7 @@ use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationOverride;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRuleMergeReview;
 use App\Models\LegalSourceChange;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxonomyFile;
@@ -368,6 +370,10 @@ final class WordsOfCodesTest extends TestCase
             'legal.industries.reached' => RuleReach::MARKET_FACTS,
             'legal.industries.reason' => [ActivityCoverage::RULES_APPROVED, ActivityCoverage::NOT_APPROVED, ActivityCoverage::NOT_RESEARCHED],
             'legal.industries.standing' => BusinessScope::STANDINGS,
+            'legal.law.expects' => RuleEvaluator::ANSWERS,
+            'legal.law.pair_*' => LegalRuleMergeReview::STATUSES,
+            'legal.law.verdict' => [CountryPackDryRun::PASSED, CountryPackDryRun::FAILED, 'outdated'],
+            'legal.law.whose' => array_map(strtolower(...), self::written('Domain/Legal/Packs/PathToForce.php', '/Permissions::LEGAL_(\w+)/')),
 
             // Risks and cases
             'legal.case.contestDecision' => CaseVocabulary::CONTESTS_SOMETHING,
