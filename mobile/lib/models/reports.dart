@@ -36,6 +36,7 @@ class ReportInfo {
     required this.reasonAr,
     this.artifactClass,
     this.needsPeriod = false,
+    this.shape = ReportShape.records,
   });
 
   final String id;
@@ -69,6 +70,9 @@ class ReportInfo {
   /// It covers a period, and says nothing until somebody has chosen which.
   final bool needsPeriod;
 
+  /// How its rows are read.
+  final ReportShape shape;
+
   bool get isRecords => kind == 'records';
   bool get takesGrain => filters.contains('grain');
 
@@ -97,6 +101,7 @@ class ReportInfo {
     reasonAr: row['reason_ar'] as String?,
     artifactClass: row['artifact_class'] as String?,
     needsPeriod: row['needs_period'] == true,
+    shape: shapeOf(_columns(row['columns'])),
   );
 }
 
@@ -143,6 +148,7 @@ class ReportColumn {
     required this.noteAr,
     required this.statusSet,
     required this.localised,
+    this.leads = false,
   });
 
   final String id;
@@ -163,6 +169,9 @@ class ReportColumn {
   /// A coded value is a `status` column with a named vocabulary instead; this is for sentences.
   final bool localised;
 
+  /// It is what a row is called by, wherever among the columns it stands.
+  final bool leads;
+
   bool get isNumeric => const {'money', 'quantity', 'count', 'percent', 'decimal'}.contains(type);
 
   String name(bool arabic) => arabic ? labelAr : label;
@@ -179,14 +188,79 @@ class ReportColumn {
     noteAr: row['note_ar'] as String?,
     statusSet: row['status_set'] as String?,
     localised: row['localised'] == true,
+    leads: row['leads'] == true,
   );
 }
 
-/// What came back from running one report.
+/// What a row says in one column, in the reader's language where the platform wrote it. A sentence
+/// in the other language can still be read, and a blank one reads as nothing to say.
+Object? cellOf(Map<String, dynamic> row, String column, bool arabic) =>
+    (arabic ? row['${column}_ar'] : null) ?? row[column];
+
+/// How a table of records is read.
 ///
-/// An analytical report carries [analysis]; a record report carries [columns] and [rows].
-/// A report whose source data was never imported carries neither and says why — not an
-/// error, and not a zero.
+/// A statement is lines under headings with totals below them. A ledger is entries under the
+/// account they were posted to. Drawn as rows like any other, either one repeats the company and the
+/// account until the figures are out of sight, and shows a heading as a figure nobody has.
+enum ReportShape { statement, ledger, records }
+
+ReportShape shapeOf(List<ReportColumn> columns) {
+  bool has(String id) => columns.any((column) => column.id == id);
+
+  if (has('line')) return ReportShape.statement;
+
+  return const ['account', 'entry', 'debit', 'credit', 'balance'].every(has)
+      ? ReportShape.ledger
+      : ReportShape.records;
+}
+
+/// One company's rows. [currency] is the one all of them share, and null where they are in two:
+/// each figure then says its own.
+typedef CompanyRows = ({String? company, String? currency, List<Map<String, dynamic>> rows});
+
+/// The rows as each company's own, in the order they came.
+List<CompanyRows> booksOf(List<Map<String, dynamic>> rows) => [
+  for (final own in _together(rows, (row) => row['company']))
+    (
+      company: own.first['company'] as String?,
+      currency: switch ({for (final row in own) ?row['currency']}) {
+        final said when said.length == 1 => '${said.single}',
+        _ => null,
+      },
+      rows: own,
+    ),
+];
+
+/// The entries posted to one account.
+typedef AccountEntries = ({String? code, String? name, List<Map<String, dynamic>> entries});
+
+/// A company's entries under their accounts, in the order they came.
+List<AccountEntries> accountsOf(List<Map<String, dynamic>> entries) => [
+  for (final own in _together(entries, (entry) => (entry['account'], entry['account_name'])))
+    (
+      code: own.first['account'] as String?,
+      name: own.first['account_name'] as String?,
+      entries: own,
+    ),
+];
+
+/// Neighbours that share a key. One that comes back further down starts a group of its own.
+List<List<Map<String, dynamic>>> _together(
+  List<Map<String, dynamic>> rows,
+  Object? Function(Map<String, dynamic> row) by,
+) {
+  final groups = <List<Map<String, dynamic>>>[];
+  Object? last;
+  for (final row in rows) {
+    final key = by(row);
+    if (groups.isEmpty || key != last) groups.add([]);
+    groups.last.add(row);
+    last = key;
+  }
+
+  return groups;
+}
+
 /// Which columns a phone can show, and in what order.
 ///
 /// There is room for a row title and four figures beside it. Choosing them by position — the
@@ -207,7 +281,7 @@ class ReportColumn {
 class HandsetColumns {
   const HandsetColumns({required this.lead, required this.shown});
 
-  /// The row's title: the report's first column, whatever it is.
+  /// The row's title: the column the report calls its rows by, and its first one otherwise.
   final ReportColumn? lead;
 
   /// The columns drawn beneath it, in the report's own declared order.
@@ -221,8 +295,8 @@ class HandsetColumns {
       return const HandsetColumns(lead: null, shown: <ReportColumn>[]);
     }
 
-    final lead = columns.first;
-    final rest = columns.skip(1).toList();
+    final lead = columns.firstWhere((column) => column.leads, orElse: () => columns.first);
+    final rest = columns.where((column) => column != lead).toList();
 
     final currencySources = columns
         .where((c) => c.type == 'money' && c.currencyFrom != null)
@@ -258,6 +332,11 @@ class HandsetColumns {
   }
 }
 
+/// What came back from running one report.
+///
+/// An analytical report carries [analysis]; a record report carries [columns] and [rows].
+/// A report whose source data was never imported carries neither and says why — not an
+/// error, and not a zero.
 class ReportAnswer {
   const ReportAnswer({
     required this.report,
@@ -389,12 +468,7 @@ class ReportAnswer {
       lastPage: meta['last_page'] as int? ?? 1,
       perPage: meta['per_page'] as int? ?? 25,
       generatedAt: meta['generated_at'] as String?,
-      columns: records
-          ? ((data['columns'] as List?) ?? const [])
-                .whereType<Map>()
-                .map((c) => ReportColumn.from(c.cast<String, dynamic>()))
-                .toList()
-          : const [],
+      columns: records ? _columns(data['columns']) : const [],
       rows: records
           ? ((data['rows'] as List?) ?? const [])
                 .whereType<Map>()
@@ -509,6 +583,11 @@ class ReportScheduleRow {
     lastRunAt: row['last_run_at'] as String?,
   );
 }
+
+List<ReportColumn> _columns(Object? value) => ((value as List?) ?? const [])
+    .whereType<Map>()
+    .map((c) => ReportColumn.from(c.cast<String, dynamic>()))
+    .toList();
 
 List<String> _strings(Object? value) => ((value as List?) ?? const []).map((v) => '$v').toList();
 

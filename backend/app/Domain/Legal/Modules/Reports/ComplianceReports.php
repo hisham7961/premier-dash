@@ -12,6 +12,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry as Modules;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Domain\Legal\Modules\Due\DueItems;
+use App\Domain\Legal\Modules\Evidence\Supported;
 use App\Domain\Legal\Modules\Records\RecordPosition;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
@@ -357,7 +358,7 @@ final readonly class ComplianceReports
     {
         return ComplianceEvidence::query()
             ->where('legal_entity_id', $entity->id)
-            ->with(['document.attachment', 'linker:id,name', 'record', 'requirement', 'assessment.requirement', 'step.run'])
+            ->with(['document.attachment', 'linker:id,name', ...Supported::WITH])
             ->orderBy('legal_document_id')->orderBy('id')
             ->get()->toBase();
     }
@@ -367,8 +368,7 @@ final readonly class ComplianceReports
         return match (true) {
             $row instanceof DueItem => $row->module,
             $row instanceof ComplianceControl => Modules::INTERNAL_CONTROLS,
-            $row instanceof ComplianceEvidence => (string) ($row->record->module_key
-                ?? $row->requirement->module_key ?? $row->assessment?->requirement->module_key ?? Modules::COMPLIANCE_WORKFLOWS),
+            $row instanceof ComplianceEvidence => Supported::by($row)->module,
             default => (string) $row->module_key,
         };
     }
@@ -466,11 +466,14 @@ final readonly class ComplianceReports
             new ReportColumn('document', 'text', 'Document', 'المستند', $title),
             new ReportColumn('version', 'number', 'Version', 'النسخة', static fn (ComplianceEvidence $row): int => (int) $row->document_version),
             new ReportColumn('supports', 'text', 'What it supports', 'ما يثبته', static function (ComplianceEvidence $row): array {
-                $about = $row->requirement ?? $row->assessment?->requirement ?? $row->step;
+                $supported = Supported::by($row);
 
-                return $row->record !== null
-                    ? ['en' => (string) $row->record->label, 'ar' => (string) ($row->record->label_ar ?? $row->record->label)]
-                    : ['en' => (string) $about?->title, 'ar' => (string) ($about?->title_ar ?? $about?->title)];
+                return ['en' => $supported->title, 'ar' => $supported->titleAr];
+            }),
+            new ReportColumn('supports_a', 'text', 'Relied on for', 'نوع ما يثبته', static function (ComplianceEvidence $row): array {
+                $supported = Supported::by($row);
+
+                return ['en' => $supported->sort, 'ar' => $supported->sortAr];
             }),
             $module,
             new ReportColumn('replaced', 'text', 'Replaced since', 'حلّ محله غيره', static fn (ComplianceEvidence $row): bool => $row->document !== null && $row->document->state !== LegalDocument::ACTIVE),

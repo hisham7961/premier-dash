@@ -144,7 +144,8 @@ final class Inbox
                 // What was typed says what to do. The duty it is for says whose return and which one.
                 'about' => $duty?->called(),
                 'period_key' => $duty?->period_key,
-                'closes_here' => ! in_array($task->kind, Task::CLOSES_WITH_ITS_SUBJECT, true),
+                // Some work ends with what it is about, or with what proves it, and is finished there.
+                'closes_here' => ! in_array($task->kind, [...Task::CLOSES_WITH_ITS_SUBJECT, ...Task::CLOSES_ON_EVIDENCE], true),
                 'detail' => $withheld ? null : $task->detail,
                 'what' => Worded::of('task_kind', (string) $task->kind),
                 'state' => (string) $task->state,

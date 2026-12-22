@@ -258,7 +258,7 @@ final readonly class ChangeRecommendations
             'kind' => $row->kind,
             'legal_rule_version_id' => $row->legal_rule_version_id,
             'drafted_version_id' => $row->drafted_version_id,
-            'note' => $row->decision_note,
+            'fields' => trim((string) $row->decision_note) === '' ? [] : ['decision_note'],
         ], $by);
     }
 }

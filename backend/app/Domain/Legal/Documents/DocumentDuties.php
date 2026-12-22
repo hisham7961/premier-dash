@@ -13,6 +13,7 @@ use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -112,7 +113,7 @@ final class DocumentDuties
             'obligation_key' => self::RENEWAL_KEY,
             'topic' => 'licensing',
             'trigger_key' => self::expiryTrigger($document),
-            'due_basis' => sprintf('Set by the person who recorded this duty. The document ends on %s.', $document->expires_on?->toDateString()),
+            'due_basis' => 'Set by the person who recorded this duty.',
             'manual_provenance' => sprintf(
                 'Renewal of document %d, version %d, which ends on %s. Recorded by %s.',
                 $document->id, $document->version, $document->expires_on?->toDateString(), $by->name,
@@ -139,6 +140,28 @@ final class DocumentDuties
     private static function expiryTrigger(LegalDocument $document): string
     {
         return 'document:'.$document->id.':expiry:'.$document->expires_on?->toDateString();
+    }
+
+    /**
+     * What a duty recorded from a paper rests on, for its own page.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function source(string $trigger, int $documentId): array
+    {
+        if (preg_match('/:expiry:(\d{4}-\d{2}-\d{2})$/', $trigger, $ends) !== 1) {
+            return [
+                'en' => "It rests on a clause of document {$documentId} that a person confirmed.",
+                'ar' => "يستند إلى بند في المستند رقم {$documentId} أكّده شخص.",
+            ];
+        }
+
+        $on = CarbonImmutable::parse($ends[1]);
+
+        return [
+            'en' => "It rests on document {$documentId}, which ends on {$on->locale('en')->isoFormat('D MMMM YYYY')}.",
+            'ar' => "يستند إلى المستند رقم {$documentId}، وآخر يوم فيه {$on->locale('ar')->isoFormat('D MMMM YYYY')}.",
+        ];
     }
 
     /** "clause 7.2", or the line where the paper numbers nothing. */

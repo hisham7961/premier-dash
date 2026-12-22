@@ -94,6 +94,9 @@ final class LegalEntityContext
 
     private bool $unscoped = false;
 
+    /** Whether the papers themselves are being kept, and nobody is reading. {@see runUpkeepOf()} */
+    private bool $upkeep = false;
+
     /** @var list<int>|null */
     private ?array $grantedIds = null;
 
@@ -116,6 +119,7 @@ final class LegalEntityContext
     {
         $this->user = $user;
         $this->unscoped = false;
+        $this->upkeep = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
 
@@ -149,6 +153,7 @@ final class LegalEntityContext
     {
         $this->user = $user;
         $this->unscoped = false;
+        $this->upkeep = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
 
@@ -417,15 +422,38 @@ final class LegalEntityContext
      */
     public function runOnly(int $legalEntityId, callable $callback): mixed
     {
-        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds];
-        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds]
-            = [null, [$legalEntityId], false, false, [$legalEntityId], null];
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds]
+            = [null, [$legalEntityId], false, false, false, [$legalEntityId], null];
 
         try {
             return $callback();
         } finally {
-            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->grantedIds, $this->connectionIds] = $before;
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds] = $before;
         }
+    }
+
+    /**
+     * The same, for keeping the papers themselves: reading a file, or removing one at the end of its retention.
+     *
+     * A paper marked privileged is absent for whoever may not read it, and here nobody is reading. It is in
+     * view all the same, or its file would outlive its retention without a word and a file that is to be read
+     * again never would be. Nothing run this way may show, tell or send anybody what it found, and
+     * `LegalEntityScopeOptOutTest` lists every caller.
+     */
+    public function runUpkeepOf(int $legalEntityId, callable $callback): mixed
+    {
+        return $this->runOnly($legalEntityId, function () use ($callback): mixed {
+            $this->upkeep = true;
+
+            return $callback();
+        });
+    }
+
+    /** Never while somebody is there: resolving a reader in the middle of it ends it. */
+    public function isUpkeep(): bool
+    {
+        return $this->upkeep && $this->user === null;
     }
 
     public function isUnscoped(): bool

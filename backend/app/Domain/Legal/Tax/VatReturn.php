@@ -14,6 +14,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
@@ -372,9 +373,9 @@ final class VatReturn
         $before = $output->money() === null || $input->money() === null
             ? Metric::unavailable(
                 Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                'The output tax or the input tax above is not settled, so what is due is not known.',
+                'The output tax or the input tax is not settled, so what is due is not known.',
                 [],
-                'ضريبة المخرجات أو المدخلات أعلاه غير محسومة، فلا يُعرف المستحق.',
+                'ضريبة المخرجات أو المدخلات غير محسومة، فلا يُعرف المستحق.',
             )
             : Metric::estimated(
                 $output->money()->minus($input->money()),
@@ -412,6 +413,8 @@ final class VatReturn
     /** @return array{0: string, 1: string} */
     private static function during(string $from, string $to, bool $cut): array
     {
-        return $cut ? [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to] : ['', ''];
+        return $cut
+            ? [', '.PeriodName::between($from, $to, 'en', within: true), '، '.PeriodName::between($from, $to, 'ar')]
+            : ['', ''];
     }
 }

@@ -20,6 +20,8 @@ final class PeriodNameTest extends TestCase
         yield 'a calendar year' => ['2026-01-01', '2026-12-31', 'The year 2026', 'سنة 2026'];
         yield 'a year of its own' => ['2026-04-01', '2027-03-31', 'April 2026 to March 2027', 'أبريل 2026 إلى مارس 2027'];
         yield 'one that opens mid-month' => ['2026-04-15', '2026-07-14', '15 April to 14 July 2026', '15 أبريل إلى 14 يوليو 2026'];
+        yield 'part of one month' => ['2026-11-01', '2026-11-15', '1 to 15 November 2026', '1 إلى 15 نوفمبر 2026'];
+        yield 'one day' => ['2026-11-16', '2026-11-16', '16 November 2026', '16 نوفمبر 2026'];
     }
 
     #[DataProvider('spans')]
@@ -27,5 +29,11 @@ final class PeriodNameTest extends TestCase
     {
         self::assertSame($english, PeriodName::between($from, $to, 'en'));
         self::assertSame($arabic, PeriodName::between($from, $to, 'ar'));
+    }
+
+    public function test_a_day_in_a_sentence_is_written_out(): void
+    {
+        self::assertSame('5 March 2026', PeriodName::day('2026-03-05', 'en'));
+        self::assertSame('5 مارس 2026', PeriodName::day('2026-03-05', 'ar'));
     }
 }

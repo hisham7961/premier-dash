@@ -85,6 +85,7 @@ class LegalObligationController extends Controller
                 'legalEntity:id,name,name_ar,short_name,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'owner:id,name',
+                'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
             ])
             ->withCount('evidence');
@@ -164,6 +165,7 @@ class LegalObligationController extends Controller
                 'dueByVersion.rule:id,key,title,title_ar',
                 'owner:id,name',
                 'recorder:id,name',
+                'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
                 ...StatusView::EVIDENCE_LOADS,
                 'overrides' => fn ($q) => $q->with(['requester:id,name', 'decider:id,name'])->orderByDesc('id'),
@@ -203,7 +205,6 @@ class LegalObligationController extends Controller
                 'due_from' => DeadlineResolver::countedFrom($row->due_basis),
                 // Whether that day is one people work there, and what the rule makes of it.
                 'due_day' => DayOff::of($row),
-                'manual_provenance' => $row->manual_provenance,
                 'closure_reason' => $row->closure_reason,
                 'recorded_by' => $row->recorder?->name,
                 'missing' => MissingFacts::of($row),
@@ -503,6 +504,8 @@ class LegalObligationController extends Controller
     {
         /** @var array<string, mixed> $reason */
         $reason = $obligation->applicability_reason ?? [];
+        // The paper behind it is one this reader is not told about, so nothing here says there is one.
+        $unnamed = $obligation->due_document_id !== null && $obligation->dueDocument === null;
 
         return [
             'id' => (int) $obligation->id,
@@ -522,10 +525,11 @@ class LegalObligationController extends Controller
             'rule_title_ar' => $obligation->rule?->title_ar ?? $obligation->rule?->title,
             'rule_kind' => $obligation->rule?->kind,
             'origin' => $obligation->origin,
-            // For a duty a person recorded: what it is, and where it came from. No rule names it.
+            // For a duty no rule names: what it is, and what it rests on.
             'manual_title' => $obligation->manualTitle()['en'] ?? null,
             'manual_title_ar' => $obligation->manualTitle()['ar'] ?? null,
-            'manual_provenance' => $obligation->manual_provenance,
+            'manual_provenance' => $unnamed ? null : $obligation->manual_provenance,
+            'came_from' => $unnamed ? null : $obligation->cameFrom(),
 
             'recurrence' => $obligation->recurrence,
             'period_key' => $obligation->period_key,
@@ -553,7 +557,7 @@ class LegalObligationController extends Controller
                 ? null
                 : (int) $obligation->due_rule_version_id,
             // Where a document and not a rule states the date.
-            'due_document_id' => $obligation->due_document_id === null ? null : (int) $obligation->due_document_id,
+            'due_document_id' => $obligation->dueDocument === null ? null : (int) $obligation->due_document_id,
             // Why there is no date, where there is none. Presented beside the empty date rather than
             // buried in the trace, because the absence is the thing a reader has to act on.
             'no_due_date_because' => $obligation->due_on === null

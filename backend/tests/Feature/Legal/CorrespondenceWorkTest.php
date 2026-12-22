@@ -256,6 +256,19 @@ final class CorrespondenceWorkTest extends TestCase
     }
 
     #[Test]
+    public function ones_own_list_offers_no_done_that_would_be_refused_and_leads_to_the_letter(): void
+    {
+        $letter = $this->letterRecorded()['id'];
+        $colleague = $this->colleague();
+        $this->onLetter($letter, 'tasks', ['title' => 'Get the statements signed', 'assign_to' => $colleague->id])->assertCreated();
+
+        $mine = $this->actingAs($colleague)->getJson('/api/v1/legal/inbox')->assertOk()->json('data.0');
+        self::assertSame('correspondence_action', $mine['what']['code']);
+        self::assertFalse($mine['closes_here']);
+        self::assertStringStartsWith('/legal/correspondence/'.$letter, (string) $mine['link']);
+    }
+
+    #[Test]
     public function work_is_finished_with_what_was_done_and_the_trail_names_the_company(): void
     {
         $letter = $this->letterRecorded()['id'];

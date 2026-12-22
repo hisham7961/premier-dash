@@ -322,6 +322,20 @@ test('a paper says what it was held for before, and who took it out of use', asy
     assert.ok(!(await record(paper())).includes('Earlier holds'));
 });
 
+test('whoever may read a privileged paper is told that it is one, why, and for which case', async () => {
+    const privilege = { reason: 'Advice on the objection', by: 'Counsel', at: '2027-01-12T09:00:00+00:00', legal_case_id: 12 };
+    const text = await record(paper({ is_privileged: true, privilege }), {}, (page) => {
+        assert.equal(page.all('a').find((link) => link.text() === 'Open its case').props.href, '/legal/cases/12?entity=1');
+    });
+
+    assert.match(text, /Only people who may read privileged papers see this one\.\s+Marked as privileged by Counsel on Jan 12, 2027: Advice on the objection/);
+    assert.ok(!(await record(paper())).includes('privileged'));
+
+    const listed = await register(papers([paperRow({ id: 1 }), paperRow({ id: 2, title: 'Advice of counsel', is_privileged: true })]));
+    assert.equal(times(listed, 'Privileged'), 1);
+    assert.match(listed, /Advice of counsel[\s\S]*Privileged/);
+});
+
 test('a paper of another entity is not here, and one of a company since lost says which it is', async () => {
     const elsewhere = await record(refuse(404, { message: 'Not found.' }));
     assert.match(elsewhere, /This document is not here/);

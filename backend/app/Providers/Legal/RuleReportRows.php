@@ -129,6 +129,8 @@ final readonly class RuleReportRows implements RuleReports
         return array_map(static function (TaxComputationLine $line) use ($company, $worked, $titles): array {
             $rule = $line->ruleVersionId === null ? null : $titles->get($line->ruleVersionId);
             $because = $line->amount !== null && ! $line->amount->isAvailable() ? Unavailable::because($line->amount) : null;
+            // Its amount, rate and rule stand in columns of their own.
+            [$how, $howAr] = $line->beyondItsFigures();
 
             return [
                 'company' => $company->displayName(),
@@ -147,8 +149,8 @@ final readonly class RuleReportRows implements RuleReports
                 'rule_ar' => $rule?->title_ar ?? $rule?->title ?? $line->ruleKey,
                 'rule_version' => $line->ruleVersionId,
                 // Why there is no figure, or how there is one.
-                'note' => $because['en'] ?? $line->how,
-                'note_ar' => $because['ar'] ?? $line->howAr,
+                'note' => $because['en'] ?? $how,
+                'note_ar' => $because['ar'] ?? $howAr,
             ];
         }, $worked->lines);
     }

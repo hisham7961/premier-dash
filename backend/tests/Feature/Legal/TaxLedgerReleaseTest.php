@@ -75,6 +75,53 @@ final class TaxLedgerReleaseTest extends TestCase
         self::assertSame((int) $this->staff('decider')->id, (int) $row->decided_by);
     }
 
+    /** Asked for, decided, used: a page shows which of the three is next without keeping a count of its own. */
+    #[Test]
+    #[DataProvider('registers')]
+    public function an_entry_says_which_approval_its_next_step_waits_for(string $register): void
+    {
+        $waitsFor = fn (int $id): ?array => $this->served($register)['entries'][$id]['approval'];
+
+        $id = $this->propose($register);
+        self::assertNull($waitsFor($id), 'Nobody has asked.');
+
+        $toCarry = $this->askForApproval($register, $id);
+        self::assertSame(['id' => $toCarry, 'status' => 'pending'], $waitsFor($id));
+        $this->grant($toCarry);
+        self::assertSame(['id' => $toCarry, 'status' => 'approved'], $waitsFor($id));
+        $this->spend($register, $id, $toCarry)->assertOk();
+        self::assertNull($waitsFor($id), 'It was used.');
+
+        $toRelease = $this->grant($this->askToRelease($register, $id));
+        self::assertSame(['id' => $toRelease, 'status' => 'approved'], $waitsFor($id));
+
+        // Taken back while its request was still open: there is no next step to wait for.
+        $other = $this->propose($register, '300', ['period_from' => '2023-01-01', 'period_to' => '2023-12-31']);
+        $this->askForApproval($register, $other);
+        $this->actingAs($this->staff('proposer'))->postJson($this->stepUrl($register, $other, 'withdraw'), ['note' => 'Entered twice by mistake.'])->assertOk();
+        self::assertNull($waitsFor($other));
+    }
+
+    #[Test]
+    public function a_register_says_why_it_refused_in_both_languages(): void
+    {
+        $this->carried(self::CREDITS);
+        $said = fn (string $register, array $with): array => $this->actingAs($this->staff('proposer'))
+            ->postJson($this->registerUrl($register), $this->draft($register, '700', $with))
+            ->assertStatus(422)->json('details');
+
+        self::assertSame([[
+            'code' => 'the_period_has_not_ended', 'en' => 'This period has not ended yet.', 'ar' => 'لم تنتهِ هذه الفترة بعد.',
+        ]], $said(self::RESULTS, ['period_from' => '2098-01-01', 'period_to' => '2098-12-31']));
+
+        $id = $this->carried(self::PROVISIONS);
+        $revised = $this->actingAs($this->staff('proposer'))
+            ->postJson($this->stepUrl(self::PROVISIONS, $id, 'supersede'), [...$this->claim(self::PROVISIONS, '10', []), 'period_from' => '2020-01-01'])
+            ->assertStatus(422)->json('details.0');
+        self::assertSame('A revision keeps the first day of the period of the figure it revises.', $revised['en']);
+        self::assertSame('يُبقي التعديل على أول يوم من الفترة كما في الرقم الذي يعدّله.', $revised['ar']);
+    }
+
     #[Test]
     #[DataProvider('registers')]
     public function whoever_decides_is_shown_the_figure_and_the_reason(string $register): void
