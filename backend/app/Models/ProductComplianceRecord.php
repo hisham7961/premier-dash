@@ -66,6 +66,17 @@ class ProductComplianceRecord extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    /** The composition the authority was shown, where the approval says which one. */
+    public function grantedForFormulation(): BelongsTo
+    {
+        return $this->belongsTo(ProductFormulation::class, 'granted_for_formulation_id');
+    }
+
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(LegalDocument::class, 'legal_document_id');
+    }
+
     /**
      * Whether this document is approved and inside its own validity window on the day asked.
      *

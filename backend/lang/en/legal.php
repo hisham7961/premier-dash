@@ -342,6 +342,12 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.product_claim.decide' => 'Decide what a market makes of a marketing claim',
+        'legal.product_recall_text.approve' => 'Approve words drafted about a recall for a person to use',
+        'legal.intercompany_relationship.approve' => 'Allow two of your own entities to be read side by side',
+        'legal.transfer_pricing_workpaper.approve' => 'Accept a transfer pricing workpaper',
+        'legal.treaty_version.activate' => 'Put a verified treaty version in force',
+        'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',
