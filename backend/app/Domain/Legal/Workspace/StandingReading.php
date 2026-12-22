@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalEntity;
@@ -77,6 +79,7 @@ final class StandingReading
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly RulesInForce $rules,
+        private readonly EntityClock $clock = new EntityClock,
     ) {}
 
     /**
@@ -93,8 +96,7 @@ final class StandingReading
      */
     public function read(?CarbonImmutable $asOf = null): array
     {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
-        $date = $asOf->toDateString();
+        $date = ($asOf ?? BusinessTime::today())->toDateString();
 
         $ids = $this->entities->ids();
 
@@ -123,7 +125,9 @@ final class StandingReading
         $uncovered = [];
 
         foreach ($entities as $entity) {
-            $read[] = $this->oneEntity($entity, $asOf, $date, $gaps, $uncovered);
+            // Each on its own day, where nobody asked about one.
+            $day = $asOf === null ? $this->clock->date($entity) : CarbonImmutable::parse($date);
+            $read[] = $this->oneEntity($entity, $day, $day->toDateString(), $gaps, $uncovered);
         }
 
         // Coverage decides the verdict before any finding does. An entity whose jurisdiction this

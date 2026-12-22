@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
@@ -48,7 +50,6 @@ final class LegalIndustryController extends Controller
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
             'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
-        $asOf = CarbonImmutable::parse($data['as_of'] ?? 'now')->startOfDay();
         $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
         $only = $data['activity_code'] ?? null;
         $row = LegalEntity::query()->whereKey($entity)->first();
@@ -57,6 +58,7 @@ final class LegalIndustryController extends Controller
             return Refusal::notFound(self::CATALOGUE);
         }
 
+        $asOf = (new EntityClock)->asked($row, $data['as_of'] ?? null);
         $activities = BusinessScope::activities($row, $asOf);
         $held = BusinessScope::readByRules($activities);
         $places = EntityJurisdictions::idsOn($row, $asOf->toDateString());
@@ -201,7 +203,7 @@ final class LegalIndustryController extends Controller
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
-        $asOf = CarbonImmutable::parse($data['as_of'] ?? 'now')->toDateString();
+        $asOf = $data['as_of'] ?? BusinessTime::today()->toDateString();
 
         // Every country on the register, and any region or zone somebody has opened a pack for. A
         // country with nothing on it is the row this report exists to show.

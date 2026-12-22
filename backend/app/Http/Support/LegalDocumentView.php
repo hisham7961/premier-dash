@@ -37,7 +37,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 final class LegalDocumentView
 {
     /** Everything a row reads; the presenter queries for nothing itself. */
-    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
+    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity'];
 
     /** Opening the same page again within this long is one viewing of it. */
     private const ONE_VIEWING_MINUTES = 10;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\Profile\Completeness;
 use App\Domain\Legal\Profile\EntityOnADay;
@@ -125,7 +126,7 @@ final class EntityOnboardingController extends EntityRecordController
         /** @var LegalEntity $entity */
         $entity = $this->reach((int) $begun->legal_entity_id);
         $mayReadParties = $this->records($request)->mayReadParties();
-        $gaps = Completeness::of(EntityOnADay::read($entity, $this->today()), $mayReadParties);
+        $gaps = Completeness::of(EntityOnADay::read($entity, (new EntityClock)->today($entity)->toDateString()), $mayReadParties);
         $said = $begun->steps ?? [];
         $steps = array_map(static function (string $step) use ($gaps, $said, $mayReadParties): array {
             // "Waiting for the other partner's papers" says who the other partner is.

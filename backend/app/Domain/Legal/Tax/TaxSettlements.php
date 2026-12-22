@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalAuthority;
 use App\Models\LegalCorrespondence;
@@ -38,7 +39,11 @@ final readonly class TaxSettlements
 
     public const CLAIM_MOVED = 'legal.tax_refund_step_recorded';
 
-    public function __construct(private AuditLogger $audit, private ReadableBooks $books) {}
+    public function __construct(
+        private AuditLogger $audit,
+        private ReadableBooks $books,
+        private EntityClock $clock = new EntityClock,
+    ) {}
 
     /** @return Collection<int, LegalTaxPayment> */
     public function payments(LegalEntity $entity, int $companyId, string $from, string $to): Collection
@@ -74,7 +79,7 @@ final readonly class TaxSettlements
         $paidOn = CarbonImmutable::parse($input['paid_on']);
         $problems = [
             ...$this->aboutTheLiability($entity, $input),
-            ...($paidOn->isFuture() ? ['in_the_future'] : []),
+            ...($this->clock->isYetToCome($entity, $paidOn->toDateString()) ? ['in_the_future'] : []),
             ...$this->aboutThePaper($entity, $input['document_id'] ?? null),
         ];
 
@@ -190,7 +195,7 @@ final readonly class TaxSettlements
                 'recorded_at' => now(),
             ]);
 
-            $this->write($claim, LegalTaxRefundStep::PREPARED, CarbonImmutable::today()->toDateString(), [], $by);
+            $this->write($claim, LegalTaxRefundStep::PREPARED, $this->clock->today($entity)->toDateString(), [], $by);
             $this->audit->log(self::CLAIM_OPENED, $claim, [
                 'legal_entity_id' => (int) $entity->id, 'tax' => $claim->tax_domain,
                 'period_from' => $claim->period_from->toDateString(), 'period_to' => $claim->period_to->toDateString(),
@@ -225,7 +230,7 @@ final readonly class TaxSettlements
 
             $problems = [
                 ...(in_array($state, LegalTaxRefundStep::TRANSITIONS[$claim->state()] ?? [], true) ? [] : ['not_a_step_from_here']),
-                ...($on->isFuture() ? ['in_the_future'] : []),
+                ...($this->clock->isYetToCome($entity, $on->toDateString()) ? ['in_the_future'] : []),
                 ...($before !== null && $on->toDateString() < $before->happened_on->toDateString() ? ['before_the_last_step'] : []),
                 ...($mayHoldAmount && $amount === null ? ['no_amount'] : []),
                 ...(! $mayHoldAmount && $amount !== null ? ['no_amount_belongs_here'] : []),

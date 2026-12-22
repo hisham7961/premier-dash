@@ -7,9 +7,9 @@ namespace App\Domain\Legal\Modules\Records;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
@@ -77,7 +77,7 @@ final readonly class ComplianceRecords
             ...$problems,
             ...$inactive,
             ...$this->parentProblems($entity, $kind, $input['parent_record_id'] ?? null),
-            ...$this->personalProblems($payload, $shared['retain_until'] ?? null, $by, array_keys((array) ($input['fields'] ?? []))),
+            ...$this->personalProblems($entity, $payload, $shared['retain_until'] ?? null, $by, array_keys((array) ($input['fields'] ?? []))),
             ...$this->provenanceProblems($kind, $input),
         ];
 
@@ -144,7 +144,7 @@ final readonly class ComplianceRecords
         $problems = [
             ...$payload->problems,
             ...$more,
-            ...$this->personalProblems($payload, $shared['retain_until'] ?? $record->retain_until?->toDateString(), $by, array_keys($fields)),
+            ...$this->personalProblems($record->legalEntity, $payload, $shared['retain_until'] ?? $record->retain_until?->toDateString(), $by, array_keys($fields)),
         ];
 
         if ($problems !== []) {
@@ -200,7 +200,7 @@ final readonly class ComplianceRecords
         $retain = $shared['retain_until'] ?? $record->retain_until?->toDateString();
         $starts = $payload->columns['starts_on'] ?? null;
 
-        $problems = [...$payload->problems, ...$more, ...$this->personalProblems($payload, $retain, $by, array_keys($fields))];
+        $problems = [...$payload->problems, ...$more, ...$this->personalProblems($record->legalEntity, $payload, $retain, $by, array_keys($fields))];
 
         if (! is_string($starts)) {
             $problems[] = 'required:fields.starts_on';
@@ -488,7 +488,7 @@ final readonly class ComplianceRecords
      * @param  list<int|string>  $touched
      * @return list<string>
      */
-    private function personalProblems(RecordPayload $payload, ?string $retainUntil, User $by, array $touched): array
+    private function personalProblems(LegalEntity $entity, RecordPayload $payload, ?string $retainUntil, User $by, array $touched): array
     {
         $problems = [];
 
@@ -507,7 +507,7 @@ final readonly class ComplianceRecords
         if ($payload->personal !== []) {
             if ($retainUntil === null) {
                 $problems[] = 'required:retain_until';
-            } elseif ($retainUntil < BusinessTime::today()->toDateString()) {
+            } elseif ($retainUntil < (new EntityClock)->today($entity)->toDateString()) {
                 $problems[] = 'in_the_past:retain_until';
             }
         }
@@ -571,7 +571,7 @@ final readonly class ComplianceRecords
             return [null, []];
         }
 
-        foreach ($this->rules->answersFor($entity, CarbonImmutable::now()) as $answer) {
+        foreach ($this->rules->answersFor($entity, (new EntityClock)->date($entity)) as $answer) {
             if ($answer->module->key === $kind->module && $answer->verdict->isYes()) {
                 return [(int) $answer->version->id, []];
             }

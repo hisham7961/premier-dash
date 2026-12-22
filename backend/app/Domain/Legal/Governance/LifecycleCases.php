@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Governance;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\Statement;
@@ -54,7 +54,7 @@ final class LifecycleCases
     {
         return $this->onEntity($entityId, function (LegalEntity $entity) use ($input, $by): array {
             $kind = is_string($input['kind'] ?? null) ? $input['kind'] : '';
-            $openedOn = self::text($input, 'opened_on') ?? BusinessTime::today()->toDateString();
+            $openedOn = self::text($input, 'opened_on') ?? (new EntityClock)->today($entity)->toDateString();
             $steps = is_array($input['steps'] ?? null) && $input['steps'] !== [] ? array_values($input['steps']) : LifecyclePlan::stepsOf($kind);
             $problems = match (true) {
                 ! in_array($kind, LegalLifecycleCase::KINDS, true) => ['unknown:kind'],
@@ -64,7 +64,7 @@ final class LifecycleCases
                 self::openCase((int) $entity->id, $kind) !== null => ['this_work_is_already_open:kind'],
                 default => LifecyclePlan::problemsWith($kind, $steps),
             };
-            $problems = [...$problems, ...self::dayProblems($openedOn, 'opened_on')];
+            $problems = [...$problems, ...self::dayProblems($entity, $openedOn, 'opened_on')];
 
             if ($problems !== []) {
                 return [null, $problems];
@@ -172,7 +172,7 @@ final class LifecycleCases
             $outcome = self::text($input, 'outcome');
             $correcting = filter_var($input['correction'] ?? false, FILTER_VALIDATE_BOOL);
             $note = self::text($input, 'note');
-            $on = self::text($input, 'settled_on') ?? BusinessTime::today()->toDateString();
+            $on = self::text($input, 'settled_on') ?? (new EntityClock)->today($case->legalEntity)->toDateString();
 
             $problems = match (true) {
                 $case->closed_as === LegalLifecycleCase::GIVEN_UP, ! $case->isOpen() && ! $correcting => ['the_work_is_closed:stage'],
@@ -181,7 +181,7 @@ final class LifecycleCases
                 $correcting && $outcome === 'open' => [],
                 ! in_array($outcome, LegalLifecycleStage::OUTCOMES, true) => ['unknown:outcome'],
                 default => [
-                    ...self::dayProblems($on, 'settled_on'),
+                    ...self::dayProblems($case->legalEntity, $on, 'settled_on'),
                     ...$this->endingProblems($case, $stage, (string) $outcome, $note, $input),
                 ],
             };
@@ -249,7 +249,7 @@ final class LifecycleCases
             }
 
             $case->forceFill([
-                'closed_on' => max(BusinessTime::today()->toDateString(), $case->opened_on->toDateString()),
+                'closed_on' => max((new EntityClock)->today($entity)->toDateString(), $case->opened_on->toDateString()),
                 'closed_as' => LegalLifecycleCase::GIVEN_UP,
                 'closed_by' => $by->id,
                 'closing_note' => trim((string) $reason),
@@ -542,11 +542,11 @@ final class LifecycleCases
     }
 
     /** @return list<string> */
-    private static function dayProblems(string $day, string $field): array
+    private static function dayProblems(LegalEntity $entity, string $day, string $field): array
     {
         return match (true) {
             ! Statement::isDate($day) => ['not_a_date:'.$field],
-            $day > BusinessTime::today()->toDateString() => ['not_yet:'.$field],
+            (new EntityClock)->isYetToCome($entity, $day) => ['not_yet:'.$field],
             default => [],
         };
     }

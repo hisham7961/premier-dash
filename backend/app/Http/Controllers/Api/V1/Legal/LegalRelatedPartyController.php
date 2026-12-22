@@ -46,7 +46,7 @@ final class LegalRelatedPartyController extends Controller
 
     public function index(Request $request, LegalEntity $entity, RelatedDealings $dealings): JsonResponse
     {
-        [$from, $to] = LegalCrossingController::period($request->validate(self::dates()));
+        [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
         $reader = $request->user();
         $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
         $totals = $dealings->totals($entity, $this->books->of($entity), $from, $to);
@@ -163,7 +163,7 @@ final class LegalRelatedPartyController extends Controller
             'flow' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', RelatedDealings::FLOWS)],
         ]);
 
-        [$from, $to] = LegalCrossingController::period($data);
+        [$from, $to] = LegalCrossingController::period($entity, $data);
         $reader = $request->user();
         $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
 
@@ -205,7 +205,7 @@ final class LegalRelatedPartyController extends Controller
     /** The two ledgers side by side, or this one alone. */
     public function ledgers(Request $request, LegalEntity $entity, RelatedParty $party, IntercompanyLedgers $ledgers): JsonResponse
     {
-        [$from, $to] = LegalCrossingController::period($request->validate(self::dates()));
+        [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
 
         if (! self::isOf($entity, $party)) {
             return Refusal::notFound(self::CATALOGUE);

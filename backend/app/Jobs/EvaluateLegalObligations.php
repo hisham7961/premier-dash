@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Tax\TaxStanding;
@@ -85,7 +86,7 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
                 return null;
             }
 
-            $run = $runs->begin($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot(), LegalMonitoringRun::BY_SCHEDULE);
+            $run = $runs->begin($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot($entity), LegalMonitoringRun::BY_SCHEDULE);
             $summary = $engine->evaluateEntity($entity, $this->asOf === null ? null : CarbonImmutable::parse($this->asOf));
             $runs->finish($run, $summary['recorded'] + $summary['refreshed'] + $summary['judged_again'], []);
 
@@ -156,10 +157,11 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
     public function failed(?Throwable $e): void
     {
         app(LegalEntityContext::class)->runOnly($this->legalEntityId, function (): void {
-            $run = LegalMonitoringRun::query()
+            $entity = LegalEntity::query()->find($this->legalEntityId);
+            $run = $entity === null ? null : LegalMonitoringRun::query()
                 ->where('legal_entity_id', $this->legalEntityId)
                 ->where('subject', LegalMonitoringRun::RE_EVALUATION)
-                ->where('slot', $this->slot())
+                ->where('slot', $this->slot($entity))
                 ->where('state', LegalMonitoringRun::RUNNING)
                 ->first();
 
@@ -169,8 +171,9 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
         });
     }
 
-    private function slot(): string
+    /** The day it is for the entity, which is the day the engine works to. */
+    private function slot(LegalEntity $entity): string
     {
-        return 'day:'.($this->asOf ?? CarbonImmutable::now()->toDateString());
+        return 'day:'.($this->asOf ?? (new EntityClock)->today($entity)->toDateString());
     }
 }

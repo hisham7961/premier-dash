@@ -13,6 +13,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -58,6 +59,7 @@ class LegalThresholdController extends Controller
         private readonly DerivedFigures $figures = new DerivedFigures,
         private readonly ThresholdCrossing $crossings = new ThresholdCrossing,
         private readonly ForecastEngine $forecasts = new ForecastEngine,
+        private readonly EntityClock $clock = new EntityClock,
     ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
@@ -67,7 +69,7 @@ class LegalThresholdController extends Controller
         // everybody and withhold the figures from the readers entitled to them.
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
-        $position = $this->thresholds->for($entity, CarbonImmutable::now(), $mayReadFigures);
+        $position = $this->thresholds->for($entity, $this->clock->date($entity), $mayReadFigures);
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
 
         return response()->json([
@@ -144,7 +146,7 @@ class LegalThresholdController extends Controller
             ], 403);
         }
 
-        $asOf = CarbonImmutable::now();
+        $asOf = $this->clock->date($entity);
         $horizon = (int) ($data['horizon'] ?? 12);
         $historyMonths = (int) ($data['history_months'] ?? 36);
 

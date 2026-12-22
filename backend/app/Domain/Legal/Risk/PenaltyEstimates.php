@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -247,7 +247,7 @@ final class PenaltyEstimates
         }
 
         return $risk->detected_on === null
-            ? [CarbonImmutable::now(BusinessTime::zone())->startOfDay(), 'today']
+            ? [(new EntityClock)->date($risk->loadMissing('legalEntity')->legalEntity), 'today']
             : [CarbonImmutable::parse($risk->detected_on->toDateString()), 'the_day_it_was_found'];
     }
 

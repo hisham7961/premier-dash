@@ -89,7 +89,7 @@ final class DocumentReading
         $total = (clone $reached)->count();
 
         return [
-            'documents' => $reached->with(['attachment', 'latestExtraction'])->orderByDesc('id')->limit(self::MOST_LISTED)->get()
+            'documents' => $reached->with(['attachment', 'latestExtraction', 'legalEntity'])->orderByDesc('id')->limit(self::MOST_LISTED)->get()
                 ->map(fn (LegalDocument $document): array => $this->line($document, $reader))
                 ->all(),
             'total' => $total,

@@ -25,7 +25,7 @@ use App\Models\User;
 final readonly class RequirementDisclosure
 {
     public const WITH = [
-        'subject', 'jurisdiction', 'owner:id,name', 'rule', 'ruleVersion.citations.sourceVersion.source',
+        'legalEntity', 'subject', 'jurisdiction', 'owner:id,name', 'rule', 'ruleVersion.citations.sourceVersion.source',
         'agreement.attachment', 'policy', 'currentAssessment.evidence.document.attachment', 'controls.tests',
     ];
 
