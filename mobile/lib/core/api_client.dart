@@ -19,6 +19,7 @@ class ApiException implements Exception {
     required this.message,
     this.errors = const {},
     this.problems = const [],
+    this.details = const [],
     this.serverContract,
     this.reauthWindowMinutes,
   });
@@ -36,6 +37,9 @@ class ApiException implements Exception {
   /// client is meant to act on them and a test is meant to assert on them. Dropping them here
   /// would leave a screen with only the generic message and nothing to say *why*.
   final List<String> problems;
+
+  /// What each of [problems] says to a person, in both languages, where the server wrote it.
+  final List<({String en, String ar})> details;
 
   /// Only set on a contract refusal: the number the server said it serves.
   final int? serverContract;
@@ -525,6 +529,13 @@ class ApiClient {
     final rawProblems = payload['problems'];
     final problems = rawProblems is List ? rawProblems.map((p) => '$p').toList() : const <String>[];
 
+    final rawDetails = payload['details'];
+    final details = [
+      for (final said in rawDetails is List ? rawDetails : const <dynamic>[])
+        if (said is Map && said['en'] is String && said['ar'] is String)
+          (en: said['en'] as String, ar: said['ar'] as String),
+    ];
+
     final contract = payload['contract'];
 
     return ApiException(
@@ -533,6 +544,7 @@ class ApiClient {
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
       problems: problems,
+      details: details,
       serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
       // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
       // prompt can tell the reader that is true of this deployment rather than guessed.
