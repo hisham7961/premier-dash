@@ -1,11 +1,13 @@
 /// The same checks over every year back to the beginning, and what became of each.
 ///
-/// A year the books do not reach is in the list with the others, because leaving it out would let
-/// the first year held pass for the first year there was.
+/// The years nothing is held for are named in one sentence beside the count. A row of noughts for
+/// each would read as years with nothing wrong, and leaving them out would let the first year held
+/// pass for the first year there was.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
@@ -44,6 +46,19 @@ class _AuditYearsState extends State<AuditYears> with Acts {
     await SectionedPage.refresh(context);
   }
 
+  /// From the first of the years nothing is held for to the last, or null where every one is held.
+  static String? _unheld(Strings strings, Formats formats, List<AuditRow> stretches) {
+    final days = [
+      for (final stretch in stretches)
+        if (holdsNothing(stretch)) ('${stretch['from']}', '${stretch['to']}'),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    if (days.isEmpty) return null;
+
+    return strings('legal.audit.years.unheld', {
+      'days': formats.range(days.first.$1, days.last.$2),
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -51,6 +66,10 @@ class _AuditYearsState extends State<AuditYears> with Acts {
     final run = mapOrNull(widget.history['run']);
     final going = run?['state'] == 'open';
     final stretches = rowsOf(run?['stretches']);
+    final years = [
+      for (final stretch in stretches)
+        if (!holdsNothing(stretch)) stretch,
+    ];
 
     return Following(
       going: going,
@@ -68,9 +87,11 @@ class _AuditYearsState extends State<AuditYears> with Acts {
           if (refusals.isNotEmpty) RefusalNote(refusals),
           AuditLead(
             label: strings('legal.audit.years.lead'),
-            count: stretches.where((year) => Outcomes(rowsOf(year['checks'])).made > 0).length,
+            count: years.where((year) => Outcomes(rowsOf(year['checks'])).made > 0).length,
             statement: run == null ? strings('legal.audit.years.never') : null,
-            said: run == null ? strings('legal.audit.years.neverBody') : null,
+            said: run == null
+                ? strings('legal.audit.years.neverBody')
+                : _unheld(strings, formats, stretches),
             days: run == null ? null : formats.range('${run['from']}', '${run['to']}'),
             lines: [
               if (run != null) ...[
@@ -98,14 +119,14 @@ class _AuditYearsState extends State<AuditYears> with Acts {
             ],
           ),
           const AuditStanding(),
-          if (run != null)
+          if (years.isNotEmpty)
             AuditList(
               title: strings('legal.audit.years.table'),
               note: strings('legal.audit.years.tableNote', {
-                'total': formats.count(listOf(stretches.firstOrNull?['checks']).length),
+                'total': formats.count(listOf(years.first['checks']).length),
               }),
               rows: [
-                for (final year in stretches)
+                for (final year in years)
                   _Year(
                     year: year,
                     onTap: () => openPage<void>(
@@ -207,16 +228,18 @@ class AuditYearScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProseText(stretchLabel(formats, stretch), style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 2),
-              Text(
-                isolated('${mapOf(run['company'])['name'] ?? ''}'),
-                style: theme.textTheme.bodyMedium,
-              ),
               ProseText(
-                strings('legal.audit.made', {
+                stretchLabel(formats, stretch) == year
+                    ? strings('legal.audit.years.one', {'year': year})
+                    : stretchLabel(formats, stretch),
+                style: theme.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 2),
+              ProseText(
+                strings('legal.audit.years.madeIn', {
                   'done': formats.count(Outcomes(checks).made),
                   'total': formats.count(checks.length),
+                  'company': isolated('${mapOf(run['company'])['name'] ?? ''}'),
                 }),
                 style: theme.textTheme.bodyMedium,
               ),

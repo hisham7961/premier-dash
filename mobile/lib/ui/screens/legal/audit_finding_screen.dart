@@ -115,7 +115,7 @@ class _FindingState extends State<_Finding> with Acts {
             Text(wordsOf(strings, _finding, 'title') ?? '', style: theme.textTheme.bodyMedium),
             const SizedBox(height: 4),
             ProseText(
-              note ?? isolated('${_finding['reference'] ?? ''}'),
+              note ?? isolated(recordName(formatsOf(context), _finding) ?? '—'),
               style: theme.textTheme.headlineSmall,
             ),
             const SizedBox(height: 10),
@@ -238,15 +238,17 @@ class _FindingState extends State<_Finding> with Acts {
     String date(Object? value) => formats.date('$value');
 
     return [
-      AuditFact(
-        strings('legal.audit.finding.record'),
-        child: RecordLink(
-          books: widget.books,
-          reference: '${_finding['reference'] ?? ''}',
-          link: mapOrNull(_finding['link']),
-          companyId: countOf(company['id']),
+      // A month is named under what it concerns, and some findings are about no record at all.
+      if (recordName(formats, _finding) case final name? when _finding['kind'] != 'month')
+        AuditFact(
+          strings('legal.audit.finding.record'),
+          child: RecordLink(
+            books: widget.books,
+            reference: name,
+            link: mapOrNull(_finding['link']),
+            companyId: countOf(company['id']),
+          ),
         ),
-      ),
       if (_finding['date'] != null)
         AuditFact(strings('legal.audit.finding.date'), value: date(_finding['date'])),
       if (_finding['amount'] != null)

@@ -32,6 +32,10 @@ List<String> _basis(Strings strings, Formats formats, AuditRow run) => [
         }),
 ];
 
+/// What could not be compared leads where there is any, and then what every period is held against.
+String _answered(Strings strings, AuditRow counts) =>
+    [?notComparedLine(strings, counts), strings('legal.audit.law.leadNote')].join(' ');
+
 String? _range(Formats formats, AuditRow run) {
   final scope = mapOf(run['scope']);
 
@@ -77,9 +81,11 @@ class AuditComparisons extends StatelessWidget {
       children: [
         AuditLead(
           label: strings('legal.audit.law.lead'),
-          count: countOf(mapOf(latest?['periods'])['examined']),
+          count: countOf(mapOf(latest?['period_counts'])['examined']),
           statement: latest == null ? strings('legal.audit.law.never') : null,
-          said: strings('legal.audit.law.${latest == null ? 'neverBody' : 'leadNote'}'),
+          said: latest == null
+              ? strings('legal.audit.law.neverBody')
+              : _answered(strings, mapOf(latest['period_counts'])),
           days: latest == null ? null : _range(formats, latest),
           lines: latest == null ? const [] : _basis(strings, formats, latest),
           actions: [
@@ -110,10 +116,10 @@ class AuditComparisons extends StatelessWidget {
                       ('law.notCompared', 'not_checked'),
                       ('col.notReached', 'not_attempted'),
                     ])
-                      if (count == 'examined' || countOf(mapOf(run['periods'])[count]) > 0)
+                      if (count == 'examined' || countOf(mapOf(run['period_counts'])[count]) > 0)
                         Counted(
                           strings('legal.audit.$label'),
-                          formats.count(countOf(mapOf(run['periods'])[count])),
+                          formats.count(countOf(mapOf(run['period_counts'])[count])),
                         ),
                     Counted(strings('legal.audit.law.opened'), formats.date('${run['opened_at']}')),
                   ],
@@ -267,7 +273,8 @@ class _ComparisonState extends State<_Comparison> with Acts {
   bool get _mayRun => mapOf(widget.meta['may'])['run'] == true;
 
   Map<String, dynamic> get _now => _reached ?? widget.run;
-  int get _left => countOf(mapOf(_now['periods'])['not_attempted']);
+  Map<String, dynamic> get _counts => mapOf(_now['period_counts']);
+  int get _left => countOf(_counts['not_attempted']);
   bool get _unfinished => _now['state'] == 'open' && _left > 0;
 
   @override
@@ -310,8 +317,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = formatsOf(context);
-    final periods = mapOf(_now['periods']);
-    final total = countOf(periods['total']);
+    final total = countOf(_counts['total']);
     final settled = total - _left;
 
     final findings = [
@@ -320,6 +326,11 @@ class _ComparisonState extends State<_Comparison> with Acts {
     ];
     final closed = findings.where((one) => one['figures_state'] == 'not_permitted').firstOrNull;
     final notCompared = ReasonGroup.of(strings, rowsOf(widget.run['not_checked']));
+    final shared = saidByAll(findings, (finding) => _kindOf(strings, finding));
+    final overAll = [
+      if (shared != null) strings('legal.audit.each', {'said': shared}),
+      if (closed != null) ?wordsOf(strings, closed, 'figures_reason'),
+    ].join(' ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -338,32 +349,35 @@ class _ComparisonState extends State<_Comparison> with Acts {
         if (refusals.isNotEmpty) RefusalNote(refusals),
         AuditLead(
           label: strings('legal.audit.law.lead'),
-          count: countOf(periods['examined']),
-          said: strings('legal.audit.law.leadNote'),
+          count: countOf(_counts['examined']),
+          said: _answered(strings, _counts),
           days: _range(formats, widget.run),
           lines: _basis(strings, formats, widget.run),
         ),
         const AuditStanding(),
-        AuditList(
-          title: strings('legal.audit.found'),
-          note: closed == null ? null : wordsOf(strings, closed, 'figures_reason'),
-          empty: strings('legal.audit.law.foundNone'),
-          rows: [
-            for (final finding in findings)
-              _Difference(
-                finding: finding,
-                onTap: () => openPage<void>(
-                  context,
-                  _PeriodFindingScreen(
-                    finding: finding,
-                    onAsk: mapOf(widget.meta['may'])['act'] == true
-                        ? (page) => _ask(page, countOf(finding['id']))
-                        : null,
+        // Where nothing could be compared, that no difference was found would be no answer.
+        if (findings.isNotEmpty || countOf(_counts['examined']) > 0)
+          AuditList(
+            title: strings('legal.audit.found'),
+            note: overAll.isEmpty ? null : overAll,
+            empty: strings('legal.audit.law.foundNone'),
+            rows: [
+              for (final finding in findings)
+                _Difference(
+                  finding: finding,
+                  saidAbove: shared != null,
+                  onTap: () => openPage<void>(
+                    context,
+                    _PeriodFindingScreen(
+                      finding: finding,
+                      onAsk: mapOf(widget.meta['may'])['act'] == true
+                          ? (page) => _ask(page, countOf(finding['id']))
+                          : null,
+                    ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (notCompared.isNotEmpty)
           AuditList(
             title: strings('legal.audit.law.notComparedTitle'),
@@ -385,6 +399,9 @@ class _ComparisonState extends State<_Comparison> with Acts {
   }
 }
 
+String _kindOf(Strings strings, AuditRow finding) =>
+    strings('legal.audit.law.type.${finding['finding_type']}');
+
 String _periodsOf(Strings strings, Formats formats, AuditRow finding) => formats.list([
   for (final key in listOf(finding['affected_periods'])) periodLabel(strings, formats, '$key'),
 ]);
@@ -398,9 +415,12 @@ Widget _money(AuditRow finding, String figure, TextStyle? style) => MoneyText(
 
 /// One period in the list: what was found about it, and the figures side by side.
 class _Difference extends StatelessWidget {
-  const _Difference({required this.finding, required this.onTap});
+  const _Difference({required this.finding, required this.saidAbove, required this.onTap});
 
   final AuditRow finding;
+
+  /// What was found stands over the list, because it is the same for every period in it.
+  final bool saidAbove;
   final VoidCallback onTap;
 
   @override
@@ -413,10 +433,7 @@ class _Difference extends StatelessWidget {
       title: _periodsOf(strings, formatsOf(context), finding),
       onTap: onTap,
       children: [
-        ProseText(
-          strings('legal.audit.law.type.${finding['finding_type']}'),
-          style: theme.textTheme.bodyMedium,
-        ),
+        if (!saidAbove) ProseText(_kindOf(strings, finding), style: theme.textTheme.bodyMedium),
         for (final (figure, label) in _differences)
           if (figures[figure] != null)
             Wrap(

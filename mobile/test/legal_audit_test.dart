@@ -91,7 +91,7 @@ final _checks = [
   _unread('loans', (
     'Nobody has said which accounts are whose.',
     'لم يحدّد أحد غرض الحسابات.',
-  ), 'not_classified'),
+  ), 'accounts_not_named'),
   _unread('exchange_rates', (
     'Every entry is in the currency of the books.',
     'كل القيود بعملة الدفاتر.',
@@ -296,7 +296,7 @@ Map<String, dynamic> _comparison([Map<String, dynamic> over = const {}]) => {
   'scope': {'from': '2024-01-01', 'to': '2025-12-31', 'company_count': 1, 'currency': 'KWD'},
   'formation_on_record': '2024-01-01',
   'earliest_mirrored_document': '2024-10-02',
-  'periods': {'total': 8, 'examined': 5, 'not_checked': 3, 'not_attempted': 0},
+  'period_counts': {'total': 8, 'examined': 5, 'not_checked': 3, 'not_attempted': 0},
   'opened_at': '2026-12-20T09:00:00Z',
   'finished_at': '2026-12-20T09:01:00Z',
   ...over,
@@ -346,6 +346,13 @@ Map<String, dynamic> _differs([Map<String, dynamic> over = const {}]) => {
 Map<String, dynamic> _compared({Map<String, dynamic> over = const {}, bool may = true}) => {
   'data': {
     ..._comparison(),
+    'periods': [
+      for (final (at, quarter) in [
+        for (final year in ['2024', '2025'])
+          for (final part in ['Q1', 'Q2', 'Q3', 'Q4']) '$year-$part',
+      ].indexed)
+        {'key': quarter, 'state': at < 3 ? 'not_checked' : 'examined', 'findings_count': 0},
+    ],
     'findings': [
       _differs(),
       _differs({
@@ -437,6 +444,8 @@ void main() {
         lessThan(page.lines.indexOf('Check possible_duplicates')),
         reason: 'the urgent one comes first',
       );
+      expect(page.lines, containsAll(['Open 9', '2 new', '1 explained']));
+      expect(page.says('0 new'), isFalse, reason: 'a check with nothing new does not say so');
       expect(page.lines, contains('None of this is reported as right.'));
       expect(page.lines, contains('Check bank_statements and Check fixed_assets'));
       expect(page.times(_notHeld.$1), 1, reason: 'two checks share the reason, said once');
@@ -558,9 +567,27 @@ void main() {
       }
       expect(reader.says('under Account categories'), isFalse);
 
-      final owner = await open(tester, {_books: _now()});
+      final owner = await open(tester, {
+        _books: _now(
+          over: {
+            'checks': [
+              ..._checks,
+              _unread('related_parties', (
+                'No related party is on record.',
+                'لا طرف ذا علاقة مسجَّلاً.',
+              ), 'not_classified'),
+            ],
+          },
+        ),
+      });
       expect(owner.lines, contains('Download'));
-      expect(owner.says('under Account categories'), isTrue, reason: 'somebody who can settle it');
+      final hint = [
+        for (final (at, line) in owner.lines.indexed)
+          if (line.contains('under Account categories')) owner.lines[at - 1],
+      ];
+      expect(hint, [
+        'Nobody has said which accounts are whose.',
+      ], reason: 'said to somebody who can settle it, and only of the check that waits for it');
     });
 
     testWidgets('one company is read at a time, and the entity’s others are chosen', (
@@ -661,7 +688,7 @@ void main() {
       final screen = await open(tester, {
         '$_books/findings': _list([
           _line(1, {'new': true}),
-          _line(2),
+          _line(2, {'note': 'It is marked unpaid and nothing is owed.'}),
         ]),
       }, page: page);
 
@@ -673,6 +700,56 @@ void main() {
       );
       expect(screen.lines, contains('−40.500 KWD'));
       expect(screen.times('New'), 1);
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'INV/2026/1',
+          'It is marked paid and 40.500 is still owed.',
+          'INV/2026/2',
+          'It is marked unpaid and nothing is owed.',
+        ]),
+        reason: 'two things were found, so each record says which',
+      );
+      expect(screen.says('In each of these'), isFalse);
+    });
+
+    testWidgets('says once what every record of it says, and a finding about no record itself', (
+      tester,
+    ) async {
+      const note = 'The ledger and the invoices differ for this month.';
+      final months = await open(tester, {
+        '$_books/findings': _list([
+          for (final (at, month) in ['2026-03', '2026-04'].indexed)
+            _line(at + 1, {
+              'note': note,
+              'kind': 'month',
+              'reference': month,
+              'date': '$month-30',
+              'link': null,
+            }),
+        ]),
+      }, page: page);
+      expect(months.lines, contains('In each of these: $note'));
+      expect(months.says(note), isTrue);
+      expect(months.lines.where((line) => line.contains(note)), hasLength(1));
+      expect(months.lines, containsAllInOrder(['March 2026', 'April 2026']));
+      expect(months.says('30 Mar'), isFalse, reason: 'the day a month ends on adds nothing');
+
+      final nameless = await open(tester, {
+        '$_books/findings': _list([
+          for (final id in [1, 2])
+            _line(id, {
+              'note': note,
+              'kind': 'tax_setting',
+              'reference': '',
+              'date': null,
+              'amount': null,
+              'link': null,
+            }),
+        ]),
+      }, page: page);
+      expect(nameless.says('In each of these'), isFalse);
+      expect(nameless.times(note), 2, reason: 'nothing else tells one row from the other');
     });
 
     testWidgets('lists one state of it at a time, and another page when asked', (tester) async {
@@ -722,10 +799,11 @@ void main() {
             'not_checked': <dynamic>[],
             'coverage': null,
             'result': {
-              'affected': 1,
+              'affected': 2,
               'examined': 2,
               'evidence': [
-                {'kind': 'month', 'reference': '2026-02', 'note': 'The two differ.', 'link': null},
+                for (final month in ['2026-01', '2026-02'])
+                  {'kind': 'month', 'reference': month, 'note': 'The two differ.', 'link': null},
               ],
               'figures': {
                 'table': {
@@ -757,7 +835,14 @@ void main() {
       await screen.tap('Look');
       final asked = _sent(screen).last.query;
       expect(asked.keys, containsAll(['company_id', 'from', 'to']));
-      expect(screen.says('1 record was found in this period. 2 records looked at.'), isTrue);
+      expect(
+        screen.lines,
+        contains(
+          '2 records were found in this period. 2 records looked at. '
+          'In each of these: The two differ.',
+        ),
+      );
+      expect(screen.times('February 2026'), 1, reason: 'the table names the month already');
       expect(
         screen.lines,
         containsAllInOrder(['February 2026', 'Invoiced', '1,250.500 KWD', 'Days', '—']),
@@ -813,6 +898,19 @@ void main() {
       );
       expect(screen.lines, containsAllInOrder(['Months concerned', 'March 2026']));
       expect(screen.lines, contains(_about['remediation']));
+      expect(screen.lines, containsAllInOrder(['Record', 'INV/2026/1']));
+    });
+
+    testWidgets('names no record where it is about a month, or about none', (tester) async {
+      for (final over in [
+        {'kind': 'month', 'reference': '2026-03', 'link': null},
+        {'kind': 'tax_setting', 'reference': '', 'link': null, 'affected_periods': <dynamic>[]},
+      ]) {
+        final screen = await open(tester, {at: _finding(over: over)}, page: page);
+
+        expect(screen.lines, isNot(contains('Record')), reason: '${over['kind']}');
+        expect(screen.says('2026-03'), isFalse, reason: 'a month is read in words');
+      }
     });
 
     testWidgets('a name kept from this reader is said to be kept, and so is one nobody holds', (
@@ -953,7 +1051,7 @@ void main() {
   });
 
   group('The years before', () {
-    testWidgets('a year the books do not reach stays in the list, as not looked at', (
+    testWidgets('the years nothing is held for are named in one sentence, and not listed', (
       tester,
     ) async {
       final page = await open(tester, _years(run: _lookBack()));
@@ -969,11 +1067,34 @@ void main() {
       );
       expect(page.lines, contains('Starts on the day the entity was formed'));
       expect(page.lines, contains('The first record held is from 2 Oct 2025'));
-      expect(page.lines, containsAllInOrder(['Years looked at', '1', 'Year by year', '2023']));
-      expect(page.lines, contains('Could not be made 7'));
+      expect(
+        page.lines,
+        containsAllInOrder([
+          'Years looked at',
+          '1',
+          'No records are held for 1 Jan 2023 – 31 Dec 2023, so nothing could be looked at there.',
+          'Year by year',
+          '1 Jan 2026 – 22 Dec 2026',
+        ]),
+      );
+      expect(page.lines, contains('Could not be made 3'));
+      expect(page.lines, isNot(contains('2023')), reason: 'no row of noughts for it');
 
-      await page.tap('2023');
-      expect(page.lines, contains('0 of 7 checks could be made'));
+      await page.tap('1 Jan 2026 – 22 Dec 2026');
+      expect(page.lines, contains('3 of 7 checks could be made in the books of First Trading'));
+    });
+
+    testWidgets('a whole year is headed with a word, and says once why nothing was looked at', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        _years(run: _lookBack()),
+        page: (books) => AuditYearScreen(books: books, year: '2023'),
+      );
+
+      expect(page.lines, contains('The year 2023'));
+      expect(page.lines, contains('0 of 7 checks could be made in the books of First Trading'));
       expect(page.times('No record of these days is held.'), 1);
     });
 
@@ -1017,15 +1138,22 @@ void main() {
       final screen = await open(tester, {'$_periods/9': _compared()}, page: page);
 
       expect(screen.lines, containsAllInOrder(['Past periods compared', '5']));
+      expect(screen.says('3 periods could not be compared. Each period is compared'), isTrue);
       expect(
         screen.lines,
-        containsAllInOrder(['Q3 2025', '500.000 KWD', '412.500 KWD', '87.500 KWD']),
+        containsAllInOrder([
+          'Q3 2025',
+          'The tax on record differs from the rule in force then.',
+          '500.000 KWD',
+          '412.500 KWD',
+          '87.500 KWD',
+        ]),
       );
       expect(screen.lines, contains('Q1 2024, Q2 2024 and Q3 2024'));
       expect(screen.times(_before.$1), 1);
       expect(
         screen.lines,
-        isNot(contains('Before the first record held')),
+        isNot(contains('It is before the first record held.')),
         reason: 'the periods say that themselves, with their reason',
       );
 
@@ -1033,6 +1161,59 @@ void main() {
       expect(screen.lines, contains('Standard rate'));
       expect(screen.says('Version 2025.01, 1 Jul 2025 – 30 Sep 2025'), isTrue);
       expect(screen.lines, contains('Compare it with the return that was filed.'));
+    });
+
+    testWidgets('say once what was found where it is the same in each', (tester) async {
+      final screen = await open(tester, {
+        '$_periods/9': _compared(
+          over: {
+            'findings': [
+              _differs(),
+              _differs({
+                'id': 73,
+                'affected_periods': ['2025-Q4'],
+              }),
+            ],
+          },
+        ),
+      }, page: page);
+
+      expect(
+        screen.lines,
+        containsAllInOrder([
+          'In each of these: The tax on record differs from the rule in force then.',
+          'Q3 2025',
+          'Q4 2025',
+        ]),
+      );
+      expect(
+        screen.lines.where((line) => line.contains('The tax on record differs')),
+        hasLength(1),
+      );
+    });
+
+    testWidgets('where none could be compared, no difference is not the answer', (tester) async {
+      final none = {
+        'period_counts': {'total': 3, 'examined': 0, 'not_checked': 3, 'not_attempted': 0},
+      };
+      final screen = await open(tester, {
+        '$_periods/9': _compared(over: {...none, 'findings': <dynamic>[]}),
+      }, page: page);
+
+      expect(screen.lines, containsAllInOrder(['Past periods compared', '0']));
+      expect(screen.says('None of the 3 periods could be compared.'), isTrue);
+      expect(screen.lines, isNot(contains('What was found')));
+      expect(screen.says('No difference was found'), isFalse);
+
+      final listed = await open(tester, {
+        _books: _now(),
+        _periods: {
+          'data': [_comparison(none)],
+          'meta': _meta(),
+        },
+      });
+      await _choose(listed, 'Show', 'Past tax periods');
+      expect(listed.says('None of the 3 periods could be compared.'), isTrue);
     });
 
     testWidgets('their amounts are withheld whole, and it says from whom', (tester) async {
@@ -1063,7 +1244,12 @@ void main() {
       var left = 3;
       Map<String, dynamic> reached() => _comparison({
         'state': left == 0 ? 'complete' : 'open',
-        'periods': {'total': 4, 'examined': 4 - left, 'not_checked': 0, 'not_attempted': left},
+        'period_counts': {
+          'total': 4,
+          'examined': 4 - left,
+          'not_checked': 0,
+          'not_attempted': left,
+        },
       });
       final answers = <String, Object>{
         _books: _now(),
@@ -1176,7 +1362,7 @@ void main() {
     };
     const views = {
       'en': {'': 'Show', 'years': 'Past years', 'periods': 'Past tax periods'},
-      'ar': {'': 'العرض', 'years': 'السنوات السابقة', 'periods': 'فترات الضريبة السابقة'},
+      'ar': {'': 'العرض', 'years': 'السنوات السابقة', 'periods': 'الفترات الضريبية'},
     };
 
     Future<LegalScreen> at(
