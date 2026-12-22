@@ -26,6 +26,9 @@ final readonly class ModuleCoverage
 
     public const NO_APPROVED_RULE = 'no_approved_rule_version';
 
+    /** Approved rules are there and two versions of each claim the same dates. */
+    public const NOT_SETTLED = 'approved_versions_disagree';
+
     /** What a rule version is before a person has approved it. */
     private const UNAPPROVED = [
         LegalRuleVersion::RESEARCHED, LegalRuleVersion::DRAFT, LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED,
@@ -34,7 +37,7 @@ final readonly class ModuleCoverage
     public function __construct(private ModuleRules $rules) {}
 
     /**
-     * @return list<array{jurisdiction: array{id: int, name: string, name_ar: string}|null, state: string, rule_version_ids: list<int>, drafts: int}>
+     * @return list<array{jurisdiction: array{id: int, name: string, name_ar: string}|null, state: string, rule_version_ids: list<int>, contested: list<array{title: string, title_ar: string}>, drafts: int}>
      */
     public function of(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
     {
@@ -52,10 +55,23 @@ final readonly class ModuleCoverage
                 }
             }
 
+            $contested = [];
+
+            foreach ($this->rules->contested($id, $asOf) as [$rule, $owner]) {
+                if ($owner->key === $module->key) {
+                    $contested[] = ['title' => (string) $rule->title, 'title_ar' => (string) ($rule->title_ar ?? $rule->title)];
+                }
+            }
+
             $lines[] = [
                 'jurisdiction' => RecordDisclosure::place($names[$id] ?? null),
-                'state' => $versions === [] ? self::NO_APPROVED_RULE : self::COVERED,
+                'state' => match (true) {
+                    $versions !== [] => self::COVERED,
+                    $contested !== [] => self::NOT_SETTLED,
+                    default => self::NO_APPROVED_RULE,
+                },
                 'rule_version_ids' => $versions,
+                'contested' => $contested,
                 'drafts' => $this->drafts($id, $module),
             ];
         }

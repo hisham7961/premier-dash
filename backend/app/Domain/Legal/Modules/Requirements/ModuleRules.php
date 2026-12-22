@@ -148,6 +148,36 @@ final readonly class ModuleRules
     }
 
     /**
+     * The duty rules two approved versions both claim on a day, with the module each belongs to.
+     *
+     * Nothing is concluded from one of these, and leaving one out in silence would read as a duty
+     * that is not there.
+     *
+     * @return list<array{0: LegalRule, 1: ComplianceModule}>
+     */
+    public function contested(int $jurisdictionId, CarbonImmutable $asOf): array
+    {
+        $ambiguous = $this->rules->governingOn($jurisdictionId, $asOf->toDateString(), self::DUTY_KINDS)['ambiguous'];
+
+        if ($ambiguous === []) {
+            return [];
+        }
+
+        $topics = CountryPack::query()->where('jurisdiction_id', $jurisdictionId)->pluck('topic', 'id');
+        $found = [];
+
+        foreach (LegalRule::query()->whereKey(array_column($ambiguous, 'rule_id'))->orderBy('id')->get() as $rule) {
+            $module = ComplianceModuleRegistry::forRule($rule, (string) ($topics[$rule->country_pack_id] ?? ''));
+
+            if ($module !== null) {
+                $found[] = [$rule, $module];
+            }
+        }
+
+        return $found;
+    }
+
+    /**
      * The codes of the activities somebody has verified, by the fact they are recorded under.
      *
      * One unverified activity leaves the whole list unknown to a rule. That is

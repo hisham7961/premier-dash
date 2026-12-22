@@ -94,6 +94,8 @@ final class RequirementVocabulary
 
     public const RULE_NO_LONGER_GOVERNS = 'the_rule_no_longer_governs';
 
+    public const RULE_IS_CONTESTED = 'two_versions_of_the_rule_claim_the_date';
+
     public const SUBJECT_ENDED = 'what_it_is_about_is_no_longer_used';
 
     /** @var list<string> The platforms whose rules are recorded by name. */
@@ -139,6 +141,10 @@ final class RequirementVocabulary
             self::RULE_NO_LONGER_GOVERNS => [
                 'en' => 'The rule behind it is no longer in force for this business.',
                 'ar' => 'لم تعد القاعدة التي يستند إليها سارية على هذه المنشأة.',
+            ],
+            self::RULE_IS_CONTESTED => [
+                'en' => 'Two approved versions of the rule claim the same dates, so which of them counts is not settled.',
+                'ar' => 'نسختان معتمدتان من القاعدة تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها.',
             ],
             self::SUBJECT_ENDED => [
                 'en' => 'What it was about is no longer used.',

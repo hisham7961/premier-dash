@@ -73,6 +73,15 @@ final readonly class ComplianceModule
         return $this->externalSource !== null;
     }
 
+    /**
+     * Whether it is there for every legal entity because no rule could say otherwise: a search or
+     * a report is a tool, and asking whether it applies would be asking nothing.
+     */
+    public function servesEveryEntity(): bool
+    {
+        return $this->topics === [] && $this->rulePrefixes === [];
+    }
+
     public function isIn(string $workspace): bool
     {
         return in_array($workspace, $this->workspaces, true);
@@ -102,6 +111,7 @@ final readonly class ComplianceModule
             'absent_because' => $this->absentBecause,
             'absent_because_ar' => $this->absentBecauseAr,
             'applicability_inputs' => $this->applicabilityInputs,
+            'serves_every_entity' => $this->servesEveryEntity(),
             'external_source' => $this->externalSource,
             'record_kinds' => array_keys($this->kinds()),
             'rule_topics' => $this->topics,

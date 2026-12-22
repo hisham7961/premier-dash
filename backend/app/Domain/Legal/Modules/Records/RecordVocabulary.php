@@ -82,6 +82,9 @@ final class RecordVocabulary
     /** A rule is there and no date can be drawn from it: see `absent_because`. */
     public const CLOCK_UNDATED = 'undated';
 
+    /** Why a clock is undated when two approved versions of its rule claim the same days. */
+    public const CLOCK_CONTESTED = 'two_versions_of_the_dating_rule_claim_the_date';
+
     /** @var list<string> */
     public const CLOCK_STATES = [self::CLOCK_DATED, self::CLOCK_NO_RULE, self::CLOCK_UNDATED];
 
@@ -128,6 +131,10 @@ final class RecordVocabulary
             $state === self::CLOCK_NO_RULE => [
                 'en' => 'No approved rule of this country sets a deadline, so whether there is one is not known.',
                 'ar' => 'لا توجد قاعدة معتمدة لهذه الدولة تحدد موعداً، فلا يُعرف إن كان هناك موعد.',
+            ],
+            $why === self::CLOCK_CONTESTED => [
+                'en' => 'Two approved versions of the rule that sets the deadline claim the same dates, so which of them counts is not settled.',
+                'ar' => 'نسختان معتمدتان من القاعدة التي تحدد الموعد تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها.',
             ],
             $why === 'the_dating_rule_does_not_cover_this_entity' => [
                 'en' => 'The approved rule that sets the deadline does not cover this legal entity.',

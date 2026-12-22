@@ -13,7 +13,6 @@ use App\Models\ComplianceRecordDeadline;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
-use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -118,7 +117,23 @@ final readonly class RecordClock
     /** @return array<string, mixed> */
     private function lineFor(LegalEntity $entity, Jurisdiction $jurisdiction, string $key, CarbonImmutable $knownAt): array
     {
-        $version = $this->versionOf($jurisdiction, $key, $knownAt);
+        // The version in force the day the business learnt of it, never today's.
+        $found = $this->rules->governingOn(
+            (int) $jurisdiction->id,
+            $knownAt->toDateString(),
+            [RuleOutcome::DUE_DATE],
+            static fn (LegalRule $rule): bool => $rule->key === $key,
+        );
+
+        if ($found['ambiguous'] !== []) {
+            // Two approved versions disagree. A date from either would be this platform choosing the law.
+            return [
+                'state' => RecordVocabulary::CLOCK_UNDATED,
+                'absent_because' => RecordVocabulary::CLOCK_CONTESTED,
+            ];
+        }
+
+        $version = $found['governing'][0][1] ?? null;
 
         if ($version === null) {
             return [
@@ -145,20 +160,6 @@ final readonly class RecordClock
             'basis' => $deadline->basis,
             'legal_rule_version_id' => $deadline->ruleVersionId,
         ];
-    }
-
-    /** The version in force the day the business learnt of it, never today's. */
-    private function versionOf(Jurisdiction $jurisdiction, string $key, CarbonImmutable $knownAt): ?LegalRuleVersion
-    {
-        $governing = $this->rules->governingOn((int) $jurisdiction->id, $knownAt->toDateString(), [RuleOutcome::DUE_DATE])['governing'];
-
-        foreach ($governing as [$rule, $version]) {
-            if ($rule instanceof LegalRule && $rule->key === $key) {
-                return $version;
-            }
-        }
-
-        return null;
     }
 
     /** @return list<Jurisdiction> The countries named on the record, or every one that reaches the entity. */

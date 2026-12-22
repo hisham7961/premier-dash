@@ -249,6 +249,30 @@ final class RequirementsTest extends TestCase
         $this->getJson($this->url('compliance-requirements?include_retired=1'))->assertJsonCount(1, 'data');
     }
 
+    #[Test]
+    public function a_duty_two_versions_of_whose_rule_disagree_is_undecided_and_not_ended(): void
+    {
+        $first = $this->rule('privacy.notice');
+        $this->derive();
+        $id = (int) ComplianceRequirement::query()->withoutLegalEntityScope()->sole()->id;
+        $this->assess($id, 'met', [$this->documentOnFile()->id])->assertCreated();
+
+        $this->contestedBy($first, []);
+        $this->derive();
+
+        $row = ComplianceRequirement::query()->withoutLegalEntityScope()->sole();
+        self::assertNull($row->retired_at, 'the duty was ended because its rule could not be read');
+        self::assertSame(['undecided', 'two_versions_of_the_rule_claim_the_date', 'needs_review'], [$row->applicability, $row->applicability_reason, $row->status]);
+
+        // The module says so too, where "no approved rule" would be false: there are two.
+        $page = $this->actingAs($this->reader())->getJson($this->url('compliance-modules/privacy'))->assertOk();
+        $page->assertJsonPath('data.coverage.0.state', 'approved_versions_disagree');
+        $page->assertJsonPath('data.coverage.0.contested.0.title', $first->rule?->title);
+        $page->assertJsonPath('data.applicability.state', 'unknown');
+        self::assertStringContainsString('Two approved versions', (string) $page->json('data.applicability.basis'));
+        self::assertStringContainsString('نسختان معتمدتان', (string) $page->json('data.applicability_lines.0.basis_ar'));
+    }
+
     // ── What it takes to be met ─────────────────────────────────────────────────────────────
 
     #[Test]

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
@@ -42,7 +43,9 @@ final readonly class RequirementDerivation
             $grouped[self::keyFor($answer)][] = $answer;
         }
 
-        return DB::transaction(function () use ($entity, $by, $asOf, $grouped): array {
+        $unsettled = $this->unsettled($entity, $asOf);
+
+        return DB::transaction(function () use ($entity, $by, $asOf, $grouped, $unsettled): array {
             $held = ComplianceRequirement::query()
                 ->where('legal_entity_id', $entity->id)
                 ->where('origin', Words::DERIVED)
@@ -69,6 +72,13 @@ final readonly class RequirementDerivation
 
             foreach ($held as $key => $row) {
                 if (! isset($grouped[$key]) && $row->retired_at === null) {
+                    if (in_array((int) $row->legal_rule_id, $unsettled, true)) {
+                        $summary[Words::UNDECIDED]++;
+                        $summary['changed'] += $this->setAside($row, $by) ? 1 : 0;
+
+                        continue;
+                    }
+
                     $row->forceFill([
                         'retired_at' => now(),
                         'retired_because' => Words::RULE_NO_LONGER_GOVERNS,
@@ -85,6 +95,47 @@ final readonly class RequirementDerivation
 
             return $summary;
         });
+    }
+
+    /** @return list<int> The rules two approved versions both claim, in any country that reaches this entity. */
+    private function unsettled(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        $rules = [];
+
+        foreach ($this->rules->jurisdictionsOf($entity, $asOf, ComplianceModuleRegistry::PRIVACY) as $id) {
+            foreach ($this->rules->contested($id, $asOf) as [$rule]) {
+                $rules[] = (int) $rule->id;
+            }
+        }
+
+        return $rules;
+    }
+
+    /** The duty may stand and may have changed. It is kept, undecided, and says so. */
+    private function setAside(ComplianceRequirement $row, ?User $by): bool
+    {
+        $before = (string) $row->status;
+        [$status, $reason] = self::statusAfter($row, Words::UNDECIDED, false);
+
+        $row->forceFill([
+            'applicability' => Words::UNDECIDED,
+            'applicability_reason' => Words::RULE_IS_CONTESTED,
+            'applicability_gaps' => [],
+            'status' => $status,
+            'status_reason' => $reason === Words::FACTS_MISSING ? Words::RULE_IS_CONTESTED : $reason,
+        ]);
+
+        if (! $row->isDirty()) {
+            return false;
+        }
+
+        $row->save();
+
+        if ($before !== $status) {
+            $this->note($row, 'legal.requirement.status_changed', $before, $status, $by);
+        }
+
+        return true;
     }
 
     /**

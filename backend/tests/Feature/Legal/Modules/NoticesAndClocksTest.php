@@ -86,6 +86,18 @@ final class NoticesAndClocksTest extends TestCase
     }
 
     #[Test]
+    public function two_versions_of_the_rule_that_disagree_give_no_deadline_and_say_so(): void
+    {
+        $this->contestedBy($this->clock('privacy.breach_notice', 3), ['anchor' => 'notice_date', 'offset_days' => 30]);
+
+        $line = $this->read($this->breach())->json('data.deadlines.0');
+
+        self::assertSame(['undated', null], [$line['state'], $line['due_on']]);
+        self::assertStringContainsString('Two approved versions', $line['because']);
+        self::assertStringContainsString('نسختان معتمدتان', $line['because_ar']);
+    }
+
+    #[Test]
     public function nobody_having_said_when_it_was_known_starts_no_clock(): void
     {
         $this->clock('privacy.breach_notice', 3);
