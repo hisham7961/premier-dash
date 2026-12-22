@@ -116,6 +116,7 @@ class AuditLogger
         'dataroom.link_issued',
         'dataroom.link_revoked',
         'dataroom.ended',
+        'dataroom.entered',
         'dataroom.document_viewed',
         'dataroom.document_downloaded',
         'dataroom.access_refused',

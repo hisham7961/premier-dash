@@ -65,6 +65,7 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
+use App\Http\Controllers\Api\V1\Legal\DataRoomController;
 use App\Http\Controllers\Api\V1\Legal\EngagementController;
 use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
@@ -164,6 +165,7 @@ use App\Http\Controllers\Api\V1\Legal\StandingTaskController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\Outside\GuestRoomController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\Platform\ErrorExplorerController;
 use App\Http\Controllers\Api\V1\Platform\IntegrationController;
@@ -228,6 +230,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('invitation/look', [InvitationController::class, 'look'])->name('invitation.look');
             Route::post('invitation', [InvitationController::class, 'accept'])->name('invitation.accept');
         });
+    });
+
+    /*
+    | A room of papers, for whoever holds a link to it. No session, because its guest has no account.
+    |
+    | The link is presented in a header, and it alone says which room: no address here names one.
+    | Whether it still opens anything, and whether a paper may still go out, is asked again on every
+    | request, and what was opened or refused is on the room's log.
+    */
+    Route::middleware('throttle:outside')->prefix('outside/room')->name('outside.room.')->whereNumber('document')->group(function (): void {
+        Route::get('/', [GuestRoomController::class, 'show'])->name('show');
+        Route::get('documents/{document}', [GuestRoomController::class, 'read'])->name('read');
+        Route::post('documents/{document}/copy', [GuestRoomController::class, 'take'])->name('take');
     });
 
     /*
@@ -1463,6 +1478,32 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 Route::post('{engagement}/reviews/{review}/withdrawal', [EngagementController::class, 'withdrawReview'])->name('reviews.withdraw');
                                 Route::post('{engagement}/notes', [EngagementController::class, 'writeNote'])->name('notes.store');
                                 Route::post('{engagement}/requests/{adviceRequest}/answer', [EngagementController::class, 'answer'])->name('requests.answer');
+                            });
+                        });
+
+                    /*
+                    | Rooms of this entity's papers for somebody outside with no account.
+                    |
+                    | Putting a paper in lets nobody see it. Letting the room out is an approval on the
+                    | exact list, and it is the only address here that grants one.
+                    */
+                    Route::middleware('permission:legal.manage_advisors')->whereNumber(['entity', 'dataRoom', 'roomDocument', 'roomLink'])
+                        ->prefix('{entity}/data-rooms')->name('data-rooms.')->group(function (): void {
+                            Route::get('/', [DataRoomController::class, 'index'])->name('index');
+                            Route::get('{dataRoom}', [DataRoomController::class, 'show'])->name('show');
+                            Route::get('{dataRoom}/activity', [DataRoomController::class, 'activity'])->name('activity');
+                            Route::get('{dataRoom}/proof', [DataRoomController::class, 'proof'])->name('proof');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('/', [DataRoomController::class, 'store'])->name('store');
+                                Route::patch('{dataRoom}', [DataRoomController::class, 'update'])->name('update');
+                                Route::post('{dataRoom}/documents', [DataRoomController::class, 'addDocument'])->name('documents.store');
+                                Route::post('{dataRoom}/documents/{roomDocument}/removal', [DataRoomController::class, 'removeDocument'])->name('documents.remove');
+                                Route::post('{dataRoom}/release', [DataRoomController::class, 'release'])
+                                    ->middleware('guardrail:approval.grant,'.ApprovalOperation::DOCUMENT_SHARE_EXTERNAL)->name('release');
+                                Route::post('{dataRoom}/links', [DataRoomController::class, 'issueLink'])->name('links.store');
+                                Route::post('{dataRoom}/links/{roomLink}/revocation', [DataRoomController::class, 'revokeLink'])->name('links.revoke');
+                                Route::post('{dataRoom}/end', [DataRoomController::class, 'end'])->name('end');
                             });
                         });
 

@@ -24,7 +24,7 @@ use Tests\TestCase;
  * this test exists at all — a reader who believed it would have stopped looking for the grant check
  * in exactly the five methods that have one.
  *
- * ## Four kinds, each held to something a machine can check
+ * ## Five kinds, each held to something a machine can check
  *
  * An allowlist whose only requirement is "be on the list" excuses the tree instead of describing it.
  * So each entry declares *why* it is safe, and the reason has to be of a kind this test can verify:
@@ -37,6 +37,9 @@ use Tests\TestCase;
  *   do: no `first()`, `get()`, `pluck()` or `value()`, so there is no row to leak a field from.
  * - **`derives`** — it computes the scope. Nothing can be checked against the scope here without a
  *   cycle, so instead the kind is pinned to the one file allowed to use it.
+ * - **`presents`** — somebody with no account presents a secret, and the secret is the grant. Pinned
+ *   to the one method that does it, which may look a row up by the digest of that secret and by
+ *   nothing else.
  *
  * Adding a site means adding a line here, with its kinds and its reason, which is the point.
  */
@@ -129,10 +132,17 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
                 .'here would make the scope depend on itself.',
         ],
+        'Domain/Legal/DataRooms/RoomLinks.php::presented' => [
+            'kinds' => ['presents'],
+            'why' => 'Somebody outside holds a link and no account, so there is nobody to scope for. The '
+                .'secret they present is the whole of what they are let in by: sixty-four characters '
+                .'from the machine\'s own randomness, looked up by its digest, naming one link to one '
+                .'room of one entity. Everything after it runs held to that entity.',
+        ],
     ];
 
     /** The kinds an entry may declare. */
-    private const KINDS = ['rechecks', 'creates', 'probes', 'derives'];
+    private const KINDS = ['rechecks', 'creates', 'probes', 'derives', 'presents'];
 
     /**
      * Every place under `app/` that lifts the legal-entity scope for a whole callback.
@@ -473,6 +483,19 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 $site.' claims to derive the legal-entity scope. Only `LegalEntityContext` does.',
             );
         }
+    }
+
+    #[Test]
+    public function only_a_link_to_a_room_is_looked_up_by_the_secret_somebody_presents(): void
+    {
+        $found = $this->optOutSites();
+
+        self::assertSame(['Domain/Legal/DataRooms/RoomLinks.php::presented'], $this->sitesOfKind('presents'));
+
+        $body = $this->normalise($found['Domain/Legal/DataRooms/RoomLinks.php::presented'] ?? '');
+
+        self::assertStringContainsString("->withoutLegalEntityScope()->where('token_hash',LinkSecret::digest(\$secret))->first()", $body);
+        self::assertSame(1, substr_count($body, '->where'), 'The digest of what was presented is the only thing it may be found by.');
     }
 
     #[Test]

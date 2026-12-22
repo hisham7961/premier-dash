@@ -265,6 +265,8 @@ final class CapabilityRegister
                 waitsFor: [Prerequisite::QUALIFIED_REVIEW],
                 betterWith: [Prerequisite::PROFESSIONAL_REGISTER, Prerequisite::OUTGOING_MAIL],
             ),
+            // Its guests come in by an address outside this register. Turned off, no link opens a room.
+            new Capability(self::DATA_ROOM, true, ofAnEntity: ['data-rooms'], betterWith: [Prerequisite::OUTGOING_MAIL]),
 
             new Capability('settings', false, addresses: ['modules', 'settings']),
             new Capability('guardrails', false,

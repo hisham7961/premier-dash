@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\DataRooms;
+
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Support\Pdf\PdfFile;
+use App\Domain\Support\Pdf\PdfRefused;
+use App\Models\AiAttachment;
+use App\Models\LegalDataRoomDocument;
+use App\Models\LegalDocument;
+
+/**
+ * Whether a paper may go to somebody outside, asked when it is put in a room and again each time the
+ * room serves it.
+ *
+ * Nothing leaves without the room's stamp on it, so what cannot carry one cannot go in. Nor can a
+ * privileged paper: whoever is sent it has been given the privilege with it, so somebody lifts the
+ * marker first and says why.
+ */
+final class PaperFitness
+{
+    /** What the stamp can be put on, by the extension the file arrived with. */
+    public const PDF = ['pdf'];
+
+    public const PICTURES = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
+
+    public const TEXTS = ['txt', 'md'];
+
+    /** @return list<string> why this paper cannot be put in a room, or nothing */
+    public function problemsAdding(LegalDocument $paper): array
+    {
+        $problems = $this->problemsNow($paper);
+
+        return $problems !== [] ? $problems : self::problemsWithTheFile($paper);
+    }
+
+    /**
+     * Why it cannot be served at this moment, or nothing. What it says is read from the record alone:
+     * the file is opened, and held to its hash, by whoever hands it over.
+     *
+     * @return list<string>
+     */
+    public function problemsNow(LegalDocument $paper): array
+    {
+        return array_keys(array_filter([
+            'paper_privileged' => $paper->privileged_at !== null,
+            'paper_retired' => $paper->state === LegalDocument::RETIRED,
+            'paper_has_no_file' => $paper->bytesAreGone(),
+            'paper_set_aside' => $paper->attachment?->isQuarantined() === true,
+            // Kept for a company that is no longer this entity's, it is no longer the entity's to send.
+            'paper_is_anothers' => $paper->attachment !== null
+                && $paper->legalEntity !== null
+                && ! $paper->attachment->stillReadableBy(EntityBooks::verifiedCompanies($paper->legalEntity)),
+            'paper_takes_no_stamp' => $paper->attachment !== null
+                && ! in_array($paper->attachment->extension, [...self::PDF, ...self::PICTURES, ...self::TEXTS], true),
+        ]));
+    }
+
+    /**
+     * The same for a paper standing in a room, which also has to be the file that was put there.
+     *
+     * A paper marked privileged since is absent for a guest, who is nobody here, and that is the answer.
+     *
+     * @return list<string>
+     */
+    public function problemsServing(LegalDataRoomDocument $kept): array
+    {
+        if ($kept->document === null) {
+            return ['paper_privileged'];
+        }
+
+        $problems = $this->problemsNow($kept->document);
+
+        return $problems === [] && ! hash_equals((string) $kept->sha256, (string) $kept->document->attachment?->sha256)
+            ? ['paper_is_not_the_one_kept']
+            : $problems;
+    }
+
+    /** @return list<string> */
+    private static function problemsWithTheFile(LegalDocument $paper): array
+    {
+        [$bytes, $problem] = $paper->attachment?->toHandOver() ?? [null, 'integrity:no_original'];
+
+        if ($bytes === null) {
+            return [$problem === 'quarantined:file' ? 'paper_set_aside' : 'paper_is_not_the_one_kept'];
+        }
+
+        if (in_array($paper->attachment?->extension, self::PICTURES, true)) {
+            return getimagesizefromstring($bytes) === false ? ['paper_damaged'] : [];
+        }
+
+        if (in_array($paper->attachment?->extension, self::TEXTS, true)) {
+            return $paper->attachment?->state === AiAttachment::FAILED ? ['paper_damaged'] : [];
+        }
+
+        try {
+            return PdfFile::open($bytes)->pages() === [] ? ['paper_damaged'] : [];
+        } catch (PdfRefused $refused) {
+            return ['paper_'.$refused->why];
+        }
+    }
+}
