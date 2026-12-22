@@ -17,8 +17,17 @@ import { i18nPlugin, applyDocumentLocale } from './i18n/index.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
 import { readerScopedPlugin } from './stores/readerScoped.js';
+import { listen as listenForFaults } from './platform/reporter.js';
 
 const app = createApp(App);
+
+/*
+ * Before anything else is wired: a fault during bootstrap is the one most worth hearing about, and
+ * a reporter installed after `mount()` would miss exactly the faults that stop the app from
+ * starting. Reporting is swallowed and never awaited, so installing it this early costs nothing.
+ */
+listenForFaults(app);
+
 const pinia = createPinia();
 // Before any store is used: the plugin only sees a store created after it is installed, and
 // a store it never saw is a store sign-out would never clear.

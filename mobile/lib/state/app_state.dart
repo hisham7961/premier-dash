@@ -14,6 +14,7 @@ import '../core/api_client.dart';
 import '../core/formats.dart';
 import '../core/env.dart';
 import '../core/secure_store.dart';
+import '../platform/fault_reporter.dart';
 import '../data/downloads.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
@@ -136,6 +137,12 @@ class AuthController extends ChangeNotifier {
   }
 
   ApiClient? _api;
+
+  /// Reports faults to this platform's own store, which the dashboard's error explorer reads.
+  ///
+  /// Nullable until the client exists, because it posts through that client: a reporter with its
+  /// own unauthenticated client would be one whose every report is refused.
+  FaultReporter? faults;
   ApiClient get api {
     final client = _api;
     if (client == null) throw StateError('No server configured');
@@ -348,6 +355,17 @@ class AuthController extends ChangeNotifier {
 
     _api = client;
     client.locale = apiLocale;
+
+    /*
+     * The fault reporter, built from the same client so it carries the same token, base URL and
+     * contract handling. Started here rather than in `main()` because it needs that client — and a
+     * reporter posting through a second, unauthenticated client would be a reporter whose every
+     * report is refused.
+     *
+     * `listen()` installs the framework handler, which replaces nothing: whatever Flutter would
+     * have done with the error, it still does.
+     */
+    faults = FaultReporter(client)..listen();
   }
 
   Future<void> signIn({
