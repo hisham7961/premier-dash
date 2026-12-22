@@ -37,7 +37,8 @@ final class EvaluateObligations extends Command
     protected $signature = 'premier:evaluate-obligations
         {--dry-run : List the entities that would be evaluated, and queue nothing}
         {--entity= : Evaluate one legal entity by id}
-        {--as-of= : Evaluate as of a date rather than today, for a past period}';
+        {--as-of= : Evaluate as of a date rather than today, for a past period}
+        {--again : Work it out again for every entity, even where today\'s turn was taken}';
 
     protected $description = 'Work out what each legal entity owes, from the rules in force and the facts on record';
 
@@ -72,7 +73,9 @@ final class EvaluateObligations extends Command
                 continue;
             }
 
-            EvaluateLegalObligations::dispatch((int) $entity->id, $asOf);
+            // The schedule takes the day's turn, once. Whoever names an entity or a day, or asks for
+            // it again, is answered.
+            EvaluateLegalObligations::dispatch((int) $entity->id, $asOf, ! $named && $asOf === null && ! $this->option('again'));
         }
 
         $this->info(sprintf(

@@ -224,7 +224,7 @@ final class UpgradeInstallation extends Command
     private function workedOut(bool $migrated): void
     {
         if ($migrated || $this->entities()['never_worked_out'] > 0) {
-            $this->call('premier:evaluate-obligations');
+            $this->call('premier:evaluate-obligations', ['--again' => true]);
         }
     }
 
