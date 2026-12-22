@@ -99,7 +99,7 @@ final class TaxRegistrationsTest extends TestCase
 
         $refused = $write(['number' => 'SYN-112', 'effective_from' => '2027-03-31'])->assertUnprocessable()->json();
         self::assertSame(['same_tax_on_the_same_days:effective_from'], $refused['problems']);
-        self::assertMatchesRegularExpression('/^\p{Arabic}/u', $refused['reasons'][0]['text_ar']);
+        self::assertMatchesRegularExpression('/^\p{Arabic}/u', $refused['details'][0]['ar']);
 
         // Before the first began, after it ended, or for another tax, there is room.
         $write(['number' => 'SYN-113', 'effective_from' => '2020-01-01', 'effective_to' => '2023-12-31', 'status' => 'deregistered'])->assertCreated();

@@ -13,6 +13,7 @@ use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
+use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\IdentityConflicts;
 use App\Domain\Legal\Profile\IdentityRegister;
 use App\Domain\Legal\Profile\MinimumEvidence;
@@ -207,7 +208,9 @@ class LegalEntityController extends Controller
         }
 
         if ($moved !== []) {
-            $this->audit->log('legal.entity.updated', $updated, $moved, [
+            [$values, $fields] = ChangeLog::forTheTrail($moved);
+            $this->audit->log('legal.entity.updated', $updated, $values, [
+                'fields' => $fields,
                 'effective_on' => $said->effectiveOn,
                 'correction' => $said->isCorrection,
                 'caused_by_act_id' => $said->causedByActId,

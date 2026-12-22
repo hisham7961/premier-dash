@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Intelligence\Audit;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Audit\AuditCoverage;
 use App\Domain\Intelligence\Audit\AuditScope;
@@ -123,6 +124,21 @@ final class BooksAuditEngineTest extends AuditTestCase
         self::assertSame(0, $report['checks_run']);
         self::assertStringNotContainsString('HOME/1', self::written($report));
         self::assertSame([CheckResult::NO_COMPANY], array_values(array_unique(array_column($report['not_checked'], 'code'))));
+    }
+
+    /** A page asks for a check and goes on reading: for the companies it had, and for nobody else's. */
+    #[Test]
+    public function the_companies_a_caller_was_reading_are_the_ones_it_goes_on_reading(): void
+    {
+        $companies = app(CompanyContext::class);
+        $companies->resolve($this->userWith([Permissions::FINANCE_VIEW], [$this->home->id]), [$this->home->id]);
+
+        app(BooksAudit::class)->run($this->scope([$this->home]), $this->userWith([Permissions::FINANCE_VIEW], [$this->home->id, $this->sister->id]));
+        self::assertSame([$this->home->id], $companies->ids());
+
+        app(BooksAudit::class)->runForTheBooks($this->scope([$this->sister]));
+        self::assertSame([$this->home->id], $companies->ids(), 'a close was checked and left its own company in scope');
+        self::assertSame([$this->home->id], $companies->grantedIds());
     }
 
     // ─── How far back the copy reaches ───

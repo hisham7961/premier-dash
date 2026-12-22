@@ -47,6 +47,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
     { to: '/legal/technology', key: 'technology', group: 'industry', permission: ['legal.view'] },
 
+    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
     { to: '/legal/expansion', key: 'expansion', group: 'crossBorder', permission: ['legal.view'] },
     { to: '/legal/simulator', key: 'simulator', group: 'crossBorder', permission: ['legal.view'] },
 
@@ -54,18 +55,10 @@ export const LEGAL_MODULES = [
     { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/controls', key: 'controls', group: 'risks', permission: ['legal.view'] },
 
-    { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
-    { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
-    { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
-    { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
-
     { to: '/legal/documents', key: 'documents', group: 'documents', permission: ['legal.view'] },
     { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
 
     { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
-
-    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
-
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

@@ -9,6 +9,7 @@ use App\Domain\Legal\Governance\BankOpenings;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\Governance\Promotion;
+use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Support\EntityActs;
 use App\Http\Support\EntityLifecycle;
@@ -154,7 +155,8 @@ class EntityLifecycleController extends EntityRecordController
             return $this->refused($problems);
         }
 
-        $this->audit->log('legal.entity.promoted', $promoted, $moved, ['formation_date' => $promoted->formation_date?->toDateString()], $this->actor($request));
+        [$values, $fields] = ChangeLog::forTheTrail($moved);
+        $this->audit->log('legal.entity.promoted', $promoted, $values, ['fields' => $fields, 'formation_date' => $promoted->formation_date?->toDateString()], $this->actor($request));
         $this->workOutAgain($entity);
 
         return response()->json(['data' => [
@@ -207,7 +209,7 @@ class EntityLifecycleController extends EntityRecordController
             'decision' => $acts->summary($ready['act']),
             'proof' => $ready['proof'] === null ? null : $acts->proof($ready['proof']),
             'problems' => $ready['problems'],
-            'reasons' => Refusal::sentences($ready['problems'], self::CATALOGUE),
+            'reasons' => Refusal::notes($ready['problems'], self::CATALOGUE),
         ];
     }
 

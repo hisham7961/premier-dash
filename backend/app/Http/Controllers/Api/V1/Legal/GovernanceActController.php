@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\Meeting;
+use App\Domain\Legal\Profile\ChangeLog;
 use App\Domain\Legal\Profile\RegisteredAmendments;
 use App\Http\Controllers\Controller;
 use App\Http\Support\EntityActs;
@@ -512,7 +513,9 @@ final class GovernanceActController extends Controller
         [$moved, $problems] = $this->amendments->apply($act, $proof, $by);
 
         if ($moved !== []) {
-            $this->audit->log('legal.entity.amended', $entity, $moved, [
+            [$values, $fields] = ChangeLog::forTheTrail($moved);
+            $this->audit->log('legal.entity.amended', $entity, $values, [
+                'fields' => $fields,
                 'legal_entity_id' => (int) $entity->id,
                 'caused_by_act_id' => (int) $act->id,
                 'registration_id' => (int) $proof->id,
@@ -534,7 +537,7 @@ final class GovernanceActController extends Controller
                 'key' => $field, ...Words::name('legal_governance.amendable.'.$field), ...$moved[$field],
             ], array_keys($moved)),
             'problems' => $problems,
-            'reasons' => Refusal::sentences($problems, 'legal_governance'),
+            'reasons' => Refusal::notes($problems, 'legal_governance'),
         ];
     }
 
@@ -546,7 +549,7 @@ final class GovernanceActController extends Controller
      */
     private static function noticing(array $notices): array
     {
-        return ['notices' => $notices, 'reasons' => Refusal::sentences($notices, 'legal_governance')];
+        return ['notices' => $notices, 'reasons' => Refusal::notes($notices, 'legal_governance')];
     }
 
     /** The version of this act the approval was given for, where it is an approval of this act. */

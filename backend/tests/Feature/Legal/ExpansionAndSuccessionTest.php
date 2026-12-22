@@ -374,7 +374,8 @@ final class ExpansionAndSuccessionTest extends TestCase
     {
         $rows = ['legal_entities' => json_encode(DB::table('legal_entities')->where('id', $entity->id)->get())];
         $tables = DB::table('information_schema.columns')->where('table_schema', 'public')->where('column_name', 'legal_entity_id')
-            ->whereNotIn('table_name', ['legal_governance_outcomes', 'legal_entity_successions'])->orderBy('table_name')->pluck('table_name');
+            // The audit trail says that it was done, and has to.
+            ->whereNotIn('table_name', ['legal_governance_outcomes', 'legal_entity_successions', 'audit_logs'])->orderBy('table_name')->pluck('table_name');
 
         foreach ($tables as $table) {
             $rows[$table] = (string) json_encode(DB::table($table)->where('legal_entity_id', $entity->id)->get()->sortBy(static fn ($row): string => (string) json_encode($row))->values());

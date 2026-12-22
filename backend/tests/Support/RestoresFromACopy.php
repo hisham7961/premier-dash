@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Domain\Legal\Restore\RestoredCopy;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -37,8 +38,11 @@ trait RestoresFromACopy
     {
         DB::statement('create schema restored');
 
-        foreach (Schema::getTableListing('public', false) as $table) {
-            DB::statement("create table restored.\"{$table}\" as table public.\"{$table}\"");
+        // A restored table works out again the columns the database fills in by itself, as ours does.
+        foreach (RestoredCopy::columnsIn(DB::connection(), 'public') as $table => $columns) {
+            $list = '"'.implode('", "', $columns).'"';
+            DB::statement("create table restored.\"{$table}\" (like public.\"{$table}\" including generated)");
+            DB::statement("insert into restored.\"{$table}\" ({$list}) select {$list} from public.\"{$table}\"");
         }
 
         $this->beforeApplicationDestroyed(fn () => exec('rm -rf '.escapeshellarg($this->restoredFiles())));

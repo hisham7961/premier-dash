@@ -8,10 +8,12 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Status\EvaluationReplay;
 use App\Jobs\EvaluateLegalObligations;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationEvaluation;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
@@ -126,6 +128,23 @@ final class CrossBorderObligationTest extends TestCase
 
         $list = $this->ask($this->reader, 'GET', 'obligations')->assertOk();
         self::assertSame(['AE'], array_column($list->json('data'), 'jurisdiction'));
+    }
+
+    /** The answer names the shipment it came from, and can be worked out again after that one is described otherwise. */
+    #[Test]
+    public function an_answer_that_a_shipment_decided_can_be_worked_out_again(): void
+    {
+        $this->filing($this->there, $this->goodsArrivingIn('AE'));
+        $invoice = $this->exported();
+        $this->evaluate();
+
+        $kept = LegalObligationEvaluation::query()->withoutLegalEntityScope()->sole();
+        self::assertSame('yes', $kept->applicability);
+
+        $this->describe($invoice, ['supply_kind' => 'service', 'dispatch_country' => 'KW', 'destination_country' => 'AE']);
+        $again = app(EvaluationReplay::class)->replay($kept->fresh());
+
+        self::assertSame([EvaluationReplay::SAME, 'yes', []], [$again['verdict'], $again['applicability'], $again['problems']]);
     }
 
     /** What a country asks of everybody in it is not asked of somebody who ships to it. */

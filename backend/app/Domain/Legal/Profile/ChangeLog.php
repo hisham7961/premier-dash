@@ -19,6 +19,27 @@ use Carbon\CarbonImmutable;
  */
 final class ChangeLog
 {
+    /** The fields whose value is a code, a day or a place on the map. */
+    private const SAID_ON_THE_TRAIL = [
+        'kind', 'status', 'country_code', 'jurisdiction_id', 'functional_currency', 'tax_residency_country',
+        'formation_date', 'dissolution_date', 'accent_color',
+    ];
+
+    /**
+     * The same change as the audit trail tells it: every field that moved, and what it moved from and
+     * to only where that is a code or a day.
+     *
+     * A name, a number, an address and a note are kept here with their dates, for whoever the company
+     * is opened to. The trail is read by people it was never opened to.
+     *
+     * @param  array<string, array{from: mixed, to: mixed}>  $moved
+     * @return array{0: array<string, array{from: mixed, to: mixed}>, 1: list<string>}
+     */
+    public static function forTheTrail(array $moved): array
+    {
+        return [array_intersect_key($moved, array_flip(self::SAID_ON_THE_TRAIL)), array_keys($moved)];
+    }
+
     /**
      * @param  array<string, mixed>  $before  the fields that changed, as they were; never a fact's own words
      * @param  array<string, mixed>  $after  the same fields, as they are now
