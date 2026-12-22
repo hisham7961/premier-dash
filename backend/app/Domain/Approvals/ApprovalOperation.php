@@ -126,6 +126,31 @@ final class ApprovalOperation
     public const GOVERNANCE_REGISTRATION_WITHDRAW = 'legal.governance_registration.withdraw';
 
     /**
+     * A tax provision is booked at the figure the business asserts — V4 R10.18.
+     *
+     * The only operation in this catalogue whose subject exists nowhere else: a provision is not
+     * read from the mirror, computed by a rule or filed with anybody. It is the business saying
+     * *we expect to owe this much*, which is why it needs a name against it before it enters a
+     * figure anyone reads.
+     *
+     * `qualified_reviewer` is true. A provision is an accounting judgement about an unsettled
+     * liability, and §33 keeps the qualification requirement on judgements of that kind — the same
+     * reason §12's close review is a chartered accountant's.
+     *
+     * Not `single_use`: the provision is a state inside this platform, applied the moment it is
+     * approved rather than an act that leaves the building. No `ttl_minutes`: the figure stands in
+     * the accounts until a revised estimate supersedes it, and an approval that quietly expired
+     * would leave a figure nobody had approved.
+     *
+     * No second person. Approving one changes a figure this platform reports, which argues for
+     * two — but it is reversible by superseding, nothing leaves the building, and the digest it is
+     * spent on means it cannot be carried silently to a different number. `RULE_MERGE` takes a
+     * second person because getting it wrong removes a filing from every entity in a jurisdiction
+     * at once; this is one estimate for one period, and reversible.
+     */
+    public const TAX_PROVISION_APPROVE = 'legal.tax_provision.approve';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -133,6 +158,13 @@ final class ApprovalOperation
     public static function catalogue(): array
     {
         return [
+            self::TAX_PROVISION_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
             self::RULE_ACTIVATE => [
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => false,

@@ -15308,6 +15308,125 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-provisions": {
+            "get": {
+                "operationId": "legalEntitiesTaxProvisionsIndex",
+                "summary": "R10.18's tax provisions for one legal entity: what this business expects to owe for periods no authority has settled. Every figure is published as an estimate and never as a measurement, because nothing derives it — the accounting mirror does not hold it, no approved rule computes it and no authority has agreed it — and each carries in both languages the basis somebody wrote for it, which is the only thing that makes the number readable. A provision is never added to tax actually recorded: the tax position keeps collected and estimated apart for the same reason, and summing a provision into either would make a recorded figure unrecorded or an estimate look posted. carried_total counts only what the accounts currently carry — approved and not superseded — so a proposal nobody has decided and a figure that has been replaced are both excluded, the second because adding an estimate to its own replacement doubles it. The total is refused rather than converted where the provisions are not all in the entity's own currency. legal.view_financial_exposure, the same grant the tax position charges for its estimated figure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesTaxProvisionsStore",
+                "summary": "Propose a tax provision. It carries nothing: a proposal states a figure and waits for a decision, and until one is made it appears in no total. Amount, currency, period, tax type and a basis in both languages are all required, and the basis has a minimum length in each — a provision whose stated reason is blank is a number somebody typed. A negative amount is refused rather than stored, because a negative provision is a refund position and belongs to R10.29 under its own name. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/entities/{entity}/thresholds": {
             "get": {
                 "operationId": "legalEntitiesThresholds",
@@ -19639,6 +19758,316 @@
                 "parameters": [
                     {
                         "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-provisions/{provision}/approval": {
+            "post": {
+                "operationId": "legalTaxProvisionsApproval",
+                "summary": "Ask for the approval that would let a provision be carried. This only requests it; a second call spends it. That separation is the approval gate's contract across this platform and not this route's invention: the gate is the only writer of the approvals table and the only thing that leaves an audit row, and an endpoint that requested and consumed in one breath would be an approval nobody could have refused. The approval is bound to a digest of the amount, currency, period, tax type and basis, so it cannot later be spent on a different figure. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provision",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-provisions/{provision}/approve": {
+            "post": {
+                "operationId": "legalTaxProvisionsApprove",
+                "summary": "Spend a granted approval and carry the provision. The write is a conditional update pinned to the digest the approval was granted on: if the figure moved in between, nothing is written and the refusal says so, which is correct — the approval was granted for an estimate that no longer exists. An approved provision is thereafter immutable; a revised estimate is a new row. A second approved provision for the same entity, jurisdiction, tax type and period is refused by a partial unique index rather than by a service check, because two figures for one period is an unanswerable question about which the accounts carry and the place to refuse it is the place nothing bypasses. legal.approve_actions, which is the permission the operation's own catalogue entry names, so a proposer cannot approve their own figure.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provision",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-provisions/{provision}/reject": {
+            "post": {
+                "operationId": "legalTaxProvisionsReject",
+                "summary": "Decline a proposed provision, with a note. No approval is needed to decline one, because declining carries nothing. legal.approve_actions.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provision",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-provisions/{provision}/supersede": {
+            "post": {
+                "operationId": "legalTaxProvisionsSupersede",
+                "summary": "Replace a carried provision with a revised estimate. The old row is neither edited nor deleted — it is pointed at its replacement, because editing it would make every past citation of the old figure unverifiable and deleting it would make that figure unfindable. The replacement arrives as a proposal and is approved the same way as the first, since a revised estimate is as much a claim. Only a provision that is currently carried can be superseded. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provision",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tax-provisions/{provision}/withdraw": {
+            "post": {
+                "operationId": "legalTaxProvisionsWithdraw",
+                "summary": "Take back a proposed provision before it is decided, with a note. Only a proposal can be withdrawn: once a figure is carried it is superseded rather than retracted, so that a past set of accounts citing it stays verifiable. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "provision",
                         "in": "path",
                         "required": true,
                         "schema": {

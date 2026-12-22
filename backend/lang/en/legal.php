@@ -263,6 +263,11 @@ return [
         .'figure, so there is nothing to project. The coverage that was available is given '
         .'alongside, and a projection fitted to months nobody has read would be a line drawn '
         .'through a gap.',
+    'provision_is_an_estimate' => 'A provision is what this business expects to owe for a period no '
+        .'authority has settled. It is asserted, not measured: nothing in the accounting mirror '
+        .'holds it and no approved rule computes it, which is why each one carries the basis '
+        .'somebody wrote for it, and why it is never added to tax actually recorded.',
+    'provision_was_refused' => 'This provision could not be recorded. The reasons are listed.',
     'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
         .'carry it out. It does not carry it out: the act is performed separately and spends the '
         .'approval, and the payload is checked again at that moment.',

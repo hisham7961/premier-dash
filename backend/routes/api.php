@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -1754,6 +1755,50 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  * says what the law requires. A crossing DATE without the figure behind it is
                  * this business's own turnover expressed as a date.
                  */
+                /*
+                 * R10.18's tax provisions: what this entity expects to owe for a period nobody has
+                 * settled yet.
+                 *
+                 * Three authorities, because three different things are being done. Reading costs
+                 * `legal.view_financial_exposure`, the same grant `TaxPosition` charges for
+                 * `tax_estimated` — a provision is the same kind of disclosure, so it costs the
+                 * same thing rather than a new grant nobody has assigned. Proposing costs
+                 * `legal.manage_obligations`, because a proposal carries nothing until it is
+                 * approved. Deciding costs `legal.approve_actions`, which is the permission the
+                 * operation's own catalogue entry names, so a proposer cannot approve their own
+                 * figure.
+                 *
+                 * Approving is deliberately two calls. `ApprovalGate` is the only writer of
+                 * `approvals` and the only thing that leaves the audit row; an endpoint that
+                 * requested and consumed in one breath would be an approval nobody could refuse.
+                 */
+                Route::middleware('permission:legal.view_financial_exposure')->group(function (): void {
+                    Route::get('entities/{entity}/tax-provisions', [LegalTaxProvisionController::class, 'index'])
+                        ->whereNumber('entity')->name('entities.tax-provisions.index');
+                });
+
+                Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                    Route::post('entities/{entity}/tax-provisions', [LegalTaxProvisionController::class, 'store'])
+                        ->whereNumber('entity')->name('entities.tax-provisions.store');
+
+                    Route::post('tax-provisions/{provision}/approval', [LegalTaxProvisionController::class, 'requestApproval'])
+                        ->whereNumber('provision')->name('tax-provisions.approval');
+
+                    Route::post('tax-provisions/{provision}/withdraw', [LegalTaxProvisionController::class, 'withdraw'])
+                        ->whereNumber('provision')->name('tax-provisions.withdraw');
+
+                    Route::post('tax-provisions/{provision}/supersede', [LegalTaxProvisionController::class, 'supersede'])
+                        ->whereNumber('provision')->name('tax-provisions.supersede');
+                });
+
+                Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                    Route::post('tax-provisions/{provision}/approve', [LegalTaxProvisionController::class, 'approve'])
+                        ->whereNumber('provision')->name('tax-provisions.approve');
+
+                    Route::post('tax-provisions/{provision}/reject', [LegalTaxProvisionController::class, 'reject'])
+                        ->whereNumber('provision')->name('tax-provisions.reject');
+                });
+
                 Route::get('entities/{entity}/thresholds/forecast', [LegalThresholdController::class, 'forecast'])
                     ->whereNumber('entity')
                     ->middleware('permission:finance.view')

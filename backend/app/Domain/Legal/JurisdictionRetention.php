@@ -72,6 +72,18 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        /*
+         * R10.18's provisions. Counted among the records, and this is the clearest case of the
+         * four: a provision is a figure *this business* asserted about what it expects to owe
+         * under a named country's law. It is not registry structure, it is not public legal
+         * knowledge, and it is not somebody's authorisation — it is a number in the accounts.
+         *
+         * Which is why its jurisdiction is `RESTRICT` and not `CASCADE`: an owner removing a
+         * jurisdiction they have booked a provision against should be told so and stopped, not
+         * have the booking silently detached from the only law that explains it.
+         */
+        'legal_tax_provisions',
+
         // §21's register. Counted among the records because a risk is a statement about somebody's
         // own conduct under a named country's law, and detaching it from that country leaves a
         // finding nobody can place — an owner removing a jurisdiction should be told there are

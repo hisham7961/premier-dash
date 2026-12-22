@@ -33,6 +33,7 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalTaxProvision;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -82,6 +83,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
+        yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -138,6 +140,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->riskEvidenceFor($this->riskFor($entity));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
+        $this->provisionFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -169,6 +172,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->riskEvidenceFor($this->riskFor($entity));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
+            $this->provisionFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -876,6 +880,32 @@ final class LegalEntityIsolationTest extends TestCase
      * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
      * finding nobody made. This suite is about scope, not about what a risk may say.
      */
+    /**
+     * One tax provision under that entity — R10.18's estimate, scoped like everything else here.
+     *
+     * Written as a proposal: the lifecycle is not what this test is about, and a proposal is as
+     * scoped as an approved one. If the entity scope leaked, it would leak a figure this business
+     * asserted about its own unsettled tax, which is among the more private rows in the schema.
+     */
+    private function provisionFor(LegalEntity $entity): LegalTaxProvision
+    {
+        return LegalTaxProvision::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'tax_type' => 'vat',
+            'period_from' => '2026-01-01',
+            'period_to' => '2026-12-31',
+            'amount' => '1000.000000',
+            'currency_code' => 'KWD',
+            'basis' => 'Written by the isolation fixture.',
+            'basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'status' => LegalTaxProvision::PROPOSED,
+            'content_digest' => LegalTaxProvision::digestFor('vat', '2026-01-01', '2026-12-31', '1000.000000', 'KWD', 'Written by the isolation fixture.'),
+            'proposed_by' => $this->userWith([], [], true)->id,
+            'proposed_at' => now(),
+        ]);
+    }
+
     private function riskFor(LegalEntity $entity): LegalRisk
     {
         return LegalRisk::query()->withoutLegalEntityScope()->create([
