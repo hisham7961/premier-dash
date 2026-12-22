@@ -133,10 +133,12 @@ async function take(format) {
 
     <PageSection :title="report ? said(report, locale) : ''" :subtitle="report ? said(report, locale, 'about') : null" framed>
       <template #actions>
-        <UiButton v-if="!only && actions.mayWrite.value" size="sm" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
-        <template v-if="auth.can('reports.export')">
-          <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
-        </template>
+        <div class="acts">
+          <UiButton v-if="!only && actions.mayWrite.value" size="sm" :disabled="backwards" @click="keep">{{ t('legal.compliance.report.keep') }}</UiButton>
+          <template v-if="auth.can('reports.export')">
+            <UiButton v-for="format in known.formats" :key="format" size="sm" :disabled="backwards" :loading="taking === format" :aria-label="t('legal.compliance.report.take', { format: format.toUpperCase() })" @click="take(format)">{{ format.toUpperCase() }}</UiButton>
+          </template>
+        </div>
       </template>
       <div v-if="report" class="choices">
         <UiField v-if="!only" :label="t('legal.compliance.report.which')" for-id="report-which" class="choices__wide">
@@ -188,6 +190,7 @@ async function take(format) {
 .columns__all label { display: flex; align-items: center; gap: 10px; min-height: 36px; }
 .total { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--text-muted); }
 .saved { margin-block-end: 24px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .kept { margin: 0; padding: 0; list-style: none; border-block: 1px solid var(--border); }
 .kept li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 2px; }
 .kept li + li { border-block-start: 1px solid var(--border); }

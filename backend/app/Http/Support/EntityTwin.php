@@ -368,7 +368,8 @@ final readonly class EntityTwin
             ->concat(array_map(static fn (LegalEntityRegistration $row) => $row->jurisdiction_id, $day->registrations))
             ->filter()->unique();
 
-        return Jurisdiction::query()->whereIn('id', $ids)->orderBy('id')->get()->all();
+        // Each on its own: `lineage()` climbs from it, and one read in a list may not load what is above it.
+        return $ids->sort()->map(static fn ($id): ?Jurisdiction => Jurisdiction::query()->find($id))->filter()->values()->all();
     }
 
     /** Whether any approved rules speak for a place, there or in the country above it. */

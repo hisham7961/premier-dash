@@ -106,20 +106,23 @@ export const plainBody = numbered;
  *
  * "It changed" keeps the earlier record for the days it held. "It was written down wrong" says it
  * never held, and has to say why.
+ *
+ * These boxes stand among the record's own, so `how_differs` and `held_since` are names no record
+ * uses: a market has a day of its own called `since`.
  */
 export function howItDiffers({ t, date, held }) {
     return [
         {
-            key: 'how', type: 'choice', label: t('legal.record.how.label'), required: true, wide: true, start: 'changed',
+            key: 'how_differs', type: 'choice', label: t('legal.record.how.label'), required: true, wide: true, start: 'changed',
             options: ['changed', 'wrong'].map((value) => ({ value, label: t(`legal.record.how.${value}`) })),
         },
-        { key: date, type: 'date', label: t('legal.record.changedOn'), required: true, when: ({ how }) => how === 'changed' },
-        { key: 'since', as: date, type: 'date', label: t('legal.record.trueFrom'), start: held ?? '', required: true, when: ({ how }) => how === 'wrong' },
-        { key: 'reason', type: 'text', label: t('legal.record.whyWrong'), required: true, wide: true, when: ({ how }) => how === 'wrong' },
+        { key: date, type: 'date', label: t('legal.record.changedOn'), required: true, when: ({ how_differs: how }) => how === 'changed' },
+        { key: 'held_since', as: date, type: 'date', label: t('legal.record.trueFrom'), start: held ?? '', required: true, when: ({ how_differs: how }) => how === 'wrong' },
+        { key: 'reason', type: 'text', label: t('legal.record.whyWrong'), required: true, wide: true, when: ({ how_differs: how }) => how === 'wrong' },
     ];
 }
 
 /** The answers of `howItDiffers()` as the server reads them. */
-export function asChange({ how, since, reason, ...sent }, date) {
+export function asChange({ how_differs: how, held_since: since, reason, ...sent }, date) {
     return how === 'wrong' ? { ...sent, [date]: since, correction: true, reason } : sent;
 }

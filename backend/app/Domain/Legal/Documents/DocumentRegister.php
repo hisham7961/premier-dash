@@ -363,35 +363,17 @@ final class DocumentRegister
     /**
      * The original as it arrived, or the named reason it cannot be produced.
      *
-     * One read serves both the check and the copy handed over, so what is served is what was
-     * checked and not what was on the disk a moment later.
-     *
      * @return array{0: ?string, 1: list<string>}
      */
     public function openOriginal(LegalDocument $document): array
     {
-        $attachment = $document->attachment;
-
-        if ($attachment === null) {
+        if ($document->attachment === null) {
             return [null, ['integrity:no_original']];
         }
 
-        if ($attachment->isQuarantined()) {
-            return [null, ['quarantined:file']];
-        }
+        [$bytes, $problem] = $document->attachment->toHandOver();
 
-        [$bytes, $why] = $attachment->originalBytes();
-
-        if ($bytes === null) {
-            // `bytes_discarded` is retention having taken them, an honest state and not a tampering
-            // finding. The other two are findings: a caller must be able to tell them apart.
-            return [null, ['integrity:'.$why]];
-        }
-
-        // Timing-safe, like every other digest comparison in this codebase.
-        return hash_equals((string) $attachment->sha256, hash('sha256', $bytes))
-            ? [$bytes, []]
-            : [null, ['integrity:hash_mismatch']];
+        return [$bytes, $problem === null ? [] : [$problem]];
     }
 
     /**

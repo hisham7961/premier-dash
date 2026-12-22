@@ -48,6 +48,7 @@ return [
         'the_successor_does_not_name_this_act' => 'That decision does not say that it replaces this one.',
         'not_a_holder_that_day' => 'One of these holdings was not held on the day of the meeting.',
         'not_an_authority' => 'Choose the authority or the delegation that this ends.',
+        'it_already_stands_so' => 'That is where it stands before the decision. Choose what it changes to.',
 
         // What came of a decision, and one company following another.
         'needs_a_decision' => 'Choose the decision behind this. It has to be on record first.',

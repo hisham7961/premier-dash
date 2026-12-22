@@ -40,7 +40,7 @@ final class AuthorityRegister
     public const ENDINGS = [self::BY_ITS_TERM, self::BY_REVOCATION, self::BY_ANOTHER];
 
     /** What stands on record. A draft gave nobody anything, and one taken back never did. */
-    private const ON_RECORD = [LegalGovernanceAct::RECORDED, LegalGovernanceAct::SUPERSEDED];
+    public const ON_RECORD = [LegalGovernanceAct::RECORDED, LegalGovernanceAct::SUPERSEDED];
 
     /**
      * Every authority ever recorded, and where each one stood on the day.

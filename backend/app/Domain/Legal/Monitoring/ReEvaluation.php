@@ -10,12 +10,16 @@ use App\Domain\Legal\EntityJurisdictions;
 use App\Jobs\ReevaluateAfterChange;
 use App\Jobs\ReevaluateLegalEntity;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
+use App\Models\LegalObligation;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * Which entities have to be looked at again after something moved, and the queueing of it.
@@ -66,10 +70,40 @@ final readonly class ReEvaluation
         );
     }
 
-    /** @return list<int> */
-    private function entitiesUnder(int $jurisdictionId): array
+    /** A dated fact about one entity was recorded, corrected or verified. */
+    public function afterFact(LegalEntity $entity, int $factId, User $by): int
     {
-        return $this->context->runUnscoped(fn (): array => LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')->get()
+        return $entity->isPlanned() ? 0 : $this->ask(
+            [(int) $entity->id],
+            LegalMonitoringRun::BY_FACT,
+            'fact:'.$factId.':'.now()->format('YmdHisv'),
+            $by,
+        );
+    }
+
+    /**
+     * The days off of a place were recorded or corrected. Only a date whose own rule moves it off one
+     * can be another date because of that, so nobody else is asked about.
+     */
+    public function afterDaysOff(Jurisdiction $place, User $by): int
+    {
+        return $this->ask(
+            $this->entitiesUnder((int) $place->id, withADateThatCanMove: true),
+            LegalMonitoringRun::BY_DAYS_OFF,
+            // Nothing on record numbers a recording, and recording the first list again is another one.
+            'days_off:'.$place->id.':'.Str::ulid(),
+            $by,
+        );
+    }
+
+    /** @return list<int> */
+    private function entitiesUnder(int $jurisdictionId, bool $withADateThatCanMove = false): array
+    {
+        return $this->context->runUnscoped(fn (): array => LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')
+            ->when($withADateThatCanMove, fn (Builder $entities): Builder => $entities->whereIn('id', LegalObligation::query()
+                ->whereHas('dueByVersion', fn (Builder $version): Builder => $version->whereNotNull('outcome->on_a_day_off'))
+                ->select('legal_entity_id')))
+            ->get()
             ->filter(fn (LegalEntity $entity): bool => in_array(
                 $jurisdictionId,
                 EntityJurisdictions::idsOn($entity, $this->clock->today($entity)->toDateString()),

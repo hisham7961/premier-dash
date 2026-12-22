@@ -16,7 +16,9 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart';
+import 'duty_screen.dart';
 import 'paper_pieces.dart';
+import 'risk_screen.dart';
 
 /// Who reads these pages and what they may do about what waits, handed on to every page opened
 /// from them.
@@ -128,6 +130,7 @@ class OutcomeChip extends StatelessWidget {
 class HowReached extends StatelessWidget {
   const HowReached({
     super.key,
+    required this.desk,
     required this.words,
     required this.title,
     required this.answer,
@@ -135,6 +138,7 @@ class HowReached extends StatelessWidget {
     required this.companies,
   });
 
+  final GuardrailDesk desk;
   final GuardrailWords words;
   final String title;
 
@@ -275,9 +279,24 @@ class HowReached extends StatelessWidget {
     );
   }
 
+  /// The page of a record on the registers. A company matched to no legal entity has none.
+  Widget? _pageOf(Json one) {
+    final whose = entity;
+    if (whose == null) return null;
+
+    final of = Desk(auth: desk.auth, filters: desk.filters, entity: whose);
+
+    return switch (one['source']) {
+      'risk' => RiskScreen(desk: of, id: idOf(one['id'])),
+      'obligation' => DutyScreen(desk: of, id: idOf(one['id'])),
+      _ => null,
+    };
+  }
+
   /// A record that was read: what it is, what it was counted as, where it is kept and since when.
   Widget _record(BuildContext context, Strings strings, Json one) {
     String word(String kind, Object? code) => words.word(strings, kind, code);
+    final page = _pageOf(one);
     final lacks = together(strings, [
       for (final code in listOf(one['missing'])) word('missing', code),
     ]);
@@ -301,6 +320,7 @@ class HowReached extends StatelessWidget {
         if (one['since'] case final since?)
           '${strings('legal.guardrail.onRecordSince')} ${isolated(formatsOf(context).date('$since'))}',
       ],
+      onTap: page == null ? null : () => openPage<void>(context, page),
     );
   }
 }
@@ -335,12 +355,14 @@ class _Compared extends StatelessWidget {
 class WhyScreen extends StatelessWidget {
   const WhyScreen({
     super.key,
+    required this.desk,
     required this.words,
     required this.operation,
     required this.answer,
     required this.entity,
   });
 
+  final GuardrailDesk desk;
   final GuardrailWords words;
   final String operation;
   final Json answer;
@@ -367,6 +389,7 @@ class WhyScreen extends StatelessWidget {
               child: OutcomeChip(words, 'would', answer['effect']),
             ),
             HowReached(
+              desk: desk,
               words: words,
               title: strings('legal.guardrail.ifNow'),
               answer: answer,

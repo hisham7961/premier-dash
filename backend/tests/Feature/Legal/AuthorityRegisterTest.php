@@ -12,6 +12,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\RecordsALegalEntity;
 use Tests\TestCase;
@@ -57,6 +58,11 @@ final class AuthorityRegisterTest extends TestCase
         $row = $this->authorities('2024-07-01')[0];
         $this->assertSame(['Signatory One', '2024-01-10', '2024-06-14', $ended->id], [$row['holder'], $row['from'], $row['to'], $row['ended_by']['id']]);
         $this->assertSame(trans('legal_governance.endings.revoked', [], 'ar'), $row['ended_because']['text_ar']);
+
+        // And whoever opens the decision that gave it is told there.
+        $read = fn (LegalGovernanceAct $act): array => $this->getJson("/api/v1/legal/entities/{$this->entity->id}/governance-acts/{$act->id}")->assertOk()->json('data');
+        $this->assertSame([$ended->id, null], [$read($given)['ended_by']['id'], $read($given)['superseded_by']]);
+        $this->assertSame([null, $given->id], [$read($ended)['ended_by'], $read($ended)['supersedes']['id']]);
     }
 
     #[Test]
@@ -177,6 +183,22 @@ final class AuthorityRegisterTest extends TestCase
         foreach (['100000.1', '150000.3', '149999.99', '5000', '0.31', 'Preference'] as $figure) {
             $this->assertStringNotContainsString($figure, (string) json_encode($masked));
         }
+    }
+
+    /** The refusal names what is missing, which is not a box of the form that recorded the capital. */
+    #[Test]
+    public function capital_waits_for_the_currency_the_company_keeps_its_books_in(): void
+    {
+        $this->entity->forceFill(['functional_currency' => null])->save();
+        $record = fn (string $currency): TestResponse => $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts'), [
+            'fact_key' => LegalFactKey::SHARE_CAPITAL, 'value' => ['amount' => '1000', 'currency' => $currency], 'effective_from' => '2024-01-01',
+        ]);
+
+        $record('AED')->assertStatus(422)->assertJsonPath('reasons.0.text', 'Record the currency of its books first. Its capital is held in that currency.');
+
+        $this->entity->forceFill(['functional_currency' => 'AED'])->save();
+        $record('KWD')->assertStatus(422)->assertJsonPath('problems', ['not_the_functional_currency:currency']);
+        $record('AED')->assertCreated();
     }
 
     /**

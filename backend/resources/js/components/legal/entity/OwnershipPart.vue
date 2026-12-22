@@ -60,7 +60,7 @@ const holders = () => holdings.value.map((fact) => ({ value: String(fact.id), la
 
 const transfer = () => dialog.ask(async () => {
     await ready();
-    const [decision, ...rest] = behind(decided('transfer')).reverse();
+    const [decision, ...rest] = behind(decided('transfer'), { paper: { required: true, hint: t('legal.record.paperNeeded') } }).reverse();
 
     // The shares pass because somebody decided it, so there is nothing to enter before there is one.
     if (decision.key !== 'caused_by_act_id') {
@@ -84,7 +84,7 @@ const transfer = () => dialog.ask(async () => {
             { ...decision, required: true, hint: null }, ...rest.reverse(),
         ],
         send: ({ holding, name, country, from, caused_by_act_id: act, evidence_document_id: paper, ...sent }) => api.transfer(entityId.value, {
-            ...sent, from: Number(from), caused_by_act_id: Number(act), ...(paper ? { evidence_document_id: Number(paper) } : {}),
+            ...sent, from: Number(from), caused_by_act_id: Number(act), evidence_document_id: Number(paper),
             to: holding ? { holding_id: Number(holding) } : { name, ...(country ? { country } : {}) },
         }),
     };

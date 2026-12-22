@@ -6,14 +6,15 @@
  * The same whether it is what would happen now or what was decided last month. Then it is read from
  * the decision and not from today's policies, so it goes on saying what was true.
  */
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AlertBanner from '../../AlertBanner.vue';
 import DataTable from '../../DataTable.vue';
 import FactList from '../FactList.vue';
+import UiButton from '../../UiButton.vue';
 import OutcomeChip from './OutcomeChip.vue';
 import { inLocale } from '../../../lib/bilingual.js';
-import { formatDate, formatList } from '../../../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../../../lib/format.js';
 import { recordPage } from '../../../lib/guardrails.js';
 import { isolateFigures } from '../../figureText.js';
 import { useGuardrailWords } from '../../../composables/useGuardrailWords.js';
@@ -89,6 +90,11 @@ const recordColumns = computed(() => [
     { key: 'sinceDay', label: t('legal.guardrail.onRecordSince') },
 ]);
 
+/** The most serious come first, and one policy can rest on every open record an entity has. */
+const FEW = 4;
+const all = ref(false);
+const shown = computed(() => (all.value ? read.value : read.value.slice(0, FEW)));
+
 const more = computed(() => (props.answer.considered_total ?? read.value.length) - read.value.length);
 </script>
 
@@ -118,9 +124,9 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
 
     <section v-if="read.length > 0">
       <h3>{{ t('legal.guardrail.recordsRead') }}</h3>
-      <DataTable :columns="recordColumns" :rows="read">
+      <DataTable :columns="recordColumns" :rows="shown">
         <template #cell-name="{ row }">
-          <router-link v-if="row.to" :to="row.to" class="how__name">{{ row.name }}</router-link>
+          <router-link v-if="row.to" :to="row.to" class="how__link">{{ row.name }}</router-link>
           <span v-else class="how__name">{{ row.name }}</span>
           <span v-for="line in row.from" :key="line" class="how__under"><bdi>{{ line }}</bdi></span>
         </template>
@@ -130,7 +136,10 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
         </template>
         <template #cell-sinceDay="{ row }"><bdi v-if="row.sinceDay">{{ row.sinceDay }}</bdi></template>
       </DataTable>
-      <p v-if="more > 0" class="how__says">{{ tn('legal.guardrail.moreRecords', more) }}</p>
+      <div v-if="read.length > FEW" class="how__more">
+        <UiButton size="sm" variant="ghost" @click="all = !all">{{ all ? t('legal.compliance.showFewer') : t('legal.compliance.showAll', { n: formatNumber(read.length, { locale }) }) }}</UiButton>
+      </div>
+      <p v-if="more > 0 && shown.length === read.length" class="how__says">{{ tn('legal.guardrail.moreRecords', more) }}</p>
     </section>
   </div>
 </template>
@@ -143,6 +152,10 @@ const more = computed(() => (props.answer.considered_total ?? read.value.length)
 .how__list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .how__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-block: 8px; border-block-end: 1px solid var(--border); }
 .how__list li:last-child { border-block-end: 0; }
-.how__name { font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.how__name, .how__link { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.how__name { color: var(--text); }
+.how__link { color: var(--brand-ink); text-decoration: none; }
+.how__link:hover { text-decoration: underline; }
+.how__more { margin-block-start: 6px; }
 .how__says { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

@@ -15,6 +15,7 @@ use App\Models\LegalSource;
 use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -458,6 +459,34 @@ final class LegalSourceMonitoringTest extends TestCase
             ->assertExitCode(0);
 
         Queue::assertNothingPushed();
+    }
+
+    #[Test]
+    public function two_scans_started_together_look_at_each_source_once(): void
+    {
+        Queue::fake();
+        $this->source();
+        $this->source();
+
+        $this->artisan('premier:check-legal-sources')->assertExitCode(0);
+        $this->artisan('premier:check-legal-sources')->assertExitCode(0);
+
+        Queue::assertPushed(CheckLegalSource::class, 2);
+    }
+
+    #[Test]
+    public function the_scan_is_one_entry_that_runs_on_one_server_and_never_beside_itself(): void
+    {
+        $entries = array_values(array_filter(
+            app(Schedule::class)->events(),
+            static fn ($event): bool => str_contains((string) $event->command, 'premier:check-legal-sources'),
+        ));
+
+        self::assertCount(1, $entries);
+        self::assertSame('0 * * * *', $entries[0]->expression);
+        self::assertSame(config('premier.business_timezone'), $entries[0]->timezone);
+        self::assertTrue($entries[0]->onOneServer);
+        self::assertTrue($entries[0]->withoutOverlapping);
     }
 
     #[Test]

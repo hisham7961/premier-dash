@@ -255,9 +255,11 @@ class LegalSourceController extends Controller
             'meta' => [
                 // Said out loud rather than left to be noticed: a moved URL is a new place to read,
                 // and §8's allowlist is a permission for a host.
-                'note' => $wasAllowed && ! $updated->fetch_allowed
-                    ? __('legal.source_fetch_withdrawn_with_host')
-                    : null,
+                'note' => match (true) {
+                    ! $wasAllowed || $updated->fetch_allowed => null,
+                    $updated->access() === LegalSource::WITH_CREDENTIALS => __('monitoring.refusal.needs_credentials'),
+                    default => __('legal.source_fetch_withdrawn_with_host'),
+                },
             ],
         ]);
     }
@@ -693,6 +695,8 @@ class LegalSourceController extends Controller
             'url' => $source->url,
             'fetch_host' => $source->fetch_host,
             'fetch_allowed' => (bool) $source->fetch_allowed,
+            // How its text gets here, and what is missing where it cannot.
+            'access' => Worded::of('source_access', $source->access()),
             'document_identifier' => $source->document_identifier,
             'original_language' => $source->original_language,
             'trust_tier' => $source->trust_tier,

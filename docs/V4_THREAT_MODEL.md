@@ -1,8 +1,8 @@
 # What could go wrong with the legal records, and what answers it
 
 This is the threat model for the compliance and legal part of the platform. It lists eleven ways
-the records could be read, changed or relied on wrongly. For each it names the code that answers
-it, the tests that prove it, and what is still open.
+the records could be read, changed or relied on wrongly, and what a stolen copy of them gives away.
+For each it names the code that answers it, the tests that prove it, and what is still open.
 
 `SecurityDocumentsTest` reads this file. It fails when a threat is missing, when a control names a
 file that does not exist, and when a test named here has gone. So a line below is a statement about
@@ -253,6 +253,25 @@ system is made worse.
 
 **What is left.** Nothing is filed, paid or sent to an authority from here, so there is no such call
 to repeat. A connector that could would need its own answer to this before it is switched on.
+
+## A copy of the database, of the disk or of a backup
+
+Somebody has the records without the application, so nothing that asks who is reading is in the way.
+
+**Controls**
+- `backend/app/Domain/Ai/Attachments/Attachments.php` encrypts the original of a legal document before it reaches the disk.
+- `backend/app/Domain/Platform/EncryptedAtRest.php` lists everything that is stored encrypted, and brings it under a new key when the key is replaced.
+- `scripts/backup.sh` encrypts a backup for a key that is not on the server.
+
+**Tests**
+- `DocumentCustodyTest::the_disk_holds_none_of_the_words_and_the_download_returns_the_file_as_it_arrived`
+- `KeyRotationTest::whatever_is_encrypted_is_on_the_list_a_new_key_is_brought_to`
+- `KeyRotationTest::everything_opens_under_a_new_key_and_the_old_one_can_then_be_taken_away`
+
+**What is left.** Names, figures, decisions and the words read out of a document are in the database
+as they are, because they are searched, joined and added up. What protects them on a stolen disk is
+the encryption of the disk, which belongs to the deployment. The key is on the same server as what
+it opens.
 
 ## What none of this replaces
 

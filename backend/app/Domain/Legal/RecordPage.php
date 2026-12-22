@@ -4,17 +4,27 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Legal\Modules\Due\DueItem;
+use App\Models\BooksAuditFinding;
 use App\Models\ClosingPeriod;
+use App\Models\Company;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
+use App\Models\LegalAuditRemediationRequest;
+use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalGuardrailDecision;
+use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\ProductRecall;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -27,17 +37,21 @@ final class RecordPage
 {
     /** What a record is, and the address its number follows. The web has a page for each. */
     public const PAGES = [
+        BooksAuditFinding::class => '/legal/audit/findings/',
         ClosingPeriod::class => '/legal/closing/',
+        LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
         LegalCorrespondence::class => '/legal/correspondence/',
         LegalDocument::class => '/legal/documents/',
         LegalEntity::class => '/legal/entities/',
         LegalFiling::class => '/legal/filings/',
         LegalGovernanceAct::class => '/legal/governance/',
+        LegalGuardrailDecision::class => '/legal/guardrails/decisions/',
         LegalObligation::class => '/legal/status/',
         LegalRisk::class => '/legal/risks/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
+        ProductRecall::class => '/legal/products/recalls/',
     ];
 
     public static function of(?string $path, ?int $legalEntityId): ?string
@@ -49,11 +63,22 @@ final class RecordPage
         return $path.(str_contains($path, '?') ? '&' : '?').'entity='.$legalEntityId;
     }
 
-    /** The page of a record itself, where it has one. */
+    /** The page a record is read on: its own, or the page of what it is a part of. */
     public static function about(?Model $record): ?string
     {
-        $page = $record === null ? null : self::PAGES[$record::class] ?? null;
-
-        return $page === null ? null : $page.$record->getKey();
+        return match (true) {
+            $record === null => null,
+            isset(self::PAGES[$record::class]) => self::PAGES[$record::class].$record->getKey(),
+            // What was asked for is read beside the finding it was asked about.
+            $record instanceof LegalAuditRemediationRequest => $record->books_audit_finding_id === null
+                ? self::PAGES[LegalAuditRun::class].$record->finding->legal_audit_run_id
+                : self::PAGES[BooksAuditFinding::class].$record->books_audit_finding_id,
+            $record instanceof LegalLifecycleStage => self::PAGES[LegalEntity::class].$record->legal_entity_id.'/lifecycle',
+            $record instanceof ComplianceRecord => DueItem::page((string) $record->module_key, DueItem::RECORD, (int) $record->id),
+            $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),
+            // A company stands in the centre by the audit of its books.
+            $record instanceof Company => '/legal/audit?company='.$record->id,
+            default => null,
+        };
     }
 }

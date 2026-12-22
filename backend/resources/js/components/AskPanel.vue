@@ -24,6 +24,7 @@ import UiIcon from './UiIcon.vue';
 import { conversations as api } from '../api/endpoints.js';
 import { capabilities, loadCapabilities } from '../lib/aiCapabilities.js';
 import { askContext, intentLabel, intentsFor } from '../lib/askAbout.js';
+import { reasonOf } from '../lib/refusals.js';
 import { canSpeak, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useUiStore } from '../stores/ui.js';
@@ -116,7 +117,7 @@ async function ask({ intent = null } = {}) {
     } catch (error) {
         messages.value = messages.value.filter((m) => m.id !== 'pending');
         if (!intent) question.value = asked;
-        ui.toast(error?.body?.message ?? t('assistant.failed'), 'danger');
+        ui.toast(reasonOf(error, t('assistant.failed')), 'danger');
     } finally {
         sending.value = false;
     }

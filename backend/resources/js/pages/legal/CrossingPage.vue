@@ -64,9 +64,14 @@ const facts = computed(() => supply.value.values
     .map(({ field, value, source }) => ({
         key: field,
         label: t(`legal.crossBorder.field.${field}`),
-        value: valueText(field, value, say.value) ?? t('legal.crossBorder.supply.notSaid'),
-        note: value === null ? null : t(source?.table === 'cross_border_facts' ? 'legal.crossBorder.supply.byPeople' : 'legal.crossBorder.supply.fromBooks'),
+        value: valueText(field, value, say.value),
+        from: source?.table === 'cross_border_facts' ? 'byPeople' : 'fromBooks',
     })));
+/* Who says so stands once over what they say, and what nobody said is one line. */
+const sources = computed(() => ['byPeople', 'fromBooks']
+    .map((from) => ({ from, facts: facts.value.filter((fact) => fact.value !== null && fact.from === from) }))
+    .filter((source) => source.facts.length > 0));
+const unsaid = computed(() => facts.value.filter(({ value }) => value === null).map(({ label }) => label));
 
 const description = computed(() => supply.value.description);
 const notes = computed(() => [
@@ -124,6 +129,7 @@ const describe = () => (supply.value.document
       >
         <FactList v-if="lines" :facts="lines" />
         <p v-if="supply.document?.amount" class="amount"><MoneyText :metric="asFigure(supply.document.amount)" /></p>
+        <router-link v-if="supply.document && auth.can('finance.view')" :to="`/invoices/${id}`" class="source">{{ t('legal.crossBorder.supply.inTheBooks') }}</router-link>
       </StandingLead>
 
       <PageSection :title="t('legal.crossBorder.supply.says')" :subtitle="inLocale(resource.data.value.meta, 'note', locale)">
@@ -136,7 +142,13 @@ const describe = () => (supply.value.document
       </PageSection>
 
       <PageSection :title="t('legal.crossBorder.supply.whatIsKnown')">
-        <BoxedRegion><FactList :facts="facts" /></BoxedRegion>
+        <BoxedRegion class="known">
+          <div v-for="source in sources" :key="source.from">
+            <h3>{{ t(`legal.crossBorder.supply.${source.from}`) }}</h3>
+            <FactList :facts="source.facts" />
+          </div>
+          <FactList v-if="unsaid.length > 0" :facts="[{ key: 'unsaid', label: t('legal.crossBorder.supply.notSaid'), value: formatList(unsaid, locale), sentence: true }]" />
+        </BoxedRegion>
       </PageSection>
 
       <PageSection v-if="supply.proposals.length > 0" :title="t('legal.crossBorder.supply.proposals')" :subtitle="t('legal.crossBorder.supply.proposalsNote')">
@@ -167,4 +179,7 @@ const describe = () => (supply.value.document
 
 <style scoped>
 .amount { margin: 10px 0 0; font-size: 1.125rem; font-weight: 600; }
+.source { display: inline-block; margin-block-start: 10px; color: var(--brand-ink); }
+.known { display: grid; gap: 14px; padding-block: 14px; }
+.known h3 { margin: 0; font-size: 13px; line-height: 1.6; font-weight: 600; color: var(--text); }
 </style>

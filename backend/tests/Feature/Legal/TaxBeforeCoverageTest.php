@@ -114,8 +114,10 @@ final class TaxBeforeCoverageTest extends TestCase
     {
         $other = Company::query()->whereKeyNot($this->company->id)->firstOrFail();
         $entity = $this->anEntityOwning($other, 'Another business');
+        $this->contextFor($this->userWithEverything([(int) $other->id]));
         SyncCheckpoint::query()->delete();
         $all = new TaxDisclosure(recorded: true, modelled: true);
+        $this->contextFor($this->userWithEverything([(int) $other->id]));
 
         self::assertSame(Unavailable::NEVER_SYNCED, (new TaxPosition)->for($entity, '2026-11-01', '2026-11-30', $all)['figures']['tax_collected']->reason);
         self::assertSame(Unavailable::NEVER_SYNCED, (new OtherTaxPosition)->for($entity, '2026-11-01', '2026-11-30', $all)['taxes'][TaxType::WITHHOLDING]['base']->reason);

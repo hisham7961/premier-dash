@@ -232,6 +232,22 @@ final class EntityPlacesAndRegistrationsTest extends TestCase
     }
 
     #[Test]
+    public function a_place_named_beside_a_country_is_in_that_country(): void
+    {
+        $this->placeOnTheMap('KW', 'KW');
+        $sells = fn (string $country, string $place): TestResponse => $this->actingAs($this->clerk)->postJson($this->entityUrl($this->entity, 'facts'), [
+            'fact_key' => LegalFactKey::MARKET, 'value' => ['country' => $country, 'jurisdiction_code' => $place], 'effective_from' => '2024-01-01',
+        ]);
+
+        $sells('KW', (string) $this->emirate->code)
+            ->assertStatus(422)->assertJsonPath('problems', ['not_in_that_country:jurisdiction_code']);
+        $this->assertDatabaseMissing('legal_entity_facts', ['legal_entity_id' => $this->entity->id, 'fact_key' => LegalFactKey::MARKET]);
+
+        $sells('AE', (string) $this->emirate->code)->assertCreated();
+        $sells('KW', 'KW')->assertCreated();
+    }
+
+    #[Test]
     public function the_erps_own_number_is_shown_beside_what_was_recorded_and_changes_nothing(): void
     {
         $position = FiscalPosition::query()->withoutGlobalScopes()->create([

@@ -121,7 +121,7 @@ final class SourceRegistry
         // published somewhere by definition. An uploaded PDF or an expert note legitimately has no
         // URL, which is exactly why their trust tiers are lower.
         $url = $attributes['url'] ?? $existing?->url;
-        $needsUrl = in_array($kind, ['official_website', 'tax_authority', 'ministry', 'official_gazette', 'government_api'], true);
+        $needsUrl = in_array($kind, LegalSource::PUBLISHED_ONLINE, true);
 
         if ($needsUrl && ($url === null || trim((string) $url) === '')) {
             $problems[] = 'missing:url';
@@ -240,6 +240,11 @@ final class SourceRegistry
             }
         }
 
+        if (($changes['kind'] ?? null) === LegalSource::GOVERNMENT_API) {
+            // The permission was for a page anybody may read, and it is not one.
+            $changes['fetch_allowed'] = false;
+        }
+
         if (array_key_exists('text_is_permitted', $attributes)) {
             $changes['text_is_permitted'] = (bool) $attributes['text_is_permitted'];
         }
@@ -289,6 +294,10 @@ final class SourceRegistry
     {
         if ($allowed && ($source->url === null || $source->fetch_host === null)) {
             return [null, ['no_host_to_fetch']];
+        }
+
+        if ($allowed && $source->access() === LegalSource::WITH_CREDENTIALS) {
+            return [null, ['needs_credentials']];
         }
 
         if ($allowed && ! $source->isCitable()) {

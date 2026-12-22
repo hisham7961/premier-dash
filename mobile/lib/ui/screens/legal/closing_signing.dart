@@ -44,6 +44,7 @@ class ClosingPapers extends StatelessWidget {
               lines: [
                 if (paper['withheld'] != true) ...[
                   acts.stepName(paper['item_key']),
+                  if (paper['set_aside'] == true) said('setAside'),
                   said('about', {
                     'size': isolated(formats.fileSize((paper['bytes'] as num?)?.toInt())),
                     'name': named(paper['attached_by']),
@@ -54,15 +55,16 @@ class ClosingPapers extends StatelessWidget {
               children: [
                 if (paper['withheld'] != true)
                   ActRow([
-                    RecordAct(
-                      said('download'),
-                      () => shareFile(
-                        context,
-                        desk,
-                        desk.closing.documentFile(idOf(paper['id'])),
-                        '${paper['name']}',
+                    if (paper['set_aside'] != true)
+                      RecordAct(
+                        said('download'),
+                        () => shareFile(
+                          context,
+                          desk,
+                          desk.closing.documentFile(idOf(paper['id'])),
+                          '${paper['name']}',
+                        ),
                       ),
-                    ),
                     if (may) acts.remove(paper),
                   ], done: changed),
               ],

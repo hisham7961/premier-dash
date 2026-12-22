@@ -15,6 +15,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
+import 'primitives.dart' show UprightIcon;
 
 enum LoadState { idle, loading, ready, empty, error, offline, forbidden, unknown }
 
@@ -389,7 +390,7 @@ class StaleNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: tone),
+          UprightIcon(icon, size: 18, color: tone),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -457,7 +458,7 @@ class StateBlock extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 34, color: colors.subtle),
+        UprightIcon(icon, size: 34, color: colors.subtle),
         const SizedBox(height: 12),
         Text(
           title ?? strings(defaultTitle),

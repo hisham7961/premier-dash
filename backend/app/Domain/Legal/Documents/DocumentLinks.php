@@ -226,8 +226,8 @@ final class DocumentLinks
         [$kind, $masked, $title, $titleAr, $detail] = match (true) {
             $row instanceof LegalObligation => [
                 'obligation', false,
-                $row->manualTitle()['en'] ?? $row->rule?->title ?? $row->obligation_key,
-                $row->manualTitle()['ar'] ?? $row->rule?->titleIn('ar') ?? $row->obligation_key,
+                $row->called()['en'],
+                $row->called()['ar'],
                 $row->due_on?->toDateString(),
             ],
             $row instanceof LegalCorrespondence => ['correspondence', ! $disclosure->parties, $row->subject, $row->subject_ar, $row->authority_reference],
