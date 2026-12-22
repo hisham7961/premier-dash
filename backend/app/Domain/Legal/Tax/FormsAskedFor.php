@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
-use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\Obligations\EntityJurisdictions;
 use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RecordQuestion;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Simulation\SuppositionName;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -29,7 +29,7 @@ final readonly class FormsAskedFor
 
     /**
      * @return array{
-     *     forms: list<array{form: string, frequency: string, applies: string, needs: list<array<string, string|null>>, rule_key: string, rule_version_id: int, title: string, title_ar: string|null, place: string, place_ar: string|null}>,
+     *     forms: list<array{form: string, frequency: string, applies: string, needs: list<array<string, string>>, rule_key: string, rule_version_id: int, title: string, title_ar: string|null, place: string, place_ar: string|null}>,
      *     ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>
      * }
      */
@@ -68,19 +68,14 @@ final readonly class FormsAskedFor
      * What is missing before the rule can answer, by the name its author gave it and never a value.
      *
      * @param  array<string, string>  $gaps  the reason each input could not be read
-     * @return list<array{input: string, label: string|null, label_ar: string|null, reason: string, text: string, text_ar: string}>
+     * @return list<array{input: string, label: string, label_ar: string, reason: string, text: string, text_ar: string}>
      */
     private static function needed(LegalRuleVersion $version, array $gaps): array
     {
         return array_map(static function (array $gap) use ($version): array {
-            $input = $version->inputs[$gap['input']] ?? [];
-            $owned = OwnershipFigure::catalogue()[$input['derived_key'] ?? ''] ?? [];
+            [$label, $labelAr] = SuppositionName::called($gap['input'], $version->inputs[$gap['input']] ?? []);
 
-            return [
-                ...$gap,
-                'label' => $input['label'] ?? $owned['label'] ?? null,
-                'label_ar' => $input['label_ar'] ?? $owned['label_ar'] ?? null,
-            ];
+            return [...$gap, 'label' => $label, 'label_ar' => $labelAr];
         }, RecordQuestion::explain($gaps));
     }
 }
