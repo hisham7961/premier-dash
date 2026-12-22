@@ -60,6 +60,15 @@ final readonly class ProductFiles
             return [null, $problems];
         }
 
+        // What the product is made of today, so that a file opened after a reformulation starts on
+        // the composition an approval will be compared with.
+        $formulation = ProductFormulation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('company_id', (int) $values['company_id'])
+            ->where('product_id', $product->id)
+            ->orderByDesc('version')
+            ->first(['id', 'version']);
+
         /** @var ProductComplianceProfile $file */
         $file = ProductComplianceProfile::query()->firstOrCreate([
             'product_id' => (int) $product->id,
@@ -69,6 +78,8 @@ final readonly class ProductFiles
         ], [
             'company_id' => (int) $values['company_id'],
             'research_state' => ProductComplianceVocabulary::NOT_RESEARCHED,
+            'product_formulation_id' => $formulation?->id,
+            'formulation_version' => $formulation?->version,
         ]);
 
         if ($file->wasRecentlyCreated) {

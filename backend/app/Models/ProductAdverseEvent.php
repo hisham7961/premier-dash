@@ -22,6 +22,16 @@ class ProductAdverseEvent extends Model
     use CompanyScoped;
     use LegalEntityScoped;
 
+    /**
+     * What identifies or describes the person. The assessment is among them because it discusses the
+     * patient in order to reach its conclusion.
+     *
+     * @var list<string>
+     */
+    public const PERSONAL = ['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'];
+
+    protected $hidden = self::PERSONAL;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -52,14 +62,4 @@ class ProductAdverseEvent extends Model
     {
         return $this->hasMany(ProductRecall::class, 'product_adverse_event_id');
     }
-
-    /**
-     * What identifies or describes the person. The assessment is among them because it discusses the
-     * patient in order to reach its conclusion.
-     *
-     * @var list<string>
-     */
-    public const PERSONAL = ['reporter_name', 'reporter_contact', 'patient_description', 'narrative', 'assessment'];
-
-    protected $hidden = self::PERSONAL;
 }

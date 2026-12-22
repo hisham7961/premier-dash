@@ -235,14 +235,18 @@ final readonly class ProductSafety
             return [null, ['a_report_does_not_move_from_there_to_there']];
         }
 
-        if ($to === ProductSafetyVocabulary::EVENT_ASSESSED && trim((string) $assessment) === '') {
+        // Closing a report nobody assessed is itself a conclusion, so it is written down as one.
+        $concludes = $to === ProductSafetyVocabulary::EVENT_ASSESSED
+            || ($to === ProductSafetyVocabulary::EVENT_CLOSED && $event->state !== ProductSafetyVocabulary::EVENT_ASSESSED);
+
+        if ($concludes && trim((string) $assessment) === '') {
             return [null, ['an_assessment_needs_its_conclusion']];
         }
 
         $from = (string) $event->state;
         $event->state = $to;
 
-        if ($to === ProductSafetyVocabulary::EVENT_ASSESSED) {
+        if ($concludes) {
             $event->assessment = trim((string) $assessment);
             $event->assessed_by = (int) $by->id;
             $event->assessed_at = CarbonImmutable::now();

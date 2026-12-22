@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Products\ProductComplianceVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -48,6 +49,15 @@ class ProductComplianceRecord extends Model
             'expires_on' => 'date',
             'recorded_at' => 'datetime',
         ];
+    }
+
+    /** Papers an authority decided for, and whose expiry therefore costs something. */
+    public function scopeDecidedInFavour(Builder $query): Builder
+    {
+        return $query->whereIn($query->qualifyColumn('status'), array_values(array_filter(
+            ProductComplianceVocabulary::RECORD_STATUSES,
+            ProductComplianceVocabulary::isDecidedInFavour(...),
+        )));
     }
 
     public function profile(): BelongsTo

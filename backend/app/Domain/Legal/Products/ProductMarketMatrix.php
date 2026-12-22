@@ -108,6 +108,12 @@ final readonly class ProductMarketMatrix
         return $squares;
     }
 
+    /** One file's status on a day, from what the caller already loaded. */
+    public function statusOf(ProductComplianceProfile $file, CarbonImmutable $asOf): string
+    {
+        return $this->resolver->resolve($file, $asOf, $file->records)->status;
+    }
+
     /**
      * One word for a square that holds several files.
      *

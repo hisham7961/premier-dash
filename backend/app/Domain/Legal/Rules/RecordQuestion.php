@@ -99,4 +99,26 @@ final class RecordQuestion
 
         return ['verdict' => $verdict, 'held' => $held, 'protected' => $protected, 'gaps' => $gaps];
     }
+
+    /**
+     * What could not be read, one sentence each in both languages.
+     *
+     * @param  array<string, string>  $gaps  input name => reason
+     * @return list<array{input: string, reason: string, text: string, text_ar: string}>
+     */
+    public static function explain(array $gaps): array
+    {
+        $rows = [];
+
+        foreach ($gaps as $input => $reason) {
+            $rows[] = [
+                'input' => (string) $input,
+                'reason' => $reason,
+                'text' => (string) __('legal.rule_gap_'.$reason, [], 'en'),
+                'text_ar' => (string) __('legal.rule_gap_'.$reason, [], 'ar'),
+            ];
+        }
+
+        return $rows;
+    }
 }
