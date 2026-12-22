@@ -39,9 +39,9 @@ use Illuminate\Support\Facades\DB;
  *
  * §29 lists `legal.rule_version.activate` as an approved operation and §7 gives it a qualified
  * reviewer. `activate()` consumes an approval bound to the expression digest and the outcome, so a
- * rule edited between the request and the activation no longer matches the approval. Three database
- * guards sit under that: an active row must name an approval, must cite an accepted text, and must
- * not be `ai_proposed`.
+ * rule edited between the request and the activation no longer matches the approval. Four database
+ * guards sit under that: an active row must name an approval, must cite an accepted text, must have a
+ * case it can be held to, and must not be `ai_proposed`.
  *
  * ## What a model may do here
  *
@@ -706,9 +706,12 @@ final class LegalRuleRegistry
 
         $place = $version->rule?->pack?->jurisdiction;
 
-        // Its own cases, and no others: a rule that already answers wrongly is not put in front of
-        // whoever has to sign for it.
-        if ($place !== null && $this->cases->run($version, $place)['failed'] > 0) {
+        if (($version->cases ?? []) === []) {
+            // Until somebody writes what the text answers, nothing shows that the rule answers it.
+            $problems[] = 'has_no_case_to_pass';
+        } elseif ($place !== null && $this->cases->run($version, $place)['failed'] > 0) {
+            // Its own cases, and no others: a rule that already answers wrongly is not put in front
+            // of whoever has to sign for it.
             $problems[] = 'a_case_fails';
         }
 
