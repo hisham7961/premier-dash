@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal\Modules;
 
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\ComplianceControlException;
+use App\Models\LegalRisk;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -117,6 +119,23 @@ final class ControlsTest extends TestCase
         $seen = $this->actingAs($this->reader())->getJson($this->url('internal-controls'))->assertOk();
         self::assertStringNotContainsString('Named person statement', (string) $seen->getContent());
         self::assertCount(1, $seen->json('data.0.tests.0.examined'));
+    }
+
+    #[Test]
+    public function the_risk_a_control_answers_is_named_only_to_somebody_who_may_read_who_it_is_about(): void
+    {
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity()->id, 'title' => 'Claim by a named person', 'title_ar' => 'مطالبة من شخص مسمّى',
+            'description' => 'Fixture.', 'description_ar' => 'تجريبي.', 'severity' => RiskVocabulary::LOW, 'likelihood' => RiskVocabulary::RARE,
+            'provenance' => 'observed', 'detected_on' => '2026-01-01', 'recorded_at' => now(),
+        ]);
+
+        $made = $this->define(['legal_risk_id' => $risk->id]);
+        $made->assertJsonPath('data.complete', true)->assertJsonPath('data.risk.title', 'Claim by a named person');
+
+        $seen = $this->actingAs($this->person('plain', ['legal.view']))->getJson($this->url('internal-controls'))->assertOk();
+        $seen->assertJsonPath('data.0.risk', ['id' => $risk->id, 'title' => null, 'title_ar' => null, 'withheld' => true]);
+        self::assertStringNotContainsString('مطالبة من شخص مسمّى', (string) $seen->getContent());
     }
 
     #[Test]

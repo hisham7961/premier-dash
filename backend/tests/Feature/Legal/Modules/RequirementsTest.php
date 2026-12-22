@@ -57,6 +57,21 @@ final class RequirementsTest extends TestCase
     }
 
     #[Test]
+    public function a_workspace_lists_what_its_own_modules_ask_for(): void
+    {
+        $this->enter('guidance', ['module_key' => 'insurance', 'title' => 'Fixture cover'])->assertCreated();
+        $this->enter('guidance', ['module_key' => 'hosting', 'title' => 'Fixture hosting'])->assertCreated();
+        $this->enter('guidance', ['module_key' => 'privacy', 'title' => 'Fixture privacy'])->assertCreated();
+
+        $titles = fn (string $workspace): array => $this->actingAs($this->reader())
+            ->getJson($this->url('compliance-requirements?workspace='.$workspace))->assertOk()->json('data.*.title');
+
+        // Privacy belongs to both, and is one requirement in either.
+        self::assertEqualsCanonicalizing(['Fixture cover', 'Fixture privacy'], $titles('controls'));
+        self::assertEqualsCanonicalizing(['Fixture hosting', 'Fixture privacy'], $titles('technology'));
+    }
+
+    #[Test]
     public function an_unnamed_or_unknown_source_is_refused(): void
     {
         $this->enter('contract', ['source_class' => 'habit'])->assertUnprocessable()->assertJsonPath('problems.0', 'unknown:source_class');

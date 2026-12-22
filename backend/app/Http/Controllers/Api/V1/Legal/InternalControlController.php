@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\Controls\ControlRegister;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary as Words;
 use App\Domain\Legal\Modules\Controls\InternalControls;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
+use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\ComplianceControl;
@@ -164,7 +165,7 @@ class InternalControlController extends Controller
                 'title' => $control->obligation->rule?->title,
                 'title_ar' => $control->obligation->rule?->title_ar ?? $control->obligation->rule?->title,
             ],
-            'risk' => $control->risk instanceof LegalRisk ? ['id' => (int) $control->risk->id] : null,
+            'risk' => $this->risk($control->risk, RiskDisclosure::visibleTo($this->reader($request))),
             'owner' => $control->owner === null ? null : ['id' => (int) $control->owner->id, 'name' => $control->owner->name],
             'required_evidence' => $control->required_evidence ?? [],
             'test_frequency' => $control->test_frequency,
@@ -197,12 +198,27 @@ class InternalControlController extends Controller
         ];
     }
 
+    /**
+     * A risk's title says what happened and to whom, so it costs here what it costs in the risk register.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function risk(?LegalRisk $risk, RiskDisclosure $may): ?array
+    {
+        return $risk === null ? null : [
+            'id' => (int) $risk->id,
+            'title' => $may->parties ? $risk->title : null,
+            'title_ar' => $may->parties ? $risk->title_ar ?? $risk->title : null,
+            'withheld' => ! $may->parties,
+        ];
+    }
+
     /** @return list<array<string, mixed>> */
     private function examined(ComplianceControlTest $test, EvidenceDisclosure $documents): array
     {
         return array_values(array_map(function (mixed $item) use ($test, $documents): array {
             if (! is_array($item)) {
-                return ['what' => (string) $item, 'document' => null];
+                return ['what' => (string) $item, 'document' => null, 'version' => null];
             }
 
             $id = (int) ($item['legal_document_id'] ?? 0);

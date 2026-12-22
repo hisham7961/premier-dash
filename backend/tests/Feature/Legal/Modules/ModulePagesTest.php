@@ -222,6 +222,35 @@ final class ModulePagesTest extends TestCase
         ]);
     }
 
+    /** A screen prints these lists as they come, so a value without words would be shown as its key. */
+    #[Test]
+    public function every_closed_list_a_page_offers_comes_with_its_words(): void
+    {
+        $this->actingAs($this->manager());
+
+        $breach = $this->record('breach', 'Fixture incident', ['detected_at' => now()->subDay()->toIso8601String()]);
+        $words = [
+            ...$this->getJson($this->url('internal-controls'))->assertOk()->json('meta.words'),
+            ...$this->getJson($this->url('sanctions-runs'))->assertOk()->json('meta.words'),
+            ...$this->getJson($this->url('compliance-workflows'))->assertOk()->json('meta.words'),
+            ...$this->getJson($this->url('compliance-requirements'))->assertOk()->json('meta.words'),
+            'means' => $this->getJson($this->url('compliance-records/'.$breach))->assertOk()->json('meta.notices.means'),
+            'held' => $this->getJson($this->url('compliance-modules/licences_permits'))->assertOk()->json('meta.held_states'),
+        ];
+
+        self::assertCount(17, $words);
+
+        foreach ($words as $list => $choices) {
+            self::assertNotEmpty($choices, $list);
+
+            foreach ($choices as $choice) {
+                self::assertNotSame('', trim($choice['label']), $list);
+                self::assertNotSame($choice['value'], $choice['label'], "{$list}: a key was given as its own words");
+                self::assertMatchesRegularExpression('/\p{Arabic}/u', $choice['label_ar'], $list);
+            }
+        }
+    }
+
     #[Test]
     public function an_invoice_is_short_of_what_an_approved_rule_asks_for_and_never_called_accepted(): void
     {

@@ -455,6 +455,7 @@ class LegalObligationController extends Controller
             'topic' => $obligation->topic,
             'rule' => $obligation->rule?->key,
             'rule_title' => $obligation->rule?->title,
+            'rule_title_ar' => $obligation->rule?->title_ar ?? $obligation->rule?->title,
             'rule_kind' => $obligation->rule?->kind,
             'origin' => $obligation->origin,
 

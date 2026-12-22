@@ -208,14 +208,7 @@ final readonly class RequiredVersusHeld
             ...self::reason($because),
             'requirement_id' => (int) $requirement->id,
             'activity_codes' => $requirement->activity_codes ?? [],
-            'records' => $answering->map(static fn (ComplianceRecord $record): array => [
-                'id' => (int) $record->id,
-                'label' => $record->label,
-                'label_ar' => $record->label_ar ?? $record->label,
-                'reference' => $record->reference,
-                'standing' => RecordPosition::of($record, $today)->standing,
-                'ends_on' => $record->ends_on?->toDateString(),
-            ])->values()->all(),
+            'records' => $answering->map(static fn (ComplianceRecord $record): array => RecordDisclosure::brief($record, $today))->values()->all(),
             'lacking' => $lacking->pluck('id')->map(intval(...))->values()->all(),
         ];
     }

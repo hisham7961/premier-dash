@@ -95,6 +95,29 @@ final readonly class RecordDisclosure
         ];
     }
 
+    /**
+     * An entry as another one names it: enough to open it and to see whether it still stands.
+     *
+     * @return array<string, mixed>
+     */
+    public static function brief(ComplianceRecord $record, ?CarbonImmutable $today = null): array
+    {
+        $standing = RecordPosition::of($record, $today)->standing;
+        $words = RecordVocabulary::standingLabels()[$standing];
+
+        return [
+            'id' => (int) $record->id,
+            'module' => $record->module_key,
+            'label' => $record->label,
+            'label_ar' => $record->label_ar ?? $record->label,
+            'reference' => $record->reference,
+            'standing' => $standing,
+            'standing_label' => $words['en'],
+            'standing_label_ar' => $words['ar'],
+            'ends_on' => $record->ends_on?->toDateString(),
+        ];
+    }
+
     /** @return array<string, mixed> The whole record. */
     public function full(ComplianceRecord $record, ?CarbonImmutable $today = null): array
     {
@@ -194,12 +217,7 @@ final readonly class RecordDisclosure
         if ($field->type === RecordField::RECORDS) {
             return $record->links
                 ->where('relation', $field->key)
-                ->map(static fn (ComplianceRecordLink $link): ?array => $link->linked === null ? null : [
-                    'id' => (int) $link->linked->id,
-                    'label' => $link->linked->label,
-                    'label_ar' => $link->linked->label_ar ?? $link->linked->label,
-                    'standing' => RecordPosition::of($link->linked)->standing,
-                ])
+                ->map(static fn (ComplianceRecordLink $link): ?array => $link->linked === null ? null : self::brief($link->linked))
                 ->filter()
                 ->values()
                 ->all();

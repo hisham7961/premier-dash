@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceLinks;
 use App\Domain\Legal\Modules\Requirements\ComplianceRequirements;
@@ -42,6 +43,7 @@ class ComplianceRequirementController extends Controller
     {
         $data = $request->validate([
             'module' => ['sometimes', 'string', 'in:'.implode(',', array_keys(ComplianceModuleRegistry::every()))],
+            'workspace' => ['sometimes', 'string', 'in:'.implode(',', ComplianceModule::WORKSPACES)],
             'source_class' => ['sometimes', 'string', 'in:'.implode(',', Words::SOURCE_CLASSES)],
             'status' => ['sometimes', 'string', 'in:'.implode(',', Words::STATUSES)],
             'record_id' => ['sometimes', 'integer'],
@@ -55,6 +57,7 @@ class ComplianceRequirementController extends Controller
             ->where('legal_entity_id', $entity->id)
             ->whereIn('module_key', $this->readableModules($reader))
             ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
+            ->when($data['workspace'] ?? null, fn (Builder $q, string $workspace) => $q->whereIn('module_key', array_keys(ComplianceModuleRegistry::in($workspace))))
             ->when($data['record_id'] ?? null, fn (Builder $q, int $id) => $q->where('compliance_record_id', $id))
             ->when(! $request->boolean('include_retired'), fn (Builder $q) => $q->whereNull('retired_at'));
 

@@ -172,7 +172,7 @@ final class RequirementVocabulary
         return [
             'apple' => ['en' => 'Apple App Store', 'ar' => 'متجر تطبيقات Apple'],
             'google' => ['en' => 'Google Play', 'ar' => 'متجر Google Play'],
-            'meta' => ['en' => 'Meta', 'ar' => 'Meta'],
+            'meta' => ['en' => 'Meta', 'ar' => 'ميتا'],
             'other' => ['en' => 'Another platform', 'ar' => 'منصة أخرى'],
         ];
     }
