@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Modules\ComplianceUpkeep;
+use App\Models\LegalEntity;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * The daily upkeep of one entity's compliance registers.
+ *
+ * One entity a job, so a failure is one entity's and the next night picks it up. Running it twice
+ * changes nothing the second time, so it is not retried.
+ */
+class KeepComplianceRegisters implements ShouldBeUnique, ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 300;
+
+    public function __construct(public readonly int $legalEntityId)
+    {
+        $this->onQueue('default');
+    }
+
+    public function uniqueId(): string
+    {
+        return 'compliance-registers:'.$this->legalEntityId;
+    }
+
+    /** No longer than the job itself, or a dropped lock would silently cost this entity a night. */
+    public function uniqueFor(): int
+    {
+        return 300;
+    }
+
+    public function handle(LegalEntityContext $context, ComplianceUpkeep $upkeep): void
+    {
+        // The queue runs as nobody, so the scope would find no entity at all. Lifted for the lookup.
+        $entity = $context->runUnscoped(fn () => LegalEntity::query()->find($this->legalEntityId));
+
+        if (! $entity instanceof LegalEntity) {
+            return;
+        }
+
+        // Counts and ids. What was erased is not named in a log that outlives it.
+        Log::info('legal.compliance_registers_kept', ['legal_entity_id' => (int) $entity->id, ...$upkeep->of($entity)]);
+    }
+}

@@ -368,6 +368,9 @@ return [
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
         'legal.closing_period.approve' => 'Approve a closing period',
+        'legal.compliance_record.decide' => 'Decide on a compliance record',
+        'legal.compliance_notice.release' => 'Approve the exact text of a notice',
+        'legal.workflow_step.approve' => 'Approve a finished workflow step',
         'legal.planning_scenario.approve' => 'Approve a planning scenario as a basis for planning',
         'legal.product_claim.decide' => 'Decide what a market makes of a marketing claim',
         'legal.product_recall_text.approve' => 'Approve words drafted about a recall for a person to use',
@@ -499,4 +502,8 @@ return [
     'recommendations_are_about_the_record' => 'Every recommendation here is an observation about this platform\'s own records — a fact claimed and not verified, a market the study asks about and nothing on file, a figure in the question that differs from the figure recorded. None of them states what any law requires; the comparison answers that from published rules, or says it cannot.',
     'recommendations_exclude_proposals' => 'Facts a model proposed are excluded from the derivation and listed separately. A proposal is not a finding, and reviewing one may change what this study can answer.',
 
+    // The compliance registers, sanctions lists and notices.
+    'notice_is_never_delivered_from_here' => 'Nothing is delivered from here. Once the exact text is approved, a person gives it to whoever it is for and records that they did.',
+    'sanctions_lists_come_from_people' => 'No sanctions feed is connected. Names are compared only with lists somebody has downloaded from the publisher and uploaded here.',
+    'sanctions_list_has_no_names' => 'This list is on record without its names, so nothing can be compared with it.',
 ];

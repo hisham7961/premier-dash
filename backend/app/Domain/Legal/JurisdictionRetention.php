@@ -139,6 +139,13 @@ final class JurisdictionRetention
         'legal_documents',
         'legal_correspondence',
 
+        // The compliance registers: a permit, a breach or a requirement is held under a named
+        // country's rules, and a counted deadline is that country's own calendar.
+        'compliance_records',
+        'compliance_record_deadlines',
+        'compliance_requirements',
+        'compliance_notices',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
@@ -201,6 +208,10 @@ final class JurisdictionRetention
         // nobody can identify, which is the same hole a registration without its registrar is.
         'legal_documents' => ['documents', 'legal documents'],
         'legal_correspondence' => ['correspondence', 'letters'],
+
+        // Whoever issued a permit or a certificate, and whoever a notice is drafted for.
+        'compliance_records' => ['compliance_records', 'compliance register entries'],
+        'compliance_notices' => ['compliance_notices', 'compliance notices'],
 
         'legal_sources' => ['sources', 'legal sources'],
     ];

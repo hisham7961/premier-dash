@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
@@ -105,12 +106,12 @@ final class ObligationEngine
 
         /** @var list<int> $jurisdictionIds */
         $jurisdictionIds = $this->context->runUnscoped(
-            static fn (): array => EntityJurisdictions::places($entity, $asOf),
+            static fn (): array => EntityJurisdictions::idsOn($entity, $date),
         );
 
         /** @var array<int, list<string>> $markets */
         $markets = $this->context->runUnscoped(
-            fn (): array => EntityJurisdictions::markets($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
+            fn (): array => EntityJurisdictions::dealtWith($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
         );
 
         $summary = [

@@ -99,6 +99,9 @@ class Task extends Model
     /** The checks on the books found something nobody had seen before. */
     public const AUDIT_REVIEW = 'audit_review';
 
+    /** Looking again at a compliance requirement or record and saying where it stands. */
+    public const COMPLIANCE_REVIEW = 'compliance_review';
+
     public const GENERAL = 'general';
 
     /** @var list<string> */
@@ -106,7 +109,7 @@ class Task extends Model
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION,
-        self::AUDIT_REMEDIATION, self::AUDIT_REVIEW,
+        self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -211,6 +214,15 @@ class Task extends Model
             return $subject->statutory_deadline?->toDateString();
         }
 
+        if ($subject instanceof ComplianceRequirement) {
+            // A date a person chose is their target and not the law's, so it is not repeated here.
+            return $subject->due_rule_version_id === null ? null : $subject->due_on?->toDateString();
+        }
+
+        if ($subject instanceof ComplianceRecord) {
+            return $subject->deadlines()->dated()->orderBy('due_on')->first()?->due_on?->toDateString();
+        }
+
         return null;
     }
 
@@ -234,8 +246,8 @@ class Task extends Model
             return self::DEADLINE_OUT_OF_REACH;
         }
 
-        if ($subject instanceof LegalRisk) {
-            return $subject->statutory_deadline === null ? self::DEADLINE_UNDATED : null;
+        if ($subject instanceof LegalRisk || $subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord) {
+            return $this->statutoryDueOn() === null ? self::DEADLINE_UNDATED : null;
         }
 
         if (! $subject instanceof LegalObligation) {

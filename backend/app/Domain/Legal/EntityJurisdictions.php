@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Domain\Legal\Obligations;
+namespace App\Domain\Legal;
 
 use App\Domain\Legal\Rules\RuleReach;
 use App\Models\Jurisdiction;
@@ -13,24 +13,30 @@ use Carbon\CarbonImmutable;
 /**
  * Whose law may reach a legal entity on a date: where it is, and where it only deals.
  *
- * One answer for the scan that works obligations out and for the screens that explain it, so that a
- * page cannot name a country the scan never asked.
+ * An entity registered in an emirate answers to the emirate and to the country above it, so each
+ * jurisdiction brings its lineage. Establishments count while they are open and registrations while
+ * they are in force: a branch closed last year does not create this year's obligations.
+ *
+ * One walk, because "which law applies here" and "whose rules are missing here" have to be asked of
+ * the same list. If they were not, a country could be in neither.
  */
 final class EntityJurisdictions
 {
-    /**
-     * Every jurisdiction this entity answers to on a date, and their ancestors.
-     *
-     * An entity registered in an emirate answers to the emirate and to the country above it, so each
-     * jurisdiction brings its lineage. Establishments count while they are open and registrations
-     * while they are in force: a branch closed last year does not create this year's obligations, and
-     * §9's dates are what decide, not the row's presence.
-     *
-     * @return list<int>
-     */
-    public static function places(LegalEntity $entity, CarbonImmutable $asOf): array
+    /** @return list<int> the nearest first, then what is above it */
+    public static function idsOn(LegalEntity $entity, string $date): array
     {
-        $date = $asOf->toDateString();
+        $ids = [];
+
+        foreach (self::on($entity, $date) as $jurisdiction) {
+            $ids[] = (int) $jurisdiction->id;
+        }
+
+        return $ids;
+    }
+
+    /** @return list<Jurisdiction> */
+    public static function on(LegalEntity $entity, string $date): array
+    {
         $direct = [];
 
         if ($entity->jurisdiction_id !== null) {
@@ -56,7 +62,7 @@ final class EntityJurisdictions
             }
         }
 
-        $withAncestors = [];
+        $found = [];
 
         foreach (array_values(array_unique($direct)) as $id) {
             $jurisdiction = Jurisdiction::query()->find($id);
@@ -66,11 +72,11 @@ final class EntityJurisdictions
             }
 
             foreach ($jurisdiction->lineage() as $node) {
-                $withAncestors[] = (int) $node->id;
+                $found[(int) $node->id] ??= $node;
             }
         }
 
-        return array_values(array_unique($withAncestors));
+        return array_values($found);
     }
 
     /**
@@ -80,11 +86,11 @@ final class EntityJurisdictions
      * An asserted market makes the question askable and never answerable: the rule is put, and
      * answers `unknown` until somebody has verified the fact. What a model proposed is not read.
      *
-     * @param  list<int>  $present  the jurisdictions {@see self::places()} answered with
+     * @param  list<int>  $present  what {@see self::idsOn()} answered with
      * @param  array<int, list<string>>  $recorded  countries reached by a shipment or a presence on record
      * @return array<int, list<string>>
      */
-    public static function markets(LegalEntity $entity, CarbonImmutable $asOf, array $present, array $recorded = []): array
+    public static function dealtWith(LegalEntity $entity, CarbonImmutable $asOf, array $present, array $recorded = []): array
     {
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)

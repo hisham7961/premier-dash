@@ -46,6 +46,7 @@ final class ExportController extends Controller
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
         'audit_findings' => [Permissions::LEGAL_VIEW],
+        'compliance_report' => [Permissions::LEGAL_VIEW],
     ];
 
     public function __construct(

@@ -10,11 +10,11 @@ use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Business\Profiles\BusinessProfile;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Obligations\EntityJurisdictions;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
@@ -51,8 +51,8 @@ final class LegalIndustryController extends Controller
 
         $activities = BusinessScope::activities($row, $asOf);
         $held = BusinessScope::readByRules($activities);
-        $places = EntityJurisdictions::places($row, $asOf);
-        $markets = EntityJurisdictions::markets($row, $asOf, $places, $records->reach($row, $asOf));
+        $places = EntityJurisdictions::idsOn($row, $asOf->toDateString());
+        $markets = EntityJurisdictions::dealtWith($row, $asOf, $places, $records->reach($row, $asOf));
 
         $requirements = ActivityRequirements::of($row, $asOf, $held, $markets);
         $asked = [...$places, ...array_keys($markets)];

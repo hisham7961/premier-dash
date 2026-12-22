@@ -244,6 +244,7 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             // this exemption is for. Which of this owner's parties was screened against it lives
             // in `sanctions_screening_runs`, which is scoped.
             'sanctions_list_versions',
+            'sanctions_list_entries',
         ] as $table) {
             $columns = DB::table('information_schema.columns')
                 ->where('table_schema', 'public')

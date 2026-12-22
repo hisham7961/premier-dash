@@ -147,7 +147,7 @@ final class NotificationTypes
                 'permission' => Permissions::LEGAL_VIEW,
                 'configurable' => true,
                 'thresholds' => ['threshold_days'],
-                'description' => 'A recorded risk reaches its statutory deadline within the number of days you set, or has passed it.',
+                'description' => 'A recorded risk or a date in a compliance register, such as a permit running out, falls within the number of days you set, or has passed.',
 
                 /*
                  * What a lock screen says. §21 R21.10 asks by name that the penalty amount stay out

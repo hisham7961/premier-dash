@@ -11,9 +11,12 @@ use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Insights\InsightEngine;
+use App\Domain\Legal\Modules\Due\DueNotice;
+use App\Domain\Legal\Modules\Due\DueNotices;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Notifications\Detectors\BooksAuditDetector;
 use App\Domain\Notifications\Detectors\BudgetDetector;
+use App\Domain\Notifications\Detectors\ComplianceDateDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
 use App\Domain\Notifications\Detectors\ExpiringStockDetector;
@@ -62,6 +65,16 @@ class NotificationServiceProvider extends ServiceProvider
             new LegalDeadlineDetector,
             new ProductPaperExpiryDetector,
             new BooksAuditDetector($app->make(BooksAudit::class)),
+            new ComplianceDateDetector(static fn ($now): array => array_map(
+                static fn (DueNotice $notice): array => [
+                    'key' => $notice->key, 'entity' => $notice->legalEntityId, 'days' => $notice->item->daysLeft,
+                    'title' => $notice->title, 'title_ar' => $notice->titleAr,
+                    'body' => $notice->body, 'body_ar' => $notice->bodyAr,
+                    'link' => $notice->link, 'data' => $notice->data(),
+                ],
+                // A register only some may open is not announced to everybody who sees the centre.
+                array_filter($app->make(DueNotices::class)->worthSaying($now), static fn (DueNotice $notice): bool => $notice->requires === null),
+            )),
             new TargetDetector($app->make(TargetMetrics::class)),
             new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(

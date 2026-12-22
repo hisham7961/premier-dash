@@ -244,6 +244,15 @@ final class ApprovalOperation
     /** Record a qualified person's conclusion on a permanent establishment in one country. */
     public const ESTABLISHMENT_CONCLUDE = 'legal.permanent_establishment.conclude';
 
+    /** Somebody other than the recorder says a contract, a verified party or a declaration stands. */
+    public const COMPLIANCE_RECORD_DECIDE = 'legal.compliance_record.decide';
+
+    /** The exact text of a breach notice, or of an answer to a person about their own data. */
+    public const COMPLIANCE_NOTICE_RELEASE = 'legal.compliance_notice.release';
+
+    /** One step of a compliance workflow that needs a second person before the next can start. */
+    public const WORKFLOW_STEP_APPROVE = 'legal.workflow_step.approve';
+
     /**
      * Every operation, with the four properties above.
      *
@@ -455,6 +464,33 @@ final class ApprovalOperation
              * determination — §33 is that an AI reviewer role is not human legal sign-off, and the
              * converse holds too: a plan somebody chose is not a legal opinion.
              */
+            // A second person on all three: a contract its author waved through, a notice nobody else
+            // read and a workflow step approved by whoever did it are what these exist to prevent.
+            self::COMPLIANCE_RECORD_DECIDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                // It stands for as long as the record says what it said, and its digest is what ends it.
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => false,
+            ],
+
+            self::COMPLIANCE_NOTICE_RELEASE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            self::WORKFLOW_STEP_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+
             self::PLANNING_SCENARIO_APPROVE => [
                 'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
                 'second_person' => false,

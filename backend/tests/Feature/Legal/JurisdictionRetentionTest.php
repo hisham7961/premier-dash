@@ -162,9 +162,17 @@ final class JurisdictionRetentionTest extends TestCase
         self::assertSame([
             'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
-            // The only RESTRICT, and the only one of these the database refuses by itself. A pack
-            // whose jurisdiction had been nulled would be a body of law belonging to no country —
-            // still readable, still cited, and answering for nowhere.
+            // The compliance registers refuse too: a permit or a counted deadline that belongs to no
+            // country is one nobody can check against a rule.
+            'compliance_notices.authority_id -> legal_authorities' => 'RESTRICT',
+            'compliance_notices.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_record_deadlines.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_records.authority_id -> legal_authorities' => 'RESTRICT',
+            'compliance_records.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'compliance_requirements.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // Refused by the database itself. A pack whose jurisdiction had been nulled would be a
+            // body of law belonging to no country — still readable, still cited, and answering for nowhere.
             'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // An answer about a supply, and what an entity has on the ground, are about a country or
@@ -328,6 +336,8 @@ final class JurisdictionRetentionTest extends TestCase
                 'site_certificates' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
+                'compliance_records' => 0,
+                'compliance_notices' => 0,
                 'sources' => 0,
                 'total' => 0,
             ],

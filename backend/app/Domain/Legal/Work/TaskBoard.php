@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Models\Company;
+use App\Models\ComplianceRecord;
+use App\Models\ComplianceRequirement;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
@@ -395,6 +397,17 @@ final class TaskBoard
 
         if ($subject instanceof Company) {
             return [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->id], []];
+        }
+
+        if ($subject instanceof ComplianceRequirement || $subject instanceof ComplianceRecord) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];
