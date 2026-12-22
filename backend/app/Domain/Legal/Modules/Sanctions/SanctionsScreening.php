@@ -16,28 +16,15 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Recording a sanctions screening honestly — V4 §24 (R24.10, R24.11).
+ * Comparing a name with a list somebody holds, and recording what that amounted to.
  *
- * ## What this class refuses to do
+ * No feed is connected, so the only lists are the ones a person uploaded. Without one the run is
+ * recorded as blocked with its reason, and the count of similar names stays empty rather than
+ * nought: "nothing found" is a result only where something was searched. A list too old to rely on
+ * is searched and the run is marked stale.
  *
- * It will not produce a screening result. There is no configured list anywhere in this
- * installation — {@see ExternalSourceRegistry} binds the unconfigured driver to every source — so
- * {@see self::screen()} records a `blocked` run naming the adapter's own reason, and the count of
- * potential matches on that row is NULL rather than nought.
- *
- * That is the deliverable rather than a limitation. §24 is explicit: *"never fabricate a live
- * screening, filing or official-verification outcome in its absence."* The way that rule gets
- * broken is an adapter returning an empty list and a screen rendering "no matches found", which
- * is a screening result produced by a screening that never happened — and it is indistinguishable
- * on the page from a real clean result.
- *
- * ## What it will do, against a list somebody really has
- *
- * Record which list version was searched, with that list's publisher and publication date; refuse
- * the criteria outright if any of them is a protected characteristic; mark the run `stale` rather
- * than `completed` where the list's age is unknown or past the bound; and write every potential
- * match as `pending` for a named person to adjudicate. The platform publishes no identity
- * conclusion of its own at any point in that sequence.
+ * What it finds are similar names. Each waits for a named person to say whether it is the same
+ * party, and nothing here says so for them. A protected characteristic is refused as a criterion.
  */
 final readonly class SanctionsScreening
 {

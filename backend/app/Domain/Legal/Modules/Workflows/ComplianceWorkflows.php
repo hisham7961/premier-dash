@@ -118,12 +118,12 @@ final readonly class ComplianceWorkflows
     }
 
     /**
-     * Open a run. With a slot it is the one run of that period, whoever gets there first.
+     * Open a run because somebody asked for one now.
      *
      * @param  array<string, mixed>  $about  What it is about: a record, a requirement or an obligation.
      * @return array{0: ComplianceWorkflowRun|null, 1: list<string>}
      */
-    public function start(ComplianceWorkflow $workflow, array $about, ?User $by, CarbonImmutable $on, ?string $slot = null): array
+    public function start(ComplianceWorkflow $workflow, array $about, User $by, CarbonImmutable $on): array
     {
         if (! $this->entities->isGranted((int) $workflow->legal_entity_id)) {
             return [null, ['unknown:legal_entity']];
@@ -135,10 +135,17 @@ final readonly class ComplianceWorkflows
 
         $problems = $this->problemsWithSubject((int) $workflow->legal_entity_id, $about);
 
-        if ($problems !== []) {
-            return [null, $problems];
-        }
+        return $problems === [] ? $this->open($workflow, $about, $by, $on) : [null, $problems];
+    }
 
+    /**
+     * With a slot it is the one run of that period, whoever gets there first.
+     *
+     * @param  array<string, mixed>  $about
+     * @return array{0: ComplianceWorkflowRun|null, 1: list<string>}
+     */
+    private function open(ComplianceWorkflow $workflow, array $about, ?User $by, CarbonImmutable $on, ?string $slot = null): array
+    {
         return DB::transaction(function () use ($workflow, $about, $by, $on, $slot): array {
             $row = [
                 'legal_entity_id' => $workflow->legal_entity_id,
@@ -216,7 +223,8 @@ final readonly class ComplianceWorkflows
                 continue;
             }
 
-            [$run] = $this->start($workflow, [], null, $today, Words::slotFor((string) $workflow->recurrence, $today));
+            // Nobody is asking, so there is no grant to check: the workflow itself said when.
+            [$run] = $this->open($workflow, [], null, $today, Words::slotFor((string) $workflow->recurrence, $today));
             $opened += $run === null ? 0 : 1;
         }
 

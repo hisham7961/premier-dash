@@ -35,40 +35,84 @@ final readonly class RecordClock
     /** @return int How many countries dated it. */
     public function run(ComplianceRecord $record): int
     {
-        $key = $record->definition()?->clock;
-        $entity = $record->legalEntity;
+        $lines = $this->linesFor($record);
+        $this->write($record, $lines);
 
-        if ($key === null || ! $entity instanceof LegalEntity) {
-            return 0;
+        return count(array_filter($lines, static fn (array $line): bool => $line['state'] === RecordVocabulary::CLOCK_DATED));
+    }
+
+    /** Work it out again, and write only where the answer is another one. */
+    public function refresh(ComplianceRecord $record): bool
+    {
+        $lines = $this->linesFor($record);
+        $held = ComplianceRecordDeadline::query()->where('compliance_record_id', $record->id)->get();
+
+        if (self::comparable($lines) === self::comparable($held->map(static fn (ComplianceRecordDeadline $row): array => $row->attributesToArray())->all())) {
+            return false;
         }
 
-        return DB::transaction(function () use ($record, $entity, $key): int {
+        $this->write($record, $lines);
+
+        return true;
+    }
+
+    /** @param  list<array<string, mixed>>  $lines */
+    private function write(ComplianceRecord $record, array $lines): void
+    {
+        DB::transaction(function () use ($record, $lines): void {
             $record->deadlines()->delete();
 
-            if ($record->known_at === null) {
-                // Nobody has said when the business learnt of it, so no clock has a start.
-                return 0;
-            }
-
-            $knownAt = CarbonImmutable::instance($record->known_at);
-            $dated = 0;
-
-            foreach ($this->jurisdictionsFor($record, $entity, $knownAt) as $jurisdiction) {
-                $line = $this->lineFor($entity, $jurisdiction, $key, $knownAt);
-                $dated += $line['state'] === RecordVocabulary::CLOCK_DATED ? 1 : 0;
-
+            foreach ($lines as $line) {
                 ComplianceRecordDeadline::query()->create([
                     'legal_entity_id' => $record->legal_entity_id,
                     'compliance_record_id' => $record->id,
-                    'jurisdiction_id' => $jurisdiction->id,
-                    'clock_key' => $key,
                     'computed_at' => now(),
                     ...$line,
                 ]);
             }
-
-            return $dated;
         });
+    }
+
+    /** @return list<array<string, mixed>> One line per country. None while nobody has said when the business learnt of it. */
+    private function linesFor(ComplianceRecord $record): array
+    {
+        $key = $record->definition()?->clock;
+        $entity = $record->legalEntity;
+
+        if ($key === null || ! $entity instanceof LegalEntity || $record->known_at === null) {
+            return [];
+        }
+
+        $knownAt = CarbonImmutable::instance($record->known_at);
+
+        return array_map(
+            fn (Jurisdiction $jurisdiction): array => [
+                'jurisdiction_id' => (int) $jurisdiction->id,
+                'clock_key' => $key,
+                ...$this->lineFor($entity, $jurisdiction, $key, $knownAt),
+            ],
+            $this->jurisdictionsFor($record, $entity, $knownAt),
+        );
+    }
+
+    /**
+     * @param  iterable<array<string, mixed>>  $lines
+     * @return list<string>
+     */
+    private static function comparable(iterable $lines): array
+    {
+        $said = [];
+
+        foreach ($lines as $line) {
+            $said[] = implode('|', array_map(strval(...), [
+                $line['jurisdiction_id'], $line['clock_key'], $line['state'], $line['absent_because'] ?? '',
+                mb_substr((string) ($line['due_on'] ?? ''), 0, 10), $line['due_timezone'] ?? '', $line['legal_rule_version_id'] ?? '',
+            ]));
+        }
+
+        sort($said);
+
+        return $said;
     }
 
     /** @return array<string, mixed> */

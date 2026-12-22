@@ -232,6 +232,15 @@ Schedule::command('premier:evaluate-obligations')
     ->onOneServer()
     ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
 
+// After the obligations, whose rules it reads. Daily is as often as it can matter: a retention ends, a
+// period opens and a rule is approved on a day, not at a minute.
+Schedule::command('premier:keep-compliance-registers')
+    ->dailyAt('03:40')
+    ->name('compliance-register-upkeep')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Erase personal data past its retention, open recurring workflows and refresh legal requirements');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

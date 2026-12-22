@@ -140,6 +140,28 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
         ],
+        'Domain/Legal/Modules/ComplianceUpkeep.php::of' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The nightly upkeep of one entity\'s registers, run by nobody. Under the scope it '
+                .'would find no entry past its retention and keep a person\'s data for ever. The entity '
+                .'is a parameter and every query inside names it.',
+        ],
+        'Domain/Legal/Modules/Due/DueNotices.php::worthSaying' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The alert pass has no signed-in caller, so under the scope no permit would ever be '
+                .'announced as running out. It walks every live entity, names each in every query, and '
+                .'hands back a register\'s name and a date. Who hears it is the dispatcher\'s decision.',
+        ],
+        'Jobs/KeepComplianceRegisters.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
+                .'under the scope. The lift covers the lookup of that one row by its id.',
+        ],
+        'Console/Commands/KeepComplianceRegisters.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to choose which entities to look at and there is no caller to '
+                .'scope the choice to. It reads ids alone and queues one job for each.',
+        ],
     ];
 
     /** @var list<string> */

@@ -55,6 +55,11 @@ final readonly class ComplianceNotices
             $problems[] = 'not_open:'.$record->status;
         }
 
+        if ($record->retain_until === null && in_array($purpose, Words::ABOUT_A_PERSON, true)) {
+            // A text written to a person names them, so it needs a last day before it is written.
+            $problems[] = 'required:retain_until';
+        }
+
         $problems = [...$problems, ...$this->textProblems($input, everything: true)];
 
         if ($problems !== []) {

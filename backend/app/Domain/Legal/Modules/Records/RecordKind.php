@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Records;
 
+use App\Domain\Legal\Modules\Notices\NoticeVocabulary;
+
 /**
  * One kind of compliance record: what it is called, what it holds and what it needs.
  *
@@ -89,7 +91,7 @@ final readonly class RecordKind
         return $this->statuses[0];
     }
 
-    /** Whether any of it describes a person. */
+    /** Whether any of it, or of what is drafted from it, describes a person. */
     public function holdsPersonalData(): bool
     {
         foreach ($this->fields as $field) {
@@ -98,7 +100,7 @@ final readonly class RecordKind
             }
         }
 
-        return false;
+        return array_intersect($this->notices, NoticeVocabulary::ABOUT_A_PERSON) !== [];
     }
 
     /** @return array<string, mixed> */

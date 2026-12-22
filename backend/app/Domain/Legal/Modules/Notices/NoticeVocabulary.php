@@ -16,6 +16,9 @@ final class NoticeVocabulary
     /** @var list<string> */
     public const PURPOSES = [self::AUTHORITY_NOTICE, self::SUBJECT_NOTICE, self::REQUEST_ANSWER];
 
+    /** Addressed to a person, so the text itself is personal data. */
+    public const ABOUT_A_PERSON = [self::SUBJECT_NOTICE, self::REQUEST_ANSWER];
+
     /** How a person delivered it, by their own hand. This platform has no part in any of them. */
     public const MEANS = ['official_portal', 'email', 'letter', 'in_person', 'other'];
 

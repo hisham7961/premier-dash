@@ -78,6 +78,9 @@ final readonly class DueItems
                 foreach (array_keys(self::RECORD_DATES) as $column) {
                     $query->orWhereDate($column, '<=', $until->toDateString());
                 }
+
+                $query->orWhere(static fn ($kept) => $kept
+                    ->whereNotNull('personal_data')->whereDate('retain_until', '<=', $until->toDateString()));
             })
             ->with('owner:id,name')
             ->get();
@@ -112,6 +115,18 @@ final readonly class DueItems
                     kind: $kind->key,
                     // A reference is a number on a document, except where the document is a person's.
                     reference: $kind->namesPeople ? null : $record->reference,
+                );
+            }
+
+            if ($record->getRawOriginal('personal_data') !== null && $record->retain_until !== null
+                && $record->retain_until->toDateString() <= $until->toDateString()) {
+                // Worth knowing beforehand: an entry still being worked on loses who it is about.
+                $items[] = $this->item(
+                    DueItem::RECORD, (int) $record->id, 'retain_until', $kind->module,
+                    [(string) $record->label, (string) ($record->label_ar ?? $record->label)],
+                    ['Last day its personal data is kept', 'آخر يوم لحفظ بياناته الشخصية'],
+                    $record->retain_until->toDateString(), $today, $record->owner,
+                    kind: $kind->key,
                 );
             }
         }
