@@ -70,18 +70,14 @@ final class ComplianceScore
             // has researched is a real duty and does not make the country covered.
             return Metric::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                $uncovered === 0
-                    ? 'No jurisdiction is in scope.'
-                    : sprintf('%d jurisdiction(s) in scope and none has a published pack.', $uncovered),
+                $uncovered === 0 ? self::said('no_place', 'en') : self::said('no_rules_anywhere', 'en', $uncovered),
                 [
                     'jurisdictions_in_scope' => $uncovered,
                     'jurisdictions_covered' => 0,
                     'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
                     'method' => self::method($counts, 0, $uncovered),
                 ],
-                $uncovered === 0
-                    ? 'لا يوجد نطاق قضائي ضمن النطاق المختار.'
-                    : sprintf('يوجد %d نطاق قضائي ضمن النطاق المختار ولا تحمل أي منها حزمة منشورة.', $uncovered),
+                $uncovered === 0 ? self::said('no_place', 'ar') : self::said('no_rules_anywhere', 'ar', $uncovered),
             );
         }
 
@@ -91,9 +87,7 @@ final class ComplianceScore
         if ($denominator === 0) {
             return Metric::unavailable(
                 Unavailable::NO_OBLIGATIONS_ON_RECORD,
-                $undecided > 0
-                    ? sprintf('No obligation is known to apply. %d could not be decided either way.', $undecided)
-                    : 'No obligation has been worked out for this scope yet.',
+                $undecided > 0 ? self::said('none_known', 'en', $undecided) : null,
                 [
                     'jurisdictions_covered' => $covered,
                     'obligations_on_record' => $counts['total'],
@@ -101,9 +95,7 @@ final class ComplianceScore
                     'compliance_unknown' => $counts[LegalObligation::UNKNOWN],
                     'method' => self::method($counts, $covered, $uncovered),
                 ],
-                $undecided > 0
-                    ? sprintf('لا يُعرف أي التزام ينطبق. تعذّر البتّ في %d منها.', $undecided)
-                    : 'لم تُستخرج أي التزامات لهذا النطاق بعد.',
+                $undecided > 0 ? self::said('none_known', 'ar', $undecided) : null,
             );
         }
 
@@ -130,7 +122,7 @@ final class ComplianceScore
             'method' => self::method($counts, $covered, $uncovered),
         ];
 
-        [$gaps, $gapsAr] = self::leavesOut($counts, $covered, $uncovered);
+        $gaps = self::leavesOut($counts, $uncovered);
 
         if ($gaps === []) {
             return Metric::ok($percent, $meta);
@@ -141,9 +133,9 @@ final class ComplianceScore
         // because the part that is measured is measured.
         return Metric::estimated(
             $percent,
-            'Covers part of the scope: '.implode('; ', $gaps).'.',
+            self::together($gaps, 'en'),
             $meta,
-            'يغطي جزءاً من النطاق: '.implode('؛ ', $gapsAr).'.',
+            self::together($gaps, 'ar'),
         );
     }
 
@@ -177,43 +169,32 @@ final class ComplianceScore
     }
 
     /**
+     * What keeps the share from being the whole picture, and how many there are of each.
+     *
      * @param  array<string, int>  $counts
-     * @return array{0: list<string>, 1: list<string>}
+     * @return array<string, int>
      */
-    private static function leavesOut(array $counts, int $covered, int $uncovered): array
+    private static function leavesOut(array $counts, int $uncovered): array
     {
-        $gaps = [];
-        $gapsAr = [];
+        return array_filter([
+            'no_rules_here' => $uncovered,
+            'undecided' => $counts['applicability_unknown'],
+            'nobody_stands_behind' => $counts['uncovered'],
+        ]);
+    }
 
-        if ($uncovered > 0) {
-            $gaps[] = sprintf(
-                '%d of %d jurisdictions in scope have no published pack and contribute nothing',
-                $uncovered,
-                $uncovered + $covered,
-            );
-            $gapsAr[] = sprintf(
-                '%d من %d نطاقاً قضائياً ضمن النطاق المختار بلا حزمة منشورة ولا تساهم بشيء',
-                $uncovered,
-                $uncovered + $covered,
-            );
-        }
+    /** @param  array<string, int>  $gaps */
+    private static function together(array $gaps, string $locale): string
+    {
+        return implode(' ', array_map(
+            static fn (string $code, int $count): string => self::said($code, $locale, $count),
+            array_keys($gaps),
+            $gaps,
+        ));
+    }
 
-        if ($counts['applicability_unknown'] > 0) {
-            $gaps[] = sprintf(
-                '%d obligation(s) could not be decided either way and are not in the denominator',
-                $counts['applicability_unknown'],
-            );
-            $gapsAr[] = sprintf('تعذّر البتّ في %d التزاماً وهي خارج المقام', $counts['applicability_unknown']);
-        }
-
-        if ($counts['uncovered'] > 0) {
-            $gaps[] = sprintf(
-                '%d obligation(s) rest on a rule nobody stands behind and count in the denominator only',
-                $counts['uncovered'],
-            );
-            $gapsAr[] = sprintf('%d التزاماً يقوم على قاعدة غير معتمدة ويُحسب في المقام وحده', $counts['uncovered']);
-        }
-
-        return [$gaps, $gapsAr];
+    private static function said(string $code, string $locale, int $count = 1): string
+    {
+        return trans_choice('monitoring.share.'.$code, $count, ['count' => $count], $locale);
     }
 }

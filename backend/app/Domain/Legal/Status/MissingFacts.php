@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Status;
 
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\LegalEntity;
@@ -205,6 +206,7 @@ final class MissingFacts
             'input' => $input,
             'fact_key' => $source === RuleInputs::FROM_FACT ? ($declared['fact_key'] ?? null) : null,
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
+            'called' => self::called($declared),
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
@@ -214,6 +216,25 @@ final class MissingFacts
                 },
             ],
         ];
+    }
+
+    /**
+     * What the rule calls the thing it asks about, or what this platform calls the figure it reads.
+     *
+     * @return array{en: string, ar: ?string}|null
+     */
+    private static function called(mixed $declared): ?array
+    {
+        if (! is_array($declared)) {
+            return null;
+        }
+
+        $figure = DerivedFigure::catalogue()[$declared['derived_key'] ?? ''] ?? [];
+        $label = $declared['label'] ?? $figure['label'] ?? null;
+
+        return is_string($label) && $label !== ''
+            ? ['en' => $label, 'ar' => $declared['label_ar'] ?? (isset($declared['label']) ? null : $figure['label_ar'] ?? null)]
+            : null;
     }
 
     /** @return array{en: string, ar: string} */

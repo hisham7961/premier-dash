@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Status\StatusJudgement;
 use App\Domain\Legal\Work\WorkHolder;
@@ -137,6 +138,21 @@ final class ObligationStatusApiTest extends TestCase
     }
 
     #[Test]
+    public function every_entity_in_reach_has_a_line_of_its_own(): void
+    {
+        $row = $this->owed();
+        $other = $this->secondEntity();
+        $reader = $this->person();
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $other->id]);
+
+        $lines = collect($this->actingAs($reader)->getJson('/api/v1/legal/status')->assertOk()->json('data.entities'))->keyBy('id');
+
+        self::assertSame(1, $lines[$row->legal_entity_id]['counts']['applicable']);
+        self::assertSame(0, $lines[$other->id]['counts']['total']);
+        self::assertSame(Metric::UNAVAILABLE, $lines[$other->id]['score']['state'], 'nothing owed on record is not a share of nought');
+    }
+
+    #[Test]
     public function the_status_needs_legal_view(): void
     {
         $row = $this->owed();
@@ -205,8 +221,12 @@ final class ObligationStatusApiTest extends TestCase
             self::assertSame((int) $row->id, $item['obligations'][0]['id']);
         }
 
+        // Named as the rule names it, so that nobody is sent to look for an input's code.
+        self::assertSame(['en' => 'Staff', 'ar' => 'الموظفون'], collect($register['items'])->firstWhere('input', 'staff')['called']);
+
         $report = $this->actingAs($reader)->getJson('/api/v1/legal/status/'.$row->legal_entity_id)->assertOk()->json('data');
         self::assertSame(1, $report['counts'][LegalObligation::UNKNOWN]);
+        self::assertSame([$row->topic], $report['topics']);
         self::assertCount(2, $report['rows'][0]['missing']);
     }
 

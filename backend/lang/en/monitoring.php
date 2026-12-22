@@ -15,6 +15,16 @@ return [
     // Days ahead, inside a sentence.
     'when' => '{0} today|{1} tomorrow|[2,*] in :count days',
 
+    // What a compliance share leaves out, and why there is none.
+    'share' => [
+        'no_place' => 'No place is in scope.',
+        'no_rules_anywhere' => '{1} One place is in scope and it has no approved rules.|[2,*] :count places are in scope and none of them has approved rules.',
+        'no_rules_here' => '{1} One place in scope has no approved rules, so nothing owed there is counted.|[2,*] :count places in scope have no approved rules, so nothing owed there is counted.',
+        'none_known' => '{1} No duty is known to apply. One could not be decided either way.|[2,*] No duty is known to apply. :count could not be decided either way.',
+        'undecided' => '{1} One duty could not be decided either way, so it is not counted.|[2,*] :count duties could not be decided either way, so they are not counted.',
+        'nobody_stands_behind' => '{1} One duty rests on a rule nobody stands behind, so it cannot count as met.|[2,*] :count duties rest on rules nobody stands behind, so they cannot count as met.',
+    ],
+
     /*
      * The title of a notice about a day, ahead of it and once it has passed. It names nobody: a
      * notice is kept, and the record's own title stays behind the permission that guards it.

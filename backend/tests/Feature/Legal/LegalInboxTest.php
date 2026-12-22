@@ -187,6 +187,27 @@ final class LegalInboxTest extends TestCase
     }
 
     #[Test]
+    public function two_entities_are_read_together_and_each_day_is_counted_by_the_clock_of_its_own(): void
+    {
+        $this->travelTo('2026-12-20 20:30:00 UTC');
+        $dubai = Jurisdiction::query()->create([
+            'level' => 'country', 'code' => 'AE', 'country_code' => 'AE', 'name' => 'United Arab Emirates', 'timezone' => 'Asia/Dubai',
+        ]);
+        $second = $this->legalEntity($this->other, ['jurisdiction_id' => $dubai->id, 'name' => 'Second Fixture Ltd']);
+        $manager = $this->userWithEverything();
+        $me = $this->userWith([Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_VIEW_COMBINED], [$this->company->id, $this->other->id]);
+
+        $this->given($this->owedOn('2026-12-25'), $me, $manager, 'In Kuwait');
+        $this->given($this->duty($second, $this->place, $this->filingRule(), '2026-12-25'), $me, $manager, 'In Dubai');
+
+        // Half past eleven at night in Kuwait, and already the next day in Dubai.
+        self::assertSame(
+            ['In Kuwait' => 5, 'In Dubai' => 4],
+            collect($this->inbox($me, '?companies=all')['data'])->mapWithKeys(fn (array $row): array => [$row['title']['en'] => $row['days_left']])->sortDesc()->all(),
+        );
+    }
+
+    #[Test]
     public function whoever_holds_a_task_says_how_far_along_it_is_and_nobody_else_does(): void
     {
         $manager = $this->person([Permissions::LEGAL_MANAGE_OBLIGATIONS]);

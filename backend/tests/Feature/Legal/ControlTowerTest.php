@@ -170,7 +170,8 @@ final class ControlTowerTest extends TestCase
         self::assertSame(Metric::ESTIMATED, $score->state);
         self::assertSame(1, $score->meta['jurisdictions_without_a_pack']);
         self::assertSame(1, $score->meta['jurisdictions_covered']);
-        self::assertStringContainsString('no published pack', (string) $score->basis);
+        self::assertSame('One place in scope has no approved rules, so nothing owed there is counted.', $score->basis);
+        self::assertSame('مكان واحد ضمن النطاق بلا قواعد معتمدة، فلا يُحسب شيء مما قد يستحق فيه.', $score->basisAr);
     }
 
     #[Test]

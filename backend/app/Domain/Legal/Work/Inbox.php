@@ -87,7 +87,7 @@ final class Inbox
      */
     public function of(User $reader, array $only = []): array
     {
-        $this->entities = LegalEntity::query()->whereKey($this->context->ids())->get()->keyBy('id')->all();
+        $this->entities = LegalEntity::query()->whereKey($this->context->ids())->with('jurisdiction')->get()->keyBy('id')->all();
 
         $company = $only['company'] ?? null;
         $entity = $only['entity'] ?? null;

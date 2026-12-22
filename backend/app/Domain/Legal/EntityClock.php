@@ -29,7 +29,8 @@ final class EntityClock
     /** @return array{zone: string, from: string} */
     public function zoneOf(LegalEntity $entity): array
     {
-        return $this->zoneIn($entity->jurisdiction);
+        // The entity may come from a list that did not bring its place along.
+        return $this->zoneIn($entity->loadMissing('jurisdiction')->jurisdiction);
     }
 
     /** @return array{zone: string, from: string} */
@@ -69,7 +70,7 @@ final class EntityClock
 
         return $stated !== ''
             ? BusinessTime::zone($stated)
-            : $this->zoneIn($obligation->jurisdiction)['zone'];
+            : $this->zoneIn($obligation->loadMissing('jurisdiction')->jurisdiction)['zone'];
     }
 
     /** The calendar day it is now where this duty is owed. */

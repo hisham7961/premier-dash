@@ -47,6 +47,7 @@ final readonly class StatusReport
             'confirmed_critical' => $this->critical->findings(),
             'entities' => LegalEntity::query()
                 ->live()
+                ->with('jurisdiction')
                 ->orderBy('name')
                 ->get()
                 ->map(fn (LegalEntity $entity): array => [
@@ -86,6 +87,8 @@ final readonly class StatusReport
             'today' => $today,
             'timezone' => $zone,
             ...$this->rollUp($entity),
+            // The subjects this entity has a duty in, whatever the rows were narrowed to.
+            'topics' => $this->live($entity)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
             'rows' => $rows
                 ->with([
