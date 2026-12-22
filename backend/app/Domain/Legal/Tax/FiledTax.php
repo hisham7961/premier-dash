@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Filings\FilingContents;
@@ -70,6 +71,32 @@ final class FiledTax
         }
 
         return $found;
+    }
+
+    /**
+     * The day a return for this period was first handed in and not turned down.
+     *
+     * An amendment says more, later. It does not make the first one late.
+     */
+    public static function firstHandedInOn(LegalFiling $filing): ?string
+    {
+        $first = LegalFilingSubmission::query()
+            ->whereHas('filing', static fn ($same) => $same
+                ->where('legal_obligation_id', $filing->legal_obligation_id)
+                ->where('company_id', $filing->company_id)
+                ->whereDate('period_from', $filing->period_from->toDateString())
+                ->whereDate('period_to', $filing->period_to->toDateString())
+                ->whereIn('status', [LegalFiling::SUBMITTED, LegalFiling::ACCEPTED]))
+            ->orderBy('submitted_at')
+            ->first();
+
+        return $first instanceof LegalFilingSubmission ? self::dayOf($first, $filing) : null;
+    }
+
+    /** The day it was handed in where it is owed: an evening in one country is the next day in another. */
+    public static function dayOf(LegalFilingSubmission $submission, LegalFiling $filing): string
+    {
+        return $submission->submitted_at->setTimezone((string) ($filing->obligation?->due_timezone ?: BusinessTime::zone()))->toDateString();
     }
 
     /** @return array{0: list<string>, 1: Metric} */
