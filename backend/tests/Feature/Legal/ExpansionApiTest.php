@@ -10,6 +10,7 @@ use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Models\Currency;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
+use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -233,7 +234,129 @@ final class ExpansionApiTest extends TestCase
         self::assertStringContainsString('above the 49.0000% cap', $ownership['for_this_study']['reason']);
     }
 
+    #[Test]
+    public function a_reader_without_the_exposure_grant_is_told_a_figure_exists_and_not_that_it_is_zero(): void
+    {
+        /*
+         * R19.22. A formation cost and a renewal schedule are what it costs this business to be
+         * somewhere, which is the class of figure §4 gates wherever it appears. Withheld BY NAME,
+         * not zeroed — zero would say the place is free — and not dropped, which would say nobody
+         * had researched it. The cell's statement, conditions and date all still travel, so the
+         * reader can see a number exists and ask for the grant.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->seedCurrency();
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id,
+            'dimension' => ExpansionDimension::FORMATION_COST,
+            'statement' => 'A commercial licence and a registration fee.',
+            'statement_ar' => 'رخصة تجارية ورسم قيد.',
+            'amount' => '750.000',
+            'currency' => 'KWD',
+            'items' => [['label' => 'Licence', 'amount' => '750.000', 'currency' => 'KWD']],
+            'provenance' => 'observed',
+            'as_of' => '2026-06-01',
+            'recorded_at' => now(),
+        ]);
+
+        $id = (int) $this->actingAs($this->writer())
+            ->postJson('/api/v1/legal/expansion-studies', $this->payload())
+            ->assertCreated()
+            ->json('data.id');
+
+        // The same study, read by somebody who may open it but may not read money. A colleague
+        // cannot open a prospect study at all, so the grant is taken off the author instead.
+        $narrowed = $this->withoutTheExposureGrant();
+
+        $response = $this->actingAs($narrowed)
+            ->getJson('/api/v1/legal/expansion-studies/'.$id.'/comparison');
+
+        $response->assertOk();
+
+        $rows = collect($response->json('data.dimensions'))->keyBy('dimension');
+        $cost = $rows[ExpansionDimension::FORMATION_COST]['cells'][(string) $kuwait->id];
+
+        // Withheld by name, with the grant the reader is missing.
+        self::assertSame('unavailable', $cost['figure']['state']);
+        self::assertSame('not_permitted', $cost['figure']['reason']);
+        self::assertSame(
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+            $cost['figure']['meta']['permission'] ?? null,
+        );
+
+        // Not zero, not absent, and no trace that leaks the figure around the gate.
+        self::assertNull($cost['figure']['value']);
+        self::assertNull($cost['breakdown']);
+        self::assertStringNotContainsString('750', json_encode($cost, JSON_UNESCAPED_UNICODE) ?: '');
+
+        // And everything that is not the number still travels, so the reader knows to ask.
+        self::assertSame('A commercial licence and a registration fee.', $cost['statement']);
+        self::assertSame('2026-06-01', $cost['as_of']);
+    }
+
+    #[Test]
+    public function withholding_money_does_not_withhold_the_eligibility_answers(): void
+    {
+        // The gate is about money, and a reader without it is not a lesser reader of the law:
+        // whether they may own 100% of a company is not a financial figure.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $kuwait->id,
+            'dimension' => ExpansionDimension::FOREIGN_OWNERSHIP,
+            'statement' => 'Foreign ownership capped at 49%.',
+            'statement_ar' => 'الملكية الأجنبية مقيَّدة بنسبة 49%.',
+            'outcome' => ExpansionDimension::CAPPED,
+            'cap_percent' => '49.0000',
+            'provenance' => 'observed',
+            'as_of' => '2026-06-01',
+            'recorded_at' => now(),
+        ]);
+
+        $id = (int) $this->actingAs($this->writer())
+            ->postJson('/api/v1/legal/expansion-studies', $this->payload())
+            ->assertCreated()
+            ->json('data.id');
+
+        $narrowed = $this->withoutTheExposureGrant();
+
+        $rows = collect(
+            $this->actingAs($narrowed)
+                ->getJson('/api/v1/legal/expansion-studies/'.$id.'/comparison')
+                ->assertOk()
+                ->json('data.dimensions')
+        )->keyBy('dimension');
+
+        $cell = $rows[ExpansionDimension::FOREIGN_OWNERSHIP]['cells'][(string) $kuwait->id];
+
+        self::assertSame(ExpansionDimension::CAPPED, $cell['outcome']);
+        self::assertSame('49.0000', $cell['cap_percent']);
+        self::assertSame(ExpansionDimension::CAPPED, $cell['for_this_study']['outcome']);
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * The author, with the money grant taken away.
+     *
+     * The grant is taken off the AUTHOR rather than given to a colleague, because a colleague
+     * cannot open a prospect study at all — the readability rule and the money gate are two
+     * different walls, and this case is about the second one.
+     */
+    private function withoutTheExposureGrant(): User
+    {
+        $author = $this->writer();
+
+        $author->permissionOverrides()->sync(
+            Permission::query()
+                ->whereIn('key', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES])
+                ->pluck('id')
+                ->all(),
+        );
+
+        return $author->fresh(['permissionOverrides']);
+    }
 
     /** @return array<string, mixed> */
     private function payload(): array
@@ -309,6 +432,10 @@ final class ExpansionApiTest extends TestCase
         return $this->writer = $this->userWith([
             Permissions::LEGAL_VIEW,
             Permissions::LEGAL_MANAGE_ENTITIES,
+
+            // R19.22 puts the money cells behind this as well; a writer who could not read a
+            // formation cost would be a reader of half the thing they just created.
+            Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         ]);
     }
 }

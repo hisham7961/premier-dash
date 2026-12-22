@@ -147,7 +147,19 @@ final class ExpansionStudyController extends Controller
         }
 
         return response()->json([
-            'data' => $this->matrix->for($row, $replay['jurisdictions'], $replay['profile']),
+            /*
+             * The reader goes in, because R19.22 puts the money cells behind
+             * `legal.view_financial_exposure` as well — a formation cost and a renewal schedule are
+             * what it costs this business to be somewhere, which is the class of figure §4 gates
+             * wherever it appears. Withheld by name rather than zeroed: zero would say the place is
+             * free.
+             */
+            'data' => $this->matrix->for(
+                $row,
+                $replay['jurisdictions'],
+                $replay['profile'],
+                $this->user($request),
+            ),
         ]);
     }
 

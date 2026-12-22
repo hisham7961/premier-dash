@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
@@ -12,6 +13,7 @@ use App\Models\ExpansionFact;
 use App\Models\ExpansionStudy;
 use App\Models\Jurisdiction;
 use App\Models\LegalSourceVersion;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -62,10 +64,19 @@ final class ComparisonMatrix
     /** The reporting currency of the matrix being computed, set by {@see self::for()}. */
     private string $currency = '';
 
+    /**
+     * Whether this matrix's reader may see money at all, decided ONCE by {@see self::for()}.
+     *
+     * Once, rather than per cell: a gate asked sixteen times a column is a gate with sixteen
+     * chances to be forgotten, and the one that is forgotten is the one that publishes.
+     */
+    private bool $mayReadMoney = true;
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
         private readonly ?CostTotals $totals = null,
+        private readonly MarketRequirements $markets = new MarketRequirements,
     ) {}
 
     /**
@@ -74,10 +85,25 @@ final class ComparisonMatrix
      * @param  list<int>  $jurisdictionIds  as the replay resolved them, in the order the owner wrote
      * @return array<string, mixed>
      */
-    public function for(ExpansionStudy $study, array $jurisdictionIds, ExpansionProfile $profile): array
-    {
+    public function for(
+        ExpansionStudy $study,
+        array $jurisdictionIds,
+        ExpansionProfile $profile,
+        ?User $reader = null,
+    ): array {
         $currency = (string) $study->reporting_currency;
         $this->currency = $currency;
+
+        /*
+         * ── R19.22's money gate ──
+         *
+         * A formation cost and a renewal schedule are what it costs this business to be somewhere,
+         * and §4 puts that class of figure behind `legal.view_financial_exposure` wherever it
+         * appears. A caller passing no reader is an engine test or an internal composition, which
+         * is the only case in which the gate is open by default.
+         */
+        $this->mayReadMoney = $reader === null
+            || $reader->hasPermission(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE);
         $comparable = $this->comparableJurisdictions($jurisdictionIds);
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
@@ -146,6 +172,25 @@ final class ComparisonMatrix
     private function currencyFor(): string
     {
         return $this->currency;
+    }
+
+    /**
+     * A figure withheld by name, in the shape §4 settled on.
+     *
+     * The same three lines as `PenaltyExposure` and the tax position: the reason code a client
+     * already translates, the permission in the meta so a client can say which grant is missing,
+     * and the sentence in both languages. Not a shared helper, for the reason stated there — the
+     * one thing worse than three copies of four lines is a `Metric` factory that takes a permission
+     * and so invites being called from a place that has not decided whether the reader holds it.
+     */
+    private static function withheld(string $permission): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the '.$permission.' permission.',
+            ['permission' => $permission],
+            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+        );
     }
 
     /**
@@ -286,6 +331,16 @@ final class ComparisonMatrix
         $shape = $spec['shape'];
         $isFigure = $shape === ExpansionDimension::MONEY && $fact?->hasMoney() === true;
 
+        /*
+         * ── R19.22's money gate, applied ──
+         *
+         * A reader without the grant still gets the cell: its statement, its conditions, its
+         * as-of date, whether an expert is needed. Only the figure is withheld, BY NAME, so they
+         * can see a number exists and ask for the grant. Zeroing it would say the place is free,
+         * and dropping the cell would say nobody had researched it.
+         */
+        $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney;
+
         return [
             'dimension' => $dimension,
             'statement' => $fact?->statement,
@@ -293,7 +348,11 @@ final class ComparisonMatrix
 
             // Only where there is money. A permission forced through a Metric would be publishing
             // "permitted" as though it were a quantity.
-            'figure' => $isFigure ? $figure : null,
+            'figure' => match (true) {
+                $withheld => self::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+                $isFigure => $figure,
+                default => null,
+            },
 
             /*
              * An eligibility dimension answers one of four words and never prose — R19.11. The
@@ -327,7 +386,11 @@ final class ComparisonMatrix
              * cell whose rate is missing is a cell with a reason and no figure, and a client that
              * read only `figure` would print nothing at all.
              */
-            'unavailable' => $figure->isAvailable() || $figure->isRange() ? null : $figure,
+            'unavailable' => match (true) {
+                $withheld => self::withheld(Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE),
+                $figure->isAvailable() || $figure->isRange() => null,
+                default => $figure,
+            },
 
             // What this dimension is, so the column can be headed without a second dictionary.
             'label' => $spec['en'],
@@ -360,7 +423,18 @@ final class ComparisonMatrix
              * built from items is only as current as its OLDEST item. A reader takes a single
              * figure's date to be a single date, so the trace names every item with its own.
              */
-            'breakdown' => $shape === ExpansionDimension::MONEY
+            /*
+             * ── Narrowed to the markets this study declares (R19.14) ──
+             *
+             * A cell listing every trade requirement a jurisdiction has would be the same list for
+             * every study, and a reader comparing two places would be comparing two complete legal
+             * systems rather than two answers to their own question. Each surviving requirement
+             * names the market that triggered it, because "a certificate of origin is required" is
+             * actionable only once you know which destination requires it.
+             */
+            'for_these_markets' => $this->markets->for($dimension, $fact, $profile),
+
+            'breakdown' => $shape === ExpansionDimension::MONEY && ! $withheld
                 ? ($this->totals ?? new CostTotals($this->converter))->for($fact, $this->currencyFor())
                 : null,
         ];

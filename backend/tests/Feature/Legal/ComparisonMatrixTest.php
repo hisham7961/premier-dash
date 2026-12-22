@@ -639,6 +639,97 @@ final class ComparisonMatrixTest extends TestCase
         self::assertNotNull($this->cellOf($matrix, ExpansionDimension::FORMATION_COST, $kuwait)['breakdown']);
     }
 
+    #[Test]
+    public function a_trade_requirement_names_the_market_that_triggered_it(): void
+    {
+        /*
+         * R19.14's second clause, which is what makes the first useful. "A certificate of origin is
+         * required" is actionable only once you know which destination requires it — and a cell
+         * listing every trade requirement a jurisdiction has would be the same list for every study.
+         */
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::IMPORT_EXPORT, [
+            'applicability' => ['requirements' => [
+                ['statement' => 'An import licence is required.', 'statement_ar' => 'يلزم ترخيص استيراد.', 'markets' => []],
+                ['statement' => 'A certificate of origin is required.', 'statement_ar' => 'تلزم شهادة منشأ.', 'markets' => ['AE']],
+                ['statement' => 'Halal certification is required.', 'statement_ar' => 'تلزم شهادة حلال.', 'markets' => ['SA', 'MY']],
+            ]],
+        ]);
+
+        // The study targets AE only.
+        $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::IMPORT_EXPORT, $kuwait);
+        $trade = $cell['for_these_markets'];
+
+        self::assertSame(['AE'], $trade['markets']);
+        self::assertCount(2, $trade['requirements']);
+
+        // The one about the jurisdiction itself is kept whatever the markets are.
+        self::assertTrue($trade['requirements'][0]['applies_to_all_markets']);
+        self::assertNull($trade['requirements'][0]['triggered_by']);
+
+        // And the one that survived the filter names what triggered it.
+        self::assertSame(['AE'], $trade['requirements'][1]['triggered_by']);
+        self::assertFalse($trade['requirements'][1]['applies_to_all_markets']);
+
+        /*
+         * The unmatched one is set aside and COUNTED with the markets it names, so a reader
+         * widening their markets does so informed rather than discovering there was more to read
+         * by changing the study and watching the cell grow.
+         */
+        self::assertSame(1, $trade['set_aside']);
+        self::assertSame(['MY', 'SA'], $trade['set_aside_markets']);
+    }
+
+    #[Test]
+    public function a_trade_cell_changes_when_the_markets_change(): void
+    {
+        // R19.14's own test: the same jurisdiction, the same cell, a different study.
+        $kuwait = $this->jurisdiction('KW', 'active');
+
+        $this->fact($kuwait, ExpansionDimension::DOMESTIC_AND_INTERNATIONAL_SALES, [
+            'applicability' => ['requirements' => [
+                ['statement' => 'Distance-selling registration.', 'statement_ar' => 'قيد البيع عن بُعد.', 'markets' => ['AE']],
+                ['statement' => 'A local agent is required.', 'statement_ar' => 'يلزم وكيل محلي.', 'markets' => ['SA']],
+            ]],
+        ]);
+
+        $toTheEmirates = $this->cellOf(
+            $this->matrix($this->studyWithProfile(['target_markets' => ['AE']])),
+            ExpansionDimension::DOMESTIC_AND_INTERNATIONAL_SALES,
+            $kuwait,
+        );
+
+        $toSaudi = $this->cellOf(
+            $this->matrix($this->studyWithProfile(['target_markets' => ['SA']])),
+            ExpansionDimension::DOMESTIC_AND_INTERNATIONAL_SALES,
+            $kuwait,
+        );
+
+        self::assertSame(
+            'Distance-selling registration.',
+            $toTheEmirates['for_these_markets']['requirements'][0]['statement'],
+        );
+        self::assertSame(
+            'A local agent is required.',
+            $toSaudi['for_these_markets']['requirements'][0]['statement'],
+        );
+    }
+
+    #[Test]
+    public function a_dimension_that_does_not_depend_on_markets_carries_no_market_narrowing(): void
+    {
+        // Publishing an empty market block beside a formation cost would invite a client to draw a
+        // market filter for a fee schedule.
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::BANKING);
+
+        $matrix = $this->matrix($this->study());
+
+        self::assertNull($this->cellOf($matrix, ExpansionDimension::BANKING, $kuwait)['for_these_markets']);
+        self::assertNotNull($this->cellOf($matrix, ExpansionDimension::IMPORT_EXPORT, $kuwait)['for_these_markets']);
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     /** @param list<int>|null $jurisdictionIds */

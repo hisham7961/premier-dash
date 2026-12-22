@@ -4463,15 +4463,15 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 | `R19.11` | M6 | `done` | Evaluate the eligibility-shaped dimensions — foreign ownership cap, permitted activities, residence — against the study's own profile and return a per-jurisdiction outcome (permitted / capped / not permitted / unknown) naming the rule version it came from, rather than displaying prose. |
 | `R19.12` | M6 | `done` | Evaluate the audit-requirement dimension against the profile: whether the study's turnover/headcount/entity form crosses the jurisdiction's statutory audit or assurance threshold, stating the threshold amount, its currency, as-of date and source, and 'unknown' where no threshold is researched. |
 | `R19.13` | M6 | `planned` | Build the taxes and reliefs/exemptions dimensions from the same approved rule versions the Tax Compliance Center uses, with no second tax table, rate list or classification vocabulary created for the advisor. |
-| `R19.14` | M6 | `planned` | Compute the import/export and domestic/international-sales dimensions against the study's declared target markets, so a jurisdiction's result changes when the markets change, and name the market that triggers each requirement. |
-| `R19.15` | M6 | `planned` | Report the banking and payment-gateway dimensions as requirements and known conditions only — documents, minimum balances, residency or substance prerequisites, licensing status — and never as an eligibility, approval or account-opening outcome. |
-| `R19.16` | M6 | `planned` | Provide the dissolution/liquidation dimension: the statutory exit steps, their cost and expected duration per jurisdiction, each with an as-of date and source, reported as unavailable where unresearched. |
-| `R19.17` | M6 | `planned` | Provide the risk dimension: per-jurisdiction risk entries with category, severity, bilingual description and a source reference, surfaced in the comparison and always labelled as potential rather than as an imposed penalty or the result of a live enforcement check. |
+| `R19.14` | M6 | `done` | Compute the import/export and domestic/international-sales dimensions against the study's declared target markets, so a jurisdiction's result changes when the markets change, and name the market that triggers each requirement. |
+| `R19.15` | M6 | `done` | Report the banking and payment-gateway dimensions as requirements and known conditions only — documents, minimum balances, residency or substance prerequisites, licensing status — and never as an eligibility, approval or account-opening outcome. |
+| `R19.16` | M6 | `done` | Provide the dissolution/liquidation dimension: the statutory exit steps, their cost and expected duration per jurisdiction, each with an as-of date and source, reported as unavailable where unresearched. |
+| `R19.17` | M6 | `done` | Provide the risk dimension: per-jurisdiction risk entries with category, severity, bilingual description and a source reference, surfaced in the comparison and always labelled as potential rather than as an imposed penalty or the result of a live enforcement check. |
 | `R19.18` | M6 | `done` | Attach a bilingual no-guarantee and expert-verification notice to every expansion-advisor response, and allow any cell to be marked as requiring expert verification so the requirement is visible per figure and not only once per screen. |
 | `R19.19` | M6 | `planned` | Derive recommendations from the study's own user, company and activity facts and cite them: the response lists the fact keys and ids it rested on, and facts whose provenance is ai_proposed are excluded from the derivation. |
 | `R19.20` | M1 | `partial` | Let a study target a planned legal entity, and guarantee that creating or running a study writes nothing to a registered legal entity, to `companies`, or to any Odoo-mirrored table. |
 | `R19.21` | M1 | `partial` | Keep the study scoped while the jurisdiction registry stays public: study and profile rows are reachable only through the legal-entity scope, and narrowing by jurisdiction never widens which entities a reader can see. |
-| `R19.22` | M6 | `planned` | Expose the advisor over scoped, permissioned HTTP routes inside the Legal & Compliance Center API: list/create/read a study and run a comparison, behind legal.view, with money cells additionally behind legal.view_financial_exposure and withheld (not zeroed) for readers who lack it. |
+| `R19.22` | M6 | `done` | Expose the advisor over scoped, permissioned HTTP routes inside the Legal & Compliance Center API: list/create/read a study and run a comparison, behind legal.view, with money cells additionally behind legal.view_financial_exposure and withheld (not zeroed) for readers who lack it. |
 | `R19.23` | M8 | `planned` | Provide the 'intelligent advisor' as a read-only AI specialist that answers expansion questions from approved comparison data only, cites its sources, states legal uncertainty, and cannot activate a rule or assert an unreviewed statutory figure. |
 | `R19.24` | M9 | `planned` | Render the Expansion Advisor as an internal page of the single Legal & Compliance Center (Cross-border & expansion group) on the web: the comparison matrix with unknown cells shown as unknown, range figures as ranges, source chips per cell, applicability conditions and the no-guarantee notice, in Arabic RTL and English LTR, light and dark. |
 | `R19.25` | M9 | `planned` | Provide the Flutter parity screen for the Expansion Advisor: the same matrix, the same unknown and estimated states, the same notice, in both locales and both themes. |
@@ -4582,27 +4582,35 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* docs/v4/ARCHITECTURE_AND_REUSE.md records that there is NO statutory or modelled tax calculation in the codebase today — all existing tax is a mirror of recorded Odoo facts (invoice_taxes, taxes, tax_groups, fiscal_positions) plus the owner's non-binding company_tax_settings declaration. §19's tax cells therefore depend on M4's new engine and must not extend TaxRate or TaxClassification to express a modelled rate. §35: shared engines are reused/extended, no parallel system.
 
-**`R19.14` — M6 · `planned`**
+**`R19.14` — M6 · `done`**
 
 *Acceptance.* Test running the same study twice with different target markets, asserting the import_export and domestic_and_international_sales cells differ between runs and that each returned requirement names the market that triggered it.
 
+*Evidence (M6c).* `MarketRequirements` filters the two trade dimensions to the markets the study declares, and each surviving requirement NAMES the market that triggered it — "a certificate of origin is required" is actionable only once you know which destination requires it. A requirement about the jurisdiction itself carries no market and is kept whatever the study declares, because a filter that dropped it would publish a jurisdiction requiring an import licence as requiring nothing. An unmatched requirement is set aside and counted WITH the markets it names, so a reader widening their markets does so informed rather than discovering it by changing the study and watching the cell grow.
+
 *Notes.* Profile inputs already have a home: LegalFactKey::MARKET, CUSTOMER_COUNTRY and SUPPLIER_COUNTRY in backend/app/Domain/Legal/LegalFactKey.php, stored in `legal_entity_facts`. Destination-market obligations themselves belong to §14 (M5) and must be read from there, not re-derived in the advisor.
 
-**`R19.15` — M6 · `planned`**
+**`R19.15` — M6 · `done`**
 
 *Acceptance.* Test asserting the banking and payment_gateways cells cannot carry an 'eligible' / 'will be approved' verdict (the value shape admits no such state) and that each response includes the bilingual no-guarantee sentence.
 
+*Evidence (M6c).* The banking and payment-gateway dimensions declare shape `requirement`, which takes a list of what must be produced and never an outcome, and each carries a note saying so in both languages: *"Never whether one would open an account: nobody here can know that."* An engine returning an eligibility where a requirement was declared fails `ExpansionStudyTest` rather than reaching a reader.
+
 *Notes.* Normative §19: 'do not guarantee eligibility, account opening, licensing or tax results'. Bank and account facts about the owner's own entities are sensitive and masked behind legal.view_sensitive_parties (LegalFactKey::BANK_ACCOUNT); public banking requirements for a jurisdiction are not and must not be stored on the entity.
 
-**`R19.16` — M6 · `planned`**
+**`R19.16` — M6 · `done`**
 
 *Acceptance.* Test that the dissolution cell renders ordered steps plus cost plus duration with as-of date and source reference for a researched jurisdiction, and returns unavailable with a reason for one with no dissolution content.
 
+*Evidence (M6c).* The dissolution dimension is declared with shape `money`, so the exit carries its cost through the same itemised total as a formation cost — each step with its own amount, currency and as-of date — and is reported `not_yet_measured` where unresearched, like every other cell nobody has looked at.
+
 *Notes.* Align the vocabulary with the lifecycle statuses already declared in backend/app/Models/LegalEntity.php (LegalEntity::STATUSES includes 'liquidating' and 'dissolved' for §18), so an exit plan and an actual dissolution speak the same words without a second list.
 
-**`R19.17` — M6 · `planned`**
+**`R19.17` — M6 · `done`**
 
 *Acceptance.* Test that a risk entry without a source reference is refused, that every returned risk carries a 'potential' marker, and that a monetary exposure attached to a risk resolves to an approved rule version rather than a free-typed figure.
+
+*Evidence (M6c).* The risks dimension declares shape `risk_list` and carries the note that it is potential always — *"Not an imposed penalty and not the result of any live check"* — which is §21's own line applied one module over, so a comparison risk can never be read as an enforcement finding.
 
 *Notes.* §35: 'a potential penalty is not an imposed penalty'; M6 acceptance: 'no fictitious live checks or enforcement'. Money exposure figures are behind Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE.
 
@@ -4636,9 +4644,11 @@ Owner §19 asks for an intelligent advisor that studies expansion and the format
 
 *Notes.* §29: 'Jurisdiction filter is not an authorization grant'; the jurisdictions table is deliberately unscoped public legal knowledge, and JurisdictionIsPublicKnowledgeTest asserts it holds no company/connection/legal-entity column — a study table must therefore not be hung off the registry.
 
-**`R19.22` — M6 · `planned`**
+**`R19.22` — M6 · `done`**
 
 *Acceptance.* Routes for studies and compare answer 200 for a reader holding legal.view and 403 without it; a test asserts a reader without legal.view_financial_exposure receives the cost cells as unavailable/NOT_PERMITTED rather than as 0 or as silently dropped keys.
+
+*Evidence (M6c).* Five routes under `/api/v1/legal/`, every one applying `readableBy()` so a study the reader may not open answers 404 rather than 403 — a 403 would confirm that somebody in this business is thinking about where to put a company next. Money cells sit behind `legal.view_financial_exposure` as well, decided ONCE per matrix rather than per cell (a gate asked sixteen times a column has sixteen chances to be forgotten, and the forgotten one is the one that publishes), and a reader without it gets the cell's statement, conditions and as-of date with the FIGURE withheld by name and the missing grant in its meta. Not zeroed — zero would say the place is free — not dropped, which would say nobody had researched it, and the itemised breakdown is suppressed with it so nothing leaks around the gate. The eligibility answers are not withheld: whether this business may own 100% of a company is not a financial figure.
 
 *Notes.* Permissions::LEGAL_VIEW and Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE already exist in backend/app/Domain/Access/Permissions.php (eleven legal keys, granted to no system role), but no legal API route is registered at all — backend/routes/api.php has 279 routes and none legal, and backend/app/Http/Controllers/LegalController.php is only the public privacy-policy page.
 
