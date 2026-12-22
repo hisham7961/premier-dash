@@ -11,6 +11,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 
 /**
@@ -115,7 +116,11 @@ final class TradeScenario implements ScenarioBlocks
         ?string $currency,
         array $limits,
     ): array {
-        $decision = ScenarioRates::decide(ScenarioRates::ofTax($run->read($place, [RuleOutcome::RATE], $supposed), TaxType::VAT));
+        $readings = $run->read(
+            $place, [RuleOutcome::RATE], $supposed,
+            about: static fn (LegalRuleVersion $version): bool => ! ChargeBasis::isAtTheBorder($version->outcome['basis'] ?? null),
+        );
+        $decision = ScenarioRates::decide(ScenarioRates::ofTax($readings, TaxType::VAT));
         $line = null;
 
         if ($decision['reading'] === null || $sales === null || $currency === null) {
@@ -278,7 +283,7 @@ final class TradeScenario implements ScenarioBlocks
         $onImports = array_values(array_filter(
             ScenarioRates::ofTax($rates, TaxType::VAT),
             static fn (RuleReading $r): bool => $r->isAbout('import')
-                || in_array($r->outcome()['basis'] ?? null, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true),
+                || ChargeBasis::isAtTheBorder($r->outcome()['basis'] ?? null),
         ));
 
         $decision = ScenarioRates::decide($onImports);
@@ -297,7 +302,7 @@ final class TradeScenario implements ScenarioBlocks
             )), null];
         }
 
-        if (! in_array($on, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true)) {
+        if (! ChargeBasis::isAtTheBorder($on)) {
             return [$this->component($place, 'import_tax', $label, SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The rule states a rate and not what it is charged on, so no amount is worked out.',

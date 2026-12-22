@@ -190,6 +190,41 @@ final class ScenarioTypesTest extends TestCase
         self::assertStringContainsString('is unknown', $silent['note']);
     }
 
+    /** Two shapes of one business turn on the business: on its rates, and on no box of goods. */
+    #[Test]
+    public function what_goods_are_charged_at_a_border_does_not_leave_a_choice_of_shape_open(): void
+    {
+        $code = fn (string $value): array => [
+            ['compare' => ['input' => 'classification_code', 'op' => '=', 'value' => $value]],
+            ['classification_code' => $this->supplied('string')],
+        ];
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.duty.dressings' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], ...$code('3005.90')],
+            'customs.duty.zone' => [
+                RuleOutcome::RATE, ['rate' => '0', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'],
+                ['compare' => ['input' => 'entity_form', 'op' => '=', 'value' => 'FZE']],
+                ['entity_form' => $this->supplied('string')],
+            ],
+        ]);
+        $this->pack($this->here, 'corporate_tax', [
+            'corporate_tax.small' => [
+                RuleOutcome::RATE, ['rate' => '0', 'unit' => 'percent', 'tax' => 'corporate_income', 'basis' => 'taxable_profit'],
+                ['compare' => ['input' => 'headcount', 'op' => '<', 'value' => 10]],
+                ['headcount' => $this->supplied('integer')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_BRANCH, ['jurisdiction_ids' => [$this->here->id]]);
+        $rows = array_column($answer['comparisons'][0]['rows'], 'effect', 'rule_key');
+
+        self::assertArrayNotHasKey('customs.duty.dressings', $rows);
+        self::assertSame(ScenarioComparison::NOT_SETTLED, $rows['customs.duty.zone'], 'a charge that reads the form of the company is about the company');
+
+        // Everything left open is a question its author can answer.
+        self::assertSame(ScenarioComparison::NOT_SETTLED, $rows['corporate_tax.small']);
+        self::assertEqualsCanonicalizing(['entity_form', 'headcount'], array_column($answer['open_questions'], 'input'));
+    }
+
     // ─────────────────────── another activity and another legal form ──────────────────────────
 
     #[Test]
@@ -280,6 +315,11 @@ final class ScenarioTypesTest extends TestCase
         $rules = $this->pack($this->here, 'value_added_tax', [
             'vat.registration' => [RuleOutcome::REGISTRATION_THRESHOLD, ['amount' => '100000', 'unit' => 'currency:AED', 'measured_over' => 'rolling_12_months']],
             'vat.standard' => [RuleOutcome::RATE, ['rate' => '7', 'unit' => 'percent', 'tax' => 'vat']],
+        ]);
+
+        // What importing them is charged is another tax on another value, and does not contest it.
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.import_tax' => [RuleOutcome::RATE, ['rate' => '3', 'unit' => 'percent', 'tax' => 'vat', 'basis' => 'customs_value_plus_duty']],
         ]);
 
         $planner = $this->planner($this->companyIds);

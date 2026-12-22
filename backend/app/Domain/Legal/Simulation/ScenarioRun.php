@@ -106,6 +106,7 @@ final class ScenarioRun
      * @param  list<string>  $kinds
      * @param  LegalEntity|null  $entity  whose record answers what nobody supposed, if it is about one
      * @param  bool  $asks  whether an unsettled rule should become a question to the author
+     * @param  (Closure(LegalRuleVersion): bool)|null  $about  the rules this question is about, where it is not every one
      * @return list<RuleReading>
      */
     public function read(
@@ -114,6 +115,7 @@ final class ScenarioRun
         Supposition $supposition,
         ?LegalEntity $entity = null,
         bool $asks = true,
+        ?Closure $about = null,
     ): array {
         $evidence = new SupposedEvidence(
             $supposition,
@@ -133,6 +135,10 @@ final class ScenarioRun
         $readings = [];
 
         foreach ($settled['governing'] as [$rule, $version]) {
+            if ($about !== null && ! $about($version)) {
+                continue;
+            }
+
             $this->versions[(int) $version->id] = $version;
             $answers = $evidence->for($version);
 
