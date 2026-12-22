@@ -12,6 +12,7 @@ import 'change_screen.dart';
 import 'duty_screen.dart';
 import 'inbox_screen.dart';
 import 'legal_modules.dart';
+import 'monitoring_screen.dart';
 import 'paper_pieces.dart';
 import 'source_screen.dart';
 
@@ -53,15 +54,21 @@ Widget? _namedAt(Uri address, AuthController auth, FiltersController filters) {
     return InboxScreen(auth: auth, filters: filters, task: task);
   }
 
-  final named = RegExp(r'^(/legal/.+)/(\d+)$').firstMatch(address.path);
-  if (named == null) return null;
-
-  final id = int.parse(named[2]!);
   final desk = Desk(
     auth: auth,
     filters: filters,
     entity: {'id': int.tryParse(address.queryParameters['entity'] ?? '')},
   );
+  // What was looked at belongs to one entity, so without its name there is only the list.
+  final subject = address.queryParameters['subject'] ?? '';
+  if (address.path == LegalModule.monitoring.address && subject.isNotEmpty) {
+    return desk.entity['id'] == null ? null : SubjectScreen(desk: desk, subject: subject);
+  }
+
+  final named = RegExp(r'^(/legal/.+)/(\d+)$').firstMatch(address.path);
+  if (named == null) return null;
+
+  final id = int.parse(named[2]!);
 
   return switch (named[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),

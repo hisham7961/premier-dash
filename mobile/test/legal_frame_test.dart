@@ -51,7 +51,6 @@ class _FakeStore extends SecureStore {
 
 /// Pages the web has and this app is still to get. V4 is not finished while a name stands here.
 const _stillToCome = {
-  'monitoring',
   'industries',
   'products',
   'crossBorder',

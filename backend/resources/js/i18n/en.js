@@ -1559,6 +1559,7 @@ export default {
             moreCompanies: { one: '1 more withheld from you', other: '{n} more withheld from you' },
             none: 'Nobody has looked at this yet',
             noneBody: 'Its first look is still to come.',
+            howItWorks: 'How a look works',
             howRead: 'A look reads the records of the entity as they stand and changes none of them.',
             howNew: 'What is new was not there at the look before.',
             howTold: 'A notice that was written is not one that arrived, so the two are counted apart.',
