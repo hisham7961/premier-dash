@@ -233,6 +233,36 @@ final class Permissions
 
     public const ADMIN_MANAGE_SETTINGS = 'admin.manage_settings';
 
+    /**
+     * Read the platform's own faults, in the error explorer.
+     *
+     * Separate from `admin.view_sync_health`, which is about the Odoo mirror, because a fault in
+     * the platform and a stale dataset are different questions asked by different people. Sensitive
+     * on purpose: a fault's title is a scrubbed message, but the ROUTE and the person who hit it
+     * say which screen somebody was on and who was looking at it.
+     */
+    public const ADMIN_VIEW_ERRORS = 'admin.view_errors';
+
+    /**
+     * Triage a fault: acknowledge it, resolve it, set it aside.
+     *
+     * Its own key rather than folded into reading, because moving a fault to `ignored` is how a
+     * live problem stops appearing on the screen that is meant to show live problems — and that is
+     * not something every reader of the explorer should be able to do.
+     */
+    public const ADMIN_TRIAGE_ERRORS = 'admin.triage_errors';
+
+    /**
+     * Connect this platform to an outside service, and decide what may be sent to it.
+     *
+     * The highest-consequence key in the administrative group and marked sensitive accordingly:
+     * whoever holds it can turn on an outbound flow of this platform's error reports, and widen
+     * what those reports may carry. Deliberately NOT `admin.manage_settings` — a person who may set
+     * a default currency is not thereby a person who may decide that customer data leaves the
+     * building.
+     */
+    public const ADMIN_MANAGE_INTEGRATIONS = 'admin.manage_integrations';
+
     /** Ask the AI questions. Separate from configuring it, which is an owner's decision. */
     public const AI_USE = 'ai.use';
 
@@ -553,6 +583,9 @@ final class Permissions
             self::ADMIN_VIEW_SYNC_HEALTH => ['admin', 'View sync health', 'عرض حالة المزامنة', false, 'Sync history, freshness and errors.', 'سجل المزامنة وحداثة البيانات وأخطاؤها.'],
             self::ADMIN_VIEW_AUDIT_LOG => ['admin', 'View audit log', 'عرض سجل التدقيق', true, 'Who did what, and when.', 'من فعل ماذا، ومتى.'],
             self::ADMIN_MANAGE_SETTINGS => ['admin', 'Manage settings', 'إدارة الإعدادات', false, 'Application settings and defaults.', 'إعدادات التطبيق وقيمه الافتراضية.'],
+            self::ADMIN_VIEW_ERRORS => ['admin', 'View errors', 'عرض الأعطال', true, 'The platform\'s own faults, grouped, with the screen each one happened on.', 'أعطال المنصة نفسها، مجمَّعة، مع الشاشة التي وقع فيها كل عطل.'],
+            self::ADMIN_TRIAGE_ERRORS => ['admin', 'Triage errors', 'فرز الأعطال', true, 'Acknowledge, resolve or set aside a fault.', 'الإقرار بعطل أو حلّه أو تنحيته.'],
+            self::ADMIN_MANAGE_INTEGRATIONS => ['admin', 'Manage outside services', 'إدارة الخدمات الخارجية', true, 'Connect monitoring and sign-in providers, and decide what may be sent to them.', 'ربط خدمات المراقبة وتسجيل الدخول، وتحديد ما يجوز إرساله إليها.'],
 
             self::AI_USE => ['ai', 'Ask the AI', 'سؤال الذكاء الاصطناعي', false, 'Ask business questions in the AI assistant.', 'طرح أسئلة عن العمل على المساعد الذكي.'],
             self::AI_USE_ATTACHMENTS => ['ai', 'Use AI attachments', 'استخدام مرفقات الذكاء الاصطناعي', false, 'Attach a file to a question and have the assistant read it, and open a file already attached. The route by which a document the platform never mirrored from Odoo is read by a model.', 'إرفاق ملف بالسؤال ليقرأه المساعد، وفتح ملف مرفَق من قبل. وهو السبيل الذي يقرأ به النموذج مستنداً لم يُنسَخ إلى هذه المنصة من أودو.'],

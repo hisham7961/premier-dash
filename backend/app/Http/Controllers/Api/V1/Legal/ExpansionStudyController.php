@@ -9,6 +9,7 @@ use App\Domain\Legal\Expansion\ExpansionDimension;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Http\Controllers\Controller;
+use App\Models\Currency;
 use App\Models\ExpansionStudy;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -200,7 +201,10 @@ final class ExpansionStudyController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'title_ar' => ['required', 'string', 'max:255'],
             'legal_entity_id' => ['sometimes', 'nullable', 'integer'],
-            'reporting_currency' => ['required', 'string', 'size:3'],
+            // Through `Currency::codeRules()`, so a study cannot be saved in a currency this
+            // platform has no rates for — the comparison would refuse every money cell and the
+            // owner would learn that only after running it.
+            'reporting_currency' => ['required', ...Currency::codeRules()],
             'jurisdiction_ids' => ['required', 'array', 'min:2'],
             'jurisdiction_ids.*' => ['integer'],
 

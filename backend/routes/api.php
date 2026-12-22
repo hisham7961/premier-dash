@@ -47,11 +47,11 @@ use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
-use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
+use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
-use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
@@ -62,6 +62,8 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\Platform\ErrorExplorerController;
+use App\Http\Controllers\Api\V1\Platform\IntegrationController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\ReorderController;
@@ -2008,6 +2010,59 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::get('audit-log', [AuditLogController::class, 'index'])
                     ->middleware('permission:admin.view_audit_log')->name('audit-log');
+
+                /*
+                |------------------------------------------------------------------------------
+                | Outside services, and this platform's own faults — V4-OPS
+                |------------------------------------------------------------------------------
+                |
+                | The owner asked to connect monitoring from the dashboard rather than from a
+                | server file, which is also their own standing rule: ordinary users are not sent
+                | to edit environment variables when a secure administrative workflow exists.
+                |
+                | `admin.manage_integrations` rather than `admin.manage_settings`, deliberately.
+                | Whoever holds it can turn on an outbound flow of this platform's error reports
+                | and widen what those reports may carry — a person who may set a default currency
+                | is not thereby a person who may decide that data leaves the building.
+                |
+                | Reading faults and triaging them are two keys, because moving a fault to
+                | `ignored` is how a live problem stops appearing on the screen meant to show live
+                | problems.
+                */
+                Route::prefix('integrations')->name('integrations.')
+                    ->middleware('permission:admin.manage_integrations')
+                    ->group(function (): void {
+                        Route::get('/', [IntegrationController::class, 'index'])->name('index');
+                        Route::put('{provider}', [IntegrationController::class, 'update'])->name('update');
+                        Route::put('{provider}/enabled', [IntegrationController::class, 'setEnabled'])->name('enabled');
+                        Route::put('{provider}/privacy', [IntegrationController::class, 'setPrivacy'])->name('privacy');
+
+                        // Proves the connection by using it, and says so: a test event reaches the
+                        // owner's monitoring project, carrying no business data at all.
+                        Route::post('{provider}/verify', [IntegrationController::class, 'verify'])->name('verify');
+                    });
+
+                Route::prefix('errors')->name('errors.')->group(function (): void {
+                    Route::get('/', [ErrorExplorerController::class, 'index'])
+                        ->middleware('permission:admin.view_errors')->name('index');
+                    Route::get('{group}', [ErrorExplorerController::class, 'show'])
+                        ->middleware('permission:admin.view_errors')->whereNumber('group')->name('show');
+                    Route::put('{group}/state', [ErrorExplorerController::class, 'triage'])
+                        ->middleware('permission:admin.triage_errors')->whereNumber('group')->name('triage');
+                });
             });
+
+        /*
+         * A client reporting its own crash.
+         *
+         * Outside the administrative group on purpose: a browser or a handset telling us its screen
+         * broke needs no permission, and requiring one would mean the faults that go unreported are
+         * exactly the ones hitting people with the least access. Rate limited instead, because an
+         * endpoint that writes a row per call is one a loop can fill a table with — and the payload
+         * is scrubbed server-side whatever the client did.
+         */
+        Route::post('client-errors', [ErrorExplorerController::class, 'report'])
+            ->middleware('throttle:30,1')
+            ->name('client-errors.report');
     });
 });

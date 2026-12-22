@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Domain\Access\CombinedScopeNotPermitted;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Platform\ErrorCapture;
 use App\Http\Middleware\ApiContract;
 use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
@@ -107,6 +109,80 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        /*
+         * Every unexpected fault is recorded in this platform's own store, which is what the
+         * dashboard's error explorer reads.
+         *
+         * `report` rather than `render`, because a fault that never produces a response — one
+         * thrown in a queued job or by the scheduler — still has to be seen, and those are the
+         * faults nobody is looking at a screen for.
+         *
+         * What is NOT recorded is everything this handler already turns into a deliberate answer:
+         * a validation failure, an unauthenticated request, a 404. Those are the API working, and
+         * an explorer in which they are 99% of the rows is an explorer nobody opens. The filter is
+         * the same list the renderer matches on, inverted.
+         */
+        $exceptions->report(function (Throwable $e): void {
+            if ($e instanceof ValidationException
+                || $e instanceof AuthenticationException
+                || $e instanceof AuthorizationException
+                || $e instanceof InvalidAnalyticsQuery
+                || $e instanceof CombinedScopeNotPermitted
+                || $e instanceof ModelNotFoundException
+                || $e instanceof NotFoundHttpException) {
+                return;
+            }
+
+            // A 4xx the caller caused is their mistake; a 5xx is ours. `HttpExceptionInterface`
+            // covers both, so the status decides.
+            if ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500) {
+                return;
+            }
+
+            try {
+                $request = request();
+                $isHttp = app()->runningInConsole() === false;
+
+                /*
+                 * Which company's screen it happened on, where a scope has been resolved. A
+                 * combined view resolves to several and the first is not the answer, so the company
+                 * travels only when there is exactly one — absent rather than wrong otherwise.
+                 */
+                $companyId = null;
+
+                if ($isHttp && app()->resolved(CompanyContext::class)) {
+                    $scope = app(CompanyContext::class);
+                    $companyId = $scope->isSingle() ? ($scope->ids()[0] ?? null) : null;
+                }
+
+                app(ErrorCapture::class)->exception(
+                    $e,
+
+                    // Which surface: an HTTP request is the API, a command is the scheduler or a
+                    // worker. Told apart by the runtime rather than guessed, because a fault in a
+                    // nightly job and the same fault in a request are different problems.
+                    surface: $isHttp ? 'api' : (app()->runningConsoleCommand('queue:work') ? 'worker' : 'scheduler'),
+                    user: $isHttp ? $request->user() : null,
+                    /*
+                     * Which company's screen it happened on, where a scope has been resolved. A
+                     * combined view resolves to several, and the first is not the answer — so the
+                     * company travels only when there is exactly one, and is absent rather than
+                     * wrong otherwise.
+                     */
+                    companyId: $isHttp ? $companyId : null,
+                    context: $isHttp ? [
+                        'route' => $request->route()?->getName() ?? $request->path(),
+                        'method' => $request->method(),
+                    ] : [],
+                );
+            } catch (Throwable) {
+                /*
+                 * Silent, deliberately. A reporter that throws inside the exception handler turns
+                 * one fault into two and loses the first — and the first is the one somebody needs.
+                 */
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

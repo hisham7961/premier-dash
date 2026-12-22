@@ -361,6 +361,10 @@ final class ExpansionApiTest extends TestCase
     /** @return array<string, mixed> */
     private function payload(): array
     {
+        // The reporting currency now goes through `Currency::codeRules()`, so a study cannot name
+        // one this platform has no rates for — which means every case needs it on the books.
+        $this->seedCurrency();
+
         return [
             'title' => 'Going east',
             'title_ar' => 'التوسع شرقاً',
