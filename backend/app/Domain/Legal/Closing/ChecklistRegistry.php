@@ -31,12 +31,10 @@ use App\Models\User;
  * ## Why so few, and why they are the ones they are
  *
  * This list is what the mirror and the owner's §12 together support today. Items that would need
- * data Premier does not hold are deliberately absent rather than present-and-unverifiable: there is
- * no bank-statement item that claims to compare a statement balance, because `account.bank.statement`
- * is not a synced Odoo model and no statement data exists in the mirror at all — what the monthly
- * item asks for instead is that a person has done the reconciliation *in the accounting source*,
- * which is the honest thing a close can record. The §12 matrix records the same constraint as an
- * external prerequisite.
+ * data Premier does not hold are deliberately absent rather than present-and-unverifiable. The
+ * monthly item on the bank asks that a person has done the reconciliation *in the accounting source*.
+ * Whether the books then agree with the statements entered there is a figure, so the financial audit
+ * answers it, and only for an Odoo account that keeps statements at all.
  */
 final class ChecklistRegistry
 {
@@ -60,8 +58,8 @@ final class ChecklistRegistry
                 key: 'bank_and_cash_reconciled',
                 label: 'Bank and cash accounts are reconciled',
                 labelAr: 'تسوية حسابات البنك والنقد',
-                evidence: 'Each account reconciled in Odoo. Bank statements are not read here, so check the closing balance against the bank\'s own.',
-                evidenceAr: 'كل حساب تمت تسويته في أودو. كشوف البنك لا تُقرأ هنا، فقارِن رصيد الإقفال بكشف البنك نفسه.',
+                evidence: 'Each account reconciled in Odoo, and its closing balance checked against the statement the bank issued.',
+                evidenceAr: 'كل حساب تمت تسويته في أودو، وقُورن رصيد إقفاله بالكشف الذي أصدره البنك.',
                 responsibility: Permissions::FINANCE_VIEW_BANK_BALANCES,
                 blocking: true,
                 scopes: $monthly,
