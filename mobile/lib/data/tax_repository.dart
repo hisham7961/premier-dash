@@ -65,7 +65,8 @@ class TaxRepository {
 
   // ─── Where it is registered, and where it owes tax ───
 
-  Future<Json> registrations() => _get('tax-registrations');
+  Future<Json> registrations([Map<String, String> view = const {}]) =>
+      _get('tax-registrations', view);
   Future<Json> ask(Json body) => _post('tax-standing', body);
 
   /// [step] is `conclusion-request`, which asks a second person, or `conclusion`, which records the

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
@@ -42,6 +43,7 @@ class TaxRegistrationsScreen extends StatelessWidget {
       auth: auth,
       filters: filters,
       entity: true,
+      follows: const {ViewPart.place, ViewPart.day},
       regions: (context, subject) {
         final desk = TaxDesk(auth, filters, subject);
 
@@ -49,7 +51,7 @@ class TaxRegistrationsScreen extends StatelessWidget {
           AsyncSection<Json>(
             rows: 5,
             panel: true,
-            load: desk.api.registrations,
+            load: () => desk.api.registrations(subject.view),
             builder: (context, answer) => _Registrations(desk, answer),
           ),
           WaysOn([
@@ -131,7 +133,9 @@ class _Registrations extends StatelessWidget {
               ? said('none')
               : strings.plural('legal.taxRegister.some', inForce.length),
           signal: inForce.isEmpty ? Signal.none : Signal.positive,
-          why: said(inForce.isEmpty ? 'noneWhy' : 'someWhy'),
+          why: inForce.isEmpty && desk.subject.viewed
+              ? strings('legal.view.nothing')
+              : said(inForce.isEmpty ? 'noneWhy' : 'someWhy'),
           facts: [
             Fact(strings('legal.shared.asOf'), formats.date('${meta['as_of']}')),
             Fact(
@@ -148,7 +152,8 @@ class _Registrations extends StatelessWidget {
         Panel(
           title: said('list'),
           rows: [
-            if (rows.isEmpty) NothingYet(said('listNone')),
+            if (rows.isEmpty)
+              NothingYet(desk.subject.viewed ? strings('legal.view.nothing') : said('listNone')),
             for (final row in rows) _Registration(row),
           ],
           foot: CompanyFileLink(desk, 'registrations'),

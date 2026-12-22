@@ -8,7 +8,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const PAGES = new URL('../pages/legal/', import.meta.url);
 const SCREENS = new URL('../../../../mobile/lib/ui/screens/legal/', import.meta.url);
@@ -16,7 +16,6 @@ const SCREENS = new URL('../../../../mobile/lib/ui/screens/legal/', import.meta.
 /** Pages with no list of their own to narrow on the handset, and why. */
 const NOT_ON_THE_HANDSET = {
     EntitiesPage: 'the handset opens one company at a time',
-    TaxRegistrationsPage: 'the handset has no page of its own for registrations',
 };
 
 const parts = (words) => [...words.matchAll(/'(place|activity|day)'/g)].map(([, part]) => part);
@@ -59,7 +58,6 @@ test('the handset narrows the same pages by the same things', () => {
     assert.deepEqual(differ.filter(Boolean), []);
 });
 
-test('a page excused from the handset is one the handset does not have', () => {
-    assert.equal(existsSync(new URL('tax_registrations_screen.dart', SCREENS)), false, NOT_ON_THE_HANDSET.TaxRegistrationsPage);
+test('a page excused from the handset has no list there to narrow', () => {
     assert.doesNotMatch(readFileSync(new URL('entities_screen.dart', SCREENS), 'utf8'), /\bPagedRows\b/, NOT_ON_THE_HANDSET.EntitiesPage);
 });
