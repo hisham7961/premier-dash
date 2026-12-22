@@ -76,8 +76,18 @@ final class ApprovalOperation
     /** Authorise a tax or fee payment. Premier does not make the payment; a person does. */
     public const PAYMENT_AUTHORISE = 'legal.payment.authorise';
 
-    /** Turn a policy from Advisory or Approval into Enforcement for a defined operation. */
+    /**
+     * Turn a policy from Advisory or Approval into Enforcement for a defined operation, or take a
+     * refusal off again. Both directions, because a protection two people put in place is not one
+     * person's to remove.
+     */
     public const ENFORCEMENT_ACTIVATE = 'legal.policy.enforcement_activate';
+
+    /** Change what a policy that does not refuse anything says: watch, warn, or ask for a person. */
+    public const POLICY_CHANGE = 'legal.policy.change';
+
+    /** Let one held operation through, once. */
+    public const GUARDRAIL_RELEASE = 'legal.guardrail.release';
 
     /** Accept an AI-proposed legal fact as verified, so that it becomes authoritative. */
     public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
@@ -271,6 +281,30 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => true,
+            ],
+            /*
+             * No second person, for the reason the header gives: a single-owner business has to be
+             * able to change its own warnings. The change still waits, still names who agreed to
+             * which words, and anything that turns a refusal on or off goes through the entry above
+             * instead.
+             */
+            self::POLICY_CHANGE => [
+                'permission' => Permissions::LEGAL_MANAGE_SETTINGS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            // A second person always: the hold exists so that somebody else looks, and a person who
+            // could release their own would not have been held. Spent on use, so one release is one
+            // operation.
+            self::GUARDRAIL_RELEASE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 3,
+                'qualified_reviewer' => false,
             ],
             self::AI_PROPOSAL_ACCEPT => [
                 'permission' => Permissions::LEGAL_MANAGE_ENTITIES,

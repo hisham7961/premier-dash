@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Guardrails;
+
+/**
+ * The one sentence a person gets, in both languages.
+ *
+ * Written when the decision is made and stored with it. A sentence rebuilt later would describe the
+ * policy as it reads then, and the person who was held was told something else.
+ *
+ * It names the policy and the rule version, because somebody who is stopped is owed the ground. It
+ * never names the record: a breach can be the business of very few people, and the person exporting
+ * a report is not always one of them.
+ */
+final class GuardrailWords
+{
+    /** @return array{en: string, ar: string} */
+    public static function reason(Assessment $assessment): array
+    {
+        return self::both(sprintf('guardrails.reason.%s.%s', $assessment->effect, self::ending($assessment)), $assessment);
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function released(Assessment $assessment, string $how): array
+    {
+        return self::both('guardrails.reason.released.'.$how, $assessment);
+    }
+
+    /** What this platform could not put into a sentence is still said, plainly, in both languages. */
+    private static function ending(Assessment $assessment): string
+    {
+        return $assessment->finding === FindingKind::NONE && $assessment->mode->policy !== null
+            ? 'every_time'
+            : $assessment->finding;
+    }
+
+    /** @return array{en: string, ar: string} */
+    private static function both(string $key, Assessment $assessment): array
+    {
+        $policy = $assessment->mode->policy;
+
+        return [
+            'en' => (string) __($key, [
+                'policy' => $policy?->title ?? '',
+                'rule' => $assessment->ruleVersionLabel ?? (string) __('guardrails.no_rule_named', [], 'en'),
+            ], 'en'),
+            'ar' => (string) __($key, [
+                'policy' => $policy?->titleAr ?? '',
+                'rule' => $assessment->ruleVersionLabel ?? (string) __('guardrails.no_rule_named', [], 'ar'),
+            ], 'ar'),
+        ];
+    }
+}
