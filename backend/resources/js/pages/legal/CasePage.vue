@@ -19,6 +19,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import WhoseRecord from '../../components/legal/WhoseRecord.vue';
+import { isolateFigures } from '../../components/figureText.js';
 import { cases as api, risks } from '../../api/endpoints.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
@@ -124,7 +125,7 @@ const said = (field, value) => ({
 </script>
 
 <template>
-  <LegalPage :title="title">
+  <LegalPage :title="isolateFigures(title)">
     <template v-if="mayWrite && one?.may_move_to?.length > 0" #actions>
       <UiButton v-if="one.stage === 'draft'" variant="secondary" @click="doing = 'revise'">{{ t('legal.case.form.revise') }}</UiButton>
       <UiButton variant="primary" @click="doing = 'move'">{{ t('legal.case.move.title') }}</UiButton>
@@ -139,7 +140,7 @@ const said = (field, value) => ({
           <span>{{ side }}</span>
         </p>
         <p v-if="one.masked" class="about__quiet">{{ t('legal.risk.partiesWithheld') }}</p>
-        <p v-else class="about__what"><bdi>{{ words('description') }}</bdi></p>
+        <p v-else class="about__what">{{ nameIn(words('description')) }}</p>
       </div>
 
       <LeadFigure :label="lead.label" :statement="lead.says">

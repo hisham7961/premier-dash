@@ -5597,7 +5597,7 @@ export default {
             group: {
                 eligibility: 'هل يمكن ذلك هناك',
                 cost: 'كم يكلّف',
-                tax: 'الضرائب',
+                tax: 'ما يخضع للضريبة',
                 trade: 'التجارة',
                 operations: 'تشغيل العمل',
                 risk: 'المخاطر',

@@ -161,7 +161,7 @@ const said = (field, value) => ({
 </script>
 
 <template>
-  <LegalPage :title="title">
+  <LegalPage :title="isolateFigures(title)">
     <WhoseRecord list="legal.risks" :label="t('legal.risk.back')" />
     <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
       <div class="about">
@@ -218,8 +218,8 @@ const said = (field, value) => ({
         </template>
         <DataTable v-if="risk.evidence.length > 0" :columns="evidenceColumns" :rows="risk.evidence">
           <template #cell-reference="{ row }">
-            <span class="paper"><bdi>{{ row.reference ?? t('legal.risk.withheld') }}</bdi></span>
-            <span v-if="row.description" class="paper__says"><bdi>{{ row.description }}</bdi></span>
+            <span class="paper">{{ nameIn(row.reference ?? t('legal.risk.withheld')) }}</span>
+            <span v-if="row.description" class="paper__says">{{ nameIn(row.description) }}</span>
           </template>
           <template #cell-kind="{ value }">{{ t(`legal.risk.evidenceKind.${value}`) }}</template>
           <template #cell-provenance="{ value }">{{ t(`legal.risk.source.${value}`, {}, value) }}</template>
