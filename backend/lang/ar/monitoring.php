@@ -667,7 +667,7 @@ return [
         'rule_review' => 'مراجعة قاعدة',
         'registration_renewal' => 'تجديد تسجيل',
         'risk_corrective_action' => 'معالجة خطر',
-        'recall_action' => 'إجراء في سحب منتج',
+        'recall_action' => 'إجراء في استرداد منتج',
         'correspondence_action' => 'إجراء بشأن رسالة من جهة رسمية',
         'audit_remediation' => 'معالجة ما وجده التدقيق',
         'audit_review' => 'مراجعة ما وجده التدقيق',
