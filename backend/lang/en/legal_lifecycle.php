@@ -46,6 +46,7 @@ return [
         'the_person_has_no_active_account' => 'This person has no active account.',
         'the_person_may_not_read_legal_work' => 'This person cannot open legal records.',
         'the_person_does_not_reach_this_entity' => 'This person cannot open this company.',
+        'the_person_is_from_outside' => 'This person is an outside adviser, and the steps stay with the company\'s own people.',
     ],
 
     'cases' => [

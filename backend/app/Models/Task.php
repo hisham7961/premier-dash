@@ -91,6 +91,12 @@ class Task extends Model
     /** One step of forming a company or closing one: who does it and by when. The step keeps its proof. */
     public const LIFECYCLE_STAGE = 'lifecycle_stage';
 
+    /** A verdict an adviser from outside was asked for. The only work they are ever given. */
+    public const ADVISER_REVIEW = 'adviser_review';
+
+    /** What an adviser needs from the business: something done, or a paper or a figure that is missing. */
+    public const ADVISER_REQUEST = 'adviser_request';
+
     /** The kinds a subject may hold more than one live task of. */
     public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION];
 
@@ -100,10 +106,10 @@ class Task extends Model
      * Masked on the shared board for a reader without `legal.view_sensitive_parties`, exactly as
      * the record they belong to masks them.
      */
-    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION];
+    public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION, self::ADVISER_REQUEST];
 
     /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
-    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW];
+    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW, self::ADVISER_REVIEW, self::ADVISER_REQUEST];
 
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
@@ -129,7 +135,7 @@ class Task extends Model
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
-        self::LIFECYCLE_STAGE,
+        self::LIFECYCLE_STAGE, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -346,6 +352,8 @@ class Task extends Model
             LegalAuditRemediationRequest::class => ['finding'],
             LegalSourceChange::class => ['source'],
             LegalObligation::class => ['rule'],
+            LegalAdviceReview::class => ['engagement'],
+            LegalAdviceRequest::class => ['engagement'],
         ])]);
     }
 

@@ -85,6 +85,7 @@ final class RiskProblems
         'the_person_has_no_active_account' => ['That person no longer has an active account.', 'لم يعد لهذا الشخص حساب نشط.'],
         'the_person_may_not_read_legal_work' => ['That person cannot open the Legal Center, so they would never see this.', 'لا يستطيع هذا الشخص فتح المركز القانوني، فلن يرى هذا.'],
         'the_person_does_not_reach_this_entity' => ['That person has no access to this company, so they would never see this.', 'لا صلاحية لهذا الشخص على هذه الشركة، فلن يرى هذا.'],
+        'the_person_is_from_outside' => ['That person is an outside adviser, and this work stays with your own people.', 'هذا الشخص مستشار خارجي، وهذا العمل يبقى مع أهل المنشأة.'],
         'the_person_does_not_reach_this_company' => ['That person has no access to this company, so they would never see this.', 'لا صلاحية لهذا الشخص على هذه الشركة، فلن يرى هذا.'],
     ];
 

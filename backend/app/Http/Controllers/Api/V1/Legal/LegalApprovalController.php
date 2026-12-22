@@ -6,11 +6,13 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Advisers\AdviceSubject;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Filings\FilingWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\User;
@@ -141,7 +143,8 @@ class LegalApprovalController extends Controller
         // The operation's own authority, not the route's — the same source `may_decide` reads, and
         // deliberately *without* the second-person rule, which governs deciding and not reading.
         $mayRead = $user !== null
-            && ($this->gate->mayDecideThis($user, $approval)
+            && ($this->gate->mayDecide($user, (string) $approval->operation)
+                || $this->gate->mayDecideThis($user, $approval)
                 || (int) $approval->requested_by === (int) $user->id);
         $this->withheld = $this->letters->withheldAmong([$approval]);
         $lost = $this->withheld !== [];
@@ -247,9 +250,13 @@ class LegalApprovalController extends Controller
      */
     private static function inWords(mixed $asked, array $problems): array
     {
-        return $asked instanceof Approval && in_array($asked->operation, ClosingApproval::STAGES, true)
-            ? ClosingProblems::explain($problems)
-            : FilingWords::explain($problems);
+        $operation = $asked instanceof Approval ? (string) $asked->operation : '';
+
+        return match (true) {
+            in_array($operation, ClosingApproval::STAGES, true) => ClosingProblems::explain($problems),
+            $operation === ApprovalOperation::ADVISER_ENGAGE, in_array($operation, AdviceSubject::SIGNED, true) => Refusal::sentences($problems, 'legal_advisers'),
+            default => FilingWords::explain($problems),
+        };
     }
 
     /**

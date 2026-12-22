@@ -319,6 +319,26 @@ final class ApprovalOperation
     public const TAXONOMY_ADOPT = 'legal.taxonomy.adopt';
 
     /**
+     * Let somebody from outside the business into one legal entity's records, for a purpose and a
+     * time. The exact terms are what is approved: a wider list or a later end is another request.
+     *
+     * One authorised person is enough unless the business says otherwise, which it does where every
+     * other operation is given its second person.
+     */
+    public const ADVISER_ENGAGE = 'legal.advisor.engage';
+
+    /**
+     * An adviser puts their professional name under a version of a rule, or under a report.
+     *
+     * Decided by the one person who was asked and by nobody else, whatever they hold, so whoever
+     * asked is never whoever signs. It puts no rule in force and files nothing: those are separate
+     * operations and ask for people inside the business.
+     */
+    public const ADVISER_RULE_SIGN_OFF = 'legal.advisor.rule_sign_off';
+
+    public const ADVISER_REPORT_APPROVAL = 'legal.advisor.report_approval';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -460,6 +480,29 @@ final class ApprovalOperation
                 'single_use' => true,
                 'ttl_minutes' => 60 * 8,
                 'qualified_reviewer' => false,
+            ],
+            self::ADVISER_ENGAGE => [
+                'permission' => Permissions::LEGAL_MANAGE_ADVISORS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => false,
+            ],
+            self::ADVISER_RULE_SIGN_OFF => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+                'for_the_one_named' => true,
+            ],
+            self::ADVISER_REPORT_APPROVAL => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+                'for_the_one_named' => true,
             ],
             self::PAYMENT_AUTHORISE => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
@@ -782,6 +825,16 @@ final class ApprovalOperation
         $entry = self::catalogue()[$operation] ?? null;
 
         return $entry === null ? 0 : $entry['ttl_minutes'];
+    }
+
+    /**
+     * Is this one decided by the person it names, and by nobody else whatever they hold?
+     *
+     * For a statement about somebody: a professional who stands behind a text says so themselves.
+     */
+    public static function isForTheOneNamed(string $operation): bool
+    {
+        return (self::describe($operation)['for_the_one_named'] ?? false) === true;
     }
 
     /** Does §4's "qualified human review" apply to this operation? */

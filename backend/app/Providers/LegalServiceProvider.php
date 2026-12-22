@@ -7,12 +7,16 @@ namespace App\Providers;
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -133,6 +137,12 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (PublishedLibrary::OPERATIONS as $operation) {
                 $rules->register($operation, AdoptionDecision::class);
+            }
+
+            $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
+
+            foreach (AdviceSubject::SIGNED as $operation) {
+                $rules->register($operation, SignOffDecision::class);
             }
 
             return $rules;

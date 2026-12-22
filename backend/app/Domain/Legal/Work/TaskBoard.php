@@ -7,6 +7,8 @@ namespace App\Domain\Legal\Work;
 use App\Models\Company;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
@@ -97,6 +99,7 @@ final class TaskBoard
             $assignTo,
             $scope['legal_entity_id'] ?? null,
             $scope['company_id'] ?? null,
+            askedForAdvice: $kind === Task::ADVISER_REVIEW && $subject instanceof LegalAdviceReview,
         );
 
         if ($problems !== []) {
@@ -184,6 +187,11 @@ final class TaskBoard
     {
         if ($task->isSettled()) {
             return [$task, ['already_'.(string) $task->state]];
+        }
+
+        // One adviser was asked, under one engagement. Another is asked afresh.
+        if ((string) $task->kind === Task::ADVISER_REVIEW) {
+            return [$task, ['this_stays_with_the_adviser']];
         }
 
         // Asked of the person being named. A task on the list of somebody who cannot open what it is
@@ -300,6 +308,13 @@ final class TaskBoard
         // Ticked off by hand, it would leave a changed text undecided and on nobody's list.
         if ($state === Task::DONE && $task->subject instanceof LegalSourceChange && $task->subject->isOpen()) {
             return [$task, ['the_text_is_not_decided_yet']];
+        }
+
+        // The same for what passes between a business and its adviser: the answer is what ends it.
+        if (in_array($state, Task::SETTLED, true)
+            && ($task->subject instanceof LegalAdviceReview || $task->subject instanceof LegalAdviceRequest)
+            && $task->subject->isOpen()) {
+            return [$task, ['this_ends_with_its_answer']];
         }
 
         $task->forceFill([
@@ -498,6 +513,10 @@ final class TaskBoard
                 ['jurisdiction_id' => $jurisdictionId === null ? null : (int) $jurisdictionId],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalAdviceReview || $subject instanceof LegalAdviceRequest) {
+            return [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         if ($subject instanceof LegalLifecycleStage) {
