@@ -12,6 +12,6 @@ export function policyIsAbout(about, { t, locale, operation, word }) {
         { key: 'type', label: t('legal.guardrail.breachKind'), value: about.violation_type ? word('violation_type', about.violation_type) : null },
         { key: 'severity', label: t('legal.guardrail.breachSeverity'), value: about.severity ? word('severity_threshold', about.severity) : null },
         { key: 'place', label: t('legal.guardrail.place'), value: nameOf(about.jurisdiction) },
-        { key: 'activity', label: t('legal.guardrail.activity'), value: about.activity_code, mono: true },
+        { key: 'activity', label: t('legal.guardrail.activity'), value: about.activity ?? about.activity_code },
     ];
 }
