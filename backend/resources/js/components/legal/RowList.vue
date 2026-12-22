@@ -11,9 +11,9 @@ import { useI18n } from '../../i18n/index.js';
 
 defineProps({
     /**
-     * `{ key, name?, to?, about?, quote?, state?, tone?, done? }`. `about` is a list of sentences, or
-     * `{ text, tone }` for one that wants attention; `quote` is what a person wrote; `done` gives the
-     * row a mark, ticked or not.
+     * `{ key, name?, to?, followed?, about?, quote?, state?, tone?, done? }`. `about` is a list of
+     * sentences, or `{ text, tone }` for one that wants attention; `quote` is what a person wrote;
+     * `done` gives the row a mark, ticked or not. `followed()` runs as the link in `to` is followed.
      */
     rows: { type: Array, required: true },
 });
@@ -31,13 +31,14 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
       </span>
       <div class="rows__text">
         <p v-if="row.name" class="rows__name">
-          <router-link v-if="row.to" :to="row.to"><bdi>{{ row.name }}</bdi></router-link>
+          <router-link v-if="row.to" :to="row.to" @click="row.followed?.()"><bdi>{{ row.name }}</bdi></router-link>
           <bdi v-else>{{ row.name }}</bdi>
         </p>
         <p v-for="line in lines(row)" :key="line.text" class="rows__about" :class="{ 'rows__about--late': line.tone === 'danger' }">{{ isolateFigures(line.text) }}</p>
         <p v-if="row.quote" class="rows__quote"><bdi>{{ row.quote }}</bdi></p>
         <slot name="within" :row="row" />
       </div>
+      <slot name="aside" :row="row" />
       <StatusChip v-if="row.state" :tone="row.tone" :label="row.state" />
       <div v-if="$slots.acts" class="rows__acts"><slot name="acts" :row="row" /></div>
     </li>
@@ -70,8 +71,8 @@ const lines = (row) => (row.about ?? []).filter(Boolean).map((line) => (typeof l
 .rows__text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
 .rows__text p { margin: 0; line-height: 1.7; }
 .rows__name { font-size: 14px; font-weight: 600; color: var(--text); }
-.rows__name a { color: inherit; text-decoration: none; }
-.rows__name a:hover { color: var(--brand-ink); text-decoration: underline; }
+.rows__name a { color: var(--brand-ink); text-decoration: none; }
+.rows__name a:hover { text-decoration: underline; }
 .rows__about { max-width: 46rem; font-size: 13px; color: var(--text-muted); }
 .rows__name + .rows__about { margin-block-start: 1px; }
 .rows__about:only-child { font-size: 14px; color: var(--text); }

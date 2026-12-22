@@ -726,7 +726,8 @@ export const filings = {
 /** What an authority's forms and taxonomies look like here, and how far a connection to it has come. */
 export const filingForms = {
     list: (signal) => api.get('/legal/filing-forms', { signal }),
-    vocabulary: (signal) => api.get('/legal/filing-forms/vocabulary', { signal }),
+    /** What a field may be filled from. With an authority, what its forms leave for a person to answer too. */
+    vocabulary: (authority, signal) => api.get('/legal/filing-forms/vocabulary', { params: authority ? { authority_id: authority } : {}, signal }),
     one: (form, signal) => api.get(`/legal/filing-forms/${form}`, { signal }),
     describe: (body) => api.post('/legal/filing-forms', body),
     change: (form, body) => api.patch(`/legal/filing-forms/${form}`, body),

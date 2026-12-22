@@ -5,7 +5,7 @@
  * The first is the module's own address, so it is current only on that address and on a record
  * opened from it that no other tab claims.
  */
-import { computed } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 const props = defineProps({
@@ -18,10 +18,17 @@ const route = useRoute();
 const current = computed(() => props.tabs
     .filter(({ to }) => route.path === to || route.path.startsWith(`${to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? null);
+
+/* On a phone the strip is wider than the screen, and the page one is on has to be the one in sight. */
+const strip = ref(null);
+watch(current, async () => {
+    await nextTick();
+    strip.value?.querySelector?.('[aria-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+}, { immediate: true });
 </script>
 
 <template>
-  <nav class="tabs" :aria-label="label">
+  <nav ref="strip" class="tabs" :aria-label="label">
     <router-link
       v-for="tab in tabs"
       :key="tab.to"

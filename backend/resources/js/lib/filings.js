@@ -1,6 +1,7 @@
 /*
  * How a filing is put into words and colours. A colour only ever repeats the word beside it.
  */
+import { formatDate, formatDateRange } from './format.js';
 
 /** Where a filing stands in the register. */
 export const STATUS_TONES = { draft: 'neutral', in_review: 'info', approved: 'info', submitted: 'info', accepted: 'positive', rejected: 'danger' };
@@ -11,6 +12,11 @@ export const SENDING = 'legal.filing.submit_external';
 
 /** A format by the name people call it. They are names, and the same in both languages. */
 export const formatName = (format) => ({ ixbrl: 'iXBRL' }[format] ?? String(format).toUpperCase());
+
+/** Which periods one version of a form or a taxonomy is for, by the day a period ends. */
+export const periodsOf = ({ effective_from: from, effective_to: to }, { t, locale }) => (to
+    ? formatDateRange(from, to, locale)
+    : t('legal.filing.published.since', { date: formatDate(from, locale) }));
 
 /** The two stages as the addresses name them. */
 export const stageOf = (operation) => (operation === APPROVAL ? 'approval' : 'review');

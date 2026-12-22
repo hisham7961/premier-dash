@@ -119,6 +119,7 @@ final class FilingTaxonomyTest extends TestCase
     {
         $id = $this->describedForm([]);
         $url = '/api/v1/legal/filing-forms/'.$id;
+        self::assertSame(['no_fields'], array_column($this->callAs($this->owner, 'GET', $url)->assertOk()->json('data.still_needs'), 'code'));
         $this->callAs($this->owner, 'POST', $url.'/approval')->assertUnprocessable()->assertJsonPath('problems', ['no_fields']);
 
         $slips = $this->fields([
@@ -135,7 +136,7 @@ final class FilingTaxonomyTest extends TestCase
         $this->decideWaiting(LegalFormDefinition::class, $id);
 
         $form = $this->callAs($this->owner, 'GET', $url)->assertOk()->json('data');
-        self::assertSame('approved', $form['status']);
+        self::assertSame(['approved', []], [$form['status'], $form['still_needs']]);
         $this->callAs($this->owner, 'PATCH', $url, ['title' => 'Other'])->assertUnprocessable()->assertJsonPath('problems', ['approved_does_not_change']);
         $this->callAs($this->owner, 'DELETE', $url)->assertUnprocessable();
 
@@ -232,7 +233,10 @@ final class FilingTaxonomyTest extends TestCase
         $this->mapped($id, 'vat_return.net_tax', 'NetTax', ['decimals' => null])->assertUnprocessable()->assertJsonPath('problems', ['decimals_not_stated']);
         $this->mapped($id, 'made.up', 'NetTax')->assertUnprocessable()->assertJsonPath('problems.0', 'figure_unknown:made.up');
 
+        $needs = fn (): array => array_column($this->callAs($this->owner, 'GET', '/api/v1/legal/taxonomies/'.$id)->assertOk()->json('data.still_needs'), 'code');
+        self::assertSame(['no_mappings'], $needs(), 'It cannot be approved yet, and says why before anybody asks.');
         $mapping = $this->mapped($id, 'vat_return.net_tax', 'NetTax')->assertOk()->json('data.mappings.0');
+        self::assertSame([], $needs());
         self::assertSame(['duration', 'currency', '3', 'http://identifiers.example.invalid'], [$mapping['period_type'], $mapping['unit'], $mapping['decimals'], $mapping['entity_scheme']]);
     }
 

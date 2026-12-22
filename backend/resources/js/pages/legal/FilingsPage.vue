@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router';
 import DataTable from '../../components/DataTable.vue';
 import DaysAway from '../../components/legal/DaysAway.vue';
 import FactList from '../../components/legal/FactList.vue';
+import FilingsTabs from '../../components/legal/filings/FilingsTabs.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ListNotes from '../../components/legal/ListNotes.vue';
@@ -106,6 +107,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     <template v-if="mayOpen && meta && meta.total > 0" #actions>
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
+    <FilingsTabs />
 
     <template v-if="meta">
       <LeadFigure v-if="next" :label="t('legal.filing.next')" :statement="dated(next) ? formatDate(next.due_on, locale) : said(next, 'obligation')">
@@ -158,7 +160,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 .stage { flex: 0 1 15rem; }
 .what { font-weight: 600; color: var(--text); text-decoration: none; }
 .what:hover { color: var(--brand-ink); text-decoration: underline; }
-.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
+.under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
 .away { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; }
 .cell { display: inline-block; }
 .quiet { color: var(--text-muted); }

@@ -6,6 +6,7 @@
  * values are the ones that were, and what the books say now stands beside any that differs.
  */
 import { computed } from 'vue';
+import FormSheet from './FormSheet.vue';
 import NothingYet from '../NothingYet.vue';
 import PageSection from '../../PageSection.vue';
 import UiButton from '../../UiButton.vue';
@@ -13,7 +14,7 @@ import { figure, isolateFigures } from '../../figureText.js';
 import { filings as api } from '../../../api/endpoints.js';
 import { useFilingActs } from '../../../composables/useFilingActs.js';
 import { inLocale } from '../../../lib/bilingual.js';
-import { answered, bySection, nextOf } from '../../../lib/filings.js';
+import { answered, nextOf } from '../../../lib/filings.js';
 import { formatDate } from '../../../lib/format.js';
 import { decimalsOf, formatDecimal } from '../../../lib/money.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -27,7 +28,7 @@ const { t, locale } = useI18n();
 const acts = useFilingActs(() => props.one);
 
 const said = (row, key) => inLocale(row, key, locale.value);
-const sections = computed(() => bySection(props.one.lines ?? [], (line) => said(line, 'section')));
+const lines = computed(() => (props.one.lines ?? []).map((line) => ({ ...line, label: said(line, 'label'), section: said(line, 'section'), note: said(line, 'basis') })));
 const filed = computed(() => props.one.lines_are === 'as_filed');
 
 /** Every decimal the server sent: a filing is copied from here, digit by digit. */
@@ -72,65 +73,24 @@ async function chooseForm() {
     </template>
 
     <NothingYet v-if="one.lines === null" :text="one.withheld[locale] ?? one.withheld.en" />
-    <table v-else class="lines">
-      <caption class="sr-only">{{ t('legal.filing.lines.title') }}</caption>
-      <thead class="sr-only"><tr><th scope="col">{{ t('legal.filing.lines.field') }}</th><th scope="col">{{ t('legal.filing.lines.value') }}</th></tr></thead>
-      <tbody v-for="(section, at) in sections" :key="at">
-        <tr v-if="section.title"><th colspan="2" scope="rowgroup" class="lines__section"><bdi>{{ section.title }}</bdi></th></tr>
-        <tr v-for="line in section.lines" :key="line.key">
-          <th scope="row">
-            <div class="lines__field">
-              <span class="lines__key"><bdi>{{ line.key }}</bdi></span>
-              <span class="lines__label">{{ isolateFigures(said(line, 'label')) }}</span>
-              <span v-if="said(line, 'basis')" class="lines__note">{{ isolateFigures(said(line, 'basis')) }}</span>
-            </div>
-          </th>
-          <td class="lines__value">
-            <bdi v-if="line.state === 'filled'" :class="{ num: line.type === 'money' || line.type === 'number' }">{{ shown(line.type, line) }}</bdi>
-            <template v-else>
-              <span class="lines__open" :class="{ 'lines__open--must': line.required }">{{ said(line, 'state_label') }}</span>
-              <span class="lines__note">{{ isolateFigures(said(line, 'why')) }}</span>
-            </template>
-            <span v-if="line.differs_from" class="lines__beside">{{ beside(line) }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <FormSheet v-else :lines="lines" :caption="t('legal.filing.lines.title')" :heads="[t('legal.filing.lines.field'), t('legal.filing.lines.value')]">
+      <template #value="{ line }">
+        <bdi v-if="line.state === 'filled'" class="filled" :class="{ num: line.type === 'money' || line.type === 'number' }">{{ shown(line.type, line) }}</bdi>
+        <template v-else>
+          <span class="open" :class="{ 'open--must': line.required }">{{ said(line, 'state_label') }}</span>
+          <span class="note">{{ isolateFigures(said(line, 'why')) }}</span>
+        </template>
+        <span v-if="line.differs_from" class="beside">{{ beside(line) }}</span>
+      </template>
+    </FormSheet>
   </PageSection>
 </template>
 
 <style scoped>
-.lines {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    font-size: 14px;
-    line-height: 1.7;
-}
-.lines th { font-weight: 400; text-align: start; }
-.lines td { text-align: end; }
-.lines th, .lines td { padding: 10px 16px; vertical-align: top; }
-.lines tbody + tbody tr:first-child > *, .lines tr + tr > * { border-block-start: 1px solid var(--border); }
-.lines .lines__section { padding-block: 14px 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
-.lines .lines__section bdi { display: inline-block; }
-.lines__field { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 0 12px; }
-.lines__key { font-size: 12.5px; line-height: 1.9; color: var(--text-muted); overflow-wrap: anywhere; }
-.lines__label { color: var(--text); }
-.lines__field .lines__note { grid-column: 2; }
-.lines__note { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
-.lines__value { width: 42%; color: var(--text); overflow-wrap: anywhere; }
-.lines__value > bdi { font-weight: 600; }
-.lines__value > .num { white-space: nowrap; }
-.lines__open { display: block; color: var(--text-muted); }
-.lines__open--must { font-weight: 600; color: var(--warning-text); }
-.lines__beside { display: block; font-size: 12.5px; line-height: 1.65; color: var(--warning-text); }
-@media (max-width: 640px) {
-    .lines__field { grid-template-columns: minmax(0, 1fr); }
-    .lines__field .lines__note { grid-column: 1; }
-    .lines th, .lines td { padding-inline: 12px; }
-    .lines__value { width: auto; max-width: 48vw; }
-}
+.filled { font-weight: 600; }
+.filled.num { white-space: nowrap; }
+.open { display: block; color: var(--text-muted); }
+.open--must { font-weight: 600; color: var(--warning-text); }
+.note, .beside { display: block; font-size: 12.5px; line-height: 1.65; color: var(--text-muted); }
+.beside { color: var(--warning-text); }
 </style>

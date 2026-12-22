@@ -380,8 +380,12 @@ html[dir='rtl'] .table td.num { text-align: left; }
     html[dir='rtl'] .table td.num {
         flex-direction: row-reverse;
     }
+    html[dir='rtl'] .table td.num::before {
+        direction: rtl;
+    }
     .table td::before {
         content: attr(data-label);
+        text-align: start;
         /*
          * The page's own text face, not the cell's. A reference column is monospace because
          * an identifier should be read a character at a time — but a monospace face has no

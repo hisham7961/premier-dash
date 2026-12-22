@@ -214,7 +214,9 @@ return static function (LegalDemoWorld $world): void {
     $decided('filing-forms', $quarterly);
     // The next version, described and not approved yet, with a field nobody has found a source for.
     $form($returns, 'EXAMPLE-VAT-RETURN', '2027', 'Example quarterly return', 'الإقرار الربعي المثال', [
-        ...$return, $field('B4', 'Goods given away or used by the business', 'بضائع أُهديت أو استخدمتها المنشأة', 'money', 'none', null, $sales),
+        ...array_slice($return, 0, 5),
+        $field('B4', 'Goods given away or used by the business', 'بضائع أُهديت أو استخدمتها المنشأة', 'money', 'none', null, $sales),
+        ...$declared,
     ]);
 
     $licences = $office($world->emirates, 'registrar', 'EXAMPLE-LICENCES', 'Example Licensing Office', 'مكتب التراخيص المثال');
@@ -226,26 +228,40 @@ return static function (LegalDemoWorld $world): void {
     ]);
     $decided('filing-forms', $renewal);
 
-    $names = 'http://taxonomy.example.gov/2026';
     $concept = static fn (string $name, string $type): string => '<xs:element name="'.$name.'" id="ex_'.$name.'" type="xbrli:'.$type.'" substitutionGroup="xbrli:item" xbrli:periodType="duration" nillable="true"/>';
-    $taxonomy = $post($world->owner, '/legal/taxonomies', [
-        'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => '2026',
-        'title' => 'Example returns taxonomy', 'title_ar' => 'تصنيف الإقرارات المثال',
-        'published_at' => 'https://example.gov/taxonomy/2026', 'entry_point' => $names.'/return.xsd', 'effective_from' => '2026-01-01',
-    ])['id'];
-    $world->call($sure($world->owner), 'POST', "/legal/taxonomies/{$taxonomy}/parts", ['contents' => $paper('return.xsd', '<?xml version="1.0" encoding="UTF-8"?>'
-        .'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xbrli="http://www.xbrl.org/2003/instance" targetNamespace="'.$names.'" elementFormDefault="qualified">'
-        .$concept('LegalName', 'stringItemType').$concept('TaxableSales', 'monetaryItemType').$concept('TaxOnSales', 'monetaryItemType').$concept('RecoverableTax', 'monetaryItemType')
-        .'</xs:schema>')]);
+    $taxonomy = static function (string $year, array $figures) use ($world, $post, $put, $sure, $paper, $concept, $returns): int {
+        $names = 'http://taxonomy.example.gov/'.$year;
+        $id = $post($world->owner, '/legal/taxonomies', [
+            'authority_id' => $returns, 'code' => 'EXAMPLE-TAXONOMY', 'version' => $year,
+            'title' => 'Example returns taxonomy', 'title_ar' => 'تصنيف الإقرارات المثال',
+            'published_at' => 'https://example.gov/taxonomy/'.$year, 'entry_point' => $names.'/return.xsd', 'effective_from' => $year.'-01-01',
+        ])['id'];
+        $world->call($sure($world->owner), 'POST', "/legal/taxonomies/{$id}/parts", ['contents' => $paper('return.xsd', '<?xml version="1.0" encoding="UTF-8"?>'
+            .'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xbrli="http://www.xbrl.org/2003/instance" targetNamespace="'.$names.'" elementFormDefault="qualified">'
+            .$concept('LegalName', 'stringItemType').$concept('TaxableSales', 'monetaryItemType').$concept('TaxOnSales', 'monetaryItemType').$concept('RecoverableTax', 'monetaryItemType')
+            .'</xs:schema>')]);
 
-    foreach (['entity.name' => 'LegalName', 'vat_return.sales' => 'TaxableSales', 'vat_return.output_tax' => 'TaxOnSales', 'vat_return.input_tax' => 'RecoverableTax'] as $from => $name) {
-        $put($world->owner, "/legal/taxonomies/{$taxonomy}/mappings", [
-            'figure' => $from, 'concept_namespace' => $names, 'concept_name' => $name, 'decimals' => $from === 'entity.name' ? null : '3',
-            'entity_scheme' => 'http://identifiers.example.gov', 'entity_identifier' => 'registration_number',
-        ]);
-    }
+        foreach ($figures as $from => $name) {
+            $put($world->owner, "/legal/taxonomies/{$id}/mappings", [
+                'figure' => $from, 'concept_namespace' => $names, 'concept_name' => $name, 'decimals' => $from === 'entity.name' ? null : '3',
+                'entity_scheme' => 'http://identifiers.example.gov', 'entity_identifier' => 'registration_number',
+            ]);
+        }
 
-    $decided('taxonomies', $taxonomy);
+        return $id;
+    };
+    $taxonomy2026 = $taxonomy('2026', ['entity.name' => 'LegalName', 'vat_return.sales' => 'TaxableSales', 'vat_return.output_tax' => 'TaxOnSales', 'vat_return.input_tax' => 'RecoverableTax']);
+    $decided('taxonomies', $taxonomy2026);
+    // The next version, begun and not approved yet.
+    $taxonomy('2027', ['entity.name' => 'LegalName', 'vat_return.output_tax' => 'TaxOnSales']);
+
+    // An address somebody confirmed and nobody has allowed. Nothing can be sent to it.
+    $address = $post($world->owner, '/legal/filing-connections', [
+        'authority_id' => $returns, 'connector' => 'example', 'url' => 'https://filings.example.gov/test', 'environment' => 'test',
+    ]);
+    $post($world->owner, '/legal/filing-connections/'.collect($address)->firstWhere('authority_id', $returns)['endpoint']['id'].'/verification', [
+        'verified_from' => 'The page of the Example Returns Office for software makers',
+    ]);
 
     // ── Filings ─────────────────────────────────────────────────────────────────────────────
 
@@ -318,10 +334,10 @@ return static function (LegalDemoWorld $world): void {
     ]));
 
     // Handed in and not answered yet, with its books opened again since.
-    $books = $at($after($older, 20), static function () use ($closed, $medical, $older, $filed, $trading, $returns, $quarterly, $made, $approved, $taxonomy, $handedIn, $after, $letter): int {
+    $books = $at($after($older, 20), static function () use ($closed, $medical, $older, $filed, $trading, $returns, $quarterly, $made, $approved, $taxonomy2026, $handedIn, $after, $letter): int {
         $period = $closed($medical, $older);
         $id = $filed($trading, 'vat.return', $older, $returns, $quarterly);
-        $made($id, 'xbrl', $taxonomy);
+        $made($id, 'xbrl', $taxonomy2026);
         $made($id, 'pdf');
         $approved($id);
         $handedIn($id, $after($older, 20), 'EX-005190', $letter($trading, 'Receipt for return EX-005190', 'إيصال الإقرار EX-005190', "Example Returns Office\nReceived: EX-005190"));
