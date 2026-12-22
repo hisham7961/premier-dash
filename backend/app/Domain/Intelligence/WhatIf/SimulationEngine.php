@@ -127,8 +127,8 @@ final class SimulationEngine
      * The cost of what is sold moves with the sales. Operating expenses stay where they are: this
      * chain cannot tell which of them would follow, and says so.
      *
-     * `$addable` is false where the two companies are kept in different databases. Figures from two
-     * of those are never added, so the receiving side is unavailable rather than a sum.
+     * `$addable` is false where the two companies are kept in different Odoo accounts. Figures from
+     * two of those are never added, so the receiving side is unavailable rather than a sum.
      *
      * @param  array<string, Metric>  $from
      * @param  array<string, Metric>  $to
@@ -188,11 +188,11 @@ final class SimulationEngine
         }
 
         if (! $addable) {
-            return Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
-                'The two companies are kept in different Odoo databases, and figures from two databases are never added together.',
+            return Metric::missing(
+                Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS,
+                'The two companies are kept in different Odoo accounts, and amounts from two accounts are never added together.',
+                'الشركتان في حسابين مختلفين على أودو، ولا تُجمع مبالغ حسابين معاً أبداً.',
                 ['moved' => $b->toResponseString(), 'moved_currency' => $b->currency],
-                'الشركتان محفوظتان في قاعدتي Odoo مختلفتين، ولا تُجمع أبداً أرقام من قاعدتين.',
             );
         }
 
