@@ -15,6 +15,7 @@ return [
     'entity_rejected' => 'That legal entity could not be saved.',
     'link_rejected' => 'That link could not be changed.',
     'fact_rejected' => 'That fact could not be recorded.',
+    'scenario_name_taken' => 'You already have a scenario with this name. It may be about a legal entity you can no longer open.',
 
     // §8's source registry. A source that does not exist and one that has simply not been
     // registered yet are the same answer here, because neither is a fact about anybody's business:
@@ -61,6 +62,7 @@ return [
     'authority_rejected' => 'The authority was not saved.',
     'authority_is_in_use' => 'This authority cannot be removed while other records name it. '
         .'Each of them would be left with no issuing body at all. Reassign them first.',
+    'in_use_by_records_out_of_reach' => 'Some of them belong to companies you cannot open, so they are not counted here.',
     // --- §6 compliance packs -------------------------------------------------------------------
     'rule_merge_review_not_found' => 'No such merge review in this pack.',
     'rule_merge_review_rejected' => 'This merge review was refused.',

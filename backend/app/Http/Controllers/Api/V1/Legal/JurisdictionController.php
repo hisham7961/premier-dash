@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\DependentsInReach;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Http\Controllers\Controller;
@@ -87,7 +88,7 @@ class JurisdictionController extends Controller
     }
 
     /** One jurisdiction, with its lineage, its children and its authorities. */
-    public function show(int $jurisdiction): JsonResponse
+    public function show(DependentsInReach $reach, int $jurisdiction): JsonResponse
     {
         $row = Jurisdiction::query()
             ->with([
@@ -130,7 +131,7 @@ class JurisdictionController extends Controller
                     ->map(fn (LegalAuthority $a): array => $this->presentAuthority($a))
                     ->all(),
             ],
-            'meta' => ['dependents' => JurisdictionRetention::inventory($row)],
+            'meta' => ['dependents' => $reach->ofJurisdiction($row)],
         ]);
     }
 
@@ -230,9 +231,10 @@ class JurisdictionController extends Controller
      * Remove a jurisdiction, if nothing depends on it.
      *
      * The 409 carries the counts, because "this is in use" is not an answer somebody can act on and
-     * "three child jurisdictions, one authority and two registrations" is.
+     * "three child jurisdictions, one authority and two registrations" is. Of records this person
+     * may not open it says that there are some, and not which or how many.
      */
-    public function destroy(Request $request, int $jurisdiction): JsonResponse
+    public function destroy(Request $request, DependentsInReach $reach, int $jurisdiction): JsonResponse
     {
         $row = Jurisdiction::query()->whereKey($jurisdiction)->first();
 
@@ -240,14 +242,15 @@ class JurisdictionController extends Controller
             return response()->json(['message' => __('legal.jurisdiction_not_found')], 404);
         }
 
-        $inventory = JurisdictionRetention::inventory($row);
+        $told = $reach->ofJurisdiction($row);
+        $others = $told !== JurisdictionRetention::inventory($row);
         [$removed, $problems] = $this->registry->remove($row);
 
         if (! $removed) {
             return response()->json([
-                'message' => __('legal.jurisdiction_is_in_use'),
+                'message' => __('legal.jurisdiction_is_in_use').($others ? ' '.__('legal.in_use_by_records_out_of_reach') : ''),
                 'problems' => $problems,
-                'meta' => ['dependents' => $inventory],
+                'meta' => ['dependents' => $told, 'others_you_cannot_open' => $others],
             ], 409);
         }
 
@@ -332,7 +335,7 @@ class JurisdictionController extends Controller
         return response()->json(['data' => $this->presentAuthority($updated)]);
     }
 
-    public function destroyAuthority(Request $request, int $jurisdiction, int $authority): JsonResponse
+    public function destroyAuthority(Request $request, DependentsInReach $reach, int $jurisdiction, int $authority): JsonResponse
     {
         $row = $this->authorityOf($jurisdiction, $authority);
 
@@ -340,14 +343,15 @@ class JurisdictionController extends Controller
             return response()->json(['message' => __('legal.authority_not_found')], 404);
         }
 
-        $inventory = JurisdictionRetention::authorityInventory($row);
+        $told = $reach->ofAuthority($row);
+        $others = $told !== JurisdictionRetention::authorityInventory($row);
         [$removed, $problems] = $this->registry->removeAuthority($row);
 
         if (! $removed) {
             return response()->json([
-                'message' => __('legal.authority_is_in_use'),
+                'message' => __('legal.authority_is_in_use').($others ? ' '.__('legal.in_use_by_records_out_of_reach') : ''),
                 'problems' => $problems,
-                'meta' => ['dependents' => $inventory],
+                'meta' => ['dependents' => $told, 'others_you_cannot_open' => $others],
             ], 409);
         }
 

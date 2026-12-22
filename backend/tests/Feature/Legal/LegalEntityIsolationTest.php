@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
@@ -542,7 +543,7 @@ final class LegalEntityIsolationTest extends TestCase
                 'company_id' => $company->id,
                 'odoo_connection_id' => $company->odoo_connection_id,
                 'link_state' => LegalEntityCompany::VERIFIED,
-                'verified_by' => $this->userWith([], [], true)->id,
+                'verified_by' => $this->linkVerifier()->id,
                 'verified_at' => now(),
             ]);
         }
@@ -818,6 +819,173 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
+     * What a reader is told only with an authority of its own, by the table it is kept in.
+     *
+     * @var array<string, list<string>>
+     */
+    private const WITHHELD = [
+        'legal_entity_facts' => ['value', 'source_note'],
+        'legal_cases' => ['title', 'title_ar', 'description', 'description_ar', 'counterparty', 'reference'],
+        'legal_case_risks' => ['note'],
+        'legal_risks' => ['title', 'title_ar', 'description', 'description_ar', 'remediation_plan', 'penalty_amount', 'financial_impact'],
+        'legal_risk_evidence' => ['reference', 'description'],
+        'legal_documents' => ['title', 'title_ar', 'reference'],
+        'legal_governance_acts' => ['title', 'title_ar', 'particulars', 'body_detail', 'minute_reference'],
+        'legal_correspondence' => ['subject', 'subject_ar', 'authority_reference', 'requested_action', 'requested_action_ar'],
+        'legal_tax_provisions' => ['amount'],
+        'legal_tax_credits' => ['amount'],
+        'legal_costs' => ['amount'],
+        'tasks' => ['title', 'detail', 'progress_note'],
+        'sanctions_screening_runs' => ['subject_label'],
+    ];
+
+    /**
+     * Two readings of everything a reader can open, with every withheld value replaced in between.
+     *
+     * A value can be missing from its own field and still be told: by a total it is part of, by where
+     * its row stands in a list, by a sentence that rests on it. Whatever the way, an answer that
+     * depends on it changes when it does, and none may.
+     */
+    #[Test]
+    public function what_a_reader_is_not_told_changes_nothing_else_they_are_told(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->entityLinkedTo($first);
+        $record = $this->strangersRecords($entity, $first);
+        $this->factFor($entity)->forceFill(['fact_key' => LegalFactKey::SHAREHOLDER])->save();
+        $this->legalCostFor($entity);
+        $this->screeningRunFor($entity);
+        $this->riskEvidenceFor($risk = LegalRisk::query()->withoutLegalEntityScope()->findOrFail($record[LegalRisk::class]));
+        $this->caseRiskFor(LegalCase::query()->withoutLegalEntityScope()->findOrFail($record[LegalCase::class]), $risk);
+        // The recorded act is frozen by its own table, so the one that changes is a draft of it.
+        DB::table('legal_governance_acts')->insert(['record_state' => 'drafted', 'minute_reference' => 'Draft'] + array_diff_key((array) DB::table('legal_governance_acts')->find($record[LegalGovernanceAct::class]), ['id' => 0]));
+        $risk->forceFill(['penalty_amount' => '1', 'penalty_basis' => 'expected', 'penalty_currency' => 'KWD', 'financial_impact' => '1', 'financial_impact_currency' => 'KWD'])->save();
+        DB::table('tasks')->where('id', $record[Task::class])->update([
+            'kind' => Task::RISK_CORRECTIVE_ACTION, 'subject_type' => LegalRisk::class, 'subject_id' => $risk->id,
+            'assigned_to' => $this->linkVerifier()->id, 'assigned_by' => $this->linkVerifier()->id, 'assigned_at' => now(),
+        ]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->travelTo('2026-06-15 09:00:00');
+
+        DB::table('legal_documents')->where('id', $record[LegalDocument::class])->update(['classification' => DocumentCategory::NAMES_A_PARTY[0], 'expires_on' => null, 'expiry_provenance' => null]);
+        $reader = $this->userWith(array_values(array_diff(array_keys(Permissions::catalogue()), [
+            Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX,
+        ])), [$first->id]);
+        $owner = $this->userWithEverything([$first->id]);
+
+        foreach ([$reader, $owner] as $person) {
+            DB::table('user_legal_entity_access')->insert(['user_id' => $person->id, 'legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()]);
+        }
+
+        // Asked in an order as well. No register offers one, and a reader who tries learns nothing from it.
+        $asked = '?from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD&sort=title&order_by=counterparty&dir=desc';
+        $this->replaceWithheld($entity, 'Qamar', '7310.250');
+        $this->everyAnswer($reader, $record, $asked);
+        $before = $this->everyAnswer($reader, $record, $asked);
+        $told = $this->everyAnswer($owner, $record, $asked);
+
+        $this->replaceWithheld($entity, 'Zumurrud', '918220.750');
+        $after = $this->everyAnswer($reader, $record, $asked);
+        $toldAfter = $this->everyAnswer($owner, $record, $asked);
+
+        self::assertGreaterThan(8, count(self::moved($told, $toldAfter)), 'little changed for the reader who may see it, so little was tried');
+        self::assertSame([], self::moved($before, $after), 'answers that change when something they withhold does');
+    }
+
+    /**
+     * The same question of somebody else's records: a total, a count or an order over the whole group
+     * that includes a legal person the reader does not hold says something about it.
+     */
+    #[Test]
+    public function what_belongs_to_somebody_else_changes_nothing_a_reader_is_told(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $mine = $this->entityLinkedTo($first);
+        $record = $this->strangersRecords($mine, $first);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->travelTo('2026-06-15 09:00:00');
+        $reader = $this->userWithEverything([$first->id]);
+        DB::table('user_legal_entity_access')->insert(['user_id' => $reader->id, 'legal_entity_id' => $mine->id, 'created_at' => now(), 'updated_at' => now()]);
+        $asked = '?companies=all&entities=all&from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD';
+
+        $this->everyAnswer($reader, $record, $asked);
+        $before = $this->everyAnswer($reader, $record, $asked);
+        $theirs = $this->entityLinkedTo($second, 'Zumurrud Holding');
+        $this->strangersRecords($theirs, $second);
+        $after = $this->everyAnswer($reader, $record, $asked);
+
+        self::assertSame([], self::moved($before, $after), 'answers that change with the records of a legal person the reader does not hold');
+
+        // Whoever holds both is told more, or there was nothing here to be told.
+        $both = $this->userWithEverything([$first->id, $second->id]);
+        self::assertGreaterThan(10, count(self::moved($before, $this->everyAnswer($both, $record, $asked))));
+    }
+
+    /**
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     * @return list<string>
+     */
+    private static function moved(array $before, array $after): array
+    {
+        self::assertGreaterThan(60, count(array_filter($before, static fn (array $answer): bool => $answer[0] === 200)));
+
+        return array_keys(array_filter($before, static fn (array $answer, string $address): bool => $answer !== $after[$address], ARRAY_FILTER_USE_BOTH));
+    }
+
+    /** @param  array<string, int>  $record
+     * @return array<string, mixed> every legal page that can be read, and what it answers this reader */
+    private function everyAnswer(User $reader, array $record, string $asked = ''): array
+    {
+        $private = [];
+
+        foreach ($this->routesByNumber($record) as [$route, $numbers]) {
+            $private[$route->uri()] = $numbers;
+        }
+
+        $answers = [];
+        // What belongs to nobody still has to be there: a page about a country can count what is on file in it.
+        $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')];
+
+        foreach (Route::getRoutes() as $route) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/')) {
+                continue;
+            }
+
+            $address = self::address($route, ($private[$route->uri()] ?? []) + $public).$asked;
+            $answer = $this->actingAs($reader)->getJson($address);
+            $answers[$address] = [$answer->status(), str_contains((string) $answer->headers->get('Content-Type'), 'json') ? $answer->json() : null];
+        }
+
+        return $answers;
+    }
+
+    private function replaceWithheld(LegalEntity $entity, string $word, string $figure): void
+    {
+        foreach (self::WITHHELD as $table => $columns) {
+            $kinds = collect(DB::select('select column_name, data_type from information_schema.columns where table_schema = current_schema() and table_name = ?', [$table]))->pluck('data_type', 'column_name');
+            $rows = DB::table($table)->where($kinds->has('legal_entity_id') ? 'legal_entity_id' : 'id', $kinds->has('legal_entity_id') ? $entity->id : 0);
+            $values = [];
+
+            if ($table === 'legal_governance_acts') {
+                $rows->where('record_state', 'drafted');
+            }
+
+            foreach ($columns as $column) {
+                $values[$column] = match ($kinds[$column]) {
+                    'numeric' => $figure,
+                    'jsonb', 'json' => json_encode(['name' => $word]),
+                    default => $word,
+                };
+            }
+
+            self::assertGreaterThan(0, $rows->update($values), "there is nothing in {$table} to withhold");
+        }
+    }
+
+    /**
      * The legal routes that open something private by its number, each with the numbers to walk up
      * to it with.
      *
@@ -936,7 +1104,8 @@ final class LegalEntityIsolationTest extends TestCase
                 'title' => 'Fixture', 'title_ar' => 'تجربة', 'definition_version' => 1, 'reporting_currency' => 'KWD', 'jurisdiction_ids' => '[1,2]', 'recorded_at' => now(),
             ]),
             'scenario' => DB::table('what_if_scenarios')->insertGetId($owned + [
-                'user_id' => $this->linkVerifier()->id, 'name' => 'Fixture', 'definition' => '{}', 'legal_scenario_type' => 'growth', 'legal_definition' => '{}', 'legal_definition_version' => 1,
+                // Shared, or it would be nobody else's to open whatever entity it is about.
+                'user_id' => $this->linkVerifier()->id, 'name' => 'Fixture '.$entity->id, 'shared' => true, 'definition' => '{}', 'legal_scenario_type' => 'growth', 'legal_definition' => '{}', 'legal_definition_version' => 1,
             ]),
         ];
     }
@@ -1293,7 +1462,7 @@ final class LegalEntityIsolationTest extends TestCase
             'currency_code' => 'KWD',
             'status' => LegalTaxProvision::PROPOSED,
             'content_digest' => hash('sha256', 'the isolation fixture'),
-            'proposed_by' => $this->userWith([], [], true)->id,
+            'proposed_by' => $this->linkVerifier()->id,
             'proposed_at' => now(),
         ];
     }

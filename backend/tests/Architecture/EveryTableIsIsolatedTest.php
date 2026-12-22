@@ -74,6 +74,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'saved_analyses' => 'tests/Feature/Reporting/SavedReportTest.php::somebody_elses_private_setup_does_not_exist',
         'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
         'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
+        // One that names a legal entity is also held to those who reach it, which SharedScenarioScopeTest asks.
         'what_if_scenarios' => 'tests/Feature/Intelligence/WhatIfScenarioTest.php::another_readers_scenario_is_invisible_until_they_share_it',
     ];
 
