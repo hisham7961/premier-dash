@@ -406,6 +406,15 @@ final class RuleReportsTest extends TestCase
         self::assertSame([$id, $again], array_column($listed['adjustments'], 'id'));
         self::assertSame('2000.000', $listed['adjustments'][0]['amount']);
         self::assertSame(['corporate_income.dividends'], array_column($listed['rules']['left_out'], 'key'));
+        self::assertSame(['from' => '2026-01-01', 'to' => '2026-11-30', 'name' => 'January to November 2026', 'name_ar' => 'يناير إلى نوفمبر 2026'], $listed['period']);
+        self::assertSame([], $listed['elsewhere']);
+
+        // Under one of its quarters there is nothing, and the reader is told where the two are.
+        $quarter = $this->actingAs($this->owner)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments?company_id='.$this->company->id.'&from=2026-01-01&to=2026-03-31')
+            ->assertOk()->json('data');
+        self::assertSame([], $quarter['adjustments']);
+        self::assertSame([['2026-01-01', '2026-11-30', 'January to November 2026', 2]], array_map(static fn (array $other): array => [$other['from'], $other['to'], $other['name'], $other['count']], $quarter['elsewhere']));
 
         $this->actingAs($this->owner)->deleteJson('/api/v1/legal/tax-adjustments/'.$id, ['reason' => 'Counted twice by the fixture.'])->assertNoContent();
         $this->actingAs($this->owner)->deleteJson('/api/v1/legal/tax-adjustments/'.$id, ['reason' => 'Counted twice by the fixture.'])->assertConflict();

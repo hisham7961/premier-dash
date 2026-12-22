@@ -163,6 +163,8 @@ class CustomReportController extends Controller
             'companies' => $this->companies->ids(),
             'query' => $asked->question($user)->jsonSerialize(),
             'custom_report' => (int) $report->id,
+            // What the list of exports calls the file, which outlives the report.
+            'report_name' => (string) $report->name,
         ];
 
         $export = $runner->runView(

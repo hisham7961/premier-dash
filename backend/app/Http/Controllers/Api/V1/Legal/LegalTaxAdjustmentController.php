@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Closing\PeriodName;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxAdjustments;
@@ -66,6 +67,11 @@ class LegalTaxAdjustmentController extends Controller
         }
 
         return response()->json(['data' => [
+            'period' => self::named($asked['from'], $asked['to']),
+            'elsewhere' => array_map(
+                static fn (array $other): array => [...self::named($other['from'], $other['to']), 'count' => $other['count']],
+                $this->adjustments->elsewhere($entity, (int) $asked['company_id'], $asked['from'], $asked['to']),
+            ),
             'adjustments' => $this->adjustments->standing($entity, (int) $asked['company_id'], $asked['from'], $asked['to'])
                 ->map(static fn (LegalTaxAdjustment $row): array => [
                     'id' => (int) $row->id,
@@ -80,6 +86,12 @@ class LegalTaxAdjustmentController extends Controller
                 ])->all(),
             'rules' => $rules,
         ]]);
+    }
+
+    /** @return array{from: string, to: string, name: string, name_ar: string} */
+    private static function named(string $from, string $to): array
+    {
+        return ['from' => $from, 'to' => $to, 'name' => PeriodName::between($from, $to, 'en'), 'name_ar' => PeriodName::between($from, $to, 'ar')];
     }
 
     public function store(Request $request, LegalEntity $entity): JsonResponse
