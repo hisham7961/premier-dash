@@ -17,6 +17,7 @@ use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
+use App\Http\Support\NamedEntities;
 use App\Models\ComplianceReportDefinition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -260,25 +261,16 @@ class ComplianceReportController extends Controller
         ]];
     }
 
-    /**
-     * The entities a question names, or none at all where one of them is not found: an answer that
-     * left it out would read as being about every one of them.
-     *
-     * @return list<LegalEntity>
-     */
+    /** @return list<LegalEntity> */
     private function named(Request $request): array
     {
-        // An address carries them as a list or as one word with commas.
-        $asked = $request->input('entities');
-        $ids = array_values(array_unique(array_map(intval(...), is_array($asked) ? $asked : explode(',', (string) $asked))));
+        $ids = NamedEntities::ids($request);
 
         if (count($ids) > 1 && ! $this->reader($request)->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
             throw CombinedScopeNotPermitted::forLegalEntities();
         }
 
-        $found = LegalEntity::query()->whereKey($ids)->orderBy('name')->orderBy('id')->get()->all();
-
-        return count($found) === count($ids) ? $found : [];
+        return NamedEntities::find($ids);
     }
 
     /**

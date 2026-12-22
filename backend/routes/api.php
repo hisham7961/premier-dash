@@ -2393,7 +2393,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('compliance-reports/{dataset}', [ComplianceReportController::class, 'across'])
                     ->whereAlpha('dataset')->name('compliance-reports.show');
                 Route::post('compliance-reports/exports', [ComplianceReportController::class, 'exportAcross'])
-                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('compliance-reports.export');
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,compliance_report'])->name('compliance-reports.export');
 
                 Route::prefix('entities/{entity}/compliance-reports')->whereNumber('entity')
                     ->name('entities.compliance-reports.')->group(function (): void {
