@@ -56,16 +56,16 @@ class LegalAccountingImport extends Model
 
     public function readBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'read_by');
+        return $this->belongsTo(User::class, 'read_by')->withTrashed();
     }
 
     public function acceptedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'accepted_by');
+        return $this->belongsTo(User::class, 'accepted_by')->withTrashed();
     }
 
     public function closedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'closed_by');
+        return $this->belongsTo(User::class, 'closed_by')->withTrashed();
     }
 }

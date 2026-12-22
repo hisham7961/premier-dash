@@ -240,7 +240,7 @@ final class GuardrailApiTest extends TestCase
             }
         }
 
-        self::assertEqualsCanonicalizing(array_unique($subjects), array_keys((array) trans('guardrails.view', [], 'en')));
+        self::assertEqualsCanonicalizing(array_values(array_unique($subjects)), array_keys((array) trans('guardrails.view', [], 'en')));
 
         foreach ([...$subjects, ...ReportCatalogue::ids()] as $report) {
             $this->assertNamed(WhatItWasAbout::named(GuardedOperation::EXPORT, ['report' => $report]), $report);

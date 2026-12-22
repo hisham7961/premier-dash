@@ -82,13 +82,25 @@ final readonly class ProductFileView
         $parties = self::showsParties($reader);
         $label = $this->labels->of($file, $asOf, $asked['requirements']);
         $site = SiteCertification::of($file, $asOf);
+        $restrictions = $this->restrictions($file, $asOf);
+        $status = $this->status($file, $asOf, $reader);
+        $outstanding = count(array_filter(
+            $requirements,
+            static fn (array $row): bool => in_array($row['state'], ProductRequirements::OUTSTANDING, true),
+        ));
 
         return [
             ...$this->identity($file),
             // The block a person has to read before the status, because a product may be registered
             // and still not be allowed across the border.
-            'restrictions' => $this->restrictions($file, $asOf),
-            'status' => $this->status($file, $asOf, $reader),
+            'restrictions' => $restrictions,
+            'status' => $status,
+            'supports_selling' => self::supportsSelling(
+                $status['permits_marketing'],
+                $restrictions,
+                $outstanding,
+                $asked['researched'] && $asked['ambiguous'] === [],
+            ),
             'classification' => $this->classification($file),
             'research' => [
                 'state' => $file->research_state,
@@ -101,10 +113,7 @@ final readonly class ProductFileView
                 // nothing is required.
                 'researched' => $asked['researched'],
                 'rows' => $requirements,
-                'outstanding' => count(array_filter(
-                    $requirements,
-                    static fn (array $row): bool => in_array($row['state'], ProductRequirements::OUTSTANDING, true),
-                )),
+                'outstanding' => $outstanding,
                 'ambiguous' => $asked['ambiguous'],
             ],
             'documents' => $file->records->sortBy('id')->values()
@@ -182,6 +191,30 @@ final readonly class ProductFileView
         }
 
         return $status;
+    }
+
+    /**
+     * What the whole file comes to, which is more than its registration.
+     *
+     * A registration in force answers one question. The market may ask others, nobody may have read
+     * yet what it asks, and a product that may not be brought in is not one that may be sold.
+     *
+     * @param  list<array<string, mixed>>  $restrictions
+     * @param  bool  $known  whether approved rules say what the market asks, and say it once
+     */
+    private static function supportsSelling(bool $registered, array $restrictions, int $outstanding, bool $known): string
+    {
+        $barred = array_filter(
+            $restrictions,
+            static fn (array $row): bool => $row['in_force'] && $row['kind'] === ProductRequirement::PROHIBITED,
+        );
+
+        return match (true) {
+            ! $registered || $barred !== [] => 'no',
+            $outstanding > 0 => 'not_yet',
+            ! $known => 'unknown',
+            default => 'yes',
+        };
     }
 
     /**

@@ -240,12 +240,13 @@ test('the approvals page opens on the request that a link names', async () => {
     const page = await openPage('/legal/approvals?request=34&entity=1', { permissions: ['legal.view'], answers: {
         '/legal/entities': legalEntities(), '/legal/approvals': { data: [], meta: { pending: 0, note: 'Approving carries nothing out.' } },
         '/legal/approvals/34': { data: {
-            id: 34, operation: 'legal.evidence.accept', operation_label: 'Accept evidence that a duty was met', status: 'pending', payload: null, payload_withheld_because: 'not_yours',
-            events: [], may_decide: false, is_mine: false, needs_a_stated_qualification: false,
+            id: 34, operation: 'legal.evidence.accept', operation_label: 'Accept evidence that a duty was met', status: 'pending', payload: null, payload_withheld_because: 'the_operation_is_decided_by_somebody_else',
+            requested_by: 'Example clerk', requested_at: '2026-12-20T08:00:00Z', payload_digest: 'example-digest', events: [], may_decide: false, is_mine: false, needs_a_stated_qualification: false,
         } },
     } });
     try {
-        assert.match(page.text(), /Accept evidence that a duty was met\nClose/);
+        assert.equal(page.all('div').filter((piece) => piece.props.role === 'dialog').length, 1);
+        assert.match(page.text(), /Accept evidence that a duty was met\n[^]*Asked by Example clerk[^]*This request is decided by somebody holding a permission you do not/);
     } finally {
         page.close();
     }

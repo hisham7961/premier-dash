@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Notifications\NoticeAccess;
 use App\Domain\Notifications\NoticeEscalation;
 use App\Domain\Notifications\NotificationTypes;
@@ -58,9 +59,14 @@ final class NotificationController extends Controller
             ->paginate(perPage: $request->integer('per_page', 30));
 
         $locale = app()->getLocale();
+        $rows = collect($notifications->items());
+        $companiesFor = LegalEntityContext::companiesFor(
+            $rows->pluck('legal_entity_id')->filter()->map(intval(...))->unique()->values()->all(),
+            $allowed,
+        );
 
         return response()->json([
-            'data' => collect($notifications->items())->map(fn (Notification $n): array => [
+            'data' => $rows->map(fn (Notification $n): array => [
                 'id' => $n->id,
                 'type' => $n->type,
                 'severity' => $n->severity,
@@ -74,6 +80,10 @@ final class NotificationController extends Controller
                 'deep_link' => $n->deep_link,
                 'company_id' => $n->company_id,
                 'legal_entity_id' => $n->legal_entity_id,
+                // One of these has to be selected for the page it opens to show what it is about.
+                'companies' => $n->legal_entity_id === null
+                    ? array_values(array_filter([$n->company_id]))
+                    : ($companiesFor[$n->legal_entity_id] ?? []),
                 'level' => $n->level,
                 // A notice somebody has to take on, and has not yet. Reading it is not answering it.
                 'needs_answer' => $n->acknowledged_at === null
@@ -152,12 +162,12 @@ final class NotificationController extends Controller
         $event = Str::before((string) $notice->dedupe_key, NoticeEscalation::SUFFIX);
         $now = CarbonImmutable::now();
 
-        $answered = Notification::query()
-            ->where(static fn ($same) => $same
-                ->whereIn('dedupe_key', [$event, $event.NoticeEscalation::SUFFIX])
-                // The earlier reminders of the same matter. A later one asks whether it was taken on.
-                ->when($notice->matter !== null, static fn ($q) => $q->orWhere('matter', $notice->matter)))
-            ->whereNull('acknowledged_at')
+        $same = Notification::query()->where(static fn ($q) => $q
+            ->whereIn('dedupe_key', [$event, $event.NoticeEscalation::SUFFIX])
+            // The earlier reminders of the same matter. A later one asks whether it was taken on.
+            ->when($notice->matter !== null, static fn ($q) => $q->orWhere('matter', $notice->matter)));
+
+        $answered = (clone $same)->whereNull('acknowledged_at')
             ->update(['acknowledged_at' => $now, 'acknowledged_by' => $user->id]);
 
         if ($notice->read_at === null) {
@@ -185,6 +195,8 @@ final class NotificationController extends Controller
             'acknowledged_at' => $notice->acknowledged_at?->toIso8601String(),
             'acknowledged_by' => $notice->acknowledger?->name,
             'already_answered' => $answered === 0,
+            // Which of this person's own notices it answers, for a list that already shows them.
+            'notices' => $same->where('user_id', $user->id)->orderBy('id')->pluck('id')->all(),
         ]]);
     }
 

@@ -52,10 +52,15 @@ void main() {
 
   test('what was stopped has its reason as its refusal, and is not advice as well', () async {
     final heard = <String>[];
-    final stopped = _client(_answer(Uri.encodeComponent(_arabic), status: 409), hears: heard.add);
 
-    await expectLater(stopped.post('/exports'), throwsA(isA<ApiException>()));
-    await expectLater(stopped.openDownload('/exports/3/download'), throwsA(isA<ApiException>()));
+    // Held for a person, and refused.
+    for (final status in [409, 423]) {
+      final answer = _answer(Uri.encodeComponent(_arabic), status: status);
+      final stopped = _client(answer, hears: heard.add);
+
+      await expectLater(stopped.post('/exports'), throwsA(isA<ApiException>()));
+      await expectLater(stopped.openDownload('/exports/3/download'), throwsA(isA<ApiException>()));
+    }
     expect(heard, isEmpty);
   });
 

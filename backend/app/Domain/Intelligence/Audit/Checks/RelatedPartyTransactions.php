@@ -125,7 +125,7 @@ final class RelatedPartyTransactions extends CompanyCheck
                 'This payment is with a party recorded as related.', 'هذه الدفعة مع طرف مسجَّل على أنه ذو علاقة.',
             ), self::with(clone $payments, ['m.partner_odoo_id'], 'm.date', $matched)
                 ->selectRaw('m.id as record_id, m.odoo_id, coalesce(m.name, m.memo) as reference, m.date as on_date, m.amount::numeric as amount')
-                ->selectRaw('m.currency_code as currency, m.partner_odoo_id as party_odoo_id, m.payment_type as direction'),
+                ->selectRaw('m.currency_code as currency, m.partner_odoo_id as party_odoo_id, null as business_odoo_id, m.payment_type as direction'),
                 self::describe($matched, 'payment'))
             ->result($examined, ['related_parties_matched' => count($matched)], [$unmatched]);
     }
@@ -147,7 +147,7 @@ final class RelatedPartyTransactions extends CompanyCheck
     {
         return self::with($documents, ['i.partner_odoo_id', 'i.commercial_partner_odoo_id'], 'i.invoice_date', $parties)
             ->selectRaw('i.id as record_id, i.odoo_id, coalesce(i.name, i.ref) as reference, i.invoice_date as on_date, i.amount_total::numeric as amount')
-            ->selectRaw('i.currency_code as currency, i.partner_odoo_id as party_odoo_id, null as direction');
+            ->selectRaw('i.currency_code as currency, i.partner_odoo_id as party_odoo_id, i.commercial_partner_odoo_id as business_odoo_id, null as direction');
     }
 
     /**
@@ -175,22 +175,34 @@ final class RelatedPartyTransactions extends CompanyCheck
         });
     }
 
-    /** @param  list<RelatedParty>  $parties */
-    private static function describe(array $parties, string $kind): \Closure
+    /**
+     * What was on record for the other side on the day itself: one contact may have been related in one
+     * way until March and in another way since.
+     *
+     * @param  list<RelatedParty>  $parties
+     */
+    private static function relationship(array $parties, object $row): ?string
     {
-        $basis = [];
+        $contacts = [(int) $row->party_odoo_id, (int) $row->business_odoo_id];
+        $day = substr((string) $row->on_date, 0, 10);
 
         foreach ($parties as $party) {
-            foreach ($party->partnerOdooIds as $id) {
-                $basis[$id] ??= $party->basis;
+            if ($party->from <= $day && $day <= ($party->until ?? $day) && array_intersect($contacts, $party->partnerOdooIds) !== []) {
+                return $party->basis;
             }
         }
 
+        return null;
+    }
+
+    /** @param  list<RelatedParty>  $parties */
+    private static function describe(array $parties, string $kind): \Closure
+    {
         return static fn (object $row): array => [
             'values' => array_values(array_filter([
-                ($basis[(int) $row->party_odoo_id] ?? null) === null
+                ($basis = self::relationship($parties, $row)) === null
                     ? Fact::words('Relationship recorded', 'العلاقة المسجَّلة', 'Not stated', 'غير مبيَّنة')
-                    : Fact::text('Relationship recorded', 'العلاقة المسجَّلة', $basis[(int) $row->party_odoo_id]),
+                    : Fact::text('Relationship recorded', 'العلاقة المسجَّلة', $basis),
                 match ($row->direction) {
                     'inbound' => Fact::words('Direction', 'الاتجاه', 'Received', 'مستلَمة'),
                     'outbound' => Fact::words('Direction', 'الاتجاه', 'Paid', 'مدفوعة'),

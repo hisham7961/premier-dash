@@ -21,6 +21,7 @@ use App\Domain\Intelligence\Audit\Checks\FixedAssets;
 use App\Domain\Intelligence\Audit\Checks\ForeignExchange;
 use App\Domain\Intelligence\Audit\Checks\IntercompanyMirrors;
 use App\Domain\Intelligence\Audit\Checks\InvoicedBeyondOrdered;
+use App\Domain\Intelligence\Audit\Checks\InvoicedNotDelivered;
 use App\Domain\Intelligence\Audit\Checks\InvoiceTaxAgreement;
 use App\Domain\Intelligence\Audit\Checks\LedgerRevenueAgreement;
 use App\Domain\Intelligence\Audit\Checks\LoansAndDistributions;
@@ -108,6 +109,7 @@ final class BooksAudit
         // Orders against what was delivered, received and invoiced.
         InvoicedBeyondOrdered::class,
         DeliveredNotInvoiced::class,
+        InvoicedNotDelivered::class,
         PurchaseAgreement::class,
         ReceivedNotBilled::class,
         UnclassifiedExpenses::class,

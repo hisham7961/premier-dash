@@ -47,7 +47,7 @@ class ComplianceControlTest extends Model
 
     public function tester(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'tested_by');
+        return $this->belongsTo(User::class, 'tested_by')->withTrashed();
     }
 
     public function exceptions(): HasMany

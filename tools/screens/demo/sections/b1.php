@@ -109,6 +109,11 @@ return static function (LegalDemoWorld $world): void {
     $home->bill('BILL/A/0002', $on(1, 9), ['partner' => $supplier, 'ref' => 'S-2026-118', 'untaxed' => '18450.250', 'account' => $has['5000']]);
     $home->creditNote('RINV/A/0001', $on(3, 14), ['partner' => $customer, 'untaxed' => '1275.000']);
     $home->payment('PAY/A/0001', $on(2, 21), '6200.000');
+    $gloves = 'Examination gloves, powder free, box of 100';
+    $home->order('S/A/0001', $on(2, 14), [
+        ['ordered' => '40', 'moved' => '25', 'invoiced' => '40', 'subtotal' => '7600.000', 'product' => $home->product($gloves)],
+    ], ['partner' => $customer, 'invoice_status' => 'invoiced', 'delivery_status' => 'partial']);
+    DB::table('sales_order_items')->where('name', 'Fixture product')->update(['name' => $gloves]);
     $corrected = $home->invoice('INV/A/0001', $on(4, 11), ['partner' => $customer, 'untaxed' => '9300.000', 'amount_total' => '9390.000']);
 
     /*

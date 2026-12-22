@@ -45,14 +45,7 @@ final class GuardrailDetector implements Detector, ReportsTruncation
         );
 
         foreach ($decisions as $decision) {
-            $company = self::companyOf($decision);
-
-            if ($company === null) {
-                // Nobody the dispatcher could deliver to without telling everybody.
-                continue;
-            }
-
-            yield $this->about($decision, $company, (string) $decision->effect, CarbonImmutable::instance($decision->decided_at), $window);
+            yield $this->about($decision, (string) $decision->effect, CarbonImmutable::instance($decision->decided_at), $window);
         }
 
         yield from $this->unanswered($window);
@@ -74,14 +67,18 @@ final class GuardrailDetector implements Detector, ReportsTruncation
             ->get();
 
         foreach ($decisions as $decision) {
-            if (($company = self::companyOf($decision)) !== null) {
-                yield $this->about($decision, $company, 'unanswered', CarbonImmutable::parse($tasks[$decision->id]), $window);
-            }
+            yield $this->about($decision, 'unanswered', CarbonImmutable::parse($tasks[$decision->id]), $window);
         }
     }
 
-    private function about(LegalGuardrailDecision $decision, int $company, string $what, CarbonImmutable $at, DetectionWindow $window): Candidate
+    private function about(LegalGuardrailDecision $decision, string $what, CarbonImmutable $at, DetectionWindow $window): Candidate
     {
+        // Null for a legal person with no company: its own grant says who hears of it. The database
+        // lets no decision name neither.
+        $company = self::companyOf($decision);
+        $entity = $decision->legal_entity_id === null ? null : (int) $decision->legal_entity_id;
+        // Each of these waits for somebody.
+        $waits = in_array($what, [LegalGuardrailDecision::HELD, 'unanswered'], true);
         $said = static fn (string $key, string $locale): string => (string) __('guardrails.alert.'.$what.'.'.$key, [
             'operation' => self::operation((string) $decision->operation, $locale),
         ], $locale);
@@ -89,15 +86,11 @@ final class GuardrailDetector implements Detector, ReportsTruncation
         return new Candidate(
             type: $this->type(),
             companyId: $company,
-            dedupeKey: match ($what) {
-                // Each of these waits for somebody, so each is said.
-                LegalGuardrailDecision::HELD, 'unanswered' => "guardrail:{$what}:{$decision->id}",
-                // One policy answering the same way all day is one piece of news.
-                default => implode(':', [
-                    'guardrail', $what, $decision->legal_guardrail_policy_version_id ?? 'none', $decision->operation,
-                    $company, $window->businessToday()->toDateString(),
-                ]),
-            },
+            // One policy answering the same way all day is one piece of news.
+            dedupeKey: $waits ? "guardrail:{$what}:{$decision->id}" : implode(':', [
+                'guardrail', $what, $decision->legal_guardrail_policy_version_id ?? 'none', $decision->operation,
+                $company ?? 'entity-'.$entity, $window->businessToday()->toDateString(),
+            ]),
             severity: match ($what) {
                 LegalGuardrailDecision::WARNED => 'info',
                 'unanswered' => 'danger',
@@ -112,10 +105,11 @@ final class GuardrailDetector implements Detector, ReportsTruncation
                 'operation' => (string) $decision->operation,
                 'effect' => (string) $decision->effect,
             ],
-            deepLink: '/legal/guardrails',
+            // What waits opens where it is answered, and a day's news on the page it is counted on.
+            deepLink: ($waits ? "/legal/guardrails/decisions/{$decision->id}" : '/legal/guardrails').($entity === null ? '' : '?entity='.$entity),
             occurredAt: $at,
             // Null for a company nobody has matched to a legal person yet: then the company decides.
-            legalEntityId: $decision->legal_entity_id === null ? null : (int) $decision->legal_entity_id,
+            legalEntityId: $entity,
         );
     }
 

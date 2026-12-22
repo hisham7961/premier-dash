@@ -35,7 +35,7 @@ class ComplianceAssessment extends Model
 
     public function assessor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assessed_by');
+        return $this->belongsTo(User::class, 'assessed_by')->withTrashed();
     }
 
     public function policy(): BelongsTo

@@ -12,6 +12,7 @@ import 'audit_finding_screen.dart';
 import 'audit_pieces.dart';
 import 'case_screen.dart';
 import 'change_screen.dart';
+import 'closing_period_screen.dart';
 import 'compliance_links.dart';
 import 'crossing_screen.dart';
 import 'document_screen.dart';
@@ -23,6 +24,7 @@ import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
 import 'legal_modules.dart';
 import 'letter_screen.dart';
+import 'monitoring_screen.dart';
 import 'of_entity.dart';
 import 'paper_pieces.dart';
 import 'pricing_file_screen.dart';
@@ -48,6 +50,17 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);
+  }
+
+  // What was looked at belongs to one entity, so without its number there is only the list.
+  final subject = address.queryParameters['subject'] ?? '';
+  if (address.path == LegalModule.monitoring.address && subject.isNotEmpty) {
+    return entity == null
+        ? null
+        : SubjectScreen(
+            desk: Desk(auth: auth, filters: filters, entity: {'id': entity}),
+            subject: subject,
+          );
   }
 
   if (_access.firstMatch(address.path)?[1] case final whose?) {
@@ -78,6 +91,11 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
     '/legal/status' => DutyScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
+    '/legal/closing' => ClosingPeriodScreen(
+      desk: desk,
+      id: id,
+      view: address.queryParameters['view'],
+    ),
     '/legal/audit/findings' => withItsNumber(
       (entity) => AuditFindingScreen(
         books: AuditBooks(auth: auth, filters: filters, entityId: entity),

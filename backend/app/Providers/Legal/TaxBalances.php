@@ -130,7 +130,9 @@ final readonly class TaxBalances
         };
 
         foreach ($this->duties($entity, $from, $to) as [$duty, $tax]) {
-            $rows[$open((int) $duty->jurisdiction_id, $tax, $duty->period_start->toDateString(), $duty->period_end->toDateString())]['due_on'] = $duty->due_on?->toDateString();
+            $key = $open((int) $duty->jurisdiction_id, $tax, $duty->period_start->toDateString(), $duty->period_end->toDateString());
+            $rows[$key]['due_on'] = $duty->due_on?->toDateString();
+            $rows[$key]['duty'] = ['id' => (int) $duty->id, 'applies' => (string) $duty->applicability];
         }
 
         foreach (FiledTax::of($entity, (int) $book->id, $from, $to) as $filed) {
@@ -147,6 +149,7 @@ final readonly class TaxBalances
                 $key = $open((int) $filing->jurisdiction_id, $tax, $filing->period_from->toDateString(), $filing->period_to->toDateString());
                 $rows[$key]['filed'] = $filed;
                 $rows[$key]['due_on'] ??= $filing->obligation?->due_on?->toDateString();
+                $rows[$key]['duty'] ??= $filing->obligation === null ? null : ['id' => (int) $filing->obligation->id, 'applies' => (string) $filing->obligation->applicability];
             }
         }
 
@@ -157,10 +160,10 @@ final readonly class TaxBalances
         return [$rows, ['payments' => $payments, 'claims' => $claims, 'entries' => $entries]];
     }
 
-    /** @return array{place: int, tax: string, from: string, to: string, due_on: ?string, filed: ?array<string, mixed>, left_open: ?Metric} */
+    /** @return array{place: int, tax: string, from: string, to: string, due_on: ?string, duty: ?array{id: int, applies: string}, filed: ?array<string, mixed>, left_open: ?Metric} */
     private static function opened(int $place, string $tax, string $from, string $to): array
     {
-        return ['place' => $place, 'tax' => $tax, 'from' => $from, 'to' => $to, 'due_on' => null, 'filed' => null, 'left_open' => null];
+        return ['place' => $place, 'tax' => $tax, 'from' => $from, 'to' => $to, 'due_on' => null, 'duty' => null, 'filed' => null, 'left_open' => null];
     }
 
     /**
@@ -200,9 +203,11 @@ final readonly class TaxBalances
                 'label_ar' => TaxDomain::labelAr($row['tax']),
                 'period' => ['from' => $row['from'], 'to' => $row['to']],
                 'due_on' => $row['due_on'],
+                // The filing duty the day comes from, and whether it is settled that it applies.
+                'duty' => $row['duty'],
                 'basis' => $basis,
                 'in_books' => $register['entries']->first($of)?->named(),
-                'filing' => $row['filed'] === null ? null : self::described($row['filed']['filing'], $row['filed']['submission']->submitted_at->toDateString(), $row['filed']['submission']->submission_reference),
+                'filing' => $row['filed'] === null ? null : self::described($row['filed']['filing'], FiledTax::dayOf($row['filed']['submission'], $row['filed']['filing']), $row['filed']['submission']->submission_reference),
                 ...TaxBalance::of($due, $register['payments']->filter($of), $register['claims']->filter($of), strtoupper((string) $book->currency_code)),
             ];
         }, array_values($rows));
