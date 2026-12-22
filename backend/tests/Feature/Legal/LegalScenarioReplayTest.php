@@ -7,8 +7,6 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
-use App\Domain\Legal\CountryPackRegistry;
-use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioLibrary;
@@ -16,8 +14,6 @@ use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\LegalScenarioVersion;
 use App\Domain\Legal\Simulation\PinnedRuleVersions;
 use App\Models\Approval;
-use App\Models\CountryPack;
-use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -28,7 +24,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
 /**
@@ -48,7 +44,7 @@ use Tests\TestCase;
  */
 final class LegalScenarioReplayTest extends TestCase
 {
-    use BuildsAnApprovedRule, RefreshDatabase;
+    use RefreshDatabase, SupersedesAnApprovedRule;
 
     private const AS_OF = '2026-06-15';
 
@@ -675,62 +671,11 @@ final class LegalScenarioReplayTest extends TestCase
      */
     private function supersede(LegalRuleVersion $original, string $amount): LegalRuleVersion
     {
-        $rules = app(LegalRuleRegistry::class);
-        $packs = app(CountryPackRegistry::class);
-
-        /** @var CountryPack $pack */
-        $pack = CountryPack::query()->whereKey($original->packVersion?->country_pack_id)->sole();
-
-        [$packVersion, $problems] = $packs->recordVersion($pack, [
-            'version_label' => '2026.12',
-            'effective_from' => '2026-12-01',
-
-            // A pack version supersedes the live one, exactly as a rule version supersedes its
-            // predecessor: the registry refuses to publish a second live version of one pack, which
-            // is why a withdrawal in this product is a chain of named replacements rather than a
-            // status somebody edits.
-            'supersedes_id' => (int) ($original->packVersion?->id ?? 0),
-        ], $this->ruleCurator());
-
-        self::assertSame([], $problems, var_export($problems, true));
-
-        /** @var CountryPackVersion $packVersion */
-        [$successor, $problems] = $rules->recordVersion($original->rule, $packVersion, [
-            'version_label' => '2026.12.1',
-            'expression' => ['always' => true],
-            'inputs' => [],
-            'outcome' => [
-                'amount' => $amount,
-                'unit' => 'currency:AED',
-                'measured_over' => 'rolling_12_months',
-            ],
-            'effective_from' => '2026-12-01',
-            'supersedes_id' => (int) $original->id,
-        ], $this->ruleCurator());
-
-        self::assertSame([], $problems, var_export($problems, true));
-
-        /** @var LegalRuleVersion $successor */
-        $rules->markVersion($successor, LegalRuleVersion::REVIEWED, $this->ruleCurator());
-        $successor = $successor->fresh() ?? $successor;
-
-        $rules->cite($successor, (int) $this->acceptedSourceText()->id, 'Article 2');
-        $successor = $successor->fresh() ?? $successor;
-
-        [$approval] = $rules->requestActivation($successor, $this->ruleCurator());
-
-        /** @var Approval $approval */
-        [$active, $problems] = $rules->activate(
-            $successor,
-            $this->ruleApprover(),
-            (int) $this->decideApproval($approval)->id,
-        );
-
-        self::assertSame([], $problems, var_export($problems, true));
-        $this->publishPackVersion($packVersion);
-
-        /** @var LegalRuleVersion $active */
-        return $active->fresh() ?? $active;
+        return $this->supersedeApprovedRule($original, [
+            'amount' => $amount,
+            'unit' => 'currency:AED',
+            'measured_over' => 'rolling_12_months',
+        ]);
     }
 
     /**

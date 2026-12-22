@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Simulation\LegalScenarioDefinition;
 use App\Domain\Legal\Simulation\LegalScenarioType;
 use App\Domain\Legal\Simulation\ScenarioOutcome;
@@ -508,6 +509,93 @@ final class LegalSimulationOutcomeTest extends TestCase
             self::assertCount(1, $verdict['refusals'], $class.' has no phrase that reaches it');
             self::assertSame($class, $verdict['refusals'][0]['class']);
         }
+    }
+
+    // ───────────────────────────── R20.22: the lawful options ───────────────────────────────
+
+    #[Test]
+    public function a_relief_is_published_with_its_citation_and_the_conditions_it_reads(): void
+    {
+        $exemption = $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::EXEMPTION,
+            ['scope' => 'Exports of goods outside the implementing states', 'full' => true],
+            key: 'vat.exemption.exports',
+            packCode: 'AE.vat',
+            inputs: ['destination' => ['type' => 'country_code', 'source' => 'sale', 'sale_key' => 'customer_country']],
+            // Read by the expression, because the registry refuses an input nothing reads: a
+            // condition declared and never consulted would be published here as something to prove
+            // that makes no difference to the answer.
+            expression: ['compare' => ['input' => 'destination', 'op' => '!=', 'value' => 'AE']],
+        );
+
+        $planning = (new LawfulPlanning)->for($this->definition(LegalScenarioType::THRESHOLD_CROSSING));
+
+        self::assertCount(1, $planning['options']);
+        self::assertNull($planning['coverage']);
+
+        $option = $planning['options'][0];
+        self::assertSame((int) $exemption->id, $option['rule_version_id']);
+        self::assertSame('vat.exemption.exports', $option['rule_key']);
+        self::assertTrue($option['is_full']);
+        self::assertNotSame([], $option['source_version_ids'], 'a relief with no cited text was published');
+
+        // The conditions are what the rule reads, each saying so, and none of them answered.
+        self::assertCount(1, $option['conditions']);
+        self::assertSame('destination', $option['conditions'][0]['input']);
+        self::assertSame('sale', $option['conditions'][0]['source']);
+
+        // And WHICH property of the sale. A condition reading "a property of the sale" without
+        // naming it tells a reader nothing about what they would have to produce.
+        self::assertSame('customer_country', $option['conditions'][0]['sale_key']);
+        self::assertNull($option['conditions'][0]['is_established']);
+
+        // The caveat is on the option itself, not only at the top of the list: a client rendering
+        // one relief in a card must not have to have read the header for it to travel.
+        self::assertSame(LawfulPlanning::VERIFICATION, $option['verification']);
+        self::assertSame(LawfulPlanning::VERIFICATION_AR, $option['verification_ar']);
+        self::assertFalse($option['is_a_qualification_finding']);
+    }
+
+    #[Test]
+    public function no_option_is_ever_sourced_from_a_rule_nobody_approved(): void
+    {
+        /*
+         * R20.22's named acceptance. A relief read off a draft rule is a tax position taken on text
+         * a curator was still working on — and the owner would have no way to tell, because a draft
+         * rule renders identically to an approved one once it is an option on a screen.
+         */
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::EXEMPTION,
+            ['scope' => 'Something a curator is still drafting', 'full' => true],
+            key: 'vat.exemption.draft',
+            packCode: 'AE.vat',
+            activate: false,
+        );
+
+        $planning = (new LawfulPlanning)->for($this->definition(LegalScenarioType::THRESHOLD_CROSSING));
+
+        self::assertSame([], $planning['options']);
+
+        // And the absence is named rather than rendered as "no reliefs available", which would be a
+        // statement about the law rather than about this platform's coverage.
+        self::assertSame(Metric::UNAVAILABLE, $planning['coverage']?->state);
+        self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $planning['coverage']?->reason);
+        self::assertStringContainsString('not a finding that the law grants none', (string) $planning['coverage']?->detail);
+    }
+
+    #[Test]
+    public function a_threshold_is_not_published_as_a_relief(): void
+    {
+        // A business under a registration limit is not exempt; it is not yet required to register.
+        // Publishing the limit as a planning option would invite somebody to stay under it as a
+        // strategy, which is the shape `SimulationGuard` refuses when it is stated outright.
+        $this->threshold('375000');
+
+        $planning = (new LawfulPlanning)->for($this->definition(LegalScenarioType::THRESHOLD_CROSSING));
+
+        self::assertSame([], $planning['options']);
     }
 
     // ────────────────────────────────────── fixtures ─────────────────────────────────────────
