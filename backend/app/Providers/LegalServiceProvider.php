@@ -30,6 +30,7 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
@@ -58,6 +59,7 @@ use App\Domain\Legal\Workspace\Memory\LettersInMemory;
 use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
+use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Jobs\Contracts\LegalWork;
@@ -76,6 +78,7 @@ use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
+use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Queue;
@@ -142,6 +145,9 @@ class LegalServiceProvider extends ServiceProvider
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
 
+        // The data quality page asks what the legal records lack, and may not read them itself.
+        $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
+
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
         $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
@@ -188,6 +194,7 @@ class LegalServiceProvider extends ServiceProvider
 
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
+            $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
 
             foreach (AdviceSubject::SIGNED as $operation) {
                 $rules->register($operation, SignOffDecision::class);

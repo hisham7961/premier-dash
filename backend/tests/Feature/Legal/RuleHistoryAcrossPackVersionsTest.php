@@ -136,6 +136,48 @@ final class RuleHistoryAcrossPackVersionsTest extends TestCase
     }
 
     /**
+     * A relief the law dropped in July and brought back in October.
+     *
+     * The second version replaces the first, and the months between belong to neither of them. The
+     * link alone would give those months to one of the two.
+     */
+    #[Test]
+    public function a_rule_enacted_again_after_its_repeal_leaves_the_months_between_to_nobody(): void
+    {
+        $relief = $this->rate('0', key: 'vat.relief', publish: false);
+        $standard = $this->rate('5', key: 'vat.standard');
+        $alone = $this->supersedeApprovedRule($standard, self::percent('5'), effectiveFrom: '2026-07-01');
+
+        $beside = $this->supersedeApprovedRule($alone, self::percent('5'), '2026.13', '2026.13.1', '2026-10-01', publish: false);
+        $again = $this->supersedeApprovedRule($relief, self::percent('0'), '2026.13', '2026.13.2', '2026-10-01');
+
+        self::assertSame((int) $again->id, (int) $relief->fresh()?->superseded_by_id);
+        self::assertSame([(int) $alone->id], $this->governing('2026-09-30'));
+
+        self::assertSame([
+            ['2026-01-01', '2026-06-30', [(int) $relief->id, (int) $standard->id]],
+            ['2026-07-01', '2026-09-30', [(int) $alone->id]],
+            ['2026-10-01', '2026-12-31', [(int) $again->id, (int) $beside->id]],
+        ], $this->stretches('2026-01-01', '2026-12-31'));
+    }
+
+    /** The same where the law named its own last day, and nothing else was in the pack. */
+    #[Test]
+    public function a_rule_with_a_last_day_is_silent_after_it_until_it_is_enacted_again(): void
+    {
+        $first = $this->approvedRule(
+            $this->jurisdiction, RuleOutcome::RATE, self::percent('5'), key: 'vat.standard', effectiveTo: '2026-03-31',
+        );
+        $again = $this->supersedeApprovedRule($first, self::percent('5'), effectiveFrom: '2026-10-01');
+
+        self::assertSame([
+            ['2026-01-01', '2026-03-31', [(int) $first->id]],
+            ['2026-04-01', '2026-09-30', []],
+            ['2026-10-01', '2026-12-31', [(int) $again->id]],
+        ], $this->stretches('2026-01-01', '2026-12-31'), 'the rate it had before is not the rate of the months it had none');
+    }
+
+    /**
      * Withdrawing a pack version takes its answer away. It does not bring the previous one back.
      *
      * Nobody stands behind the withdrawn rate, and nobody has said the old one resumed either, so

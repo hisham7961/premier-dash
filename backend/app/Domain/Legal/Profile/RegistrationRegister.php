@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
@@ -289,7 +290,7 @@ final class RegistrationRegister
             return [];
         }
 
-        $position = FiscalPosition::query()->whereKey($given['fiscal_position_id'])->first();
+        $position = app(ReadableBooks::class)->opened(null, static fn (): ?FiscalPosition => FiscalPosition::query()->whereKey($given['fiscal_position_id'])->first());
 
         return match (true) {
             ! $position instanceof FiscalPosition => ['unknown:fiscal_position_id'],

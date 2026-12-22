@@ -48,7 +48,7 @@ final readonly class PapersReading
     public const KINDS = [
         self::DUTY => ['en' => 'Nothing accepted shows this duty was met', 'ar' => 'لا دليل مقبول يُظهر الوفاء بهذا الالتزام'],
         self::LAPSED => ['en' => 'What was accepted no longer counts', 'ar' => 'ما سبق قبوله لم يعد يُعتد به'],
-        self::REGISTRATION => ['en' => 'A registration with no paper on file', 'ar' => 'تسجيل بلا مستند محفوظ'],
+        self::REGISTRATION => ['en' => 'A registration with no document on file', 'ar' => 'تسجيل بلا مستند محفوظ'],
         self::REQUIRED => ['en' => 'An approved rule asks for it', 'ar' => 'تطلبه قاعدة معتمدة'],
         self::FACT => ['en' => 'A fact nobody recorded', 'ar' => 'معلومة لم يسجّلها أحد'],
     ];

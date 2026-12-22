@@ -8,10 +8,12 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Officer\OfficerProposals;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Registry\LegalRecords;
 use App\Models\BooksAuditFinding;
+use App\Models\ComplianceRecord;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -77,12 +79,18 @@ final class RecordNames
                 continue;
             }
 
+            // Some registers are open only to whoever may read who is who.
+            if ($row instanceof ComplianceRecord && ! $reader->hasPermission(ComplianceModuleRegistry::get((string) $row->module_key)->permission ?? Permissions::LEGAL_VIEW)) {
+                continue;
+            }
+
             [$title, $arabic] = $this->nameOf($kind, $row, $reader);
             $entity = $row instanceof LegalEntity ? (int) $row->id : ($row->getAttributes()['legal_entity_id'] ?? null);
             $named[(int) $row->getKey()] = [
                 'title' => $title,
                 'title_ar' => $arabic ?? $title,
-                'to' => RecordPage::of(RecordPage::about($row), $entity === null ? null : (int) $entity),
+                // Work has no page of its own. It is found on the list of whoever holds it.
+                'to' => RecordPage::of($row instanceof Task ? '/legal/inbox?task='.$row->id : RecordPage::about($row), $entity === null ? null : (int) $entity),
             ];
         }
 

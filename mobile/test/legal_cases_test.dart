@@ -202,10 +202,10 @@ void main() {
         },
       },
     );
-    expect(page.says('No paper is marked as privileged for this case.'), isTrue);
+    expect(page.says('No document is marked as privileged for this case.'), isTrue);
 
-    await page.tap('Mark a paper as privileged');
-    await page.tap('Paper');
+    await page.tap('Mark a document as privileged');
+    await page.tap('Document');
     await page.tap("Counsel's advice");
     await page.enter('Why it is privileged', 'Written for this appeal.');
     await page.tap('Mark it');

@@ -11,6 +11,7 @@ use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
+use App\Domain\Support\PeriodName;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
 use Brick\Math\BigDecimal;
@@ -275,9 +276,9 @@ final readonly class WithholdingSchedule
 
         return Metric::unavailable(
             Unavailable::RATE_NOT_SETTLED,
-            $changes ? 'From '.$line['from'].' to '.$line['to'].': '.$why : $why,
+            $changes ? PeriodName::between($line['from'], $line['to'], 'en').': '.$why : $why,
             $line['meta'],
-            $changes ? 'من '.$line['from'].' إلى '.$line['to'].': '.$whyAr : $whyAr,
+            $changes ? PeriodName::between($line['from'], $line['to'], 'ar').': '.$whyAr : $whyAr,
         );
     }
 

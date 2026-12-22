@@ -219,8 +219,8 @@ final class StockValuationTest extends TestCase
         $sum = new MoneySum('KWD', app(CurrencyConverter::class));
         $sum->add('10.000', 'XPF', CarbonImmutable::parse('2026-06-15'), $this->companyId);
 
-        self::assertSame('Missing XPF exchange rate on 2026-06-15.', $sum->failureSummary());
-        self::assertSame('أسعار الصرف الناقصة: XPF. في تاريخ 2026-06-15.', $sum->failureSummaryAr());
+        self::assertSame('Missing XPF exchange rate on 15 June 2026.', $sum->failureSummary());
+        self::assertSame('أسعار الصرف الناقصة: XPF. في تاريخ 15 يونيو 2026.', $sum->failureSummaryAr());
 
         $sum->add('5.000', 'XOF', CarbonImmutable::parse('2026-06-16'), $this->companyId);
         $sum->add('5.000', 'XOF', CarbonImmutable::parse('2026-06-14'), $this->companyId);
@@ -228,8 +228,8 @@ final class StockValuationTest extends TestCase
 
         // Four amounts were added and each may stand for many documents, so what is counted is the
         // dates a rate is wanted on.
-        self::assertSame('Missing XOF, XPF exchange rates on 3 dates between 2026-06-14 and 2026-06-16.', $sum->failureSummary());
-        self::assertSame('أسعار الصرف الناقصة: XOF، XPF. عدد التواريخ: 3، بين 2026-06-14 و2026-06-16.', $sum->failureSummaryAr());
+        self::assertSame('Missing XOF, XPF exchange rates on 3 dates between 14 June 2026 and 16 June 2026.', $sum->failureSummary());
+        self::assertSame('أسعار الصرف الناقصة: XOF، XPF. عدد التواريخ: 3، بين 14 يونيو 2026 و16 يونيو 2026.', $sum->failureSummaryAr());
     }
 
     #[Test]
@@ -251,7 +251,7 @@ final class StockValuationTest extends TestCase
         self::assertSame(1, $both->withoutCurrency());
         self::assertSame(1, $both->zeroesWithoutCurrency());
         self::assertFalse($both->isComplete());
-        self::assertSame('Missing XPF exchange rate on 2026-06-15. 1 amount carries no currency code.', $both->failureSummary());
+        self::assertSame('Missing XPF exchange rate on 15 June 2026. 1 amount carries no currency code.', $both->failureSummary());
         self::assertNull($both->oldestRateAgeDays(), 'nothing was converted, so no rate has an age');
     }
 

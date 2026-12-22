@@ -36,7 +36,9 @@ use Illuminate\Support\Facades\Cache;
  *   - the reader's permissions, because a check behind one is reported as not permitted rather
  *     than run, and that is part of the answer;
  *   - which checks were asked for, because a narrowed report says it looked at a subset and must
- *     never be served to a reader who asked for all of them.
+ *     never be served to a reader who asked for all of them;
+ *   - for a reader of the legal records, which of them are in view and the last thing recorded about
+ *     them, because no sync cycle moves when a person writes one down.
  *
  * WHAT IS STORED
  * --------------
@@ -55,7 +57,7 @@ final class QualityCache
      * the report beside `counts` and `methodology`, is invisible to the settings version. A
      * release that adds one and forgets this serves last minute's report without it.
      */
-    public const SHAPE = 1;
+    public const SHAPE = 2;
 
     /**
      * The four lists of findings a report carries, by the key the report puts them under.
@@ -126,7 +128,8 @@ final class QualityCache
             .':c'.implode('.', $companies)
             .':n'.implode('.', $connections)
             .':k'.substr(hash('sha256', implode(',', $checks)), 0, 12)
-            .':p'.substr(hash('sha256', implode(',', $permissions)), 0, 12);
+            .':p'.substr(hash('sha256', implode(',', $permissions)), 0, 12)
+            .($scope->user->hasPermission(LegalReadiness::PERMISSION) ? ':l'.app(LegalReadiness::class)->fingerprint() : '');
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\DataRooms\RoomReleases;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAttempt;
@@ -18,6 +19,7 @@ use App\Http\Support\AskedEngagement;
 use App\Models\Approval;
 use App\Models\ClosingPeriod;
 use App\Models\LegalAdviceReview;
+use App\Models\LegalDataRoom;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalObligationEvidence;
@@ -31,8 +33,8 @@ use LogicException;
  *
  * Most are granted on the approvals page. A few are granted on the page of the record they are
  * about, because that is what the person deciding is looking at: the evidence for a duty, a status
- * put by hand, the two signatures on a close and on a filing, an adviser's engagement and their name
- * under a version. It is the same grant, so it meets the same policy.
+ * put by hand, the two signatures on a close and on a filing, an adviser's engagement, their name
+ * under a version and the papers of a room. It is the same grant, so it meets the same policy.
  *
  * Null where nothing would be granted, or not by this person. The controller then answers.
  */
@@ -41,6 +43,7 @@ final class GuardedGrant
     public function __construct(
         private readonly ApprovalGate $approvals,
         private readonly EngagementDesk $engagements,
+        private readonly RoomReleases $rooms,
     ) {}
 
     /** @param  string|null  $operation  what is granted, where the route is about a record and not an approval */
@@ -52,6 +55,10 @@ final class GuardedGrant
 
         if ($operation === ApprovalOperation::ADVISER_ENGAGE) {
             return $this->ofAnEngagement($request, $user);
+        }
+
+        if ($operation === ApprovalOperation::DOCUMENT_SHARE_EXTERNAL) {
+            return $this->ofARoom($request, $user);
         }
 
         $approval = match ($operation) {
@@ -141,6 +148,34 @@ final class GuardedGrant
             ApprovalOperation::ADVISER_ENGAGE,
             'engagement:'.$entity->id.':'.$adviser->id,
             ApprovalDigest::of($terms->payload((int) $entity->id, (string) $adviser->name)),
+            [],
+            [(int) $entity->id],
+            null,
+        );
+    }
+
+    /** What is in a room now, going out until the day that was asked for. The same act asks and grants. */
+    private function ofARoom(Request $request, User $user): ?GuardrailAttempt
+    {
+        $entity = $request->route('entity');
+        $room = $request->route('dataRoom');
+        $until = $request->input('until');
+
+        if (! $entity instanceof LegalEntity
+            || ! $room instanceof LegalDataRoom
+            || (int) $room->legal_entity_id !== (int) $entity->id
+            || ! ($until === null || (is_string($until) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $until) === 1))
+            || ! $this->rooms->mayAgreeAlone($user)) {
+            return null;
+        }
+
+        [$payload, $problems] = $this->rooms->whatGoesOut($room, $until);
+
+        return $problems !== [] ? null : self::grant(
+            $user,
+            ApprovalOperation::DOCUMENT_SHARE_EXTERNAL,
+            'data_room:'.$room->id,
+            ApprovalDigest::of($payload),
             [],
             [(int) $entity->id],
             null,

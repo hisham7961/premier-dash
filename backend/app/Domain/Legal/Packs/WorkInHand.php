@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Packs;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleWords;
 use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 
 /**
@@ -28,7 +29,7 @@ final readonly class WorkInHand
         $query = CountryPackVersion::query()
             ->whereIn('status', CountryPackVersion::ON_THE_WAY)
             ->whereNull('withdrawn_at')
-            ->when($jurisdictionId, static fn ($q, $id) => $q->whereHas('pack', static fn ($pack) => $pack->where('jurisdiction_id', $id)));
+            ->when($jurisdictionId, static fn ($q, $id) => $q->whereHas('pack', static fn ($pack) => $pack->whereIn('jurisdiction_id', Jurisdiction::idsWithin($id))));
         $total = (clone $query)->count();
         $versions = $query
             ->with(['pack.jurisdiction:id,code,name,name_ar', 'supersedes:id,version_label'])

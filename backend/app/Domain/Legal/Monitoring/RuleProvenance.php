@@ -8,6 +8,7 @@ use App\Domain\Legal\Worded;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalRuleVersionSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
 
 /**
  * How much a rule version can be trusted today, for every place a figure rests on one.
@@ -19,8 +20,11 @@ final class RuleProvenance
 {
     public const UNKNOWN = 'unknown';
 
+    /** Its text ran out and none was accepted in its place, or the acceptance of it was taken back. */
+    public const NO_LONGER_STANDS = 'no_longer_stands';
+
     /** From the weakest to the strongest. */
-    public const STATES = ['disputed', self::UNKNOWN, 'unverified', 'machine_checked', 'human_verified'];
+    public const STATES = [self::NO_LONGER_STANDS, 'disputed', self::UNKNOWN, 'unverified', 'machine_checked', 'human_verified'];
 
     /**
      * @param  iterable<int|string|null>  $versionIds
@@ -60,7 +64,7 @@ final class RuleProvenance
     {
         $sources = $version->citations
             ->filter(static fn (LegalRuleVersionSource $citation): bool => $citation->sourceVersion?->source !== null)
-            ->map(static function (LegalRuleVersionSource $citation) use ($undecided): array {
+            ->map(static function (LegalRuleVersionSource $citation) use ($version, $undecided): array {
                 $text = $citation->sourceVersion;
                 $source = $text->source;
                 $health = SourceHealth::of($source);
@@ -73,7 +77,7 @@ final class RuleProvenance
                     'version_label' => $text->version_label,
                     'article' => $citation->article(),
                     'trust_tier' => $source->trust_tier,
-                    'verification_state' => $text->verification_state,
+                    'verification_state' => self::stillStands($text, $version) ? $text->verification_state : self::NO_LONGER_STANDS,
                     'confidence' => $text->confidence === null ? null : (string) $text->confidence,
                     'reviewed_at' => $text->reviewed_at?->toIso8601String(),
                     'health' => Worded::of('source_health', $health),
@@ -95,6 +99,23 @@ final class RuleProvenance
             'has_undecided_change' => $sources->contains(static fn (array $source): bool => $source['undecided_change_id'] !== null),
             'sources' => $sources->all(),
         ];
+    }
+
+    /**
+     * Whoever compared it with the official text did so while it was one. A rule whose own time is
+     * over keeps the text of that time, which has ended as it should have.
+     */
+    private static function stillStands(LegalSourceVersion $text, LegalRuleVersion $version): bool
+    {
+        $today = now()->toDateString();
+        $isOver = static fn (LegalSourceVersion|LegalRuleVersion $row): bool => $row->effective_to !== null && $row->effective_to->toDateString() < $today;
+
+        return match ($text->status) {
+            LegalSourceVersion::WITHDRAWN => false,
+            // One that was replaced is told by the change that replaced it.
+            LegalSourceVersion::ACCEPTED => ! $isOver($text) || ! $version->isActive() || $isOver($version),
+            default => true,
+        };
     }
 
     /** @param  list<?string>  $states */

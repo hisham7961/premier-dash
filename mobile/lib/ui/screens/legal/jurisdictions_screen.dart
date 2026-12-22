@@ -1,0 +1,173 @@
+/// Every country and place on record, and how much of its law is held here.
+///
+/// Being on the list is not being supported. The word beside each place is worked out by the server
+/// from what was approved and signed, and no share of the law is given: nobody knows its size.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
+import '../../../models/json.dart';
+import '../../../models/law.dart';
+import '../../../models/papers.dart';
+import '../../../state/app_state.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_pieces.dart';
+import 'law_pieces.dart';
+import 'legal_modules.dart';
+import 'legal_page.dart';
+import 'paper_pieces.dart';
+import 'searched_list.dart';
+
+class JurisdictionsScreen extends StatelessWidget {
+  const JurisdictionsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    // A place belongs to no company.
+    final desk = Desk(auth: auth, filters: filters, entity: const {});
+
+    return LegalPage(
+      module: LegalModule.jurisdictions,
+      title: Strings.of(context)('legal.place.title'),
+      auth: auth,
+      filters: filters,
+      regions: (context, _) => [
+        AsyncSection<Json>(
+          rows: 8,
+          panel: true,
+          load: desk.rules.places,
+          builder: (context, answer) => _Places(
+            desk: desk,
+            places: inTree(Strings.of(context), rowsOf(answer['data'])),
+            withLaw: mapOf(answer['meta'])['with_law_in_force'],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Places extends StatefulWidget {
+  const _Places({required this.desk, required this.places, required this.withLaw});
+
+  final Desk desk;
+  final List<Placed> places;
+  final Object? withLaw;
+
+  @override
+  State<_Places> createState() => _PlacesState();
+}
+
+class _PlacesState extends State<_Places> {
+  /// Fewer than this are read at a glance.
+  static const _many = 10;
+
+  String _words = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
+    final places = widget.places;
+
+    if (places.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 28),
+        child: StateBlock(
+          state: LoadState.empty,
+          title: strings('legal.place.none'),
+          body: strings('legal.place.noneBody'),
+        ),
+      );
+    }
+
+    final found = [
+      for (final row in places)
+        if (isAsked(row, _words)) row,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        LeadFigure(
+          label: strings('legal.place.withLaw'),
+          metric: counted(widget.withLaw),
+          kind: MetricKind.count,
+          scope: [ProseText(strings.plural('legal.place.onTheList', places.length), style: small)],
+        ),
+        FirstFew(
+          key: ValueKey(_words),
+          count: found.length,
+          most: 14,
+          builder: (context, shown, more) => RowsCard(
+            title: strings('legal.place.list'),
+            head: [
+              if (places.length > _many)
+                SearchField(
+                  label: strings('legal.place.find'),
+                  hint: '',
+                  value: _words,
+                  onChanged: (words) => setState(() => _words = words),
+                ),
+            ],
+            rows: [for (final row in found.take(shown)) _row(strings, row)],
+            foot: more,
+            empty: strings('legal.place.noneMatch'),
+          ),
+        ),
+        ExplainNotes([
+          strings('legal.place.howList'),
+          strings('legal.place.howWord'),
+          strings('legal.place.howNoShare', {
+            'n': formatsOf(context)
+                .count((mapOf(places.first.place['held'])['of'] as num?)?.toInt() ?? 0),
+          }),
+        ], title: strings('legal.place.howItWorks')),
+      ],
+    );
+  }
+
+  Widget _row(Strings strings, Placed row) {
+    final place = row.place;
+    final signed = mapOrNull(place['certified']);
+
+    return RowTile(
+      title: isolated(nameOf(strings, place) ?? ''),
+      chips: [
+        StatusChip(
+          saidOf(strings, place['support']) ?? '',
+          tone: supportTone(context, mapOf(place['support'])['code']),
+        ),
+      ],
+      lines: [
+        together(strings, [
+          saidOf(strings, place['level_name']),
+          if (row.within.lastOrNull case final above?)
+            strings('legal.place.partOf', {'place': named(above)}),
+        ]),
+        lawHeld(strings, mapOf(place['held'])) ?? strings('legal.place.nothingHeld'),
+        // That nobody signed is said on the place's own page. Here it would be said on every row.
+        if (signed != null)
+          strings('legal.source.signedBy', {
+            'name': named(signed['by']),
+            'qualification': named(signed['qualification']),
+            'date': isolated(formatsOf(context).date(signed['at'] as String?)),
+          }),
+      ],
+      onTap: () async {
+        await openPlace(context, widget.desk, place['id']);
+        if (mounted) await SectionedPage.refresh(context);
+      },
+    );
+  }
+}

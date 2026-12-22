@@ -71,6 +71,13 @@ function fromDefinition(id, row) {
     };
 }
 
+/** The permission a figure needs, by the name people know it by. Without a name it is not said. */
+function named(row, names) {
+    const known = names?.[row.permission];
+
+    return { ...row, permission: known?.name ?? null, permission_ar: known?.name_ar ?? null };
+}
+
 const entries = ref(new Map());
 const kpis = ref(new Map());
 const groups = ref({});
@@ -227,10 +234,10 @@ export function loadMetricDictionary() {
             const theirs = new Map();
 
             for (const [id, row] of Object.entries(definitions?.data ?? {})) {
-                theirs.set(id, fromDefinition(id, row));
+                theirs.set(id, named(fromDefinition(id, row), definitions.meta?.permissions));
             }
 
-            for (const row of registry?.data ?? []) map.set(row.id, row);
+            for (const row of registry?.data ?? []) map.set(row.id, named(row, registry.meta?.permissions));
 
             entries.value = map;
             kpis.value = theirs;

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Sync\MapperRegistry;
 use App\Models\Concerns\CompanyScoped;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -26,6 +29,18 @@ use Tests\TestCase;
 final class LegalSchemaScopeTest extends TestCase
 {
     use RefreshDatabase;
+
+    /** The day the first table of the centre was made. The mirror was whole by then. */
+    private const THE_CENTRE_BEGINS = '2026_12_30_090000';
+
+    /** What the synchroniser writes on every row it copies, and nothing else in the platform has. */
+    private const ONLY_THE_MIRROR_HAS = ['odoo_id', 'synced_at', 'odoo_write_date'];
+
+    /** Words any register may use of itself. Sharing them makes no table a copy of another. */
+    private const ORDINARY_COLUMNS = [
+        'id', 'company_id', 'odoo_connection_id', 'created_at', 'updated_at', 'removed_at',
+        'name', 'name_ar', 'code', 'country_code', 'currency_code', 'active', 'is_active', 'sequence', 'state', 'type', 'date', 'note', 'description',
+    ];
 
     /**
      * Every model under `app/Models` using a trait, as class names.
@@ -190,6 +205,141 @@ final class LegalSchemaScopeTest extends TestCase
             "A model says its company_id is nullable but has no odoo_connection_id for CompanyScope\n"
             .'to pair it with: '.implode('; ', $missing),
         );
+    }
+
+    /**
+     * Two accounts of Odoo number their records alike, so a number on its own names nothing.
+     *
+     * Evidence is therefore a key to the mirrored row, which carries the account it was read from, or one
+     * of Odoo's own numbers in a row that has to say whose books it is out of. A record a person typed
+     * claims neither, and has no empty column that looks as if it might.
+     */
+    #[Test]
+    public function what_is_drawn_from_the_books_says_which_account_they_are_kept_in(): void
+    {
+        $numbers = 0;
+        $keys = 0;
+        $unplaced = [];
+
+        foreach ($this->tablesOfTheCentre() as $table) {
+            $foreign = Schema::getForeignKeys($table);
+
+            foreach (Schema::getColumnListing($table) as $column) {
+                if (str_ends_with($column, '_odoo_id')) {
+                    $numbers++;
+
+                    if (! $this->isRequired($table, 'company_id') && ! $this->isRequired($table, 'odoo_connection_id')) {
+                        $unplaced[] = $table.'.'.$column.' is one of Odoo\'s numbers in a row that need not say whose books it is out of';
+                    }
+                }
+
+                if ($column === 'odoo_connection_id' && ! $this->isRequired($table, $column)) {
+                    $unplaced[] = $table.' names an account in some rows and leaves it out of others';
+                }
+
+                foreach (array_keys($this->mirroredTables()) as $mirror) {
+                    if (! str_ends_with('_'.$column, '_'.Str::singular($mirror).'_id')) {
+                        continue;
+                    }
+
+                    $keys++;
+                    // To the mirrored row itself, or with it to a record of the centre held to the same.
+                    $itsKeys = array_filter($foreign, static fn (array $key): bool => in_array($column, $key['columns'], true)
+                        && ($key['foreign_table'] === $mirror || Schema::hasColumn($key['foreign_table'], $column)));
+
+                    if ($itsKeys === []) {
+                        $unplaced[] = $table.'.'.$column.' names a row of '.$mirror.' and is no key to it';
+                    }
+                }
+            }
+        }
+
+        $this->assertGreaterThan(1, $numbers, 'no number of Odoo\'s was found, so half of this read nothing');
+        $this->assertGreaterThan(50, $keys, 'no key to the mirror was found, so half of this read nothing');
+        $this->assertSame([], $unplaced, implode("\n", $unplaced));
+    }
+
+    /** Whatever the books say is read where it was mirrored. A copy would be right until the next reading. */
+    #[Test]
+    public function no_table_of_the_centre_is_a_second_copy_of_a_mirrored_record(): void
+    {
+        $mirrored = $this->mirroredTables();
+        $copies = [];
+
+        foreach ($this->tablesOfTheCentre() as $table) {
+            $columns = Schema::getColumnListing($table);
+
+            foreach (array_intersect(self::ONLY_THE_MIRROR_HAS, $columns) as $column) {
+                $copies[] = $table.' has '.$column.', which only a mirrored record has';
+            }
+
+            foreach ($mirrored as $mirror => $its) {
+                if (self::isACopyOf($columns, $its)) {
+                    $copies[] = $table.' repeats '.$mirror;
+                }
+            }
+        }
+
+        $this->assertSame([], $copies, implode("\n", $copies));
+
+        // The reading above is worth something only if it would notice one.
+        foreach (['invoices', 'products', 'partners', 'accounting_entry_lines'] as $mirror) {
+            $this->assertTrue(self::isACopyOf(array_diff($mirrored[$mirror], self::ONLY_THE_MIRROR_HAS), $mirrored[$mirror]), $mirror);
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $columns
+     * @param  list<string>  $mirrored
+     */
+    private static function isACopyOf(array $columns, array $mirrored): bool
+    {
+        $its = array_diff($mirrored, self::ORDINARY_COLUMNS, self::ONLY_THE_MIRROR_HAS);
+        $shared = count(array_intersect($its, $columns));
+
+        return $shared >= 3 && $shared * 2 >= count($its);
+    }
+
+    /** @return array<string, list<string>> the columns of each mirrored table */
+    private function mirroredTables(): array
+    {
+        static $found = [];
+
+        if ($found === []) {
+            foreach (MapperRegistry::steps() as $step) {
+                $table = (new $step['mapper'])->table();
+                $found[$table] ??= Schema::getColumnListing($table);
+            }
+        }
+
+        return $found;
+    }
+
+    /** @return list<string> every table first made since the centre was begun, and still there */
+    private function tablesOfTheCentre(): array
+    {
+        $made = [];
+        $files = glob(database_path('migrations/*.php')) ?: [];
+        sort($files);
+
+        foreach ($files as $file) {
+            preg_match_all('/Schema::create\(\s*[\'"](\w+)[\'"]/', (string) file_get_contents($file), $tables);
+
+            foreach ($tables[1] as $table) {
+                $made[$table] ??= basename($file);
+            }
+        }
+
+        $its = array_keys(array_filter($made, static fn (string $file): bool => $file >= self::THE_CENTRE_BEGINS));
+        $there = array_values(array_intersect($its, array_column(Schema::getTables(), 'name')));
+        $this->assertGreaterThan(150, count($there), 'the tables of the centre were not found, so this is reading nothing');
+
+        return $there;
+    }
+
+    private function isRequired(string $table, string $column): bool
+    {
+        return $this->columnExists($table, $column) && ! $this->columnIsNullable($table, $column);
     }
 
     private function columnExists(string $table, string $column): bool

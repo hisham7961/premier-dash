@@ -117,21 +117,40 @@ final readonly class StatusReport
             // The subjects this entity has a duty in, whatever the rows were narrowed to.
             'topics' => $this->live($entity, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
-            'rows' => $rows
-                ->with([
-                    'jurisdiction:id,code,name,name_ar', 'rule:id,key,kind,title,title_ar', 'owner:id,name',
-                    ...StatusView::LOADS, ...StatusView::EVIDENCE_LOADS,
-                ])
-                ->orderByRaw($this->inOrder())
-                ->orderByRaw('due_on is null, due_on asc')
-                ->orderBy('id')
-                ->limit(self::LIMIT)
-                ->get()
-                ->map(static fn (LegalObligation $row): array => self::line($row, $today))
-                ->all(),
+            'rows' => $this->lines($rows->limit(self::LIMIT), $today),
             'missing' => $this->missing->register($entity),
             'uncovered' => $this->uncovered->of($entity, $today, $about['places']),
         ];
+    }
+
+    /**
+     * Every duty still open for one entity, in the order of the report, for a list somebody takes away.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function everyDuty(LegalEntity $entity): array
+    {
+        return $this->lines($this->live($entity), $this->clock->today($entity)->toDateString());
+    }
+
+    /**
+     * @param  Builder<LegalObligation>  $duties
+     * @return list<array<string, mixed>>
+     */
+    private function lines(Builder $duties, string $today): array
+    {
+        return $duties
+            ->with([
+                'jurisdiction:id,code,name,name_ar', 'rule:id,key,kind,title,title_ar', 'owner:id,name',
+                ...StatusView::LOADS, ...StatusView::EVIDENCE_LOADS,
+            ])
+            ->orderByRaw($this->inOrder())
+            ->orderByRaw('due_on is null, due_on asc')
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (LegalObligation $row): array => self::line($row, $today))
+            ->values()
+            ->all();
     }
 
     /**

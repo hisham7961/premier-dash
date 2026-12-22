@@ -10,6 +10,10 @@ use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
 use App\Domain\Quality\Checks\InvalidCurrencyMappings;
 use App\Domain\Quality\Checks\InvalidUnitConversions;
+use App\Domain\Quality\Checks\LegalEvidenceCoverage;
+use App\Domain\Quality\Checks\LegalRecords;
+use App\Domain\Quality\Checks\LegalRecordsReady;
+use App\Domain\Quality\Checks\LegalSourceCoverage;
 use App\Domain\Quality\Checks\MapperFailures;
 use App\Domain\Quality\Checks\MissingCurrencyRates;
 use App\Domain\Quality\Checks\MissingHistoricalPeriods;
@@ -101,6 +105,11 @@ final class QualityRegistry
             // Reported by the owner against a production invoice, after V3.
             'accounting lines mirrored as invoice lines' => NonCommercialInvoiceLines::class,
             'down payments counted as units sold' => DownPaymentInvoiceLines::class,
+
+            // The legal records, asked for with the Legal and Compliance Center.
+            'legal duties without evidence' => LegalEvidenceCoverage::class,
+            'places without approved legal rules' => LegalSourceCoverage::class,
+            'legal records not ready' => LegalRecordsReady::class,
         ];
     }
 
@@ -123,6 +132,20 @@ final class QualityRegistry
     public static function keys(): array
     {
         return array_map(static fn (QualityCheck $check): string => $check->key(), self::checks());
+    }
+
+    /**
+     * The conditions of what was read from the accounting system, by key: the legal records are not
+     * part of it, and are answered for where the legal permission and its own care apply.
+     *
+     * @return list<string>
+     */
+    public static function keysOfTheImport(): array
+    {
+        return array_values(array_map(
+            static fn (QualityCheck $check): string => $check->key(),
+            array_filter(self::checks(), static fn (QualityCheck $check): bool => $check->dataset() !== LegalRecords::DATASET),
+        ));
     }
 
     public static function find(string $key): ?QualityCheck

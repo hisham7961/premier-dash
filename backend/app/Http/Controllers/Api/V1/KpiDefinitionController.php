@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\KpiDefinitions;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -31,6 +32,7 @@ final class KpiDefinitionController extends Controller
                 'count' => count($definitions),
                 'reporting_currency' => $user->effectiveReportingCurrency(),
                 'timezone' => $user->effectiveTimezone(),
+                'permissions' => Permissions::namesOf(array_column($definitions, 'permission')) + KpiDefinitions::withNoPermissionOfItsOwn(),
                 'note' => 'Every figure is read from a local mirror of Odoo. Nothing here is written back to Odoo.',
                 'note_ar' => 'كل رقم يُقرأ من نسخة محلية من أودو. لا يُكتب أي شيء هنا إلى أودو.',
             ],

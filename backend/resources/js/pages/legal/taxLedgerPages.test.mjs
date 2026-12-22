@@ -235,8 +235,8 @@ test('a credit in force says what it rests on, and one still uncertain says that
     const text = await register('credits', 'credits', credits(entry(), entry({ id: 72, status: 'proposed', is_carried: false, eligibility: 'uncertain', evidence_kind: null, evidence_is_referenced: false, approval: { id: 219, status: 'pending' } })));
 
     assert.match(text, /1 credit in force/);
-    assert.match(text, /It may be taken, according to whoever recorded it\.\nA paper is named for it\.\nThe certificate of the customer\./);
-    assert.match(text, /Whether it may be taken is not settled, so it reduces nothing\.\nNo paper is named for it\./);
+    assert.match(text, /It may be taken, according to whoever recorded it\.\nA document is named for it\.\nThe certificate of the customer\./);
+    assert.match(text, /Whether it may be taken is not settled, so it reduces nothing\.\nNo document is named for it\./);
     assert.match(text, /219/, 'the request it waits for is named');
 });
 

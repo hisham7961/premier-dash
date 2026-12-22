@@ -75,7 +75,7 @@ const opens = computed(() => /^https?:\/\//i.test(source.value.url ?? ''));
 /* ── Correcting it ─────────────────────────────────────────────────────────────────────── */
 
 /** The places a source can speak for are asked for only when somebody opens the form. */
-const places = useResource((signal) => api.places(signal));
+const places = useResource((signal) => api.places({}, signal));
 const correcting = ref(false);
 const known = computed(() => (places.data.value?.data ?? []).map(({ jurisdiction }) => jurisdiction));
 watch(correcting, (open) => { if (open && !places.data.value) places.load(); });

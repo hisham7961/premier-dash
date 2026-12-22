@@ -53,8 +53,8 @@ export function namesOf(vocabulary, { t, locale }) {
         facts: [
             ...named(vocabulary.facts, t('legal.filing.forms.onRecord')),
             ...vocabulary.registrations.map((kind) => ({
-                value: REGISTRATION + kind,
-                label: t('legal.filing.forms.registration', { kind: t(`legal.entities.regKind.${kind}`, {}, kind) }),
+                value: REGISTRATION + kind.key,
+                label: t('legal.filing.forms.registration', { kind: inLocale(kind, 'name', locale) }),
                 group: t('legal.filing.forms.registrations'),
             })),
         ],

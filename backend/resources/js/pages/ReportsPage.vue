@@ -837,7 +837,7 @@ watch(() => filters.analyticsQuery, () => {
                             <template v-for="column in columns" :key="column.id" #[`cell-${column.id}`]="{ row }">
                                 <!-- What a total does not add up is not missing from it. -->
                                 <span v-if="row.level === 'total' && row[column.id] == null" />
-                                <router-link v-else-if="column.id === 'document' && documentOf(row)" :to="documentOf(row)" class="opens"><bdi>{{ row.document }}</bdi></router-link>
+                                <router-link v-else-if="(column.id === 'document' || column.leads) && documentOf(row)" :to="documentOf(row)" class="opens"><bdi>{{ column.localised ? inLocale(row, column.id) : row[column.id] }}</bdi></router-link>
                                 <MoneyText
                                     v-else-if="column.type === 'money'"
                                     :value="row[column.id]"

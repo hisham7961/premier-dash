@@ -42,7 +42,7 @@ return [
     ],
 
     'risk_numbered' => 'Risk no. :id',
-    'words_withheld' => 'The words of this paper were not given, for the reason stated.',
+    'words_withheld' => 'The words of this document were not given, for the reason stated.',
     'none_recorded' => 'None recorded',
     'found' => 'Found',
     'not_found' => 'Looked for, not found',

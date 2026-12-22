@@ -88,7 +88,7 @@ return [
         'it_has_been_replaced' => 'حلّ سجل أحدث محل هذا السجل.',
         'it_has_already_ended' => 'هذا منتهٍ من قبل.',
         'a_document_is_corrected_and_not_ended' => 'ما سُجّل عن مستند يخص تاريخه هو. صحّحه بدل إنهائه.',
-        'say_what_it_was_checked_against' => 'اذكر الورقة التي تحققت منها.',
+        'say_what_it_was_checked_against' => 'اذكر المستند الذي تحققت منه.',
 
         // الأطراف ذات العلاقة
         'the_basis_is_not_one_of_ours' => 'اختر من القائمة سبب العلاقة بين الطرفين.',

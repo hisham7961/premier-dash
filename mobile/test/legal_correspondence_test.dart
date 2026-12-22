@@ -298,7 +298,7 @@ void main() {
 
     expect(
       page.says(
-        '2 letters have no paper that could be read, so the search covered only what was written about them.',
+        '2 letters have no document that could be read, so the search covered only what was written about them.',
       ),
       isTrue,
     );
@@ -837,7 +837,7 @@ void main() {
     expect(
       page.reads([
         'File removed',
-        'Its paper was removed when its time ended. What is recorded about the letter stays.',
+        'Its document was removed when its time ended. What is recorded about the letter stays.',
       ]),
       isTrue,
     );

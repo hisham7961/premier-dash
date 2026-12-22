@@ -59,7 +59,8 @@ test('no phrase is left blank', () => {
  *
  * So the sources are read as well: every `t('a.b')` and `tn('a.b', …)` written with a literal
  * key must resolve. Keys built at runtime (`t(`metric.reason.${reason}`)` and friends) are not
- * literals and are not checked here; the dictionaries carry those families whole.
+ * literals: those a page builds from its own words are read further down, and those built from a
+ * code the server sends by `tests/Architecture/WordsOfCodesTest.php`.
  */
 const SOURCE_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -99,6 +100,89 @@ test('every phrase a page asks for by name exists in the dictionaries', () => {
         .map(([key, where]) => `${key} (${where})`);
 
     assert.deepEqual(unresolved, [], 'these would print as a raw dotted key on the page');
+});
+
+/*
+ * A key that a page puts together out of its own words is as good as one it spells out, and it is
+ * read here in the shapes the pages use: a helper that adds the first half, a choice written inside
+ * the key, a map or a list beside it, and a count. The codes a server sends are held by
+ * `WordsOfCodesTest`, which can see the constants they come from.
+ */
+function askedInPieces(file, source) {
+    const asked = [];
+    const need = (key) => asked.push([key, file.slice(SOURCE_ROOT.length)]);
+    const names = (list) => [...list.matchAll(/'([\w.]+)'/g)].map(([, name]) => name);
+
+    /** What `const NAME = …` holds, here or in the file it is imported from. */
+    const declared = (name, from = file, text = source) => {
+        const here = text.match(new RegExp(`const ${name} = (?:Object\\.freeze\\()?([[{][\\s\\S]*?\\n?[\\]}])\\)?;`))?.[1];
+        const path = here ? null : text.match(new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from '(\\.[^']+)'`))?.[1];
+        if (!path) return here ?? '';
+        const next = join(dirname(from), path);
+
+        return declared(name, next, readFileSync(next, 'utf8'));
+    };
+
+    for (const [, key] of source.matchAll(/\btn\(\s*'([A-Za-z]\w*(?:\.\w+)+)'/g)) need(key);
+
+    // `const say = (key) => t(`legal.x.${key}`)`, and every word it is then called with.
+    for (const found of source.matchAll(/(?:const (\w+) = |function (\w+)\s*)\(\s*(\w+)[^)]*\)\s*(?:=>|\{\s*return)\s*(?:\(\s*)?tn?\(\s*`([\w.]+)\$\{(\w+)\}([\w.]*)`/g)) {
+        const [, arrow, plain, given, before, used, after] = found;
+        if (given !== used) continue;
+        const name = arrow ?? plain;
+        // One file may define the same name again further down, for another family.
+        const next = [...source.matchAll(new RegExp(`(?:const ${name} = |function ${name}\\b)`, 'g'))].map(({ index }) => index).find((index) => index > found.index);
+        const first = source.search(new RegExp(`(?:const ${name} = |function ${name}\\b)`)) === found.index;
+
+        for (const [, word] of source.slice(first && next === undefined ? 0 : found.index, next).matchAll(new RegExp(`(?<![\\w.])${name}\\(\\s*'([\\w.:]+)'`, 'g'))) need(before + word + after);
+    }
+
+    // `legal.x.${a ? 'one' : 'other'}`, and `legal.x.${NAMES[a]}` with the map beside it.
+    for (const [, before, choice, after] of source.matchAll(/`((?:[a-z]\w*\.)+[\w.]*)\$\{([^`{}]*)\}([\w.]*)`/g)) {
+        if (!(before.split('.')[0] in en)) continue;
+        for (const [, word] of choice.matchAll(/[?:]\s*'([\w.]*)'(?!\s*[\])])/g)) need(before + word + after);
+        for (const [, name] of choice.matchAll(/\b([A-Z][A-Z_]+)\[/g)) for (const [, word] of declared(name).matchAll(/:\s*'([\w.]+)'/g)) need(before + word + after);
+    }
+
+    // `['a', 'b'].map((one) => … `legal.x.${one}``, or the list by its name.
+    for (const found of source.matchAll(/(?:(\[(?:'[\w.]+',?\s*)+\])|\b([A-Z][A-Z_]+))\s*\.(?:map|flatMap)\(\(?(\w+)\)?\s*=>/g)) {
+        const [whole, spelled, name, one] = found;
+        const within = source.slice(found.index + whole.length, found.index + whole.length + 260).split(new RegExp(`\\(${one}\\)\\s*=>`))[0];
+        for (const [, before, after] of within.matchAll(new RegExp(`\`((?:[a-z]\\w*\\.)+[\\w.]*)\\$\\{${one}\\}([\\w.]*)\``, 'g'))) if (before.split('.')[0] in en) for (const word of names(spelled ?? (declared(name).startsWith('[') ? declared(name) : ''))) need(before + word + after);
+    }
+
+    return asked;
+}
+
+test('every phrase a page puts together from its own words exists in both languages', () => {
+    const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+    const asked = sourceFiles(SOURCE_ROOT)
+        // The router puts the names of its routes together the same way, and they are not words.
+        .filter((file) => !/\/(i18n|testing)\/|\/router\.js$/.test(file))
+        .flatMap((file) => askedInPieces(file, readFileSync(file, 'utf8')));
+
+    assert.ok(asked.length > 800, `only ${asked.length} were found, so the shapes are no longer the ones the pages use`);
+
+    const missing = asked.flatMap(([key, where]) => Object.entries({ en, ar })
+        .filter(([, dictionary]) => read(dictionary, key) === undefined)
+        .map(([language]) => `${key} (${language}, ${where})`));
+
+    assert.deepEqual([...new Set(missing)], [], 'these would print as a raw dotted key on the page');
+});
+
+test('every family of keys a page puts together is in both dictionaries', () => {
+    const read = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
+    const missing = [];
+
+    for (const file of sourceFiles(SOURCE_ROOT).filter((path) => !/\/(i18n|testing)\/|\/router\.js$/.test(path))) {
+        for (const [, family] of readFileSync(file, 'utf8').matchAll(/`((?:legal|metric|notifications)(?:\.\w+)*)\.\w*\$\{/g)) {
+            for (const [language, dictionary] of Object.entries({ en, ar })) {
+                if (typeof read(dictionary, family) !== 'object') missing.push(`${family} (${language}, ${file.slice(SOURCE_ROOT.length)})`);
+            }
+        }
+    }
+
+    assert.deepEqual([...new Set(missing)], [], 'nothing under these would be found');
 });
 
 test('the audit log can name the actions the backend records', () => {

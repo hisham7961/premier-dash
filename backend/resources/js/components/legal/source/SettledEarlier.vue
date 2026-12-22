@@ -16,10 +16,14 @@ import { inOneLine, periodName, said } from '../../../lib/legalDuty.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ mayAnswer: { type: Boolean, default: false } });
+const props = defineProps({
+    mayAnswer: { type: Boolean, default: false },
+    /** The place the center is narrowed to, as the parameters of a request. */
+    within: { type: Object, default: () => ({}) },
+});
 
 const { t, locale } = useI18n();
-const settled = useCompanyResource((signal) => api.settledEarlier(signal));
+const settled = useCompanyResource((signal) => api.settledEarlier(props.within, signal), () => JSON.stringify(props.within));
 const rows = computed(() => settled.data.value?.data ?? []);
 
 /** Each answer, and its words on the button. */

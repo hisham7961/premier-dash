@@ -111,7 +111,7 @@ final class FilingWords
         'receipt_already_recorded' => ['A receipt for this is already on record.', 'إيصال هذا التقديم مسجَّل من قبل.'],
         'outcome_already_recorded' => ['The authority\'s answer to this is already on record.', 'رد الجهة على هذا مسجَّل من قبل.'],
         'rejection_without_a_reason' => ['Write down the reason the authority gave.', 'اكتب السبب الذي ذكرته الجهة.'],
-        'evidence_not_named' => ['An answer recorded from the authority\'s own paper names that paper.', 'الرد المستند إلى ورقة من الجهة يذكر تلك الورقة.'],
+        'evidence_not_named' => ['An answer recorded from the authority\'s own document names that document.', 'الرد المأخوذ من مستند الجهة يذكر ذلك المستند.'],
 
         // Sending it from here.
         'sending_is_off' => ['Sending filings from this platform is switched off.', 'إرسال الإقرارات من هذه المنصة متوقف.'],

@@ -124,6 +124,11 @@ then the old containers may already have been replaced. That is why section 2 ru
 - **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
   qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
   say so.
+- **Bank statements and attached files.** Two checks of the financial audit read them from Odoo, which
+  no earlier release did. Whoever administers Odoo decides whether the user that reads may read them;
+  [ODOO_INTEGRATION.md](ODOO_INTEGRATION.md) §4 says what is copied and what never is. Without that right
+  everything goes on as before and the two checks say that they were not made. With it they answer once a
+  night's full reading has gone by.
 - **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
 
 ## 6. Going back
