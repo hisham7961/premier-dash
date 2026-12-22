@@ -113,6 +113,23 @@ final class Conversations
             'content' => $answer->text,
             'blocks' => $answer->rendered($locale === 'ar'),
             'state' => $answer->state,
+            /*
+             * §30's execution history: which specialist answered, as what, and why.
+             *
+             * `$answer->task` has been set since V3 and read by nothing that outlives the
+             * response. The sentence is stored as the classifier wrote it, not as a code,
+             * because the owner reading back *why did the Tax specialist answer a question I
+             * thought was about sales* needs the sentence; and it is stored on the turn rather
+             * than recomputed on read, because re-running the classifier answers what it would
+             * decide today, after the vocabulary changed — which is the very change being
+             * investigated.
+             *
+             * Null on a refusal that never reached a specialist, which is the honest value: an
+             * answer that was not routed was not routed by anybody.
+             */
+            'agent_key' => $answer->task?->agent->key,
+            'task' => $answer->task?->task,
+            'routed_why' => $answer->task?->why,
             // How sensitive the answer was treated as being, as a property of the turn rather
             // than a field inside one tool's evidence row. A later export, retention rule or
             // privacy review starts from this question and should not have to reconstruct it.
