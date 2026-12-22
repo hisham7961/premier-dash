@@ -312,7 +312,8 @@ final class LegalProductController extends Controller
         $data = $request->validate([
             'legal_entity_id' => ['required', 'integer'],
             'company_id' => ['required', 'integer'],
-            'text' => ['required', 'string', 'max:2000'],
+            // A pack sold in one market often carries its claims in one language only.
+            'text' => ['required_without:text_ar', 'nullable', 'string', 'max:2000'],
             'text_ar' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
 

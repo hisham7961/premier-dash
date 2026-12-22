@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../state/app_state.dart';
 import 'legal_modules.dart';
+import 'legal_records.dart';
 
 /// Opens the page a link names, on the entity it names. Null where this phone has no such page or
 /// the reader may not open it, so the caller can draw no tap target at all.
@@ -23,7 +24,11 @@ VoidCallback? legalLink(
   if (address == null || address.hasScheme) return null;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
-  final module = LegalModule.at(address.path) ?? otherwise;
+  final record = legalRecord(address.path, auth, filters);
+  // A record is open to whoever may open the page it is listed on.
+  final module = record == null
+      ? LegalModule.at(address.path) ?? otherwise
+      : LegalModule.values.where((page) => address.path.startsWith('${page.address}/')).last;
   if (module == null) return null;
   if (!module.permissions.every((permission) => auth.user?.can(permission) ?? false)) return null;
 
@@ -33,6 +38,6 @@ VoidCallback? legalLink(
     // Before the page is built, so that it never opens on another entity first.
     if (entity != null) filters.legal.chooseEntity(entity);
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => module.screen(auth, filters)));
+        .push(MaterialPageRoute<void>(builder: (_) => record ?? module.screen(auth, filters)));
   };
 }

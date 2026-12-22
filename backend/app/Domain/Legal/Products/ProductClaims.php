@@ -39,7 +39,8 @@ final readonly class ProductClaims
      */
     public function record(LegalEntity $entity, int $companyId, Product $product, array $values, User $by): array
     {
-        $text = trim((string) ($values['text'] ?? ''));
+        // In whichever language it is made. A reader of the other one is shown the words themselves.
+        $text = trim((string) ($values['text'] ?? '')) ?: trim((string) ($values['text_ar'] ?? ''));
 
         if ($text === '') {
             return [null, ['a_claim_needs_its_words']];

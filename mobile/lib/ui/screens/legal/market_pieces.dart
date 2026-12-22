@@ -1,0 +1,583 @@
+/// What the pages about products, activities and borders are drawn with on a handset.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/formats.dart';
+import '../../../core/money.dart';
+import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
+import '../../../models/json.dart';
+import '../../../models/legal_products.dart' show plainDecimal;
+import '../../../models/papers.dart';
+import '../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'compliance_pieces.dart' show signalColor;
+import 'legal_modules.dart';
+import 'paper_pieces.dart';
+import 'searched_list.dart';
+
+extension Rights on AuthController {
+  bool may(String permission) => user?.can(permission) ?? false;
+}
+
+/// What a list is added to by: the words on its button, the sheet that asks, and what becomes of
+/// the answer. The list is asked for again either way.
+typedef Adding = ({
+  String label,
+  Widget Function() sheet,
+  Future<void> Function(Object answer)? then,
+});
+
+/// An ordinary page over the one it was opened from: a list one of the center's pages leads to.
+class PlainPage extends StatefulWidget {
+  const PlainPage({super.key, required this.title, required this.regions, this.adding});
+
+  final String title;
+  final List<Widget> Function(BuildContext context) regions;
+
+  /// Null where this reader adds nothing.
+  final Adding? adding;
+
+  @override
+  State<PlainPage> createState() => _PlainPageState();
+}
+
+class _PlainPageState extends State<PlainPage> {
+  final _page = GlobalKey<SectionedPageState>();
+
+  Future<void> _add(Adding adding) async {
+    final answer = await showSheet<Object>(context, adding.sheet());
+    if (answer == null || !mounted) return;
+    await adding.then?.call(answer);
+    await _page.currentState?.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: ScreenTitle(widget.title)),
+    floatingActionButton: switch (widget.adding) {
+      final adding? => FloatingActionButton.extended(
+        onPressed: () => _add(adding),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(adding.label),
+      ),
+      null => null,
+    },
+    body: SectionedPage(
+      key: _page,
+      // The last row stays clear of the button that floats over the page.
+      padding: SectionedPage.pagePadding.copyWith(bottom: widget.adding == null ? null : 92),
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: widget.regions(context),
+        ),
+      ),
+    ),
+  );
+}
+
+/// How a record stands, in words, and why: the answer its page opens on. The mark beside it says
+/// what its colour says.
+class StandingLead extends StatelessWidget {
+  const StandingLead({
+    super.key,
+    required this.label,
+    required this.standing,
+    this.signal = Signal.none,
+    this.why,
+    this.answer = const [],
+    this.notes = const [],
+    this.facts = const [],
+  });
+
+  final String label;
+  final String standing;
+  final Signal signal;
+
+  /// The sentence that explains it.
+  final String? why;
+
+  /// What follows from it, directly under it.
+  final List<Widget> answer;
+
+  /// What a reader has to know before relying on it.
+  final List<String> notes;
+  final List<Widget> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tone = signalColor(context, signal);
+
+    return SectionCard(
+      title: label,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (markOf(signal) case final mark?) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Icon(mark, size: 24, color: tone),
+                ),
+                const SizedBox(width: 9),
+              ],
+              Expanded(
+                child: ProseText(
+                  standing,
+                  style: theme.textTheme.headlineSmall?.copyWith(color: tone),
+                ),
+              ),
+            ],
+          ),
+          ...answer,
+          if (why case final words? when words.isNotEmpty)
+            ProseText(words, style: theme.textTheme.bodyMedium),
+          for (final note in notes) ProseText(note, style: theme.textTheme.bodySmall),
+          if (facts.isNotEmpty) ...[const Divider(), ...facts],
+        ],
+      ),
+    );
+  }
+}
+
+IconData? markOf(Signal signal) => switch (signal) {
+  Signal.positive => Icons.check_circle_outline_rounded,
+  Signal.danger => Icons.error_outline_rounded,
+  Signal.warning => Icons.warning_amber_rounded,
+  Signal.info => Icons.info_outline_rounded,
+  Signal.none => null,
+};
+
+/// Which step of a second person's approval is next: asking for it, waiting for it, or carrying out
+/// what was approved. It is decided under Approvals, and an approval by itself changes nothing.
+class ApprovalStep extends StatelessWidget {
+  const ApprovalStep({
+    super.key,
+    required this.auth,
+    required this.filters,
+    required this.approval,
+    required this.may,
+    required this.ask,
+    required this.carryOut,
+    this.others = const [],
+    this.done,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// `{id, status}`, pending or approved, or null when nobody has asked.
+  final Json? approval;
+
+  /// This reader may ask for it and carry it out.
+  final bool may;
+  final RecordAct ask;
+  final RecordAct carryOut;
+
+  /// What else can be done about it, beside the step.
+  final List<RecordAct?> others;
+  final Future<void> Function(Object answer)? done;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final waiting = approval?['status'] == 'pending';
+    final said = switch (approval) {
+      null => null,
+      final request => strings(waiting ? 'legal.shared.waits' : 'legal.shared.approved', {
+        'n': isolated('${request['id']}'),
+      }),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (said != null) ProseText(said, style: Theme.of(context).textTheme.bodyMedium),
+        if (waiting)
+          LinkText(
+            strings('legal.shared.openApprovals'),
+            onTap: () async {
+              await openPage<void>(context, LegalModule.approvals.screen(auth, filters));
+              if (context.mounted) await SectionedPage.refresh(context);
+            },
+          ),
+        ActRow([if (may && !waiting) approval == null ? ask : carryOut, ...others], done: done),
+      ],
+    );
+  }
+}
+
+// ─── Lists ───
+
+/// The pages behind this one, each a row that opens it, with the figure somebody goes there for.
+class WaysOn extends StatelessWidget {
+  const WaysOn(this.ways, {super.key});
+
+  final List<({String title, String? figure, Signal signal, Widget Function() page})> ways;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, way) in ways.indexed) ...[
+            if (index > 0) const Divider(),
+            PanelRow(
+              onTap: () => openAndReturn(context, way.page()),
+              children: [
+                FigureRow(
+                  start: Text(way.title, style: theme.textTheme.bodyLarge),
+                  end: way.figure == null
+                      ? const SizedBox.shrink()
+                      : Text(
+                          isolated(way.figure!),
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: signalColor(context, way.signal),
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Opens a page over this one, and asks again once it is closed: what was done there may have
+/// changed what stands here.
+Future<void> openAndReturn(BuildContext context, Widget page) async {
+  await openPage<void>(context, page);
+  if (context.mounted) await SectionedPage.refresh(context);
+}
+
+/// A list a reader finds something in: the box to look in, what it can be narrowed by, and its rows,
+/// a page at a time.
+class FindList extends StatefulWidget {
+  const FindList({
+    super.key,
+    this.title,
+    required this.ask,
+    required this.row,
+    required this.none,
+    this.note,
+    this.hint,
+    this.segments,
+    this.filters,
+    this.said,
+    this.start = const {},
+    this.notes,
+  });
+
+  /// Null where the bar of the page says it already, and then [note] heads the rows.
+  final String? title;
+
+  /// Said once, over the rows it is about.
+  final String? note;
+
+  /// What the box looks in. Null where there is nothing to look for by name.
+  final String? hint;
+
+  /// The one filter most readers use, in place: its name, and each value with what it is called. An
+  /// empty value is the list without it.
+  final (String, List<(String, String)>)? segments;
+
+  /// The others, as a sheet asks for them, given what the whole list said of itself.
+  final List<FormAsk> Function(Json meta)? filters;
+
+  /// What a filter is set to, in words, given the same. Null for one never named on its own.
+  final String? Function(String name, String value, Json meta)? said;
+
+  /// What it opens narrowed by.
+  final Map<String, String> start;
+  final Future<Json> Function(Json query) ask;
+  final Widget Function(Json row, Json meta) row;
+
+  /// Said where there are no rows, given what was asked for.
+  final String Function(Map<String, String> narrowed) none;
+
+  /// What has to be said about what is shown, given the answer.
+  final List<String> Function(Json meta)? notes;
+
+  @override
+  State<FindList> createState() => _FindListState();
+}
+
+class _FindListState extends State<FindList> {
+  late Map<String, String> _narrowed = widget.start;
+
+  /// What the list said of itself before anybody narrowed it: a list narrowed to one market names
+  /// only that one, and the others could not be chosen any more.
+  Json _whole = const {};
+
+  void _narrow(Map<String, String> to) => setState(
+    () => _narrowed = {
+      for (final MapEntry(key: name, :value) in to.entries)
+        if (value.isNotEmpty) name: value,
+    },
+  );
+
+  Future<Json> _ask(int page) => widget.ask({..._narrowed, 'page': page});
+
+  Future<Json> _first() async {
+    final whole = _narrowed.length == widget.start.length;
+    final answer = await _ask(1);
+    if (whole || _whole.isEmpty) _whole = mapOf(answer['meta']);
+
+    return answer;
+  }
+
+  Future<void> _more() async {
+    final strings = Strings.of(context);
+    final answers = await showSheet<Json>(
+      context,
+      FormSheet(
+        title: strings('filters.title'),
+        action: strings('filters.apply'),
+        held: {
+          for (final MapEntry(key: name, :value) in _narrowed.entries)
+            name: value == '1' ? true : value,
+        },
+        send: (answers) async => answers,
+        asks: (_) => widget.filters!(_whole),
+      ),
+    );
+    if (answers == null || !mounted) return;
+    _narrow({
+      for (final MapEntry(key: name, :value) in answers.entries)
+        name: switch (value) {
+          null || false => '',
+          true => '1',
+          final said => '$said',
+        },
+    });
+  }
+
+  Widget _note(ThemeData theme) => ProseText(widget.note ?? '', style: theme.textTheme.bodySmall);
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (widget.segments case (final name, final values)?)
+          SegmentedButton<String>(
+            segments: [
+              for (final (value, words) in values) ButtonSegment(value: value, label: Text(words)),
+            ],
+            selected: {_narrowed[name] ?? ''},
+            showSelectedIcon: false,
+            onSelectionChanged: (chosen) => _narrow({..._narrowed, name: chosen.first}),
+          ),
+        if (widget.hint case final hint?)
+          SearchField(
+            label: strings('app.search'),
+            hint: hint,
+            value: _narrowed['search'] ?? '',
+            onChanged: (words) => _narrow({..._narrowed, 'search': words}),
+          ),
+        if (widget.filters != null)
+          NarrowedBy(
+            said: {
+              for (final MapEntry(key: name, :value) in _narrowed.entries)
+                name: ?widget.said?.call(name, value, _whole),
+            },
+            onMore: _more,
+            onDrop: (name) => _narrow({..._narrowed, name: ''}),
+          ),
+        AsyncSection<Json>(
+          key: ValueKey(_narrowed.toString()),
+          load: _first,
+          rows: 5,
+          builder: (context, answer) {
+            final meta = mapOf(answer['meta']);
+            final empty = listOf(answer['data']).isEmpty;
+
+            return Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.title != null || !empty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 3,
+                        children: [
+                          FigureRow(
+                            start: switch (widget.title) {
+                              final title? => Semantics(
+                                header: true,
+                                child: Text(title, style: theme.textTheme.titleMedium),
+                              ),
+                              null => _note(theme),
+                            },
+                            end: empty
+                                ? const SizedBox.shrink()
+                                : Text(
+                                    isolated(formatsOf(context).count(meta['total'] as num?)),
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                          ),
+                          if (widget.title != null && widget.note != null && !empty) _note(theme),
+                        ],
+                      ),
+                    ),
+                  if (empty)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(16, widget.title == null ? 18 : 0, 16, 18),
+                      child: ProseText(widget.none(_narrowed), style: theme.textTheme.bodyMedium),
+                    )
+                  else
+                    PagedRows(
+                      first: answer,
+                      page: _ask,
+                      row: (row) => widget.row(row, meta),
+                      notes: (_) => widget.notes?.call(meta) ?? const [],
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// A few words in a chip whose colour says how much they want attention.
+class SaidChip extends StatelessWidget {
+  const SaidChip(this.said, {super.key});
+
+  final Said said;
+
+  @override
+  Widget build(BuildContext context) => StatusChip(said.text, tone: toneColor(context, said.tone));
+}
+
+/// A row that opens a record: its name, what tells it from the others, and where it stands.
+class RecordRow extends StatelessWidget {
+  const RecordRow({
+    super.key,
+    required this.title,
+    this.end,
+    this.lines = const [],
+    this.chips = const [],
+    this.children = const [],
+    this.onTap,
+    this.quiet = false,
+  });
+
+  final String title;
+
+  /// Its figure or its state, at the end of its first line.
+  final Widget? end;
+  final List<String?> lines;
+  final List<Widget> chips;
+  final List<Widget> children;
+  final VoidCallback? onTap;
+
+  /// There is no name, and this says why.
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final name = ProseText(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(
+        fontSize: 15,
+        color: quiet ? PremierColors.of(context).muted : null,
+      ),
+    );
+
+    return PanelRow(
+      onTap: onTap,
+      children: [
+        if (end case final last?) FigureRow(start: name, end: last) else name,
+        for (final line in lines.nonNulls)
+          if (line.isNotEmpty) ProseText(line, style: theme.textTheme.bodySmall),
+        if (chips.isNotEmpty) Wrap(spacing: 8, runSpacing: 5, children: chips),
+        ...children,
+      ],
+    );
+  }
+}
+
+// ─── Records somebody stated ───
+
+/// Who stands behind a record, as a word of `legal.shared`.
+String provenanceOf(Json record) => record['is_confirmed'] == true
+    ? 'confirmed'
+    : record['provenance'] == 'ai_proposed'
+    ? 'suggested'
+    : 'stated';
+
+Signal provenanceSignal(Json record) => switch (provenanceOf(record)) {
+  'confirmed' => Signal.positive,
+  'suggested' => Signal.info,
+  _ => Signal.warning,
+};
+
+/// "Since 1 January 2025", or the days it began and stopped. Empty where neither is on record.
+String periodOf(BuildContext context, Json record) {
+  final strings = Strings.of(context);
+  final formats = formatsOf(context);
+
+  return switch ((record['effective_from'], record['effective_to'])) {
+    (final String from, final String to) => formats.range(from, to) ?? '',
+    (final String from, _) => strings('legal.shared.since', {'on': formats.date(from)}),
+    (_, final String to) => '${strings('legal.shared.until')} ${formats.date(to)}',
+    _ => '',
+  };
+}
+
+// ─── Small words ───
+
+/// Said where a panel has no rows: what would fill it, or what it means that nothing does.
+class NothingYet extends StatelessWidget {
+  const NothingYet(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) =>
+      PanelRow(children: [ProseText(words, style: Theme.of(context).textTheme.bodyMedium)]);
+}
+
+/// How many of something is on record, as the line of a part nobody has opened yet.
+String recorded(Strings strings, int count) => count == 0
+    ? strings('legal.shared.nothingRecorded')
+    : strings.plural('legal.shared.recorded', count);
+
+/// A quantity with the decimals it has and no others.
+String quantityOf(Formats formats, Object? raw) {
+  final plain = plainDecimal(raw);
+  final point = plain?.indexOf('.') ?? -1;
+
+  return formats.decimal(
+    Decimal.tryParse(plain),
+    places: point < 0 ? 0 : plain!.length - point - 1,
+  );
+}
