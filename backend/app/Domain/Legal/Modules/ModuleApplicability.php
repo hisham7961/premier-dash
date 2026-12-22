@@ -10,6 +10,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Requirements\InputWords;
 use App\Domain\Legal\Modules\Requirements\ModuleRules;
 use App\Domain\Legal\Modules\Requirements\RuleAnswer;
+use App\Domain\Support\Figures;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -239,8 +240,8 @@ final readonly class ModuleApplicability
 
             return [
                 'state' => self::APPLICABLE,
-                'basis' => 'An approved rule applies: '.implode('; ', array_column($rules, 'title')).'.',
-                'basis_ar' => 'تنطبق قاعدة معتمدة: '.implode('؛ ', array_column($rules, 'title_ar')).'.',
+                'basis' => 'An approved rule applies: '.self::titles($rules, 'title', '; ').'.',
+                'basis_ar' => 'تنطبق قاعدة معتمدة: '.self::titles($rules, 'title_ar', '؛ ').'.',
                 'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
             ];
         }
@@ -248,8 +249,8 @@ final readonly class ModuleApplicability
         if ($contested !== []) {
             return [
                 'state' => self::UNKNOWN,
-                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.implode('; ', array_column($contested, 'title')).'.',
-                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.implode('؛ ', array_column($contested, 'title_ar')).'.',
+                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.self::titles($contested, 'title', '; ').'.',
+                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.self::titles($contested, 'title_ar', '؛ ').'.',
                 'evidence' => [],
             ];
         }
@@ -286,10 +287,21 @@ final readonly class ModuleApplicability
 
         return [
             'state' => self::NOT_APPLICABLE,
-            'basis' => 'The approved rules were asked and do not apply: '.implode('; ', array_column($rules, 'title')).'.',
-            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.implode('؛ ', array_column($rules, 'title_ar')).'.',
+            'basis' => 'The approved rules were asked and do not apply: '.self::titles($rules, 'title', '; ').'.',
+            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.self::titles($rules, 'title_ar', '؛ ').'.',
             'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
         ];
+    }
+
+    /**
+     * The rules by name, each kept whole: one that has only an English title stands in an Arabic
+     * sentence too.
+     *
+     * @param  array<int, array{title: string, title_ar: string}>  $rules
+     */
+    private static function titles(array $rules, string $key, string $between): string
+    {
+        return implode($between, array_map(Figures::name(...), array_column($rules, $key)));
     }
 
     /**
@@ -367,11 +379,11 @@ final readonly class ModuleApplicability
             'state' => self::UNKNOWN,
             'basis' => sprintf(
                 'No approved rules cover %s yet. No coverage means unknown, never compliant.',
-                $country?->name ?? (string) $entity->country_code,
+                Figures::name($country?->name ?? (string) $entity->country_code),
             ),
             'basis_ar' => sprintf(
                 'لا توجد قواعد معتمدة تغطي %s بعد. وغياب التغطية يعني أن الأمر غير معروف، لا أن الكيان ملتزم.',
-                $country?->name_ar ?? $country?->name ?? (string) $entity->country_code,
+                Figures::name($country?->name_ar ?? $country?->name ?? (string) $entity->country_code),
             ),
             'evidence' => [],
         ];

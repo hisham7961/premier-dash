@@ -276,8 +276,9 @@ final class RegistersTest extends TestCase
         $line = $this->reading($id)->json('data.findings.0');
         self::assertSame('place_mismatch', $line['key']);
 
-        self::assertSame('Stored in Germany, but it has to be in United Arab Emirates. Asked for by: Fixture rule 7.', $line['en']);
-        self::assertSame('محفوظة في ألمانيا، ويجب أن تكون في الإمارات العربية المتحدة. الجهة الطالبة: Fixture rule 7.', $line['ar']);
+        // The rule's name is held together, or its number would leave it in an Arabic sentence.
+        self::assertSame("Stored in Germany, but it has to be in United Arab Emirates. Asked for by: \u{2068}Fixture rule 7\u{2069}.", $line['en']);
+        self::assertSame("محفوظة في ألمانيا، ويجب أن تكون في الإمارات العربية المتحدة. الجهة الطالبة: \u{2068}Fixture rule 7\u{2069}.", $line['ar']);
 
         // The entry itself names the places too, beside the codes a form sends back.
         $fields = collect($this->reading($id)->json('data.fields'))->pluck('value', 'key');

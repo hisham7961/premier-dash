@@ -931,7 +931,12 @@ void main() {
         }),
       );
 
-      inOrder(page, const ['Similar names to decide', 'Exemple Trading, EX-9', 'Likeness: 71%']);
+      inOrder(page, const [
+        'Similar names to decide',
+        'Customer or supplier',
+        'Exemple Trading, EX-9',
+        'Likeness: 71%',
+      ]);
       await page.tap('Decide');
       expect(page.says('Spelling alone decides nothing.'), isTrue);
       await page.choose('Decision', 'Somebody else');
