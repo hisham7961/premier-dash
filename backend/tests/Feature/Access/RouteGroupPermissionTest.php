@@ -72,6 +72,10 @@ final class RouteGroupPermissionTest extends TestCase
         'api.v1.legal.approvals.approve' => 'Each operation names its own authority, and the gate asks for it.',
         'api.v1.legal.closing.checklist.complete' => 'Each step of a close belongs to a different person, and the step names whose it is.',
         'api.v1.legal.closing.checklist.withdraw' => 'The same steps, taken back.',
+        'api.v1.legal.closing.review.decide' => 'Only the reviewer somebody named decides it, whatever else they may do.',
+        'api.v1.legal.closing.packages.store' => 'Each kind of package names its own authority, and whoever makes one is asked for it.',
+        'api.v1.legal.inbox.tasks.progress' => 'Whoever holds a task says how far along it is. Nobody else may.',
+        'api.v1.legal.obligations.escalations.answer' => 'Only the person asked to step in answers, and they need not manage obligations.',
     ];
 
     /**
@@ -82,12 +86,15 @@ final class RouteGroupPermissionTest extends TestCase
     private const SERIOUS_AND_ASKS_NO_PASSWORD = [
         'Asks somebody for a yes. The yes is given with a password, and nothing happens without it' => [
             'api.v1.legal.entities.governance-acts.registrations.withdrawal', 'api.v1.legal.sources.versions.acceptance', 'api.v1.legal.packs.versions.publication',
-            'api.v1.legal.packs.merge-reviews.decision', 'api.v1.legal.packs.rules.versions.activation',
+            'api.v1.legal.packs.merge-reviews.decision', 'api.v1.legal.packs.rules.versions.activation', 'api.v1.legal.sources.coverage.certification',
         ],
         'Says no, or that something was read. Nothing comes into force' => [
             'api.v1.legal.sources.review', 'api.v1.legal.sources.versions.reject', 'api.v1.legal.packs.merge-reviews.reject',
             'api.v1.legal.tax-provisions.reject', 'api.v1.legal.tax-credits.reject', 'api.v1.legal.tax-period-results.reject',
+            'api.v1.legal.obligations.overrides.reject', 'api.v1.legal.changes.recommendations.reject', 'api.v1.legal.restatements.answer',
         ],
+        'Writes a draft of a rule. Putting the draft in force is another act, and that one asks' => ['api.v1.legal.changes.recommendations.accept'],
+        'Takes back what was allowed. It only narrows what may be read' => ['api.v1.legal.mailboxes.withdraw', 'api.v1.legal.intercompany-links.revoke'],
         'Puts a name against a rule. The activation that needs the name asks for the password' => ['api.v1.legal.packs.rules.versions.responsibility'],
         'Puts a waiting operation on a work list. Nothing is released' => ['api.v1.legal.guardrails.decisions.escalate'],
         'Tries a policy on what already happened. Nothing is written' => ['api.v1.legal.guardrails.dry-run'],
@@ -212,8 +219,16 @@ final class RouteGroupPermissionTest extends TestCase
                 continue;
             }
 
+            // The number 1, or a letter where the route takes only words: an address the route does not
+            // answer to is nobody's door, and knocking on it says nothing.
+            $address = preg_replace_callback(
+                '/\{(\w+)\??\}/',
+                static fn (array $part): string => preg_match('/^(?:'.($route->wheres[$part[1]] ?? '.+').')$/', '1') === 1 ? '1' : 'x',
+                $route->uri(),
+            );
+
             foreach (array_diff($route->methods(), ['HEAD']) as $verb) {
-                $doors[] = [$verb, '/'.preg_replace('/\{\w+\??\}/', '1', $route->uri()), $route];
+                $doors[] = [$verb, '/'.$address, $route];
             }
         }
 

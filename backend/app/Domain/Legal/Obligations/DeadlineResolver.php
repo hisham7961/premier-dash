@@ -199,7 +199,7 @@ final readonly class DeadlineResolver
         $from = $happenedAt->setTimezone($zone)->startOfDay();
 
         return Deadline::on(
-            $this->apply($from, $outcome),
+            self::countFrom($from, $outcome),
             $zone,
             $this->basis($version, $key, $anchor, $from, $outcome, $zone),
             (int) $version->id,

@@ -9,14 +9,12 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Http\Controllers\Controller;
-use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Deciding an approval — V4 §4's "an authorized human approval", and the half of §29's approval
@@ -185,7 +183,7 @@ class LegalApprovalController extends Controller
     }
 
     /** Approve a pending request, against the digest the decider was shown. */
-    public function approve(Request $request, Approval $approval): Response
+    public function approve(Request $request, Approval $approval): JsonResponse
     {
         $data = $request->validate([
             'seen_digest' => ['required', 'string', 'size:64'],
@@ -193,25 +191,17 @@ class LegalApprovalController extends Controller
             'qualification' => ['sometimes', 'nullable', 'string', 'max:200'],
         ]);
 
-        $decide = function () use ($request, $approval, $data): JsonResponse {
-            [$row, $problems] = $this->gate->approve(
-                (int) $approval->id,
-                $request->user(),
-                $data['seen_digest'],
-                $data['note'] ?? null,
-                $data['qualification'] ?? null,
-            );
+        [$row, $problems] = $this->gate->approve(
+            (int) $approval->id,
+            $request->user(),
+            $data['seen_digest'],
+            $data['note'] ?? null,
+            $data['qualification'] ?? null,
+        );
 
-            $this->record('legal.approval.granted', $approval, $row, $problems, $request);
+        $this->record('legal.approval.granted', $approval, $row, $problems, $request);
 
-            return $this->answer($row, $problems, $request);
-        };
-
-        // Some signatures ask for the password again. A route cannot know which, because every
-        // operation is approved through this one.
-        return ApprovalOperation::needsAFreshPassword((string) $approval->operation)
-            ? app(EnsureRecentAuthentication::class)->handle($request, $decide)
-            : $decide();
+        return $this->answer($row, $problems, $request);
     }
 
     /** Refuse a pending request, against the digest the decider was shown. */
@@ -346,7 +336,8 @@ class LegalApprovalController extends Controller
                 && ! in_array((int) $row->id, $this->withheld, true)
                 && ! ($second && $mine),
             'is_mine' => $mine,
-            'needs_a_recent_password' => ApprovalOperation::needsAFreshPassword($row->operation),
+            // Whatever it is about. The route asks, so there is no weaker way in.
+            'needs_a_recent_password' => true,
         ];
     }
 

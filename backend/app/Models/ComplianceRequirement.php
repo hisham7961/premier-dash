@@ -108,6 +108,7 @@ class ComplianceRequirement extends Model
     public function controls(): BelongsToMany
     {
         return $this->belongsToMany(ComplianceControl::class, 'compliance_requirement_controls')
+            ->using(ComplianceRequirementControl::class)
             ->withPivot('legal_entity_id', 'linked_by')
             ->withTimestamps();
     }

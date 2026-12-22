@@ -817,7 +817,7 @@ final class LegalCaseApiTest extends TestCase
         $other = LegalEntity::query()->withoutLegalEntityScope()->create([
             'name' => 'Second Example Company', 'name_ar' => 'الشركة الثانية', 'country_code' => 'KW', 'status' => 'active', 'functional_currency' => 'KWD',
         ]);
-        $reader = $this->fullReader();
+        $reader = $this->readerWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW_COMBINED]);
         UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $other->id]);
 
         $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$other->id}/cases/{$case->id}/history?entities=all")->assertNotFound();

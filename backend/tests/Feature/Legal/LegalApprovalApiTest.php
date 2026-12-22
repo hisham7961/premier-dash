@@ -135,9 +135,9 @@ final class LegalApprovalApiTest extends TestCase
         $this->contextFor($asker);
 
         $waiting = fn (string $letter): Approval => tap(app(ApprovalGate::class)->request(
-            operation: ApprovalOperation::CORRESPONDENCE_SEND,
+            operation: ApprovalOperation::DOCUMENT_SHARE_EXTERNAL,
             by: $asker,
-            payload: ['letter' => $letter],
+            payload: ['paper' => $letter],
             companyId: (int) $this->company->id,
         )[0], fn (?Approval $row) => self::assertNotNull($row));
 

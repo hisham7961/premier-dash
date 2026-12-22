@@ -24,6 +24,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalSourceChange;
 use App\Models\LegalSourceVersion;
+use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -63,8 +64,8 @@ final class SourceChangeController extends Controller
             ->when($state !== 'all', fn ($q) => $q->where('state', $state))
             ->when($only['source_id'] ?? null, fn ($q, $id) => $q->where('legal_source_id', (int) $id))
             ->when($only['jurisdiction_id'] ?? null, fn ($q, $id) => $q->whereHas('source', fn ($s) => $s->where('jurisdiction_id', (int) $id)))
-            ->when($request->boolean('mine'), fn ($q) => $q->whereIn('id', fn ($tasks) => $tasks
-                ->select('subject_id')->from('tasks')->where('subject_type', (new LegalSourceChange)->getMorphClass())->where('assigned_to', $user->id)));
+            ->when($request->boolean('mine'), fn ($q) => $q->whereIn('id', Task::query()
+                ->select('subject_id')->where('subject_type', (new LegalSourceChange)->getMorphClass())->where('assigned_to', $user->id)));
 
         return response()->json([
             'data' => ChangeView::many((clone $found)->with(ChangeView::LOADS)->orderByDesc('detected_at')->orderByDesc('id')->limit(self::LIMIT)->get()),

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\CrossBorder\ArrangementEvidence;
 use App\Domain\Legal\CrossBorder\ArrangementFigures;
 use App\Domain\Legal\CrossBorder\Arrangements;
 use App\Domain\Legal\CrossBorder\ArrangementView;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
-use App\Domain\Money\Money;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\IntercompanyArrangement;
@@ -192,12 +190,9 @@ final class LegalArrangementController extends Controller
         }
 
         [$from, $to] = LegalCrossingController::period($data);
-        $due = isset($data['gross']) ? null : ArrangementFigures::due($arrangement->load('entries'), $from, $to);
-        $gross = isset($data['gross'])
-            ? Money::of((string) $data['gross'], (string) $arrangement->currency_code)
-            : ($due instanceof Metric && $due->isAvailable() ? $due->value : null);
+        $gross = ArrangementFigures::payment($arrangement->load('entries'), isset($data['gross']) ? (string) $data['gross'] : null, $from, $to);
 
-        if (! $gross instanceof Money || ! $gross->isPositive()) {
+        if ($gross === null) {
             return Refusal::because(['there_is_no_amount_to_withhold_from'], self::CATALOGUE);
         }
 

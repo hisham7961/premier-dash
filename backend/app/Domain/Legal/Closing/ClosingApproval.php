@@ -75,6 +75,17 @@ final class ClosingApproval
         return self::REQUIRES[$operation] ?? null;
     }
 
+    /** The request for this stage that nobody has answered yet. */
+    public static function waitingOn(ClosingPeriod $period, string $operation): ?Approval
+    {
+        return Approval::query()
+            ->forOperation($operation)
+            ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->pending()
+            ->orderByDesc('id')
+            ->first();
+    }
+
     /**
      * Whether a stage is approved and still bound to exactly this state.
      *

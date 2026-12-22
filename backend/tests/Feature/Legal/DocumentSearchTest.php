@@ -142,7 +142,7 @@ final class DocumentSearchTest extends TestCase
     #[Test]
     public function somebody_with_two_entities_searches_both_and_is_told_which_is_which(): void
     {
-        $both = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS], [(int) $this->cedarBooks->id, (int) $this->harbourBooks->id]);
+        $both = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_DOCUMENTS, Permissions::REPORTS_VIEW_COMBINED], [(int) $this->cedarBooks->id, (int) $this->harbourBooks->id]);
         foreach ([$this->cedar, $this->harbour] as $entity) {
             UserLegalEntityAccess::query()->create(['user_id' => $both->id, 'legal_entity_id' => $entity->id]);
         }

@@ -379,13 +379,10 @@ return new class extends Migration
         Schema::table('ai_attachments', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('legal_source_id');
         });
-        DB::statement(<<<'SQL'
-            ALTER TABLE ai_attachments ADD CONSTRAINT ai_attachments_has_exactly_one_owner
-            CHECK ((ai_conversation_id IS NOT NULL) <> (legal_entity_id IS NOT NULL))
-        SQL);
+        $this->aFileHasOneOwner();
     }
 
-    /** The one uploader and the one store, with a third owner: a published text belongs to its source. */
+    /** The one uploader and the one store, with one more owner: a published text belongs to its source. */
     private function letAFileBelongToASource(): void
     {
         Schema::table('ai_attachments', function (Blueprint $table): void {
@@ -395,10 +392,19 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE ai_attachments DROP CONSTRAINT ai_attachments_has_exactly_one_owner');
-        DB::statement(<<<'SQL'
-            ALTER TABLE ai_attachments ADD CONSTRAINT ai_attachments_has_exactly_one_owner
-            CHECK (num_nonnulls(ai_conversation_id, legal_entity_id, legal_source_id) = 1)
-        SQL);
+        $this->aFileHasOneOwner();
+    }
+
+    /** Counted over every owner a file may have by now, so that adding one never forgets another. */
+    private function aFileHasOneOwner(): void
+    {
+        $owners = array_filter(
+            ['ai_conversation_id', 'legal_entity_id', 'closing_period_id', 'legal_source_id'],
+            static fn (string $column): bool => Schema::hasColumn('ai_attachments', $column),
+        );
+
+        DB::statement('ALTER TABLE ai_attachments ADD CONSTRAINT ai_attachments_has_exactly_one_owner'
+            .' CHECK (num_nonnulls('.implode(', ', $owners).') = 1)');
     }
 
     /** From what the approvals and the chain already say. Nothing is guessed where they are silent. */

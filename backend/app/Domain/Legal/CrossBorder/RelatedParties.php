@@ -135,19 +135,40 @@ final readonly class RelatedParties
         return RelatedParty::query()
             ->where('legal_entity_id', $entity->id)
             ->whereNull('superseded_by_id')
-            ->with([
-                'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved()->select(['id', 'name', 'country_code', 'odoo_connection_id']),
-                'recordedBy:id,name',
-                'facts' => static fn ($q) => $q->whereNull('superseded_by_id')->orderBy('id'),
-            ])
+            ->with(self::shownWith())
             ->orderBy('name')->orderBy('id')
             ->get()
             ->map(fn (RelatedParty $row): array => $this->row($entity, $row, $on, $reader))
             ->all();
     }
 
+    /**
+     * One party as it stands now, after something about it was written.
+     *
+     * @return array<string, mixed>
+     */
+    public function asItStands(LegalEntity $entity, RelatedParty $row, CarbonImmutable $on, User $reader): array
+    {
+        return $this->row($entity, $row->load(self::shownWith()), $on, $reader);
+    }
+
+    /**
+     * The contact is read past the selection: the party belongs to the legal person, whichever of
+     * its companies somebody is looking at. Whether its name may be shown is asked row by row.
+     *
+     * @return array<int|string, mixed>
+     */
+    private static function shownWith(): array
+    {
+        return [
+            'partner' => static fn ($q) => $q->withoutCompanyScope()->withRemoved()->select(['id', 'name', 'country_code', 'odoo_connection_id']),
+            'recordedBy:id,name',
+            'facts' => static fn ($q) => $q->whereNull('superseded_by_id')->orderBy('id'),
+        ];
+    }
+
     /** @return array<string, mixed> */
-    public function row(LegalEntity $entity, RelatedParty $row, CarbonImmutable $on, User $reader): array
+    private function row(LegalEntity $entity, RelatedParty $row, CarbonImmutable $on, User $reader): array
     {
         $isNamed = $this->mayName($row, $reader);
         $other = $this->sides->held($row->counterparty_legal_entity_id === null ? null : (int) $row->counterparty_legal_entity_id);

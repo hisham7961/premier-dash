@@ -297,7 +297,7 @@ final class CorrespondenceInboxTest extends TestCase
 
         self::assertSame([$ours], array_column($this->inbox()->json('data'), 'id'));
         self::assertSame(0, $this->inbox()->json('meta.withheld_count'));
-        self::assertSame([$ours], array_column($this->everywhere($this->clerk())->json('data'), 'id'));
+        self::assertSame([$ours], array_column($this->everywhere($this->person([Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW_COMBINED]))->json('data'), 'id'));
 
         // By its own address, and through ours.
         $this->actingAs($this->clerk())->getJson($this->lettersUrl($this->harbour).'/'.$theirs)->assertNotFound();
@@ -312,7 +312,7 @@ final class CorrespondenceInboxTest extends TestCase
         $theirs = $this->harbourWrites();
         $ours = $this->letterRecorded()['id'];
 
-        $both = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], [(int) $this->cedarBooks->id, (int) $this->harbourBooks->id]);
+        $both = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::REPORTS_VIEW_COMBINED], [(int) $this->cedarBooks->id, (int) $this->harbourBooks->id]);
         foreach ([$this->cedar, $this->harbour] as $entity) {
             UserLegalEntityAccess::query()->create(['user_id' => $both->id, 'legal_entity_id' => $entity->id]);
         }

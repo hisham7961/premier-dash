@@ -435,7 +435,7 @@ final class LegalCorrespondenceView
             'has_lapsed' => $latest->isApproved() && ! $latest->wasConsumed() && $latest->hasExpired(),
             'consumed_at' => $latest->consumed_at?->toIso8601String(),
             'may_decide' => $latest->isPending() && $this->approvals->mayDecideThis($reader, $latest),
-            'needs_a_recent_password' => ApprovalOperation::needsAFreshPassword((string) $latest->operation),
+            'needs_a_recent_password' => true,
         ];
     }
 

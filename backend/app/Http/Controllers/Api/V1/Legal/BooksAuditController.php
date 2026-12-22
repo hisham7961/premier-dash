@@ -405,7 +405,7 @@ final class BooksAuditController extends Controller
     {
         $asked = $request->validate([
             'company_id' => ['required', 'integer'],
-            'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['required', Rule::in(ReportDefinition::TABLE_FORMATS)],
             'state' => ['nullable', Rule::in(BooksReading::STATES)],
         ]);
         $company = $this->chosen($request, $this->companiesOf($entity));

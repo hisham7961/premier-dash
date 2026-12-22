@@ -55,7 +55,10 @@ final class ReportDefinition implements JsonSerializable
     public const VISUALISATIONS = ['table', 'bar', 'line', 'area', 'donut'];
 
     /** What the export engine can write. A report offers the ones that suit it. */
-    public const FORMATS = [...self::DATA_FORMATS, 'zip'];
+    public const FORMATS = [...self::DATA_FORMATS, self::PACKAGE_FORMAT];
+
+    /** Several tables in one file. Only a package is written as this. */
+    public const PACKAGE_FORMAT = 'zip';
 
     /** Any table can be saved as these, a view somebody built on screen included. */
     public const TABLE_FORMATS = ['csv', 'xlsx', 'pdf'];

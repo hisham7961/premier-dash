@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Cost;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Money\Money;
 use App\Models\LegalCase;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
@@ -31,9 +32,6 @@ final readonly class LegalCostEntries
         'legal_case_id' => LegalCase::class,
         'legal_entity_registration_id' => LegalEntityRegistration::class,
     ];
-
-    /** Fourteen digits before the point, which is as much as the column holds. */
-    private const TOO_MUCH = '100000000000000';
 
     public function __construct(private LegalEntityContext $entities, private AuditLogger $audit) {}
 
@@ -200,7 +198,7 @@ final readonly class LegalCostEntries
         }
 
         // A seventh place would be rounded away without anybody being told.
-        return $amount->isPositive() && $amount->getScale() <= 6 && $amount->isLessThan(self::TOO_MUCH) ? $amount : null;
+        return $amount->isPositive() && $amount->getScale() <= Money::SCALE && $amount->isLessThan(Money::TOO_LARGE) ? $amount : null;
     }
 
     private static function day(mixed $written): ?CarbonImmutable

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Access\StandingGrant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -36,7 +37,7 @@ final class EntityPeople
     {
         return User::query()->where('is_active', true)->where(static fn (Builder $either): Builder => $either
             ->where('is_owner', true)
-            ->orWhereIn('id', DB::table('user_legal_entity_access')->where('legal_entity_id', $entityId)->select('user_id'))
+            ->orWhereIn('id', StandingGrant::only(DB::table(StandingGrant::TABLE)->where('legal_entity_id', $entityId))->select('user_id'))
             ->orWhereIn('id', DB::table('user_company_access as held')
                 ->join('legal_entity_companies as link', 'link.company_id', '=', 'held.company_id')
                 ->where('link.legal_entity_id', $entityId)->where('link.link_state', 'verified')

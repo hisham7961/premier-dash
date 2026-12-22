@@ -96,9 +96,10 @@ final class DocumentLinkTest extends TestCase
         $evidence = LegalObligationEvidence::query()->withoutLegalEntityScope()->sole();
         self::assertSame(LegalObligationEvidence::DOCUMENT, $evidence->kind);
         self::assertStringContainsString('Document '.$filed['id'].', version 1', (string) $evidence->reference);
-        self::assertStringContainsString($filed['sha256'], (string) $evidence->description);
+        self::assertSame($filed['id'], (int) $evidence->legal_document_id);
+        self::assertSame($filed['sha256'], $evidence->sha256, 'the evidence holds the hash of the file that was read');
         self::assertStringNotContainsString('Named after somebody', (string) json_encode($evidence->toArray()));
-        self::assertSame(LegalObligation::PENDING, $duty->refresh()->compliance_status, 'evidence on file is not a duty met');
+        self::assertSame(LegalObligation::UNDER_REVIEW, $duty->refresh()->compliance_status, 'evidence on file is not a duty met until somebody accepts it');
     }
 
     #[Test]

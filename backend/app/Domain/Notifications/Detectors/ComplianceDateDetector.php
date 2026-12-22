@@ -9,7 +9,6 @@ use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationTypes;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Support\Facades\DB;
 
 /**
  * A date in a compliance register is near, or has passed: a permit, a visa, a trademark, a breach.
@@ -20,6 +19,8 @@ use Illuminate\Support\Facades\DB;
  */
 final class ComplianceDateDetector implements Detector
 {
+    use ReadsVerifiedLinks;
+
     /** @param  Closure(CarbonImmutable): iterable<array{key: string, entity: int, days: int, title: string, title_ar: string, body: string, body_ar: string, link: string, data: array<string, mixed>, requires: string|null}>  $due */
     public function __construct(private readonly Closure $due) {}
 
@@ -59,17 +60,5 @@ final class ComplianceDateDetector implements Detector
                 alsoRequires: $date['requires'],
             );
         }
-    }
-
-    /** @return array<int, int> The lowest verified company of each, so tomorrow answers with the same one. */
-    private function companiesByEntity(): array
-    {
-        return DB::table('legal_entity_companies')
-            ->where('link_state', 'verified')
-            ->groupBy('legal_entity_id')
-            ->selectRaw('legal_entity_id, min(company_id) as company_id')
-            ->pluck('company_id', 'legal_entity_id')
-            ->map(static fn ($id): int => (int) $id)
-            ->all();
     }
 }

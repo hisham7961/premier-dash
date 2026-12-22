@@ -204,6 +204,12 @@ final class BooksSweep
             ->pluck('id')->map(intval(...))->all();
     }
 
+    /** Whether an open run still has checks to come. */
+    public function hasChecksLeft(int $sweepId): bool
+    {
+        return $this->find($sweepId)?->isOpen() === true && $this->waiting($sweepId)->exists();
+    }
+
     /** Delete the daily runs nobody will read again, and never the last one a company finished. */
     public function prune(): int
     {

@@ -192,7 +192,8 @@ class LegalCorrespondence extends Model
             ->join('legal_correspondence_events as sent', static fn ($join) => $join
                 ->on('sent.legal_correspondence_id', '=', 'reply.id')
                 ->where('sent.to_state', CorrespondenceVocabulary::SENT))
-            ->whereColumn('reply.replies_to_id', 'legal_correspondence.id'));
+            ->whereColumn('reply.replies_to_id', 'legal_correspondence.id')
+            ->whereColumn('reply.legal_entity_id', 'legal_correspondence.legal_entity_id'));
     }
 
     /** Load with each letter whether something was sent in answer to it, for {@see isAnswered()}. */

@@ -40,9 +40,15 @@ final class EveryTableIsIsolatedTest extends TestCase
         'What the law says, which is public and belongs to nobody' => [
             'country_packs', 'country_pack_versions', 'jurisdictions', 'legal_authorities',
             'legal_rules', 'legal_rule_versions', 'legal_rule_version_sources', 'legal_rule_merge_reviews',
-            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'sanctions_list_versions',
+            'legal_sources', 'legal_source_versions', 'legal_source_checks', 'legal_source_texts',
+            'sanctions_list_versions', 'sanctions_list_entries', 'legal_holiday_years', 'legal_holidays',
+            'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
+        'That a published text has changed, and what was made of it. Whom it touches is on rows of their own' => [
+            'legal_source_changes', 'legal_change_recommendations', 'legal_change_suggestions', 'legal_evidence_requests',
+        ],
+        'How a check of the books works, in its own words' => ['books_audit_methods'],
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
@@ -75,6 +81,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'user_company_access' => 'tests/Feature/Access/CompanyIsolationTest.php::a_user_granted_one_company_sees_only_that_company',
         'user_preferences' => 'tests/Feature/Access/ScopeStickinessTest.php::a_selection_the_reader_may_not_see_is_refused',
         'what_if_scenarios' => 'tests/Feature/Intelligence/WhatIfScenarioTest.php::another_readers_scenario_is_invisible_until_they_share_it',
+        'what_if_scenario_runs' => 'tests/Feature/Legal/ScenarioRunsTest.php::a_run_is_its_runners_alone_and_only_while_they_may_still_see_what_it_rested_on',
     ];
 
     /**
@@ -87,6 +94,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'ai_messages' => ['ai_conversations', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
         'ai_message_sources' => ['ai_messages', 'tests/Feature/Ai/AiConversationTest.php::a_turn_covering_a_company_the_reader_has_lost_is_withheld_not_replayed'],
         'ai_message_attachments' => ['ai_messages', 'tests/Feature/Ai/AttachmentApiTest.php::a_question_cannot_carry_a_file_from_another_conversation'],
+        'notification_deliveries' => ['notifications', 'tests/Feature/Notifications/NotificationRevocationTest.php::the_feed_drops_a_notification_for_a_company_the_reader_has_lost'],
     ];
 
     /**
@@ -152,6 +160,16 @@ final class EveryTableIsIsolatedTest extends TestCase
      * group and says so on the row.
      */
     private const MAY_BE_POINTED_AT = ['approvals'];
+
+    /**
+     * One shared table pointing into somebody's, with why and the test that shows it gives nothing away.
+     *
+     * @var array<string, array{0: string, 1: string}> "shared table > the table it points into"
+     */
+    private const POINTS_INTO_SOMEBODYS = [
+        'legal_source_texts > ai_attachments' => ['The copy of a published text somebody brought. It names no company, and the file has no address but its register\'s.', 'tests/Feature/Ai/AttachmentApiTest.php::a_file_another_register_keeps_is_not_reached_through_a_conversation_by_whoever_uploaded_it'],
+        'legal_change_suggestions > ai_spend' => ['What asking the model cost, for the ceiling it is held to. Who paid and how much are not shown beside the suggestion.', 'tests/Feature/Legal/PaidResearchTest.php::switched_on_it_holds_the_money_first_and_records_what_was_spent_and_by_whom'],
+    ];
 
     /** Columns that say whose a row is. */
     private const OWNERS = ['legal_entity_id', 'company_id', 'user_id'];
@@ -245,14 +263,23 @@ final class EveryTableIsIsolatedTest extends TestCase
     {
         $columns = $this->columns();
         $shared = array_merge(...array_values(self::SHARED));
+        $pointers = [];
 
         foreach ($shared as $table) {
             self::assertSame([], array_values(array_intersect(self::OWNERS, array_keys($columns[$table] ?? []))), $table.' has a column that says whose a row is, so it is not shared');
 
             foreach ($this->parentsOf($table) as $parent) {
+                if (isset(self::POINTS_INTO_SOMEBODYS[$table.' > '.$parent])) {
+                    $pointers[] = $table.' > '.$parent;
+
+                    continue;
+                }
+
                 self::assertContains($parent, [...$shared, ...self::MAY_BE_POINTED_AT], $table.' points into '.$parent.', which belongs to somebody');
             }
         }
+
+        self::assertEqualsCanonicalizing(array_keys(self::POINTS_INTO_SOMEBODYS), $pointers, 'a pointer written down here is no longer in the database');
     }
 
     #[Test]
@@ -278,6 +305,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             ...self::ONE_PERSONS,
             ...array_map(static fn (array $entry): string => $entry[1], self::THROUGH),
             ...array_map(static fn (array $entry): string => $entry[1], self::HELD_BY_ITS_READERS),
+            ...array_map(static fn (array $entry): string => $entry[1], self::POINTS_INTO_SOMEBODYS),
         ];
 
         foreach ($proofs as $table => $proof) {
@@ -301,7 +329,8 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Access/LegalEntityContext.php::legal_entities' => 'Works out the scope. It starts from the entities already granted.',
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
-        'app/Domain/Notifications/Detectors/LegalDeadlineDetector.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
+        'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
+        'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
     ];
 
     /** A question put to the database without the model is a question put without the scope. */
@@ -344,7 +373,9 @@ final class EveryTableIsIsolatedTest extends TestCase
                 // Who is asking says whose rows are wanted in the table of grants, and nowhere else.
                 $owner = $table === 'user_legal_entity_access' ? 'user_id|legal_entity_id' : 'legal_entity_id|company_id|odoo_connection_id';
 
-                if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
+                // Naming the owner through the row the statement stands inside is naming it: that row was
+                // itself read through the scope.
+                if (preg_match('/[wW]here(?:In|IntegerInRaw)?\(\s*[\'"](?:\w+\.)?(?:'.$owner.')[\'"]|whereColumn\(\s*[\'"]\w+\.('.$owner.')[\'"],\s*[\'"]\w+\.\1[\'"]|insert(?:OrIgnore|GetId)?\(/', $statement) === 1) {
                     continue;
                 }
 

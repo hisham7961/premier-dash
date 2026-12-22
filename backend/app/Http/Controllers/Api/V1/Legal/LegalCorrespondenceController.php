@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\LegalCorrespondenceView;
 use App\Http\Support\LegalDocumentDelivery;
 use App\Http\Support\LegalDocumentView;
+use App\Models\Currency;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
@@ -338,7 +339,7 @@ final class LegalCorrespondenceController extends Controller
             'legal_document_id' => ['sometimes', 'nullable', 'integer'],
             'requested_action_ar' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'stated_amount' => ['sometimes', 'nullable', 'decimal:0,6'],
-            'stated_currency' => ['sometimes', 'nullable', 'string', 'alpha:ascii', 'size:3'],
+            'stated_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
         ];
     }
 

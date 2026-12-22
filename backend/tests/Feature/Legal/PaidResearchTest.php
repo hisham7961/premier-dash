@@ -178,11 +178,13 @@ final class PaidResearchTest extends TestCase
         });
 
         // It is shown beside the change as a model's, and the change is as undecided as it was.
-        $this->actingAs($payer)->getJson("/api/v1/legal/changes/{$change->id}")->assertOk()
+        $shown = $this->actingAs($payer)->getJson("/api/v1/legal/changes/{$change->id}")->assertOk()
             ->assertJsonPath('data.suggestion.model', 'fixture-model')
             ->assertJsonPath('data.suggestion.en', 'The rate in Article 1 is now 9 per cent instead of 5.')
             ->assertJsonPath('data.state.code', 'open')
             ->assertJsonPath('data.kind.code', LegalSourceChange::UNCLASSIFIED);
+        // And nothing of who paid for it, or how much: that is on their own spending and stays there.
+        self::assertEqualsCanonicalizing(['en', 'ar', 'model', 'written_at'], array_keys($shown->json('data.suggestion')));
 
         // Tomorrow the same change is not paid for a second time.
         self::assertSame(LegalMonitoringRun::RESEARCH_NOT_NEEDED, $this->look('2026-12-21')->research);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Insights\Insight;
@@ -15,6 +16,7 @@ use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Carry one run of the checks on a company's books to its end, a couple of minutes at a time.
@@ -37,6 +39,8 @@ class RunBooksAudit implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     private const WORK_SECONDS = 120;
 
+    private const REST_MINUTES = 5;
+
     public function __construct(public readonly int $sweepId)
     {
         $this->onQueue('default');
@@ -52,19 +56,43 @@ class RunBooksAudit implements ShouldBeUniqueUntilProcessing, ShouldQueue
         return 900;
     }
 
-    public function handle(BooksSweep $sweeps, TaskBoard $tasks): void
+    public function handle(BooksSweep $sweeps, TaskBoard $tasks, CompanyContext $companies): void
     {
         // Remembered for as long as the process lives, and a worker lives for days: an Odoo account
         // that began to record subscriptions yesterday would go on being reported as one without.
         SubscriptionSources::forget();
 
-        // A queue runs as nobody, so the one run this job was given is read by its id alone.
+        // A queue runs as nobody, so the one run this job was given is read by its id alone, and
+        // everything after it as the one company whose books that run is about.
         $sweep = BooksAuditSweep::query()->withoutCompanyScope()->find($this->sweepId);
 
-        if (! $sweep instanceof BooksAuditSweep || ! $sweep->isOpen()) {
-            return;
+        if ($sweep instanceof BooksAuditSweep && $sweep->isOpen()) {
+            $companies->runOver([(int) $sweep->company_id], fn () => $this->goOnWith($sweep, $sweeps, $tasks));
+        }
+    }
+
+    /**
+     * A worker that is killed loses the check it was on and nothing else, so the rest goes on after a
+     * pause. A check that has cost several workers is passed over and said to have failed, which is
+     * what makes this end. With no check left to blame the run waits for the next morning.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        $goesOn = app(BooksSweep::class)->hasChecksLeft($this->sweepId);
+
+        if ($goesOn) {
+            self::dispatch($this->sweepId)->delay(now()->addMinutes(self::REST_MINUTES));
         }
 
+        Log::warning('audit.books_run_cut_off', [
+            'sweep_id' => $this->sweepId,
+            'goes_on' => $goesOn,
+            'exception' => $exception === null ? null : $exception::class,
+        ]);
+    }
+
+    private function goOnWith(BooksAuditSweep $sweep, BooksSweep $sweeps, TaskBoard $tasks): void
+    {
         $until = now()->addSeconds(self::WORK_SECONDS);
 
         do {

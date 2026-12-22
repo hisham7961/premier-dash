@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Expansion;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Money\Money;
 use App\Models\Currency;
 use App\Models\ExpansionFact;
 use App\Models\Jurisdiction;
@@ -366,7 +367,7 @@ final class PlaceResearch
             return null;
         }
 
-        return $amount === null || $amount->isNegative() || $amount->getScale() > 6 || $amount->isGreaterThanOrEqualTo('100000000000000') ? null : $amount;
+        return $amount === null || $amount->isNegative() || $amount->getScale() > Money::SCALE || $amount->isGreaterThanOrEqualTo(Money::TOO_LARGE) ? null : $amount;
     }
 
     private static function day(mixed $given): ?string

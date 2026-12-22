@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Guardrails\GroupAuthority;
+use App\Domain\Legal\Modules\EntityPeople;
 use App\Models\AuditLog;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -237,15 +238,21 @@ final class LegalEntityAccessTest extends TestCase
         $decides = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_SETTINGS], Company::query()->withoutGlobalScopes()->pluck('id')->all());
         self::assertFalse(GroupAuthority::holds($decides), 'the standalone entity is beyond them');
 
+        $mayBeGivenWork = fn (): bool => EntityPeople::includes((int) $this->standalone->id, (int) $decides->id);
+        self::assertFalse($mayBeGivenWork());
+
         $grant = $this->grant($decides, $this->standalone, ['expires_at' => now()->addDay()]);
         self::assertTrue(GroupAuthority::holds($decides));
+        self::assertTrue($mayBeGivenWork());
 
         $this->travel(2)->days();
         self::assertFalse(GroupAuthority::holds($decides));
+        self::assertFalse($mayBeGivenWork(), 'a duty would go to somebody who can no longer open it');
 
         $this->travelBack();
         $grant->update(['revoked_at' => now(), 'revoked_reason' => 'Moved']);
         self::assertFalse(GroupAuthority::holds($decides));
+        self::assertFalse($mayBeGivenWork());
     }
 
     /**

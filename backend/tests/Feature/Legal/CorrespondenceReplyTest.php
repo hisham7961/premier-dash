@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Documents\CorrespondenceThread;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
@@ -328,9 +327,6 @@ final class CorrespondenceReplyTest extends TestCase
 
         $this->fromDevice($this->deviceOf($this->approver(), true), '/api/v1/legal/approvals/'.$asked['id'].'/approval', ['seen_digest' => $asked['digest']])
             ->assertOk()->assertJsonPath('data.status', 'approved');
-
-        // A route cannot be the weaker way in: the same rule wherever the operation is named.
-        self::assertTrue(ApprovalOperation::needsAFreshPassword(ApprovalOperation::CORRESPONDENCE_SEND));
     }
 
     #[Test]

@@ -15,6 +15,7 @@ use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\RunBooksAudit;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
+use App\Models\BooksAuditUnit;
 use App\Models\Company;
 use App\Models\LegalEntity;
 use App\Models\Notification;
@@ -168,6 +169,34 @@ final class ContinuousAuditTest extends AuditTestCase
         self::assertSame(BooksAuditSweep::COMPLETE, $sweep->refresh()->state);
         self::assertSame(0, DB::table('jobs')->count());
         self::assertSame(0, DB::table('failed_jobs')->count());
+    }
+
+    #[Test]
+    public function a_run_whose_worker_was_killed_goes_on_after_a_pause_and_not_for_ever(): void
+    {
+        Queue::fake();
+        $this->books->invoice('INV/1', '2026-03-10');
+        $sweep = app(BooksSweep::class)->openRecent((int) $this->home->id);
+        $job = new RunBooksAudit((int) $sweep->id);
+
+        $job->failed(null);
+        Queue::assertPushed(RunBooksAudit::class, 1);
+        Queue::assertPushed(RunBooksAudit::class, fn (RunBooksAudit $next): bool => $next->sweepId === (int) $sweep->id && $next->delay > now());
+
+        // Everything in it is settled and only the last stroke is missing: nothing would stop that
+        // one from failing every few minutes, so it is left for the morning.
+        DB::table('books_audit_units')->update(['state' => BooksAuditUnit::CLEAN, 'settled_at' => now()]);
+        $job->failed(null);
+        Queue::assertPushed(RunBooksAudit::class, 1);
+
+        $this->link($this->home);
+        $this->artisan('premier:audit-books')->assertSuccessful();
+        Queue::assertPushed(RunBooksAudit::class, 2);
+
+        $this->carry($sweep);
+        self::assertSame(BooksAuditSweep::COMPLETE, $sweep->refresh()->state);
+        $job->failed(null);
+        Queue::assertPushed(RunBooksAudit::class, 2);
     }
 
     // ─── The work it asks for ───

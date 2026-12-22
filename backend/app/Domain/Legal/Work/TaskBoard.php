@@ -329,7 +329,7 @@ final class TaskBoard
             return;
         }
 
-        DB::table('legal_audit_remediation_requests')->where('id', $task->subject_id)->update([
+        DB::table('legal_audit_remediation_requests')->where('legal_entity_id', $task->legal_entity_id)->where('id', $task->subject_id)->update([
             'state' => match ((string) $task->state) {
                 Task::OPEN => LegalAuditRemediationRequest::REQUESTED,
                 Task::DONE => LegalAuditRemediationRequest::DONE,

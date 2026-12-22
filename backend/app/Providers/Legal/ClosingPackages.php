@@ -12,6 +12,7 @@ use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\FiscalAnchor;
 use App\Domain\Legal\Closing\GovernanceFacts;
 use App\Domain\Legal\Rules\PackVersions;
+use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\BundledTable;
 use App\Domain\Reporting\ReportExecutor;
@@ -61,7 +62,7 @@ final class ClosingPackages
      *
      * @return list<string>
      */
-    public function problemsMaking(ClosingPeriod $period, string $kind, User $by): array
+    public static function problemsMaking(ClosingPeriod $period, string $kind, User $by): array
     {
         return match (true) {
             ! in_array($kind, self::KINDS, true) => ['unknown:kind'],
@@ -75,7 +76,7 @@ final class ClosingPackages
     /** @return array{0: ClosingPackage|null, 1: list<string>} */
     public function make(ClosingPeriod $period, string $kind, User $by, string $locale): array
     {
-        $problems = $this->problemsMaking($period, $kind, $by);
+        $problems = self::problemsMaking($period, $kind, $by);
 
         if ($problems !== []) {
             return [null, $problems];
@@ -190,7 +191,7 @@ final class ClosingPackages
         return $this->runner->runPackage(
             $by,
             $kind,
-            'zip',
+            ReportDefinition::PACKAGE_FORMAT,
             $filters,
             ReportMeta::build($filters, $locale, [
                 'entity' => $arabic ? ($entity?->name_ar ?? $entity?->name) : $entity?->name,

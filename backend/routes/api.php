@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Approvals\ApprovalOperation;
 use App\Http\Controllers\Api\V1\AbcController;
 use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
@@ -1202,8 +1203,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{mailbox}/messages', [CompanyMailboxController::class, 'messages'])
                         ->whereNumber('mailbox')->middleware('permission:legal.manage_documents')->name('messages');
 
+                    // Letting letters be read out of a mailbox asks for the password again. Taking the
+                    // permission back does not: it only narrows what may be read.
                     Route::middleware('permission:legal.manage_settings')->group(function (): void {
-                        Route::post('/', [CompanyMailboxController::class, 'store'])->name('store');
+                        Route::post('/', [CompanyMailboxController::class, 'store'])->middleware('reauth')->name('store');
                         Route::post('{mailbox}/withdrawal', [CompanyMailboxController::class, 'withdraw'])
                             ->whereNumber('mailbox')->name('withdraw');
                     });
@@ -1574,8 +1577,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                     // The grants screen files "retention and legal holds" under settings, so that is
                     // what they cost. Whoever may upload a contract is not, by that, the person who
-                    // decides when the file may be destroyed.
-                    Route::middleware('permission:legal.manage_settings')
+                    // decides when the file may be destroyed, and that person types the password again.
+                    Route::middleware(['permission:legal.manage_settings', 'reauth'])
                         ->prefix('{entity}/documents')->name('documents.')
                         ->whereNumber('entity')
                         ->group(function (): void {
@@ -2186,7 +2189,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // costs what every approval of an action costs.
                     Route::middleware('permission:legal.approve_actions')->group(function (): void {
                         Route::post('{obligation}/overrides/{override}/approve', [ObligationOverrideController::class, 'approve'])
-                            ->middleware('reauth')
+                            ->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::STATUS_OVERRIDE])
                             ->whereNumber('obligation')->whereNumber('override')->name('overrides.approve');
                         Route::post('{obligation}/overrides/{override}/reject', [ObligationOverrideController::class, 'reject'])
                             ->whereNumber('obligation')->whereNumber('override')->name('overrides.reject');
@@ -2198,7 +2201,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
 
-                        foreach (['accept', 'reject', 'withdraw', 'hold', 'release'] as $decision) {
+                        Route::post('{obligation}/evidence/{evidence}/accept', [ObligationEvidenceController::class, 'accept'])
+                            ->whereNumber('obligation')->whereNumber('evidence')
+                            ->middleware('guardrail:approval.grant,'.ApprovalOperation::EVIDENCE_ACCEPT)->name('evidence.accept');
+
+                        foreach (['reject', 'withdraw', 'hold', 'release'] as $decision) {
                             Route::post('{obligation}/evidence/{evidence}/'.$decision, [ObligationEvidenceController::class, $decision])
                                 ->whereNumber('obligation')->whereNumber('evidence')->name('evidence.'.$decision);
                         }
@@ -2310,7 +2317,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{dataset}', [ComplianceReportController::class, 'show'])
                             ->whereAlpha('dataset')->name('show');
                         Route::post('exports', [ComplianceReportController::class, 'export'])
-                            ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+                            ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,compliance_report'])->name('export');
 
                         Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                             Route::post('saved', [ComplianceReportController::class, 'store'])->name('saved.store');
@@ -2429,7 +2436,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 */
                 Route::get('sanctions-lists', [SanctionsController::class, 'lists'])->name('sanctions-lists.index');
                 Route::post('sanctions-lists', [SanctionsController::class, 'upload'])
-                    ->middleware('permission:legal.manage_settings')->name('sanctions-lists.store');
+                    ->middleware(['permission:legal.manage_settings', 'reauth'])->name('sanctions-lists.store');
 
                 Route::prefix('entities/{entity}')->whereNumber('entity')->name('entities.')
                     ->middleware('permission:legal.view_sensitive_parties')->group(function (): void {
@@ -2644,9 +2651,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)
-                            // Approving signs a figure into the books this centre keeps, so it asks for the
-                            // password again, as every act that puts something in force does.
-                            ->middleware(['permission:'.$permission, ...($step === 'approve' ? ['reauth'] : [])])
+                            // Approving signs a figure into the books this centre keeps, and releasing
+                            // takes a signed one out of them, so both ask for the password again, as every
+                            // act that puts something in force does.
+                            ->middleware(['permission:'.$permission, ...(in_array($step, ['approve', 'release'], true) ? ['reauth'] : [])])
                             ->name($register.'.'.$step);
                     }
                 }
@@ -2798,7 +2806,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         });
 
                         Route::post('export', [BooksAuditController::class, 'export'])
-                            ->middleware('permission:reports.export')->name('export');
+                            ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,audit_findings'])->name('export');
                     });
 
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
@@ -2893,7 +2901,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('{report}/run', [CustomReportController::class, 'run'])
                             ->middleware('throttle:analytics')->whereNumber('report')->name('run');
                         Route::post('{report}/export', [CustomReportController::class, 'export'])
-                            ->middleware(['permission:reports.export', 'throttle:exports'])
+                            ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,custom_report'])
                             ->whereNumber('report')->name('export');
                     });
 
@@ -2954,7 +2962,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('periods/{period}/packages', [ClosingPackageController::class, 'index'])
                         ->whereNumber('period')->name('packages.index');
                     Route::post('periods/{period}/packages', [ClosingPackageController::class, 'store'])
-                        ->middleware('throttle:exports')
+                        ->middleware(['throttle:exports', 'guardrail:export.produce,closing_package'])
                         ->whereNumber('period')->name('packages.store');
                     Route::get('packages/{package}/download', [ClosingPackageController::class, 'download'])
                         ->whereNumber('package')->name('packages.download');
@@ -2993,12 +3001,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                     Route::post('periods/{period}/review/decision', [ClosingDecisionController::class, 'decideReview'])
-                        ->whereNumber('period')->middleware('reauth')->name('review.decide');
+                        ->whereNumber('period')->middleware(['reauth', 'guardrail:approval.grant,'.ApprovalOperation::CLOSING_REVIEW])->name('review.decide');
 
                     // The grant no shipped role carries, and the password typed again.
                     Route::middleware(['permission:legal.approve_closing', 'reauth'])->group(function (): void {
                         Route::post('periods/{period}/approval/decision', [ClosingDecisionController::class, 'decideApproval'])
-                            ->whereNumber('period')->name('approval.decide');
+                            ->whereNumber('period')->middleware('guardrail:approval.grant,'.ApprovalOperation::CLOSING_APPROVE)->name('approval.decide');
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
                             ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
                     });
@@ -3213,7 +3221,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [LegalTransferPricingController::class, 'index'])->name('index');
                         Route::get('{workpaper}', [LegalTransferPricingController::class, 'show'])->name('show');
                         Route::post('{workpaper}/export', [LegalTransferPricingController::class, 'export'])
-                            ->middleware(['permission:reports.export', 'permission:finance.view'])->name('export');
+                            ->middleware(['permission:reports.export', 'permission:finance.view', 'throttle:exports', 'guardrail:export.produce,transfer_pricing_workpaper'])->name('export');
 
                         Route::middleware('permission:legal.manage_obligations')->group(function (): void {
                             Route::post('/', [LegalTransferPricingController::class, 'store'])->name('store');

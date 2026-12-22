@@ -299,7 +299,7 @@ final class ApprovalOperation
     /**
      * Every operation, with the four properties above.
      *
-     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool, fresh_password?: bool}>
+     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
      */
     public static function catalogue(): array
     {
@@ -424,15 +424,13 @@ final class ApprovalOperation
                 'ttl_minutes' => 60 * 24,
                 'qualified_reviewer' => true,
             ],
-            // The password again: it goes to an authority in the business's name, and one tap on a
-            // phone left on a desk should not be enough to let it.
+            // It goes to an authority in the business's name.
             self::CORRESPONDENCE_SEND => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24,
                 'qualified_reviewer' => false,
-                'fresh_password' => true,
             ],
             self::DOCUMENT_SHARE_EXTERNAL => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
@@ -559,7 +557,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
 
             // A key of its own, attached to no role: nobody signs a close until the owner says who.
@@ -569,7 +566,6 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
-                'fresh_password' => true,
             ],
 
             /*
@@ -713,16 +709,6 @@ final class ApprovalOperation
     {
         return (self::catalogue()[$operation]['second_person'] ?? true)
             || in_array($operation, (array) AppSetting::get(self::SECOND_PERSON_SETTING, []), true);
-    }
-
-    /**
-     * Must the password be typed again before this is approved, whichever screen it is approved on?
-     *
-     * Said here because a signature reachable from two addresses is as strong as the weaker one.
-     */
-    public static function needsAFreshPassword(string $operation): bool
-    {
-        return self::catalogue()[$operation]['fresh_password'] ?? false;
     }
 
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */
