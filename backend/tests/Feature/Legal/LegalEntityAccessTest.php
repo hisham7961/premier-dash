@@ -227,6 +227,13 @@ final class LegalEntityAccessTest extends TestCase
         $people = array_column($answer->json('data.companies.0.people'), 'opens_the_centre', 'name');
         self::assertTrue($people['Works Beside']);
         self::assertFalse($people['Sells Things'], 'reaching a company is not the same as being able to open its legal records');
+        self::assertSame(['id' => (int) $this->linked->id, 'name' => $this->linked->name, 'name_ar' => $this->linked->name_ar], $answer->json('data.entity'));
+
+        // Somebody who may let in only one kind of person still reads what the other kind is called.
+        $clerk = $this->userWith([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES], [$this->first->id]);
+        $meta = $this->actingAs($clerk)->getJson($this->access($this->linked))->assertOk()->json('meta');
+        self::assertSame(['colleague'], array_column($meta['kinds'], 'key'));
+        self::assertSame(['colleague', 'advisor'], array_keys($meta['words']));
 
         // Reading who gets in costs what changing it costs.
         $this->actingAs($beside)->getJson($this->access($this->linked))->assertForbidden();
@@ -273,10 +280,11 @@ final class LegalEntityAccessTest extends TestCase
         }
 
         // The definition itself, the first grant of a legal person that did not exist a moment ago,
-        // the model whose table it is, the act that ends one, which finds it by its number, and the
-        // restore, which names the table to say that it is not taken from a backup.
+        // the model whose table it is, the act that ends one, which finds it by its number, the
+        // restore, which names the table to say that it is not taken from a backup, and the taking
+        // back of a company entered by mistake, which asks whether anybody was ever let in.
         self::assertEqualsCanonicalizing(
-            ['StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php', 'EntityRestore.php'],
+            ['StandingGrant.php', 'LegalEntityDirectory.php', 'UserLegalEntityAccess.php', 'LegalEntityAccessController.php', 'EntityRestore.php', 'ExistingCompanies.php'],
             array_values(array_unique($readers)),
         );
     }

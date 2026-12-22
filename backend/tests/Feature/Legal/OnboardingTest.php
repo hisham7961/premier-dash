@@ -83,9 +83,9 @@ final class OnboardingTest extends TestCase
         $this->actingAs($this->clerkOf($this->other))->getJson('/api/v1/legal/entities/'.$alone['id'].'/onboarding?entities=all')->assertNotFound();
         $this->begin(['way_in' => 'a_fourth', 'name' => 'X', 'country_code' => 'AE'])->assertUnprocessable()->assertJsonPath('problems', ['unknown:way_in']);
         // Each thing missing is named by its field, so a form can say it beside the field.
-        $refused = $this->begin(['way_in' => 'planned'])->assertUnprocessable()->json('reasons');
-        $this->assertSame(['missing:name', 'missing:country_code'], array_column($refused, 'key'));
-        $this->assertSame(['This is needed.', 'هذا الحقل مطلوب.'], [$refused[0]['text'], $refused[0]['text_ar']]);
+        $refused = $this->begin(['way_in' => 'planned'])->assertUnprocessable()->json('details');
+        $this->assertSame(['missing:name', 'missing:country_code'], array_column($refused, 'code'));
+        $this->assertSame(['This is needed.', 'هذا الحقل مطلوب.'], [$refused[0]['en'], $refused[0]['ar']]);
     }
 
     #[Test]

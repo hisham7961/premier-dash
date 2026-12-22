@@ -127,6 +127,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxBookEntryController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
@@ -138,6 +139,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
+use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
@@ -2386,7 +2388,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
                 | file goes through the one export path, with its row, its token and its audit entry.
+                | Several entities are asked about here, by name in `entities`; one at its own address.
                 */
+                Route::get('compliance-reports/{dataset}', [ComplianceReportController::class, 'across'])
+                    ->whereAlpha('dataset')->name('compliance-reports.show');
+                Route::post('compliance-reports/exports', [ComplianceReportController::class, 'exportAcross'])
+                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('compliance-reports.export');
+
                 Route::prefix('entities/{entity}/compliance-reports')->whereNumber('entity')
                     ->name('entities.compliance-reports.')->group(function (): void {
                         Route::get('/', [ComplianceReportController::class, 'index'])->name('index');
@@ -2628,6 +2636,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('entities/{entity}/tax-reconciliation', LegalTaxReconciliationController::class)
                     ->whereNumber('entity')->name('entities.tax-reconciliation');
 
+                // What is held back from suppliers, one line for each document, for one set of books.
+                Route::get('entities/{entity}/tax-withholding', LegalWithholdingController::class)
+                    ->whereNumber('entity')->name('entities.tax-withholding');
+
                 /*
                  * §10's other tax types: withholding, payroll, customs and corporate income. A
                  * separate route from the sales tax because it answers a different kind of
@@ -2795,6 +2807,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.tax-workings.store');
                 Route::get('tax-workings/{working}', [LegalTaxWorkingController::class, 'opened'])
                     ->whereNumber('working')->name('tax-workings.show');
+                Route::post('tax-workings/{working}/workpaper', [LegalTaxWorkingController::class, 'workpaper'])
+                    ->whereNumber('working')
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,tax_workpaper'])
+                    ->name('tax-workings.workpaper');
 
                 /*
                  * What is owed on each tax for each period, what was paid to an authority and what was
@@ -2818,6 +2834,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('payment')->name('tax-payments.destroy');
                     Route::post('tax-payments/{payment}/document', [LegalTaxSettlementController::class, 'addPaper'])
                         ->whereNumber('payment')->name('tax-payments.document');
+                    // Which entry of the books a tax already is, so that what is owed is counted once.
+                    Route::post('entities/{entity}/tax-book-entries', [LegalTaxBookEntryController::class, 'store'])
+                        ->whereNumber('entity')->name('entities.tax-book-entries.store');
+                    Route::delete('tax-book-entries/{entry}', [LegalTaxBookEntryController::class, 'destroy'])
+                        ->whereNumber('entry')->name('tax-book-entries.destroy');
                     Route::post('entities/{entity}/tax-refund-claims', [LegalTaxSettlementController::class, 'storeClaim'])
                         ->whereNumber('entity')->name('entities.tax-refund-claims.store');
                     Route::post('tax-refund-claims/{claim}/steps', [LegalTaxSettlementController::class, 'storeStep'])

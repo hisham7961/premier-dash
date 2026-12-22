@@ -1,0 +1,1905 @@
+/// Business across borders on a handset: that an address is not an export, that a rule and not the
+/// page answers a question of tax, that two ledgers stand side by side and are never netted, and
+/// that a treaty nobody looked for is not a treaty that does not exist.
+///
+/// The answers are the ones the web's `crossBorderPages.test.mjs` reads.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/formats.dart';
+import 'package:premier_dashboard/models/filing_period.dart';
+import 'package:premier_dashboard/models/papers.dart' show Json;
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/agreement_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/agreements_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/crossing_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/presence_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/pricing_file_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/pricing_files_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/related_parties_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/related_party_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/supply_kinds_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/treaties_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/treaty_screen.dart';
+import 'package:premier_dashboard/ui/screens/record_detail_screens.dart';
+
+import 'layout_fit.dart';
+import 'legal_screen.dart';
+
+const _owner = [
+  'legal.view',
+  'legal.manage_entities',
+  'legal.manage_jurisdictions',
+  'legal.manage_obligations',
+  'legal.approve_actions',
+  'legal.approve_rules',
+  'legal.view_sensitive_parties',
+  'legal.view_financial_exposure',
+  'finance.view',
+];
+
+const _kuwait = <String, dynamic>{
+  'id': 1,
+  'code': 'KW',
+  'level': 'country',
+  'country_code': 'KW',
+  'name': 'Kuwait',
+  'name_ar': 'الكويت',
+};
+const _emirates = <String, dynamic>{
+  'id': 2,
+  'code': 'AE',
+  'level': 'country',
+  'country_code': 'AE',
+  'name': 'United Arab Emirates',
+  'name_ar': 'الإمارات العربية المتحدة',
+};
+const _places = <String, Object>{
+  '/legal/jurisdictions': {
+    'data': [_kuwait, _emirates],
+  },
+};
+const _note = {'note': 'What the page rests on.', 'note_ar': 'ما تستند إليه الصفحة.'};
+
+Json _sum(String amount) => {'amount': amount, 'currency': 'KWD', 'decimals': 3};
+
+Json _stamp([Json over = const {}]) => {
+  'provenance': 'verified',
+  'is_confirmed': true,
+  'effective_from': '2026-01-01',
+  'effective_to': null,
+  'source_note': null,
+  ...over,
+};
+
+// ─── What the server answers ───
+
+Json _answered(String question, [Json over = const {}]) => {
+  'id': 5,
+  'question': question,
+  'about': {'type': 'invoice', 'id': 41},
+  'status': 'determined',
+  'outcome': null,
+  'jurisdiction_id': 1,
+  'jurisdiction': _kuwait,
+  'rule_version_id': 33,
+  'treaty_version_id': null,
+  'reasons': <Json>[],
+  'reviewer': null,
+  'rules': <Json>[],
+  'facts_used': <Json>[],
+  'as_of': '2026-11-10',
+  'is_current': true,
+  'conclusion': null,
+  ...over,
+};
+
+const _nowhere = {
+  'supplier_country': null,
+  'customer_country': null,
+  'storage_country': null,
+  'dispatch_country': null,
+  'destination_country': null,
+};
+
+Json _outline(int id, [Json over = const {}]) => {
+  'about': 'invoice',
+  'id': id,
+  'moves': null,
+  'direction': 'undetermined',
+  'missing': ['supply_kind'],
+  'countries': {..._nowhere, 'supplier_country': 'KW', 'customer_country': 'AE'},
+  'document': {
+    'name': 'INV/SYN/$id',
+    'type': 'out_invoice',
+    'date': '2026-11-10',
+    'company': {'id': 1, 'name': 'First Trading'},
+    'counterparty': 'Example Buyer',
+    'amount': _sum('1250.500'),
+  },
+  'is_described': false,
+  'is_confirmed': false,
+  'answers': <Json>[],
+  'obligations': 0,
+  ...over,
+};
+
+const _crossings = '/legal/entities/1/crossings';
+
+Json _supplies(List<Json> rows, [Json over = const {}]) => {
+  'data': rows,
+  'classes': <Json>[],
+  'meta': {
+    'total': rows.length,
+    'per_page': 25,
+    'current_page': 1,
+    'last_page': 1,
+    'from': '2026-10-01',
+    'to': '2026-12-31',
+    'directions': {
+      'export': 0,
+      'import': 0,
+      'domestic': 0,
+      'between_other_countries': 0,
+      'undetermined': rows.length,
+    },
+    'same_country': 7,
+    'companies': 1,
+    'books_are_whole': true,
+    'names_withheld': false,
+    'amounts_withheld': false,
+    ..._note,
+    ...over,
+  },
+};
+
+Json _described([Json over = const {}]) => {
+  'id': 3,
+  'supply_kind': 'goods',
+  'supplier_country': 'KW',
+  'customer_country': 'AE',
+  'storage_country': null,
+  'dispatch_country': 'KW',
+  'destination_country': null,
+  'customer_is_a_business': true,
+  'data_category': null,
+  'place_of_supply_country': null,
+  ..._stamp({'provenance': 'asserted', 'is_confirmed': false}),
+  ...over,
+};
+
+Json _supply([Json over = const {}]) => {
+  'data': {
+    ..._outline(41, {
+      'moves': 'goods',
+      'missing': ['destination_country'],
+      'is_described': true,
+      'countries': {
+        ..._nowhere,
+        'supplier_country': 'KW',
+        'customer_country': 'AE',
+        'dispatch_country': 'KW',
+      },
+    }),
+    'title': null,
+    'record_kind': 'supply',
+    'on': '2026-11-10',
+    'values': [
+      {
+        'field': 'supply_kind',
+        'value': 'goods',
+        'source': {'table': 'cross_border_facts', 'id': 3, 'provenance': 'asserted'},
+      },
+      {
+        'field': 'supplier_country',
+        'value': 'KW',
+        'source': {'table': 'legal_entities', 'id': 1, 'provenance': 'verified'},
+      },
+      {'field': 'destination_country', 'value': null, 'source': null},
+    ],
+    'description': _described(),
+    'proposals': <Json>[],
+    'earlier': <Json>[],
+    'products': [_sold(null)],
+    'questions': ['place_of_supply', 'customs_and_origin'],
+    'answers': [
+      _answered('place_of_supply', {
+        'outcome': 'KW',
+        'rules': [
+          {
+            'rule_version_id': 33,
+            'title': 'Where goods leave from',
+            'title_ar': 'من حيث تُشحن',
+            'version_label': '2026.1',
+            'jurisdiction': _kuwait,
+            'answer': 'yes',
+            'says': 'dispatch_country',
+            'names': null,
+            'gaps': <Json>[],
+          },
+        ],
+      }),
+      _answered('customs_and_origin', {
+        'status': 'undetermined',
+        'jurisdiction': null,
+        'reasons': [
+          {
+            'key': 'something_is_not_recorded',
+            'names': ['destination_country'],
+            'text': 'Not recorded yet: where it was sent to.',
+            'text_ar': 'لم يُسجَّل بعد: البلد الذي أُرسل إليه.',
+          },
+        ],
+        'reviewer': {
+          'permission': 'legal.manage_obligations',
+          'label': 'Manage obligations',
+          'label_ar': 'إدارة الالتزامات',
+        },
+      }),
+    ],
+    'obligations': <Json>[],
+    ...over,
+  },
+  'meta': {'legal_entity_id': 1, ..._note},
+};
+
+Json _sold(Json? classification) => {
+  'product_id': 9,
+  'name': 'Synthetic Cream 50 ml',
+  'reference': 'SYN-9',
+  'books_type': 'combo',
+  'classification': classification,
+};
+
+Json _kinds(List<Json> rows) => {
+  'data': rows,
+  'meta': {
+    'total': rows.length,
+    'per_page': 25,
+    'current_page': 1,
+    'last_page': 1,
+    'as_of': '2026-12-22',
+    'classified': rows.where((row) => row['classification'] != null).length,
+    ..._note,
+  },
+};
+
+const _presence = '/legal/entities/1/presences';
+
+final _exposed = _answered('permanent_establishment', {
+  'id': 8,
+  'about': {'type': 'country', 'id': 2},
+  'status': 'review_required',
+  'outcome': 'exposure_indicated',
+  'jurisdiction': _emirates,
+  'reasons': [
+    {
+      'key': 'a_rule_indicates_exposure',
+      'names': <String>[],
+      'text': 'Whether an establishment exists is for a qualified adviser to say.',
+      'text_ar': 'أما وجود منشأة دائمة فيقرره مستشار مؤهل.',
+    },
+  ],
+  'reviewer': {
+    'permission': 'legal.approve_actions',
+    'label': 'Approve external legal actions',
+    'label_ar': 'اعتماد الإجراءات القانونية الخارجية',
+  },
+  'approval': null,
+});
+
+Json _presences(Json? answer) => {
+  'data': [
+    {
+      'jurisdiction': _emirates,
+      'presences': [
+        {
+          'id': 1,
+          'jurisdiction_id': 2,
+          'kind': 'personnel',
+          'description': 'Sales team',
+          'has_premises': null,
+          'personnel_count': 4,
+          'days_present': 190,
+          'agent_concludes_contracts': null,
+          ..._stamp({'provenance': 'asserted', 'is_confirmed': false}),
+        },
+      ],
+      'premises': <Json>[],
+      'answer': answer,
+      'obligations': <Json>[],
+    },
+  ],
+  'meta': {
+    'as_of': '2026-12-22',
+    'countries': 1,
+    'not_asked': answer == null ? 1 : 0,
+    'to_review': answer == null ? 0 : 1,
+    'proposals': <Json>[],
+    ..._note,
+  },
+};
+
+const _parties = '/legal/entities/1/related-parties';
+
+Json _party([Json over = const {}]) => {
+  'id': 6,
+  'name': 'Second Trading FZ',
+  'name_withheld': false,
+  'basis': 'common_ownership',
+  'basis_note': null,
+  'counterparty': {
+    'id': 30,
+    'name': 'Second Trading FZ',
+    'country_code': 'AE',
+    'odoo_connection_id': 1,
+  },
+  'entity': {'id': 2, 'name': 'Second Trading FZ', 'name_ar': 'الثانية للتجارة'},
+  'link': {'id': 1, 'state': 'in_force'},
+  'legal_document_id': null,
+  'stands': true,
+  'recorded_by': 'Owner',
+  ..._stamp(),
+  'facts': [
+    {
+      'id': 4,
+      'kind': 'tax_residency',
+      'country_code': 'AE',
+      'holds': null,
+      'withheld': false,
+      'legal_document_id': null,
+      ..._stamp(),
+    },
+  ],
+  'dealings': [
+    {'flow': 'sold', 'currency': 'KWD', 'count': 2, 'amount': _sum('3150.000')},
+  ],
+  ...over,
+};
+
+Json _register(List<Json> rows, [Json over = const {}]) => {
+  'data': rows,
+  'meta': {
+    'from': '2026-10-01',
+    'to': '2026-12-31',
+    'books_are_whole': true,
+    'names_withheld': false,
+    'amounts_withheld': false,
+    'proposals': <Json>[],
+    'bases': <String>[],
+    ..._note,
+    ...over,
+  },
+};
+
+const _page = {'total': 0, 'per_page': 25, 'current_page': 1, 'last_page': 1};
+const _noDealings = {
+  'data': <Json>[],
+  'meta': {..._page, ..._note},
+};
+const _noLinks = {'data': <Json>[], 'meta': _note};
+
+Json _entry(int id, String name, String? amount) => {
+  'what': 'document',
+  'id': id,
+  'name': name,
+  'reference': null,
+  'on': '2026-11-26',
+  'reverses': false,
+  'state': 'posted',
+  'company': {'id': 1, 'name': 'First Trading'},
+  'amount': amount == null ? null : _sum(amount),
+};
+
+List<Json> _books(String? recorded, int count) => [
+  {
+    'odoo_connection': {'id': 1, 'name': 'Primary'},
+    'currency': 'KWD',
+    'count': count,
+    'recorded': recorded == null ? null : _sum(recorded),
+    'unmatched_count': 0,
+    'unmatched': recorded == null ? null : _sum('0.000'),
+  },
+];
+
+Json _flow(String name, [Json over = const {}]) => {
+  'flow': name,
+  'ours': <Json>[],
+  'theirs': <Json>[],
+  'differences': <Json>[],
+  'to_look_at': 0,
+  'total': 0,
+  'rows': <Json>[],
+  ...over,
+};
+
+Json _pair(Json? ours, Json? theirs, List<String> why, [String? basis]) => {
+  'ours': ours,
+  'theirs': theirs,
+  'basis': basis,
+  'link_id': null,
+  'why': why,
+};
+
+Json _ledgers({Json sold = const {}, Json over = const {}, bool amountsWithheld = false}) => {
+  'data': {
+    'other_side': {
+      'is_open': true,
+      'entity': {'id': 2},
+      'link_id': 1,
+      'purpose': 'Agree the balances',
+      'since': '2026-01-01',
+    },
+    'not_known': <Json>[],
+    'flows': [
+      _flow('sold', {
+        'ours': _books('4980.000', 2),
+        'theirs': _books('1890.000', 1),
+        'differences': [
+          {'currency': 'KWD', 'difference': money('3090.000')},
+        ],
+        'to_look_at': 2,
+        'total': 3,
+        'rows': [
+          _pair(_entry(51, 'INV/SYN/51', '3000.000'), null, ['not_found_on_the_other_side']),
+          _pair(_entry(52, 'INV/SYN/52', '1980.000'), _entry(72, 'BILL/SYN/72', '1890.000'), [
+            'the_amounts_differ',
+          ], 'same_reference'),
+          _pair(null, _entry(73, 'BILL/SYN/73', '3000.000'), ['not_found_on_this_side']),
+        ],
+        ...sold,
+      }),
+      _flow('bought'),
+      _flow('received'),
+      _flow('paid'),
+    ],
+    ...over,
+  },
+  'meta': {
+    'from': '2026-10-01',
+    'to': '2026-12-31',
+    'books_are_whole': true,
+    'amounts_withheld': amountsWithheld,
+    ..._note,
+  },
+};
+
+const _agreement = '/legal/entities/1/arrangements/12';
+const _noTerms = {
+  'principal': null,
+  'annual_rate_percent': null,
+  'day_count': null,
+  'allocation_basis': null,
+  'price_basis': null,
+  'price_rate_percent': null,
+  'declared_on': null,
+  'payable_on': null,
+  'gross_amount': null,
+  'shareholding': null,
+};
+
+Json _loan([Json over = const {}]) => {
+  'id': 12,
+  'kind': 'loan',
+  'our_side': 'receiver',
+  'title': 'Working capital loan',
+  'covers': null,
+  'party': {'id': 6, 'name': 'Second Trading FZ'},
+  'currency': 'KWD',
+  'effective_from': '2026-01-01',
+  'effective_to': null,
+  'amounts_withheld': false,
+  'terms': {
+    ..._noTerms,
+    'principal': _sum('100000.000'),
+    'annual_rate_percent': '4.5000',
+    'day_count': 'actual_365',
+  },
+  'status': 'review_required',
+  'reasons': [
+    {
+      'key': 'no_contract',
+      'names': <String>[],
+      'text': 'There is no signed agreement on file.',
+      'text_ar': 'لا يوجد اتفاق موقَّع محفوظ.',
+    },
+  ],
+  'missing': ['contract', 'rate_benchmark'],
+  'workpaper': null,
+  'answer': null,
+  'entries': [
+    {
+      'id': 1,
+      'kind': 'draw',
+      'on': '2026-01-15',
+      'period_from': null,
+      'period_to': null,
+      'amount': _sum('100000.000'),
+      'note': null,
+      'shares': <Json>[],
+    },
+  ],
+  'may_enter': ['draw', 'repayment'],
+  'worked_out': {
+    'from': '2026-10-01',
+    'to': '2026-12-31',
+    'total': estimate(
+      '1134.247',
+      basis: 'Simple interest at 4.5% a year.',
+      basisAr: 'فائدة بسيطة بنسبة \u20684.5%\u2069 سنوياً.',
+    ),
+    'outstanding': money('100000.000'),
+    'stretches': [
+      {
+        'from': '2026-10-01',
+        'to': '2026-12-31',
+        'days': 92,
+        'balance': _sum('100000.000'),
+        'interest': _sum('1134.247'),
+      },
+    ],
+    'charges': <Json>[],
+  },
+  'evidence': [
+    {
+      'id': 2,
+      'purpose': 'contract',
+      'side': 'theirs',
+      'what': 'document',
+      'withheld': true,
+      'target_id': null,
+      'name': null,
+      'name_ar': null,
+      'reference': null,
+      'on': null,
+      'amount': null,
+      'note': null,
+    },
+  ],
+  'withholding': null,
+  ...over,
+};
+
+Json _withheld([Json over = const {}]) => {
+  ..._answered('withholding', {'outcome': 'treaty_rate_applies'}),
+  'payment_kind': 'royalty',
+  'currency': 'KWD',
+  'figures_withheld': false,
+  'gross': _sum('1000.000'),
+  'withholding': _sum('150.000'),
+  'relief': _sum('100.000'),
+  'withheld': _sum('50.000'),
+  'net': _sum('950.000'),
+  'domestic_rate': '15.0000',
+  'applied_rate': '5.0000',
+  'treaty': {
+    'standing': 'applied',
+    'title': 'Example treaty',
+    'title_ar': 'معاهدة مثال',
+    'version_label': '2020',
+    'article': '12',
+    'residence_relief': {'method': 'credit', 'article': '23'},
+  },
+  ...over,
+};
+
+const _files = '/legal/entities/1/transfer-pricing';
+
+Json _file([Json over = const {}]) => {
+  'id': 21,
+  'version': 1,
+  'state': 'draft',
+  'category': 'goods',
+  'party': {'id': 6, 'name': 'Second Trading FZ'},
+  'arrangement': null,
+  'period_from': '2026-10-01',
+  'period_to': '2026-12-31',
+  'method': 'resale_price',
+  'tested_party': null,
+  'range_unit': 'percent',
+  'range_low': '18.000000',
+  'range_high': '26.000000',
+  'tested_result': '22.500000',
+  'conclusion': null,
+  'rule_version_ids': [32],
+  'drafted_by': 'Owner',
+  'drafted_at': '2026-12-20',
+  'approved_by': null,
+  'approved_at': null,
+  ...over,
+};
+
+Json _wholeFile([Json over = const {}]) => {
+  'data': {
+    ..._file(),
+    'method_reason': null,
+    'benchmark_source': null,
+    'benchmark_document': null,
+    'transactions_left_out': 0,
+    'amounts_withheld': false,
+    'has_drifted': false,
+    'approval_id': null,
+    'approval': null,
+    'transactions': [
+      {
+        'what': 'document',
+        'id': 51,
+        'name': 'INV/SYN/51',
+        'on': '2026-11-26',
+        'flow': 'sold',
+        'currency': 'KWD',
+        'amount': _sum('3000.000'),
+      },
+    ],
+    'totals': [
+      {'flow': 'sold', 'currency': 'KWD', 'count': 1, 'amount': _sum('3000.000')},
+    ],
+    'rules': [
+      {
+        'rule_version_id': 32,
+        'title': 'A file for related prices',
+        'title_ar': 'ملف لأسعار الأطراف المرتبطة',
+        'version_label': '2026.1',
+        'says': 'documentation_required',
+        'names': null,
+      },
+    ],
+    'jurisdiction': _kuwait,
+    'versions': [
+      {'id': 21, 'version': 1, 'state': 'draft'},
+    ],
+    ...over,
+  },
+  'meta': _note,
+};
+
+Json _version([Json over = const {}]) => {
+  'id': 2,
+  'version_label': '2020',
+  'state': 'active',
+  'effective_from': '2020-01-01',
+  'effective_to': null,
+  'source': {'legal_source_version_id': 5, 'name': 'Example gazette', 'is_accepted': true},
+  'relief_method': 'credit',
+  'relief_article': '23',
+  'notes': null,
+  'rates': [
+    {
+      'payment_kind': 'dividend',
+      'article': '10',
+      'rate_percent': '5.0000',
+      'minimum_shareholding_percent': '25.0000',
+      'requires_beneficial_owner': true,
+      'condition_note': null,
+    },
+  ],
+  'approval_id': null,
+  'approval': null,
+  ...over,
+};
+
+Json _treaties(List<Json> versions) => {
+  'data': [
+    if (versions.isNotEmpty)
+      {
+        'id': 1,
+        'code': 'SYN-1',
+        'title': 'Example treaty',
+        'title_ar': 'معاهدة مثال',
+        'countries': [_kuwait, _emirates],
+        'versions': versions,
+      },
+  ],
+  'meta': {'payment_kinds': <String>[], 'relief_methods': <String>[], ..._note},
+};
+
+Map<String, Object> _looked(String coverage, List<Json> versions) => {
+  ..._places,
+  '/legal/treaties/coverage': {
+    'data': [
+      {'country': _emirates, 'coverage': coverage, 'treaties': <Json>[]},
+    ],
+    'meta': {
+      'country': _kuwait,
+      'as_of': '2026-12-22',
+      'counts': {'in_force': 0, 'recorded_and_not_in_force': 0, 'none_on_record': 1},
+      ..._note,
+    },
+  },
+  '/legal/treaties': _treaties(versions),
+};
+
+typedef _Page = Widget Function(AuthController auth, FiltersController filters);
+
+final _period = FilingPeriod.around(Formats.toBusiness(DateTime.now())).first;
+
+_Page _crossing(String about, int id) =>
+    (auth, _) => CrossingScreen(auth: auth, entity: 1, about: about, id: id);
+Widget _soldPage(AuthController auth, FiltersController filters) =>
+    SupplyKindsScreen(auth: auth, filters: filters);
+Widget _presencePage(AuthController auth, FiltersController filters) =>
+    PresenceScreen(auth: auth, filters: filters);
+Widget _partiesPage(AuthController auth, FiltersController filters) =>
+    RelatedPartiesScreen(auth: auth, filters: filters);
+Widget _partyPage(AuthController auth, FiltersController filters) =>
+    RelatedPartyScreen(auth: auth, entity: 1, period: _period, id: 6);
+Widget _agreementsPage(AuthController auth, FiltersController filters) =>
+    AgreementsScreen(auth: auth, filters: filters);
+Widget _agreementPage(AuthController auth, FiltersController filters) =>
+    AgreementScreen(auth: auth, filters: filters, entity: 1, id: 12);
+Widget _filesPage(AuthController auth, FiltersController filters) =>
+    PricingFilesScreen(auth: auth, filters: filters);
+Widget _filePage(AuthController auth, FiltersController filters) =>
+    PricingFileScreen(auth: auth, filters: filters, entity: 1, id: 21);
+Widget _treatiesPage(AuthController auth, FiltersController filters) =>
+    TreatiesScreen(auth: auth, filters: filters);
+Widget _treatyPage(AuthController auth, FiltersController filters) =>
+    TreatyScreen(auth: auth, filters: filters, id: 1);
+
+Map<String, Object> _registered(
+  List<Json> rows, {
+  Json meta = const {},
+  Object links = _noLinks,
+  Object done = _noDealings,
+}) => {
+  _parties: _register(rows, meta),
+  '$_parties/transactions': done,
+  '/legal/intercompany-links': links,
+};
+
+Map<String, Object> _compared([Json? ledgers, Json? register]) => {
+  '$_parties/6/ledgers': ledgers ?? _ledgers(),
+  _parties: register ?? _register([_party()]),
+};
+
+Json _of(Object data) => {'data': data, 'meta': _note};
+
+Future<LegalScreen> _open(
+  WidgetTester tester,
+  _Page? page,
+  Map<String, Object> answers, {
+  List<String> permissions = _owner,
+  Map<String, dynamic>? entities,
+}) => openLegalScreen(
+  tester,
+  LegalModule.crossBorder,
+  page: page,
+  answers: answers,
+  permissions: permissions,
+  entities:
+      entities ??
+      legalEntities([
+        {'jurisdiction': _kuwait},
+      ]),
+);
+
+/// What was sent to be written down, in order.
+List<List<Object?>> _written(LegalScreen page) => [
+  for (final one in page.asked)
+    if (one.method != 'GET') ['${one.method} ${one.path}', one.body],
+];
+
+void _inOrder(LegalScreen page, List<String> words) {
+  var from = 0;
+  for (final said in words) {
+    final at = page.lines.indexWhere((line) => line.contains(said), from);
+    expect(
+      at,
+      isNonNegative,
+      reason: '"$said" is not there after what comes before it:\n${page.lines.join('\n')}',
+    );
+    from = at + 1;
+  }
+}
+
+void main() {
+  // ─── What crossed a border ───
+
+  testWidgets(
+    'a customer’s address abroad does not make a sale an export, and the rest is counted',
+    (tester) async {
+      final page = await _open(tester, null, {
+        _crossings: _supplies([_outline(41)]),
+      });
+
+      _inOrder(page, ['Supplies whose direction is not settled', '1', 'Export', '0']);
+      _inOrder(page, [
+        'INV/SYN/41',
+        '1,250.500',
+        'Example Buyer',
+        'Customer invoice, 10 Nov 2026',
+        'Not settled',
+        'Between Kuwait and United Arab Emirates',
+      ]);
+      expect(
+        page.says('7 more are between two parties in one country and are not listed.'),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets('the list is searched, narrowed and paged on the server', (tester) async {
+    final page = await _open(tester, null, {
+      _crossings: _supplies([_outline(41)], {'total': 60, 'last_page': 3}),
+    });
+
+    await page.tap('Filters');
+    await page.tap('Direction');
+    await page.tap('Export');
+    await page.tap('Apply');
+    await page.tap('Load more');
+
+    expect(
+      [
+        for (final one in page.asked)
+          if (one.path == _crossings && one.query['per_page'] != '1')
+            (one.query['direction'], one.query['page']),
+      ],
+      [(null, '1'), ('export', '1'), ('export', '2')],
+    );
+  });
+
+  testWidgets('names and amounts somebody may not see are said once to be withheld', (
+    tester,
+  ) async {
+    final page = await _open(tester, null, {
+      _crossings: _supplies(
+        [
+          for (final id in [41, 42])
+            _outline(id, {
+              'document': {
+                ...(_outline(id)['document'] as Json),
+                'counterparty': null,
+                'amount': null,
+              },
+            }),
+        ],
+        {'names_withheld': true, 'amounts_withheld': true},
+      ),
+    });
+
+    expect(page.times('Names are withheld.'), 1);
+    expect(page.times('Amounts are withheld.'), 1);
+    expect(page.lines.where(RegExp(r'0\.000|Not recorded').hasMatch), isEmpty);
+  });
+
+  testWidgets('each question has its own answer, and an open one says what is missing', (
+    tester,
+  ) async {
+    final page = await _open(tester, _crossing('documents', 41), {
+      '$_crossings/documents/41': _supply(),
+    });
+    await page.tap('Rules asked and what they read');
+
+    _inOrder(page, ['Where it is taxed', 'Settled by the rules', 'Kuwait']);
+    _inOrder(page, [
+      'Customs and origin',
+      'Not settled',
+      'No answer yet',
+      'Not recorded yet: where it was sent to.',
+      'For somebody who may: Manage obligations.',
+    ]);
+    // What a person recorded and what the books say are told apart, and a blank stays unknown.
+    _inOrder(page, [
+      'What is on record',
+      'Recorded by a person',
+      'What moves',
+      'Goods',
+      'From the books',
+      'Supplier in',
+      'Kuwait',
+      'Not known',
+      'Sent to',
+    ]);
+    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9, Not classified']);
+    expect(
+      page.says('None. A duty follows only from an approved rule of the country concerned.'),
+      isTrue,
+    );
+  });
+
+  testWidgets('a description is corrected with what is known, and the rules are asked by somebody', (
+    tester,
+  ) async {
+    final page = await _open(tester, _crossing('documents', 41), {
+      '$_crossings/documents/41': _supply(),
+      'POST $_crossings/documents/41/description': _supply(),
+      'POST $_crossings/documents/41/determination': _supply(),
+    });
+
+    await page.tap('Correct the description');
+    await page.tap('Sent to');
+    await page.enter('Search', 'Emirates');
+    await page.tap('United Arab Emirates');
+    await page.tap('Save');
+    await page.tap('Ask the rules again');
+
+    final [[described, body], [asked, _]] = _written(page);
+    expect(described, 'POST $_crossings/documents/41/description');
+    // What the books say about the supplier was never typed by anybody, so it is not sent as if it
+    // had been.
+    expect(body, {'supply_kind': 'goods', 'destination_country': 'AE'});
+    expect(asked, 'POST $_crossings/documents/41/determination');
+  });
+
+  testWidgets('what a model suggested stands apart, and is accepted or left out by a person', (
+    tester,
+  ) async {
+    final page = await _open(tester, _crossing('documents', 41), {
+      '$_crossings/documents/41': _supply({
+        'proposals': [
+          _described({'id': 8, 'destination_country': 'AE', 'provenance': 'ai_proposed'}),
+        ],
+      }),
+      'POST $_crossings/records/8/confirmation': _supply(),
+      'POST $_crossings/records/8/end': _supply(),
+    });
+    _inOrder(page, [
+      'Suggested by a model',
+      'No rule reads a suggestion until a person accepts it.',
+      'Sent to: United Arab Emirates',
+    ]);
+
+    await page.tap('Accept');
+    await page.enter('Checked against', 'Bill of lading SYN-2');
+    await page.tap('Confirm');
+    await page.tap('Leave out');
+    await page.tap('Leave out');
+
+    final [accepted, [left, _]] = _written(page);
+    expect(accepted, [
+      'POST $_crossings/records/8/confirmation',
+      {'checked_against': 'Bill of lading SYN-2'},
+    ]);
+    expect(left, 'POST $_crossings/records/8/end');
+  });
+
+  testWidgets('an invoice leads to what crossed a border with it, for who may open the center', (
+    tester,
+  ) async {
+    Future<LegalScreen> open(List<String> permissions, {String state = 'posted'}) => _open(
+      tester,
+      (auth, filters) =>
+          RecordDetailScreen.invoice(auth: auth, id: 41, title: 'INV/SYN/41', filters: filters),
+      {
+        '/invoices/41': {
+          'data': {
+            'id': 41,
+            'number': 'INV/SYN/41',
+            'company_id': 1,
+            'state': state,
+            'payment_state': 'paid',
+            'items': <Json>[],
+            'currency': 'KWD',
+            'currency_decimals': 3,
+          },
+        },
+        '$_crossings/documents/41': _supply(),
+      },
+      permissions: permissions,
+    );
+    const words = 'What crossed a border, and what the rules say';
+
+    final page = await open(['finance.view', 'sales.view', 'legal.view']);
+    await page.tap(words);
+    expect(page.says('Document INV/SYN/41'), isTrue);
+
+    expect((await open(['finance.view', 'sales.view'])).says(words), isFalse);
+    // A draft has crossed nothing yet.
+    expect((await open(['finance.view', 'legal.view'], state: 'draft')).says(words), isFalse);
+  });
+
+  // ─── What is sold ───
+
+  testWidgets('the type in the books is not what something is for tax', (tester) async {
+    const path = '$_crossings/classifications';
+    final page = await _open(tester, _soldPage, {
+      path: _kinds([_sold(null)]),
+      'POST $path': _kinds([]),
+    });
+    _inOrder(page, ['Products with a kind on record', '0']);
+    _inOrder(page, ['Synthetic Cream 50 ml', 'SYN-9, In the books: Combination', 'Not classified']);
+
+    await page.tap('Classify');
+    await page.tap('For tax and customs');
+    await page.tap('Goods');
+    await page.enter('Rests on', 'The customs tariff, heading SYN');
+    await page.tap('Save');
+
+    final [[address, body as Json]] = _written(page);
+    expect(address, 'POST $path');
+    expect(
+      (body['product_id'], body['kind'], body['basis']),
+      (9, 'goods', 'The customs tariff, heading SYN'),
+    );
+  });
+
+  // ─── Who is there ───
+
+  testWidgets('a rule indicates exposure and never says that there is an establishment', (
+    tester,
+  ) async {
+    final page = await _open(tester, _presencePage, {_presence: _presences(_exposed)});
+
+    _inOrder(page, ['Countries for an adviser to look at', '1']);
+    _inOrder(page, [
+      'A taxable presence',
+      'Needs a person',
+      'A rule indicates exposure',
+      'for a qualified adviser to say',
+      'People working there: Sales team',
+      '4 people, 190 days there',
+    ]);
+    // Nobody recorded whether there are premises or who signs, so neither is said.
+    expect(
+      page.lines.where(RegExp('No premises|Signs|There is (an|no) establishment').hasMatch),
+      isEmpty,
+    );
+  });
+
+  testWidgets('a country nobody asked the rules about is not one with no exposure', (tester) async {
+    final page = await _open(tester, _presencePage, {_presence: _presences(null)});
+
+    expect(page.says('Nobody has asked the rules about this yet.'), isTrue);
+    expect(page.lines.where(RegExp('no exposure', caseSensitive: false).hasMatch), isEmpty);
+  });
+
+  testWidgets(
+    'a conclusion is asked for in its own words, and recorded with the approval of those',
+    (tester) async {
+      const said = {'conclusion': 'not_established', 'why': 'The adviser found no fixed place.'};
+
+      var page = await _open(tester, _presencePage, {
+        _presence: _presences(_exposed),
+        'POST $_presence/answers/8/conclusion-request': {
+          'data': {'approval_id': 77},
+        },
+      });
+      await page.tap('Ask for approval');
+      await page.tap('Conclusion');
+      await page.tap('There is no establishment');
+      await page.enter('Reasons', 'The adviser found no fixed place.');
+      await page.tap('Send the request');
+      expect(_written(page), [
+        ['POST $_presence/answers/8/conclusion-request', said],
+      ]);
+
+      page = await _open(tester, _presencePage, {
+        _presence: _presences({
+          ..._exposed,
+          'approval': {'id': 77, 'status': 'approved', 'asked': said},
+        }),
+        'POST $_presence/answers/8/conclusion': _presences(_exposed),
+      });
+      await page.tap('Record the conclusion');
+      expect(page.says('What was approved: There is no establishment.'), isTrue);
+      expect(page.says('The adviser found no fixed place.'), isTrue);
+      await page.tap('Record the conclusion');
+      expect(_written(page), [
+        [
+          'POST $_presence/answers/8/conclusion',
+          {...said, 'approval_id': 77},
+        ],
+      ]);
+    },
+  );
+
+  // ─── Related parties, and the ledger each side keeps ───
+
+  testWidgets('the two ledgers stand side by side, and nothing is taken away from either', (
+    tester,
+  ) async {
+    final page = await _open(tester, _partyPage, _compared());
+
+    _inOrder(page, ['Entries that do not agree', '2']);
+    _inOrder(page, [
+      'The two ledgers',
+      'Sold to them',
+      '4,980.000',
+      '2 entries',
+      '1,890.000',
+      '1 entry',
+      'Difference',
+      '3,090.000',
+    ]);
+    _inOrder(page, [
+      'What does not agree',
+      '3,000.000',
+      'INV/SYN/51',
+      'Not found',
+      'Nothing like it was found on the other side.',
+      '1,980.000',
+      'INV/SYN/52',
+      '1,890.000',
+      'BILL/SYN/72',
+      'The amounts differ.',
+      'One quotes the other’s number',
+    ]);
+    // A movement neither side recorded is not a row of noughts.
+    expect(page.says('Bought from them'), isFalse);
+    expect(page.says('Paid to them'), isFalse);
+  });
+
+  testWidgets('the other end of an entry is chosen by a person among those that miss one', (
+    tester,
+  ) async {
+    final page = await _open(tester, _partyPage, {
+      ..._compared(),
+      'POST $_parties/6/pairs': _ledgers(),
+    });
+
+    // The last to press is the entry of the other side, whose missing end is one of ours.
+    await page.tap('Pair it');
+    await page.tap('The other end');
+    await page.tap('INV/SYN/51, 26 Nov 2026, 3,000.000 KWD');
+    await page.tap('Pair it');
+
+    expect(_written(page), [
+      [
+        'POST $_parties/6/pairs',
+        {'what': 'document', 'theirs': 73, 'ours': 51},
+      ],
+    ]);
+  });
+
+  testWidgets('a side that is not open is said once, and nothing of it is shown', (tester) async {
+    final page = await _open(
+      tester,
+      _partyPage,
+      _compared(
+        _ledgers(
+          sold: {
+            'ours': _books('3000.000', 1),
+            'theirs': null,
+            'differences': null,
+            'to_look_at': 0,
+            'total': 1,
+            'rows': [_pair(_entry(51, 'INV/SYN/51', '3000.000'), null, [])],
+          },
+          over: {
+            'other_side': {'is_open': false, 'entity': null, 'link_id': null, 'purpose': null},
+            'not_known': [
+              {
+                'side': 'theirs',
+                'key': 'not_open',
+                'text': 'The other side is not open to you.',
+                'text_ar': 'الطرف الآخر غير متاح لك.',
+              },
+            ],
+          },
+        ),
+      ),
+    );
+
+    _inOrder(page, ['Entries on this side', '1']);
+    expect(page.times('The other side is not open to you.'), 1);
+    expect(page.says('This entity’s ledger'), isTrue);
+    expect(page.lines.where(RegExp('Difference|Not found|do not agree|Pair it').hasMatch), isEmpty);
+  });
+
+  testWidgets('a side that is open and names nobody is not known, and not a side with nothing', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _partyPage,
+      _compared(
+        _ledgers(
+          sold: {
+            'theirs': null,
+            'differences': null,
+            'to_look_at': 0,
+            'total': 1,
+            'rows': [_pair(_entry(51, 'INV/SYN/51', '4980.000'), null, [])],
+          },
+          over: {
+            'not_known': [
+              {
+                'side': 'theirs',
+                'key': 'nobody_is_named',
+                'text': 'Nothing in their books names this entity.',
+                'text_ar': 'لا يُسمّي أي قيد في دفاترهم هذا الكيان.',
+              },
+            ],
+          },
+        ),
+      ),
+    );
+
+    _inOrder(page, ['The two ledgers', 'Sold to them', '4,980.000', 'Not known']);
+    expect(page.says('Nothing in their books names this entity.'), isTrue);
+    expect(page.says('Nothing recorded'), isFalse);
+  });
+
+  testWidgets('a party is related because somebody declared it, and it says what was checked', (
+    tester,
+  ) async {
+    final page = await _open(
+      tester,
+      _partiesPage,
+      _registered([
+        _party({'provenance': 'asserted', 'is_confirmed': false}),
+      ]),
+    );
+
+    _inOrder(page, [
+      'Related parties on the register',
+      '1',
+      '1 of them has not been checked against a paper.',
+      'Second Trading FZ',
+      'Stated, not confirmed',
+      'Common ownership',
+      'Sold',
+      '3,150.000',
+    ]);
+    expect(
+      page.says('No two entities are linked, so each ledger is shown from one side only.'),
+      isTrue,
+    );
+  });
+
+  testWidgets('a link between two entities waits for somebody else, and stands on their approval', (
+    tester,
+  ) async {
+    Map<String, Object> asked(String status) => _registered(
+      [_party()],
+      links: _of([
+        {
+          'id': 3,
+          'entities': [
+            {'id': 1, 'name': 'First', 'name_ar': 'الأولى'},
+            {'id': 2, 'name': 'Second', 'name_ar': 'الثانية'},
+          ],
+          'state': 'requested',
+          'purpose': 'Agree the balances',
+          'approval_id': 90,
+          'approval': {'id': 90, 'status': status},
+          'revoked_because': null,
+        },
+      ]),
+    );
+
+    var page = await _open(tester, _partiesPage, asked('pending'));
+    _inOrder(page, ['First and Second', 'Agree the balances', 'Waiting for approval']);
+    expect(page.says('Put in force'), isFalse);
+
+    page = await _open(tester, _partiesPage, {
+      ...asked('approved'),
+      'POST /legal/intercompany-links/3/approval': _noLinks,
+    });
+    await page.tap('Put in force');
+    await page.tap('Put in force');
+    expect(_written(page), [
+      [
+        'POST /legal/intercompany-links/3/approval',
+        {'approval_id': 90},
+      ],
+    ]);
+  });
+
+  testWidgets('a link can name an entity whose company is not selected', (tester) async {
+    final page = await _open(tester, _partiesPage, {
+      ..._registered(
+        [_party()],
+        links: {
+          'data': <Json>[],
+          'meta': {
+            ..._note,
+            'entities': [
+              {'id': 1, 'name': 'First', 'name_ar': 'الأولى'},
+              {'id': 2, 'name': 'Second', 'name_ar': 'الثانية'},
+            ],
+          },
+        },
+      ),
+      'POST /legal/intercompany-links': (
+        202,
+        {
+          'data': {'id': 4, 'approval_id': 91, 'payload_digest': 'x'},
+        },
+      ),
+    });
+
+    await page.tap('Ask for a link');
+    await page.tap('The other');
+    await page.tap('Second');
+    await page.enter('What the link is for', 'Agree the balances');
+    await page.tap('Send the request');
+
+    expect(_written(page), [
+      [
+        'POST /legal/intercompany-links',
+        {'legal_entity_id': 1, 'counterparty_legal_entity_id': 2, 'purpose': 'Agree the balances'},
+      ],
+    ]);
+  });
+
+  // ─── What was agreed ───
+
+  testWidgets('an agreement says what it lacks, what it came to and how, and whose file that is', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {_agreement: _of(_loan())});
+    await page.tap('How it was worked out');
+
+    _inOrder(page, [
+      'What stands behind it',
+      'Something is missing',
+      'There is no signed agreement on file.',
+      '100,000.000 KWD',
+      '4.5%',
+      'Actual days over 365',
+    ]);
+    _inOrder(page, [
+      'What it came to',
+      'Interest for the period',
+      '1,134.247',
+      'Still owed at the end',
+      '100,000.000',
+      'Simple interest at 4.5% a year.',
+      '1,134.247',
+      '92 days',
+    ]);
+    _inOrder(page, [
+      'What proves it',
+      'Signed agreement',
+      'Not on file',
+      'Attached from the other side, which is not open to you.',
+    ]);
+    expect(page.says('Nobody has worked it out for this agreement yet.'), isTrue);
+    expect(page.says('Nobody has drawn up a file for its price.'), isTrue);
+  });
+
+  testWidgets('an amount somebody may not see leaves the entry behind, and is said once', (
+    tester,
+  ) async {
+    final party = _party({
+      'dealings': [
+        {'flow': 'sold', 'currency': 'KWD', 'count': 2, 'amount': null},
+      ],
+    });
+    final hidden = _entry(51, 'INV/SYN/51', null);
+    final pages = <(_Page, Map<String, Object>, String)>[
+      (
+        _partyPage,
+        _compared(
+          _ledgers(
+            sold: {
+              'ours': _books(null, 2),
+              'theirs': _books(null, 1),
+              'differences': [
+                {
+                  'currency': 'KWD',
+                  'difference': unavailable('permission', 'You may not see it.', 'لا يمكنك رؤيته.'),
+                },
+              ],
+              'to_look_at': 1,
+              'total': 1,
+              'rows': [
+                _pair(hidden, null, ['not_found_on_the_other_side']),
+              ],
+            },
+            amountsWithheld: true,
+          ),
+          _register([party], {'amounts_withheld': true}),
+        ),
+        '2 entries',
+      ),
+      (
+        _partiesPage,
+        _registered(
+          [party],
+          meta: {'amounts_withheld': true},
+          done: {
+            'data': [
+              {...hidden, 'flow': 'sold', 'party': _party()},
+            ],
+            'meta': {..._page, 'total': 1, 'amounts_withheld': true, ..._note},
+          },
+        ),
+        '2 entries',
+      ),
+      (
+        _agreementPage,
+        {
+          _agreement: _of(
+            _loan({
+              'amounts_withheld': true,
+              'terms': {..._noTerms, 'annual_rate_percent': '4.5000'},
+              'entries': [
+                {...((_loan()['entries'] as List).first as Json), 'amount': null},
+              ],
+            }),
+          ),
+        },
+        'Drawn',
+      ),
+    ];
+
+    for (final (open, answers, stays) in pages) {
+      final page = await _open(tester, open, answers);
+      expect(page.times('Amounts are withheld.'), 1, reason: page.lines.join('\n'));
+      expect(page.says(stays), isTrue);
+      expect(
+        page.lines.where(RegExp(r'^Withheld$|^Difference$|You may not see it').hasMatch),
+        isEmpty,
+      );
+    }
+  });
+
+  testWidgets('nothing recorded under an agreement is not a fee of nought', (tester) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _loan({
+          'kind': 'management_fee',
+          'terms': {..._noTerms, 'price_basis': 'cost_plus', 'price_rate_percent': '5.0000'},
+          'entries': <Json>[],
+          'may_enter': ['price_base'],
+          'worked_out': {
+            'from': '2026-10-01',
+            'to': '2026-12-31',
+            'total': unavailable(
+              'no_activity',
+              'Nothing was recorded under it in this period.',
+              'لم يُسجَّل شيء بموجبه في هذه الفترة.',
+            ),
+            'outstanding': null,
+            'stretches': <Json>[],
+            'charges': <Json>[],
+          },
+        }),
+      ),
+    });
+
+    _inOrder(page, ['Fee for the period', 'Not available']);
+    expect(page.lines.where(RegExp(r'0\.000').hasMatch), isEmpty);
+  });
+
+  testWidgets('tax withheld shows each step to what is paid, with the rate and the article', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(_loan({'withholding': _withheld()})),
+    });
+
+    _inOrder(page, [
+      'Tax withheld',
+      'The treaty rate applies',
+      'Before tax',
+      '1,000.000',
+      '150.000',
+      '15% of the amount before tax',
+      '100.000',
+      'Tax withheld',
+      '50.000',
+      '5% of the amount before tax',
+      'Left to pay',
+      '950.000',
+      'Example treaty, version 2020, article 12',
+      'credits the tax (article 23)',
+    ]);
+  });
+
+  testWidgets('without an approved rate no tax is stated, and no treaty on record is not none', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(
+        _loan({
+          'withholding': _withheld({
+            for (final figure in ['gross', 'withholding', 'relief', 'withheld', 'net'])
+              figure: null,
+            'domestic_rate': null,
+            'applied_rate': null,
+            'status': 'undetermined',
+            'outcome': null,
+            'reasons': [
+              {
+                'key': 'no_rate',
+                'names': <String>[],
+                'text': 'No approved rule gives a rate for this payment.',
+                'text_ar': 'لا تنصّ أي قاعدة معتمدة على نسبة لهذه الدفعة.',
+              },
+            ],
+            'treaty': {'standing': 'none_on_record', 'title': null, 'residence_relief': null},
+          }),
+        }),
+      ),
+    });
+
+    _inOrder(page, [
+      'Tax withheld',
+      'Not settled',
+      'No answer yet',
+      'No approved rule gives a rate for this payment.',
+      'No treaty between the two countries is on record here. That does not mean there is none.',
+    ]);
+    expect(page.lines.where(RegExp('Before tax|Left to pay').hasMatch), isEmpty);
+  });
+
+  testWidgets('an entry is a record of what happened, and taking it out is asked twice', (
+    tester,
+  ) async {
+    final page = await _open(tester, _agreementPage, {
+      _agreement: _of(_loan()),
+      'POST $_agreement/entries': _of(_loan()),
+      'DELETE $_agreement/entries/1': _of(_loan()),
+    });
+
+    await page.tap('Record an entry');
+    await page.tap('Drawn');
+    await page.tap('Repaid');
+    await page.enter('Amount (KWD)', '20000');
+    await page.tap('Save');
+    await page.tap('Take out');
+    expect(_written(page), hasLength(1));
+    await page.tap('Take out');
+
+    final [[address, body as Json], [removed, _]] = _written(page);
+    expect(address, 'POST $_agreement/entries');
+    expect((body['kind'], body['amount']), ('repayment', '20000'));
+    expect(removed, 'DELETE $_agreement/entries/1');
+  });
+
+  // ─── The file that explains a price ───
+
+  testWidgets('a pricing file explains what the books hold, and what nobody stated is said', (
+    tester,
+  ) async {
+    final list = await _open(tester, _filesPage, {
+      _files: _of([
+        _file(),
+        _file({'id': 20, 'version': 0, 'state': 'superseded'}),
+      ]),
+    });
+    _inOrder(list, [
+      'Files nobody has approved',
+      '1',
+      'Out of 1 file for this period.',
+      'Goods',
+      'A draft',
+      'Second Trading FZ, Version 1',
+      'Resale price, 22.5%',
+    ]);
+
+    final page = await _open(tester, _filePage, {'$_files/21': _wholeFile()});
+    _inOrder(page, [
+      'Goods',
+      'Second Trading FZ',
+      'A draft',
+      'Version 1. Drawn up by Owner on 20 Dec 2026.',
+      'Resale price',
+      'Side tested',
+      'Not stated',
+      '18% to 26%',
+      '22.5%',
+      'Conclusion',
+      'Not stated',
+      'Sold',
+      '3,000.000',
+      '1 entry',
+      'INV/SYN/51',
+      'A file for related prices',
+      'A file is required',
+    ]);
+  });
+
+  testWidgets('a file whose books have moved, or that no rule asks for, says so', (tester) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({
+        'has_drifted': true,
+        'rules': <Json>[],
+        'transactions': <Json>[],
+        'totals': <Json>[],
+        'transactions_left_out': 2,
+      }),
+    });
+
+    _inOrder(page, [
+      'The books or the rules have changed since it was drawn up.',
+      'No approved rule of this entity’s country asks for a file, so it cannot be approved yet.',
+      'Nothing of this kind was recorded with this party in the period.',
+      '2 transactions of companies you cannot open are left out.',
+    ]);
+  });
+
+  testWidgets('a file is approved by the number of its own approval, and its argument goes whole', (
+    tester,
+  ) async {
+    final page = await _open(tester, _filePage, {
+      '$_files/21': _wholeFile({
+        'approval': {'id': 88, 'status': 'approved'},
+      }),
+      'POST $_files/21/approval': _wholeFile(),
+      'PATCH $_files/21': _wholeFile(),
+    });
+
+    await page.tap('Record the approval');
+    await page.tap('Record the approval');
+    await page.tap('Change the argument');
+    await page.enter('Conclusion', 'Inside the range.');
+    await page.tap('Save');
+
+    final [approved, [changed, body as Json]] = _written(page);
+    expect(approved, [
+      'POST $_files/21/approval',
+      {'approval_id': 88},
+    ]);
+    expect(changed, 'PATCH $_files/21');
+    expect(
+      (body['method'], body['tested_result'], body['conclusion']),
+      ('resale_price', '22.5', 'Inside the range.'),
+    );
+  });
+
+  // ─── Treaties ───
+
+  testWidgets('a pair of countries nobody looked at is not a pair without a treaty', (
+    tester,
+  ) async {
+    final page = await _open(tester, _treatiesPage, _looked('none_on_record', []));
+
+    _inOrder(page, [
+      'Countries with a treaty in force on record',
+      '0',
+      'United Arab Emirates',
+      'Nobody has looked',
+      'No treaty is on record.',
+    ]);
+  });
+
+  testWidgets('an entity in a part of a country is looked at from the whole of it', (tester) async {
+    const dubai = <String, dynamic>{
+      'id': 3,
+      'code': 'AE-DU',
+      'level': 'emirate',
+      'country_code': 'AE',
+      'name': 'Dubai',
+      'name_ar': 'دبي',
+    };
+    final page = await _open(
+      tester,
+      _treatiesPage,
+      {
+        ..._looked('none_on_record', [_version()]),
+        '/legal/jurisdictions': {
+          'data': [
+            _kuwait,
+            _emirates,
+            {...dubai, 'parent': _emirates},
+          ],
+        },
+      },
+      entities: legalEntities([
+        {'jurisdiction': dubai},
+      ]),
+    );
+
+    expect(
+      [
+        for (final one in page.asked)
+          if (one.path == '/legal/treaties/coverage') one.query['jurisdiction_id'],
+      ],
+      ['2'],
+    );
+  });
+
+  testWidgets('a rate is read with its article and its conditions, from a version that says '
+      'how far it has come', (tester) async {
+    final page = await _open(tester, _treatyPage, {
+      '/legal/treaties': _treaties([
+        _version(),
+        _version({
+          'id': 3,
+          'version_label': '2199',
+          'state': 'draft',
+          'effective_from': '2199-01-01',
+          'source': null,
+        }),
+      ]),
+    });
+
+    _inOrder(page, [
+      'Example treaty',
+      '2020',
+      'In force',
+      'Since 1 Jan 2020',
+      'Example gazette',
+      'Tax paid abroad is credited (article 23)',
+      'Dividend',
+      '5%',
+      'article 10, if at least 25% is held, if the income is the recipient’s own',
+      '2199',
+      'A draft',
+      'From 1 Jan 2199',
+      'No text cited',
+    ]);
+  });
+
+  testWidgets('a version is checked, approved by somebody else and put in force, step by step', (
+    tester,
+  ) async {
+    const steps = '/legal/treaties/1/versions/3';
+    Map<String, Object> at(Json over) => {
+      '/legal/treaties': _treaties([
+        _version({'id': 3, ...over}),
+      ]),
+    };
+
+    var page = await _open(tester, _treatyPage, {
+      ...at({'state': 'draft'}),
+      'POST $steps/verification': <String, dynamic>{},
+    });
+    expect(page.lines.where(RegExp('Put in force|Ask for approval').hasMatch), isEmpty);
+    await page.tap('Mark as checked');
+    await page.tap('Mark as checked');
+    expect(_written(page).single.first, 'POST $steps/verification');
+
+    page = await _open(tester, _treatyPage, {
+      ...at({
+        'state': 'verified',
+        'approval': {'id': 91, 'status': 'approved'},
+      }),
+      'POST $steps/activation': <String, dynamic>{},
+    });
+    await page.tap('Put in force');
+    await page.tap('Put in force');
+    expect(_written(page), [
+      [
+        'POST $steps/activation',
+        {'approval_id': 91},
+      ],
+    ]);
+  });
+
+  // ─── Everybody ───
+
+  final everyPage = <String, (_Page?, Map<String, Object>, String)>{
+    'the supplies': (
+      null,
+      {
+        _crossings: _supplies([_outline(41)]),
+      },
+      'توريدات لم يُحسم اتجاهها',
+    ),
+    'a supply': (
+      _crossing('documents', 41),
+      {'$_crossings/documents/41': _supply()},
+      'الجمارك والمنشأ',
+    ),
+    'what is sold': (
+      _soldPage,
+      {
+        '$_crossings/classifications': _kinds([_sold(null)]),
+      },
+      'منتجات سُجِّل نوعها',
+    ),
+    'presence': (_presencePage, {_presence: _presences(_exposed)}, 'بلدان تحتاج إلى مستشار'),
+    'the parties': (_partiesPage, _registered([_party()]), 'أطراف ذات علاقة في السجل'),
+    'a party': (_partyPage, _compared(), 'الحسابان جنباً إلى جنب'),
+    'the agreements': (
+      _agreementsPage,
+      {
+        '/legal/entities/1/arrangements': {
+          'data': [_loan()],
+          'meta': {
+            'to_review': 1,
+            'kinds': <Json>[],
+            'names_withheld': false,
+            'amounts_withheld': false,
+            ..._note,
+          },
+        },
+      },
+      'اتفاقات ينقصها شيء',
+    ),
+    'an agreement': (
+      _agreementPage,
+      {
+        _agreement: _of(_loan({'withholding': _withheld()})),
+      },
+      'حالة ملفه',
+    ),
+    'the pricing files': (
+      _filesPage,
+      {
+        _files: _of([_file()]),
+      },
+      'ملفات لم يعتمدها أحد',
+    ),
+    'a pricing file': (_filePage, {'$_files/21': _wholeFile()}, 'الحجة'),
+    'the treaties': (
+      _treatiesPage,
+      _looked('in_force', [_version()]),
+      'بلدان لها معاهدة سارية مسجَّلة',
+    ),
+    'a treaty': (
+      _treatyPage,
+      {
+        '/legal/treaties': _treaties([
+          _version(),
+          _version({'id': 3, 'state': 'draft'}),
+        ]),
+      },
+      'تُحتسب الضريبة المدفوعة في الخارج',
+    ),
+  };
+
+  testWidgets('who may only read is offered nothing to press on any of them', (tester) async {
+    final writes = RegExp(
+      '^(Describe|Correct|Confirm|Classify|Record (a|an|the) |Ask|Accept|Leave out|End|Declare|'
+      'Pair|Undo|Take|Attach|Detach|Work|Draw|Change|Save|Mark|Put|Add|Withdraw|Approve)',
+    );
+
+    for (final MapEntry(key: name, value: (page, answers, _)) in everyPage.entries) {
+      final opened = await _open(tester, page, answers, permissions: ['legal.view']);
+      expect(
+        [
+          for (final button in tester.widgetList<ButtonStyleButton>(
+            find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+          ))
+            if (button.child case final Text label when writes.hasMatch('${label.data}'))
+              label.data,
+        ],
+        isEmpty,
+        reason: '$name offers something to a reader',
+      );
+      expect(opened.lines, isNotEmpty);
+    }
+  });
+
+  testWidgets('who may not open the center is told so, and not that nothing crossed a border', (
+    tester,
+  ) async {
+    final page = await _open(tester, null, {_crossings: 403});
+
+    expect(page.says('Not permitted'), isTrue);
+    expect(page.says('No document in this period'), isFalse);
+  });
+
+  group('in Arabic nothing is left in English, turned round or cut, at large text', () {
+    for (final MapEntry(key: name, value: (page, answers, says)) in everyPage.entries) {
+      testWidgets(name, (tester) async {
+        final opened = await openLegalScreen(
+          tester,
+          LegalModule.crossBorder,
+          page: page,
+          answers: answers,
+          permissions: _owner,
+          entities: legalEntities([
+            {'jurisdiction': _kuwait},
+          ]),
+          locale: 'ar',
+          textScale: 1.5,
+        );
+        for (final part in const ['القواعد التي سُئلت وما قرأته', 'كيف حُسب']) {
+          if (opened.lines.contains(part)) await opened.tap(part);
+        }
+
+        expect(opened.says(says), isTrue, reason: opened.lines.join('\n'));
+        expect(opened.driftingFigures(), isEmpty);
+        expect(opened.lines.where((line) => RegExp('[٠-٩]').hasMatch(line)), isEmpty);
+        // What is in Latin letters is what somebody else wrote, or a number they gave.
+        expect(
+          opened.lines.where(
+            (line) =>
+                !RegExp('[\u0600-\u06ff]').hasMatch(line) &&
+                RegExp('[A-Za-z]{2}').hasMatch(
+                  line.replaceAll(
+                    RegExp(
+                      r'(INV|BILL)/SYN/\d+|Example \w+|Synthetic Cream 50 ml|SYN-9|KWD|'
+                      'Second Trading FZ|First Trading|Working capital loan|Sales team',
+                    ),
+                    '',
+                  ),
+                ),
+          ),
+          isEmpty,
+        );
+        expect(clippedIn(tester, find.byType(Scaffold).last), isEmpty);
+      });
+    }
+  });
+}

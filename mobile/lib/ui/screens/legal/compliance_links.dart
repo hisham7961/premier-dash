@@ -7,18 +7,14 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/api_client.dart';
-import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
-import '../../../models/json.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/primitives.dart';
-import '../../widgets/states.dart';
 import 'compliance_area_screen.dart';
 import 'compliance_pieces.dart';
 import 'compliance_record_screen.dart';
 import 'compliance_requirement_screen.dart';
 import 'legal_modules.dart';
+import 'of_entity.dart';
 
 /// The page [address] names below one of the two workspaces: an area, an entry or a requirement.
 /// Null for the workspace itself, and for an address that names none of these.
@@ -53,73 +49,16 @@ Widget? complianceAt(
     _ => null,
   };
 
-  return page == null
-      ? null
-      : _OfEntity(auth: auth, filters: filters, workspace: workspace, entityId: entity, page: page);
-}
+  if (page == null) return null;
 
-/// Finds out what the entity is called before the page about one of its records opens: an address
-/// has only its number.
-class _OfEntity extends StatefulWidget {
-  const _OfEntity({
-    required this.auth,
-    required this.filters,
-    required this.workspace,
-    required this.entityId,
-    required this.page,
-  });
-
-  final AuthController auth;
-  final FiltersController filters;
-  final LegalModule workspace;
-  final int entityId;
-  final Widget Function(ComplianceDesk desk) page;
-
-  @override
-  State<_OfEntity> createState() => _OfEntityState();
-}
-
-class _OfEntityState extends State<_OfEntity> {
-  Map<String, dynamic>? _entity;
-
-  @override
-  void initState() {
-    super.initState();
-    _entity = _among(widget.filters.legal.directoryFor(widget.filters.companyIds));
-    if (_entity == null) _find();
-  }
-
-  Map<String, dynamic>? _among(Map<String, dynamic>? directory) =>
-      [for (final row in listOf(directory?['data'])) mapOf(row)]
-          .where((row) => row['id'] == widget.entityId)
-          .firstOrNull;
-
-  /// Without the list there is still the record, which says itself whether it can be read.
-  Future<void> _find() async {
-    Map<String, dynamic>? found;
-    try {
-      found = _among(await LegalRepository(widget.auth.api).entities());
-    } on ApiException {
-      found = null;
-    }
-    if (mounted) setState(() => _entity = found ?? {'id': widget.entityId});
-  }
-
-  @override
-  Widget build(BuildContext context) => switch (_entity) {
-    final entity? => widget.page(
-      ComplianceDesk(
-        auth: widget.auth,
-        filters: widget.filters,
-        workspace: widget.workspace,
-        entity: entity,
-      ),
+  return Builder(
+    builder: (context) => OfEntity(
+      auth: auth,
+      filters: filters,
+      entityId: entity,
+      title: Strings.of(context)('legal.modules.${workspace.name}'),
+      page: (row) =>
+          page(ComplianceDesk(auth: auth, filters: filters, workspace: workspace, entity: row)),
     ),
-    null => Scaffold(
-      appBar: AppBar(
-        title: ScreenTitle(Strings.of(context)('legal.modules.${widget.workspace.name}')),
-      ),
-      body: const PanelSkeleton(rows: 5, panel: false),
-    ),
-  };
+  );
 }

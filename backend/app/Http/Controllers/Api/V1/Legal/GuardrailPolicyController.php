@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Guardrails\GroupAuthority;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailPreview;
@@ -278,7 +279,8 @@ final class GuardrailPolicyController extends Controller
     {
         [$companyIds, $entityIds] = $preview->reachOf($policy, $this->companies->ids(), $this->entities->ids());
         $operations = $policy->operation === null ? GuardedOperation::keys() : [(string) $policy->operation];
-        $from = CarbonImmutable::now()->subDays($days);
+        $today = BusinessTime::today();
+        $from = $today->subDays($days);
 
         // A policy about an entity is met by what its companies do, and one about a company by what
         // is done for its entity. Never past what the reader has selected.
@@ -291,7 +293,7 @@ final class GuardrailPolicyController extends Controller
             ...$this->entities->entityIdsForCompanies($companyIds),
         ]));
 
-        $done = $preview->over($past->since($from, $companies, $entities, $operations), $tried);
+        $done = $preview->over($past->since(BusinessTime::dayStart($from), $companies, $entities, $operations), $tried);
         $now = $preview->rightNow($companyIds, $entityIds, $operations, $tried);
 
         return response()->json([
@@ -300,7 +302,7 @@ final class GuardrailPolicyController extends Controller
                     + $this->present->answer($answer['operation'], $answer['unit'], $answer['assessment']), array_slice($now, 0, GuardrailPreview::LISTED)),
                 'past' => [
                     'from' => $from->toDateString(),
-                    'to' => CarbonImmutable::now()->toDateString(),
+                    'to' => $today->toDateString(),
                     'days' => $days,
                     'looked_at' => $done['looked_at'],
                     'left_out' => $done['left_out'],

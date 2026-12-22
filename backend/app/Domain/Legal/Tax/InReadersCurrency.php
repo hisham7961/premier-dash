@@ -47,9 +47,8 @@ final readonly class InReadersCurrency
     private function one(Metric $figure, string $currency, string $on, Company $book): Metric
     {
         try {
-            $converted = $this->converter->convert(
-                $figure->money(), $currency, CarbonImmutable::parse($on), (int) $book->id, strtoupper((string) $book->currency_code),
-            );
+            // Through the currency these books are kept in, which is what the converter reads of them.
+            $converted = $this->converter->convert($figure->money(), $currency, CarbonImmutable::parse($on), (int) $book->id);
         } catch (MissingExchangeRateException $missing) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,

@@ -38,11 +38,15 @@ const auth = useAuthStore();
 const mayWrite = computed(() => auth.can('legal.manage_jurisdictions'));
 const mayApprove = computed(() => auth.can('legal.approve_rules'));
 
-const { entity } = useLegalEntity();
-const chosen = ref(null);
-const from = computed(() => chosen.value ?? entity.value?.jurisdiction?.id ?? null);
-
 const places = useCompanyResource((signal) => legalChoices.places(signal));
+const countries = computed(() => (places.data.value?.data ?? []).filter((place) => place.level === 'country'));
+
+/* An entity can sit in a part of a country, and a treaty binds the whole of it. */
+const { entity } = useLegalEntity();
+const home = computed(() => countries.value.find((place) => place.country_code === entity.value?.jurisdiction?.country_code)?.id ?? null);
+const chosen = ref(null);
+const from = computed(() => chosen.value ?? home.value);
+
 const coverage = useCompanyResource((signal) => (from.value === null ? null : api.treatyCoverage({ jurisdiction_id: from.value }, signal)), () => from.value);
 const register = useCompanyResource((signal) => api.treaties({}, signal));
 const treaties = computed(() => register.data.value?.data ?? []);
@@ -52,7 +56,7 @@ const { opening } = dialog;
 const acts = useTreatyActs(dialog);
 
 const named = (row) => inLocale(row, 'name', locale.value);
-const options = computed(() => placeOptions((places.data.value?.data ?? []).filter((place) => place.level === 'country'), locale.value));
+const options = computed(() => placeOptions(countries.value, locale.value));
 
 const pairs = computed(() => coverage.data.value.data.map((row) => ({
     key: row.country.id,

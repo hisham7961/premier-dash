@@ -77,4 +77,10 @@ class LegalTaxRefundClaim extends Model
     {
         return Money::of((string) $this->amount, (string) $this->currency_code);
     }
+
+    /** What a step says was agreed or given back, which is always in the currency of the claim. */
+    public function moneyIn(LegalTaxRefundStep $step): ?Money
+    {
+        return $step->amount === null ? null : Money::of((string) $step->amount, (string) $this->currency_code);
+    }
 }

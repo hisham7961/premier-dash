@@ -91,6 +91,7 @@ use App\Models\LegalCorrespondenceEvent;
 use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalCost;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalDocumentLink;
@@ -140,6 +141,7 @@ use App\Models\LegalSourceText;
 use App\Models\LegalSourceVersion;
 use App\Models\LegalStandingTask;
 use App\Models\LegalTaxAdjustment;
+use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxCredit;
 use App\Models\LegalTaxonomy;
 use App\Models\LegalTaxonomyFile;
@@ -263,6 +265,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
         yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
         yield 'tax payment' => [LegalTaxPayment::class, 'legal_entity_id'];
+        yield 'tax tied to an entry in the books' => [LegalTaxBookEntry::class, 'legal_entity_id'];
         yield 'tax refund claim' => [LegalTaxRefundClaim::class, 'legal_entity_id'];
         yield 'tax refund step' => [LegalTaxRefundStep::class, 'legal_entity_id'];
         yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
@@ -315,6 +318,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'item a letter asks for' => [LegalCorrespondenceRequirement::class, 'legal_entity_id'];
         yield 'document reading' => [LegalDocumentExtraction::class, 'legal_entity_id'];
         yield 'document clause' => [LegalDocumentFinding::class, 'legal_entity_id'];
+        yield 'why a document was held' => [LegalDocumentDecision::class, 'legal_entity_id'];
         yield 'document link' => [LegalDocumentLink::class, 'legal_entity_id'];
         yield 'a move in the correspondence' => [LegalCorrespondenceEvent::class, 'legal_entity_id'];
 
@@ -1067,7 +1071,8 @@ final class LegalEntityIsolationTest extends TestCase
         $this->caseRiskFor(LegalCase::query()->withoutLegalEntityScope()->findOrFail($record[LegalCase::class]), $risk);
         // The recorded act is frozen by its own table, so the one that changes is a draft of it.
         DB::table('legal_governance_acts')->insert(['record_state' => 'drafted', 'minute_reference' => 'Draft'] + array_diff_key((array) DB::table('legal_governance_acts')->find($record[LegalGovernanceAct::class]), ['id' => 0]));
-        $risk->forceFill(['penalty_amount' => '1', 'penalty_basis' => 'expected', 'penalty_currency' => 'KWD', 'financial_impact' => '1', 'financial_impact_currency' => 'KWD'])->save();
+        LegalRisk::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)
+            ->update(['penalty_amount' => '1', 'penalty_basis' => 'expected', 'penalty_currency' => 'KWD', 'financial_impact' => '1', 'financial_impact_currency' => 'KWD']);
         DB::table('tasks')->where('id', $record[Task::class])->update([
             'kind' => Task::RISK_CORRECTIVE_ACTION, 'subject_type' => LegalRisk::class, 'subject_id' => $risk->id,
             'assigned_to' => $this->linkVerifier()->id, 'assigned_by' => $this->linkVerifier()->id, 'assigned_at' => now(),
@@ -1375,7 +1380,7 @@ final class LegalEntityIsolationTest extends TestCase
                 continue;
             }
 
-            [$class, $method] = explode('@', $route->getActionName());
+            [$class, $method] = [...explode('@', $route->getActionName()), '__invoke'];
             $signature = [];
 
             foreach ((new \ReflectionMethod($class, $method))->getParameters() as $parameter) {
@@ -1531,7 +1536,7 @@ final class LegalEntityIsolationTest extends TestCase
                 'move_type' => 'out_invoice', 'state' => 'posted', 'date' => '2026-01-15', 'currency_code' => 'KWD', 'company_currency_code' => 'KWD',
             ]),
             SavedAnalysis::class => DB::table('saved_analyses')->insertGetId([
-                'user_id' => $this->linkVerifier()->id, 'kind' => SavedAnalysis::KIND_CUSTOM, 'name' => 'Fixture', 'definition' => '{}', 'created_at' => now(), 'updated_at' => now(),
+                'user_id' => $this->linkVerifier()->id, 'kind' => SavedAnalysis::KIND_CUSTOM, 'name' => 'Fixture '.$entity->id, 'definition' => '{}', 'created_at' => now(), 'updated_at' => now(),
             ]),
             Approval::class => DB::table('approvals')->insertGetId($owned + [
                 'operation' => ApprovalOperation::GUARDRAIL_RELEASE, 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => $digest,
@@ -1820,6 +1825,13 @@ final class LegalEntityIsolationTest extends TestCase
             'found' => false,
             'method' => 'patterns',
             'method_version' => '1',
+        ]);
+
+        LegalDocumentDecision::query()->withoutLegalEntityScope()->create([
+            ...$pins,
+            'decision' => LegalDocumentDecision::HOLD_PLACED,
+            'reason' => 'A synthetic dispute about document '.$document->id,
+            'decided_at' => now(),
         ]);
 
         LegalDocumentLink::query()->withoutLegalEntityScope()->create([
@@ -2146,6 +2158,11 @@ final class LegalEntityIsolationTest extends TestCase
         ];
 
         LegalTaxPayment::query()->create([...$of, 'paid_on' => '2026-04-20', 'reference' => 'FIX-'.$entity->id]);
+        LegalTaxBookEntry::query()->create([
+            ...array_diff_key($of, ['amount' => 0, 'currency_code' => 0]),
+            'odoo_connection_id' => Company::query()->withoutGlobalScopes()->whereKey($of['company_id'])->value('odoo_connection_id'),
+            'move_odoo_id' => 900 + $entity->id, 'number' => 'FIX/'.$entity->id,
+        ]);
         $claim = LegalTaxRefundClaim::query()->create([...$of, 'basis' => 'Paid twice, in this fixture.']);
         LegalTaxRefundStep::query()->create([
             'claim_id' => $claim->id, 'legal_entity_id' => $entity->id, 'company_id' => $of['company_id'],
@@ -2365,8 +2382,10 @@ final class LegalEntityIsolationTest extends TestCase
         $write(SupplyClassification::class, $said + ['product_id' => $profile->product_id, 'kind' => 'goods', 'basis' => 'A fixture reading']);
         $write(CrossBorderFact::class, $said + ['transaction_class' => 'A fixture class']);
         $write(CrossBorderPresence::class, $said + ['jurisdiction_id' => $profile->jurisdiction_id, 'kind' => 'office']);
-        $write(CrossBorderDetermination::class, $entity + [
+        // An entity has one answer standing for a country, however many products it sells there.
+        CrossBorderDetermination::query()->withoutGlobalScopes()->firstOrCreate($entity + [
             'question' => 'permanent_establishment', 'subject_type' => 'country', 'subject_id' => $profile->jurisdiction_id,
+        ], [
             'jurisdiction_id' => $profile->jurisdiction_id, 'status' => 'undetermined', 'result' => [], 'case_put' => [],
             'rule_version_ids' => [], 'as_of' => '2026-01-01', 'engine_version' => '1', 'fingerprint' => str_repeat('0', 64),
             'reviewer_permission' => 'legal.manage_obligations', 'determined_at' => now(),
@@ -2463,7 +2482,6 @@ final class LegalEntityIsolationTest extends TestCase
         $write(ProductRecallText::class, $ofTheRecall + ['audience' => 'customers', 'language' => 'en', 'body' => 'A fixture draft']);
     }
 
-    /** One case under that entity — §21's file, scoped like everything else here. */
     /**
      * What no address opens by its own number, and is this entity's all the same.
      *

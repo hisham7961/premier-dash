@@ -36,9 +36,9 @@ Color? toneColor(BuildContext context, Urgency? tone) {
 
 /// Why the server would not do something, as sentences for the person who asked. Never empty.
 ///
-/// It answers in one of four shapes: a sentence for each problem in both languages, the name of each
-/// problem, which `legal.problem` has the words for, one message in both, or a line for each field it
-/// would not take, already in the reader's language.
+/// It answers in one of five shapes: a sentence for each problem in both languages, the reason of
+/// the policy that stopped it, the name of each problem, which `legal.problem` has the words for, one
+/// message in both, or a line for each field it would not take, already in the reader's language.
 List<String> refusalsOf(Strings strings, ApiException cause) {
   if (cause.isOffline) return [strings('legal.frame.refusedOffline')];
 
@@ -46,8 +46,17 @@ List<String> refusalsOf(Strings strings, ApiException cause) {
     for (final words in cause.details) strings.isArabic ? words.ar : words.en,
     for (final words in rowsOf(cause.payload['refusals']))
       ?inLanguage(strings, words['en'], words['ar']),
+    for (final words in rowsOf(cause.payload['reasons']))
+      ?inLanguage(strings, words['text'], words['text_ar']),
   };
   if (said.isNotEmpty) return said.toList();
+
+  if (cause.payload['guardrail'] case {
+    'reason_en': final Object? en,
+    'reason_ar': final Object? ar,
+  }) {
+    return [?inLanguage(strings, en, ar)];
+  }
 
   final known = {
     for (final problem in cause.problems)

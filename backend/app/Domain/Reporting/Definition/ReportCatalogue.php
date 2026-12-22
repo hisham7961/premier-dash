@@ -587,6 +587,7 @@ final class ReportCatalogue
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'general_ledger',
@@ -605,7 +606,7 @@ final class ReportCatalogue
                     ReportColumn::text('account_name', 'Account name', 'اسم الحساب'),
                     ReportColumn::date('date', 'Date', 'التاريخ', sortable: false),
                     ReportColumn::text('entry', 'Entry', 'القيد'),
-                    ReportColumn::text('description', 'Description', 'البيان'),
+                    ReportColumn::text('description', 'Description', 'البيان', leads: true),
                     ReportColumn::text('counterparty', 'Counterparty', 'الطرف المقابل'),
                     ReportColumn::localisedText('journal', 'Journal', 'دفتر اليومية'),
                     ReportColumn::money('debit', 'Debit', 'مدين'),
@@ -623,6 +624,7 @@ final class ReportCatalogue
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'balance_sheet',
@@ -643,6 +645,7 @@ final class ReportCatalogue
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'profit_and_loss',
@@ -666,6 +669,7 @@ final class ReportCatalogue
                 ledgerSegments: ['income', 'expenses', 'payroll'],
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'cash_flow_statement',
@@ -686,6 +690,7 @@ final class ReportCatalogue
                 ledgerSegments: self::WHOLE_LEDGER,
                 formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
+                needsPeriod: true,
             ),
 
             // ------------------------------------------------------------ inventory
@@ -1207,7 +1212,7 @@ final class ReportCatalogue
                     ReportColumn::text('document', 'Document', 'المستند', sortable: true),
                     ReportColumn::date('date', 'Date', 'التاريخ'),
                     ReportColumn::status('direction', 'Direction', 'الاتجاه', StatusLabels::TAX_DIRECTION),
-                    ReportColumn::text('tax', 'Tax', 'الضريبة', sortable: true, localised: true),
+                    ReportColumn::text('tax', 'Tax', 'الضريبة', sortable: true, localised: true, leads: true),
                     ReportColumn::status('rate', 'Recorded rate', 'النسبة المسجَّلة', StatusLabels::TAX_RATE),
                     ReportColumn::money('base', 'Base', 'الوعاء', currencyFrom: 'books_currency'),
                     ReportColumn::money('tax_amount', 'Tax', 'الضريبة', currencyFrom: 'books_currency'),
@@ -1272,6 +1277,7 @@ final class ReportCatalogue
                 formats: ReportDefinition::DATA_FORMATS,
                 alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
                 artifactClass: ArtifactClass::DRAFT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: RuleReports::SALES_TAX,
@@ -1291,6 +1297,7 @@ final class ReportCatalogue
                 formats: ReportDefinition::DATA_FORMATS,
                 alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
                 artifactClass: ArtifactClass::DRAFT,
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: RuleReports::CORPORATE_TAX,
@@ -1312,6 +1319,27 @@ final class ReportCatalogue
                 alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
                 ledgerSegments: ['income', 'expenses', 'payroll'],
                 artifactClass: ArtifactClass::WORKPAPER,
+                needsPeriod: true,
+            ),
+
+            new ReportDefinition(
+                id: RuleReports::WITHHOLDING_TAX,
+                category: 'returns',
+                label: 'Withholding from suppliers',
+                labelAr: 'الاستقطاع من الموردين',
+                description: 'Each supplier\'s document of the period, the approved rate that covers it and the tax to hold back for the authority. A document no rule covers is listed with why.',
+                descriptionAr: 'كل مستند مورّد في الفترة، والنسبة المعتمدة التي تشمله، والضريبة الواجب استقطاعها لصالح الجهة الضريبية. والمستند الذي لا تشمله قاعدة يُدرج مع السبب.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'approved_rules',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: self::workingColumns(ReportColumn::localisedText('place', 'Supplier\'s country', 'دولة المورّد')),
+                respondsToCurrency: false,
+                methodology: 'Worked out here from the suppliers\' documents in the books and from approved rules, on the date of each document. A supplier is taken to be resident in the country recorded for it, which is not the legal test. One with no country recorded is listed and left out of the total. A treaty\'s lower rate is used only where somebody qualified has concluded that the supplier may claim it, or checked records prove it. Until then the whole rate is shown. A supplier\'s credit note takes away what it credited. It is a draft and has been sent to nobody, and nothing here is paid.',
+                methodologyAr: 'محتسب هنا من مستندات الموردين في الدفاتر ومن قواعد معتمدة، بتاريخ كل مستند. ويُعدّ المورّد مقيماً في الدولة المسجَّلة له، وهذا ليس الاختبار القانوني. ومن لم تُسجَّل له دولة يُدرج ويُترك خارج المجموع. ولا يؤخذ بنسبة المعاهدة الأقل إلا إذا خلص شخص مؤهَّل إلى أحقية المورّد بها، أو أثبتتها سجلات متحقَّق منها. وإلى ذلك الحين تظهر النسبة كاملة. ويطرح إشعار دائن المورّد ما خصمه. وهي مسوّدة لم تُرسَل إلى أحد، ولا يُسدَّد من هنا شيء.',
+                formats: ReportDefinition::DATA_FORMATS,
+                alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                artifactClass: ArtifactClass::DRAFT,
             ),
 
             // ------------------------------------------- companies and connections
@@ -1698,6 +1726,7 @@ final class ReportCatalogue
                 methodology: 'The engine\'s own ranking, on the revenue figure the dashboard shows for each product. The class boundaries are the standard 80 and 95 per cent of cumulative contribution; a product with no revenue in the period is not ranked rather than ranked last, because nought is not a contribution of nought per cent.',
                 methodologyAr: 'ترتيب المحرك نفسه، على رقم الإيراد الذي تعرضه اللوحة لكل منتج. وحدود الفئات هي 80 و95 بالمئة المعتادة من المساهمة التراكمية؛ والمنتج الذي لا إيراد له في الفترة لا يُرتَّب أخيراً بل لا يُرتَّب، لأن الصفر ليس مساهمة بنسبة صفر بالمئة.',
                 drilldown: 'products',
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'smart_reorder',
@@ -1727,6 +1756,7 @@ final class ReportCatalogue
                 methodology: 'These are recommendations. Nothing here writes to Odoo and nothing raises a purchase order. The products are the ones already running low — the same list the Smart Reorder screen opens on — and the demand rate is measured from this platform\'s own history of movements, so a product with too little history is listed with the reason rather than with a quantity invented from one week.',
                 methodologyAr: 'هذه توصيات. ولا شيء هنا يكتب في أودو ولا ينشئ طلب شراء. والمنتجات هي التي أوشكت على النفاد — القائمة نفسها التي تفتح عليها شاشة إعادة الطلب الذكية — ومعدل الطلب مقيس من تاريخ الحركات لدى هذه المنصة، فالمنتج الذي تاريخه أقصر من اللازم يُدرج مع السبب لا بكمية مُختلَقة من أسبوع واحد.',
                 drilldown: 'products',
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'demand_forecast',
@@ -1757,6 +1787,7 @@ final class ReportCatalogue
                 direction: 'asc',
                 methodology: 'Every row says whether it is measured or projected, and a projected row carries the interval the method produced — a measured one carries none, because a measurement has no interval. The projection is fitted to this platform\'s measured history and names the method it used; it is not a promise, and nothing here is written back to Odoo as a figure.',
                 methodologyAr: 'كل صف يقول إن كان مقاساً أم متوقَّعاً، والصف المتوقَّع يحمل المدى الذي أنتجته الطريقة — أما المقاس فلا مدى له، لأن القياس لا مدى له. والتوقع مُركَّب على التاريخ المقاس لدى هذه المنصة ويسمّي الطريقة المستخدمة؛ وهو ليس وعداً، ولا يُكتب منه شيء إلى أودو كرقم.',
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'cash_flow_forecast',
@@ -1781,14 +1812,17 @@ final class ReportCatalogue
                     ReportColumn::money('opening', 'Opening', 'رصيد الافتتاح', currencyFrom: 'currency'),
                     ReportColumn::money('inflow', 'Expected in', 'المتوقع داخلاً', currencyFrom: 'currency'),
                     ReportColumn::money('outflow', 'Expected out', 'المتوقع خارجاً', currencyFrom: 'currency'),
+                    ReportColumn::money('tax_in_outflow', 'Of which tax on a filed return', 'منه ضريبة على إقرار مُقدَّم', currencyFrom: 'currency'),
                     ReportColumn::money('closing', 'Closing', 'رصيد الإقفال', currencyFrom: 'currency'),
+                    ReportColumn::money('tax_worked_out', 'Tax worked out, not filed', 'ضريبة محتسبة لم يُقدَّم إقرارها', currencyFrom: 'currency'),
                     ReportColumn::money('closing_with_assumptions', 'Closing with assumptions', 'الإقفال مع الافتراضات', currencyFrom: 'currency'),
                 ],
                 requires: ['receivables'],
                 sort: null,
                 direction: 'asc',
-                methodology: 'Open items on the dates they are expected to settle, from the payment behaviour this platform has measured, plus recurring costs read from the ledger. The last column adds the assumptions somebody entered by hand; the one before it does not, so a reader can see which part of the balance rests on a measurement and which on somebody\'s word. A figure that could not be computed leaves the chain broken from that bucket onward rather than carrying a balance that is quietly wrong.',
-                methodologyAr: 'البنود المفتوحة على التواريخ المتوقع سدادها فيها، من سلوك السداد الذي قاسته هذه المنصة، إضافةً إلى التكاليف المتكررة المقروءة من الدفاتر. والعمود الأخير يضيف الافتراضات التي أدخلها شخص يدوياً؛ أما الذي قبله فلا، ليرى القارئ أي جزء من الرصيد يستند إلى قياس وأيّه إلى قول شخص. والرقم الذي تعذّر حسابه يترك السلسلة مقطوعة من تلك الفترة فصاعداً بدل أن يحمل رصيداً خاطئاً بصمت.',
+                methodology: 'Open items on the dates they are expected to settle, from the payment behaviour this platform has measured, plus recurring costs read from the ledger. The last column adds the assumptions somebody entered by hand and the tax that approved rules work out to and nobody has filed yet; the closing balance does not, so a reader can see which part of the balance rests on a record and which on an estimate or somebody\'s word. A figure that could not be computed leaves the chain broken from that bucket onward rather than carrying a balance that is quietly wrong.',
+                methodologyAr: 'البنود المفتوحة على التواريخ المتوقع سدادها فيها، من سلوك السداد الذي قاسته هذه المنصة، إضافةً إلى التكاليف المتكررة المقروءة من الدفاتر. والعمود الأخير يضيف الافتراضات التي أدخلها شخص يدوياً والضريبة التي تُحتسب من القواعد المعتمدة ولم يُقدَّم إقرارها بعد؛ أما رصيد الإقفال فلا، ليرى القارئ أي جزء من الرصيد يستند إلى سجل وأيّه إلى تقدير أو إلى قول شخص. والرقم الذي تعذّر حسابه يترك السلسلة مقطوعة من تلك الفترة فصاعداً بدل أن يحمل رصيداً خاطئاً بصمت.',
+                needsPeriod: true,
             ),
             new ReportDefinition(
                 id: 'scenario_comparison',
@@ -1817,6 +1851,7 @@ final class ReportCatalogue
                 direction: 'asc',
                 methodology: 'Every figure in the simulated and difference columns is simulated: it is what the assumptions imply, not anything that happened. The baseline beside it is the measured figure the finance screen shows for the same period, so the difference is between a measurement and a supposition rather than between two suppositions. Only scenarios you saved or that were shared with you are compared.',
                 methodologyAr: 'كل رقم في عمودَي المحاكى والفرق محاكى: فهو ما تستلزمه الافتراضات لا ما حدث فعلاً. والأساس بجانبه هو الرقم المقاس الذي تعرضه شاشة المالية للفترة نفسها، فيكون الفرق بين قياس وافتراض لا بين افتراضين. ولا تُقارَن إلا السيناريوهات التي حفظتها أو التي شورِكت معك.',
+                needsPeriod: true,
             ),
         ];
 

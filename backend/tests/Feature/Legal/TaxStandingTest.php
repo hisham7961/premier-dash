@@ -182,6 +182,33 @@ final class TaxStandingTest extends TestCase
     }
 
     #[Test]
+    public function a_claim_keeps_what_was_said_of_it_when_it_is_asked_again(): void
+    {
+        $this->inventedTreaty();
+        $supplier = (int) $this->party('AE')->id;
+        $ask = fn (array $said) => $this->ask($this->clerk, 'POST', "entities/{$this->entity->id}/tax-standing", [
+            'question' => CrossBorderVocabulary::TREATY_ENTITLEMENT, 'partner_id' => $supplier, ...$said,
+        ]);
+        $kept = static fn (): array => [
+            TaxStanding::kindIn(($case = CrossBorderDetermination::query()->withoutLegalEntityScope()->standing()->where('subject_id', $supplier)->sole()->case_put)),
+            $case['covers_from'],
+        ];
+
+        $ask([])->assertOk();
+        self::assertSame([null, '2026-12-22'], $kept());
+
+        $ask(['payment_kind' => 'royalty', 'covers_from' => '2026-02-01'])->assertOk()->assertJsonFragment(['covers_from' => '2026-02-01']);
+        self::assertSame(['royalty', '2026-02-01'], $kept());
+
+        $ask([])->assertOk();
+        self::assertSame(['royalty', '2026-02-01'], $kept());
+
+        $ask(['covers_from' => '2026-12-23'])->assertStatus(422);
+        $ask(['payment_kind' => 'made_up'])->assertStatus(422);
+        self::assertSame(['royalty', '2026-02-01'], $kept());
+    }
+
+    #[Test]
     public function a_supplier_with_no_country_leaves_the_claim_open(): void
     {
         $this->inventedTreaty();

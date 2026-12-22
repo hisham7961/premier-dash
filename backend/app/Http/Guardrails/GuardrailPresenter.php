@@ -139,6 +139,7 @@ final class GuardrailPresenter
     {
         $proposed = $newest !== null && $newest->state === LegalGuardrailPolicyVersion::PROPOSED ? $newest : null;
         $governing = PolicyState::governing($policy, $live);
+        $why = $live === null ? null : PolicyDefinition::unrunnable($policy, $live);
 
         return [
             'id' => (int) $policy->id,
@@ -160,7 +161,7 @@ final class GuardrailPresenter
             'state' => $governing ?? ($proposed === null ? PolicyState::NOT_AGREED : PolicyState::ofProposal($proposed->approval)),
             'in_force' => $live === null ? null : $this->version($live),
             'proposed' => $proposed === null ? null : $this->version($proposed),
-            'cannot_run_because' => $live === null ? null : PolicyDefinition::unrunnable($policy, $live),
+            'cannot_run_because' => $why === null ? null : GuardrailVocabulary::problem($why),
         ];
     }
 

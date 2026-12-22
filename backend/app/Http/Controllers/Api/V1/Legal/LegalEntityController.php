@@ -338,7 +338,10 @@ class LegalEntityController extends Controller
                 'optional' => $optional,
                 'fields' => array_map(static fn (string $field): array => [
                     'key' => $field,
-                    ...Words::name('legal_entities.fields.'.$field),
+                    // One word may mean different things: an identifier is a person's, or an account's.
+                    ...Words::name(trans()->has("legal_entities.fields_of.{$key}.{$field}")
+                        ? "legal_entities.fields_of.{$key}.{$field}"
+                        : 'legal_entities.fields.'.$field),
                     'type' => FactField::typeOf($key, $field),
                     'required' => in_array($field, $required, true),
                     'choices' => array_map(static fn (string $choice): array => [
@@ -386,6 +389,9 @@ class LegalEntityController extends Controller
      */
     private function present(LegalEntity $entity, array $links): array
     {
+        $nameable = $this->companies->nameableCompanyIds();
+        $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
+
         return [
             'id' => (int) $entity->id,
             'kind' => $entity->kind,
@@ -409,13 +415,14 @@ class LegalEntityController extends Controller
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,
             // The link history, not only the live one. §5 asks for audit history and a screen that
-            // shows only the current state cannot answer "what was this company before".
+            // shows only the current state cannot answer "what was this company before". One company
+            // of an entity opens the entity, and does not say what the others are called.
             'company_links' => array_map(static fn (LegalEntityCompany $link): array => [
                 'id' => (int) $link->id,
                 'company_id' => (int) $link->company_id,
-                'company_name' => $link->company?->displayName(),
+                'company_name' => $named($link) ? $link->company?->displayName() : null,
                 'odoo_connection_id' => (int) $link->odoo_connection_id,
-                'connection_name' => $link->connection?->name,
+                'connection_name' => $named($link) ? $link->connection?->name : null,
                 'link_state' => $link->link_state,
                 'verified_at' => $link->verified_at?->toIso8601String(),
                 'unlinked_at' => $link->unlinked_at?->toIso8601String(),

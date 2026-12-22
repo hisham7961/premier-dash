@@ -46,6 +46,12 @@ String together(Strings strings, List<Object?> parts) => [
     if (kept(part).isNotEmpty) kept(part),
 ].join(strings.isArabic ? '، ' : ', ');
 
+/// A duty by its name and its period, because the same one falls due every quarter.
+String forPeriod(Strings strings, Formats formats, String title, Json row) => together(strings, [
+  title,
+  formats.range(row['period_start'] as String?, row['period_end'] as String?),
+]);
+
 /// The words for one value of a closed list the server sent.
 String wordFor(Strings strings, Object? list, Object? value) {
   final one = rowsOf(list).where((row) => row['value'] == value).firstOrNull;
@@ -193,6 +199,17 @@ class SourceGroup {
     required this.ended,
   });
 
+  /// From the server's own count of one kind of source, for a line that shows none of its rows.
+  factory SourceGroup.counted(Json counted, List<Json> statuses) => SourceGroup(
+    source: counted,
+    rows: const [],
+    ended: 0,
+    byStatus: {
+      for (final one in statuses)
+        '${one['value']}': countOf(mapOf(counted['by_status'])[one['value']]),
+    },
+  );
+
   /// `{value, label, label_ar}`
   final Json source;
   final List<Json> rows;
@@ -209,7 +226,7 @@ class SourceGroup {
   /// [words] are the closed lists that came with the rows. [totals] is how many stand where as the
   /// server counts them, for a page that shows only some of the rows.
   static List<SourceGroup> of(List<Json> requirements, Json words, {List<Json>? totals}) {
-    final statuses = [for (final one in rowsOf(words['statuses'])) '${one['value']}'];
+    final statuses = rowsOf(words['statuses']);
 
     return [
       for (final source in rowsOf(words['source_classes']))
@@ -225,13 +242,11 @@ class SourceGroup {
             byStatus: switch (totals
                 ?.where((one) => one['source_class'] == source['value'])
                 .firstOrNull) {
-              final counted? => {
-                for (final status in statuses) status: countOf(mapOf(counted['by_status'])[status]),
-              },
+              final counted? => SourceGroup.counted(counted, statuses).byStatus,
               null => {
                 for (final status in statuses)
-                  status: rows
-                      .where((row) => row['retired_at'] == null && row['status'] == status)
+                  '${status['value']}': rows
+                      .where((row) => row['retired_at'] == null && row['status'] == status['value'])
                       .length,
               },
             },

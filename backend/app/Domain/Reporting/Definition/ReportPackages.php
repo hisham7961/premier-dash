@@ -25,8 +25,11 @@ final class ReportPackages
     /** One rendering of one version of a filing. */
     public const FILING = 'filing_document';
 
+    /** One kept tax working, with every step, rule and record behind its figures. */
+    public const TAX_WORKPAPER = 'tax_workpaper';
+
     /** @var list<string> */
-    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING];
+    public const ALL = [self::AUDIT, self::ANNUAL, self::FILING, self::TAX_WORKPAPER];
 
     public static function has(string $key): bool
     {
@@ -40,6 +43,7 @@ final class ReportPackages
             self::AUDIT => ['en' => 'Audit package', 'ar' => 'حزمة التدقيق'],
             self::ANNUAL => ['en' => 'Annual report', 'ar' => 'التقرير السنوي'],
             self::FILING => ['en' => 'Filing', 'ar' => 'الإقرار'],
+            self::TAX_WORKPAPER => ['en' => 'Tax workpaper', 'ar' => 'ورقة عمل ضريبية'],
         };
     }
 
@@ -100,7 +104,8 @@ final class ReportPackages
             ],
             // Names directors and owners.
             self::ANNUAL => [...$always, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
-            self::FILING => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
+            // Each carries the report of the same tax besides, which may take more.
+            self::FILING, self::TAX_WORKPAPER => [...$always, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE],
         };
     }
 
@@ -110,7 +115,7 @@ final class ReportPackages
         return match ($key) {
             self::AUDIT => ['trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
             self::ANNUAL => ['balance_sheet', 'profit_and_loss', 'cash_flow_statement'],
-            self::FILING => [],
+            self::FILING, self::TAX_WORKPAPER => [],
         };
     }
 }

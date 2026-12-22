@@ -211,7 +211,9 @@ final class LegalFactKey
             self::REGISTERED_ADDRESS => [false, ['address'], ['address_ar', 'country', 'jurisdiction_code']],
             self::LICENCE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
             self::CERTIFICATE => [false, ['label'], ['number', 'authority', 'jurisdiction_code', 'scope', 'issued_on', 'expires_on', 'renewal_state']],
-            self::RELATED_PARTY => [false, ['name'], ['relationship', 'country', 'identifier']],
+            // Sensitive: a related party is as often a person as a company, and this holds their
+            // name and the number of their identity document.
+            self::RELATED_PARTY => [true, ['name'], ['relationship', 'country', 'identifier']],
 
             // Sensitive: the issued capital of a privately held company, beside the ownership
             // register it is divided by, is the company's valuation arithmetic. Both halves are

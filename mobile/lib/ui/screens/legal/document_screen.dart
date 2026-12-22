@@ -55,6 +55,9 @@ class _Paper {
   int get id => idOf(paper['id']);
   bool get active => paper['state'] == 'active';
   Json? get file => mapOrNull(paper['file']);
+
+  /// Its time ended and the file was removed. The record of it stays.
+  bool get _gone => paper['bytes_discarded_at'] != null;
   TextTheme get _text => Theme.of(context).textTheme;
 
   String _day(Object? value) => formatsOf(context).date(value as String?);
@@ -134,10 +137,18 @@ class _Paper {
                 openPage<void>(context, DocumentScreen(desk: desk, id: idOf(newest['id']))),
           ),
         ),
-      if (paper['state'] == 'retired') NoteBox(tone: Urgency.info, title: _w('retiredNote')),
+      if (paper['state'] == 'retired')
+        NoteBox(
+          tone: Urgency.info,
+          title: _w('retiredNote'),
+          lines: [
+            if (mapOrNull(paper['retirement']) case final told?)
+              _told(told['reason_withheld'] == true ? 'retiredByOnly' : 'retiredBy', told),
+          ],
+        ),
       if (file != null && file!['readable'] != true)
         NoteBox(
-          tone: state == 'quarantined' ? Urgency.danger : Urgency.warning,
+          tone: fileTone('$state'),
           title: _w('file.$state'),
           lines: [if (file!['sentence'] != null) '${file!['sentence']}'],
         ),
@@ -262,6 +273,8 @@ class _Paper {
               lines: [
                 for (final say in about)
                   if (!shared.contains(say)) ?say(row),
+                if (row['rejection_reason'] != null && row['quote_withheld'] != true)
+                  named(row['rejection_reason']),
                 if (row['decided_at'] != null) _decided(row['decided_by'], row['decided_at']),
               ],
               acts: [
@@ -311,7 +324,7 @@ class _Paper {
 
     return Panel(
       title: _w('clauses.title'),
-      note: found.isEmpty
+      note: found.isEmpty || _gone
           ? null
           : [
               _w('clauses.subtitle'),
@@ -337,6 +350,8 @@ class _Paper {
     final days = (clause['stated_days'] as num?)?.toInt();
     final path = 'clauses/${clause['id']}';
     final note = clause['review_note'];
+    // Nobody settles a passage that went with its file.
+    final mayReview = desk.mayFile && !_gone;
 
     return ReadRow(
       name: words.clause(strings, clause['clause']),
@@ -357,7 +372,7 @@ class _Paper {
       ],
       acts: [
         if (clause['legal_obligation_id'] == null) ...[
-          if (desk.mayFile && state != 'confirmed')
+          if (mayReview && state != 'confirmed')
             RecordAct(_w('clauses.agree'), () => _act('$path/review', {'confirmed': true})),
           if (desk.mayOblige && state == 'confirmed')
             RecordAct.asking(
@@ -371,7 +386,7 @@ class _Paper {
                 send: (day) => _act('$path/obligation', {'due_on': day}),
               ),
             ),
-          if (desk.mayFile && state != 'rejected')
+          if (mayReview && state != 'rejected')
             RecordAct(
               _w('clauses.disagree'),
               () => _act('$path/review', {'confirmed': false}),
@@ -421,7 +436,8 @@ class _Paper {
       foot: !desk.mayFile
           ? null
           : ActRow([
-              if (suggested)
+              // Nobody is asked to confirm a guess about a file that is gone.
+              if (suggested && !_gone)
                 RecordAct(
                   _w('confirmKind'),
                   () => desk.papers.amendDocument(id, {'classification': paper['classification']}),
@@ -514,16 +530,58 @@ class _Paper {
     );
   }
 
+  /// Who decided something about keeping it, when and why, in the sentence [words] names.
+  String _told(String words, Json decision) => _w('keep.$words', {
+    'who': named(decision['by']),
+    'date': _day(decision['at']),
+    'reason': named(decision['reason']),
+  });
+
+  /// What each hold that has ended was for, and what ended it. That a reason is withheld is said
+  /// once.
+  List<Widget> _pastHolds() {
+    final past = rowsOf(paper['past_holds']);
+
+    return [
+      if (past.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(_w('keep.pastHolds'), style: _text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+      ],
+      for (final hold in past) ...[
+        const SizedBox(height: 8),
+        Text(
+          _w('keep.heldFrom', {
+            'from': _day(mapOf(hold['placed'])['at']),
+            'to': _day(hold['ended_at']),
+          }),
+          style: _text.bodyMedium?.copyWith(color: _text.bodyLarge?.color),
+        ),
+        if (mapOf(hold['placed']) case final placed)
+          _line(
+            _told(switch (placed) {
+              {'reason_withheld': true} => 'heldByOnly',
+              {'reason': String _} => 'heldBy',
+              _ => 'placedOnly',
+            }, placed),
+          ),
+        _line(switch (mapOrNull(hold['lifted'])) {
+          null => _w('keep.replaced'),
+          final lifted => _told(lifted['reason'] == null ? 'liftedOnly' : 'liftedBy', lifted),
+        }),
+      ],
+    ];
+  }
+
   /// How long the file is kept, and the hold that stops anything from removing it. Both cost an
   /// authority of their own; a reader without it is told where things stand.
   ({String title, String? said, List<Widget> children}) _keeping() {
     final held = paper['legal_hold'] == true;
-    final gone = paper['bytes_discarded_at'];
     final until = paper['retain_until'];
-    final kept = gone != null
-        ? _w('keep.removed', {'date': _day(gone)})
+    final waits = paper['removal_waits_for'];
+    final kept = _gone
+        ? _w('keep.removed', {'date': _day(paper['bytes_discarded_at'])})
         : until != null
-        ? _w('keep.until', {'date': _day(until)})
+        ? _w(waits != null ? 'keep.waits.$waits' : 'keep.until', {'date': _day(until)})
         : _w('keep.none');
 
     FormSheet why(String act, {String? body, required Json Function(String reason) payload}) =>
@@ -548,17 +606,21 @@ class _Paper {
           const SizedBox(height: 6),
           _line(kept),
         ],
+        ..._pastHolds(),
         const SizedBox(height: 10),
         ActRow([
           if (desk.mayKeep) ...[
-            RecordAct.asking(
-              _w(held ? 'keep.lift' : 'keep.hold'),
-              () => why(
-                held ? 'lift' : 'hold',
-                payload: (reason) => {'legal_hold': !held, 'reason': reason},
+            if (held || !_gone)
+              RecordAct.asking(
+                _w(held ? 'keep.lift' : 'keep.hold'),
+                () => why(
+                  held ? 'lift' : 'hold',
+                  // Lifting it can cost the file the same night, which has to be said before.
+                  body: waits == 'hold' ? _w('keep.liftBody', {'date': _day(until)}) : null,
+                  payload: (reason) => {'legal_hold': !held, 'reason': reason},
+                ),
               ),
-            ),
-            if (gone == null) ...[
+            if (!_gone) ...[
               RecordAct.asking(
                 _w('keep.set'),
                 () => daySheet(
@@ -605,7 +667,7 @@ class _Paper {
         : [
             if (file!['readable'] == true) '${file!['sentence']}',
             if (file!['readable'] == true && listOf(paper['values']).isEmpty) _w('values.none'),
-            if (!quarantined) '${mapOf(file!['scan'])['sentence']}',
+            if (!quarantined) ?mapOrNull(file!['scan'])?['sentence'] as String?,
             if (reading?['truncated'] == true) _w('about.cut'),
           ];
 
@@ -639,10 +701,9 @@ class _Paper {
               }),
             ),
           if (reading != null) Fact(_w('about.readAt'), _day(reading['read_at'])),
-          Fact(
-            _w('about.storage'),
-            _w(paper['encrypted_at_rest'] == true ? 'about.sealed' : 'about.unsealed'),
-          ),
+          // A file that was removed is not stored in any way.
+          if (paper['encrypted_at_rest'] case final bool sealed)
+            Fact(_w('about.storage'), _w(sealed ? 'about.sealed' : 'about.unsealed')),
           if (paper['sha256'] case final String sum) _Fingerprint(strings, sum),
         ],
         if (same.isNotEmpty) ...[

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\InReadersCurrency;
 use App\Domain\Legal\Tax\TaxComputation;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Controller;
 use App\Models\CalculationArtifact;
 use App\Models\Company;
@@ -16,6 +18,7 @@ use App\Models\LegalEntity;
 use App\Models\User;
 use App\Providers\Legal\RuleWorkings;
 use App\Providers\Legal\TaxWorkingRecords;
+use App\Providers\Legal\TaxWorkpapers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,6 +36,7 @@ class LegalTaxWorkingController extends Controller
         private readonly RuleWorkings $workings,
         private readonly InReadersCurrency $readers,
         private readonly ReadableBooks $books,
+        private readonly TaxWorkpapers $workpapers,
     ) {}
 
     /** The working as it comes out today. */
@@ -66,11 +70,17 @@ class LegalTaxWorkingController extends Controller
             ->values()->all()]);
     }
 
-    public function store(Request $request, LegalEntity $entity): JsonResponse
+    public function store(Request $request, LegalEntity $entity, AuditLogger $audit): JsonResponse
     {
         [$kind, $book, $from, $to] = $this->asked($request, $entity);
+        $kept = $this->records->keep($kind, $entity, $book, $from, $to, $request->user());
 
-        return response()->json(['data' => self::entry($this->records->keep($kind, $entity, $book, $from, $to, $request->user()))], 201);
+        // Which working, of which days. What it came to is in the working, for whoever may read that.
+        $audit->log('legal.tax_working_kept', $kept, [], [
+            'legal_entity_id' => (int) $entity->id, 'kind' => $kind, 'from' => $from, 'to' => $to, 'digest' => $kept->payload_digest,
+        ], $request->user(), (int) $book->id);
+
+        return response()->json(['data' => self::entry($kept)], 201);
     }
 
     /** One that was kept, and whether its sums still come to the figures in it. */
@@ -92,7 +102,36 @@ class LegalTaxWorkingController extends Controller
             'again' => $again,
             'agrees' => ! in_array(false, array_column($again, 'agrees'), true),
             'rules' => PackVersions::behind(array_merge(...array_values(array_column($found['artifact']->rule_pack_versions, 'rule_version_ids')))),
+            'may_export' => TaxWorkpapers::mayMake($kind, $request->user()),
         ]]);
+    }
+
+    /**
+     * A kept working as a file for whoever prepares the return. It is a working paper: making it
+     * files nothing.
+     */
+    public function workpaper(Request $request, int $working): JsonResponse
+    {
+        $found = $this->records->open($working);
+        abort_if($found === null, 404);
+        abort_unless(
+            TaxWorkpapers::mayMake((string) $found['artifact']->inputs['kind'], $request->user()), 403, __('legal.tax_working_not_permitted'),
+        );
+
+        $made = $this->workpapers->make($found['artifact'], $found['entity'], $request->user(), app()->getLocale());
+
+        return response()->json(['data' => [
+            'id' => (int) $made->id,
+            'format' => $made->format,
+            'bytes' => (int) $made->file_size,
+            'sha256' => $made->content_sha256,
+            'content_digest' => $made->validation['content_digest'],
+            'artifact_class' => $made->artifact_class,
+            'artifact_label' => ArtifactClass::label((string) $made->artifact_class),
+            'disclaimer' => TaxWorkpapers::disclaimer(),
+            'expires_at' => $made->expires_at?->toIso8601String(),
+            'download_url' => url('/api/v1/exports/download/'.$made->download_token),
+        ]], 201);
     }
 
     /** @return array{0: string, 1: Company, 2: string, 3: string} */

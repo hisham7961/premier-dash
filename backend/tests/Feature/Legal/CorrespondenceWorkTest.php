@@ -111,6 +111,70 @@ final class CorrespondenceWorkTest extends TestCase
         self::assertSame(0, Approval::query()->withoutGlobalScopes()->count());
     }
 
+    /** What an authority asked for is the last thing to lose before somebody has answered it. */
+    #[Test]
+    public function the_papers_of_an_open_letter_outlive_their_day_and_go_once_it_is_finished_with(): void
+    {
+        $receipt = $this->file($this->pdf(['Handed in at the counter']), 'receipt.pdf')['id'];
+        $cited = $this->file($this->pdf(['The auditor is Example Auditors.']), 'engagement.pdf')['id'];
+        $licence = $this->file($this->licencePaper(), 'licence.pdf')['id'];
+        $notice = $this->letterArrives(null, ['proof_document_id' => $receipt]);
+        $item = $this->onLetter($notice['id'], 'requirements', ['title' => 'Trade licence', 'finding_id' => $notice['paper']['demands'][1]['id']])
+            ->assertCreated()->json('data.requirements.0');
+        $this->settles($notice['id'], $item['id'], 'satisfied', $licence)->assertOk();
+        $reply = $this->onLetter($notice['id'], 'reply')->assertCreated()->json('data.id');
+        $this->writes($reply, [[
+            'kind' => 'statement', 'text' => 'Our auditor is Example Auditors.', 'text_ar' => 'مدققنا هو Example Auditors.',
+            'rests_on' => [['kind' => 'document', 'document_id' => $cited, 'quote' => 'The auditor is Example Auditors.']],
+        ]])->assertCreated();
+        $asked = $this->putUp($reply);
+        $this->decide($asked)->assertOk();
+
+        $waitFor = fn (): array => array_map(
+            fn (int $id): ?string => $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$id)->json('data.removal_waits_for'),
+            ['its words' => $notice['paper']['document']['id'], 'proof it came' => $receipt, 'goes with the answer' => $licence, 'cited in it' => $cited],
+        );
+        $all = static fn (?string $for): array => array_fill_keys(['its words', 'proof it came', 'goes with the answer', 'cited in it'], $for);
+        self::assertSame($all(null), $waitFor());
+        DB::table('legal_documents')->update(['retain_until' => '2027-01-18']);
+        self::assertSame($all('letter'), $waitFor());
+
+        $this->artisan('premier:prune-legal-documents', ['--dry-run' => true])
+            ->expectsOutputToContain('0 file(s) past their retention would be removed; 0 kept by a legal hold, 4 for a letter still open.')->assertSuccessful();
+        $this->artisan('premier:prune-legal-documents')
+            ->expectsOutputToContain('0 file(s) past their retention removed; 0 kept by a legal hold, 4 for a letter still open.')->assertSuccessful();
+
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $asked['id']] + self::RECEIPT)->assertOk();
+        self::assertSame($all('purge'), $waitFor());
+        $this->artisan('premier:prune-legal-documents')
+            ->expectsOutputToContain('4 file(s) past their retention removed; 0 kept by a legal hold, 0 for a letter still open.')->assertSuccessful();
+        self::assertSame($all(null), $waitFor());
+
+        // Two of its lines were copied into the letter: one nobody confirmed, one an item was taken from.
+        self::assertStringContainsString('audited financial statements', (string) $notice['requested_action']);
+        self::assertStringContainsString('trade licence', (string) $item['quote']);
+        $after = $this->letter($notice['id']);
+        self::assertSame([null, null, null], [$after['requested_action'], $after['requested_action_citation'], $after['requested_action_confidence']]);
+        self::assertSame(['Trade licence', null, 2], [$after['requirements'][0]['title'], $after['requirements'][0]['quote'], $after['requirements'][0]['cited_page']]);
+    }
+
+    #[Test]
+    public function a_letter_of_ours_keeps_its_paper_until_it_is_sent_or_withdrawn_and_what_somebody_confirmed_stays(): void
+    {
+        $text = $this->file($this->pdf(['Our letter']), 'ours.pdf')['id'];
+        $ours = $this->letterRecorded(['direction' => 'outgoing', 'legal_document_id' => $text, 'received_on' => null])['id'];
+        $theirs = $this->letterArrives();
+        $this->onLetter($theirs['id'], 'extraction-review', ['field' => 'requested_action', 'value' => $theirs['requested_action']])->assertOk();
+        DB::table('legal_documents')->update(['retain_until' => '2027-01-18']);
+
+        $this->artisan('premier:prune-legal-documents')->expectsOutputToContain('0 file(s) past their retention removed; 0 kept by a legal hold, 2 for')->assertSuccessful();
+
+        $this->onLetter($ours, 'state', ['to' => 'withdrawn'])->assertOk();
+        $this->onLetter($theirs['id'], 'state', ['to' => 'closed'])->assertOk();
+        $this->artisan('premier:prune-legal-documents')->expectsOutputToContain('2 file(s) past their retention removed')->assertSuccessful();
+        self::assertSame($theirs['requested_action'], $this->letter($theirs['id'])['requested_action']);
+    }
+
     #[Test]
     public function an_item_taken_from_the_letter_keeps_its_place_there(): void
     {
@@ -351,6 +415,39 @@ final class CorrespondenceWorkTest extends TestCase
     }
 
     /* ── The trail ─────────────────────────────────────────────────────────────────────────── */
+
+    /** An account is closed so that nobody signs in with it, and not so that nobody approved the letter. */
+    #[Test]
+    public function everybody_with_a_hand_in_a_letter_is_named_after_their_account_is_closed(): void
+    {
+        $notice = $this->letterArrives()['id'];
+        $this->deadlineConfirmed($notice, '2027-02-10');
+        $licence = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->settles($notice, $this->lists($notice, 'Trade licence'), 'satisfied', $licence['id'])->assertOk();
+        $this->onLetter($notice, 'tasks', ['title' => 'Get the statements signed', 'assign_to' => $this->colleague()->id])->assertCreated();
+        $this->actingAs($this->clerk())->patchJson('/api/v1/legal/tasks/'.$this->letter($notice)['tasks'][0]['id'], [
+            'state' => 'done', 'completion_note' => 'Signed.', 'completion_document_id' => $licence['id'],
+        ])->assertOk();
+
+        $reply = $this->onLetter($notice, 'reply')->assertCreated()->json('data.id');
+        $this->writes($reply)->assertCreated();
+        $asked = $this->putUp($reply);
+        $this->decide($asked)->assertOk();
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $asked['id']] + self::RECEIPT)->assertOk();
+
+        [$clerk, $approver, $colleague] = [$this->clerk()->name, $this->approver()->name, $this->colleague()->name];
+        $later = $this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW]);
+        User::query()->whereKeyNot($later->id)->get()->each->delete();
+
+        [$arrived, $answered] = [$this->letter($notice, $later), $this->letter($reply, $later)];
+
+        $steps = [...$arrived['timeline'], ...$answered['timeline']];
+        self::assertContains('approval_approved', array_column($steps, 'kind'));
+        self::assertSame([], array_values(array_filter($steps, static fn (array $step): bool => ! in_array($step['by'], [$clerk, $approver], true))));
+        self::assertSame([$clerk, $approver], [$answered['approval']['requested_by'], $answered['approval']['decided_by']]);
+        self::assertSame([$clerk], array_unique(array_column($answered['draft']['versions'], 'author')));
+        self::assertSame([$clerk, $colleague], [$arrived['requirements'][0]['decided_by'], $arrived['tasks'][0]['assignee_name']]);
+    }
 
     #[Test]
     public function everything_done_to_a_letter_is_one_row_under_the_company_of_its_books(): void

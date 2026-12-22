@@ -360,6 +360,9 @@ final class LegalDocumentController extends Controller
                 'withheld_count' => $found['withheld'],
                 // Documents whose words this reader may not see, and which a search therefore skipped.
                 'not_searched_count' => $found['not_searched'],
+                // Documents with no words to look through, of which only the title, the number and the
+                // confirmed values were searched.
+                'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
                 'summary' => $this->search->summary($companies, $entity === null ? null : (int) $entity->id),
             ],

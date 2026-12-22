@@ -147,3 +147,33 @@ String periodLabel(Strings strings, Formats formats, String key) {
 
 /// `2026-03` as "March 2026".
 String monthLabel(Formats formats, String key) => formats.bucket('$key-01', 'month');
+
+/// The months a finding is about, each unbroken run of three or more by its first and last.
+String monthsLabel(Strings strings, Formats formats, List<String> months) {
+  final runs = <List<String>>[];
+
+  for (final month in months) {
+    if (runs.isNotEmpty && _after(runs.last.last) == month) {
+      runs.last.add(month);
+    } else {
+      runs.add([month]);
+    }
+  }
+
+  return formats.list([
+    for (final run in runs)
+      if (run.length < 3)
+        for (final month in run) monthLabel(formats, month)
+      else
+        strings('legal.audit.finding.span', {
+          'from': monthLabel(formats, run.first),
+          'to': monthLabel(formats, run.last),
+        }),
+  ]);
+}
+
+String _after(String month) {
+  final [year, number] = [for (final part in month.split('-')) int.parse(part)];
+
+  return DateTime.utc(year, number + 1).toIso8601String().substring(0, 7);
+}

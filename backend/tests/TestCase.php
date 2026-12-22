@@ -26,15 +26,17 @@ use Illuminate\Support\Facades\Hash;
 use Tests\Support\FixedProviderFactory;
 use Tests\Support\LegalWritesLeaveATrace;
 use Tests\Support\PerConnectionProviderFactory;
+use Tests\Support\RawConditionsAreBracketed;
 
 abstract class TestCase extends BaseTestCase
 {
-    use LegalWritesLeaveATrace;
+    use LegalWritesLeaveATrace, RawConditionsAreBracketed;
 
     protected function setUp(): void
     {
         parent::setUp();
 
+        $this->watchRawConditions();
         $this->watchTheTrail();
     }
 

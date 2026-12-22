@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
@@ -53,6 +54,7 @@ final readonly class EntityTwin
         private DerivedFigures $figures,
         private TaxPosition $tax,
         private RulesInForce $rules,
+        private CompanyContext $companies,
     ) {}
 
     /** @return array<string, mixed> */
@@ -221,8 +223,9 @@ final readonly class EntityTwin
             $answer = $this->figures->for($day->entity, $figure, $window, $on);
             $figures[] = [
                 'key' => $figure,
-                'name' => DerivedFigure::catalogue()[$figure]['label'],
-                'name_ar' => DerivedFigure::catalogue()[$figure]['label_ar'],
+                // Purchases are counted from posted bills. Orders without a bill are not in them,
+                // so beside a list of suppliers the figure is called what it counts.
+                ...Words::name('legal_entities.figures.'.$figure),
                 'window' => $window,
                 'from' => $answer['from'],
                 'to' => $answer['to'],
@@ -312,6 +315,7 @@ final readonly class EntityTwin
     {
         $id = (int) $day->entity->id;
         $links = LegalEntityCompany::query()->with(['company', 'connection'])->where('legal_entity_id', $id)->orderByDesc('id')->get();
+        $nameable = $this->companies->nameableCompanyIds();
         $places = collect($day->places);
         $place = static fn (LegalEntityEstablishment $row): array => [
             'id' => (int) $row->id, 'name' => $row->name, 'name_ar' => $row->name_ar, 'use' => $row->kind,
@@ -326,9 +330,11 @@ final readonly class EntityTwin
                 'id' => $id, 'name' => $day->entity->name, 'name_ar' => $day->entity->name_ar,
                 'kind' => $day->entity->kind, 'status' => $day->entity->status,
             ]],
+            // One this reader was not given is counted here and not named.
             RecordKind::ERP_COMPANY => $links->map(static fn (LegalEntityCompany $link): array => [
-                'id' => (int) $link->company_id, 'name' => $link->company?->displayName(), 'name_ar' => null,
-                'connection' => $link->connection?->name, 'link_id' => (int) $link->id, 'link_state' => $link->link_state,
+                'id' => (int) $link->company_id, 'name' => null, 'name_ar' => null, 'connection' => null,
+                ...(in_array((int) $link->company_id, $nameable, true) ? ['name' => $link->company?->displayName(), 'connection' => $link->connection?->name] : []),
+                'link_id' => (int) $link->id, 'link_state' => $link->link_state,
             ])->all(),
             RecordKind::BRANCH => $places->filter(static fn (LegalEntityEstablishment $row): bool => RecordKind::ofPlace($row) === RecordKind::BRANCH)->map($place)->values()->all(),
             RecordKind::ESTABLISHMENT => $places->filter(static fn (LegalEntityEstablishment $row): bool => RecordKind::ofPlace($row) === RecordKind::ESTABLISHMENT)->map($place)->values()->all(),

@@ -17,9 +17,8 @@ use App\Models\Company;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
-use App\Models\Scopes\LegalScenarioScope;
 use App\Models\User;
-use App\Models\WhatIfScenario;
+use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -435,28 +434,21 @@ final class ScenarioMoneyTest extends TestCase
 
         $author = $this->planner([$this->companyId, $this->secondId]);
         $id = $this->saved($author, LegalScenarioType::RELOCATION, $this->moving('25'), [...self::YEAR, 'shared' => true], '?companies=all');
-
-        // Sharing the question shares neither company, so a reader of one does not find it.
         $reader = $this->planner([$this->secondId]);
         $this->outcomeOf($reader, $id)->assertNotFound();
 
-        // The answer keeps the two apart by itself as well, whoever comes to be shown it.
-        WhatIfScenario::addGlobalScope(LegalScenarioScope::class, static fn (): null => null);
-        $given = $this->outcomeOf($reader, $id)->assertOk();
+        // Let into the first entity's record, and still not into its company's books.
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $this->entity->id, 'granted_by' => $author->id]);
+        $given = $this->outcomeOf($reader->fresh(), $id, '?companies=all&entities=all')->assertOk();
         $answer = $given->json('data');
 
         // Both companies exist, so a move is not about one that nobody has formed.
         self::assertFalse($given->json('meta.scenario.is_about_a_prospect'));
 
-        [$from, $to] = $answer['legs'];
-        self::assertFalse($from['reachable']);
-        self::assertNull($from['name']);
-        self::assertTrue($to['reachable']);
-
         // Not the other company's sales, nor the quarter of them that would arrive.
         $said = (string) json_encode($answer);
 
-        foreach (['First Entity', '100000', '75000', '25000.000', '65000'] as $theirs) {
+        foreach (['100000', '75000', '25000.000', '65000'] as $theirs) {
             self::assertStringNotContainsString($theirs, $said, $theirs.' reached somebody who may not see the first company');
         }
 

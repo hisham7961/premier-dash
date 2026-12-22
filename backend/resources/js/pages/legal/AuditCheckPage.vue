@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import CheckAgain from '../../components/legal/audit/CheckAgain.vue';
 import DataTable from '../../components/DataTable.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
+import LastRun from '../../components/legal/audit/LastRun.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import MoneyText from '../../components/MoneyText.vue';
@@ -23,7 +24,7 @@ import { useLegalList } from '../../composables/useLegalList.js';
 import { useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
-import { inLanguage, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { inLanguage, knownByNumber, recordName, saidByAll, SEVERITY_TONES } from '../../lib/legalAudit.js';
 
 const STATES = ['open', 'explained', 'gone'];
 
@@ -68,6 +69,9 @@ const columns = computed(() => [
     { key: 'first', label: t('legal.audit.col.firstFound'), nowrap: true },
 ]);
 
+/* An account stands under every year it was found in, and its amount is that of the latest. */
+const foundLater = computed(() => Boolean(filters.value.year) && rows.value.some((row) => (row.affected_periods.at(-1) ?? '') > `${filters.value.year}-12`));
+
 const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: row.id }, query: { ...address.value, company: company.value.id } });
 </script>
 
@@ -94,12 +98,13 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
         <p v-if="filters.year" class="narrowed">
           {{ isolateFigures(t('legal.audit.check.year', { year: filters.year })) }}
           <button type="button" class="link" @click="set({ year: null })">{{ t('legal.audit.check.everyYear') }}</button>
+          <span v-if="foundLater" class="narrowed__later">{{ t('legal.audit.check.foundLater') }}</span>
         </p>
         <NothingFound v-if="rows.length === 0" :text="t(`legal.audit.check.empty.${state}`)" />
         <DataTable v-else :columns="columns" :rows="rows" :row-to="findingPage">
           <template #cell-record="{ row }">
             <span class="one">
-              <router-link :to="findingPage(row)" class="one__name" :class="{ mono: called(row) !== null && row.kind !== 'month' }" @click.stop>
+              <router-link :to="findingPage(row)" class="one__name" :class="{ mono: knownByNumber(row) }" @click.stop>
                 <bdi>{{ called(row) ?? isolateFigures(said(row) ?? '—') }}</bdi>
               </router-link>
               <StatusChip v-if="row.new" tone="info" :label="t('legal.audit.state.new')" />
@@ -113,6 +118,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
         <TablePager v-if="meta && meta.total > 0" class="pager" :meta="meta" @page="set({ page: $event })" @per-page="set({ per_page: $event })" />
       </PageSection>
 
+      <LastRun v-if="meta?.looked_at || !filters.year" :said="meta?.looked_at ?? null" />
       <CheckAgain v-if="company" :check="check" :company-id="company.id" />
 
       <ExplainNotes :title="t('legal.audit.check.how')" :notes="[words(about, 'method'), words(meta, 'not_an_audit_opinion'), words(meta, 'source_is_read_only')]" />
@@ -127,6 +133,7 @@ const findingPage = (row) => ({ name: 'legal.audit.finding', params: { finding: 
 .about h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-muted); }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .narrowed { margin: 0; padding: 10px 14px; font-size: 13.5px; color: var(--text-muted); background: var(--surface-sunken); }
+.narrowed__later { display: block; margin-block-start: 4px; }
 .link { padding: 0; font: inherit; font-weight: 600; color: var(--brand-ink); background: none; border: 0; cursor: pointer; }
 .one { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .one__name { font-weight: 600; color: var(--text); }

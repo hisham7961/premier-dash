@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Worded;
 use App\Models\Company;
 use App\Models\LegalMonitoringFinding;
@@ -104,6 +105,7 @@ final readonly class RunView
     public function mayRead(LegalMonitoringFinding $finding): bool
     {
         return ! $this->isWithheld($finding->company_id)
+            && EntityBooks::whyNotReadable($finding->needs_companies) === null
             && array_filter($finding->needs, fn (string $needed): bool => ! $this->reader->hasPermission($needed)) === [];
     }
 

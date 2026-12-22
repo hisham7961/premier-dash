@@ -21,6 +21,7 @@ use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 
 /** One entity, the people who work on it, and approved rules of a compliance module to put to it. */
@@ -167,6 +168,21 @@ trait WorksWithComplianceModules
         return LegalDocument::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => ($entity ?? $this->entity())->id, 'classification' => $kind,
             'title' => $title, 'title_ar' => 'مستند تجريبي', 'state' => LegalDocument::ACTIVE,
+        ]);
+    }
+
+    /** A duty of one period: what an approved rule asks for, or one entered by hand where there is no rule. */
+    private function owes(LegalEntity $entity, ?LegalRuleVersion $rule): int
+    {
+        return (int) DB::table('legal_obligations')->insertGetId([
+            'legal_entity_id' => $entity->id, 'jurisdiction_id' => $this->country()->id,
+            'obligation_key' => ($rule === null ? 'manual' : 'data_and_privacy').':privacy.notice', 'topic' => 'data_and_privacy',
+            'period_key' => $rule === null ? '2026-05' : '2026-06',
+            'period_start' => $rule === null ? '2026-05-01' : '2026-06-01', 'period_end' => $rule === null ? '2026-05-31' : '2026-06-30', 'trigger_key' => '', 'recurrence' => 'periodic',
+            'origin' => $rule === null ? 'manual' : 'derived', 'manual_provenance' => $rule === null ? 'Entered by the fixture.' : null,
+            'legal_rule_id' => $rule?->legal_rule_id, 'determined_rule_version_id' => $rule?->id, 'determined_at' => now(),
+            'applicability' => 'yes', 'applicability_reason' => '{}', 'compliance_status' => 'pending', 'lifecycle_state' => 'draft',
+            'created_at' => now(), 'updated_at' => now(),
         ]);
     }
 

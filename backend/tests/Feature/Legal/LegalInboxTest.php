@@ -127,6 +127,10 @@ final class LegalInboxTest extends TestCase
             $answer['data'][1]['on'], $answer['data'][1]['days_left'], $answer['data'][1]['target_on'], $answer['data'][1]['statutory_due_on'],
         ]);
         self::assertSame('/legal/status/'.$late->id.'?entity='.$late->legal_entity_id, $answer['data'][0]['link']);
+        // Which duty, and for when: "Prepare the return" says neither.
+        self::assertSame([$late->period_key, $mine->subject->period_key], array_slice(array_column($answer['data'], 'period_key'), 0, 2));
+        self::assertSame([null, $mine->subject->called(), null], array_column($answer['data'], 'about'));
+        self::assertSame([false, true, false], array_column($answer['data'], 'closes_here'));
         self::assertSame($waiting, $answer['data'][2]['id']);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $answer['data'][2]['title']['ar']);
         self::assertSame(['total' => 3, 'task' => 1, 'decision' => 1, 'step_in' => 1, 'overdue' => 1, 'next_7_days' => 1, 'next_30_days' => 0, 'later' => 0, 'no_date' => 1], $answer['meta']['counts']);

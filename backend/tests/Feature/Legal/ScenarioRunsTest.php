@@ -196,10 +196,13 @@ final class ScenarioRunsTest extends TestCase
             self::assertStringNotContainsString($figure, $theirs->getContent(), 'the author\'s '.$figure.' reached a second reader');
         }
 
-        // About one legal entity, and that entity is not theirs: sharing the question does not share
-        // the company it is about, so it is not there for them at all.
+        // About one legal entity, and that entity is not theirs. Sharing it was not letting them in:
+        // it is refused in the words of a scenario that does not exist.
         $about = $this->growth($author, '10', shared: true);
-        $this->outcomeOf($reader, $about)->assertNotFound();
+        $refused = $this->outcomeOf($reader, $about)->assertNotFound();
+        self::assertSame($this->outcomeOf($reader, 987654)->assertNotFound()->json(), $refused->json());
+
+        // The list it came from names the company to nobody but its own readers.
         self::assertStringNotContainsString('First Entity', $this->actingAs($reader)->getJson('/api/v1/legal/simulations')->assertOk()->getContent());
         self::assertSame('First Entity', $this->outcomeOf($author, $about)->assertOk()->json('meta.scenario.legal_entity'));
     }

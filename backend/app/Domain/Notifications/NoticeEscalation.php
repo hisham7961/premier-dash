@@ -104,6 +104,7 @@ final class NoticeEscalation
             alsoRequires: $notice->also_requires,
             companyDecides: (bool) $notice->company_decides,
             matter: $notice->matter,
+            needsCompanies: $notice->needs_companies,
         );
     }
 }

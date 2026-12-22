@@ -16,8 +16,10 @@ defineEmits(['page', 'per-page']);
 
 const { t, tn, locale } = useI18n();
 
+/** What a line is called. Whose it is comes before that, and is said of many lines alike. */
+const naming = computed(() => props.answer.data.columns.find((column) => column.key !== 'entity')?.key);
 const columns = computed(() => props.answer.data.columns.map((column, index) => ({
-    key: column.key, label: said(column, locale.value), numeric: column.type === 'number', primary: index === 0,
+    key: column.key, label: said(column, locale.value), numeric: column.type === 'number', primary: column.key === naming.value,
     mono: column.key === 'reference', type: column.type,
     // Whole titles get room to be read; everything shorter stays on one line, so a row is a row.
     ...(props.answer.data.rows.some((cells) => String(words(column, cells[index])).length > 28) ? { prose: true } : { nowrap: true }),
@@ -25,6 +27,10 @@ const columns = computed(() => props.answer.data.columns.map((column, index) => 
 const rows = computed(() => props.answer.data.rows.map((cells, row) => ({
     id: row, ...Object.fromEntries(props.answer.data.columns.map((column, index) => [column.key, cells[index]])),
 })));
+
+/** What the list does not hold, and why: a list with lines missing is not to be read as all of them. */
+const leftOut = computed(() => ['undated', 'withheld'].filter((why) => props.answer.meta[why] > 0)
+    .map((why) => tn(`legal.compliance.report.${why}`, props.answer.meta[why], { n: formatNumber(props.answer.meta[why], { locale: locale.value }) })));
 
 function words(column, cell) {
     if (cell === null || cell === undefined || cell === '') return '';
@@ -46,7 +52,7 @@ function words(column, cell) {
         <bdi v-else>{{ words(column, value) }}</bdi>
       </template>
     </DataTable>
-    <ListNotes v-if="answer.meta.withheld > 0" class="left" :notes="[tn('legal.compliance.report.withheld', answer.meta.withheld, { n: formatNumber(answer.meta.withheld, { locale }) })]" />
+    <ListNotes v-if="leftOut.length > 0" class="left" :notes="leftOut" />
     <TablePager v-if="answer.meta.pages > 1" :meta="pagerOf(answer.meta)" @page="$emit('page', $event)" @per-page="$emit('per-page', $event)" />
   </div>
 </template>

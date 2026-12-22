@@ -2,7 +2,7 @@
  * Reading what the audit answers: the words written for this reader, each reason once, and what
  * became of each check.
  */
-import { formatDateRange, formatNumber } from './format.js';
+import { formatDateRange, formatList, formatNumber } from './format.js';
 
 export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic || english : english || arabic) || null;
 
@@ -89,8 +89,29 @@ export function monthLabel(key, locale) {
     return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
 }
 
+const after = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 1)).toISOString().slice(0, 7);
+
+/** The months a finding is about, each unbroken run of three or more by its first and last. */
+export function monthsLabel(months, { t, locale }) {
+    const runs = [];
+
+    for (const month of months) {
+        if (runs.length > 0 && after(runs.at(-1).at(-1)) === month) runs.at(-1).push(month);
+        else runs.push([month]);
+    }
+
+    return formatList(runs.flatMap((run) => (run.length < 3
+        ? run.map((month) => monthLabel(month, locale))
+        : [t('legal.audit.finding.span', { from: monthLabel(run[0], locale), to: monthLabel(run.at(-1), locale) })])), locale);
+}
+
 /** What the books call the record: a month in words, and nothing where a finding is about no record. */
 export const recordName = ({ kind, reference }, locale) => (kind === 'month' && reference ? monthLabel(reference, locale) : reference) || null;
+
+/** A document is known by its number. An account and a month go by a name, and a name is read as words. */
+const NAMED_IN_WORDS = ['account', 'account_month', 'month'];
+
+export const knownByNumber = ({ kind, reference }) => Boolean(reference) && !NAMED_IN_WORDS.includes(kind);
 
 export const SEVERITY_TONES = { urgent: 'danger', notable: 'warning', informational: 'neutral' };
 

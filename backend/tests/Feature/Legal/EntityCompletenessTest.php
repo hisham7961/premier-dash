@@ -218,6 +218,10 @@ final class EntityCompletenessTest extends TestCase
         $this->assertSame([[Gap::UNKNOWN, 'not_yours_to_see']], $short);
         $this->assertSame($short, $this->findingsFor($reader)['shareholder']);
         $this->assertSame([[Gap::HEALTHY, 'on_record']], $this->findingsFor($this->clerk)['shareholder']);
+
+        // Somebody recorded it, so to this reader it is withheld and not a thing nobody recorded.
+        $this->assertSame([1, 0], [$this->record($reader)['withheld'], $this->record()['withheld']]);
+        $this->assertSame($this->record()['not_recorded'], $this->record($reader)['not_recorded']);
     }
 
     #[Test]
@@ -271,8 +275,8 @@ final class EntityCompletenessTest extends TestCase
     }
 
     /** @return array<string, mixed> */
-    private function record(): array
+    private function record(?User $reader = null): array
     {
-        return $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'completeness'))->json('data.record');
+        return $this->actingAs($reader ?? $this->clerk)->getJson($this->entityUrl($this->entity, 'completeness'))->json('data.record');
     }
 }

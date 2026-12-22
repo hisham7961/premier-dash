@@ -49,13 +49,15 @@ const acts = usePresenceActs(dialog, entityId);
 const said = (row) => ({
     ...row,
     says: row.description ? `${t(`legal.crossBorder.presence.kind.${row.kind}`)}: ${row.description}` : t(`legal.crossBorder.presence.kind.${row.kind}`),
-    note: formatList([
-        row.personnel_count === null ? null : tn('legal.crossBorder.presence.people', row.personnel_count),
-        row.days_present === null ? null : tn('legal.crossBorder.presence.daysThere', row.days_present),
+    note: [
+        formatList([
+            row.personnel_count === null ? null : tn('legal.crossBorder.presence.people', row.personnel_count),
+            row.days_present === null ? null : tn('legal.crossBorder.presence.daysThere', row.days_present),
+        ].filter(Boolean), locale.value),
         row.has_premises === null ? null : t(row.has_premises ? 'legal.crossBorder.presence.premises' : 'legal.crossBorder.presence.noPremises'),
         row.agent_concludes_contracts === null ? null : t(row.agent_concludes_contracts ? 'legal.crossBorder.presence.signs' : 'legal.crossBorder.presence.signsNot'),
         row.source_note,
-    ].filter(Boolean), locale.value),
+    ].filter(Boolean).join('. '),
 });
 </script>
 

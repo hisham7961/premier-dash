@@ -255,7 +255,7 @@ final class LedgerChecksTest extends AuditTestCase
         $result = $this->examine('unusual_entries');
 
         self::assertSame(CheckResult::CLEAN, $result->status);
-        self::assertCount(2, $result->unjudged);
+        self::assertSame([null, null], array_column($result->unjudged, 'count'), 'About the check, and not a number of entries.');
         self::assertStringContainsString('numbering of the records', $result->unjudged[1]['en']);
     }
 
@@ -338,9 +338,9 @@ final class LedgerChecksTest extends AuditTestCase
         // June ended a fortnight ago with nothing on the account, which is a bill that may be missing.
         self::assertSame(['total_far_from_usual' => 1, 'nothing_posted' => 1], $this->conditions($result));
         self::assertSame(['2026-04', '2026-06'], $result->affectedPeriods);
-        self::assertSame(['520200', '2026-04-30'], [$result->evidence[0]['reference'], $result->evidence[0]['date']]);
-        self::assertSame('900.000000', $result->evidence[0]['values'][1]['value']);
-        self::assertSame(101, (int) $result->evidence[0]['values'][2]['value']);
+        self::assertSame(['520200 Fixture travel', '2026-04-30'], [$result->evidence[0]['reference'], $result->evidence[0]['date']]);
+        self::assertSame('900.000000', $result->evidence[0]['values'][0]['value']);
+        self::assertSame(101, (int) $result->evidence[0]['values'][1]['value']);
 
         // July is still running, and a month that has not ended is short of itself, not unusual.
         self::assertSame($result->affectedPeriods, $this->examine('unusual_account_totals', to: '2026-07-31')->affectedPeriods);

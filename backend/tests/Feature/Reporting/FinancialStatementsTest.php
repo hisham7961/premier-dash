@@ -181,6 +181,12 @@ final class FinancialStatementsTest extends TestCase
         self::assertNotNull($beside?->amount('amount'));
         self::assertNull($beside?->amount('prior'));
         self::assertStringContainsString('Period before', (string) $beside?->note);
+
+        // Which days it is compared with is said about the whole. It is neither a heading nor a
+        // line that ought to have had a figure.
+        $rows = collect($this->draw(FinancialStatements::PROFIT_AND_LOSS)->rows())->keyBy(static fn (array $row): string => mb_substr($row['id'], mb_strrpos($row['id'], ':') + 1));
+        self::assertSame(['memo', null], [$rows['compared_with']['level'], $rows['compared_with']['currency']]);
+        self::assertSame(['total', 'KWD'], [$rows['net_profit']['level'], $rows['net_profit']['currency']]);
     }
 
     #[Test]

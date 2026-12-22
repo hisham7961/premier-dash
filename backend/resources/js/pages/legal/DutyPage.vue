@@ -125,7 +125,7 @@ const about = computed(() => [
         <ResourceState :resource="past" :rows="3"><div class="boxed"><DutyHistory :duty="duty" :rows="past.data.value.data" /></div></ResourceState>
       </PageSection>
 
-      <ExplainNotes :notes="[said(meta.boundary, locale), due && t('legal.duty.noShift')]" />
+      <ExplainNotes :title="t('legal.duty.workedOut')" :notes="[said(meta.boundary, locale), due && t('legal.duty.noShift')]" />
     </RecordState>
   </LegalPage>
 </template>

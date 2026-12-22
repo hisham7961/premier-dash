@@ -107,7 +107,7 @@ export const permits = ({ entries, ...over } = {}) => ({
     about: 'A permission an authority gave.', about_ar: 'إذن منحته جهة رسمية.', parent: null,
     names_people: false, versioned: false, decided: false, expires: true, has_a_clock: false, needs_an_applicable_rule: false, in_one_country: false, extractable: false,
     notices: [], holds_personal_data: false,
-    statuses: words([['active', 'In force', 'سارٍ'], ['retired', 'No longer used', 'لم يعد مستخدماً']]),
+    statuses: words([['active', 'In use', 'قيد الاستخدام'], ['retired', 'No longer used', 'لم يعد مستخدماً']]),
     dates: { ends_on: { label: 'Expires on', label_ar: 'تاريخ الانتهاء' } },
     fields: [
         field('permit_type', 'choice', 'Type', 'النوع', { required: true, options: words([['trade_licence', 'Trade licence', 'رخصة تجارية'], ['storage', 'Storage permit', 'تصريح تخزين']]) }),
@@ -126,7 +126,7 @@ export const permit = ({ values = {}, ...over } = {}) => {
     return {
         id: 5, module: 'licences_permits', kind: 'permit', kind_label: 'Licence or permit', kind_label_ar: 'رخصة أو تصريح',
         label: 'Trade licence 2026', label_ar: 'الرخصة التجارية 2026', names_people: false, reference: held.permit_number,
-        jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, activity_code: null, status: 'active', status_label: 'In force', status_label_ar: 'سارٍ',
+        jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, activity_code: null, status: 'active', status_label: 'In use', status_label_ar: 'قيد الاستخدام',
         standing: 'current', standing_label: 'Current', standing_label_ar: 'سارٍ', days_left: 374, missing: [], counts: true, findings: [],
         starts_on: held.starts_on, ends_on: held.ends_on, due_on: null, review_on: null, occurred_at: null, known_at: null,
         owner: null, awaits_confirmation: false, decision: null, version: 1, parent_record_id: null,
@@ -154,16 +154,22 @@ export const records = (...rows) => ({
     meta: { legal_entity_id: 1, total: rows.length, page: 1, per_page: 50, pages: 1, live: rows.length, ended: 0, expired: 0, may_read_people: true, may_read_money: true },
 });
 
+/** What one country asks for in an area: `rows` where it has approved rules, or why nothing is known of it. */
+export const country = (name, nameAr, { state = 'covered', rows = [], drafts = 0 } = {}) => ({
+    jurisdiction: { id: null, name, name_ar: nameAr }, state, rule_version_ids: [], contested: [], drafts, by_source: bySource(rows),
+});
+
 /** One area's own page. `rows` are the requirements it is asked for, so its totals agree with them. */
-export const areaPage = ({ registers = [], rows = [], held = [], ...over } = {}) => ({
+export const areaPage = ({ registers = [], rows = [], held = [], coverage = [], ...over } = {}) => ({
     data: {
-        ...area(over), legal_entity_id: 1, applicability_lines: [], coverage: [],
+        ...area(over), legal_entity_id: 1, applicability_lines: [], coverage,
         requirements: { total: rows.length, by_status: statusCounts(), by_source: bySource(rows) },
         registers, required_and_held: held, on_file: [],
     },
     meta: {
         absence_note: 'An area with nothing in it says so.',
         held_states: words([['missing', 'Missing', 'غير موجود'], ['lapsed', 'Lapsed', 'منتهٍ'], ['unknown', 'Not known', 'غير معروف'], ['held', 'Held', 'موجود']]),
+        requirement_statuses: WORDS.statuses,
     },
 });
 

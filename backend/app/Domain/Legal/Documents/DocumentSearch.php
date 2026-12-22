@@ -50,7 +50,7 @@ final class DocumentSearch
      *
      * @param  array<string, mixed>  $filters
      * @param  list<int>  $companyIds  the companies this reader reaches now
-     * @return array{rows: Collection<int, LegalDocument>, total: int, withheld: int, not_searched: int, narrowed: bool}
+     * @return array{rows: Collection<int, LegalDocument>, total: int, withheld: int, not_searched: int, without_words: int, narrowed: bool}
      */
     public function page(
         array $filters,
@@ -66,13 +66,17 @@ final class DocumentSearch
         $all = $this->all($entityId);
         $withheld = (clone $all)->count() - $this->reached($entityId, $companyIds)->count();
         $query = $filters === [] ? $all : $this->narrow($this->reached($entityId, $companyIds), $filters);
-        $notSearched = 0;
+        [$notSearched, $withoutWords] = [0, 0];
 
         if ($term !== '') {
             if (! $disclosure->parties) {
                 $notSearched = (clone $query)->where(self::wordsAreMasked(...))->count();
                 $query->whereNot(self::wordsAreMasked(...));
             }
+
+            // A picture nobody read, or a file since removed. Finding nothing among those is not the
+            // same as it being in none of them.
+            $withoutWords = (clone $query)->whereRaw('NOT '.self::latestReading('legal_documents.id', 'read.text IS NOT NULL'))->count();
 
             $this->matching($query, $term);
         }
@@ -92,6 +96,7 @@ final class DocumentSearch
             'total' => $total,
             'withheld' => $withheld,
             'not_searched' => $notSearched,
+            'without_words' => $withoutWords,
             'narrowed' => $filters !== [],
         ];
     }
@@ -195,9 +200,7 @@ final class DocumentSearch
 
         $named = '(legal_documents.title ~* ? OR legal_documents.title_ar ~* ?)';
         $referred = "coalesce(legal_documents.reference, '') ~* ?";
-        $said = 'EXISTS (SELECT 1 FROM legal_document_extractions read WHERE read.legal_document_id = legal_documents.id'
-            .' AND read.text ~* ? AND read.version = (SELECT max(latest.version) FROM legal_document_extractions latest'
-            .' WHERE latest.legal_document_id = legal_documents.id))';
+        $said = self::latestReading('legal_documents.id', 'read.text ~* ?');
         // What a person wrote in place of a misread value is not in the text, so it is asked for here.
         $confirmed = 'EXISTS (SELECT 1 FROM legal_entity_facts stated WHERE stated.legal_document_id = legal_documents.id'
             ." AND stated.provenance = 'verified' AND stated.superseded_by_id IS NULL"
@@ -209,6 +212,18 @@ final class DocumentSearch
             ->selectRaw($said.' AS matched_text', [$pattern])
             ->selectRaw($confirmed.' AS matched_value', [$pattern])
             ->whereRaw('('.implode(' OR ', [$named, $referred, $said, $confirmed]).')', array_fill(0, 5, $pattern));
+    }
+
+    /**
+     * Whether the last reading of the document named by a column satisfies a condition on `read`.
+     *
+     * The last one only: an earlier reading may have misread a word that a better one corrected.
+     */
+    public static function latestReading(string $document, string $satisfies): string
+    {
+        return 'EXISTS (SELECT 1 FROM legal_document_extractions read WHERE read.legal_document_id = '.$document
+            .' AND '.$satisfies.' AND read.version = (SELECT max(latest.version) FROM legal_document_extractions latest'
+            .' WHERE latest.legal_document_id = '.$document.'))';
     }
 
     /**
@@ -255,7 +270,9 @@ final class DocumentSearch
     private static function awaitingReview(Builder $query): Builder
     {
         return $query->where(static fn (Builder $either): Builder => $either
-            ->whereNotNull('legal_documents.classification_method')
+            ->where(static fn (Builder $kind): Builder => $kind
+                ->whereNotNull('legal_documents.classification_method')
+                ->whereNull('legal_documents.bytes_discarded_at'))
             ->orWhereExists(self::proposedValues()->selectRaw('1'))
             ->orWhereExists(self::unreviewedClauses()->selectRaw('1')));
     }
@@ -289,7 +306,7 @@ final class DocumentSearch
     /** How many things about a document of {@see page()} are waiting for a person. */
     public static function toCheck(LegalDocument $document): int
     {
-        return ($document->classification_method === null ? 0 : 1)
+        return ($document->kindAwaitsAPerson() ? 1 : 0)
             + (int) $document->getAttribute('values_to_check')
             + (int) $document->getAttribute('clauses_to_check');
     }

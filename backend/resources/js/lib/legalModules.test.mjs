@@ -29,6 +29,10 @@ test('every page and every group has a name in both languages', () => {
 test('every page the center lists is a route of the center, and every route of it is listed', () => {
     // A detail address (`/legal/risks/:risk`) belongs to its list and is not an entry of its own.
     const routed = [...router.matchAll(/path: '(\/legal[^']*)'/g)].map((m) => m[1]).filter((path) => !path.includes(':'));
+    // A module of several pages is one entry, and its own tabs lead to the rest of them.
+    const tabbed = readdirSync(tabsIn, { recursive: true }).filter((file) => file.endsWith('Tabs.vue'))
+        .flatMap((file) => [...readFileSync(new URL(file, tabsIn), 'utf8').matchAll(/to: '(\/legal[^']*)'/g)].map((m) => m[1]))
+        .filter((path) => legalModuleAt(path) !== null);
 
     // A module of several pages is one entry, and its own tabs lead to the rest of them.
     const tabbed = readdirSync(tabsIn, { recursive: true }).filter((file) => file.endsWith('Tabs.vue'))
@@ -47,6 +51,16 @@ test('an address belongs to its own page, and a record to the list it came from'
     assert.equal(legalModuleAt('/legal/tax-position')?.key, 'taxPosition');
     assert.equal(legalModuleAt('/legal/entities/7')?.key, 'entities');
     assert.equal(legalModuleAt('/legal/nowhere'), null, 'the overview does not claim every address under it');
+});
+
+test('the center has one inbox, and the notifications page is still its own', () => {
+    const inboxes = LEGAL_MODULES.filter(({ key, to }) => /inbox|work$|tasks/.test(`${key} ${to}`));
+    assert.deepEqual(inboxes.map(({ to }) => to), ['/legal/inbox']);
+    assert.equal(router.match(/InboxPage\.vue/g).length, 1);
+
+    // Being told of something and having to do it are two lists, each at its own address.
+    assert.match(router, /path: '\/notifications',[^}]*NotificationsPage\.vue/);
+    assert.doesNotMatch(router, /path: '\/notifications',\s*redirect/);
 });
 
 test('one page and one group are marked, and they are the ones being read', () => {

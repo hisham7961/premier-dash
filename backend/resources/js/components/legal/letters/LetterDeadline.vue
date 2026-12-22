@@ -28,10 +28,13 @@ const deadline = computed(() => props.letter.deadline);
 const date = (value) => formatDate(value, locale.value);
 const days = computed(() => daysTo(deadline.value.days_remaining));
 const said = computed(() => answerBy(deadline.value, { t, tn }));
+/** The day a letter that is answered or closed had, which is told once somebody confirmed it. */
+const past = computed(() => (['answered', 'closed'].includes(deadline.value.position) && props.letter.response_due_reviewed_at ? deadline.value.on : null));
 
 const lead = computed(() => {
     const { position, on } = deadline.value;
 
+    if (past.value) return { label: t('legal.letter.deadline.title'), statement: said.value.text, note: t('legal.letter.deadline.was', { date: date(on) }) };
     if (days.value !== null && days.value !== 0) return { label: t(days.value < 0 ? 'legal.letter.deadline.late' : 'legal.letter.deadline.left'), metric: counted(Math.abs(days.value)) };
     if (position === 'unconfirmed') return { label: t('legal.letter.deadline.title'), statement: isolateFigures(date(on)), note: said.value.text };
 
@@ -41,8 +44,11 @@ const lead = computed(() => {
 /** What the letter itself says about the day, and more than one of them is for a person to choose from. */
 const passages = computed(() => props.letter.paper?.deadlines ?? []);
 const why = computed(() => {
-    const { counted: period, on, zone } = deadline.value;
+    const { counted: period, on, position, zone } = deadline.value;
     const reviewed = props.letter.response_due_reviewed_at;
+
+    // A day nobody confirmed says nothing once the letter is finished with, nor does how it was reached.
+    if (on && days.value === null && position !== 'unconfirmed' && !past.value) return [];
 
     return [
         passages.value.length > 1 && t('legal.letter.deadline.several'),
@@ -74,7 +80,7 @@ async function chosen(value) {
   <LeadFigure :label="lead.label" :metric="lead.metric" :statement="lead.statement ?? null" kind="count">
     <template #answer>
       <p v-if="days !== null" class="line figures">{{ isolateFigures(t('legal.letter.deadline.by', { date: date(deadline.on) })) }}</p>
-      <p v-else-if="lead.note" class="line">{{ lead.note }}</p>
+      <p v-else-if="lead.note" class="line">{{ isolateFigures(lead.note) }}</p>
       <div v-if="mayDecide" class="acts">
         <UiButton v-if="deadline.position === 'unconfirmed'" variant="secondary" :loading="busy && !choosing" @click="review({})">{{ t('legal.letter.deadline.confirm') }}</UiButton>
         <UiButton :variant="deadline.on ? 'ghost' : 'secondary'" @click="choose">{{ t(deadline.on ? 'legal.letter.deadline.change' : 'legal.letter.deadline.set') }}</UiButton>

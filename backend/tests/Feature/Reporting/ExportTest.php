@@ -448,6 +448,59 @@ final class ExportTest extends TestCase
     }
 
     #[Test]
+    public function a_statement_asks_which_period_it_covers_and_every_other_report_can_do_without(): void
+    {
+        // The exports page opens with both dates empty. A report that could not be drawn up
+        // without them used to fail there with whatever the code had tripped over.
+        $user = $this->userWithEverything([$this->companyId]);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $asked = [];
+
+        foreach (ReportCatalogue::ids() as $report) {
+            $this->app['auth']->forgetGuards();
+            $answer = $this->actingAs($user)->postJson('/api/v1/exports', ['report' => $report, 'format' => 'csv', 'mode' => 'sync']);
+
+            if (ReportCatalogue::get($report)->needsPeriod) {
+                $answer->assertStatus(422)->assertJsonPath('error', 'period_required');
+                self::assertNotSame('', (string) $answer->json('message_ar'));
+                $asked[] = $report;
+
+                continue;
+            }
+
+            self::assertSame(201, $answer->status(), "{$report}: ".mb_substr((string) $answer->getContent(), 0, 300));
+        }
+
+        self::assertContains('trial_balance', $asked);
+        self::assertSame(0, ReportExport::query()->where('status', '!=', ReportExport::COMPLETED)->count());
+
+        // And the page is told before it asks.
+        $listed = collect($this->getJson('/api/v1/exports')->assertOk()->json('data.reports'))->where('needs_period', true)->pluck('key');
+        self::assertEqualsCanonicalizing($asked, $listed->all());
+    }
+
+    #[Test]
+    public function a_finished_file_is_listed_under_its_name_and_what_kind_of_document_it_is(): void
+    {
+        $user = $this->userWithEverything([$this->companyId]);
+
+        foreach (['products' => [], 'trial_balance' => ['from' => '2026-06-01', 'to' => '2026-06-30']] as $report => $dates) {
+            $this->actingAs($user)->postJson('/api/v1/exports', ['report' => $report, 'format' => 'csv', ...$dates])->assertCreated();
+        }
+
+        $this->postJson('/api/v1/analytics/query/export', [
+            'metrics' => ['revenue'], 'dimensions' => ['customer'], 'format' => 'csv',
+            'range' => 'custom', 'start' => '2026-06-01', 'end' => '2026-06-30',
+        ])->assertCreated();
+
+        $rows = collect($this->getJson('/api/v1/exports')->assertOk()->json('data.recent'))->keyBy('report');
+
+        self::assertSame(['Product catalogue', 'Management report'], [$rows['products']['name'], $rows['products']['artifact_class_label']]);
+        self::assertSame(['ميزان المراجعة', 'قائمة محاسبية غير مدقَّقة'], [$rows['trial_balance']['name_ar'], $rows['trial_balance']['artifact_class_label_ar']]);
+        self::assertSame('Figures you chose', $rows['analytics.view']['name']);
+    }
+
+    #[Test]
     public function a_binary_that_is_executable_and_will_not_run_is_not_a_browser(): void
     {
         // This is what CI hit, and what `is_executable()` alone could not see. The path

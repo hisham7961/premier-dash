@@ -1,0 +1,244 @@
+<script setup>
+/*
+ * Who opens one legal entity's records, and letting somebody in by name.
+ *
+ * Most people reach an entity through a company they hold, and that is changed where companies are
+ * given out. What is given here is the exception: this entity and no other, for a purpose, and for
+ * somebody from outside the business until a day.
+ */
+import { computed, ref } from 'vue';
+import ActDialog from '../../components/legal/ActDialog.vue';
+import ChoiceList from '../../components/legal/guardrails/ChoiceList.vue';
+import DataTable from '../../components/DataTable.vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
+import PageSection from '../../components/PageSection.vue';
+import ResourceState from '../../components/ResourceState.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import UiButton from '../../components/UiButton.vue';
+import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
+import UiTextArea from '../../components/UiTextArea.vue';
+import { asWritten, inLocale } from '../../lib/bilingual.js';
+import { formatDate, formatDateTime, formatList } from '../../lib/format.js';
+import { isolateFigures } from '../../components/figureText.js';
+import { legal as api } from '../../api/endpoints.js';
+import { useAct } from '../../composables/useAct.js';
+import { useCompanyResource } from '../../composables/useLegalScope.js';
+import { useI18n } from '../../i18n/index.js';
+import { useRoute } from 'vue-router';
+import { useUiStore } from '../../stores/ui.js';
+
+const route = useRoute();
+const { t, tn, locale } = useI18n();
+const ui = useUiStore();
+
+/** Kept while the page is being left: the address changes before the page is gone. */
+const id = computed((before) => route.params.entity ?? before);
+const resource = useCompanyResource((signal) => api.entityAccess(id.value, signal), () => id.value);
+
+const access = computed(() => resource.data.value?.data ?? null);
+const meta = computed(() => resource.data.value?.meta ?? null);
+const title = computed(() => (access.value === null
+    ? t('legal.access.link')
+    : t('legal.access.title', { entity: asWritten(inLocale(access.value.entity, 'name', locale.value)) })));
+
+const kindName = (key) => meta.value.words[key][locale.value];
+const nameOf = (person) => (person.you ? t('legal.access.you', { name: asWritten(person.name) }) : person.name);
+
+/* ── Who is let in by name ─────────────────────────────────────────────────────────────── */
+
+const standing = computed(() => access.value.grants.filter((grant) => grant.stands));
+const over = computed(() => access.value.grants.filter((grant) => !grant.stands));
+
+const byNameColumns = computed(() => [
+    { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
+    { key: 'purpose', label: t('legal.access.purpose'), prose: true },
+    { key: 'until', label: t('legal.access.lastDay'), nowrap: true },
+    { key: 'act', label: '', align: 'end', nowrap: true },
+]);
+const overColumns = computed(() => [
+    { key: 'person', label: t('legal.access.person'), primary: true, prose: true },
+    { key: 'purpose', label: t('legal.access.purpose'), prose: true },
+    { key: 'ended', label: t('legal.access.ended'), prose: true },
+]);
+
+const howItEnded = ({ at, by, ran_out: ranOut }) => (ranOut
+    ? t('legal.access.ranOut', { at: formatDateTime(at, locale.value) })
+    : t('legal.access.endedBy', { by: asWritten(by), at: formatDateTime(at, locale.value) }));
+
+/* ── Everybody else ────────────────────────────────────────────────────────────────────── */
+
+/** The owners, and whoever holds a company of this entity: nothing here changes those. */
+const others = computed(() => [
+    { id: 'owners', through: t('legal.access.owners'), people: access.value.owners },
+    ...access.value.companies.map(({ company, people }) => ({ id: company.id, through: company.name, people })),
+].map((row) => ({ ...row, names: row.people.length > 0 ? formatList(row.people.map((person) => asWritten(nameOf(person))), locale.value) : t('legal.access.nobody') })));
+
+const otherColumns = computed(() => [
+    { key: 'through', label: t('legal.access.through'), primary: true, prose: true },
+    { key: 'names', label: t('legal.access.people'), prose: true },
+]);
+
+/* ── The two acts ──────────────────────────────────────────────────────────────────────── */
+
+const { busy, refusals, run, forget } = useAct();
+const giving = ref(false);
+const ending = ref(null);
+const asked = ref({});
+const why = ref('');
+
+const kinds = computed(() => (meta.value?.kinds ?? []).map(({ key }) => ({ value: key, label: kindName(key), body: t(`legal.access.kinds.${key}`) })));
+const outside = computed(() => asked.value.kind === 'advisor');
+const ready = computed(() => asked.value.sign_in_name?.trim() !== '' && Boolean(asked.value.kind) && asked.value.purpose?.trim().length >= 10 && (!outside.value || asked.value.until !== ''));
+
+function askToGive() {
+    forget();
+    asked.value = { sign_in_name: '', kind: kinds.value.length === 1 ? kinds.value[0].value : null, purpose: '', until: '' };
+    giving.value = true;
+}
+
+async function give() {
+    let given = null;
+    if (!await run(async () => { given = (await api.giveEntityAccess(id.value, { ...asked.value, until: asked.value.until || null })).data; })) return;
+
+    giving.value = false;
+    ui.toast(t(given.person.opens_the_centre ? 'legal.access.given' : 'legal.access.givenAndShut', { name: given.person.name }), given.person.opens_the_centre ? 'success' : 'warning');
+    resource.load();
+}
+
+function askToEnd(grant) {
+    forget();
+    why.value = '';
+    ending.value = grant;
+}
+
+/** Taking a grant back ends that grant. Whoever holds a company of the entity goes on reaching it. */
+const whatIsLost = computed(() => {
+    if (ending.value === null) return null;
+
+    const { id: who, name } = ending.value.person;
+    const through = others.value.filter(({ people }) => people.some((person) => person.id === who)).map((way) => asWritten(way.through));
+
+    if (through.length > 0) return t('legal.access.takeBackStill', { name: asWritten(name), through: formatList(through, locale.value) });
+
+    return t(access.value.companies_not_named > 0 ? 'legal.access.takeBackUnless' : 'legal.access.takeBackBody', { name: asWritten(name) });
+});
+
+async function end() {
+    if (!await run(() => api.endEntityAccess(id.value, ending.value.id, { reason: why.value }))) return;
+
+    ending.value = null;
+    ui.toast(t('legal.access.taken'), 'success');
+    resource.load();
+}
+</script>
+
+<template>
+  <LegalPage :title="title" :subtitle="t('legal.access.subtitle')">
+    <template #actions>
+      <router-link :to="{ name: 'legal.entities', query: { entity: id } }" class="link">{{ t('legal.entities.title') }}</router-link>
+      <UiButton v-if="kinds.length > 0" variant="primary" @click="askToGive">{{ t('legal.access.give') }}</UiButton>
+    </template>
+
+    <StateBlock v-if="resource.error.value?.status === 404" state="empty" :title="t('legal.access.notHere')" :body="t('legal.access.notHereBody')" :retryable="false" />
+    <ResourceState v-else :resource="resource" :rows="6">
+      <PageSection :title="t('legal.access.byName')" framed>
+        <DataTable :columns="byNameColumns" :rows="standing" :empty-text="t('legal.access.nobodyByName')">
+          <template #cell-person="{ row }">
+            <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
+            <span class="under">{{ kindName(row.kind) }}</span>
+            <span v-if="!row.person.opens_the_centre" class="under">{{ t('legal.access.noPages') }}</span>
+          </template>
+          <template #cell-purpose="{ row }"><bdi>{{ row.purpose ?? t('legal.access.notRecorded') }}</bdi></template>
+          <template #cell-until="{ row }"><bdi>{{ row.expires_at ? formatDate(row.expires_at, locale) : t('legal.access.noEnd') }}</bdi></template>
+          <template #cell-act="{ row }"><UiButton size="sm" variant="secondary" @click="askToEnd(row)">{{ t('legal.access.takeBack') }}</UiButton></template>
+        </DataTable>
+      </PageSection>
+
+      <PageSection :title="t('legal.access.others')" :subtitle="t('legal.access.othersBody')">
+        <div class="framed">
+          <DataTable :columns="otherColumns" :rows="others">
+            <template #cell-through="{ row }"><bdi>{{ row.through }}</bdi></template>
+            <template #cell-names="{ row }"><span class="cell">{{ row.names }}</span></template>
+          </DataTable>
+        </div>
+        <p v-if="access.companies_not_named > 0" class="note">{{ tn('legal.access.notNamed', access.companies_not_named) }}</p>
+      </PageSection>
+
+      <details v-if="over.length > 0" class="over">
+        <summary>{{ tn('legal.access.endedCount', over.length) }}</summary>
+        <div class="framed">
+          <DataTable :columns="overColumns" :rows="over">
+            <template #cell-person="{ row }">
+              <span class="name"><bdi>{{ nameOf(row.person) }}</bdi></span>
+              <span class="under">{{ kindName(row.kind) }}</span>
+            </template>
+            <template #cell-purpose="{ row }"><bdi>{{ row.purpose ?? t('legal.access.notRecorded') }}</bdi></template>
+            <template #cell-ended="{ row }">
+              <span class="cell">
+                {{ isolateFigures(howItEnded(row.ended)) }}
+                <span v-if="row.ended.reason" class="under"><bdi>{{ row.ended.reason }}</bdi></span>
+              </span>
+            </template>
+          </DataTable>
+        </div>
+      </details>
+    </ResourceState>
+
+    <ActDialog
+      :open="giving"
+      :title="t('legal.access.give')"
+      :body="t('legal.access.giveBody')"
+      :action="t('legal.access.giveAct')"
+      :disabled="!ready"
+      :busy="busy"
+      :refusals="refusals"
+      @close="giving = false"
+      @done="give"
+    >
+      <UiField :label="t('legal.access.signIn')" for-id="access-who" required :hint="t('legal.access.signInHint')">
+        <UiInput id="access-who" v-model="asked.sign_in_name" autocomplete="off" autocapitalize="none" spellcheck="false" dir="ltr" />
+      </UiField>
+      <ChoiceList v-if="kinds.length > 1" v-model="asked.kind" :legend="t('legal.access.kind')" :options="kinds" />
+      <p v-else-if="kinds.length === 1" class="note">{{ kinds[0].body }}</p>
+      <UiField :label="t('legal.access.purpose')" for-id="access-purpose" required :hint="t('legal.access.purposeHint')">
+        <UiTextArea id="access-purpose" v-model="asked.purpose" :rows="2" />
+      </UiField>
+      <UiField :label="t('legal.access.lastDay')" for-id="access-until" :required="outside" :hint="outside ? isolateFigures(t('legal.access.atMost', { on: formatDate(meta.latest_end_for_an_advisor, locale) })) : null">
+        <UiInput id="access-until" v-model="asked.until" type="date" :max="outside ? meta.latest_end_for_an_advisor : null" />
+      </UiField>
+    </ActDialog>
+
+    <ActDialog
+      :open="ending !== null"
+      :title="t('legal.access.takeBack')"
+      :body="whatIsLost"
+      :action="t('legal.access.takeBack')"
+      danger
+      :disabled="why.trim() === ''"
+      :busy="busy"
+      :refusals="refusals"
+      @close="ending = null"
+      @done="end"
+    >
+      <UiField :label="t('legal.access.why')" for-id="access-why" required><UiTextArea id="access-why" v-model="why" :rows="2" /></UiField>
+    </ActDialog>
+  </LegalPage>
+</template>
+
+<style scoped>
+.link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
+.name { font-weight: 600; color: var(--text); }
+.under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
+.cell { display: inline-block; }
+.note { margin: 8px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.over summary { width: fit-content; padding-block: 4px; font-size: 13.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.over summary:hover { color: var(--text); }
+.over .framed { margin-block-start: 8px; }
+@media (max-width: 640px) {
+    .cell { text-align: end; }
+}
+@media (min-width: 641px) {
+    .framed { overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+}
+</style>

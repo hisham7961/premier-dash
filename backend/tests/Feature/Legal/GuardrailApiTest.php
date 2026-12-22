@@ -12,7 +12,9 @@ use App\Domain\Legal\Guardrails\EntityStanding;
 use App\Domain\Legal\Guardrails\FindingKind;
 use App\Domain\Legal\Guardrails\GuardedOperation;
 use App\Domain\Legal\Guardrails\GuardrailAudit;
+use App\Domain\Legal\Guardrails\GuardrailVocabulary;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
+use App\Domain\Legal\Guardrails\PolicyDefinition;
 use App\Domain\Legal\Guardrails\PolicyRegistry;
 use App\Domain\Legal\Guardrails\PolicyState;
 use App\Domain\Legal\Guardrails\ReadsFindings;
@@ -83,6 +85,26 @@ final class GuardrailApiTest extends TestCase
             self::assertSame('no_policy_covers_this', $operation['answers'][0]['because']);
             self::assertNull($operation['answers'][0]['policy']);
         }
+    }
+
+    /** A policy that stopped being applied is the one thing nobody would notice by looking at outcomes. */
+    #[Test]
+    public function a_policy_that_is_no_longer_applied_is_named_with_the_reason_in_words(): void
+    {
+        $live = $this->policyInForce($this->about(), self::says('approval'));
+
+        DB::statement('ALTER TABLE legal_guardrail_policy_versions DISABLE TRIGGER USER');
+        DB::table('legal_guardrail_policy_versions')->where('id', $live->id)->update(['definition_version' => PolicyDefinition::VERSION - 1]);
+        DB::statement('ALTER TABLE legal_guardrail_policy_versions ENABLE TRIGGER USER');
+
+        $reader = $this->actingAs($this->staff());
+        $left = $reader->getJson(self::API.'entities/'.$this->entity->id.'/guardrails')->assertOk()->json('data.policies_not_applied.0');
+        self::assertSame('Export control', $left['title']);
+        self::assertSame(GuardrailVocabulary::problem(PolicyDefinition::OLDER_VOCABULARY), $left['reason']);
+
+        $policy = $reader->getJson(self::API.'guardrails/policies/'.$live->legal_guardrail_policy_id)->assertOk();
+        self::assertSame(PolicyState::CANNOT_RUN, $policy->json('data.state'));
+        self::assertSame($left['reason'], $policy->json('data.cannot_run_because'));
     }
 
     #[Test]
@@ -177,6 +199,14 @@ final class GuardrailApiTest extends TestCase
         self::assertFalse($list->json('data.0.escalated'));
         self::assertNotNull($list->json('data.0.escalates_at'));
 
+        // A notice opens the operation itself, so everything that can be answered in the list can be
+        // answered there.
+        $page = $this->actingAs($this->officer())->getJson(self::API.'guardrails/decisions/'.$first['decision_id'])->assertOk();
+        self::assertSame($list->json('data.0.asked'), $page->json('data.asked'));
+        self::assertSame($list->json('data.0.may'), $page->json('data.may'));
+        self::assertSame($list->json('data.0.escalates_at'), $page->json('data.escalates_at'));
+        self::assertFalse($page->json('data.escalated'));
+
         // The person who is waiting sees it too, and may not let themselves through.
         $own = $this->actingAs($clerk)->getJson(self::API.'guardrails/holds')->assertOk();
         self::assertSame([false, false, false, false, true], array_values($own->json('data.0.may')));
@@ -186,6 +216,11 @@ final class GuardrailApiTest extends TestCase
             'seen_digest' => $list->json('data.0.asked.seen_digest'),
         ])->assertOk();
         self::assertSame([$second['decision_id']], $this->actingAs($this->officer())->getJson(self::API.'guardrails/holds')->json('data.*.id'));
+
+        $answered = $this->actingAs($this->officer())->getJson(self::API.'guardrails/decisions/'.$first['decision_id'])->assertOk();
+        self::assertNull($answered->json('data.asked'), 'and nobody is asked to answer it twice');
+        self::assertFalse($answered->json('data.may.release'));
+        self::assertNull($answered->json('data.escalates_at'), 'nor is it on its way to anybody else');
     }
 
     /**
@@ -271,6 +306,8 @@ final class GuardrailApiTest extends TestCase
             ->assertJsonPath('data.trace.policy.title', 'Export control')
             ->assertJsonPath('data.rule_version', 'fixture.records '.$rule->version_label);
         self::assertStringContainsString('Export control', $shown->json('data.reason_en'));
+        // Kept in one piece: in an Arabic sentence the number would land before the rule it numbers.
+        self::assertStringContainsString("\u{2068}fixture.records {$rule->version_label}\u{2069}", $shown->json('data.reason_ar'));
         self::assertStringNotContainsString('Something else entirely', (string) $shown->getContent());
     }
 
@@ -290,6 +327,14 @@ final class GuardrailApiTest extends TestCase
         ] as [$filter, $expected]) {
             self::assertSame($expected, $reader->getJson(self::API.'guardrails/decisions?'.$filter)->assertOk()->json('meta.total'), $filter);
         }
+
+        // Half past one in the morning here is still yesterday on the clock the moment is kept in.
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 22:30', 'UTC'));
+        $this->askForAReport($this->clerk(), 'sales_by_product')->assertStatus(409);
+        $this->travelBack();
+        $reader = $this->actingAs($this->staff());
+        $on = fn (string $day): int => $reader->getJson(self::API."guardrails/decisions?from={$day}&to={$day}")->assertOk()->json('meta.total');
+        self::assertSame([0, 1], [$on('2026-12-20'), $on('2026-12-21')]);
 
         $reader->getJson(self::API.'guardrails/decisions?effect=forbidden')->assertStatus(422);
         $reader->getJson(self::API.'guardrails/decisions?operation=odoo.invoice')->assertStatus(422);
@@ -468,6 +513,7 @@ final class GuardrailApiTest extends TestCase
         $first = $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id');
         self::assertSame($first, $this->actingAs($keeper)->postJson(self::API.'guardrails/decisions/'.$id.'/escalation')->assertOk()->json('data.task_id'));
         self::assertTrue($this->actingAs($keeper)->getJson(self::API.'guardrails/holds')->json('data.0.escalated'));
+        self::assertTrue($this->actingAs($keeper)->getJson(self::API.'guardrails/decisions/'.$id)->json('data.escalated'));
     }
 
     /**

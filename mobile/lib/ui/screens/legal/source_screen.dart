@@ -1,0 +1,676 @@
+/// One place the law is read from: whether it was read in time, what has changed in it, what was
+/// recorded from it, and what people have decided about it.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/duties.dart';
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../../models/sources.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'change_screen.dart';
+import 'duty_pieces.dart';
+import 'paper_pieces.dart';
+import 'source_pieces.dart';
+
+class SourceScreen extends StatelessWidget {
+  const SourceScreen({super.key, required this.desk, required this.id});
+
+  final Desk desk;
+  final int id;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RecordPage<bool>(
+      title: strings('legal.source.source'),
+      load: () => desk.law.source(id),
+      words: () async => true,
+      open: (id) => SourceScreen(desk: desk, id: id),
+      notFound: (title: strings('legal.source.notHere'), body: strings('legal.source.notHereBody')),
+      regions: (context, answer, _) => _Source(context, desk, answer).parts,
+    );
+  }
+}
+
+/// The parts of the page. Everything that is not the source itself is asked for by its own part and
+/// again after every act, because an act can change any of them.
+class _Source {
+  _Source(this.context, this.desk, this.answer)
+    : strings = Strings.of(context),
+      source = mapOf(answer['data']),
+      meta = mapOf(answer['meta']);
+
+  final BuildContext context;
+  final Desk desk;
+
+  /// The whole answer: a new one after every act.
+  final Json answer;
+  final Json source;
+  final Json meta;
+  final Strings strings;
+
+  int get id => idOf(source['id']);
+  Json get worded => mapOf(source['worded']);
+  String get name => nameOf(strings, source) ?? '';
+
+  TextTheme get _text => Theme.of(context).textTheme;
+  PremierColors get _colors => PremierColors.of(context);
+
+  String _w(String key, [Map<String, Object?>? args]) => strings('legal.source.$key', args);
+  String _day(Object? value) => isolated(formatsOf(context).date(value as String?));
+  Widget _quiet(String words) => ProseText(words, style: _text.bodySmall);
+
+  /// Says what was done where the act has words for it, and reads the page again.
+  Future<void> _done(Object answer) {
+    if (answer is String) sayDone(context, answer);
+
+    return RecordPage.of(context).again();
+  }
+
+  Future<void> _go(Widget page) async {
+    await openPage<void>(context, page);
+    if (context.mounted) await RecordPage.of(context).again();
+  }
+
+  List<Widget> get parts => [
+    RecordHead(
+      title: name,
+      lines: [
+        together(strings, [saidOf(strings, worded['kind']), placeOfSource(strings, source)]),
+      ],
+    ),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _reading(),
+        OptionalPart(
+          key: ValueKey((answer, 'changes')),
+          title: _w('itsChanges'),
+          load: () => desk.law.changes(state: 'all', source: id),
+          rows: (context, found) => [
+            for (final change in rowsOf(found['data']))
+              ChangeRow(
+                change,
+                ofOne: true,
+                onTap: () => _go(ChangeScreen(desk: desk, id: idOf(change['id']))),
+              ),
+          ],
+        ),
+      ],
+    ),
+    _texts(),
+    _Copies(key: ValueKey((answer, 'copies')), desk: desk, source: source, done: _brought),
+    _care(),
+    _about(),
+    FoldedParts([
+      (
+        title: _w('looks'),
+        said: null,
+        children: [_Looks(key: ObjectKey(answer), desk: desk, id: id)],
+      ),
+    ]),
+  ];
+
+  // ─── Whether it was read in time ───
+
+  Widget _reading() {
+    final waiting = waitingIn([source]);
+    final last = source['last_checked_at'];
+    final days = source['staleness_days'];
+
+    return Panel(
+      title: _w('reading'),
+      rows: [
+        PanelRow(
+          children: [
+            Text(
+              saidOf(strings, worded['health']) ?? '',
+              style: _text.headlineSmall?.copyWith(color: healthTone(context, healthOf(source))),
+            ),
+            ProseText(saidOf(strings, source['health']) ?? '', style: _text.bodyLarge),
+            if (waiting > 0)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: StatusChip(
+                  strings.plural('legal.source.changesWaiting', waiting),
+                  tone: _colors.warning,
+                ),
+              ),
+          ],
+        ),
+        PanelRow(
+          children: [
+            Fact(
+              _w('lastRead'),
+              last is String ? isolated(formatsOf(context).dateTime(last)) : _w('never'),
+              quiet: last == null,
+            ),
+            Fact(
+              _w('often'),
+              days is num
+                  ? strings.plural('legal.source.everyDays', days.toInt())
+                  : _w('everyUnset'),
+              quiet: days == null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ─── The texts on record ───
+
+  /// One that was accepted is never edited. A later text is recorded beside it and replaces it.
+  Widget _texts() {
+    final texts = rowsOf(source['versions']);
+
+    return Panel(
+      title: _w('texts'),
+      note: texts.isEmpty ? _w('textsNone') : null,
+      rows: [for (final text in texts) _textRow(text)],
+      foot: desk.keepsSources
+          ? ActRow([RecordAct.asking(_w('recordText'), () => _recordSheet(texts))], done: _done)
+          : null,
+    );
+  }
+
+  Widget _textRow(Json text) {
+    final said = mapOf(text['worded']);
+    final request = mapOrNull(text['request']);
+    final label = '${text['version_label']}';
+    final from = text['effective_from'];
+
+    return PanelRow(
+      children: [
+        FigureRow(
+          start: Text(isolated(label), style: _text.titleMedium),
+          end: StatusChip(
+            saidOf(strings, said['status']) ?? '',
+            tone: switch (text['status']) {
+              'draft' || 'pending_review' => _colors.info,
+              'accepted' => _colors.positive,
+              'rejected' => _colors.negative,
+              _ => null,
+            },
+          ),
+        ),
+        if (text['article_section'] case final String article)
+          Text(isolated(article), style: _text.bodySmall),
+        if (from is String && text['effective_to'] == null)
+          LabelledDay(_w('from'), from)
+        else
+          ProseText(daysCovered(strings, from, text['effective_to']), style: _text.bodyMedium),
+        _quiet(saidOf(strings, said['verification_state']) ?? ''),
+        if (text['original_text'] == null)
+          if (text['evidence_reference'] case final String where)
+            Text(isolated(where), style: _text.bodySmall),
+        if (request != null)
+          _quiet(
+            _w('requestOpen', {
+              'name': named(request['asked_by']),
+              'date': _day(request['asked_at']),
+            }),
+          ),
+        ActRow(_actsOn(text, label), done: _done),
+      ],
+    );
+  }
+
+  List<RecordAct> _actsOn(Json text, String label) {
+    final words = text['original_text'] ?? text['interpretation'];
+    final name = {'name': named(label)};
+
+    RecordAct decide(
+      String act,
+      String says,
+      List<FormAsk> asks, {
+      required String title,
+      String? body,
+      bool quiet = false,
+      bool danger = false,
+    }) => RecordAct.asking(
+      says,
+      () => FormSheet(
+        title: title,
+        body: body,
+        action: says,
+        danger: danger,
+        asks: (_) => asks,
+        send: (answers) => desk.law
+            .decideText(
+              id,
+              idOf(text['id']),
+              act,
+              filledIn([for (final ask in asks) ask.name], answers),
+            )
+            .then((_) => true),
+      ),
+      quiet: quiet,
+    );
+
+    final note = FormAsk.words('note', _w('note'), lines: 3);
+
+    return [
+      if (desk.decidesOnTexts)
+        ...switch (text['status']) {
+          'draft' || 'pending_review' => [
+            decide(
+              'accept',
+              _w('accept'),
+              [
+                FormAsk.words(
+                  'qualification',
+                  _w('qualification'),
+                  hint: _w('qualificationHint'),
+                  required: true,
+                ),
+                note,
+              ],
+              title: _w('acceptOf', name),
+              body: _w('acceptBody'),
+            ),
+            decide('reject', _w('reject'), [note], title: _w('rejectOf', name), quiet: true),
+          ],
+          'accepted' => [
+            decide(
+              'withdraw',
+              _w('withdraw'),
+              [FormAsk.words('reason', _w('why'), required: true, lines: 3)],
+              title: _w('withdrawOf', name),
+              body: _w('withdrawBody'),
+              quiet: true,
+              danger: true,
+            ),
+          ],
+          _ => const [],
+        },
+      if (words is String)
+        RecordAct(_w('read'), () async {
+          await openPage<void>(
+            context,
+            TextScreen(
+              title: label,
+              load: () async => {
+                'words': words,
+                if (text['original_text'] == null) 'note': _w('interpretationHint'),
+              },
+            ),
+          );
+
+          return null;
+        }, quiet: true),
+    ];
+  }
+
+  FormSheet _recordSheet(List<Json> texts) {
+    final asks = textAsks(
+      strings,
+      mayCopy: source['text_is_permitted'] == true,
+      states: meta['verification_states'],
+      kinds: meta['version_kinds'],
+      earlier: [
+        for (final text in texts)
+          if (text['status'] == 'accepted') text,
+      ],
+    );
+
+    return FormSheet(
+      title: _w('recordText'),
+      action: _w('recordText'),
+      held: {
+        'change_kind': firstCode(meta['version_kinds']),
+        'verification_state': firstCode(meta['verification_states']),
+      },
+      asks: (_) => asks,
+      send: (answers) =>
+          desk.law.recordText(id, textBody(asks, answers)).then((_) => _w('recorded')),
+    );
+  }
+
+  Future<void> _brought(Object answer) async {
+    await afterBringing(context, desk, answer);
+    if (context.mounted) await RecordPage.of(context).again();
+  }
+
+  // ─── What people have decided about it ───
+
+  /// Whether it may be quoted, whether this platform may read it, and who is told when it changes:
+  /// three separate permissions, and three separate acts.
+  Widget _care() => Panel(title: _w('care'), rows: [_standing(), ?_network(), _reader()]);
+
+  Widget _decided(String label, String value, {String? note, List<RecordAct> acts = const []}) =>
+      PanelRow(
+        children: [
+          Text(label, style: _text.bodySmall),
+          ProseText(value, style: _text.bodyLarge),
+          if (note != null) Text(isolated(note), style: _text.bodyMedium),
+          ActRow(acts, done: _done),
+        ],
+      );
+
+  /// What may be decided next, by how it stands.
+  static const _next = {
+    'proposed': ['accepted', 'rejected'],
+    'accepted': ['retired'],
+    'rejected': ['accepted'],
+    'retired': ['accepted'],
+  };
+
+  Widget _standing() => _decided(
+    _w('standing'),
+    saidOf(strings, worded['review_state']) ?? '',
+    note: source['review_note'] as String?,
+    acts: [
+      if (desk.decidesOnTexts)
+        for (final (index, state) in (_next[source['review_state']] ?? const <String>[]).indexed)
+          RecordAct.asking(
+            _w('review.$state'),
+            () => FormSheet(
+              title: _w('review.$state'),
+              action: _w('review.$state'),
+              asks: (_) => [FormAsk.words('note', _w('note'), lines: 3)],
+              send: (answers) => desk.law
+                  .review(id, {
+                    'review_state': state,
+                    ...filledIn(const ['note'], answers),
+                  })
+                  .then((_) => true),
+            ),
+            quiet: index > 0 || state == 'retired',
+          ),
+    ],
+  );
+
+  Widget? _network() {
+    final host = source['fetch_host'];
+    if (host == null) return null;
+
+    final allowed = source['fetch_allowed'] == true;
+    final act = _w(allowed ? 'stop' : 'allow');
+
+    return _decided(
+      _w('network'),
+      allowed ? _w('networkAllowed', {'host': named(host)}) : _w('networkClosed'),
+      acts: [
+        // Reading a source nobody accepted is refused, so it is not offered.
+        if (desk.opensTheNetwork && (allowed || source['is_citable'] == true))
+          RecordAct.asking(
+            act,
+            () => FormSheet(
+              title: act,
+              body: allowed ? _w('stopBody') : _w('allowBody', {'host': named(host)}),
+              action: act,
+              send: (_) => desk.law.allowReading(id, allowed: !allowed).then((_) => true),
+            ),
+            quiet: allowed,
+          ),
+      ],
+    );
+  }
+
+  Widget _reader() {
+    final reader = mapOf(source['reader']);
+    final people = rowsOf(meta['possible_readers']);
+
+    return _decided(
+      _w('reader'),
+      reader['name'] == null ? _w('nobody') : named(reader['name']),
+      acts: [
+        if (desk.keepsSources && people.isNotEmpty)
+          RecordAct.asking(
+            _w('nameReader'),
+            () => FormSheet(
+              title: _w('nameReader'),
+              body: _w('nameReaderBody'),
+              action: strings('app.save'),
+              held: {'person': reader['id'] == null ? null : '${reader['id']}'},
+              asks: (_) => [
+                FormAsk.choice('person', _w('person'), [
+                  for (final one in people) ('${one['id']}', named(one['name']), null),
+                ]),
+              ],
+              send: (answers) =>
+                  desk.law.nameReader(id, int.tryParse('${answers['person']}')).then((_) => true),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ─── What it is ───
+
+  Widget _about() {
+    final authority = nameOf(strings, source['authority']);
+
+    return Panel(
+      title: _w('about'),
+      rows: [
+        PanelRow(
+          children: [
+            if (authority != null) Fact(_w('authority'), isolated(authority)),
+            if (source['document_identifier'] case final String number)
+              Fact(_w('document'), isolated(number)),
+            Fact(_w('language'), languageName(strings, source['original_language'])),
+            Fact(_w('weight'), saidOf(strings, worded['trust_tier']) ?? ''),
+            Fact(
+              _w('copies'),
+              _w(source['text_is_permitted'] == true ? 'copyAllowed' : 'fingerprintOnly'),
+              note: switch (source['terms_note']) {
+                final String terms => isolated(terms),
+                _ => null,
+              },
+            ),
+            if (source['url'] case final String url) ...[
+              const SizedBox(height: 2),
+              Text(_w('address'), style: _text.bodyMedium),
+              // An address is held to be copied, and runs from left to right in either language.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: SelectableText(url, style: _text.bodyLarge),
+              ),
+            ],
+          ],
+        ),
+      ],
+      foot: desk.keepsSources
+          ? ActRow([RecordAct.asking(_w('correct'), _correctSheet)], done: _done)
+          : null,
+    );
+  }
+
+  /// The places a source can speak for are asked for only when somebody opens the form.
+  Widget _correctSheet() => LoadedSheet<List<Json>>(
+    load: () async => [
+      for (final row in rowsOf((await desk.law.places())['data'])) mapOf(row['jurisdiction']),
+    ],
+    builder: (context, places) {
+      final asks = sourceAsks(strings, mapOf(meta['worded']), places);
+      final held = {
+        ...source,
+        'jurisdiction_id': switch (mapOf(source['jurisdiction'])['id']) {
+          null => null,
+          final place => '$place',
+        },
+      };
+
+      return FormSheet(
+        title: _w('correctOf', {'name': named(name)}),
+        action: strings('app.save'),
+        held: held,
+        asks: (_) => asks,
+        // A new address is a new place to read, so the permission to read the old one is gone, and
+        // the server says so.
+        send: (answers) async =>
+            await desk.law.correct(
+              id,
+              sourceBody(filledIn([for (final ask in asks) ask.name], answers, held), places),
+            ) ??
+            strings('app.saved'),
+      );
+    },
+  );
+}
+
+/// Every copy of its text that came in, however it came. A copy puts nothing in force: it is what a
+/// text on record is compared with.
+class _Copies extends StatefulWidget {
+  const _Copies({super.key, required this.desk, required this.source, required this.done});
+
+  final Desk desk;
+  final Json source;
+  final Future<void> Function(Object answer) done;
+
+  @override
+  State<_Copies> createState() => _CopiesState();
+}
+
+class _CopiesState extends State<_Copies> {
+  static const _first = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final permitted = widget.source['text_is_permitted'] == true;
+
+    return AsyncSection<Json>(
+      rows: 2,
+      load: () => widget.desk.law.copies(idOf(widget.source['id'])),
+      builder: (context, answer) {
+        final rows = rowsOf(answer['data']);
+        final cut = !_all && rows.length > _first + 1;
+
+        return Panel(
+          title: strings('legal.source.copiesIn'),
+          note: !permitted
+              ? strings('legal.source.copyNotAllowed')
+              : rows.isEmpty
+              ? strings('legal.source.copiesNone')
+              : null,
+          rows: [
+            for (final row in cut ? rows.take(_first) : rows) _row(context, strings, row),
+            if (cut)
+              UnderRow(
+                child: LinkText(
+                  strings('legal.source.copiesAll', {'n': formatsOf(context).count(rows.length)}),
+                  onTap: () => setState(() => _all = true),
+                ),
+              ),
+          ],
+          foot: switch (bringText(widget.desk, strings, widget.source)) {
+            final bring? => ActRow([bring], done: widget.done),
+            null => null,
+          },
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, Strings strings, Json row) {
+    final theme = Theme.of(context);
+    final when = formatsOf(context).dateTime(row['obtained_at'] as String?);
+    final canBeRead = mapOf(row['state'])['code'] == 'read' && row['is_intact'] == true;
+
+    return PanelRow(
+      onTap: canBeRead
+          ? () => openPage<void>(
+              context,
+              TextScreen(
+                title: nameOf(strings, widget.source) ?? '',
+                when: when,
+                load: () => widget.desk.law.copy(idOf(widget.source['id']), idOf(row['id'])),
+              ),
+            )
+          : null,
+      children: [
+        Text(isolated(when), style: theme.textTheme.titleMedium),
+        ProseText(saidOf(strings, row['from']) ?? '', style: theme.textTheme.bodyMedium),
+        if (row['original_name'] case final String file)
+          Text(isolated(file), style: theme.textTheme.bodySmall),
+        if (!canBeRead)
+          ProseText(
+            row['is_intact'] == true
+                ? saidOf(strings, row['state']) ?? ''
+                : strings('legal.source.altered'),
+            style: theme.textTheme.bodySmall,
+          ),
+        if (row['addresses_an_assistant'] == true)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusChip(
+              strings('legal.source.aimedShort'),
+              tone: PremierColors.of(context).warning,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Every time it was read or could not be, the latest first.
+class _Looks extends StatefulWidget {
+  const _Looks({super.key, required this.desk, required this.id});
+
+  final Desk desk;
+  final int id;
+
+  @override
+  State<_Looks> createState() => _LooksState();
+}
+
+class _LooksState extends State<_Looks> {
+  static const _first = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return AsyncSection<Json>(
+      rows: 2,
+      load: () => widget.desk.law.looks(widget.id),
+      builder: (context, answer) {
+        final rows = rowsOf(answer['data']);
+        if (rows.isEmpty) return ProseText(strings('legal.source.looksNone'));
+        final cut = !_all && rows.length > _first + 1;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final row in cut ? rows.take(_first) : rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      isolated(formatsOf(context).dateTime(row['checked_at'] as String?)),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    ProseText(
+                      saidOf(strings, row['said']) ?? '',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            if (cut)
+              LinkText(
+                strings('legal.source.looksAll', {'n': formatsOf(context).count(rows.length)}),
+                onTap: () => setState(() => _all = true),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

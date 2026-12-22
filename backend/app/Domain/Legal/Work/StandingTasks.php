@@ -81,21 +81,18 @@ final class StandingTasks
         ];
 
         return DB::transaction(function () use ($standing, $said, $by): array {
-            $before = $standing === null ? [] : $standing->only(array_keys($said));
+            $before = $standing?->getAttributes() ?? [];
             $standing ??= new LegalStandingTask;
             $standing->forceFill($said)->save();
 
-            $changes = [];
-
-            foreach ($said as $field => $value) {
-                if (! array_key_exists($field, $before) || $before[$field] !== $value) {
-                    $changes[$field] = ['before' => $before[$field] ?? null, 'after' => $value];
-                }
-            }
-
-            $this->audit->log($before === [] ? 'legal.standing_task_set' : 'legal.standing_task_changed', $standing, $changes, [
-                'legal_entity_id' => (int) $standing->legal_entity_id,
-            ], $by, companyId: $standing->company_id === null ? null : (int) $standing->company_id);
+            // What the task is called and says is read where the task is, by whoever may open it.
+            $this->audit->logChange(
+                $before === [] ? 'legal.standing_task_set' : 'legal.standing_task_changed',
+                $standing,
+                $before,
+                $by,
+                unsaid: ['title', 'detail'],
+            );
 
             return [$standing->refresh(), []];
         });
@@ -104,10 +101,9 @@ final class StandingTasks
     public function remove(LegalStandingTask $standing, User $by): void
     {
         DB::transaction(function () use ($standing, $by): void {
-            $this->audit->log('legal.standing_task_removed', $standing, [
-                'title' => ['before' => $standing->title, 'after' => null],
-            ], ['legal_entity_id' => (int) $standing->legal_entity_id], $by,
-                companyId: $standing->company_id === null ? null : (int) $standing->company_id);
+            $this->audit->log('legal.standing_task_removed', $standing, context: [
+                'cadence' => $standing->cadence, 'assigned_to' => $standing->assigned_to,
+            ], actor: $by);
 
             $standing->delete();
         });

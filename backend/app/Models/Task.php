@@ -102,6 +102,9 @@ class Task extends Model
      */
     public const NAMES_PARTIES = [self::RISK_CORRECTIVE_ACTION, self::AUDIT_REMEDIATION, self::CORRESPONDENCE_ACTION];
 
+    /** The kinds that end with a decision on what they are about, and are not ticked off a list. */
+    public const CLOSES_WITH_ITS_SUBJECT = [self::SOURCE_REVIEW];
+
     /** The kinds the database refuses to leave unassigned. */
     public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION];
 
@@ -162,22 +165,22 @@ class Task extends Model
 
     public function assignee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_to');
+        return $this->belongsTo(User::class, 'assigned_to')->withTrashed();
     }
 
     public function assigner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assigned_by');
+        return $this->belongsTo(User::class, 'assigned_by')->withTrashed();
     }
 
     public function completer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'completed_by');
+        return $this->belongsTo(User::class, 'completed_by')->withTrashed();
     }
 
     public function creator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** What was filed to show the work was done, where a document was. */
@@ -317,6 +320,32 @@ class Task extends Model
         }
 
         return $this->target_on->toDateString() > $statutory;
+    }
+
+    /**
+     * What it is called, in both languages. A changed text goes by the name of its source; the rest
+     * were typed once, in whichever language that person works in.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public function called(): array
+    {
+        $source = $this->kind === self::SOURCE_REVIEW && $this->subject instanceof LegalSourceChange ? $this->subject->source : null;
+
+        return ['en' => (string) $this->title, 'ar' => (string) ($source?->name_ar ?? $this->title)];
+    }
+
+    /**
+     * With what it is about, and what that needs to say its own name.
+     *
+     * @param  Builder<Task>  $query
+     */
+    public function scopeWithSubjectNamed(Builder $query): Builder
+    {
+        return $query->with(['subject' => static fn (MorphTo $subject): MorphTo => $subject->morphWith([
+            LegalSourceChange::class => ['source'],
+            LegalObligation::class => ['rule'],
+        ])]);
     }
 
     /** @param  Builder<Task>  $query */

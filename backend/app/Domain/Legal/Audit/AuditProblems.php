@@ -41,6 +41,10 @@ final class AuditProblems
             'هذه فترة أطول من أن يُجاب عنها دفعة واحدة. اختر {of} شهراً على الأكثر، أو افحص السنوات السابقة.',
         ],
 
+        'not_every_company_is_open' => [
+            'This reads the books of every company of this legal entity, and you do not hold all of them.',
+            'يقرأ هذا دفاتر كل شركات هذا الكيان القانوني، وليست كلها ضمن صلاحيتك.',
+        ],
         'unknown_frequency' => ['Choose months, quarters or years.', 'اختر أشهراً أو أرباعاً أو سنوات.'],
         'window_ends_before_it_starts' => ['The last day comes before the first.', 'اليوم الأخير يسبق اليوم الأول.'],
         'too_many_periods' => [

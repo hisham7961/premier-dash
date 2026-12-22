@@ -8,7 +8,8 @@
  * Approving does not carry the act out. The sentence that says so is the server's and stands above
  * the list, for whoever approves a rule and then wonders why it is not in force.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import ApprovalDialog from '../../components/legal/ApprovalDialog.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
@@ -22,9 +23,12 @@ import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
+const route = useRoute();
 
 const status = ref('pending');
-const open = ref(null);
+/** A notice and the reader's own list of work each open the request they are about. */
+const open = ref(Number(route.query.request) || null);
+watch(() => route.query.request, (request) => { if (request) open.value = Number(request); });
 
 /*
  * A company's request is in the queue only while that company is in the selection, so the queue is

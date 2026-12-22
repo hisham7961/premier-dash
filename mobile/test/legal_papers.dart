@@ -146,6 +146,7 @@ Json paperRow([Json over = const {}]) => {
   'legal_hold_reason_withheld': false,
   'legal_hold_at': null,
   'retain_until': null,
+  'removal_waits_for': null,
   'bytes_discarded_at': null,
   'bytes_available': true,
   'may_download': true,
@@ -174,6 +175,7 @@ Json papers(List<Json> rows, {Json summary = const {}, Json meta = const {}}) =>
     'last_page': 1,
     'withheld_count': 0,
     'not_searched_count': 0,
+    'without_words_count': 0,
     'parties_visible': true,
     'summary': {
       'total': rows.length,
@@ -220,6 +222,7 @@ Json readValue([Json over = const {}]) => {
   'cited_section': null,
   'decided_by': null,
   'decided_at': null,
+  'rejection_reason': null,
   ...over,
 };
 
@@ -251,6 +254,8 @@ Json paper([Json over = const {}]) => {
   'data': {
     ...paperRow(),
     'legal_hold_by': null,
+    'retirement': null,
+    'past_holds': <Json>[],
     'renewal': null,
     'version_chain': [
       {

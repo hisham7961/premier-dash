@@ -38,9 +38,10 @@ const facts = computed(() => {
             }),
         },
         { key: 'read', label: t('legal.document.about.readAt'), value: reading.value ? formatDate(reading.value.read_at, locale.value) : null },
-        { key: 'storage', label: t('legal.document.about.storage'), value: t(paper.encrypted_at_rest ? 'legal.document.about.sealed' : 'legal.document.about.unsealed') },
+        // A file that was removed is not stored in any way.
+        paper.encrypted_at_rest !== null && { key: 'storage', label: t('legal.document.about.storage'), value: t(paper.encrypted_at_rest ? 'legal.document.about.sealed' : 'legal.document.about.unsealed') },
         { key: 'sha256', label: t('legal.document.about.fingerprint', { name: isolate('SHA-256') }), value: paper.sha256, mono: true },
-    ];
+    ].filter(Boolean);
 });
 </script>
 
@@ -50,7 +51,7 @@ const facts = computed(() => {
     <template v-else>
       <p v-if="document.file.readable" class="line">{{ document.file.sentence }}</p>
       <p v-if="document.file.readable && document.values.length === 0" class="line">{{ t('legal.document.values.none') }}</p>
-      <p v-if="document.scan_state !== 'quarantined'" class="line">{{ document.file.scan.sentence }}</p>
+      <p v-if="document.file.scan && document.scan_state !== 'quarantined'" class="line">{{ document.file.scan.sentence }}</p>
       <p v-if="reading?.truncated" class="line">{{ t('legal.document.about.cut') }}</p>
       <FactList :facts="facts" />
       <div v-if="document.same_file_as.length > 0" class="same">

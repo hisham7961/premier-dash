@@ -91,6 +91,7 @@ function open(dialog, row) {
           <template v-else>{{ t('legal.document.values.withheld') }}</template>
         </template>
         <p v-if="apart(row)" class="line">{{ isolateFigures(apart(row)) }}</p>
+        <p v-if="row.rejection_reason && !row.quote_withheld" class="line"><bdi>{{ row.rejection_reason }}</bdi></p>
         <p v-if="row.decided_at" class="line">{{ isolateFigures(decided(row)) }}</p>
         <RefusalNote v-if="acting === row.id" class="refused" :reasons="refusals" />
         <template v-if="row.state === 'proposed' && mayDecide(row)" #acts>

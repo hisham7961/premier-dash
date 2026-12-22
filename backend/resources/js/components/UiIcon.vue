@@ -71,6 +71,7 @@ const PATHS = {
     stop: ['M7.5 7.5h9v9h-9z'],
     speaker: ['M4.5 9.5h3l4-3.2v11.4l-4-3.2h-3z', 'M15.2 9.4a3.6 3.6 0 0 1 0 5.2', 'M17.8 7a7.2 7.2 0 0 1 0 10'],
     close: ['M6.5 6.5l11 11', 'M17.5 6.5l-11 11'],
+    check: ['M5 12.5l4.5 4.5L19 7.5'],
     menu: ['M4.5 7h15', 'M4.5 12h15', 'M4.5 17h15'],
     audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
 
@@ -135,6 +136,8 @@ const PATHS = {
     // Three sliders: the settings of one thing, not of the application.
     sliders: ['M4 7.6h8.4', 'M16.4 7.6H20', 'M14.4 5.4v4.4', 'M4 16.4h4.4', 'M12.4 16.4H20', 'M10.4 14.2v4.4'],
     plus: ['M12 5.2v13.6', 'M5.2 12h13.6'],
+    // A tick on its own: a part somebody went through.
+    check: ['M5.4 12.6l4.4 4.4 8.8-9.8'],
     // One chevron, pointing the way the page reads. Rotated for the other direction and
     // mirrored in Arabic by whatever draws it — see `DashboardWidget.vue`.
     chevron: ['M9.6 5.2 16.4 12l-6.8 6.8'],

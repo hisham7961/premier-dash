@@ -190,7 +190,8 @@ final class ScenarioCashFlowTest extends TestCase
         $this->supersedeApprovedRule($rules['customs.duty'], ['rate' => '9', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], effectiveFrom: '2026-03-01');
         $this->statement($author, $id)->assertStatus(422)->assertJsonPath('problems', ['a_pinned_rule_version_is_no_longer_in_force'])->assertJsonPath('details.0.code', 'a_pinned_rule_version_is_no_longer_in_force');
 
-        // One about an entity whose company is not in this statement.
+        // One about an entity whose company is not in this statement is not there, as it is nowhere
+        // else in the centre while that company is not selected.
         $elsewhere = $this->entityIn('Second Entity', $this->home, $this->otherCompanyId, 'KWD');
         $both = $this->treasurer(companies: [$this->companyId, $this->otherCompanyId]);
         $about = $this->saved($both, LegalScenarioType::NEW_ACTIVITY, ['jurisdiction_ids' => [$this->home->id], 'activity_codes' => ['trading']], ['legal_entity_id' => $elsewhere->id], '?companies=all');

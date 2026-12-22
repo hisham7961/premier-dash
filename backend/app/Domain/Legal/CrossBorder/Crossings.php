@@ -308,7 +308,7 @@ final class Crossings
             ->selectRaw("id, {$direction} as direction", [$home, $home])
             ->where(static fn ($q) => $q
                 ->whereNotNull('fact_id')
-                ->orWhereRaw('supplier_country IS NULL OR customer_country IS NULL OR supplier_country <> customer_country'));
+                ->orWhereRaw('(supplier_country IS NULL OR customer_country IS NULL OR supplier_country <> customer_country)'));
 
         return $this->invoices($companies, $from, $to)
             ->joinSub($crossings, 'crossings', 'crossings.id', '=', 'invoices.id');

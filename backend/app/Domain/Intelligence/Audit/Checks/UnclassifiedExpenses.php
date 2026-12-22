@@ -101,14 +101,15 @@ final class UnclassifiedExpenses extends CompanyCheck
                     // set of accounts, and belongs to whichever of them was read first.
                     ->whereColumn('c.accounting_account_id', 'l.accounting_account_id'))
                 ->groupBy('a.id', 'a.odoo_id', 'a.code', 'a.name', 'l.company_currency_code')
-                ->selectRaw('a.id as record_id, a.odoo_id, a.code as reference, max(l.date) as on_date')
+                ->selectRaw("a.id as record_id, a.odoo_id, concat_ws(' ', a.code, a.name) as reference, max(l.date) as on_date")
                 ->selectRaw('sum(l.balance::numeric) as amount, l.company_currency_code as currency')
-                ->selectRaw("a.name as account, count(*) as lines, string_agg(distinct to_char(l.date, 'YYYY-MM'), ',') as months"),
+                ->selectRaw("count(*) as lines, string_agg(distinct to_char(l.date, 'YYYY-MM'), ',') as months"),
                 static fn (object $row): array => [
                     'values' => [
-                        Fact::text('Account', 'الحساب', $row->account),
-                        Fact::money('Posted in this period', 'المُرحَّل في هذه الفترة', $row->amount, (string) $row->currency),
+                        Fact::money('Posted', 'المُرحَّل', $row->amount, (string) $row->currency),
                         Fact::count('Lines', 'السطور', $row->lines),
+                        Fact::date('From', 'من', $books->from()),
+                        Fact::date('To', 'إلى', $books->to()),
                     ],
                 ], monthsAreListed: true)
             ->result($examined, ['expense_accounts_examined' => $examined], [self::unjudged(

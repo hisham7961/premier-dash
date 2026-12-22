@@ -10,8 +10,6 @@ declare(strict_types=1);
  * where something is stopped over a breach, the rule. None names the record.
  */
 return [
-    'no_rule_named' => 'no named rule',
-
     'reason' => [
         'proceeded' => [
             'none' => 'Nothing on record concerns this operation.',
@@ -38,6 +36,7 @@ return [
         'held' => [
             'every_time' => 'The policy “:policy” asks for a second person every time. This is waiting for somebody who may release it.',
             'violation' => 'The policy “:policy” holds this while an established breach of :rule is on record. It is waiting for somebody who may release it.',
+            'violation_of_no_named_rule' => 'The policy “:policy” holds this while an established breach is on record. It is waiting for somebody who may release it.',
             'suspected' => 'The policy “:policy” holds this while a possible breach is being looked into. It is waiting for somebody who may release it.',
             'evidence_missing' => 'The policy “:policy” holds this because a duty has nothing on record to show it was met. That is a gap in the file and not a breach. It is waiting for somebody who may release it.',
             'rule_stale' => 'The policy “:policy” rests on :rule, which can no longer be relied on, and holds this until somebody has looked. It is waiting for somebody who may release it.',
@@ -109,9 +108,10 @@ return [
         'custom_report' => 'Custom report',
         'compliance_report' => 'Compliance report',
         'audit_findings' => 'Findings of the books audit',
-        'transfer_pricing_workpaper' => 'Transfer pricing workpaper',
+        'transfer_pricing_workpaper' => 'Transfer pricing file',
         'closing_package' => 'Closing package',
         'filing_document' => 'Document of a filing',
+        'tax_workpaper' => 'Tax workpaper',
     ],
 
     'what' => [
@@ -230,14 +230,14 @@ return [
             'what_the_policy_says_it_does_then' => 'It is what the policy says it does in this situation.',
         ],
         'closer_by' => [
-            'scope' => 'closer to this entity',
+            'scope' => 'is closer to this entity',
             'rule_version' => 'names the rule',
             'violation_type' => 'names the kind of breach',
             'severity' => 'names a narrower severity',
             'activity' => 'names the activity',
             'jurisdiction' => 'names a nearer place',
             'operation' => 'names the operation',
-            'equally_close' => 'equally close, and firmer or older',
+            'equally_close' => 'is equally close, and firmer or older',
         ],
         'release_kind' => [
             'override' => 'Override',

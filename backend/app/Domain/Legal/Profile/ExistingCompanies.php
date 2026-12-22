@@ -169,13 +169,13 @@ final class ExistingCompanies
         }
 
         // Every table that keeps something of a company's, found by its column, so that one added
-        // later is asked too.
+        // later is asked too. The audit trail says that it was brought in, and is never taken back.
         $tables = DB::table('information_schema.columns')
             ->join('information_schema.tables', static fn ($join) => $join
                 ->on('tables.table_name', '=', 'columns.table_name')->on('tables.table_schema', '=', 'columns.table_schema'))
             ->where('columns.table_schema', 'public')->where('tables.table_type', 'BASE TABLE')
             ->where('columns.column_name', 'legal_entity_id')
-            ->whereNotIn('columns.table_name', ['legal_entity_companies', 'legal_onboardings', 'user_legal_entity_access'])
+            ->whereNotIn('columns.table_name', ['legal_entity_companies', 'legal_onboardings', 'user_legal_entity_access', 'audit_logs'])
             ->pluck('columns.table_name');
 
         return $tables->contains(static fn (string $table): bool => DB::table($table)->where('legal_entity_id', $entity->id)->exists());

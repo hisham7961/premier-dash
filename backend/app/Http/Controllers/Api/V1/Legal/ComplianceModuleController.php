@@ -19,6 +19,7 @@ use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
+use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\ComplianceRequirement;
@@ -167,9 +168,8 @@ class ComplianceModuleController extends Controller
             ],
             'meta' => [
                 'absence_note' => __('legal.modules_absence_is_not_compliance'),
-                'held_states' => array_map(static fn (string $state, array $words): array => [
-                    'value' => $state, 'label' => $words['en'], 'label_ar' => $words['ar'],
-                ], array_keys(RequiredVersusHeld::stateLabels()), array_values(RequiredVersusHeld::stateLabels())),
+                'held_states' => self::choices(RequiredVersusHeld::stateLabels()),
+                'requirement_statuses' => self::choices(RequirementVocabulary::statusLabels()),
             ],
         ]);
     }

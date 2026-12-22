@@ -10,6 +10,7 @@ use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Intelligence\Audit\DeductionLaw;
 use App\Domain\Intelligence\Audit\DeductionRule;
 use App\Domain\Intelligence\Audit\DeductionRules;
 use App\Domain\Intelligence\Audit\RelatedParties;
@@ -42,9 +43,16 @@ final class EveryCheckIsolationTest extends AuditTestCase
 
         $this->app->instance(DeductionRules::class, new class implements DeductionRules
         {
-            public function inForce(int $companyId, string $on): array
+            public function during(int $companyId, string $from, string $to): DeductionLaw
             {
-                return [new DeductionRule(77, [ExpenseCategory::RENT], ['en' => 'Invented requirement.', 'ar' => 'شرط مُختلَق.'])];
+                return new DeductionLaw([new DeductionRule(
+                    77,
+                    ['en' => 'Invented rule', 'ar' => 'قاعدة مُختلَقة'],
+                    ExpenseCategory::RENT,
+                    ['en' => 'Invented requirement.', 'ar' => 'شرط مُختلَق.'],
+                    null,
+                    [[$from, $to]],
+                )]);
             }
         });
     }

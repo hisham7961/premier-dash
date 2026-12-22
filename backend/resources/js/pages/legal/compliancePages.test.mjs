@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
 import {
-    UNDECIDED, WORDS, area, areaPage, areas, choices, closedArea, dueItem, dueItems, permit, permits, recordPage, records, refusal, requirement, requirementPage, requirements,
+    UNDECIDED, WORDS, area, areaPage, areas, choices, closedArea, country, dueItem, dueItems, permit, permits, recordPage, records, refusal, requirement, requirementPage, requirements,
 } from '../../testing/compliance.mjs';
 
 const OF = '/legal/entities/1';
@@ -105,6 +105,30 @@ test('an area sets what is required beside what is held, and lists its entries w
         assert.equal(linkTo(page, 'Storage permit').props.href, '/legal/controls/licences_permits/requirements/2?entity=1');
         assert.equal(linkTo(page, 'Example Gazette'), undefined);
         assert.match(text, /Example Gazette, Article 4/, 'a duty of law says where it is written');
+    });
+});
+
+/** Four markets: one with rules, one nobody has looked into, one still in draft and one nobody has verified. */
+const markets = [
+    country('Kuwait', 'الكويت', { rows: [requirement({ status: 'met' }), requirement({ id: 3, status: 'not_met' }), requirement({ id: 4 }), requirement({ id: 5, source_class: 'contract' })] }),
+    country('Germany', 'ألمانيا', { state: 'no_approved_rule_version', drafts: 12, rows: [requirement({ id: 6, source_class: 'contract', status: 'met' })] }),
+    country('France', 'فرنسا'),
+    country('Oman', 'عُمان', { state: 'market_not_verified' }),
+    country('Bahrain', 'البحرين', { state: 'approved_versions_disagree', rows: [requirement({ id: 7, status: 'met' })] }),
+];
+
+test('each market says what it asks for, and one nobody has a rule for is not left out', async () => {
+    const page = { panels: ['markets'], follows_the_market: true, coverage: markets };
+
+    await look('/legal/controls/licences_permits', areaAnswers({ page }), {}, async (at) => {
+        const text = at.text();
+
+        assert.match(text, /Kuwait\nLaw ?1 of 3 met ?Not assessed: 1 ?Not met: 1\nContract ?0 of 1 met/, 'a law and a contract are never one figure');
+        assert.match(text, /Germany\nContract ?1 of 1 met ?\nNo approved rule covers this market, so what its law asks is not known\. Drafts waiting for approval: 12\./, 'a contract that is met says nothing about the law');
+        assert.match(text, /France\nApproved rules cover this market\. Nothing has been listed from them yet\./);
+        assert.match(text, /Oman\nNobody has verified that the business sells here, so its rules are not applied\./);
+        assert.match(text, /Bahrain\nLaw ?1 of 1 met ?\nTwo approved versions of one rule are both in force today, so nothing is concluded from either\./);
+        assert.equal(times(text, 'Germany'), 1, 'the same thing is not said twice on the page');
     });
 });
 
@@ -309,7 +333,229 @@ test('a comparison that reached no list is not a clear result, and no name is ev
     });
 });
 
+/* ── Workflows ────────────────────────────────────────────────────────────────────────── */
+
+const workflowTool = area({ key: 'compliance_workflows', label: 'Workflows', label_ar: 'مسارات العمل', panels: ['workflows'], record_kinds: [] });
+const workflowWords = {
+    recurrences: [], run_states: [{ value: 'running', label: 'Under way', label_ar: 'جارٍ' }],
+    step_states: [{ value: 'waiting', label: 'Not its turn yet', label_ar: 'لم يحن دورها' }, { value: 'current', label: 'Now', label_ar: 'الآن' }],
+};
+const duty = { id: 9, rule_title: 'Quarterly return', rule_title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31' };
+const step = (id, title, titleAr, state, over = {}) => ({
+    id, position: id, title, title_ar: titleAr, detail: null, state, due_on: '2026-12-25', due_offset_days: 3, owner: null, evidence_wanted: null, needs_approval: false,
+    evidence: [], note: null, carried_out_by: null, carried_out_at: null, approval: null, done_at: null, ...over,
+});
+const runOf = (id, about) => ({
+    id, state: 'running', started_on: '2026-12-22', period: null, ended_at: null, done: 0, of: 2, about,
+    now: { title: 'Gather the figures', title_ar: 'جمع الأرقام', due_on: '2026-12-25', overdue: false },
+});
+const forDuty = { subject: 'obligation', id: 9, module: null, title: 'Quarterly return', title_ar: 'الإقرار الربعي', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
+const outOfSight = { subject: 'record', id: null, module: null, title: '•••', title_ar: '•••', period_start: null, period_end: null, withheld: true };
+const workflowAnswers = (under) => ({
+    [`${OF}/compliance-modules/compliance_workflows`]: areaPage({ ...workflowTool, requirements: {}, entries: {}, waiting: {} }),
+    [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    '/legal/obligations': { data: [duty] },
+    [`${OF}/compliance-workflows`]: () => ({
+        data: [{
+            id: 2, module: 'licences_permits', title: 'Before a return', title_ar: 'قبل الإقرار', purpose: null, status: 'active', recurrence: null, starts_on: null, owner: null,
+            steps: [step(1, 'Gather the figures', 'جمع الأرقام', 'waiting')], running: under().length, runs: under(),
+        }],
+        meta: { legal_entity_id: 1, words: workflowWords },
+    }),
+    [`${OF}/compliance-workflows/runs/4`]: {
+        data: { ...runOf(4, forDuty), stopped_because: null, workflow: { id: 2, title: 'Before a return', title_ar: 'قبل الإقرار' }, steps: [step(1, 'Gather the figures', 'جمع الأرقام', 'current'), step(2, 'Have them read', 'مراجعتها', 'waiting', { evidence_wanted: 'The signed summary' })] },
+        meta: { legal_entity_id: 1, words: workflowWords },
+    },
+});
+
+test('a workflow is started for one duty, counted from a day, and says which duty it is for', async () => {
+    let under = [];
+
+    await look('/legal/controls/compliance_workflows', {
+        ...workflowAnswers(() => under), [`POST ${OF}/compliance-workflows/2/runs`]: () => { under = [runOf(4, forDuty)]; return { data: { ...under[0], steps: [] } }; },
+    }, {}, async (page) => {
+        await page.click('Start it');
+        await page.fill('The duty it is for', '9');
+        assert.match(page.text(), /Left empty, it counts from today\./);
+        await page.fire(page.all('button').findLast((button) => button.text().trim() === 'Start it'), 'click');
+
+        assert.deepEqual(page.asked.find(({ method }) => method === 'POST').body, { legal_obligation_id: 9, started_on: null });
+        assert.match(page.text(), /For Quarterly return, Oct 1 – Dec 31, 2026/);
+        assert.match(page.text(), /Asks for: The signed summary/, 'its steps are open');
+    });
+});
+
+test('a workflow about something in a closed area says so and names nothing', async () => {
+    await look('/legal/controls/compliance_workflows', workflowAnswers(() => [runOf(5, outOfSight)]), {}, async (page) => {
+        assert.match(page.text(), /For something in an area you may not open/);
+        assert.doesNotMatch(page.text(), /•••/);
+    });
+});
+
+/* ── Reports ──────────────────────────────────────────────────────────────────────────── */
+
+const column = (key, type, label, labelAr) => ({ key, type, label, label_ar: labelAr });
+const reportColumns = [column('title', 'text', 'Requirement', 'المتطلب'), column('status', 'text', 'Status', 'الحالة'), column('due_on', 'date', 'Due', 'الموعد')];
+const reportsArea = area({ key: 'compliance_reports', label: 'Reports', label_ar: 'التقارير', panels: ['reports'], record_kinds: [] });
+const reportAnswers = ({ saved = [], meta = {}, entities = [] } = {}) => ({
+    [`${OF}/compliance-modules/compliance_reports`]: areaPage({ ...reportsArea, requirements: {}, entries: {}, waiting: {} }),
+    '/legal/compliance-modules': areas(reportsArea), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    [`${OF}/compliance-reports`]: {
+        data: {
+            reports: [
+                { key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is required.', about_ar: 'ما هو مطلوب.', columns: [...reportColumns, column('jurisdiction', 'text', 'Country', 'الدولة')], statuses: WORDS.statuses, period: 'Only what falls due in the period.', period_ar: 'ما يستحق خلال الفترة فقط.', counts_documents: true },
+                { key: 'dates', label: 'Dates to meet', label_ar: 'مواعيد', about: 'What falls due.', about_ar: 'ما يستحق.', columns: reportColumns, statuses: [], period: 'Only dates inside the period.', period_ar: 'المواعيد الواقعة ضمن الفترة فقط.', counts_documents: false },
+            ],
+            saved,
+        },
+        meta: { formats: ['csv'], entities, documents: [{ value: 'with', label: 'With documents', label_ar: 'لها مستندات' }, { value: 'without', label: 'Without any document', label_ar: 'بلا أي مستند' }] },
+    },
+    [`${OF}/compliance-reports/requirements`]: {
+        data: { dataset: 'requirements', columns: reportColumns, rows: [[{ en: 'Keep a register', ar: 'الاحتفاظ بسجل' }, { en: 'Not assessed', ar: 'لم يُقيَّم' }, '2027-01-31']] },
+        meta: { legal_entity_id: 1, total: 1, page: 1, per_page: 50, pages: 1, withheld: 2, undated: 1, ...meta },
+    },
+    [`${OF}/compliance-reports/dates`]: {
+        data: { dataset: 'dates', columns: reportColumns, rows: [] }, meta: { legal_entity_id: 1, total: 0, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 },
+    },
+});
+
+test('a report is narrowed on the page, says what it had to leave out, and is kept as it was asked', async () => {
+    await look('/legal/controls/compliance_reports', { ...reportAnswers(), [`POST ${OF}/compliance-reports/saved`]: { data: {} } }, {}, async (page) => {
+        const asked = () => page.asked.filter(({ path }) => path === `${OF}/compliance-reports/requirements`);
+
+        assert.match(page.text(), /1 line carries no day that would place it in the period, and is left out\./);
+        assert.match(page.text(), /2 lines are withheld from you\./);
+        assert.doesNotMatch(page.text(), /Only what falls due in the period\./, 'said once a period is chosen, and not before');
+        assert.doesNotMatch(page.text(), /Other legal entities/, 'there is nobody to add');
+
+        await page.fill('Documents', 'without');
+        await page.fill('From', '2027-04-01');
+        await page.fill('Until', '2027-06-30');
+        assert.match(page.text(), /Only what falls due in the period\./);
+        assert.deepEqual(['documents', 'from', 'to'].map((key) => asked().at(-1).query.get(key)), ['without', '2027-04-01', '2027-06-30']);
+
+        await page.click('Keep this report');
+        await page.fill('Name', 'Second quarter');
+        await page.click('Save');
+        const kept = page.asked.find(({ method }) => method === 'POST').body;
+        assert.deepEqual([kept.dataset, kept.name, kept.documents, kept.from, kept.to], ['requirements', 'Second quarter', 'without', '2027-04-01', '2027-06-30']);
+
+        // A period that ends before it begins is said to be one, and shows no list as its answer.
+        const before = asked().length;
+        await page.fill('Until', '2027-03-01');
+        assert.match(page.text(), /This day comes before the first one\./);
+        assert.doesNotMatch(page.text(), /Keep a register/);
+        assert.ok(asked().slice(before).every(({ query }) => query.get('to') !== '2027-03-01'), 'the server is not asked for it');
+        assert.equal(page.all('button').find((button) => button.text().trim() === 'CSV').props.disabled, true);
+    });
+});
+
+test('another report is not asked about a country or papers it knows nothing of', async () => {
+    await look('/legal/controls/compliance_reports', reportAnswers(), {}, async (page) => {
+        await page.fill('Country', '1');
+        await page.fill('Documents', 'with');
+        await page.fill('From', '2027-04-01');
+        await page.fill('Report', 'dates');
+
+        // Left on, a choice whose field has gone would empty the list and nobody could see why.
+        const { query } = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/dates`).at(-1);
+        assert.deepEqual([query.get('jurisdiction_id'), query.get('documents'), query.get('from')], [null, null, '2027-04-01']);
+        assert.doesNotMatch(page.text(), /Country/);
+    });
+});
+
+test('a kept report asks again exactly what it was kept with', async () => {
+    const saved = [{ id: 4, name: 'Second quarter', dataset: 'requirements', columns: ['title', 'due_on'], filters: { from: '2027-04-01', to: '2027-06-30', documents: 'with' }, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' }];
+
+    await look('/legal/controls/compliance_reports', reportAnswers({ saved }), { permissions: ['legal.view'] }, async (page) => {
+        await page.click('Second quarter');
+        const { query } = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/requirements`).at(-1);
+        assert.deepEqual([query.get('from'), query.get('to'), query.get('documents'), query.get('status')], ['2027-04-01', '2027-06-30', 'with', null]);
+        assert.ok(!buttons(page).some((one) => one === 'Keep this report' || one === 'Remove' || one === 'CSV'), 'a reader neither keeps, removes nor downloads');
+    });
+});
+
+test('a report about several entities is asked at their own address and says whose each line is', async () => {
+    const [first, second] = [{ en: 'Example Trading LLC', ar: 'شركة المثال' }, { en: 'Example Second LLC', ar: 'شركة المثال الثانية' }];
+    const answers = {
+        ...reportAnswers({
+            entities: [{ id: 2, label: second.en, label_ar: second.ar }],
+            saved: [
+                { id: 4, name: 'Both of us', dataset: 'dates', columns: ['title', 'status', 'due_on'], filters: { entities: [1, 2] }, entities_left_out: 0, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' },
+                { id: 5, name: 'The whole group', dataset: 'dates', columns: ['title'], filters: {}, entities_left_out: 2, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' },
+            ],
+        }),
+        '/legal/compliance-reports/dates': {
+            data: {
+                dataset: 'dates', columns: [column('entity', 'text', 'Legal entity', 'الكيان القانوني'), ...reportColumns],
+                rows: [[first, { en: 'Early permit', ar: 'تصريح أول' }, null, '2027-01-10'], [second, { en: 'Later permit', ar: 'تصريح لاحق' }, null, '2027-01-20']],
+            },
+            meta: { legal_entity_ids: [1, 2], total: 2, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 },
+        },
+        [`POST ${OF}/compliance-reports/saved`]: { data: {} },
+    };
+
+    await look('/legal/controls/compliance_reports', answers, {}, async (page) => {
+        const together = () => page.asked.filter(({ path }) => path === '/legal/compliance-reports/dates');
+        assert.match(page.text(), /It also covers 2 legal entities that are not open to you\./);
+        assert.equal(together().length, 0, 'nobody asked about another entity yet');
+
+        await page.click('Both of us');
+        assert.deepEqual(together().at(-1).query.getAll('entities[]'), ['1', '2']);
+        assert.match(page.text(), /Legal entity[\s\S]*Example Trading LLC[\s\S]*Early permit[\s\S]*Example Second LLC[\s\S]*Later permit/);
+
+        await page.click('Keep this report');
+        await page.fill('Name', 'Ours');
+        await page.click('Save');
+        assert.deepEqual(page.asked.find(({ method }) => method === 'POST').body.entities, [1, 2]);
+
+        // Taken out again, the question is this entity's own and goes to its own address.
+        const before = together().length;
+        page.fire(page.all('button').find((one) => /Remove .*Example Second LLC/.test(one.props['aria-label'] ?? '')), 'click');
+        await page.settle();
+        assert.equal(together().length, before);
+        const alone = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/dates`).at(-1);
+        assert.deepEqual(alone.query.getAll('entities[]'), [], 'an empty list would name no entity at all');
+    });
+});
+
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── What legal work costs ────────────────────────────────────────────────────────────── */
+
+const costs = area({ key: 'legal_cost_forecast', label: 'Legal costs', label_ar: 'التكاليف القانونية', panels: ['cost'], record_kinds: [], required_permission: 'legal.view_financial_exposure' });
+const kwd = (value, over = {}) => ({ state: 'ok', value, currency: 'KWD', decimals: 3, ...over });
+const costAnswers = (forecast) => ({
+    [`${OF}/compliance-modules/legal_cost_forecast`]: areaPage({ ...costs, requirements: {}, entries: {}, waiting: {} }), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    [`${OF}/legal-costs`]: { data: { currency: 'KWD', window: { from: '2026-01-01', to: '2026-12-22' }, incurred: kwd('18196.250'), committed: kwd('320.000'), forecast }, meta: { horizon_months: 3 } },
+    [`${OF}/legal-cost-entries`]: { data: [], meta: { total: 0, page: 1, per_page: 50, pages: 1, categories: [], states: [] } },
+});
+const estimated = kwd('2100.000', {
+    state: 'estimated', basis: 'Worked out from ten recorded months.', basis_ar: 'محسوب من عشرة أشهر مسجَّلة.',
+    meta: {
+        method: 'naive',
+        methods_considered: [
+            { method: 'linear_trend', label: 'Straight-line trend', label_ar: 'الاتجاه الخطي', accuracy: { mae: null, reason: 'Too few months to hold any back.', reason_ar: 'الأشهر أقل من أن يُحجز بعضها للاختبار.' } },
+            { method: 'naive', label: 'Last value repeated', label_ar: 'تكرار آخر قيمة', accuracy: { mae: '20.0000' } },
+        ],
+    },
+});
+
+test('an estimate of costs says which methods were tried, how wrong each has been, or why it was not tried', async () => {
+    await look('/legal/controls/legal_cost_forecast', costAnswers(estimated), {}, async (page) => {
+        const text = page.text();
+
+        // The one used first, then the others with why each was not.
+        assert.match(text, /Methods considered[^]*Last value repeated ?Used[^]*20\.000[^]*Straight-line trend ?Too few months to hold any back\./);
+    });
+
+    // With too short a record there is no estimate, and so no method to defend.
+    const none = { state: 'unavailable', value: null, reason: 'insufficient_history', detail: 'Four months in a row are needed.', detail_ar: 'المطلوب أربعة أشهر متتالية.' };
+    await look('/legal/controls/legal_cost_forecast', costAnswers(none), {}, async (page) => {
+        assert.match(page.text(), /Four months in a row are needed\./);
+        assert.doesNotMatch(page.text(), /Methods considered/);
+    });
+});
 
 test('in Arabic every page keeps its figures in place and uses the server\'s Arabic words', async () => {
     const rows = [requirement({ due_on: '2027-01-31' }), requirement({ id: 4, source_class: 'platform_rule' }), requirement({ id: 6, source_class: 'internal_policy', status: 'met' })];
@@ -322,6 +568,10 @@ test('in Arabic every page keeps its figures in place and uses the server\'s Ara
 
     await read('/legal/controls', landing({ modules: [area({ entries: { live: 12, expired: 3 }, requirements: { unknown: 2 } })], due: dueItems([dueItem()]), asked: requirements(...rows) }), [/الرخص والتصاريح/, /قانون/, /قاعدة منصة/]);
     await read('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1 } })], held: [missing] }, rows, due: dueItems([dueItem()]) }), [/تصريح تخزين/, /غير موجود/]);
+    await read('/legal/controls/licences_permits', areaAnswers({ page: { panels: ['markets'], follows_the_market: true, coverage: markets } }), [/ألمانيا\n.*\nلا توجد قاعدة معتمدة تغطي هذا السوق/, /مسودات تنتظر الاعتماد: 12/]);
+    await read('/legal/controls/compliance_reports', reportAnswers({ meta: { undated: 12 } }), [/12 سطراً لا تحمل تاريخاً/, /سطران محجوبان عنك/]);
+    await read('/legal/controls/compliance_workflows', workflowAnswers(() => [runOf(4, forDuty)]), [/يخص الإقرار الربعي، /, /جمع الأرقام/]);
+    await read('/legal/controls/legal_cost_forecast', costAnswers(estimated), [/الاتجاه الخطي/, /الأشهر أقل من أن يُحجز بعضها للاختبار/]);
     await read('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: recordPage({ missing: ['permit_number'] }) }, [/الرخصة التجارية 2026/, /رقم التصريح/]);
     await read('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ due_on: '2027-01-31' }) }, [/حيازة تصريح تخزين/, /الجريدة التجريبية/]);
 });

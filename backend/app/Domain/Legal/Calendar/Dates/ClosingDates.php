@@ -8,6 +8,7 @@ use App\Domain\Legal\Calendar\CalendarEntry;
 use App\Domain\Legal\Calendar\CalendarSpan;
 use App\Domain\Legal\Calendar\DatedRecords;
 use App\Domain\Legal\Calendar\DateStanding;
+use App\Domain\Legal\RecordPage;
 use App\Models\ClosingPeriod;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -38,7 +39,7 @@ final class ClosingDates implements DatedRecords
                 title: ['en' => $period->label, 'ar' => $period->label],
                 legalEntityId: $span->entityId,
                 companyId: (int) $period->company_id,
-                link: '/legal/closing?period='.$period->id,
+                link: RecordPage::about($period),
                 settled: $period->isApproved(),
             );
         }

@@ -13,6 +13,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,6 +28,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class FindingRegister
 {
+    /** Everything but what lists the months it stands in, each of which has to be looked at again. */
+    private const ABOUT_ONE_DAY = "f.evidence->>'month_by_month' is null";
+
     public function __construct(private readonly AuditLogger $log = new AuditLogger) {}
 
     /**
@@ -141,6 +145,11 @@ final class FindingRegister
             $facts = $this->facts($unit, $method, $row);
             $held = $known->get($fingerprint);
 
+            // A second look at earlier months answers for what this run has not found, and for nothing else.
+            if ($unit->isBefore($sweep) && ! $this->hasNotFound($sweep, $held)) {
+                continue;
+            }
+
             if ($held instanceof BooksAuditFinding) {
                 $this->seeAgain($held, $facts, $unit, $sweep, $now);
 
@@ -173,31 +182,78 @@ final class FindingRegister
     /**
      * Say which findings are no longer there, once a run has looked everywhere it was going to.
      *
-     * Only where one stretch of this run covers everything the finding is about, the check ran over
-     * it, and named every record it found. A check that stopped, could not look, or found more than
-     * it could name leaves the earlier findings as they were.
+     * Only where the check answered for the last month the finding is about, and for every month of
+     * one that is about several. A check that stopped, could not look, or found more than it could
+     * name leaves the earlier findings as they were.
      */
     public function closeWhatIsGone(BooksAuditSweep $sweep): int
     {
         $now = CarbonImmutable::now();
 
+        return $this->notFoundBy($sweep)
+            ->where(fn (Builder $about) => $about
+                ->whereRaw(self::ABOUT_ONE_DAY)
+                ->orWhereNotExists(fn (Builder $months) => $months->selectRaw('1')
+                    ->fromRaw('jsonb_array_elements_text(f.affected_periods) as about(month)')
+                    ->whereNotExists(fn (Builder $looked) => self::answered($looked, $sweep)
+                        ->whereRaw("about.month between to_char(u.starts_on, 'YYYY-MM') and to_char(u.ends_on, 'YYYY-MM')"))))
+            ->update(['gone_at' => $now, 'updated_at' => $now]);
+    }
+
+    /**
+     * Where a run has still to look before it may say that something is gone: for each check, the
+     * first month before the run's own that such a finding is also about.
+     *
+     * @return array<string, string> `2025-06` by check
+     */
+    public function monthsNotLookedAt(BooksAuditSweep $sweep): array
+    {
+        return $this->notFoundBy($sweep)
+            ->whereRaw('not ('.self::ABOUT_ONE_DAY.')')
+            ->whereRaw('f.affected_periods->>0 < ?', [$sweep->covers_from->format('Y-m')])
+            // Once is enough. A second look that stopped leaves the finding as it was.
+            ->whereNotExists(static fn (Builder $already) => $already->selectRaw('1')
+                ->from('books_audit_units as u')
+                ->where('u.books_audit_sweep_id', $sweep->id)
+                ->whereColumn('u.check_key', 'f.check_key')
+                ->where('u.ends_on', '<', $sweep->covers_from->toDateString()))
+            ->groupBy('f.check_key')
+            ->selectRaw('f.check_key, min(f.affected_periods->>0) as since')
+            ->pluck('since', 'check_key')->all();
+    }
+
+    /** What this run has looked for in the last month it is about, and has not found. */
+    private function notFoundBy(BooksAuditSweep $sweep): Builder
+    {
         return DB::table('books_audit_findings as f')
             ->where('f.company_id', $sweep->company_id)
             ->whereNull('f.gone_at')
             // Not "seen by another run": the run over the years may have seen it since this one began.
             ->where('f.last_seen_at', '<', $sweep->opened_at)
-            ->whereExists(fn ($looked) => $looked->selectRaw('1')
-                ->from('books_audit_units as u')
-                ->where('u.books_audit_sweep_id', $sweep->id)
-                ->whereColumn('u.check_key', 'f.check_key')
-                ->whereColumn('u.starts_on', '<=', 'f.starts_on')
-                ->whereColumn('u.ends_on', '>=', 'f.ends_on')
-                ->where('u.evidence_capped', false)
-                ->where(fn ($ran) => $ran
-                    ->whereIn('u.state', [BooksAuditUnit::CLEAN, BooksAuditUnit::FOUND])
-                    // It looked, and the period holds no record of the kind any more.
-                    ->orWhere('u.code', CheckResult::NOTHING_TO_EXAMINE)))
-            ->update(['gone_at' => $now, 'updated_at' => $now]);
+            ->whereExists(static fn (Builder $looked) => self::answered($looked, $sweep)
+                ->whereRaw("u.starts_on <= greatest(f.starts_on, date_trunc('month', f.ends_on)::date)")
+                ->whereColumn('u.ends_on', '>=', 'f.ends_on'));
+    }
+
+    private function hasNotFound(BooksAuditSweep $sweep, ?BooksAuditFinding $finding): bool
+    {
+        return $finding instanceof BooksAuditFinding
+            && $finding->gone_at === null
+            && $finding->last_seen_at->lessThan($sweep->opened_at);
+    }
+
+    /** A stretch of this run over which the finding's check ran and named everything it found. */
+    private static function answered(Builder $looked, BooksAuditSweep $sweep): Builder
+    {
+        return $looked->selectRaw('1')
+            ->from('books_audit_units as u')
+            ->where('u.books_audit_sweep_id', $sweep->id)
+            ->whereColumn('u.check_key', 'f.check_key')
+            ->where('u.evidence_capped', false)
+            ->where(static fn (Builder $ran) => $ran
+                ->whereIn('u.state', [BooksAuditUnit::CLEAN, BooksAuditUnit::FOUND])
+                // It looked, and the period holds no record of the kind any more.
+                ->orWhere('u.code', CheckResult::NOTHING_TO_EXAMINE));
     }
 
     /** @param  array<string, mixed>  $facts */
@@ -211,8 +267,9 @@ final class FindingRegister
         $wasGone = $held->gone_at !== null;
         $wasExplained = $held->isExplained();
 
-        if (($facts['evidence']['odoo_id'] ?? null) === null) {
-            $facts = self::joined($held, $facts, $unit);
+        // The run has already looked at the later months, and it is not in those any more.
+        if (! $wasGone && ! $unit->isBefore($sweep) && self::hasNoDateOfItsOwn($facts)) {
+            $facts = self::joined($held, $facts, $unit, $sweep);
         }
 
         $held->fill([
@@ -230,16 +287,29 @@ final class FindingRegister
     }
 
     /**
-     * A finding that is about no single record: a whole series of numbers, a setting.
+     * An account, a series of numbers, a setting. Every stretch it is still so in finds it again.
      *
-     * It is judged a stretch at a time, so what another stretch said of its own months still
-     * stands, and the latest of them is the one the daily run will look at again. A record has one
-     * date, and the one it has now is the only one that counts.
+     * A record has one date, and the one it has now is the only one that counts.
+     *
+     * @param  array<string, mixed>  $facts
+     */
+    private static function hasNoDateOfItsOwn(array $facts): bool
+    {
+        return $facts['kind'] === 'account' || ($facts['evidence']['odoo_id'] ?? null) === null;
+    }
+
+    /**
+     * One finding out of what several stretches say of the same thing.
+     *
+     * Its months are all of those it was found in. Its amount and what stands behind it come from
+     * one stretch, whose days they name: the daily run's, which is how things stand now, and
+     * otherwise the latest. A look back over the years goes from the latest to the first, so without
+     * this the amount left standing would be that of the oldest year.
      *
      * @param  array<string, mixed>  $facts
      * @return array<string, mixed>
      */
-    private static function joined(BooksAuditFinding $held, array $facts, BooksAuditUnit $unit): array
+    private static function joined(BooksAuditFinding $held, array $facts, BooksAuditUnit $unit, BooksAuditSweep $sweep): array
     {
         [$from, $to] = [$unit->starts_on->format('Y-m'), $unit->ends_on->format('Y-m')];
         $elsewhere = array_filter(
@@ -249,12 +319,12 @@ final class FindingRegister
         $months = array_values(array_unique([...$facts['affected_periods'], ...$elsewhere]));
         sort($months);
 
-        return [
-            ...$facts,
-            'affected_periods' => $months,
-            'starts_on' => max($facts['starts_on'], $held->starts_on->toDateString()),
-            'ends_on' => max($facts['ends_on'], $held->ends_on->toDateString()),
-        ];
+        $lookedAtAllOfIt = $held->starts_on >= $unit->starts_on && $held->ends_on <= $unit->ends_on;
+        $heldStands = $sweep->span === BooksAuditSweep::HISTORY
+            && ! $lookedAtAllOfIt
+            && $held->ends_on->toDateString() >= $facts['ends_on'];
+
+        return [...($heldStands ? [] : $facts), 'affected_periods' => $months];
     }
 
     /**

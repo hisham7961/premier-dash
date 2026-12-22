@@ -4,7 +4,7 @@
  */
 import { crossBorder as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
-import { useRecordActs } from '../../../composables/useRecordActs.js';
+import { useDatedRecordActs } from '../../../composables/useDatedRecordActs.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { choices as listed, today } from '../../../lib/legalRisk.js';
 import { PARTY_BASES, PARTY_FACTS } from '../../../lib/crossBorder.js';
@@ -18,7 +18,7 @@ export function usePartyActs(dialog, entity) {
     const { t, locale } = useI18n();
     const auth = useAuthStore();
     const choices = useChoices();
-    const dated = useRecordActs(dialog);
+    const dated = useDatedRecordActs(dialog);
 
     const against = () => ({ key: 'checked_against', type: 'text', label: t('legal.shared.checkedAgainst'), hint: t('legal.industries.form.againstHint'), wide: true });
     const since = () => ({ key: 'effective_from', type: 'date', label: t('legal.crossBorder.supply.since'), required: true });

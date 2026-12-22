@@ -94,6 +94,16 @@ test('an entry about a person is called by what tells it apart, and a withheld n
     assert.equal(plain(lib.entryName(permits(), permit(), { t, locale: 'ar' })), 'الرخصة التجارية 2026');
 });
 
+test('a duty and its period keep their order in an Arabic line', () => {
+    const about = { title: 'Return', title_ar: 'الإقرار', period_start: '2026-10-01', period_end: '2026-12-31', withheld: false };
+    const words = lib.runIsFor((key, { what }) => `يخص ${what}`, about, 'ar');
+
+    assert.match(plain(words), /^يخص الإقرار، .*2026$/);
+    // An isolate holding nothing but isolates takes the direction of a Latin line, and turns them round.
+    assert.doesNotMatch(words, /\u2068\u2068/);
+    assert.equal(plain(lib.runIsFor((key, { what }) => `For ${what}`, { ...about, period_start: null, period_end: null }, 'en')), 'For Return');
+});
+
 test('nothing being asked has three reasons, and none of them is that all is well', () => {
     const undecided = { applicability: { state: 'unknown', evidence: [] } };
     const byRule = { applicability: { state: 'applicable', evidence: ['rule_version:12'] } };

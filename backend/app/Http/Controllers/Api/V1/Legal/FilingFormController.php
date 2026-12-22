@@ -11,6 +11,7 @@ use App\Domain\Legal\Filings\PublishedLibrary;
 use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ReferencePresenter;
+use App\Models\LegalEntityRegistration;
 use App\Models\LegalFormDefinition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,9 +52,13 @@ class FilingFormController extends Controller
         ]);
     }
 
-    /** What a field may be filled from. Names of things and no figures. */
-    public function vocabulary(): JsonResponse
+    /**
+     * What a field may be filled from, and so what a taxonomy can have a name for. Names of things
+     * and no figures. What a person answers is known only of the forms of one authority.
+     */
+    public function vocabulary(Request $request): JsonResponse
     {
+        $asked = $request->validate(['authority_id' => ['sometimes', 'integer']]);
         $listed = static fn (array $catalogue): array => array_map(
             static fn (string $key, array $said): array => ['key' => $key, ...$said],
             array_keys($catalogue),
@@ -63,9 +68,32 @@ class FilingFormController extends Controller
         return response()->json(['data' => [
             'figures' => $listed($this->figures->catalogue()),
             'facts' => $listed(FilingFacts::catalogue()),
+            // `registration.` and one of these, or of any other kind a registration is recorded under.
+            'registrations' => LegalEntityRegistration::COMMON_KINDS,
+            'answers' => isset($asked['authority_id']) ? self::answersAskedBy((int) $asked['authority_id']) : [],
             'sources' => FormField::SOURCES,
             'types' => FormField::TYPES,
         ]]);
+    }
+
+    /**
+     * The fields a person answers on one authority's forms, each as its latest version names it.
+     *
+     * @return list<array{key: string, label: string, label_ar: string}>
+     */
+    private static function answersAskedBy(int $authority): array
+    {
+        return LegalFormDefinition::query()
+            ->where('authority_id', '=', $authority)
+            ->where('status', '<>', LegalFormDefinition::RETIRED)
+            ->orderByDesc('effective_from')->orderByDesc('id')
+            ->get()
+            ->flatMap(static fn (LegalFormDefinition $form): array => array_map(FormField::read(...), $form->fields))
+            ->filter(static fn (FormField $field): bool => $field->source === FormField::ANSWER)
+            ->unique(static fn (FormField $field): string => $field->key)
+            ->map(static fn (FormField $field): array => ['key' => 'answer.'.$field->key, 'label' => $field->label, 'label_ar' => $field->labelAr])
+            ->values()
+            ->all();
     }
 
     public function show(LegalFormDefinition $form): JsonResponse
@@ -146,6 +174,6 @@ class FilingFormController extends Controller
     {
         $form = ($form->fresh() ?? $form)->load(self::RELATIONS);
 
-        return [...ReferencePresenter::row($form), 'field_count' => count($form->fields), 'fields' => $form->fields];
+        return [...ReferencePresenter::row($form), 'still_needs' => $this->library->stillNeeds($form), 'field_count' => count($form->fields), 'fields' => $form->fields];
     }
 }

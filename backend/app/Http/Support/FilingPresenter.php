@@ -17,6 +17,7 @@ use App\Domain\Legal\Filings\FilingReadiness;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Support\ArtifactClass;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\LegalDocument;
 use App\Models\LegalFiling;
@@ -24,6 +25,7 @@ use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingSubmission;
 use App\Models\User;
 use App\Providers\Legal\FilingDocuments;
+use Carbon\CarbonInterface;
 
 /**
  * A filing as one reader may see it.
@@ -79,12 +81,21 @@ final class FilingPresenter
             'form_code' => $filing->form_code,
             'period_from' => $filing->period_from->toDateString(),
             'period_to' => $filing->period_to->toDateString(),
+            ...self::period($filing->period_from, $filing->period_to),
             'supersedes_id' => $filing->supersedes_id === null ? null : (int) $filing->supersedes_id,
             'amended_by_id' => $filing->amendment === null ? null : (int) $filing->amendment->id,
             'amendment_reason' => $filing->amendment_reason,
             'opened_by' => $filing->creator?->name,
             'opened_at' => $filing->created_at?->toIso8601String(),
         ];
+    }
+
+    /** @return array{period: ?string, period_ar: ?string} its months, as people call them */
+    public static function period(?CarbonInterface $from, ?CarbonInterface $to): array
+    {
+        $said = static fn (string $locale): ?string => $from === null || $to === null ? null : PeriodName::between($from->toDateString(), $to->toDateString(), $locale);
+
+        return ['period' => $said('en'), 'period_ar' => $said('ar')];
     }
 
     /** @return array<string, mixed> */

@@ -244,7 +244,8 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
         const url = new URL(address, 'http://localhost');
         const at = url.pathname.replace('/api/v1', '');
         const method = options.method ?? 'GET';
-        const request = { method, path: at, query: url.searchParams, body: options.body ? JSON.parse(options.body) : null };
+        const sent = options.body instanceof FormData ? Object.fromEntries(options.body) : options.body && JSON.parse(options.body);
+        const request = { method, path: at, query: url.searchParams, body: sent ?? null };
         const answer = known[`${method} ${at}`] ?? (method === 'GET' ? known[at] : undefined);
 
         asked.push(request);

@@ -157,7 +157,7 @@ final class ConnectionRetention
 
     /**
      * Legal work that rests on a mirrored row and is evidence: a product's file in a market, a
-     * recall, what a shipment was, the invoice behind an agreement.
+     * recall, what a shipment was, the invoice behind an agreement, what was filed and paid.
      *
      * Their keys restrict, so a purge stops at the first of them. They are counted beforehand and
      * the purge is refused in words, instead of failing with the database's. Nothing here deletes
@@ -180,6 +180,12 @@ final class ConnectionRetention
         ['cross_border_facts', 'invoice_id', 'invoices', 'cross-border descriptions'],
         ['intercompany_arrangement_evidence', 'invoice_id', 'invoices', 'invoices attached to an agreement'],
         ['intercompany_arrangement_evidence', 'payment_id', 'payments', 'payments attached to an agreement'],
+        ['legal_filings', 'company_id', 'companies', 'filings'],
+        ['legal_tax_adjustments', 'company_id', 'companies', 'tax adjustments'],
+        ['legal_tax_payments', 'company_id', 'companies', 'tax payments'],
+        ['legal_tax_book_entries', 'company_id', 'companies', 'taxes tied to an entry in the books'],
+        ['legal_tax_refund_claims', 'company_id', 'companies', 'tax refund claims'],
+        ['legal_standing_tasks', 'company_id', 'companies', 'repeating tasks'],
     ];
 
     /**

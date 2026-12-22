@@ -48,7 +48,7 @@ return static function (LegalDemoWorld $world): void {
          * written one first. Its rules are then what the screens show.
          */
         $packs = function (Jurisdiction $place, string $topic, array $rules): array {
-            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->exists()) {
+            if (CountryPack::query()->where('jurisdiction_id', $place->id)->where('topic', $topic)->whereRelation('versions', 'status', 'active')->exists()) {
                 return [];
             }
 

@@ -13,6 +13,16 @@ test('a figure typed on an Arabic keyboard or pasted with commas is one plain de
     assert.deepEqual(sendable([{ key: 'sure', type: 'share' }], { sure: '12,5' }), { sure: '12,5' });
 });
 
+test('a comma that could mean either thing is left for the server to refuse', () => {
+    for (const typed of ['1,5', '49,50', '1,0000', '12,34,567', '1,,000']) assert.equal(plainNumber(typed), typed);
+    assert.equal(plainNumber('١٬٥'), '1,5');
+    assert.equal(plainNumber('1,234,567.50'), '1234567.50');
+
+    const share = [{ key: 'confidence', type: 'share' }];
+    assert.deepEqual(sendable(share, { confidence: '80' }), { confidence: 0.8 });
+    assert.deepEqual(sendable(share, { confidence: '8,5' }), { confidence: '8,5' });
+});
+
 const fields = [
     { key: 'title', type: 'both' },
     { key: 'penalty', type: 'money', currency: 'penalty_currency', startCurrency: 'KWD', when: (values) => values.basis !== '' },

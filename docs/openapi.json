@@ -10779,7 +10779,7 @@
         "/api/v1/exports": {
             "get": {
                 "operationId": "exportsIndex",
-                "summary": "Reports this account may export, and its recent exports. Each recent row carries revoked: null while the file is still this reader's to fetch, otherwise company_revoked or not_permitted — and download_url is null in that case, so no client offers a link the download itself would refuse. The record stays either way: the owner ran it, and that is history.",
+                "summary": "Reports this account may export, and its recent exports. Each recent row carries what the file is called and what kind of document it is, in both languages, and revoked: null while the file is still this reader's to fetch, otherwise company_revoked or not_permitted — and download_url is null in that case, so no client offers a link the download itself would refuse. The record stays either way: the owner ran it, and that is history.",
                 "tags": [
                     "Exports"
                 ],
@@ -10824,7 +10824,7 @@
             },
             "post": {
                 "operationId": "exportsStore",
-                "summary": "Produce a report file. Columns the caller may not see are absent, not blank. mode decides where it is built: auto, the default, builds it inside the request when the range is a quarter or less and hands anything longer to a worker, because five years of invoice lines is not work a request can wait for; sync and async are the caller insisting. A queued report answers 202 with a row in queued, after a few seconds' grace in case a worker picks it up at once; watch it at /exports/{id} and stop it at /exports/{id}/cancel. 201 means the file is ready. xml and json are offered by the reports that declare a shape for them, listed under each report's formats; asking another report for one is 422 format_not_offered. A file that does not match its declared shape is not kept, and its export is failed.",
+                "summary": "Produce a report file. Columns the caller may not see are absent, not blank. mode decides where it is built: auto, the default, builds it inside the request when the range is a quarter or less and hands anything longer to a worker, because five years of invoice lines is not work a request can wait for; sync and async are the caller insisting. A queued report answers 202 with a row in queued, after a few seconds' grace in case a worker picks it up at once; watch it at /exports/{id} and stop it at /exports/{id}/cancel. 201 means the file is ready. xml and json are offered by the reports that declare a shape for them, listed under each report's formats; asking another report for one is 422 format_not_offered. A report marked needs_period is a statement of a period, so asking for one without its first and last day is 422 period_required. A file that does not match its declared shape is not kept, and its export is failed.",
                 "tags": [
                     "Exports"
                 ],
@@ -15357,6 +15357,114 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/compliance-reports/exports": {
+            "post": {
+                "operationId": "legalComplianceReportsExport",
+                "summary": "The report about several legal entities as a file. At the download each of them, `reports.view_combined` and every permission its rows needed are checked again.",
+                "tags": [
+                    "Exports"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "reports.export"
+                ],
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/compliance-reports/{dataset}": {
+            "get": {
+                "operationId": "legalComplianceReportsShow",
+                "summary": "The same report about several legal entities at once, each named in `entities`. Costs `reports.view_combined`. The first column says whose each line is, and dates run on across the entities. An entity that is not found or not open to the caller is refused, never left out of the answer in silence.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "dataset",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/control-tower": {
             "get": {
                 "operationId": "legalControlTowerShow",
@@ -18054,7 +18162,7 @@
         "/api/v1/legal/entities/{entity}/books-audit/export": {
             "post": {
                 "operationId": "legalEntitiesBooksAuditExport",
-                "summary": "One company's findings as a csv, xlsx or pdf, with the method, the evidence, the confidence, the months concerned and what to do on every row, and in its notes what the last run could not check and why. Findings of the checks that need the right to see parties are left out whoever asks, and so is any value inside a finding that needs a permission of its own, because a file is passed on; the file says so. Downloading asks again for every permission its rows relied on, the company and the entity. Costs reports.export.",
+                "summary": "One company's findings as a csv, xlsx or pdf, with the method, the evidence, the confidence, the months concerned and what to do on every row, and in its notes what the last run could not check and why, and what a check left unjudged. Findings of the checks that need the right to see parties are left out whoever asks, and so is any value inside a finding that needs a permission of its own, because a file is passed on; the file says so. Downloading asks again for every permission its rows relied on, the company and the entity. Costs reports.export.",
                 "tags": [
                     "Analytics"
                 ],
@@ -18123,7 +18231,7 @@
         "/api/v1/legal/entities/{entity}/books-audit/findings": {
             "get": {
                 "operationId": "legalEntitiesBooksAuditFindingsIndex",
-                "summary": "The findings in one company's books, twenty-five a page, what should not wait first. state is open, explained or gone; check keeps one check's and new only what the last run found that the run before it had not. A finding is one record that met one condition, however many runs have seen it, and gone means the last run that looked did not find it, not that somebody confirmed it was put right.",
+                "summary": "The findings in one company's books, twenty-five a page, what should not wait first. state is open, explained or gone; check keeps one check's and new only what the last run found that the run before it had not. A finding is one record that met one condition, however many runs have seen it, and gone means the last run that looked did not find it, not that somebody confirmed it was put right. With check, meta.looked_at is what the last run said of it: how much it looked at, what it did not judge, or why it could not look, and null where no run has. With from and to as well, it is the last run over the years that speaks.",
                 "tags": [
                     "Analytics"
                 ],
@@ -19991,7 +20099,7 @@
         "/api/v1/legal/entities/{entity}/compliance-modules/{module}": {
             "get": {
                 "operationId": "legalEntitiesComplianceModulesShow",
-                "summary": "One compliance module for one legal entity: where it applies and why, which countries have an approved rule for it, what is required by source, the registers it keeps with their fields, and what is required against what is held. A country whose only rules are drafts reads as not covered.",
+                "summary": "One compliance module for one legal entity: where it applies and why, which countries have an approved rule for it, what is required by source, the registers it keeps with their fields, and what is required against what is held. A country whose only rules are drafts reads as not covered. Each country says how what it asks for stands, one kind of source at a time. For duties owed to the people of a market, the markets on the entity's file are among the countries: a verified one is asked for its approved rules, and one nobody has verified, or nobody has a rule for, is listed as such.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21213,7 +21321,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports": {
             "get": {
                 "operationId": "legalEntitiesComplianceReportsIndex",
-                "summary": "The compliance reports that can be asked for, with the columns of each, and the ones saved under a name.",
+                "summary": "The compliance reports that can be asked for, with the columns of each, and the ones saved under a name. `meta.entities` lists the other legal entities a report can also be about, and is empty for whoever may not read several together. A saved report leaves out the entities its reader may not open and says how many in `entities_left_out`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21340,7 +21448,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/saved": {
             "post": {
                 "operationId": "legalEntitiesComplianceReportsSavedStore",
-                "summary": "Keep a report under a name: the question, its columns and its filters. No row or figure is stored.",
+                "summary": "Keep a report under a name: the question, its columns, its filters and, in `entities`, the legal entities it is about. No row or figure is stored.",
                 "tags": [
                     "Analytics"
                 ],
@@ -21459,7 +21567,7 @@
         "/api/v1/legal/entities/{entity}/compliance-reports/{dataset}": {
             "get": {
                 "operationId": "legalEntitiesComplianceReportsShow",
-                "summary": "One compliance report on the screen: requirements, registers, dates, controls or evidence. A cell of words is given in both languages. Rows of a module the reader may not open are counted under `withheld`.",
+                "summary": "One compliance report on the screen: requirements, registers, dates, controls or evidence. A cell of words is given in both languages. `module`, `status`, `jurisdiction_id`, `documents` (with or without), `from` and `to` narrow it, and a filter the report does not have is refused rather than answered with an empty list. Rows of a module the reader may not open are counted under `withheld`, and rows a period cannot place under `undated`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -22713,7 +22821,7 @@
         "/api/v1/legal/entities/{entity}/compliance-workflows/{workflow}/runs": {
             "post": {
                 "operationId": "legalEntitiesComplianceWorkflowsRunsStart",
-                "summary": "Start a run of a workflow, about a register entry, a requirement or an obligation, or about nothing in particular.",
+                "summary": "Start a run of a workflow, about one register entry, one requirement or one obligation, or about nothing in particular. `about` names it, and says only that it is withheld where the reader may not open the area it is in.",
                 "tags": [
                     "Analytics"
                 ],
@@ -29522,7 +29630,7 @@
         "/api/v1/legal/entities/{entity}/other-taxes": {
             "get": {
                 "operationId": "legalEntitiesOtherTaxes",
-                "summary": "§10's other tax types — withholding, payroll, customs and corporate_income — over one filing period, for one legal entity. The sales tax is a separate route because it has a recorded figure to compare an estimate against and none of these has one. Most of this payload is an honest unavailable with the reason named, which is the requirement rather than a shortfall: payroll, customs and corporate income answer base_not_mirrored because this platform mirrors no employee records, no payroll runs, no customs values, no tariff codes and no taxable profit. Inferring a payroll base from a wage expense account would be reading an accounting entry as a payroll fact, inferring a customs value from an inventory movement would be inventing a figure, and accounting profit is not taxable profit until adjustments no approved rule here states have been made to it. The approved rules in force are listed for every tax whether or not its base can be measured, because a jurisdiction that states a payroll rate this platform cannot apply is a different answer from a jurisdiction that states none. Withholding is measurable in part: the base is supplier documents whose partner's recorded country differs from the entity's, returned estimated and never ok because country is a proxy for tax residence and not the legal test — a permanent establishment is invisible here. Suppliers whose country is not recorded are excluded from the base and counted separately rather than assumed resident or foreign. Where several approved rules state a rate for one tax and nothing in the records decides between them, the estimate is rate_not_settled: a supplier payment carries no product, category or fiscal position to decide on, and a guessed tax liability is the most dangerous figure this product could print. Each tax carries a credits block, the same one the tax position publishes for the sales tax: the estimate before credits, the credit applied, what is left, and every credit that did not count with its reasons. A credit against a tax this platform cannot estimate has nothing to be taken from, and is listed all the same. The base needs finance.view_tax, and the estimate and the credits legal.view_financial_exposure; from and to are required and are not defaulted.",
+                "summary": "§10's other tax types — withholding, payroll, customs and corporate_income — over one filing period, for one legal entity. The sales tax is a separate route because it has a recorded figure to compare an estimate against and none of these has one. Most of this payload is an honest unavailable with the reason named, which is the requirement rather than a shortfall: payroll and customs answer base_not_mirrored and name the missing record in `missing_source`, because this platform reads no payroll records and no import declarations. Inferring a payroll base from a wage expense account would be reading an accounting entry as a payroll fact, and inferring a customs value from an inventory movement would be inventing a figure. Corporate income carries the figures of the report of the same name where the entity keeps one set of books, one row of `places` for each authority that taxes the profit and never a sum of them; it costs what that report costs. The approved rules in force are listed for every tax whether or not its base can be measured, because a jurisdiction that states a payroll rate this platform cannot apply is a different answer from a jurisdiction that states none. Withholding is measurable in part: the base is supplier documents whose partner's recorded country differs from the entity's, returned estimated and never ok because country is a proxy for tax residence and not the legal test — a permanent establishment is invisible here. Suppliers whose country is not recorded are excluded from the base and counted separately rather than assumed resident or foreign. Where several approved rules state a rate for one tax and nothing in the records decides between them, the estimate is rate_not_settled: a supplier payment carries no product, category or fiscal position to decide on, and a guessed tax liability is the most dangerous figure this product could print. Each tax carries a credits block, the same one the tax position publishes for the sales tax: the estimate before credits, the credit applied, what is left, and every credit that did not count with its reasons. A credit against a tax this platform cannot estimate has nothing to be taken from, and is listed all the same. The base needs finance.view_tax, and the estimate and the credits legal.view_financial_exposure; from and to are required and are not defaulted.",
                 "tags": [
                     "Analytics"
                 ],
@@ -33035,7 +33143,7 @@
         "/api/v1/legal/entities/{entity}/tax-adjustments": {
             "get": {
                 "operationId": "legalEntitiesTaxAdjustmentsIndex",
-                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states. Books that are not verified as this entity's answer 404. legal.view_financial_exposure.",
+                "summary": "What somebody recorded between the accounting profit and the taxable one for one period of one set of books (company_id, from, to): costs put back and income left out, each with what it is, the approved rule it is made under and what it came to in the books. An amount nobody knows yet is null and never nought. rules lists the approved rules an adjustment may be made under on the last day of the period, with the share each states and, in why, what keeps one from settling anything for this entity yet. Books that are not verified as this entity's answer 404. legal.view_financial_exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -33093,6 +33201,68 @@
             "post": {
                 "operationId": "legalEntitiesTaxAdjustmentsStore",
                 "summary": "Record an adjustment to the profit for tax: direction added_back or left_out, a name, what it rests on, and, where they are known, the approved rule and the amount in the books' own currency. Either may be left out and the tax on profit is then unknown rather than final. A rule that is not approved for this direction on the last day of the period is refused, and so is an amount with more decimal places than the currency has. Answers with the row's id and no figure. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-book-entries": {
+            "post": {
+                "operationId": "legalEntitiesTaxBookEntriesStore",
+                "summary": "Say which entry of the books a tax of one period already is: the books, the place, the tax, the period and the number of the entry. It has to be a posted entry of these books with something payable on it. The cash statement then counts the tax from the payables and not a second time from the return. No amount is kept with it. legal.manage_obligations.",
                 "tags": [
                     "Analytics"
                 ],
@@ -34126,6 +34296,64 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/tax-withholding": {
+            "get": {
+                "operationId": "legalEntitiesTaxWithholding",
+                "summary": "What one set of books has to hold back from its suppliers (company_id, from, to, optional `state` and `page`), one line for each supplier's document: its date, the supplier and the country recorded for it, the rate the rules gave on that day with the rule version, the tax, what the document itself shows as withheld, and `why` where nothing is to be withheld or no rate is settled. `treaty` says where a lower treaty rate stands for that supplier; the whole rate is used until one is concluded. `balances` is what is still to be handed over. Costs `finance.view_tax` for the documents, `legal.view_financial_exposure` for the tax and `legal.view_sensitive_parties` for names; what is not opened says so.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/tax-working": {
@@ -35896,7 +36124,7 @@
         "/api/v1/legal/filing-forms/vocabulary": {
             "get": {
                 "operationId": "legalFilingFormsVocabulary",
-                "summary": "What a field of a form may be filled from: the figures this platform works out, the facts recorded about an entity, or an answer somebody types. Names only and no figures. legal.view.",
+                "summary": "What a field of a form may be filled from, and so what a taxonomy can have a name for: the figures this platform works out, the facts recorded about an entity, the kinds of registration whose number may be asked for as registration.{kind}, and, for the authority_id named, the fields its forms leave for a person to answer. Names only and no figures. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -35943,7 +36171,7 @@
         "/api/v1/legal/filing-forms/{form}": {
             "get": {
                 "operationId": "legalFilingFormsShow",
-                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. legal.view.",
+                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -49013,6 +49241,51 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/tax-book-entries/{entry}": {
+            "delete": {
+                "operationId": "legalTaxBookEntriesDestroy",
+                "summary": "Take off the tie between a tax and an entry of the books, with a reason. The row is kept with who took it off and why; one already taken off answers 409. legal.manage_obligations.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Done. No body."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/tax-credits/{credit}/approval": {
             "post": {
                 "operationId": "legalTaxCreditsApproval",
@@ -50541,6 +50814,75 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/tax-workings/{working}/workpaper": {
+            "post": {
+                "operationId": "legalTaxWorkingsWorkpaper",
+                "summary": "Write a kept tax working as a package: the figures, the steps and exchange rates behind each, the rules with their sources, the numbers of the records in the books, an index with a digest for every file and a copy for reading. It is made from what was kept and not from the books of today, it is marked as a working paper, and making it files nothing and sends nothing. The file is fetched like any other export and is refused to somebody who has since lost the report of the same tax.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "working",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "reports.export"
+                ],
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
+                "x-rate-limit": "api, exports",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/taxonomies": {
             "get": {
                 "operationId": "legalTaxonomiesIndex",
@@ -50639,7 +50981,7 @@
         "/api/v1/legal/taxonomies/{taxonomy}": {
             "get": {
                 "operationId": "legalTaxonomiesShow",
-                "summary": "One version of a taxonomy: its files, what was found in them, and which concept each figure is reported as. legal.view.",
+                "summary": "One version of a taxonomy: its files, what was found in them, and which concept each figure is reported as. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
                 "tags": [
                     "Analytics"
                 ],

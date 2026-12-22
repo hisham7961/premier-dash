@@ -116,6 +116,8 @@ final class ComplianceModuleRegistry
 
     public const PANEL_REQUIRED_AND_HELD = 'required_and_held';
 
+    public const PANEL_MARKETS = 'markets';
+
     public const PANEL_INVOICE_READINESS = 'invoice_readiness';
 
     public const PANEL_CASES = 'cases';
@@ -517,7 +519,7 @@ final class ComplianceModuleRegistry
     private static function digital(): array
     {
         $module = static fn (
-            string $key, string $label, string $labelAr, string $about, string $aboutAr, array $prefixes, array $inputs,
+            string $key, string $label, string $labelAr, string $about, string $aboutAr, array $prefixes, array $inputs, bool $byMarket = false,
         ): ComplianceModule => new ComplianceModule(
             key: $key,
             label: $label,
@@ -531,6 +533,8 @@ final class ComplianceModuleRegistry
             aboutAr: $aboutAr,
             workspaces: [ComplianceModule::TECHNOLOGY],
             rulePrefixes: $prefixes,
+            panels: $byMarket ? [self::PANEL_MARKETS] : [],
+            followsTheMarket: $byMarket,
         );
 
         $activity = [LegalFactKey::ACTUAL_ACTIVITY, LegalFactKey::LICENSED_ACTIVITY];
@@ -564,7 +568,7 @@ final class ComplianceModuleRegistry
                 self::E_COMMERCE, 'Selling online', 'البيع عبر الإنترنت',
                 'The policies customers read, version by version, and the consumer duties of each market.',
                 'السياسات التي يقرؤها العملاء نسخة بعد نسخة، وواجبات حماية المستهلك في كل سوق.',
-                ['consumer', 'e_commerce'], [LegalFactKey::MARKET, LegalFactKey::CUSTOMER_COUNTRY],
+                ['consumer', 'e_commerce'], [LegalFactKey::MARKET, LegalFactKey::CUSTOMER_COUNTRY], byMarket: true,
             ),
             $module(
                 self::PLATFORM_RULES, 'App stores and platforms', 'متاجر التطبيقات والمنصات',
@@ -576,7 +580,7 @@ final class ComplianceModuleRegistry
                 self::DIGITAL_SERVICES, 'Digital services by market', 'الخدمات الرقمية بحسب السوق',
                 'What each market calls the services offered there, and the duties that follow from that.',
                 'كيف يصنّف كل سوق الخدمات المقدَّمة فيه، والواجبات المترتبة على ذلك.',
-                ['digital_service'], [LegalFactKey::MARKET, LegalFactKey::ACTUAL_ACTIVITY],
+                ['digital_service'], [LegalFactKey::MARKET, LegalFactKey::ACTUAL_ACTIVITY], byMarket: true,
             ),
             $module(
                 self::DIGITAL_CONTRACTS, 'Electronic contracts', 'العقود الإلكترونية',

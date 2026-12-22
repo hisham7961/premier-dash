@@ -155,11 +155,11 @@ final class BooksAuditController extends Controller
         }
 
         $last = $this->sweeps->latest((int) $company->id, BooksAuditSweep::RECENT);
+        $narrowed = isset($asked['from']) || isset($asked['to']);
         $page = $reading->findings((int) $company->id)
             ->with('how')
             ->when($check, static fn ($query, LedgerCheck $one) => $query->where('check_key', $one->key()))
-            ->when($asked['from'] ?? null, static fn ($query, string $from) => $query->where('ends_on', '>=', $from))
-            ->when($asked['to'] ?? null, static fn ($query, string $to) => $query->where('starts_on', '<=', $to))
+            ->when($narrowed, static fn ($query) => $query->concerning($asked['from'] ?? null, $asked['to'] ?? null))
             ->when($request->boolean('new') && $last !== null, static fn ($query) => $query->newIn($last))
             ->tap(static fn ($query) => match ($asked['state'] ?? BooksReading::OPEN) {
                 BooksReading::GONE => $query->whereNotNull('gone_at'),
@@ -175,6 +175,13 @@ final class BooksAuditController extends Controller
                 ...$this->meta($request),
                 'company' => self::companyPayload($company),
                 'check' => $check === null ? null : BooksReading::about($check),
+                // The daily run does not look at a year long past. The run over the years does.
+                'looked_at' => $check === null ? null : $reading->saidOf(
+                    $check,
+                    $narrowed ? $this->sweeps->latest((int) $company->id, BooksAuditSweep::HISTORY) : $last,
+                    $asked['from'] ?? null,
+                    $asked['to'] ?? null,
+                ),
                 'total' => $page->total(),
                 'page' => $page->currentPage(),
                 'per_page' => $page->perPage(),
@@ -442,7 +449,7 @@ final class BooksAuditController extends Controller
                 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
                 'synced' => $last?->finished_at?->setTimezone(BusinessTime::zone())->format('Y-m-d H:i'),
             ],
-            static fn (string $locale): array => $view->build($request->user(), $reading, $company, $state, $last, $locale),
+            static fn (string $locale): array => $view->build($request->user(), $reading, $company, $state, $last, $locale, onPaper: $asked['format'] === 'pdf'),
         );
 
         return response()->json([

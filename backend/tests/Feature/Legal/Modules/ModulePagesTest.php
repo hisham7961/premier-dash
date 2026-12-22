@@ -14,7 +14,6 @@ use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityRegistration;
-use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceVersion;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -22,6 +21,7 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
 use Tests\Support\WorksWithComplianceModules;
@@ -148,19 +148,6 @@ final class ModulePagesTest extends TestCase
         self::assertStringContainsString('Dismissal of a fixture person', $this->actingAs($trusted)->getJson($this->url('legal-cost-entries'))->assertOk()->getContent());
     }
 
-    private function owes(LegalEntity $entity, ?LegalRuleVersion $rule): int
-    {
-        return (int) DB::table('legal_obligations')->insertGetId([
-            'legal_entity_id' => $entity->id, 'jurisdiction_id' => $this->country()->id,
-            'obligation_key' => ($rule === null ? 'manual' : 'data_and_privacy').':privacy.notice', 'topic' => 'data_and_privacy',
-            'period_key' => $rule === null ? '2026-05' : '2026-06', 'trigger_key' => '', 'recurrence' => 'periodic',
-            'origin' => $rule === null ? 'manual' : 'derived', 'manual_provenance' => $rule === null ? 'Entered by the fixture.' : null,
-            'legal_rule_id' => $rule?->legal_rule_id, 'determined_rule_version_id' => $rule?->id, 'determined_at' => now(),
-            'applicability' => 'yes', 'applicability_reason' => '{}', 'compliance_status' => 'pending', 'lifecycle_state' => 'draft',
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
-    }
-
     private function caseOf(LegalEntity $entity): int
     {
         return (int) LegalCase::query()->withoutLegalEntityScope()->create([
@@ -168,6 +155,27 @@ final class ModulePagesTest extends TestCase
             'posture' => CaseVocabulary::BROUGHT_AGAINST_US, 'title' => 'Dismissal of a fixture person', 'title_ar' => 'فصل شخص تجريبي',
             'description' => 'Fixture.', 'description_ar' => 'تجريبي.', 'recorded_at' => now(),
         ])->id;
+    }
+
+    #[Test]
+    public function a_hearing_and_the_last_day_to_act_are_dates_to_meet_and_do_not_say_what_the_matter_is_about(): void
+    {
+        $case = LegalCase::query()->withoutLegalEntityScope()->findOrFail($this->caseOf($this->entity()));
+        $listed = fn (): array => array_map(
+            static fn (array $item): array => [$item['event'], $item['due_on'], $item['days_left'], $item['title']],
+            $this->actingAs($this->reader())->getJson($this->url('compliance-due-items').'?module=legal_cases')->assertOk()->json('data'),
+        );
+
+        $case->update(['hearing_on' => '2026-07-01', 'action_deadline' => '2026-06-10']);
+        self::assertSame([['Last day to act', '2026-06-10', -5, 'Legal case'], ['Hearing', '2026-07-01', 16, 'Legal case']], $listed());
+        self::assertStringNotContainsString('Dismissal', $this->getJson($this->url('compliance-due-items'))->getContent());
+
+        // A hearing that took place is not work left undone, and a day to act that passed still is.
+        $case->update(['hearing_on' => '2026-06-14']);
+        self::assertSame(['Last day to act'], array_column($listed(), 0));
+
+        $case->update(['stage' => CaseVocabulary::SETTLED]);
+        self::assertSame([], $listed());
     }
 
     #[Test]
@@ -303,11 +311,31 @@ final class ModulePagesTest extends TestCase
         self::assertSame('blocked', $page->json('data.clearance.state'));
         self::assertDoesNotMatchRegularExpression('/"(cleared|submitted|accepted)"\s*:\s*true/', (string) $page->getContent());
 
-        // Somebody who may not open the company's books is told how many, not which.
+        // Somebody who may not open the company's books is told that they are left out. How many
+        // invoices are in them is something about the company as well.
         $outside = $this->actingAs($this->reader())->getJson($this->url('invoice-readiness').'?entities='.$this->entity()->id)->assertOk();
-        self::assertSame(1, $outside->json('data.ready.value'));
+        self::assertSame(['unavailable', 'not_permitted', null], [$outside->json('data.ready.state'), $outside->json('data.ready.reason'), $outside->json('data.checked')]);
+        self::assertNull($this->field($outside->json('data.fields'), 'buyer_tax_number')['blank']);
         self::assertSame([], $outside->json('data.invoices.data'));
         self::assertSame(1, $outside->json('data.withheld_companies'));
+    }
+
+    /** Every company in the books has invoices with something blank. Only this entity's are its own. */
+    #[Test]
+    public function the_invoices_listed_are_of_the_companies_asked_about_and_of_no_other(): void
+    {
+        [, $books, $beside, , $inAnotherAccount] = $this->seedTwoConnections();
+        $this->owns($books);
+
+        foreach ([$books, $beside, $inAnotherAccount] as $company) {
+            $this->aSale((int) $company->odoo_connection_id, (int) $company->id, 'out_invoice', '100', date: '2026-06-02');
+        }
+
+        $owner = $this->userWith([], [], true);
+        $page = $this->actingAs($owner)->getJson($this->url('invoice-readiness').'?entities='.$this->entity()->id)->assertOk();
+
+        self::assertSame([1, 1], [$page->json('data.checked'), $page->json('data.invoices.total')]);
+        self::assertSame([(int) $books->id], array_column(array_column($page->json('data.invoices.data'), 'company'), 'id'));
     }
 
     #[Test]
@@ -488,6 +516,54 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($this->reader())->getJson($this->url('compliance-reports/payroll'))->assertNotFound();
     }
 
+    /** A file about one quarter that does not say so is taken for the whole register. */
+    #[Test]
+    public function a_period_and_the_papers_behind_a_line_narrow_a_report_and_the_file_says_so(): void
+    {
+        Storage::fake('local');
+        $this->seedCompanies();
+        $permit = fn (string $label, array $dates): int => $this->record('permit', $label, ['permit_type' => 'import_permit', 'covers' => 'Everything', ...$dates], ['jurisdiction_id' => $this->country()->id]);
+        $permit('Fixture lapsed', ['ends_on' => '2026-06-30']);
+        $this->actingAs($this->manager())->postJson($this->url('compliance-records/'.$permit('Fixture running', ['starts_on' => '2026-01-01', 'ends_on' => '2026-12-31']).'/evidence'), ['legal_document_id' => $this->documentOnFile()->id])->assertCreated();
+        $permit('Fixture later', ['starts_on' => '2026-10-01']);
+        $permit('Fixture undated', []);
+
+        $quarter = ['from' => '2026-07-01', 'to' => '2026-09-30'];
+        $asked = fn (string $dataset, array $by): TestResponse => $this->actingAs($this->reporter())
+            ->getJson($this->url('compliance-reports/'.$dataset).'?'.http_build_query(['columns' => ['label', 'title'], ...$by]))->assertOk();
+        $named = fn (array $by): array => array_column(array_column($asked('registers', $by)->json('data.rows'), 0), 'en');
+
+        self::assertSame(['Fixture running'], $named($quarter));
+        self::assertSame(1, $asked('registers', $quarter)->json('meta.undated'), 'an entry with no day vanished without a word');
+        self::assertSame(['Fixture running', 'Fixture later'], $named(['from' => '2026-07-01']));
+        self::assertSame(['Fixture lapsed', 'Fixture running'], $named(['to' => '2026-09-30']));
+        // Nobody wrote down when the first permit began, so it is not said to have run before it was recorded.
+        self::assertSame(['Fixture running'], $named(['to' => '2026-05-31']));
+        self::assertSame(2, $asked('registers', ['to' => '2026-05-31'])->json('meta.undated'));
+        self::assertSame(['Fixture running'], $named(['documents' => 'with']));
+        self::assertSame(['Fixture lapsed', 'Fixture later', 'Fixture undated'], $named(['documents' => 'without']));
+
+        // Dates run a year ahead by themselves, and further where somebody names a later day.
+        $far = $permit('Fixture far', ['ends_on' => '2028-01-01']);
+        self::assertSame([0, 1], array_map(static fn (string $to): int => $asked('dates', ['from' => '2027-09-01', 'to' => $to])->json('meta.total'), ['2027-12-31', '2028-01-01']), (string) $far);
+        self::assertSame(1, $asked('dates', ['from' => '2027-09-01'])->json('meta.total'));
+
+        $this->getJson($this->url('compliance-reports/registers').'?from=2026-09-30&to=2026-07-01')->assertStatus(422);
+        // Narrowed by something it does not have, a report would be empty and read as nothing on file.
+        $this->getJson($this->url('compliance-reports/dates').'?documents=with&status=met&jurisdiction_id='.$this->country()->id)->assertStatus(422)
+            ->assertJsonPath('problems', ['invalid:status', 'not_in_this_report:jurisdiction_id', 'not_in_this_report:documents']);
+
+        $kept = $this->postJson($this->url('compliance-reports/saved'), ['name' => 'Third quarter', 'dataset' => 'registers', 'documents' => 'with', ...$quarter])->assertCreated();
+        self::assertEquals(['documents' => 'with', ...$quarter], $kept->json('data.filters'));
+
+        $made = $this->postJson($this->url('compliance-reports/exports'), ['dataset' => 'registers', 'format' => 'csv', 'columns' => ['label'], 'status' => 'active', ...$quarter])->assertCreated();
+        $file = $this->read($this->reporter(), (string) $made->json('data.download_url'));
+        self::assertStringContainsString('2026-07-01 to 2026-09-30', $file);
+        self::assertStringContainsString('This is not the whole list. Status: In use. Only entries in force at some time in the period.', $file);
+        self::assertStringContainsString('carry no day that would place them in the period: 1.', $file);
+        self::assertStringNotContainsString('Fixture later', $file);
+    }
+
     #[Test]
     public function the_evidence_report_gives_the_version_relied_on_and_masks_the_title(): void
     {
@@ -511,6 +587,127 @@ final class ModulePagesTest extends TestCase
     }
 
     // ------------------------------------------------------------------ the entity's own file
+
+    /** Runs reports over several entities, and was let into these. */
+    private function groupReporter(LegalEntity ...$others): User
+    {
+        $user = $this->person('group reporter', [
+            Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS, Permissions::REPORTS_EXPORT, Permissions::REPORTS_VIEW_COMBINED,
+        ]);
+        array_map(fn (LegalEntity $other) => $this->grant($user, $other), $others);
+
+        return $user;
+    }
+
+    /** @return array{0: LegalEntity, 1: string} A second entity with a permit of its own, and the address of a report on both. */
+    private function twoEntitiesWithPermits(): array
+    {
+        $second = $this->entityIn($this->country(), 'Second Fixture LLC');
+        $second->forceFill(['name_ar' => 'الشركة التجريبية الثانية'])->save();
+        $writer = $this->person('writer', [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+        $this->grant($writer, $second);
+        $permit = static fn (string $number, string $ends): array => ['permit_type' => 'trade_licence', 'permit_number' => $number, 'covers' => 'x', 'ends_on' => $ends];
+        $this->record('permit', 'Early permit', $permit('1', '2026-07-01'), by: $writer);
+        $this->record('permit', 'Middle permit', $permit('2', '2026-07-10'), entity: $second, by: $writer);
+        $this->record('permit', 'Late permit', $permit('3', '2026-07-20'), by: $writer);
+
+        return [$second, '/api/v1/legal/compliance-reports/dates?'.http_build_query(['entities' => [$this->entity()->id, $second->id], 'columns' => ['title', 'due_on']])];
+    }
+
+    #[Test]
+    public function a_report_on_several_entities_says_whose_each_line_is_and_so_does_its_file(): void
+    {
+        Storage::fake('local');
+        $this->seedCompanies();
+        [$second, $address] = $this->twoEntitiesWithPermits();
+        $reporter = $this->groupReporter($second);
+
+        $screen = $this->actingAs($reporter)->getJson($address)->assertOk();
+        self::assertSame(['entity', 'due_on', 'title'], array_column($screen->json('data.columns'), 'key'), 'whose a line is was not asked for, and cannot be left out');
+        // One list of days to meet, and not one entity's list after the other's.
+        self::assertSame([
+            ['Fixture Trading FZ-LLC', '2026-07-01', 'Early permit'], ['Second Fixture LLC', '2026-07-10', 'Middle permit'], ['Fixture Trading FZ-LLC', '2026-07-20', 'Late permit'],
+        ], array_map(static fn (array $row): array => [$row[0]['en'], $row[1], $row[2]['en']], $screen->json('data.rows')));
+        self::assertSame('الشركة التجريبية الثانية', $screen->json('data.rows.1.0.ar'));
+        self::assertEqualsCanonicalizing([$this->entity()->id, $second->id], $screen->json('meta.legal_entity_ids'));
+
+        // Every sort of line knows its own entity.
+        foreach (['requirements', 'registers', 'controls', 'evidence'] as $dataset) {
+            $this->getJson(str_replace('/dates?', "/{$dataset}?", $address).'&columns[]=module')->assertOk();
+        }
+
+        $made = $this->actingAs($reporter)->postJson('/api/v1/legal/compliance-reports/exports', [
+            'entities' => [$this->entity()->id, $second->id], 'dataset' => 'dates', 'format' => 'csv', 'columns' => ['title', 'due_on'],
+        ])->assertCreated();
+        $link = (string) $made->json('data.download_url');
+        $file = str_replace('"', '', $this->read($reporter, $link));
+        self::assertStringContainsString('Legal entity,', $file);
+        self::assertStringContainsString('Second Fixture LLC,2026-07-10,Middle permit', $file);
+        self::assertStringContainsString('Fixture Trading FZ-LLC,2026-07-20,Late permit', $file);
+
+        // It is about both, so losing either, or the right to read them together, withdraws it.
+        $reporter->permissionOverrides()->detach(DB::table('permissions')->where('key', Permissions::REPORTS_VIEW_COMBINED)->value('id'));
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'combined_not_permitted');
+        UserLegalEntityAccess::query()->where(['user_id' => $reporter->id, 'legal_entity_id' => $second->id])->delete();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->getJson($link)->assertForbidden()->assertJsonPath('error', 'entity_revoked');
+    }
+
+    #[Test]
+    public function several_entities_are_read_together_only_by_whoever_may_and_never_with_one_missing(): void
+    {
+        $this->seedCompanies();
+        [$second, $address] = $this->twoEntitiesWithPermits();
+
+        // Both are open to this person one at a time, which is not the right to read them together.
+        $writer = $this->person('writer', []);
+        $this->actingAs($writer)->getJson($address)->assertForbidden();
+        $this->actingAs($writer)->getJson('/api/v1/legal/compliance-reports/dates?entities='.$second->id)->assertOk()->assertJsonPath('meta.legal_entity_id', $second->id);
+        self::assertSame([], $this->getJson($this->url('compliance-reports'))->assertOk()->json('meta.entities'));
+
+        // Somebody who may, and was never let into the second one, is refused and not given half.
+        $reporter = $this->groupReporter();
+        $refused = $this->actingAs($reporter)->getJson($address)->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+        self::assertStringNotContainsString('permit', (string) $refused->getContent());
+        self::assertSame(
+            $refused->json(),
+            $this->getJson(str_replace('entities%5B1%5D='.$second->id, 'entities%5B1%5D=999999', $address))->json(),
+            'an entity that exists was told from one that does not',
+        );
+        $this->postJson('/api/v1/legal/compliance-reports/exports', ['entities' => [$this->entity()->id, $second->id], 'dataset' => 'dates', 'format' => 'csv'])
+            ->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+        self::assertSame(0, ReportExport::query()->count());
+        $this->getJson('/api/v1/legal/compliance-reports/dates')->assertUnprocessable();
+    }
+
+    #[Test]
+    public function a_saved_question_about_several_entities_is_asked_about_those_its_reader_may_open(): void
+    {
+        [$second] = $this->twoEntitiesWithPermits();
+        $both = [$this->entity()->id, $second->id];
+        $question = ['name' => 'All permits', 'dataset' => 'registers', 'columns' => ['label'], 'entities' => $both];
+        $reporter = $this->groupReporter($second);
+
+        $saved = $this->actingAs($reporter)->postJson($this->url('compliance-reports/saved'), $question)->assertCreated();
+        self::assertSame([['label'], 0], [$saved->json('data.columns'), $saved->json('data.entities_left_out')]);
+        self::assertEqualsCanonicalizing($both, $saved->json('data.filters.entities'));
+
+        // Offered whichever companies are on show, and never one its reader was not let into.
+        $this->entityIn($this->country(), 'Fixture nobody opened');
+        $offered = $this->getJson($this->url('compliance-reports').'?entities='.$this->entity()->id)->assertOk();
+        self::assertSame([['id' => $second->id, 'label' => 'Second Fixture LLC', 'label_ar' => 'الشركة التجريبية الثانية']], $offered->json('meta.entities'));
+        self::assertEqualsCanonicalizing($both, $offered->json('data.saved.0.filters.entities'));
+
+        // Kept on this entity's page, it names no other to somebody who may not read both.
+        $less = $this->actingAs($this->reader())->getJson($this->url('compliance-reports'))->assertOk();
+        self::assertSame([[], 1], [$less->json('data.saved.0.filters'), $less->json('data.saved.0.entities_left_out')]);
+
+        // Nor is one kept about an entity its author was never let into.
+        UserLegalEntityAccess::query()->where(['user_id' => $reporter->id, 'legal_entity_id' => $second->id])->delete();
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($reporter->fresh())->postJson($this->url('compliance-reports/saved'), $question)->assertUnprocessable()->assertJsonPath('problems', ['unknown:entities']);
+    }
 
     #[Test]
     public function a_registration_is_called_by_its_name_and_past_its_date_reads_as_lapsed(): void

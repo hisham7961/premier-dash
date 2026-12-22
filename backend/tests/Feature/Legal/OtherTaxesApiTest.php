@@ -80,7 +80,7 @@ final class OtherTaxesApiTest extends TestCase
     }
 
     #[Test]
-    public function payroll_customs_and_corporate_income_say_the_base_is_not_mirrored(): void
+    public function payroll_and_customs_say_the_base_is_not_mirrored_and_the_tax_on_profit_whom_it_is_for(): void
     {
         $entity = $this->linkedEntity();
 
@@ -91,15 +91,18 @@ final class OtherTaxesApiTest extends TestCase
             Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
         ]))->getJson($this->url($entity))->assertOk()->json();
 
-        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME] as $tax) {
+        foreach ([TaxType::PAYROLL, TaxType::CUSTOMS] as $tax) {
             $row = $body['data']['taxes'][$tax];
             self::assertSame('unavailable', $row['base']['state'], $tax);
             self::assertSame(Unavailable::BASE_NOT_MIRRORED, $row['base']['reason'], $tax);
             self::assertSame('unavailable', $row['estimated']['state'], $tax);
         }
 
+        // The tax on profit is worked out from the profit, which these grants do not open.
+        self::assertSame(Unavailable::NOT_PERMITTED, $body['data']['taxes'][TaxType::CORPORATE_INCOME]['estimated']['reason']);
+
         // And the sentence that stops a reader going to look for a broken sync.
-        self::assertStringContainsString('not because a sync has failed', $body['meta']['unmeasured_note']);
+        self::assertStringContainsString('Not because a sync has failed', $body['meta']['unmeasured_note']);
     }
 
     #[Test]

@@ -15,6 +15,7 @@ import ResourceState from '../../../ResourceState.vue';
 import StateBlock from '../../../StateBlock.vue';
 import TablePager from '../../../TablePager.vue';
 import UiButton from '../../../UiButton.vue';
+import MethodsTried from './MethodsTried.vue';
 import { compliance as api } from '../../../../api/endpoints.js';
 import { useEntityResource } from '../../../../composables/useLegalScope.js';
 import { useI18n } from '../../../../i18n/index.js';
@@ -85,6 +86,7 @@ const remove = (row) => props.actions.ask({
         <p class="line">{{ t('legal.compliance.cost.apart') }}</p>
       </LeadFigure>
       <FigureStrip :figures="others" basis />
+      <MethodsTried :metric="costs.data.value.data.forecast" />
     </template>
   </ResourceState>
 

@@ -280,6 +280,7 @@ final class JurisdictionRetentionTest extends TestCase
              * owes, claims or lost, with no way left to say under what.
              */
             'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_book_entries.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_payments.authority_id -> legal_authorities' => 'RESTRICT',
             'legal_tax_payments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
@@ -297,6 +298,7 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_taxonomies.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // Where somebody was harmed. The market may be unknown, and once known it stays.
+            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.

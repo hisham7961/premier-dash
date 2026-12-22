@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Intelligence\Audit;
 
+use App\Domain\Business\ExpenseCategory;
 use App\Domain\Intelligence\Audit\BooksAudit;
+use App\Domain\Intelligence\Audit\BooksReading;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\Checks\DocumentReferences;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
+use App\Domain\Intelligence\Audit\Checks\UnclassifiedExpenses;
 use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditMethod;
 use App\Models\BooksAuditSweep;
 use App\Models\BooksAuditUnit;
 use App\Models\Company;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Support\DefectiveBooks;
 use Tests\Support\InterruptedCheck;
 use Tests\Support\MirroredBooks;
@@ -423,6 +428,195 @@ final class BooksSweepTest extends AuditTestCase
             $finding->affected_periods,
         );
         self::assertSame('2026-05-31', $finding->ends_on->toDateString());
+        self::assertSame('INV/00088', self::values($finding->evidence)[4], 'What stands behind it is the later year\'s, though the earlier was looked at after it.');
+    }
+
+    /**
+     * An account has no date of its own. Its amount is of the days it names, and of no others.
+     */
+    #[Test]
+    public function an_account_found_in_every_year_is_one_finding_with_the_amount_of_the_latest(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+
+        foreach (['2024-02-10' => '100.000', '2025-08-10' => '200.000', '2026-03-10' => '300.000'] as $date => $amount) {
+            $this->books->bill('BILL/'.$date, $date, ['untaxed' => $amount, 'account' => $account]);
+        }
+
+        $this->finish($this->history('2024-01-01'));
+        $finding = $this->of('unclassified_expenses')->sole();
+
+        self::assertSame(['300.000000', ['2024-02', '2025-08', '2026-03']], [$finding->amount, $finding->affected_periods]);
+        self::assertSame(['From' => '2026-01-01', 'To' => '2026-07-15'], self::daysOf($finding));
+
+        // Whoever opens an earlier year finds it there too.
+        foreach (['2024' => 1, '2025' => 1, '2026' => 1, '2023' => 0] as $year => $times) {
+            self::assertSame($times, $this->of('unclassified_expenses')->concerning($year.'-01-01', $year.'-12-31')->count(), (string) $year);
+        }
+
+        // The daily run says how things stand over its own months, and somebody answers for that.
+        $this->travel(1)->days();
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        self::assertSame('500.000000', $finding->refresh()->amount);
+        $finding->forceFill([
+            'explanation' => 'Small things.', 'explained_at' => now(), 'explained_amount' => $finding->amount,
+            'explained_by' => $this->userWith([], [(int) $this->home->id])->id,
+        ])->save();
+
+        $this->travel(1)->hours();
+        $this->finish($this->history('2024-01-01'));
+        self::assertTrue($finding->refresh()->isExplained(), 'Looking back over the years did not put another amount in its place.');
+        self::assertSame(['2024-02', '2025-08', '2026-03'], $finding->affected_periods);
+    }
+
+    /** The window begins a month later on the first of the month, and what was put right that day is still seen to be. */
+    #[Test]
+    public function what_is_put_right_on_the_day_the_window_moves_is_closed(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/1', '2025-07-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/2', '2026-07-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        self::assertSame('2025-07-01', $this->of('unclassified_expenses')->sole()->starts_on->toDateString());
+
+        $this->travelTo(CarbonImmutable::parse('2026-08-01 09:00:00'));
+        $this->classify($account, ExpenseCategory::OTHER);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        self::assertNotNull($this->of('unclassified_expenses')->sole()->gone_at);
+    }
+
+    /** Whatever left the window since yesterday leaves the amount too, though nothing newer was posted. */
+    #[Test]
+    public function the_amount_of_the_daily_run_is_always_of_its_own_months(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/1', '2025-07-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/2', '2026-03-10', ['untaxed' => '300.000', 'account' => $account]);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        self::assertSame('400.000000', $this->of('unclassified_expenses')->sole()->amount);
+
+        $this->travelTo(CarbonImmutable::parse('2026-08-01 09:00:00'));
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        $finding = $this->of('unclassified_expenses')->sole();
+
+        self::assertSame('300.000000', $finding->amount);
+        self::assertSame(['From' => '2025-08-01', 'To' => '2026-08-01'], self::daysOf($finding));
+    }
+
+    /**
+     * Put right in the months the daily run looks at and not in those before them. The run looks at
+     * those too before it says anything, once, and what it reports is still the run it was opened as.
+     */
+    #[Test]
+    public function what_is_put_right_lately_and_stands_in_an_earlier_year_is_not_called_gone(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/OLD', '2024-02-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/NEW', '2026-03-10', ['untaxed' => '300.000', 'account' => $account]);
+        $this->finish($this->history('2024-01-01'));
+
+        $this->travel(1)->days();
+        $this->postedElsewhere('2026-03-10', '300.000');
+        // Entered since, in a month no run has been asked to look at.
+        $this->books->bill('BILL/LATE', '2024-05-10', ['untaxed' => '70.000', 'account' => $this->books->account('expense', 'Fixture postage', '690100')]);
+        $daily = $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        $finding = $this->of('unclassified_expenses')->sole();
+        self::assertSame([null, '100.000000', ['2024-02']], [$finding->gone_at, $finding->amount, $finding->affected_periods]);
+        self::assertSame(BooksAuditSweep::COMPLETE, $daily->state);
+
+        $granted = [(int) $this->home->id];
+        $outcomes = (new BooksReading(app(BooksAudit::class), $this->userWith($this->everyPermission(), $granted), $granted))->outcomes($daily);
+        self::assertSame(['2025-07-01'], array_column($outcomes, 'from'), 'A second look is no part of what the run covers.');
+        self::assertCount($daily->units_total, $outcomes[0]['checks']);
+        self::assertSame($daily->units_total, BooksReading::describe($daily)['checks_settled']);
+
+        // And classified, it is gone from every year at once.
+        $this->travel(1)->days();
+        $this->classify($account, ExpenseCategory::OTHER);
+        $this->finish($this->history('2024-01-01'));
+        self::assertNotNull($finding->refresh()->gone_at);
+    }
+
+    #[Test]
+    public function an_account_somebody_classifies_is_gone_the_next_morning_whichever_years_it_was_found_in(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/OLD', '2024-02-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/NEW', '2026-03-10', ['untaxed' => '300.000', 'account' => $account]);
+        $this->finish($this->history('2024-01-01'));
+
+        $this->travel(1)->days();
+        $this->classify($account, ExpenseCategory::OTHER);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        self::assertNotNull($this->of('unclassified_expenses')->sole()->gone_at);
+    }
+
+    /** Nobody knows what stands in the earlier months then, and "no longer there" would say somebody does. */
+    #[Test]
+    public function a_second_look_that_stops_leaves_the_finding_open_and_the_run_ends(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/OLD', '2024-02-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/NEW', '2026-03-10', ['untaxed' => '300.000', 'account' => $account]);
+        $this->finish($this->history('2024-01-01'));
+
+        $this->travel(1)->days();
+        $this->classify($account, ExpenseCategory::OTHER);
+        $daily = $this->sweeps()->openRecent((int) $this->home->id);
+        $this->sweeps()->advance($daily, (int) $daily->units_total);
+        self::assertSame(1, $this->units($daily)->where('state', BooksAuditUnit::NOT_ATTEMPTED)->count());
+
+        $this->breaks(UnclassifiedExpenses::class, static fn () => throw new RuntimeException('cut off'));
+        $daily = $this->finish($daily);
+
+        self::assertSame(BooksAuditSweep::COMPLETE, $daily->state);
+        self::assertSame(['not_checked' => 1], $this->units($daily)->where('ends_on', '<', '2025-07-01')->pluck('state')->countBy()->all());
+        self::assertNull($this->of('unclassified_expenses')->sole()->gone_at);
+    }
+
+    /** How things stood on a day is about that day. The latest one answers for it. */
+    #[Test]
+    public function a_position_put_right_now_is_gone_though_every_earlier_year_ended_with_it(): void
+    {
+        $asset = $this->books->account('asset_fixed', 'Fixture vans', '150000');
+        $wear = $this->books->account('expense_depreciation', 'Fixture depreciation', '680000');
+        $this->books->entry('MISC/1', '2023-02-01', [[$asset, '9000.000', '0'], [$this->bank(), '0', '9000.000']]);
+        $this->finish($this->history('2023-01-01'));
+        $finding = $this->of('fixed_assets')->where('condition', 'carried_without_depreciation')->sole();
+        self::assertNull($finding->gone_at);
+
+        $this->travel(1)->days();
+        $this->books->entry('MISC/2', '2026-07-10', [[$wear, '3000.000', '0'], [$asset, '0', '3000.000']]);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        self::assertNotNull($finding->refresh()->gone_at);
+    }
+
+    /** Closed by what the last months say, and still so in a year long ago, it is about that year alone. */
+    #[Test]
+    public function what_had_gone_and_is_found_only_in_an_old_year_is_about_that_year(): void
+    {
+        $account = $this->books->account('expense', 'Fixture sundries', '690000');
+        $this->books->bill('BILL/OLD', '2024-02-10', ['untaxed' => '100.000', 'account' => $account]);
+        $this->books->bill('BILL/NEW', '2026-03-10', ['untaxed' => '300.000', 'account' => $account]);
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+
+        $this->travel(1)->days();
+        $this->postedElsewhere('2026-03-10', '300.000');
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        self::assertNotNull($this->of('unclassified_expenses')->sole()->gone_at);
+
+        $this->travel(1)->days();
+        $this->finish($this->history('2024-01-01'));
+        $finding = $this->of('unclassified_expenses')->sole();
+        self::assertSame([null, '100.000000', ['2024-02']], [$finding->gone_at, $finding->amount, $finding->affected_periods]);
+
+        $this->travel(1)->days();
+        $this->finish($this->sweeps()->openRecent((int) $this->home->id));
+        self::assertNull($finding->refresh()->gone_at, 'The daily run did not look at 2024.');
     }
 
     // ─── Whose books ───
@@ -532,6 +726,15 @@ final class BooksSweepTest extends AuditTestCase
 
     // ─── Helpers ───
 
+    /** What was posted on a day, posted to an account somebody has classified in its place. */
+    private function postedElsewhere(string $date, string $amount): void
+    {
+        DB::table('accounting_entry_lines')->whereDate('date', $date)->update(['removed_at' => now()]);
+        $rent = $this->books->account('expense', 'Fixture rent', '620000');
+        $this->classify($rent, ExpenseCategory::RENT);
+        $this->books->bill('BILL/AGAIN', $date, ['untaxed' => $amount, 'account' => $rent]);
+    }
+
     private function sweeps(): BooksSweep
     {
         // Made anew each time, because a test may have replaced one of the checks.
@@ -557,7 +760,8 @@ final class BooksSweepTest extends AuditTestCase
             $left = 1;
         }
 
-        return $this->sweeps()->advance($sweep, $left);
+        // More than is written down, for a second look comes after the last of it.
+        return $this->sweeps()->advance($sweep, $left + (int) $sweep->units_total);
     }
 
     /** @param  class-string<LedgerCheck>  $class */
@@ -595,6 +799,16 @@ final class BooksSweepTest extends AuditTestCase
     private function newIn(BooksAuditSweep $sweep): array
     {
         return $this->findings()->newIn($this->fresh($sweep))->where('check_key', 'payment_status_agreement')->orderBy('reference')->pluck('reference')->all();
+    }
+
+    /**
+     * The days the amount of a finding was added up over.
+     *
+     * @return array<string, string>
+     */
+    private static function daysOf(BooksAuditFinding $finding): array
+    {
+        return array_intersect_key(array_column($finding->evidence['values'], 'value', 'label'), ['From' => 0, 'To' => 0]);
     }
 
     private function fresh(BooksAuditSweep $sweep): ?BooksAuditSweep

@@ -14,6 +14,7 @@ use App\Domain\Legal\Tax\ProfitTaxPlaces;
 use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\SalesTaxByPlace;
 use App\Domain\Legal\Tax\TaxBalance;
+use App\Domain\Legal\Tax\TaxBookEntries;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxSettlements;
@@ -23,9 +24,12 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
 use App\Models\LegalObligation;
+use App\Models\LegalTaxBookEntry;
 use App\Models\LegalTaxPayment;
 use App\Models\LegalTaxRefundClaim;
 use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * What one entity owes on each tax for each period, what was paid of it and what is left.
@@ -44,9 +48,13 @@ final readonly class TaxBalances
 
     public const NOT_KNOWN = 'not_known';
 
+    /** How far back a tax that fell due may still be looked for, in days: a year of monthly returns. */
+    private const LOOKED_BACK = 400;
+
     public function __construct(
         private FilingFigures $figures,
         private TaxSettlements $register,
+        private TaxBookEntries $entries,
         private DigitalServices $online,
         private RulesInForce $rules,
     ) {}
@@ -57,14 +65,66 @@ final readonly class TaxBalances
      */
     public function of(LegalEntity $entity, Company $book, string $from, string $to, User $reader, ?string $only = null): array
     {
+        [$named] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
+        [$rows, $register] = $this->onRecord($entity, $book, $from, $to, $named);
+
+        foreach ($this->charged($entity, $named, $from, $to) as [$place, $tax]) {
+            if (array_filter($rows, static fn (array $row): bool => $row['place'] === $place && $row['tax'] === $tax) === []) {
+                $rows[] = self::opened($place, $tax, $from, $to);
+            }
+        }
+
+        $rows = $only === null ? $rows : array_filter($rows, static fn (array $row): bool => $row['tax'] === $only);
+
+        return $this->told($rows, $register, $entity, $book, $reader);
+    }
+
+    /**
+     * The taxes a statement over some days has to know of: what falls due in them, and what fell due
+     * earlier and may still be owed.
+     *
+     * Only a period on record has a day. A tax a rule charges with no filing duty behind it has none
+     * and is left to the balances. What falls due later is not among them, and two are named without
+     * being worked out: a period that has not begun, and a tax of earlier days that nobody recorded a
+     * payment of, because what is left of it is not known either way.
+     *
+     * @param  ?User  $reader  null where the books themselves are being recorded and nobody is reading
+     * @return list<array<string, mixed>>
+     */
+    public function fallingDue(LegalEntity $entity, Company $book, string $from, string $to, ?User $reader): array
+    {
+        $since = CarbonImmutable::parse($from)->subDays(self::LOOKED_BACK)->toDateString();
+        [$rows, $register] = $this->onRecord($entity, $book, $since, $to, RatesInForce::onValueAdded($this->rules, $entity, $since, $to)[0]);
+        $rows = array_filter($rows, static fn (array $row): bool => $row['due_on'] === null || $row['due_on'] <= $to);
+
+        foreach ($rows as &$row) {
+            $overdue = $row['due_on'] !== null && $row['due_on'] < $from;
+            $row['left_open'] = match (true) {
+                $row['from'] > $from => self::notBegun(),
+                $overdue && ! $register['payments']->contains(self::isOf($row)) && ! $register['claims']->contains(self::isOf($row)) => self::nobodySaid(),
+                default => null,
+            };
+        }
+        unset($row);
+
+        return $this->told($rows, $register, $entity, $book, $reader);
+    }
+
+    /**
+     * Every tax of every period there is something on record about, before any figure is worked out.
+     *
+     * @return array{0: array<string, array<string, mixed>>, 1: array{payments: Collection<int, LegalTaxPayment>, claims: Collection<int, LegalTaxRefundClaim>, entries: Collection<int, LegalTaxBookEntry>}}
+     */
+    private function onRecord(LegalEntity $entity, Company $book, string $from, string $to, string $named): array
+    {
         $payments = $this->register->payments($entity, (int) $book->id, $from, $to);
         $claims = $this->register->claims($entity, (int) $book->id, $from, $to);
-        [$named] = RatesInForce::onValueAdded($this->rules, $entity, $from, $to);
+        $entries = $this->entries->of($entity, (int) $book->id, $from, $to);
 
         $rows = [];
         $open = static function (int $place, string $tax, string $from, string $to) use (&$rows): string {
             $key = implode('|', [$place, $tax, $from, $to]);
-            $rows[$key] ??= ['place' => $place, 'tax' => $tax, 'from' => $from, 'to' => $to, 'due_on' => null, 'filed' => null];
+            $rows[$key] ??= self::opened($place, $tax, $from, $to);
 
             return $key;
         };
@@ -90,26 +150,48 @@ final readonly class TaxBalances
             }
         }
 
-        foreach ([...$payments, ...$claims] as $row) {
+        foreach ([...$payments, ...$claims, ...$entries] as $row) {
             $open($row->jurisdiction_id, (string) $row->tax_domain, $row->period_from->toDateString(), $row->period_to->toDateString());
         }
 
-        foreach ($this->charged($entity, $named, $from, $to) as [$place, $tax]) {
-            if (array_filter($rows, static fn (array $row): bool => $row['place'] === $place && $row['tax'] === $tax) === []) {
-                $open($place, $tax, $from, $to);
-            }
-        }
+        return [$rows, ['payments' => $payments, 'claims' => $claims, 'entries' => $entries]];
+    }
 
-        $rows = $only === null ? $rows : array_filter($rows, static fn (array $row): bool => $row['tax'] === $only);
-        $places = Jurisdiction::query()->whereKey(array_unique(array_column($rows, 'place')))->get()->keyBy('id');
-        $isOf = static fn (array $row): callable => static fn (LegalTaxPayment|LegalTaxRefundClaim $held): bool => $held->jurisdiction_id === $row['place']
+    /** @return array{place: int, tax: string, from: string, to: string, due_on: ?string, filed: ?array<string, mixed>, left_open: ?Metric} */
+    private static function opened(int $place, string $tax, string $from, string $to): array
+    {
+        return ['place' => $place, 'tax' => $tax, 'from' => $from, 'to' => $to, 'due_on' => null, 'filed' => null, 'left_open' => null];
+    }
+
+    /**
+     * What the register holds of the same tax, place and period.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private static function isOf(array $row): callable
+    {
+        return static fn (LegalTaxPayment|LegalTaxRefundClaim|LegalTaxBookEntry $held): bool => $held->jurisdiction_id === $row['place']
             && $held->tax_domain === $row['tax']
             && $held->period_from->toDateString() === $row['from'] && $held->period_to->toDateString() === $row['to'];
+    }
 
-        $told = array_map(function (array $row) use ($entity, $book, $places, $payments, $claims, $isOf, $reader): array {
+    /**
+     * The rows with their figures, in the order of their periods.
+     *
+     * @param  array<array-key, array<string, mixed>>  $rows
+     * @param  array{payments: Collection<int, LegalTaxPayment>, claims: Collection<int, LegalTaxRefundClaim>, entries: Collection<int, LegalTaxBookEntry>}  $register
+     * @return list<array<string, mixed>>
+     */
+    private function told(array $rows, array $register, LegalEntity $entity, Company $book, ?User $reader): array
+    {
+        $places = Jurisdiction::query()->whereKey(array_unique(array_column($rows, 'place')))->get()->keyBy('id');
+
+        $told = array_map(function (array $row) use ($entity, $book, $places, $register, $reader): array {
             $place = $places[$row['place']];
-            [$due, $basis] = $this->due($row, $entity, $book, $place, $reader);
-            $of = $isOf($row);
+            [$due, $basis] = $row['left_open'] instanceof Metric
+                ? [$row['left_open'], $row['filed'] === null ? self::NOT_KNOWN : self::FILED]
+                : $this->due($row, $entity, $book, $place, $reader);
+            $of = self::isOf($row);
 
             return [
                 'place' => ['id' => (int) $place->id, 'name' => (string) $place->name, 'name_ar' => $place->name_ar],
@@ -119,8 +201,9 @@ final readonly class TaxBalances
                 'period' => ['from' => $row['from'], 'to' => $row['to']],
                 'due_on' => $row['due_on'],
                 'basis' => $basis,
+                'in_books' => $register['entries']->first($of)?->named(),
                 'filing' => $row['filed'] === null ? null : self::described($row['filed']['filing'], $row['filed']['submission']->submitted_at->toDateString(), $row['filed']['submission']->submission_reference),
-                ...TaxBalance::of($due, $payments->filter($of), $claims->filter($of), strtoupper((string) $book->currency_code)),
+                ...TaxBalance::of($due, $register['payments']->filter($of), $register['claims']->filter($of), strtoupper((string) $book->currency_code)),
             ];
         }, array_values($rows));
 
@@ -133,11 +216,11 @@ final readonly class TaxBalances
      * @param  array{place: int, tax: string, from: string, to: string, due_on: ?string, filed: ?array<string, mixed>}  $row
      * @return array{0: Metric, 1: string}
      */
-    private function due(array $row, LegalEntity $entity, Company $book, Jurisdiction $place, User $reader): array
+    private function due(array $row, LegalEntity $entity, Company $book, Jurisdiction $place, ?User $reader): array
     {
         $names = FiledTax::DUE[$row['tax']] ?? [];
 
-        if ($names !== [] && ! $this->figures->mayRead($reader, $names)) {
+        if ($reader !== null && $names !== [] && ! $this->figures->mayRead($reader, $names)) {
             return [TaxDisclosure::withheld('finance.view_tax'), $row['filed'] === null ? self::NOT_KNOWN : self::FILED];
         }
 
@@ -172,6 +255,22 @@ final readonly class TaxBalances
 
         return Metric::unavailable(
             Unavailable::NOTHING_TO_COMPARE, 'Nothing was supplied online there in this period.', [], 'لم تُقدَّم خدمات عبر الإنترنت هناك في هذه الفترة.',
+        );
+    }
+
+    private static function nobodySaid(): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOBODY_RECORDED_IT, 'It has fallen due and nobody recorded whether it was paid, so what is left of it is not known.', [],
+            'حلّ موعدها ولم يسجّل أحد ما إذا كانت قد سُدِّدت، فلا يُعرف ما بقي منها.',
+        );
+    }
+
+    private static function notBegun(): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOTHING_TO_COMPARE, 'Its period has not begun, so nothing in the books is taxed in it yet.', [],
+            'لم تبدأ فترتها بعد، فلا شيء في الدفاتر خاضع لها حتى الآن.',
         );
     }
 
@@ -233,7 +332,11 @@ final readonly class TaxBalances
             return [];
         }
 
-        $charged = RatesInForce::over($this->rules, $entity, $valueAdded, $from, $to)->listed() === [] ? [] : [[(int) $home->id, $valueAdded]];
+        // Both are the entity's own country's, and each is owed where a rule of these days states a rate.
+        $charged = array_map(static fn (string $tax): array => [(int) $home->id, $tax], array_values(array_filter(
+            [$valueAdded, TaxType::WITHHOLDING],
+            fn (string $tax): bool => RatesInForce::over($this->rules, $entity, $tax, $from, $to)->listed() !== [],
+        )));
 
         foreach (ProfitTaxPlaces::of($entity, $to)->ids() as $place) {
             $charged[] = [$place, TaxType::CORPORATE_INCOME];

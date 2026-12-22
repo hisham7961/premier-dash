@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/filing_period.dart';
@@ -36,6 +37,7 @@ Widget? compliancePanel(
   'registrations' => _Registrations(area),
   'parties' => _Parties(area),
   'required_and_held' => _Held(desk, area, rowsOf(meta['held_states'])),
+  'markets' => _Markets(area, rowsOf(meta['requirement_statuses'])),
   'screening' => ScreeningPanel(desk),
   'controls' => ControlsPanel(desk),
   'invoice_readiness' when period != null => _Invoices(desk, area, period),
@@ -295,6 +297,50 @@ class _Held extends StatelessWidget {
   }
 }
 
+/// What each market asks of whoever sells in it, one kind of source at a time.
+///
+/// A market nobody has approved a rule for is a line that says so. Left out, it would read as a
+/// place where nothing is owed.
+class _Markets extends StatelessWidget {
+  const _Markets(this.area, this.statuses);
+
+  final Json area;
+  final List<Json> statuses;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RowsCard(
+      title: strings('legal.compliance.markets.title'),
+      note: strings('legal.compliance.markets.about'),
+      rows: [
+        for (final market in rowsOf(area['coverage']))
+          RowTile(
+            title: said(strings, market['jurisdiction'], 'name'),
+            lines: [
+              for (final source in rowsOf(market['by_source']))
+                '${said(strings, source)}: ${standingWords(strings, formatsOf(context), SourceGroup.counted(source, statuses), statuses)}',
+              if (market['state'] != 'covered' ||
+                  rowsOf(market['by_source'])
+                      .every((source) => source['source_class'] != 'statute'))
+                _unknown(strings, formatsOf(context), market),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// What is not known of a market's law, whatever a contract there asks for.
+  static String _unknown(Strings strings, Formats formats, Json market) => [
+    strings(
+      'legal.compliance.markets.${market['state'] == 'covered' ? 'notListed' : market['state']}',
+    ),
+    if (countOf(market['drafts']) case final drafts when drafts > 0)
+      strings('legal.compliance.markets.drafts', {'n': formats.count(drafts)}),
+  ].join(' ');
+}
+
 /// Which invoices of the period carry what an approved rule asks an invoice to carry.
 ///
 /// Nothing here is cleared: no invoice goes to a tax authority from this platform, and a complete
@@ -333,10 +379,11 @@ class _Invoices extends StatelessWidget {
             kind: MetricKind.count,
             scope: [
               Text(formats.range('${data['from']}', '${data['to']}') ?? '', style: small),
-              ProseText(
-                strings.plural('legal.compliance.invoice.checked', countOf(data['checked'])),
-                style: small,
-              ),
+              if (data['checked'] != null)
+                ProseText(
+                  strings.plural('legal.compliance.invoice.checked', countOf(data['checked'])),
+                  style: small,
+                ),
               for (final (key, fact) in const [
                 ('leftOut', 'companies_not_verified'),
                 ('withheld', 'withheld_companies'),
@@ -399,7 +446,9 @@ class _Invoices extends StatelessWidget {
                               }}',
                             ),
                           ),
-                          ('blank', formats.count(countOf(field['blank']))),
+                          // Nothing was read where nobody may read it, and that is not nought.
+                          if (field['blank'] != null)
+                            ('blank', formats.count(countOf(field['blank']))),
                           if (countOf(field['not_known']) case final n when n > 0)
                             ('notKnown', formats.count(n)),
                         ])

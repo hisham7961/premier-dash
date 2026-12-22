@@ -97,7 +97,7 @@ export const everyEntity = (...entities) => ({
 export const piece = (over = {}) => ({
     stops: 'applicability', input: 'staff', fact_key: 'employee_count', derived_key: null, called: null,
     why: worded('nobody_recorded_it', 'Nobody has recorded this for the entity.', 'لم يسجّل أحد هذه المعلومة للكيان.'),
-    remediation: { ...worded('record_it', 'Record it on the entity, with where it came from.', 'سجّلها على الكيان مع ذكر مصدرها.'), path: '/legal/entities?entity=1' },
+    remediation: { ...worded('record_it', 'Record it on the entity, with where it came from.', 'سجّلها على الكيان مع ذكر مصدرها.'), path: '/legal/entities/1/who' },
     ...over,
 });
 

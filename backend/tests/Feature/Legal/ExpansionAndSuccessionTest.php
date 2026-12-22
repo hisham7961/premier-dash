@@ -75,7 +75,13 @@ final class ExpansionAndSuccessionTest extends TestCase
 
         $this->assertSame(['type' => 'establishment', 'id' => (int) $branch->id, 'name' => 'Example Riyadh branch', 'name_ar' => null, 'withheld' => false], $said);
         $this->assertSame($before, $this->rowsOf($this->entity), 'the company that decided is not changed by it');
-        $this->assertSame($said, $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'governance-acts/'.$act->id))->json('data.outcome'));
+        $page = $this->actingAs($this->clerk)->getJson($this->entityUrl($this->entity, 'governance-acts/'.$act->id))->json('data');
+        $this->assertSame($said, $page['outcome']);
+        $this->assertSame(
+            ['target_jurisdiction', 'SA', ['name' => $saudi->name, 'name_ar' => $saudi->name_ar]],
+            [$page['details'][0]['key'], $page['details'][0]['value'], $page['details'][0]['named']],
+            'the place is given with its name, so that no page prints a code',
+        );
 
         $this->link($act, 'establishment', $branch->id)->assertUnprocessable()->assertJsonPath('problems', ['this_decision_already_led_to_something:vehicle']);
         $this->assertSame(1, AuditLog::query()->where('action', 'legal.governance.outcome_linked')->count());

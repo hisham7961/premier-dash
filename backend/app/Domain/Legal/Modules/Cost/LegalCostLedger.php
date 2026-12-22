@@ -8,7 +8,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
-use App\Domain\Support\Figures;
 use App\Models\LegalCost;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -203,22 +202,21 @@ final readonly class LegalCostLedger
             ->get();
 
         if ($rows->isEmpty()) {
+            [$en, $ar] = $state === LegalCostVocabulary::INCURRED
+                ? [
+                    'No legal cost is recorded as spent in this period. Nothing recorded is not the same as nothing spent.',
+                    'لم تُسجَّل في هذه الفترة أي تكلفة قانونية مُنفَقة. وغياب التسجيل ليس كغياب الإنفاق.',
+                ]
+                : [
+                    'No legal cost is recorded as owed in this period. Nothing recorded is not the same as nothing owed.',
+                    'لم تُسجَّل في هذه الفترة أي تكلفة قانونية مستحقة. وغياب التسجيل ليس كغياب الالتزام.',
+                ];
+
             return Metric::unavailable(
                 Unavailable::NO_ACTIVITY,
-                sprintf(
-                    'No %s legal cost is recorded between %s and %s. Nothing recorded is not the '
-                    .'same as nothing spent.',
-                    $state,
-                    Figures::inline($from->toDateString()),
-                    Figures::inline($to->toDateString()),
-                ),
-                ['state' => $state, 'rows' => 0],
-                sprintf(
-                    'لا توجد تكلفة قانونية %s مسجلة بين %s و%s. وغياب التسجيل ليس كغياب الإنفاق.',
-                    $state === LegalCostVocabulary::INCURRED ? 'متكبَّدة' : 'ملتزَم بها',
-                    Figures::inline($from->toDateString()),
-                    Figures::inline($to->toDateString()),
-                ),
+                $en,
+                ['state' => $state, 'rows' => 0, 'from' => $from->toDateString(), 'to' => $to->toDateString()],
+                $ar,
             );
         }
 

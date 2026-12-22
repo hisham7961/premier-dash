@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Restore;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Support\Redactor;
 use App\Models\AiAttachment;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -113,8 +114,8 @@ final class EntityRestore
         } catch (QueryException $fault) {
             $live->rollBack();
             $this->forget($brought);
-            // Never the message itself: it carries the rows.
-            $named = preg_match('/constraint "([^"]+)"/', $fault->getMessage(), $found) === 1 ? ' over '.$found[1] : '';
+            // Never the message itself: it carries the rows. The name of the constraint is all that is read out of it.
+            $named = preg_match('/constraint "([^"]+)"/', Redactor::string($fault->getMessage()), $found) === 1 ? ' over '.$found[1] : '';
             $report->refuse('The database refused it'.$named.' (SQLSTATE '.$fault->getCode().').'
                 .(str_starts_with((string) $fault->getCode(), '23') ? ' Something recorded since is in the way.' : ''));
 

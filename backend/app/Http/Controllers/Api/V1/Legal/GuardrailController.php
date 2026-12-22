@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Guardrails\DecisionDesk;
@@ -22,10 +23,10 @@ use App\Models\LegalGuardrailDecision;
 use App\Models\LegalGuardrailRelease;
 use App\Models\Task;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -96,7 +97,10 @@ final class GuardrailController extends Controller
                 'entity' => $this->present->entity($id),
                 'operations' => $operations,
                 'waiting' => $this->waiting()->where('legal_entity_id', $id)->count(),
-                'policies_not_applied' => $policies->inForce($entity->linkedCompanyIds(), [$id])['unrunnable'],
+                'policies_not_applied' => array_map(
+                    static fn (array $left): array => ['reason' => GuardrailVocabulary::problem($left['reason'])] + $left,
+                    $policies->inForce($entity->linkedCompanyIds(), [$id])['unrunnable'],
+                ),
             ],
             'meta' => ['as_of' => now()->toIso8601String(), 'days' => self::DAYS],
         ]);
@@ -124,41 +128,17 @@ final class GuardrailController extends Controller
             ->get()
             ->keyBy('subject_id');
 
-        $escalated = Task::query()
-            ->where('kind', Task::GUARDRAIL_ESCALATION)
-            ->where('subject_type', '=', (new LegalGuardrailDecision)->getMorphClass())
-            ->whereIn('subject_id', $ids)
-            ->pluck('id', 'subject_id');
-
+        $escalated = $this->putInFrontOfMore($ids);
         $mayDecide = $gate->mayDecide($user, ApprovalOperation::GUARDRAIL_RELEASE);
 
         return response()->json([
             'data' => $held->map(function (LegalGuardrailDecision $decision) use ($approvals, $escalated, $mayDecide, $user): array {
                 /** @var Approval|null $approval */
                 $approval = $approvals->get($decision->id);
-                $hours = $decision->policyVersion?->escalate_after_hours;
-                $own = (int) $decision->actor_id === (int) $user->id;
 
-                return $this->present->decision($decision) + [
-                    'asked' => $approval === null ? null : [
-                        'approval_id' => (int) $approval->id,
-                        // Sent back with the answer, so that what was agreed to is what was shown.
-                        'seen_digest' => (string) $approval->payload_digest,
-                        'asked_at' => $approval->requested_at?->toIso8601String(),
-                    ],
-                    'escalates_at' => $hours === null ? null : $decision->decided_at?->addHours($hours)->toIso8601String(),
-                    'escalated' => $escalated->has($decision->id),
-                    'may' => [
-                        // Once, for exactly this request. Never one's own.
-                        'release' => $mayDecide && $approval !== null && ! $own,
-                        // For a while, or as wrong. The owner may answer their own, and the record says so.
-                        'override' => $mayDecide && $decision->actor_id !== null && (! $own || $user->is_owner),
-                        'correct' => $mayDecide && (! $own || $user->is_owner),
-                        'emergency' => $mayDecide && $decision->actor_id !== null && (! $own || $user->is_owner)
-                            && in_array($decision->finding, [FindingKind::ENGINE_UNAVAILABLE, FindingKind::RULE_STALE, FindingKind::INTEGRATION_UNAVAILABLE], true),
-                        'own' => $own,
-                    ],
-                ];
+                return $this->present->decision($decision)
+                    + self::answerable($decision, $approval, $mayDecide, $user)
+                    + self::nextStep($decision, $escalated);
             })->values()->all(),
             'meta' => [
                 'as_of' => now()->toIso8601String(),
@@ -190,8 +170,9 @@ final class GuardrailController extends Controller
             ->when(isset($asked['policy']), fn ($q) => $q->whereHas(
                 'policyVersion', fn ($version) => $version->where('legal_guardrail_policy_id', $asked['policy']),
             ))
-            ->when(isset($asked['from']), fn ($q) => $q->where('decided_at', '>=', CarbonImmutable::parse($asked['from'])->startOfDay()))
-            ->when(isset($asked['to']), fn ($q) => $q->where('decided_at', '<=', CarbonImmutable::parse($asked['to'])->endOfDay()))
+            // The moments are in UTC, and the days asked for are the reader's own.
+            ->when(isset($asked['from']), fn ($q) => $q->where('decided_at', '>=', BusinessTime::dayStart($asked['from'])))
+            ->when(isset($asked['to']), fn ($q) => $q->where('decided_at', '<', BusinessTime::dayStart($asked['to'])->addDay()))
             ->with(self::PEOPLE)
             ->orderByDesc('decided_at')
             ->orderByDesc('id')
@@ -222,24 +203,84 @@ final class GuardrailController extends Controller
             ->with(['requester:id,name', 'decider:id,name'])
             ->orderBy('id')
             ->get();
-
-        $may = $gate->mayDecide($user, ApprovalOperation::GUARDRAIL_RELEASE)
-            && $decision->stoppedTheOperation()
-            && ((int) $decision->actor_id !== (int) $user->id || $user->is_owner);
+        $waiting = $decision->releases->isEmpty() ? $approvals->firstWhere('status', Approval::PENDING) : null;
 
         return response()->json([
             'data' => $this->present->decision($decision) + [
                 'trace' => $this->present->trace($decision),
                 'approvals' => $approvals->map(static fn (Approval $row): array => GuardrailPresenter::approval($row))->all(),
-                'may' => [
-                    'override' => $may && $decision->actor_id !== null,
-                    'correct' => $may,
-                    'emergency' => $may && $decision->actor_id !== null
-                        && in_array($decision->finding, [FindingKind::ENGINE_UNAVAILABLE, FindingKind::RULE_STALE, FindingKind::INTEGRATION_UNAVAILABLE], true),
-                ],
-            ],
+            ] + self::answerable(
+                $decision,
+                $approvals->firstWhere('status', Approval::PENDING),
+                $gate->mayDecide($user, ApprovalOperation::GUARDRAIL_RELEASE) && $decision->stoppedTheOperation(),
+                $user,
+            ) + ($waiting === null
+                ? ['escalates_at' => null, 'escalated' => false]
+                : self::nextStep($decision, $this->putInFrontOfMore([(int) $decision->id]))),
             'meta' => ['as_of' => now()->toIso8601String()],
         ]);
+    }
+
+    /**
+     * What this reader may answer, wherever they meet the operation: in the list, or on its own page
+     * from a notice about it.
+     *
+     * @return array{asked: array<string, mixed>|null, may: array<string, bool>}
+     */
+    private static function answerable(LegalGuardrailDecision $decision, ?Approval $approval, bool $mayDecide, User $user): array
+    {
+        $own = (int) $decision->actor_id === (int) $user->id;
+        // The owner may answer their own, and the record says so.
+        $mayAnswer = $mayDecide && (! $own || $user->is_owner);
+
+        return [
+            'asked' => $approval === null ? null : [
+                'approval_id' => (int) $approval->id,
+                // Sent back with the answer, so that what was agreed to is what was shown.
+                'seen_digest' => (string) $approval->payload_digest,
+                'asked_at' => $approval->requested_at?->toIso8601String(),
+            ],
+            'may' => [
+                // Once, for exactly this request. Never one's own.
+                'release' => $mayDecide && $approval !== null && ! $own,
+                'override' => $mayAnswer && $decision->actor_id !== null,
+                'correct' => $mayAnswer,
+                'emergency' => $mayAnswer && $decision->actor_id !== null
+                    && in_array($decision->finding, [FindingKind::ENGINE_UNAVAILABLE, FindingKind::RULE_STALE, FindingKind::INTEGRATION_UNAVAILABLE], true),
+                'own' => $own,
+            ],
+        ];
+    }
+
+    /**
+     * The task that put each of these in front of more people, by decision.
+     *
+     * @param  list<int>  $decisionIds
+     * @return Collection<int, int>
+     */
+    private function putInFrontOfMore(array $decisionIds): Collection
+    {
+        return Task::query()
+            ->where('kind', Task::GUARDRAIL_ESCALATION)
+            ->where('subject_type', '=', (new LegalGuardrailDecision)->getMorphClass())
+            ->whereIn('subject_id', $decisionIds)
+            ->pluck('id', 'subject_id');
+    }
+
+    /**
+     * What becomes of an operation that waits if nobody answers it.
+     *
+     * @param  Collection<int, int>  $escalated
+     * @return array{escalates_at: string|null, escalated: bool}
+     */
+    private static function nextStep(LegalGuardrailDecision $decision, Collection $escalated): array
+    {
+        $hours = $decision->policyVersion?->escalate_after_hours;
+
+        return [
+            'escalates_at' => $hours === null ? null : $decision->decided_at?->addHours($hours)->toIso8601String(),
+            'escalated' => $escalated->has($decision->id),
+        ];
     }
 
     /**

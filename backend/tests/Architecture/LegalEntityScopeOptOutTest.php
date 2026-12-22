@@ -111,6 +111,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'Lists links between entities, each filtered to those whose two sides this reader '
                 .'holds whole. A link they hold one side of is left out and not mentioned.',
         ],
+        'Domain/Legal/Modules/Reports/ComplianceReports.php::others' => [
+            'kinds' => ['rechecks'],
+            'why' => 'What a report on several entities can name. The scope of the request holds the '
+                .'entities of the companies on show, and somebody choosing what a report covers is '
+                .'offered all they were let into. Each one is asked of `isGranted()` before it is '
+                .'named, and the report itself is read back under the scope of those it names.',
+        ],
         'Domain/Access/LegalEntityContext.php::grantedIds' => [
             'kinds' => ['derives'],
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
@@ -168,6 +175,13 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'clean bill, which §4 forbids more strongly than it forbids a gap. The entity is a '
                 .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
                 .'its `legal_entity_id` so that reading one back is scoped as normal.',
+        ],
+        'Providers/Audit/ApprovedDeductionRules.php::of' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The books of a company are examined by a queue that runs as nobody, and under the '
+                .'scope no rule would ever be found to cover it. The one entity is named by the verified '
+                .'link to that company, nothing is written, and what comes out is which approved rules '
+                .'covered it on which days, never the facts about it that decided so.',
         ],
         'Domain/Legal/Guardrails/FindingReader.php::about' => [
             'kinds' => ['given_its_subject'],
@@ -260,6 +274,14 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The schedule has to find every signed close, whichever company it is of, and there '
                 .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
                 .'the job reads one period under the one company it belongs to and decides there.',
+        ],
+        'Providers/Legal/TaxDueInCash.php::fallingDue' => [
+            'kinds' => ['enumerates'],
+            'why' => 'A cash statement is also worked out by an alert, by a queued report and for the '
+                .'record of a closed period, where nobody is signed in to scope an entity to. It walks '
+                .'the companies of the statement and reaches an entity only through the verified link '
+                .'one of them holds, which is what gives a reader of that company the entity as well. '
+                .'What the reader may not see of a tax is still withheld by their own grants.',
         ],
         'Console/Commands/RecheckFilings.php::handle' => [
             'kinds' => ['enumerates'],

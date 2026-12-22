@@ -137,6 +137,49 @@ final _regime = _duty(
   },
 );
 
+/// Four markets: one with rules, one nobody has looked into, one whose rules nobody has worked
+/// through and one nobody has verified.
+final _markets = _duty(
+  'e_commerce',
+  'Selling online',
+  'البيع عبر الإنترنت',
+  const ['markets'],
+  {
+    'follows_the_market': true,
+    'coverage': [
+      country(
+        'Kuwait',
+        'الكويت',
+        rows: [
+          requirement(status: 'met'),
+          requirement(status: 'not_met', over: {'id': 3}),
+          requirement(over: {'id': 4}),
+          requirement(asks: 'contract', over: {'id': 5}),
+        ],
+      ),
+      country(
+        'Germany',
+        'ألمانيا',
+        state: 'no_approved_rule_version',
+        drafts: 12,
+        rows: [
+          requirement(asks: 'contract', status: 'met', over: {'id': 6}),
+        ],
+      ),
+      country('France', 'فرنسا'),
+      country('Oman', 'عُمان', state: 'market_not_verified'),
+      country(
+        'Bahrain',
+        'البحرين',
+        state: 'approved_versions_disagree',
+        rows: [
+          requirement(status: 'met', over: {'id': 7}),
+        ],
+      ),
+    ],
+  },
+);
+
 final _parties = _duty(
   'banking_kyc',
   'Banking, KYC and KYB',
@@ -347,12 +390,31 @@ final _reportAnswers = {
             ('unknown', 'Not assessed', 'لم يُقيَّم'),
             ('met', 'Met', 'مستوفى'),
           ]),
+          'period': 'Only what falls due in the period.',
+          'period_ar': 'ما يستحق خلال الفترة فقط.',
+          'counts_documents': true,
+        },
+        {
+          'key': 'dates',
+          'label': 'Dates to meet',
+          'label_ar': 'مواعيد يجب الالتزام بها',
+          'about': 'What expires or falls due.',
+          'about_ar': 'ما ينتهي أو يستحق.',
+          'columns': _reportColumns,
+          'statuses': <Json>[],
+          'period': 'Only dates inside the period.',
+          'period_ar': 'المواعيد الواقعة ضمن الفترة فقط.',
+          'counts_documents': false,
         },
       ],
       'saved': <Json>[],
     },
     'meta': {
       'formats': ['csv'],
+      'documents': wordList([
+        ('with', 'With documents', 'لها مستندات'),
+        ('without', 'Without any document', 'بلا أي مستند'),
+      ]),
     },
   },
   '$of/compliance-reports/requirements': {
@@ -367,7 +429,11 @@ final _reportAnswers = {
         ],
       ],
     },
-    'meta': {'total': 1, 'withheld': 2},
+    'meta': {'total': 1, 'withheld': 2, 'undated': 1},
+  },
+  '$of/compliance-reports/dates': {
+    'data': {'dataset': 'dates', 'columns': _reportColumns, 'rows': <Object>[]},
+    'meta': {'total': 0, 'withheld': 0, 'undated': 0},
   },
 };
 
@@ -443,6 +509,46 @@ void main() {
       expect(page.says('It is not guessed from an address or a language.'), isTrue);
       expect(page.says('No approved rule of that regulation is on file'), isTrue);
     });
+
+    testWidgets(
+      'each market says what it asks for, and one nobody has a rule for is not left out',
+      (tester) async {
+        final page = await openLegalScreen(
+          tester,
+          LegalModule.technology,
+          page: areaOf('e_commerce'),
+          answers: panelOf(_markets, const {}),
+        );
+        String below(String market) => page.lines[page.lines.indexOf(market) + 1];
+
+        expect(below('Kuwait'), 'Law: 1 of 3 met, Not assessed: 1, Not met: 1');
+        expect(page.lines, contains('Contract: 0 of 1 met, Not assessed: 1'));
+        inOrder(page, const [
+          'Germany',
+          'Contract: 1 of 1 met',
+          'No approved rule covers this market, so what its law asks is not known. Drafts waiting for approval: 12.',
+          'France',
+        ]);
+        expect(
+          below('France'),
+          'Approved rules cover this market. Nothing has been listed from them yet.',
+        );
+        expect(
+          below('Oman'),
+          'Nobody has verified that the business sells here, so its rules are not applied.',
+        );
+        inOrder(page, const [
+          'Bahrain',
+          'Law: 1 of 1 met',
+          'Two approved versions of one rule are both in force today, so nothing is concluded from either.',
+        ]);
+        expect(
+          page.lines,
+          isNot(contains('By country and activity')),
+          reason: 'the same thing is not said twice on the page',
+        );
+      },
+    );
 
     testWidgets('a name is withheld as a name, and nobody unverified is called verified', (
       tester,
@@ -565,6 +671,7 @@ void main() {
       expect(page.lines, isNot(contains('Actions')), reason: 'a file needs its own permission');
 
       await page.tap('Filters');
+      expect(page.lines, isNot(contains('Other legal entities')), reason: 'there is nobody to add');
       await page.choose('Status', 'Met');
       await page.choose('Columns to show', 'Due on');
       await page.tap('Apply');
@@ -573,6 +680,149 @@ void main() {
       expect(asked.path, '$of/compliance-reports/requirements');
       expect(asked.query['status'], 'met');
       expect(page.says('Met, Columns: 2 of 3'), isTrue);
+    });
+
+    testWidgets('is asked about a period and by its papers, and says what it could not place', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, _reportAnswers),
+      );
+      Future<void> pick(String field, String day) async {
+        await page.tap(field);
+        await page.tap(day);
+        await page.tap('OK');
+      }
+
+      expect(
+        page.says('1 line carries no day that would place it in the period, and is left out.'),
+        isTrue,
+      );
+
+      await page.tap('Filters');
+      expect(page.says('Only what falls due in the period.'), isTrue);
+      await page.choose('Documents', 'Without any document');
+      await pick('From', '20');
+      await pick('Until', '10');
+      final before = page.asked.length;
+      await page.tap('Apply');
+      expect(page.says('This day comes before the first one.'), isTrue);
+      expect(page.asked, hasLength(before), reason: 'a period turned around is no question');
+
+      await pick('Until', '25');
+      await page.tap('Apply');
+      final asked = page.asked.last;
+      expect(asked.path, '$of/compliance-reports/requirements');
+      expect(asked.query['documents'], 'without');
+      expect(asked.query['from'], endsWith('-20'));
+      expect(asked.query['to'], endsWith('-25'));
+
+      // The other report keeps the period, and is not asked for papers it knows nothing of.
+      await page.choose('Report', 'Dates to meet');
+      final other = page.asked.last;
+      expect(other.path, '$of/compliance-reports/dates');
+      expect(other.query, isNot(contains('documents')));
+      expect(other.query['from'], asked.query['from']);
+    });
+
+    testWidgets('about several entities is asked at their own address and says whose a line is', (
+      tester,
+    ) async {
+      const together = '/legal/compliance-reports/dates';
+      final one = {'en': 'First Trading LLC', 'ar': 'الشركة الأولى للتجارة'};
+      final two = {'en': 'Second Trading LLC', 'ar': 'الشركة الثانية للتجارة'};
+      final own = mapOf(_reportAnswers['$of/compliance-reports']);
+      Json kept(int id, String name, Json filters, int closed) => {
+        'id': id,
+        'name': name,
+        'dataset': 'dates',
+        'columns': ['title', 'status', 'due_on'],
+        'filters': filters,
+        'entities_left_out': closed,
+      };
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, {
+          ..._reportAnswers,
+          '$of/compliance-reports': {
+            'data': {
+              ...mapOf(own['data']),
+              'saved': [
+                kept(4, 'Both of us', {
+                  'entities': [1, 2],
+                }, 0),
+                kept(5, 'The whole group', const {}, 2),
+              ],
+            },
+            'meta': {
+              ...mapOf(own['meta']),
+              'entities': [
+                {'id': 2, 'label': two['en'], 'label_ar': two['ar']},
+              ],
+            },
+          },
+          together: {
+            'data': {
+              'dataset': 'dates',
+              'columns': [
+                {
+                  'key': 'entity',
+                  'type': 'text',
+                  'label': 'Legal entity',
+                  'label_ar': 'الكيان القانوني',
+                },
+                ..._reportColumns,
+              ],
+              'rows': [
+                [
+                  one,
+                  {'en': 'Early permit', 'ar': 'تصريح أول'},
+                  null,
+                  '2027-01-10',
+                ],
+                [
+                  two,
+                  {'en': 'Later permit', 'ar': 'تصريح لاحق'},
+                  null,
+                  '2027-01-20',
+                ],
+              ],
+            },
+            'meta': {'total': 2, 'withheld': 0, 'undated': 0},
+          },
+          'POST $of/compliance-reports/saved': {'data': <String, Object>{}},
+        }),
+      );
+
+      expect(page.says('It also covers 2 legal entities that are not open to you.'), isTrue);
+      expect(page.asked.map((asked) => asked.path), isNot(contains(together)));
+
+      await page.tap('Both of us');
+      expect(page.asked.last.path, together);
+      expect(page.asked.last.query, containsPair('entities[]', '2'));
+      expect(page.says('Later permit'), isTrue, reason: 'a line is called by what it is about');
+      expect(page.says('Second Trading LLC, 20 Jan 2027'), isTrue);
+
+      // Kept again, the question names this entity as well as the other one.
+      await page.tap('Keep this report');
+      await page.enter('Name', 'Ours');
+      await page.tap('Save');
+      expect(mapOf(writesOf(page).single.body)['entities'], [1, 2]);
+
+      // Without the other one the question is this entity's own, and goes to its own address.
+      await page.tap('Filters');
+      await page.choose('Other legal entities', 'Second Trading LLC');
+      await page.tap('Apply');
+      await page.tap('Apply');
+      expect(page.asked.last.path, '$of/compliance-reports/dates');
+      expect(page.asked.last.query, isNot(contains('entities[]')));
     });
 
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {
@@ -607,6 +857,7 @@ void main() {
       'controls': ('internal_controls', _controls([_control()], coverage: _nothingToMeasure)),
       'a regulation': ('privacy', panelOf(_regime, const {})),
       'the people behind an entity': ('banking_kyc', panelOf(_parties, const {})),
+      'markets': ('e_commerce', panelOf(_markets, const {})),
       'open cases': ('legal_cases', panelOf(_cases, const {'$of/cases': _openCases})),
       'invoices': ('e_invoicing', panelOf(_invoicing, _invoices)),
       'changed texts': (

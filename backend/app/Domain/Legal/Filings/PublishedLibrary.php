@@ -163,6 +163,17 @@ final class PublishedLibrary
         return [];
     }
 
+    /**
+     * What a draft still needs before anybody is asked to approve it, in words. Nothing for one that
+     * is past that.
+     *
+     * @return list<array{code: string, message: string, message_ar: string}>
+     */
+    public function stillNeeds(LegalFormDefinition|LegalTaxonomy $row): array
+    {
+        return self::problemsChanging($row) === [] ? FilingWords::say($this->problemsAdopting($row)) : [];
+    }
+
     /** What has to be in it before anybody is asked to approve it. @return list<string> */
     public function problemsAdopting(LegalFormDefinition|LegalTaxonomy $row): array
     {

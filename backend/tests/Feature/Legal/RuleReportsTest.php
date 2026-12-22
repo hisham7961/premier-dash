@@ -6,10 +6,14 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateBasis;
 use App\Domain\Legal\Tax\TaxType;
+use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Domain\Support\ArtifactClass;
 use App\Jobs\RunReportExport;
 use App\Models\AuditLog;
 use App\Models\Company;
@@ -26,11 +30,15 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsBooks;
+use Tests\Support\OpensAWorkpaper;
 use Tests\Support\RunsATaxLedger;
 use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
@@ -46,6 +54,7 @@ use Tests\TestCase;
 final class RuleReportsTest extends TestCase
 {
     use KeepsBooks;
+    use OpensAWorkpaper;
     use RefreshDatabase;
     use RunsATaxLedger;
     use SupersedesAnApprovedRule;
@@ -342,6 +351,30 @@ final class RuleReportsTest extends TestCase
         self::assertSame('1200.000', $this->line($this->report(RuleReports::CORPORATE_TAX, '2026-01-01', '2026-11-30'), 'Tax on profit after credits')['amount']);
     }
 
+    /**
+     * Whoever records an amount is told that the rule itself settles nothing yet: an amount under it
+     * would still leave the tax open, and they would not know why.
+     */
+    #[Test]
+    public function a_rule_that_turns_on_an_unrecorded_fact_says_so_where_an_amount_is_recorded(): void
+    {
+        $this->profitTax('10', publish: false);
+        $this->approvedRule(
+            $this->jurisdiction, RuleOutcome::RATE,
+            ['rate' => '100', 'unit' => 'percent', 'tax' => TaxType::CORPORATE_INCOME, 'basis' => RateBasis::ADDED_BACK],
+            key: 'corporate_income.entertaining', packCode: 'FIX.profit', topic: 'corporate_tax',
+            expression: ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 5]],
+            inputs: ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
+        );
+        $rules = $this->actingAs($this->owner)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments?company_id='.$this->company->id.'&from=2026-01-01&to=2026-11-30')
+            ->assertOk()->json('data.rules.added_back');
+
+        self::assertSame(['corporate_income.entertaining'], array_column($rules, 'key'));
+        self::assertStringContainsString('nobody has recorded', $rules[0]['why']);
+        self::assertStringContainsString('لم يسجّله أحد', $rules[0]['why_ar']);
+    }
+
     /** What an earlier year left behind is known from its recorded result, and not otherwise. */
     #[Test]
     public function an_earlier_loss_is_set_against_the_profit_under_the_approved_relief(): void
@@ -406,6 +439,16 @@ final class RuleReportsTest extends TestCase
         self::assertSame([$id, $again], array_column($listed['adjustments'], 'id'));
         self::assertSame('2000.000', $listed['adjustments'][0]['amount']);
         self::assertSame(['corporate_income.dividends'], array_column($listed['rules']['left_out'], 'key'));
+        self::assertSame([null, null], [$listed['rules']['left_out'][0]['why'], $listed['rules']['left_out'][0]['why_ar']]);
+        self::assertSame(['from' => '2026-01-01', 'to' => '2026-11-30', 'name' => 'January to November 2026', 'name_ar' => 'يناير إلى نوفمبر 2026'], $listed['period']);
+        self::assertSame([], $listed['elsewhere']);
+
+        // Under one of its quarters there is nothing, and the reader is told where the two are.
+        $quarter = $this->actingAs($this->owner)
+            ->getJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-adjustments?company_id='.$this->company->id.'&from=2026-01-01&to=2026-03-31')
+            ->assertOk()->json('data');
+        self::assertSame([], $quarter['adjustments']);
+        self::assertSame([['2026-01-01', '2026-11-30', 'January to November 2026', 2]], array_map(static fn (array $other): array => [$other['from'], $other['to'], $other['name'], $other['count']], $quarter['elsewhere']));
 
         $this->actingAs($this->owner)->deleteJson('/api/v1/legal/tax-adjustments/'.$id, ['reason' => 'Counted twice by the fixture.'])->assertNoContent();
         $this->actingAs($this->owner)->deleteJson('/api/v1/legal/tax-adjustments/'.$id, ['reason' => 'Counted twice by the fixture.'])->assertConflict();
@@ -488,6 +531,86 @@ final class RuleReportsTest extends TestCase
         self::assertStringContainsString($this->entity->name, $csv);
         self::assertStringContainsString('FIX.vat 2026.01', $csv);
         self::assertStringContainsString('submitted to nobody', $csv);
+    }
+
+    /**
+     * The same return as a spreadsheet, as a table and as the two shapes a program reads, each
+     * opened again and set beside the screen.
+     */
+    #[Test]
+    #[DataProvider('returnsWithFigures')]
+    public function in_every_format_the_file_opens_as_the_figures_on_the_screen(string $report, string $from, string $total): void
+    {
+        Storage::fake((string) config('premier.exports.disk'));
+        Http::fake();
+        $this->figuresFor($report);
+        $shown = array_map(
+            static fn (array $row): array => [$row['line'], (string) $row['base'], (string) $row['rate'], (string) $row['amount'], (string) $row['rule_version']],
+            $this->report($report, $from),
+        );
+        self::assertContains($total, array_column($shown, 3));
+
+        foreach (['csv', 'xlsx', 'xml', 'json'] as $format) {
+            $opened = $this->opened($format, $this->written($report, $format, from: $from));
+
+            self::assertSame($shown, $opened, $format);
+            $export = ReportExport::query()->latest('id')->firstOrFail();
+            self::assertSame(ReportCatalogue::get($report)->artifactClass, $export->artifact_class, $format);
+            self::assertSame(in_array($format, ['xml', 'json'], true) ? 'matches' : null, $export->validation['result'] ?? null, $format);
+        }
+
+        $this->nothingWasFiled();
+    }
+
+    #[Test]
+    #[DataProvider('returnsWithFigures')]
+    public function the_workpaper_of_each_return_holds_the_same_figures_with_the_steps_to_them(string $report, string $from, string $total): void
+    {
+        Storage::fake((string) config('premier.exports.disk'));
+        Http::fake();
+        $this->figuresFor($report);
+
+        $working = (int) $this->actingAs($this->owner)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-workings', [
+            'kind' => $report, 'company_id' => (int) $this->company->id, 'from' => $from, 'to' => self::TO,
+        ])->assertCreated()->json('data.id');
+        $made = $this->actingAs($this->owner)->postJson("/api/v1/legal/tax-workings/{$working}/workpaper")->assertCreated()->json('data');
+
+        self::assertSame(ArtifactClass::WORKPAPER, $made['artifact_class']);
+        self::assertContains($total, $this->assertOpensAsItWasKept($this->filesOf($made['id']), $working));
+        $this->nothingWasFiled();
+    }
+
+    /** The tax on profit gives the profit away, so its file is refused with the profit's own grant. */
+    #[Test]
+    public function the_workpaper_of_the_tax_on_profit_costs_what_the_profit_costs(): void
+    {
+        Storage::fake((string) config('premier.exports.disk'));
+        $this->figuresFor(RuleReports::CORPORATE_TAX);
+        $tax = [
+            Permissions::LEGAL_VIEW, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE, Permissions::LEGAL_MANAGE_OBLIGATIONS,
+            Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+        ];
+        $reader = $this->userWith([...$tax, Permissions::FINANCE_VIEW_PROFIT], [(int) $this->company->id]);
+        $without = $this->userWith($tax, [(int) $this->company->id]);
+        $working = (int) $this->actingAs($reader)->postJson('/api/v1/legal/entities/'.$this->entity->id.'/tax-workings', [
+            'kind' => RuleReports::CORPORATE_TAX, 'company_id' => (int) $this->company->id, 'from' => '2026-01-01', 'to' => self::TO,
+        ])->assertCreated()->json('data.id');
+
+        $this->actingAs($without)->postJson("/api/v1/legal/tax-workings/{$working}/workpaper")->assertForbidden();
+        $url = (string) $this->actingAs($reader)->postJson("/api/v1/legal/tax-workings/{$working}/workpaper")->assertCreated()->json('data.download_url');
+        $this->actingAs($reader)->get($url)->assertOk();
+
+        $reader->permissionOverrides()->detach(DB::table('permissions')->where('key', Permissions::FINANCE_VIEW_PROFIT)->value('id'));
+        $this->actingAs($reader->fresh())->get($url)->assertForbidden()->assertJsonPath('error', 'not_permitted');
+    }
+
+    /** @return iterable<string, array{0: string, 1: string, 2: string}> */
+    public static function returnsWithFigures(): iterable
+    {
+        yield 'value added tax' => [RuleReports::VAT_RETURN, self::FROM, '30.000'];
+        yield 'sales tax' => [RuleReports::SALES_TAX, self::FROM, '103.500'];
+        yield 'tax on profit' => [RuleReports::CORPORATE_TAX, '2026-01-01', '1170.000'];
     }
 
     /** What stopped the report is in the file, because the file is what somebody will be shown. */
@@ -686,10 +809,92 @@ final class RuleReportsTest extends TestCase
         return $found[0];
     }
 
-    private function written(string $report, string $format, string $locale = 'en'): string
+    /** Sales, rules and adjustments enough for a return with a figure on every line. */
+    private function figuresFor(string $report): void
+    {
+        if ($report === RuleReports::VAT_RETURN) {
+            $this->novembersDocuments();
+            $this->vat('5', publish: false);
+            $this->recovery('100');
+        } elseif ($report === RuleReports::SALES_TAX) {
+            $this->twoStates();
+            $this->soldTo('Northshire', '1200.000');
+            $this->soldTo('Southshire', '300.000');
+        } else {
+            $this->aYearsBooks();
+            $this->profitTax('10', publish: false);
+            $this->adjustmentRule('fines', '100', RateBasis::ADDED_BACK, publish: false);
+            $this->adjustmentRule('dividends', '80', RateBasis::LEFT_OUT);
+            $this->entityFormed('2026-01-01');
+            $this->adjust('added_back', 'Traffic fines', 'corporate_income.fines', '500');
+            $this->adjust('left_out', 'Dividend received', 'corporate_income.dividends', '1000');
+        }
+    }
+
+    /**
+     * The rows of a file by the same five columns, whichever format it is in.
+     *
+     * @return list<list<string>>
+     */
+    private function opened(string $format, string $bytes): array
+    {
+        $five = static fn (array $row, array $names): array => array_map(static fn (string $name): string => (string) ($row[$name] ?? ''), $names);
+        $ids = ['line', 'base', 'rate', 'amount', 'rule_version'];
+        $labels = array_column(array_map(
+            static fn ($column): array => ['id' => $column->id, 'label' => $column->label], ReportCatalogue::get(RuleReports::VAT_RETURN)->columns,
+        ), 'label', 'id');
+        $headings = array_map(static fn (string $id): string => $labels[$id], $ids);
+
+        if ($format === 'json') {
+            return array_map(static fn (array $row): array => $five($row, $ids), json_decode($bytes, true, flags: JSON_THROW_ON_ERROR)['rows']);
+        }
+
+        if ($format === 'xml') {
+            $rows = [];
+
+            foreach (simplexml_load_string($bytes)->rows->row as $row) {
+                $rows[] = $five(array_map(strval(...), iterator_to_array($row->children(), true)), $ids);
+            }
+
+            return $rows;
+        }
+
+        if ($format === 'csv') {
+            return array_map(static fn (array $row): array => $five($row, $headings), self::rowsOf(['it' => $bytes], 'it'));
+        }
+
+        $path = Storage::disk((string) config('premier.exports.disk'))->path('opened.xlsx');
+        file_put_contents($path, $bytes);
+        $reader = new XlsxReader;
+        $reader->open($path);
+        $rows = [];
+
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $rows[] = array_map(strval(...), $row->toArray());
+            }
+        }
+
+        $reader->close();
+        $start = array_key_first(array_filter($rows, static fn (array $row): bool => array_diff($headings, $row) === []));
+        $names = $rows[$start];
+
+        return array_map(
+            static fn (array $row): array => $five(array_combine($names, array_pad($row, count($names), '')), $headings), array_slice($rows, $start + 1),
+        );
+    }
+
+    private function nothingWasFiled(): void
+    {
+        Http::assertNothingSent();
+        self::assertSame([0, 0], [DB::table('legal_filings')->count(), DB::table('legal_filing_submissions')->count()]);
+        self::assertFalse(ReportExport::query()->where('artifact_class', ArtifactClass::ACCEPTED_SUBMISSION)->exists());
+    }
+
+    private function written(string $report, string $format, string $locale = 'en', string $from = self::FROM): string
     {
         $made = $this->actingAs($this->owner)->postJson('/api/v1/exports?locale='.$locale, [
-            'report' => $report, 'format' => $format, 'from' => self::FROM, 'to' => self::TO, 'mode' => 'sync',
+            'report' => $report, 'format' => $format, 'from' => $from, 'to' => self::TO, 'mode' => 'sync',
             'companies' => [(int) $this->company->id],
         ])->assertSuccessful()->json('data.id');
 

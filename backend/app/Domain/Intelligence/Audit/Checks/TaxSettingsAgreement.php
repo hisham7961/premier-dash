@@ -136,7 +136,8 @@ final class TaxSettingsAgreement extends CompanyCheck
             'odoo_id' => null,
             // A setting is one fact about a company, not one a month.
             'identity' => 'tax_setting|'.$finding['code'],
-            'months' => null,
+            'months' => $books->months(),
+            'month_by_month' => true,
             'link' => null,
         ], array_slice($findings, 0, $books->evidenceLimit));
 

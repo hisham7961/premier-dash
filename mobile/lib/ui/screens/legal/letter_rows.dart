@@ -59,7 +59,9 @@ class LetterRow extends StatelessWidget {
     final deadline = mapOf(row['deadline']);
     final places = listOf(row['matched_in']);
     final settled = isSettled(row);
-    final state = words.state(strings, row['state']);
+    final state = deadline['position'] == 'answered'
+        ? answerBy(strings, deadline, soon: words.soon).text
+        : words.state(strings, row['state']);
 
     return PanelRow(
       onTap: onTap,
