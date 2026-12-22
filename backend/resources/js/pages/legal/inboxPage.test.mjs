@@ -75,16 +75,19 @@ test('it is narrowed by entity, company, kind, day and state, and each of them i
 
     await read(inbox([work(), toDecide()]), {
         answers: TWO, companies,
+        // Without this, only one company can be selected at a time, and one is no choice.
+        permissions: ['legal.view', 'reports.view_combined'],
         look: async (page) => {
             await page.fill('Legal entity', '2');
             await page.fill('What is asked of you', 'task');
             await page.fill('When', 'next_7_days');
             await page.fill('State', 'open');
+            await page.fill('Company', '2');
             await page.settle();
 
-            const asked = Object.fromEntries(reads(page, '/legal/inbox').at(-1).query);
-            assert.deepEqual([asked.entity, asked.kind, asked.due, asked.state], ['2', 'task', 'next_7_days', 'open']);
-            assert.deepEqual(page.where().query, { entity: '2', kind: 'task', due: 'next_7_days', state: 'open' });
+            const { entity, company, kind, due, state } = Object.fromEntries(reads(page, '/legal/inbox').at(-1).query);
+            assert.deepEqual({ entity, company, kind, due, state }, { entity: '2', company: '2', kind: 'task', due: 'next_7_days', state: 'open' });
+            assert.deepEqual(page.where().query, { entity: '2', company: '2', kind: 'task', due: 'next_7_days', state: 'open' });
             assert.equal(reads(page, '/legal/standing-tasks').at(-1).query.get('entity'), '2', 'recurring work follows the entity');
 
             await page.click('Clear filters');

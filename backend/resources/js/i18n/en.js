@@ -1454,6 +1454,7 @@ export default {
             doneTitle: 'Is it finished?',
             doneBody: 'It leaves your list, and finished work is not opened again.',
             isDone: 'Finished',
+            howItWorks: 'How this list works',
             howDates: 'Work is listed by the earlier of two days: the one it was given for and the one the law gives.',
             howLate: 'A day has passed once it is over where the entity is.',
             howStatus: 'Finishing work changes no compliance status. That changes when evidence is accepted.',

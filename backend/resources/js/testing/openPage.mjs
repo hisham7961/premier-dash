@@ -47,6 +47,8 @@ globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 globalThis.IntersectionObserver = globalThis.ResizeObserver;
+globalThis.Document = class {};
+globalThis.ShadowRoot = class {};
 globalThis.__PREMIER__ = { apiBase: '/api/v1', locale: 'ar', timezone: 'Asia/Kuwait', demoMode: false };
 globalThis.window = globalThis;
 globalThis.document = {
@@ -291,6 +293,9 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
 
     const named = (piece) => (piece.props['aria-label'] ?? piece.text()).trim();
 
+    /** What can be reached: the whole page, or only the dialog standing in front of it. */
+    const within = () => root.all('div').findLast((piece) => String(piece.props['aria-modal']) === 'true') ?? root;
+
     async function fire(piece, name, detail = {}) {
         const event = {
             type: name, target: piece, currentTarget: piece, button: 0, defaultPrevented: false,
@@ -323,24 +328,28 @@ export async function openPage(path, { answers = {}, locale = 'en', permissions,
         /** The route the reader is on now, after whatever the guard decided. */
         where: () => router.currentRoute.value,
 
-        /** Press the button or follow the link that says exactly this. */
+        /** Press the button or follow the link that says exactly this. A page behind a dialog cannot be reached. */
         async click(label) {
-            const found = ['button', 'a', 'summary'].flatMap((tag) => root.all(tag)).find((piece) => named(piece) === label);
+            const found = ['button', 'a', 'summary'].flatMap((tag) => within().all(tag)).find((piece) => named(piece) === label);
             assert.ok(found, `nothing to press says "${label}"`);
             await fire(found, 'click');
         },
 
-        /** Fill in the field whose label begins with this; a choice is named by its value. */
-        async fill(label, value) {
-            const caption = root.all('label').find((piece) => piece.text().startsWith(label));
-            const fields = ['input', 'select', 'textarea'].flatMap((tag) => (caption ?? root).all(tag));
+        /**
+         * Fill in the field whose label begins with this; a choice is named by its value, a tick is
+         * true or false. In rows that repeat, `row` counts from nought.
+         */
+        async fill(label, value, row = 0) {
+            const caption = within().all('label').filter((piece) => piece.text().startsWith(label))[row];
+            const fields = caption ? ['input', 'select', 'textarea'].flatMap((tag) => caption.all(tag)) : [];
             const field = fields[0]
-                ?? ['input', 'select', 'textarea'].flatMap((tag) => root.all(tag))
+                ?? ['input', 'select', 'textarea'].flatMap((tag) => within().all(tag))
                     .find((piece) => piece.props['aria-label'] === label || (caption && piece.props.id === caption.props.for));
             assert.ok(field, `there is no field labelled "${label}"`);
 
             if (field.tag === 'select') field.options.forEach((option) => { option.selected = String(option._value ?? option.props.value) === String(value); });
-            Object.assign(field, { value, _value: value });
+            if (field.props.type === 'checkbox') field.checked = Boolean(value);
+            else Object.assign(field, { value, _value: value });
             await fire(field, 'input');
             await fire(field, 'change');
         },

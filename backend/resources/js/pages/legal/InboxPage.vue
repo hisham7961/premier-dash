@@ -166,7 +166,7 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done
 
     <RecurringWork :entity="filters.entity" :may-write="auth.can('legal.manage_obligations')" />
 
-    <ExplainNotes v-if="answer" :notes="[t('legal.inbox.howDates'), t('legal.inbox.howLate'), t('legal.inbox.howStatus')]" />
+    <ExplainNotes v-if="answer" :title="t('legal.inbox.howItWorks')" :notes="[t('legal.inbox.howDates'), t('legal.inbox.howLate'), t('legal.inbox.howStatus')]" />
 
     <ActForm
       :open="asking('stop')"

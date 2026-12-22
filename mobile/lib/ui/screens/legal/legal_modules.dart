@@ -13,6 +13,7 @@ import 'calendar_screen.dart';
 import 'control_tower_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
+import 'inbox_screen.dart';
 import 'other_taxes_screen.dart';
 import 'status_screen.dart';
 import 'tax_position_screen.dart';
@@ -51,6 +52,7 @@ enum LegalModule {
   thresholds(LegalGroup.tax, ['legal.view']),
 
   calendar(LegalGroup.work, ['legal.view']),
+  inbox(LegalGroup.work, ['legal.view']),
   approvals(LegalGroup.work, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -76,6 +78,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     calendar => CalendarScreen(auth: auth, filters: filters),
+    inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };
 }
