@@ -19,7 +19,8 @@ use Brick\Math\BigDecimal;
  *
  * A percentage and nothing else: a rate stated in days or in a count is a real rule about something
  * a tax figure is not. And of the tax asked about: {@see TaxType} says why a rule that names no tax
- * is left out of every estimate.
+ * is left out of every estimate. A share of something other than what the tax is charged on is left
+ * out too: {@see RateBasis}.
  *
  * @phpstan-type Clash array{rule_key: string, rule_id: int, version_ids: list<int>}
  * @phpstan-type Stretch array{from: string, to: string, governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<Clash>}
@@ -50,6 +51,7 @@ final readonly class RatesInForce
 
         return ($outcome['unit'] ?? null) === 'percent'
             && isset($outcome['rate'])
+            && RateBasis::of($outcome) === null
             && TaxType::of($outcome, (string) $rule->key) === $tax;
     }
 

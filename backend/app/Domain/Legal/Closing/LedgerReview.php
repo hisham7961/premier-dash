@@ -7,45 +7,34 @@ namespace App\Domain\Legal\Closing;
 use App\Models\ClosingPeriod;
 
 /**
- * What the ledger checks said about a closing period — V4 §12 R12.4.
+ * What the ledger checks said about a closing period, and the figures they read.
  *
- * R12.4 asks for the existing `LedgerCheck` interface to be run for a closing period and its
- * outcome recorded against the period, "so a close reports which checks ran, which found something,
- * which were withheld and which were not checked". That engine is `BooksAudit` (in
- * `Domain\Intelligence\Audit`), with its seven checks, and its `run()` already returns exactly
- * `clean / checks_run / findings / not_checked / withheld`.
+ * An interface because the checks live in a module this one may not import. The adapter is
+ * `BooksLedgerReview` (in `App\Providers\Legal`), bound in `LegalServiceProvider`; without a
+ * binding every close is held by {@see NoLedgerReview}, which says that nobody has looked.
  *
- * ## Why this is an interface here rather than a call to it
+ * Two rules for whoever answers it:
  *
- * `ARCHITECTURE.md` §2 gives `Legal` three dependencies — `Access`, `Approvals` and `Money` — and
- * `Intelligence` is not among them. `ModuleBoundaryTest` fails in both directions, so importing
- * `BooksAudit` from this module would need the table and the test changed in the same commit, which
- * is the Lead Architect's call and not a workstream's.
- *
- * So the close declares the *shape* it needs and ships with the honest default. The adapter that
- * answers it from `BooksAudit` lives outside `app/Domain/Legal` — a container binding is enough,
- * and `app/Providers` is not governed by the boundary map — and until one is bound every check
- * reads as **not checked**.
- *
- * ## Not checked is never clean
- *
- * That is the whole reason this abstraction is allowed to exist rather than being quietly skipped.
- * `CheckResult::notChecked()` keeps an unrun check out of the clean set structurally, and
- * `BooksAudit` computes `clean` as `$ran > 0 && $found === []` — a run over nothing is not clean.
- * {@see NoLedgerReview} reproduces that exactly: `clean` is false, `checks_run` is nought, and the
- * reason says that no check source is configured. A close reading this gets "nobody has looked",
- * which is the truth, instead of an empty findings list that reads as reassurance — §35's "incomplete
- * evidence is not confirmed compliance", and R12.15's "never an empty list that reads as
- * reassurance".
+ * - **Not checked is never clean.** A check that could not look goes in `not_checked` with its
+ *   reason. `findings` carries every check that ran, clean ones included, and each row says which
+ *   it was in `status`.
+ * - **The answer does not depend on who is asking.** An approval is bound to it, so it has to be
+ *   the same for everybody. What one reader may be shown is decided by {@see ClosingReadiness}.
  */
 interface LedgerReview
 {
+    /** A check that ran and found nothing. Anything else in `findings` holds the close. */
+    public const CLEAN = 'clean';
+
+    /** The gap that explains all the others: these books were never read at all. */
+    public const NEVER_READ = 'books_never_read';
+
     /**
      * The outcome of the ledger checks over this period's company and span.
      *
-     * The return shape is `BooksAudit::run()`'s, deliberately, so that an adapter is a pass-through
-     * rather than a translation — a translation is where a `not_checked` becomes an absent key and
-     * then reads as clean.
+     * `gaps` is where the books fall short of the period whatever the checks made of them: not
+     * read far enough back, or not read since it ended. `figures` is every total a check read,
+     * as text, and is what a later posting is noticed by; null means none could be read.
      *
      * @return array{
      *     clean: bool,
@@ -53,9 +42,19 @@ interface LedgerReview
      *     findings: list<array<string, mixed>>,
      *     not_checked: list<array<string, mixed>>,
      *     withheld: list<array<string, mixed>>,
+     *     gaps?: list<array{key: string, reason: string, reason_ar: string}>,
+     *     figures?: array<string, mixed>|null,
+     *     read_at?: string|null,
      *     reason: string|null,
      *     reason_ar: string|null,
      * }
      */
     public function for(ClosingPeriod $period): array;
+
+    /**
+     * The `figures` of that answer on their own, without running a single check.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function figures(ClosingPeriod $period): ?array;
 }

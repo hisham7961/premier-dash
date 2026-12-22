@@ -693,7 +693,8 @@ $load('invoice_items', <<<SQL
     SQL, [$productsPer, max(1, $productsPer)]);
 
 // Two tax lines per invoice: a standard-rated one and a zero-rated one, so the tax reports have
-// more than one classification to group by.
+// more than one classification to group by. A credit note's are positive with a sign of -1, as
+// InvoiceTaxMapper writes them: negative amounts beside that sign would add a refund to the total.
 $load('invoice_taxes', <<<SQL
     insert into invoice_taxes (
         odoo_connection_id, odoo_id, invoice_id, move_odoo_id, company_id,
@@ -706,9 +707,9 @@ $load('invoice_taxes', <<<SQL
         1, i.id * 4 + k, i.id, i.odoo_id, i.company_id,
         i.company_id * 10 + k, i.company_id * 10 + k,
         case when k = 1 then 'VAT 5%' else 'Zero-rated' end,
-        round(case when k = 1 then i.amount_untaxed_signed else 0 end, 6),
-        round(case when k = 1 then i.amount_total_signed - i.amount_untaxed_signed else 0 end, 6),
-        round(case when k = 1 then (i.amount_tax * (case when i.move_type = 'out_refund' then -1 else 1 end)) else 0 end, 6),
+        round(case when k = 1 then abs(i.amount_untaxed_signed) else 0 end, 6),
+        round(case when k = 1 then abs(i.amount_total_signed - i.amount_untaxed_signed) else 0 end, 6),
+        round(case when k = 1 then i.amount_tax else 0 end, 6),
         i.currency_code,
         case when i.company_id = 1 then 'KWD' else 'AED' end,
         i.move_type, i.state, i.invoice_date,

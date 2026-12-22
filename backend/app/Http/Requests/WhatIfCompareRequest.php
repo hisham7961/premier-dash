@@ -24,7 +24,7 @@ class WhatIfCompareRequest extends AnalyticsRequest
         return array_merge(parent::rules(), [
             'ids' => ['required', 'array', 'min:1', 'max:'.ScenarioLibrary::COMPARISON_LIMIT],
             'ids.*' => ['integer', 'min:1'],
-            'format' => ['sometimes', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['sometimes', Rule::in(ReportDefinition::TABLE_FORMATS)],
         ]);
     }
 

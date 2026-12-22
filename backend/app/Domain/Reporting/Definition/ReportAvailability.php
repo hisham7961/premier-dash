@@ -107,6 +107,7 @@ final class ReportAvailability
             // receivables to age. Asking for invoices here would have called a report
             // unanswerable while the figures it needs were sitting in the ledger.
             'receivables' => AccountingEntryLine::query()->receivable()->exists(),
+            'ledger' => AccountingEntryLine::query()->where('move_state', 'posted')->exists(),
             'purchases' => PurchaseOrder::query()->whereIn('state', ['purchase', 'done'])->exists(),
             'inventory' => InventoryBalance::query()->exists(),
             'shipments' => Shipment::query()->exists(),
@@ -182,6 +183,10 @@ final class ReportAvailability
             'orders' => [
                 'en' => 'No confirmed sales orders have been synchronised yet.',
                 'ar' => 'لم تتم مزامنة أي طلبات بيع مؤكدة بعد.',
+            ],
+            'ledger' => [
+                'en' => 'No posted journal entries have been synchronised yet.',
+                'ar' => 'لم تتم مزامنة أي قيود يومية مرحَّلة بعد.',
             ],
             'receivables' => [
                 'en' => 'No receivable ledger lines have been synchronised yet.',

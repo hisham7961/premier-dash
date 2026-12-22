@@ -26,6 +26,11 @@ final class AuditScope
         public readonly array $companyIds,
         public readonly DateRange $range,
         public readonly int $evidenceLimit = 5,
+        /**
+         * Only what the books need to agree with themselves. A close is of one company's books in
+         * their own currency, so whether some reader could have them converted is not its concern.
+         */
+        public readonly bool $booksAlone = false,
     ) {}
 
     public function isEmpty(): bool

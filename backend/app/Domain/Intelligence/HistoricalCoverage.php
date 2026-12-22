@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Models\Company;
 use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 
@@ -126,15 +127,37 @@ final class HistoricalCoverage
             }
         }
 
+        return self::importedFromSteps(array_keys($steps), $context->companyIds);
+    }
+
+    /**
+     * The same question asked of named synchronisation steps, for a caller that reads the mirror's
+     * tables itself rather than through a fact source.
+     *
+     * Bounded to the accounts these companies belong to: a checkpoint with no company covers every
+     * company on its own connection, and says nothing about a company mirrored from another.
+     *
+     * @param  list<string>  $steps
+     * @param  list<int>  $companyIds
+     */
+    public static function importedFromSteps(array $steps, array $companyIds): ?CarbonImmutable
+    {
+        if ($steps === [] || $companyIds === []) {
+            return null;
+        }
+
         $rows = SyncCheckpoint::query()
-            ->whereIn('step_key', array_keys($steps))
+            ->whereIn('step_key', $steps)
+            ->whereIn('odoo_connection_id', Company::query()
+                ->whereIn('id', $companyIds)
+                ->select('odoo_connection_id'))
             ->where('backfill_complete', false)
             ->whereNotNull('backfill_oldest_date')
             // A checkpoint with no company covers every company on the connection; one with a
             // company speaks only for that company, and only the companies in scope matter.
             ->where(static fn ($q) => $q
                 ->whereNull('company_id')
-                ->orWhereIn('company_id', $context->companyIds))
+                ->orWhereIn('company_id', $companyIds))
             ->pluck('backfill_oldest_date');
 
         $limit = null;

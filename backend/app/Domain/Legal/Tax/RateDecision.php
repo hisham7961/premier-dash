@@ -15,6 +15,8 @@ use App\Models\InvoiceItem;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -112,6 +114,8 @@ final class RateDecision
      * @param  array<string, list<string>>  $contested  the rates that versions of one rule state
      *                                                  where two of them claim these dates and
      *                                                  neither replaced the other, by rule key
+     * @param  (Closure(Builder): mixed)|null  $only  which of those sales, where the tax is charged by
+     *                                                place: `pa` is the customer on the document
      * @return array{
      *     groups: list<array<string, mixed>>,
      *     attributes_read: list<string>,
@@ -121,7 +125,7 @@ final class RateDecision
      *     problem_ar: ?string,
      * }
      */
-    public function over(array $companies, string $from, string $to, array $rules, ?string $currency, array $contested = []): array
+    public function over(array $companies, string $from, string $to, array $rules, ?string $currency, array $contested = [], ?Closure $only = null): array
     {
         $rates = $this->ratesAmong($rules);
         [$noRate, $noRateAr] = $rates === [] && $contested === []
@@ -141,7 +145,7 @@ final class RateDecision
         }
 
         $attributes = $this->attributesRead($rates);
-        $sales = $this->salesBy($attributes, $companies, $from, $to);
+        $sales = $this->salesBy($attributes, $companies, $from, $to, $only);
         $answer = [
             'groups' => [],
             'attributes_read' => $attributes,
@@ -247,7 +251,7 @@ final class RateDecision
      * @param  list<int>  $companies
      * @return list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}>
      */
-    private function salesBy(array $attributes, array $companies, string $from, string $to): array
+    private function salesBy(array $attributes, array $companies, string $from, string $to, ?Closure $only): array
     {
         $columns = [
             SaleAttribute::PRODUCT_CATEGORY => 'pc.complete_name',
@@ -292,6 +296,10 @@ final class RateDecision
         // §13's P1. A cost-of-sale posting carries the product and the quantity of the sale it
         // costs, so without this the same goods are classified twice and taxed twice.
         InvoiceItem::commercialLineCondition($query, 'li.display_type');
+
+        if ($only !== null) {
+            $only($query);
+        }
 
         $select = ['li.currency_code as code', 'li.invoice_date as date'];
         $groupBy = ['li.currency_code', 'li.invoice_date'];

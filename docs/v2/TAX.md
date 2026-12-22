@@ -17,14 +17,14 @@ percentage to produce a tax amount.
 
 ## 1. None of this is a tax return
 
-Every one of the fourteen tax reports says so, in both languages, in the methodology printed
+Every one of the fifteen tax reports says so, in both languages, in the methodology printed
 with its figures — in the API payload, in the PDF footer and in the spreadsheet footer. The
 sentence is written once, at `ReportDefinition::TAX_CAVEAT`, and attached by
 `ReportDefinition::methodologyFor()` to any definition in the `tax` category; the three places
 that emit a methodology read it through that accessor and nothing reads the declared property
 directly. Until TAX-01 was found this paragraph was false: the caveat had been typed into
 `tax_summary` alone and the other thirteen reports carried none. `TaxReportsTest` now asserts
-all fourteen carry it in both languages, that a report outside the category does not, and that
+all fifteen carry it in both languages, that a report outside the category does not, and that
 no fourth emission site reads around the accessor.
 
 It is worth saying once here in full.
@@ -338,9 +338,9 @@ report there would be hostile; it is coerced and disclosed instead.
 
 ---
 
-## 6. The fourteen reports
+## 6. The fifteen reports
 
-Ten are questions for the analytics engine; four are lists of records. All are in the `tax`
+Ten are questions for the analytics engine; five are lists of records. All are in the `tax`
 category, all behind `finance.view`, and all described in [`REPORTS.md`](REPORTS.md).
 
 | Report | Arabic | What it answers |
@@ -358,6 +358,7 @@ category, all behind `finance.view`, and all described in [`REPORTS.md`](REPORTS
 | `untaxed_sales` | المبيعات بلا ضريبة مسجَّلة | Lines with **no** tax, and lines whose tax was **not read**, told apart by a column |
 | `tax_documents` | سجل السطور الضريبية | The register: one row per tax per document, signed |
 | `tax_reconciliation` | مطابقة ضريبة المستندات | Each document's header tax against the tax lines posted under it, largest difference first |
+| `tax_working_paper` | ورقة العمل الضريبية | The working behind a period: every posted tax line with its entry, the rate recorded, its currency and the exchange rate held for its day, and totals asked for on their own |
 | `tax_settings_review` | مراجعة إعدادات الضريبة | Where the owner's declarations disagree with the books |
 
 Two of these are deliberately not combinable. `tax_by_customer` and `tax_by_supplier` carry a
@@ -395,7 +396,7 @@ Two requirements gate the section, resolved against what has actually been impor
 | A setting never erases a recorded figure | `TaxSettingsTest` |
 | Every editable setting is read by something | `Tests\Architecture\TaxSettingFieldsAreReadTest` — it failed on six |
 | `reports_visible` and `enabled_categories` do what their labels say | `Tests\Feature\Tax\TaxSettingConsumersTest` — 12 cases, including the "every, not any" scope rule |
-| The fourteen reports run, and say what they are | `TaxReportsTest` — 11 tests, 93 assertions |
+| The fifteen reports run, and say what they are | `TaxReportsTest` — 11 tests, 93 assertions |
 | An unavailable section states its limitation | `TaxReportsTest`: `meta.available === false`, `missing_requirements === ['tax_lines']`, a reason in both languages, columns but no rows |
 | Both clients print words, not codes | `analysis.test.mjs` (web), `reports_test.dart` (phone), and the rendered pictures below |
 

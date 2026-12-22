@@ -229,7 +229,7 @@ final class ApprovalOperation
     /**
      * Every operation, with the four properties above.
      *
-     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
+     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool, fresh_password?: bool}>
      */
     public static function catalogue(): array
     {
@@ -415,26 +415,17 @@ final class ApprovalOperation
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
+                'fresh_password' => true,
             ],
 
-            /*
-             * The final approval costs `legal.approve_actions` — the one grant no shipped role
-             * carries, so it reaches nobody but the owner until somebody deliberately gives it out.
-             * R12.12 asks for exactly that property ("granted to nobody by default"), and the
-             * precedent is `finance.plan_cash` and `inventory.decide_reorder`.
-             *
-             * Note for the Lead Architect: R12.12 asks for a *new* constant rather than a reused
-             * one. `legal.approve_actions` has the right default and the right meaning — an approved
-             * close is what a filing is produced from — but a dedicated key would let a business
-             * separate "may sign off a close" from "may send things to an authority". That is a
-             * Permissions.php change and is reported rather than taken here.
-             */
+            // A key of its own, attached to no role: nobody signs a close until the owner says who.
             self::CLOSING_APPROVE => [
-                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'permission' => Permissions::LEGAL_APPROVE_CLOSING,
                 'second_person' => false,
                 'single_use' => false,
                 'ttl_minutes' => null,
                 'qualified_reviewer' => true,
+                'fresh_password' => true,
             ],
 
             /*
@@ -483,6 +474,16 @@ final class ApprovalOperation
     public static function needsASecondPerson(string $operation): bool
     {
         return self::catalogue()[$operation]['second_person'] ?? true;
+    }
+
+    /**
+     * Must the password be typed again before this is approved, whichever screen it is approved on?
+     *
+     * Said here because a signature reachable from two addresses is as strong as the weaker one.
+     */
+    public static function needsAFreshPassword(string $operation): bool
+    {
+        return self::catalogue()[$operation]['fresh_password'] ?? false;
     }
 
     /** Is this approval spent when it is acted on? Unknown operations read as single use. */

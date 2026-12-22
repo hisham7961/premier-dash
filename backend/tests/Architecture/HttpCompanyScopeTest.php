@@ -153,6 +153,44 @@ final class HttpCompanyScopeTest extends TestCase
     }
 
     /**
+     * `CompanyContext::runOver()` answers for named companies on nobody's behalf.
+     *
+     * That is right for the state a closing approval is bound to, which has to be the same for every
+     * reader, and it is a way past the grant for anything else. A request never needs it: whoever
+     * calls it has to decide what the reader may be shown, and that decision belongs in the domain.
+     */
+    #[Test]
+    public function the_http_layer_never_answers_on_nobodys_behalf(): void
+    {
+        $callers = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($files as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php'
+                && preg_match('/->runOver\s*\(/', (string) file_get_contents($file->getPathname())) === 1) {
+                $callers[] = str_replace(app_path().'/', '', $file->getPathname());
+            }
+        }
+
+        // Named one by one. Whatever joins this list holds figures nobody's permission was checked
+        // for, and has to say who decides what a reader is shown.
+        $allowed = [
+            // Hands back findings; `ClosingReadiness::readFor()` withholds them.
+            'Domain/Intelligence/Audit/BooksAudit.php',
+            // Stores what a close was signed on. A package is written only for a reader who may
+            // see every section in it.
+            'Providers/Legal/BooksSnapshot.php',
+            // Answers nobody: it compares a signed close with its figures and moves it to review.
+            'Jobs/RecheckApprovedClose.php',
+        ];
+
+        $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');
+        $this->assertSame([], array_values(array_diff($callers, $allowed)));
+    }
+
+    /**
      * The declaration in `CompanyScoped` must not contradict what this test finds.
      *
      * The docblock said the HTTP layer never drops the scope. It does, in six places, and saying

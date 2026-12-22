@@ -10,6 +10,11 @@ use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Reporting\Statements\FinancialStatements;
+use App\Domain\Reporting\Statements\StatementBooks;
+use App\Domain\Reporting\Statements\StatementLine;
+use App\Domain\Reporting\Statements\TaxWorkingPaper;
 use App\Domain\Tax\TaxConsistency;
 use App\Domain\Tax\TaxRate;
 use App\Models\AccountingEntryLine;
@@ -19,6 +24,7 @@ use App\Models\InventoryLot;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\InvoiceTax;
+use App\Models\Journal;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
@@ -28,6 +34,7 @@ use App\Models\Shipment;
 use App\Models\SyncCompletenessCheck;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,6 +61,9 @@ final class RecordSource
         private readonly CompanyContext $companies,
         private readonly KpiService $kpis,
         private readonly EngineRows $engines,
+        private readonly FinancialStatements $statements,
+        private readonly TaxWorkingPaper $workingPaper,
+        private readonly CurrencyConverter $converter,
     ) {}
 
     /**
@@ -100,7 +110,18 @@ final class RecordSource
             'untaxed_sales' => $this->untaxedSales($filters),
             'tax_documents' => $this->taxDocuments($filters),
             'tax_reconciliation' => $this->taxReconciliation($filters),
+            'tax_working_paper' => $this->taxWorkingPaper($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
+            'general_ledger' => $this->generalLedger($filters),
+            'trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement' => $this->shape(
+                null,
+                static fn (array $row): array => $row,
+                [],
+                null,
+                'asc',
+                'id',
+                fn (): array => $this->statements->rows($report->id, (string) $filters['from'], (string) $filters['to']),
+            ),
 
             /*
              * §47's families whose figures are not rows of the mirror: an engine's answer, or
@@ -288,7 +309,7 @@ final class RecordSource
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{query: ?Builder, map: Closure, rows: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
+     * @return array{query: ?Builder, map: Closure, rows: ?Closure, closing: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
      */
     private function shape(
         ?Builder $query,
@@ -298,16 +319,110 @@ final class RecordSource
         string $direction = 'desc',
         string $key = 'id',
         ?Closure $rows = null,
+        ?Closure $closing = null,
     ): array {
         return [
             'query' => $query,
             'map' => $map,
             'rows' => $rows,
+            // Rows that stand after the last record: a register's totals.
+            'closing' => $closing,
             'sorts' => $sorts,
             'default_sort' => $defaultSort,
             'default_direction' => $direction,
             'key' => $key,
         ];
+    }
+
+    /**
+     * Every posted line, account by account in date order, with what the account stood at after it.
+     *
+     * The balance is worked out by the database over the whole account and not over the page, so the
+     * tenth page carries on from the ninth, and it starts from what the account carried into the
+     * period. Books that do not reach back to their beginning have no such figure, so for those the
+     * running balance is left empty and the row says what the account moved by.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function generalLedger(array $filters): array
+    {
+        $from = (string) ($filters['from'] ?? '');
+        $to = (string) ($filters['to'] ?? '');
+        $whole = [];
+
+        foreach ($this->companies->companies() as $company) {
+            if (StatementBooks::of($company, $from, $to, balances: true)->problem === null) {
+                $whole[] = (int) $company->id;
+            }
+        }
+
+        $opening = DB::table('accounting_entry_lines as before')
+            ->select('before.company_id', 'before.account_odoo_id')
+            ->selectRaw('sum(before.debit - before.credit) as carried_in')
+            ->whereIn('before.company_id', $whole)
+            ->where('before.move_state', 'posted')
+            ->whereNull('before.removed_at')
+            ->where('before.date', '<', $from)
+            ->groupBy('before.company_id', 'before.account_odoo_id');
+
+        $query = AccountingEntryLine::query()
+            ->with(['partner:id,name', 'account:id,name', 'company:id,name,display_name_override'])
+            ->leftJoinSub($opening, 'opening', static fn ($join) => $join
+                ->on('opening.company_id', '=', 'accounting_entry_lines.company_id')
+                ->on('opening.account_odoo_id', '=', 'accounting_entry_lines.account_odoo_id'))
+            ->where('accounting_entry_lines.move_state', 'posted')
+            ->whereBetween('accounting_entry_lines.date', [$from, $to])
+            ->when($filters['account'] ?? null, static fn ($q, $code) => $q->where('accounting_entry_lines.account_code', (string) $code))
+            ->select('accounting_entry_lines.*')
+            ->selectRaw(
+                'case when accounting_entry_lines.company_id = any(?::bigint[]) then coalesce(opening.carried_in, 0) '
+                .'+ sum(accounting_entry_lines.debit - accounting_entry_lines.credit) over ('
+                .'partition by accounting_entry_lines.company_id, accounting_entry_lines.account_odoo_id '
+                .'order by accounting_entry_lines.date, accounting_entry_lines.move_name, accounting_entry_lines.id) end as running_balance',
+                ['{'.implode(',', $whole).'}'],
+            );
+
+        // One journal, narrowed after the balance is worked out: an account's balance does not
+        // depend on which of its journals is being looked at.
+        if (($filters['journal'] ?? null) !== null) {
+            $query = AccountingEntryLine::query()
+                ->with(['partner:id,name', 'account:id,name', 'company:id,name,display_name_override'])
+                ->fromSub($query->toBase(), 'accounting_entry_lines')
+                ->where('accounting_entry_lines.journal_type', (string) $filters['journal']);
+        }
+
+        return $this->shape(
+            $query,
+            static fn (AccountingEntryLine $line): array => [
+                'id' => $line->id,
+                'company' => $line->company?->displayName(),
+                'account' => $line->account_code,
+                'account_name' => $line->account?->name,
+                'date' => $line->date?->toDateString(),
+                'entry' => $line->move_name,
+                'description' => $line->name,
+                'counterparty' => $line->partner?->name,
+                'journal' => Journal::describeType($line->journal_type)['en'],
+                'journal_ar' => Journal::describeType($line->journal_type)['ar'],
+                'debit' => (string) $line->debit,
+                'credit' => (string) $line->credit,
+                'balance' => $line->getAttribute('running_balance') === null ? null : (string) $line->getAttribute('running_balance'),
+                'currency' => $line->company_currency_code,
+                'source' => $line->invoice_id === null ? null : ['type' => 'invoice', 'id' => $line->invoice_id],
+            ],
+            [
+                // The order the balance was worked out in. Any other order would print balances
+                // that jump about, so it is the only one there is.
+                'account' => DB::raw(
+                    '(accounting_entry_lines.company_id, coalesce(accounting_entry_lines.account_code, \'\'), '
+                    .'coalesce(accounting_entry_lines.account_odoo_id, 0), accounting_entry_lines.date, '
+                    .'accounting_entry_lines.move_name, accounting_entry_lines.id)',
+                ),
+            ],
+            'account',
+            'asc',
+            'accounting_entry_lines.id',
+        );
     }
 
     private function salesOrders(array $filters): array
@@ -526,6 +641,109 @@ final class RecordSource
             'desc',
             'invoice_taxes.id',
         );
+    }
+
+    /**
+     * Every posted tax line with what a reviewer needs to check it: the entry it is, the rate recorded
+     * on the tax, the currency the document was in and the exchange rate held for its day.
+     *
+     * The rate comes from the converter every other figure uses, so the paper cannot state one the
+     * platform would not have applied. Beside it stands the rate the entry itself works out to.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function taxWorkingPaper(array $filters): array
+    {
+        $register = $this->taxDocuments($filters);
+        $from = (string) $filters['from'];
+        $to = (string) $filters['to'];
+
+        return $this->shape(
+            $register['query']->with('company:id,name,display_name_override'),
+            function (InvoiceTax $line): array {
+                $books = strtoupper((string) ($line->company_currency_code ?? $line->currency_code));
+                $document = strtoupper((string) $line->currency_code);
+                $sign = (int) $line->sign;
+                $tax = BigDecimal::of((string) $line->tax_amount_company)->multipliedBy($sign);
+                $inDocument = BigDecimal::of((string) $line->tax_amount)->multipliedBy($sign);
+                $foreign = $document !== $books;
+                $rate = $foreign && $line->invoice_date !== null
+                    ? $this->converter->rateOn($document, $books, $line->invoice_date, (int) $line->company_id, (int) $line->odoo_connection_id)
+                    : null;
+
+                return [
+                    'company' => $line->company?->displayName(),
+                    'document' => $line->document_name,
+                    'date' => $line->invoice_date?->toDateString(),
+                    'direction' => in_array($line->move_type, Invoice::CUSTOMER_TYPES, true) ? 'collected' : 'paid',
+                    'tax' => $line->tax_name ?? $line->name,
+                    'rate' => TaxRate::label($line->tax_amount_type, $line->tax_rate_amount),
+                    'base' => (string) BigDecimal::of((string) $line->base_amount_company)->multipliedBy($sign),
+                    'tax_amount' => (string) $tax,
+                    'books_currency' => $books,
+                    'document_currency' => $document,
+                    'tax_in_document_currency' => (string) $inDocument,
+                    'exchange_rate' => $rate === null ? null : (string) $rate->strippedOfTrailingZeros(),
+                    'rate_in_the_entry' => $foreign && ! $inDocument->isZero()
+                        ? (string) $tax->dividedBy($inDocument, 6, RoundingMode::HalfUp)
+                        : null,
+                    'entry_id' => (string) $line->move_odoo_id,
+                    'line_id' => (string) $line->odoo_id,
+                    'source' => $line->invoice_id === null ? null : ['type' => 'invoice', 'id' => $line->invoice_id],
+                ];
+            },
+            array_intersect_key($register['sorts'], array_flip(['date', 'document', 'tax'])),
+            'date',
+            'asc',
+            $register['key'],
+            closing: fn (): array => $this->taxTotals($from, $to),
+        );
+    }
+
+    /**
+     * What the paper comes to, one company at a time, in that company's own currency.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function taxTotals(string $from, string $to): array
+    {
+        $rows = [];
+
+        foreach ($this->companies->companies() as $company) {
+            $books = StatementBooks::of($company, $from, $to, balances: false);
+
+            if ($books->problem !== null) {
+                $rows[] = [
+                    'company' => $company->displayName(),
+                    'tax' => $books->problem['en'],
+                    'tax_ar' => $books->problem['ar'],
+                    'level' => StatementLine::TOTAL,
+                ];
+
+                continue;
+            }
+
+            $totals = $this->workingPaper->totals($company, $from, $to, (string) $books->currency);
+
+            foreach ([
+                ['Total on sales', 'الإجمالي على المبيعات', 'collected', 'taxable_base_collected', 'tax_collected'],
+                ['Total on purchases', 'الإجمالي على المشتريات', 'paid', 'taxable_base_paid', 'tax_paid'],
+                ['Sales less purchases', 'المبيعات ناقص المشتريات', null, null, 'tax_net'],
+            ] as [$label, $labelAr, $direction, $base, $tax]) {
+                $rows[] = [
+                    'company' => $company->displayName(),
+                    'direction' => $direction,
+                    'tax' => $label,
+                    'tax_ar' => $labelAr,
+                    'base' => $base === null ? null : $totals[$base]->decimal(),
+                    'tax_amount' => $totals[$tax]->decimal(),
+                    'books_currency' => $books->currency,
+                    'level' => StatementLine::TOTAL,
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     /**

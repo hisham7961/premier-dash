@@ -140,6 +140,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'the job re-reads the entity and the engine re-derives everything, so nothing here '
                 .'decides what an entity owes.',
         ],
+        'Console/Commands/RecheckApprovedCloses.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to find every signed close, whichever company it is of, and there '
+                .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
+                .'the job reads one period under the one company it belongs to and decides there.',
+        ],
     ];
 
     /** @var list<string> */

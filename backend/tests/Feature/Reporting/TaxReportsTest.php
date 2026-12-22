@@ -621,7 +621,7 @@ final class TaxReportsTest extends TestCase
      * carried a tax figure with nothing attached (TAX-01).
      *
      * The caveat now lives once, on `ReportDefinition::TAX_CAVEAT`, and `methodologyFor()`
-     * attaches it. This test is what stops a fifteenth tax report from arriving without it.
+     * attaches it. This test is what stops the next tax report from arriving without it.
      */
     #[Test]
     public function every_tax_report_says_it_is_not_a_return_in_both_languages(): void
@@ -631,7 +631,7 @@ final class TaxReportsTest extends TestCase
             static fn (ReportDefinition $report): bool => $report->category === 'tax'
         );
 
-        self::assertCount(14, $tax, 'The tax category, as docs/v2/TAX.md counts it.');
+        self::assertCount(15, $tax, 'The tax category, as docs/v2/TAX.md counts it.');
 
         $english = ReportDefinition::TAX_CAVEAT['en'];
         $arabic = ReportDefinition::TAX_CAVEAT['ar'];

@@ -21,7 +21,7 @@ final class AnalyticsExportRequest extends AnalyticsQueryRequest
     {
         return [
             ...parent::rules(),
-            'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['required', Rule::in(ReportDefinition::TABLE_FORMATS)],
             // The page in front of the reader, or every group behind it. Default is the page,
             // because that is the view they are looking at and asked for.
             'scope' => ['sometimes', Rule::in(['page', 'all'])],

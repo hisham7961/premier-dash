@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Reporting;
 
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Reporting\Files\BundledTable;
+use App\Domain\Reporting\Files\ReportShape;
+use App\Domain\Support\ArtifactClass;
 use Generator;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\CellAlignment;
@@ -14,9 +17,11 @@ use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
+use XMLWriter;
+use ZipArchive;
 
 /**
- * Writes a report to a file in one of three formats.
+ * Writes a report to a file, one method to a format.
  *
  * Rows arrive as a generator and are written as they come. Nothing here builds the whole
  * document in memory, because the stock report on a real catalogue is tens of thousands of rows
@@ -26,14 +31,20 @@ use Symfony\Component\Process\Process;
  * three-decimal dinar figure written as a number can come back with a rounding error — the exact
  * problem the decimal arithmetic elsewhere exists to avoid. Text keeps the digits that were
  * calculated. The person reading it can convert a column if they want to.
+ *
+ * XML and JSON are for a program, so they are written to a shape the report declares and read back
+ * against it before the file counts as made. A zip is a package: its rows are whole tables.
  */
 final class ReportWriter
 {
+    /** Rows of one table shown in the copy of a package made for reading. The file has all of them. */
+    private const READABLE_ROWS = 1000;
+
     /**
      * @param  list<string>  $headers
-     * @param  Generator<int, list<string|int|null>>  $rows
+     * @param  Generator<int, list<string|int|null>>|Generator<int, BundledTable>  $rows  tables only for a zip
      * @param  array<string, mixed>  $meta
-     * @return array{path: string, bytes: int, rows: int}
+     * @return array{path: string, bytes: int, rows: int, validation?: array<string, string>}
      */
     public function write(
         string $format,
@@ -47,6 +58,9 @@ final class ReportWriter
             'csv' => $this->csv($absolutePath, $headers, $rows, $meta),
             'xlsx' => $this->xlsx($absolutePath, $title, $headers, $rows, $meta),
             'pdf' => $this->pdf($absolutePath, $title, $headers, $rows, $meta),
+            'xml' => $this->xml($absolutePath, $title, $rows, $meta),
+            'json' => $this->json($absolutePath, $title, $rows, $meta),
+            'zip' => $this->package($absolutePath, $title, $rows, $meta),
             default => throw new \InvalidArgumentException("Unsupported format '{$format}'."),
         };
     }
@@ -58,11 +72,7 @@ final class ReportWriter
      */
     private function csv(string $path, array $headers, Generator $rows, array $meta = []): array
     {
-        $handle = fopen($path, 'wb');
-
-        if ($handle === false) {
-            throw new \RuntimeException("Could not open {$path} for writing.");
-        }
+        $handle = self::open($path);
 
         // UTF-8 BOM. Excel on Windows assumes the system code page without it, and every Arabic
         // customer name in the file turns into mojibake — which looks like data corruption to
@@ -151,18 +161,38 @@ final class ReportWriter
     private function pdf(string $path, string $title, array $headers, Generator $rows, array $meta): array
     {
         $htmlPath = $path.'.html';
-        $handle = fopen($htmlPath, 'wb');
-
-        if ($handle === false) {
-            throw new \RuntimeException("Could not open {$htmlPath} for writing.");
-        }
+        $handle = self::open($htmlPath);
 
         fwrite($handle, $this->pdfHead($title, $headers, $meta));
+        $count = $this->pdfRows($handle, $rows, $meta);
+        fwrite($handle, $this->pdfFoot($count));
+        fclose($handle);
 
+        self::printToPdf($htmlPath, $path);
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    }
+
+    /**
+     * The rows of one table of a PDF, and the end of the table its head opened.
+     *
+     * @param  resource  $handle
+     * @param  Generator<int, list<string|int|null>>  $rows
+     * @param  array<string, mixed>  $meta
+     * @return int how many rows there were, printed or not
+     */
+    private function pdfRows($handle, Generator $rows, array $meta, int $atMost = PHP_INT_MAX): int
+    {
         $cellClasses = $this->cellClasses($meta);
         $count = 0;
 
         foreach ($rows as $row) {
+            $count++;
+
+            if ($count > $atMost) {
+                continue;
+            }
+
             $cells = '';
 
             foreach (array_values($this->stringify($row)) as $index => $value) {
@@ -171,12 +201,16 @@ final class ReportWriter
             }
 
             fwrite($handle, '<tr>'.$cells.'</tr>');
-            $count++;
         }
 
-        fwrite($handle, $this->pdfFoot($count));
-        fclose($handle);
+        fwrite($handle, '</tbody></table>');
 
+        return $count;
+    }
+
+    /** Turn the HTML into the PDF, and leave neither behind when that did not work. */
+    private static function printToPdf(string $htmlPath, string $path): void
+    {
         $binary = self::browser();
 
         if ($binary === null) {
@@ -188,15 +222,13 @@ final class ReportWriter
         try {
             self::render($binary, $htmlPath, $path);
         } catch (ProcessFailedException|ProcessSignaledException $e) {
-            @unlink($htmlPath);
-
             throw new \RuntimeException(
                 'PDF rendering failed. '.mb_substr($e->getProcess()->getErrorOutput(), 0, 400),
                 previous: $e,
             );
+        } finally {
+            @unlink($htmlPath);
         }
-
-        @unlink($htmlPath);
 
         // Size, not existence: `--print-to-pdf` creates the file before it writes to it, so a
         // render whose command line was handed to another instance can leave a zero-byte one.
@@ -208,8 +240,331 @@ final class ReportWriter
                 'Chromium reported success but wrote no PDF. '.self::$lastEmptyRender,
             ));
         }
+    }
 
-        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
+    /**
+     * XML in the shape the report declares.
+     *
+     * @param  Generator<int, list<string|int|null>>  $rows
+     * @param  array<string, mixed>  $meta
+     * @return array{path: string, bytes: int, rows: int, validation: array<string, string>}
+     */
+    private function xml(string $path, string $title, Generator $rows, array $meta): array
+    {
+        [$shape, $columns] = self::declaredShape($meta);
+
+        $xml = new XMLWriter;
+        $xml->openUri($path);
+        $xml->setIndent(true);
+        $xml->startDocument('1.0', 'UTF-8');
+        $xml->startElementNs(null, 'report', $shape->namespace());
+        $xml->writeAttribute('xmlns:xsi', 'http://www.w3.org/2001/XMLSchema-instance');
+        $xml->writeAttribute('class', self::classOf($meta));
+        $xml->writeAttribute('language', self::languageOf($meta));
+        $xml->writeElement('title', self::xmlText($title));
+        $xml->startElement('about');
+
+        foreach ($this->provenance($meta) as $line) {
+            $xml->writeElement('line', self::xmlText($line));
+        }
+
+        $xml->endElement();
+        $xml->startElement('rows');
+        $count = 0;
+
+        foreach ($rows as $row) {
+            $xml->startElement('row');
+
+            foreach (array_values($row) as $index => $value) {
+                $xml->startElement($columns[$index]);
+
+                if ($value === null || $value === '') {
+                    // Said to be empty, so nobody has to guess whether it was left out.
+                    $xml->writeAttribute('xsi:nil', 'true');
+                } else {
+                    $xml->text(self::xmlText((string) $value));
+                }
+
+                $xml->endElement();
+            }
+
+            $xml->endElement();
+
+            if (++$count % 500 === 0) {
+                $xml->flush();
+            }
+        }
+
+        $xml->endElement();
+        $xml->writeElement('row_count', (string) $count);
+        $xml->endElement();
+        $xml->endDocument();
+        $xml->flush();
+        unset($xml);
+
+        $validation = $shape->check('xml', $path);
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count, 'validation' => $validation];
+    }
+
+    /**
+     * JSON in the shape the report declares, one row to a line.
+     *
+     * @param  Generator<int, list<string|int|null>>  $rows
+     * @param  array<string, mixed>  $meta
+     * @return array{path: string, bytes: int, rows: int, validation: array<string, string>}
+     */
+    private function json(string $path, string $title, Generator $rows, array $meta): array
+    {
+        [$shape, $columns] = self::declaredShape($meta);
+        $handle = self::open($path);
+
+        fwrite($handle, "{\n");
+
+        foreach ([
+            'report' => $shape->namespace(),
+            'title' => $title,
+            'class' => self::classOf($meta),
+            'language' => self::languageOf($meta),
+            'about' => $this->provenance($meta),
+        ] as $key => $value) {
+            fwrite($handle, '"'.$key.'": '.self::encoded($value).",\n");
+        }
+
+        fwrite($handle, "\"rows\": [\n");
+        $count = 0;
+
+        foreach ($rows as $row) {
+            $cells = [];
+
+            foreach (array_values($row) as $index => $value) {
+                $cells[$columns[$index]] = $value === null || $value === '' ? null : (string) $value;
+            }
+
+            fwrite($handle, ($count === 0 ? '' : ",\n").self::encoded($cells));
+            $count++;
+        }
+
+        fwrite($handle, ($count === 0 ? '' : "\n")."],\n\"row_count\": ".$count."\n}\n");
+        fclose($handle);
+
+        $validation = $shape->check('json', $path);
+
+        return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count, 'validation' => $validation];
+    }
+
+    /**
+     * A package: every table as a file of its own, a copy of them made for reading, and an index
+     * that says what each one is and carries its digest.
+     *
+     * `content_digest` is taken over the tables and nothing else, so two packages made from the same
+     * figures carry the same one whenever they were made. The readable copy is left out of it: the
+     * browser that prints it writes the time into the file.
+     *
+     * @param  Generator<int, BundledTable>  $tables
+     * @param  array<string, mixed>  $meta
+     * @return array{path: string, bytes: int, rows: int, validation: array<string, string>}
+     */
+    private function package(string $path, string $title, Generator $tables, array $meta): array
+    {
+        $workspace = $path.'.parts';
+
+        if (! is_dir($workspace) && ! mkdir($workspace, 0o700, true)) {
+            throw new \RuntimeException("Could not make {$workspace}.");
+        }
+
+        try {
+            $files = [];
+            $htmlPath = $workspace.'/reading-copy.html';
+            $handle = self::open($htmlPath);
+            fwrite($handle, $this->documentHead($title, $meta));
+
+            foreach ($tables as $table) {
+                $name = self::memberName(count($files) + 1, $table);
+                $about = [
+                    ...array_diff_key($meta, ['generated' => null, 'synced' => null]),
+                    // What is said about the whole package is said in each of its files, because a
+                    // file taken out of it and sent on has to say it too.
+                    'notes' => [...(array) ($meta['notes'] ?? []), ...$table->notes],
+                    'artifact_class' => $table->class,
+                ];
+                // Kept once and used twice: a table may arrive as a stream, and it is written to
+                // its file and to the reading copy.
+                $rows = iterator_to_array($table->lines(), false);
+
+                $this->csv($workspace.'/'.$name, $table->headings(), self::stream($rows), $about);
+
+                $files[] = [
+                    'name' => $name,
+                    'title' => $table->title,
+                    'class' => $table->class,
+                    'rows' => count($rows),
+                    'sha256' => (string) hash_file('sha256', $workspace.'/'.$name),
+                ];
+
+                fwrite($handle, '<section><h2>'.e($table->title).'</h2>'.self::noteLines($table->notes));
+
+                if ($table->appendix) {
+                    fwrite($handle, '<p class="note">'.e(self::said($meta, 'See the file '.$name.'.', 'انظر الملف '.$name.'.')).'</p>');
+                } else {
+                    $types = ['column_types' => $table->types()];
+                    fwrite($handle, $this->tableHead($table->headings(), $types));
+                    $this->pdfRows($handle, self::stream($rows), $types, self::READABLE_ROWS);
+
+                    if (count($rows) > self::READABLE_ROWS) {
+                        fwrite($handle, '<p class="note">'.e(self::said(
+                            $meta,
+                            'The first '.self::READABLE_ROWS.' rows. All '.count($rows).' are in '.$name.'.',
+                            'أول '.self::READABLE_ROWS.' صف. وكلها، وعددها '.count($rows).'، في الملف '.$name.'.',
+                        )).'</p>');
+                    }
+                }
+
+                fwrite($handle, '</section>');
+            }
+
+            fwrite($handle, '</body></html>');
+            fclose($handle);
+
+            $copy = null;
+
+            if (self::browser() === null) {
+                @unlink($htmlPath);
+            } else {
+                $copy = 'reading-copy.pdf';
+                self::printToPdf($htmlPath, $workspace.'/'.$copy);
+            }
+
+            $manifest = [
+                'title' => $title,
+                'class' => self::classOf($meta),
+                'what_this_is' => ArtifactClass::describe(self::classOf($meta)),
+                ...(array) ($meta['manifest'] ?? []),
+                'files' => $files,
+                'content_digest' => self::contentDigest($files),
+                'reading_copy' => $copy,
+                'generated' => $meta['generated'] ?? null,
+            ];
+            file_put_contents(
+                $workspace.'/manifest.json',
+                json_encode($manifest, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n",
+            );
+
+            self::pack($path, $workspace, ['manifest.json', ...($copy === null ? [] : [$copy]), ...array_column($files, 'name')]);
+
+            return [
+                'path' => $path,
+                'bytes' => (int) filesize($path),
+                'rows' => count($files),
+                'validation' => ['result' => 'indexed', 'content_digest' => $manifest['content_digest']],
+            ];
+        } finally {
+            foreach (glob($workspace.'/*') ?: [] as $leftover) {
+                @unlink($leftover);
+            }
+
+            @rmdir($workspace);
+        }
+    }
+
+    /** What a table is called inside a package, by its place in it. */
+    public static function memberName(int $position, BundledTable $table): string
+    {
+        return sprintf('%02d-%s.csv', $position, $table->name);
+    }
+
+    /** @param list<array{name: string, sha256: string}> $files */
+    public static function contentDigest(array $files): string
+    {
+        return hash('sha256', implode("\n", array_map(
+            static fn (array $file): string => $file['name'].' '.$file['sha256'],
+            $files,
+        )));
+    }
+
+    /** @param list<string> $names */
+    private static function pack(string $path, string $workspace, array $names): void
+    {
+        $zip = new ZipArchive;
+
+        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException("Could not open {$path} for writing.");
+        }
+
+        foreach ($names as $name) {
+            $zip->addFile($workspace.'/'.$name, $name);
+        }
+
+        if (! $zip->close()) {
+            throw new \RuntimeException('The package could not be put together.');
+        }
+    }
+
+    /**
+     * @template TRow
+     *
+     * @param  list<TRow>  $rows
+     * @return Generator<int, TRow>
+     */
+    private static function stream(array $rows): Generator
+    {
+        yield from $rows;
+    }
+
+    /** @return resource */
+    private static function open(string $path)
+    {
+        $handle = fopen($path, 'wb');
+
+        if ($handle === false) {
+            throw new \RuntimeException("Could not open {$path} for writing.");
+        }
+
+        return $handle;
+    }
+
+    /**
+     * @param  array<string, mixed>  $meta
+     * @return array{0: ReportShape, 1: list<string>} the shape, and the columns this file has
+     */
+    private static function declaredShape(array $meta): array
+    {
+        $shape = $meta['shape'] ?? null;
+
+        if (! $shape instanceof ReportShape) {
+            throw new \InvalidArgumentException('XML and JSON are written to a declared shape, and this report declares none.');
+        }
+
+        return [$shape, array_values((array) ($meta['columns'] ?? []))];
+    }
+
+    /** @param array<string, mixed> $meta */
+    private static function classOf(array $meta): string
+    {
+        return (string) ($meta['artifact_class'] ?? ArtifactClass::MANAGEMENT_REPORT);
+    }
+
+    /** @param array<string, mixed> $meta */
+    private static function languageOf(array $meta): string
+    {
+        return ($meta['locale'] ?? 'en') === 'ar' ? 'ar' : 'en';
+    }
+
+    /** @param array<string, mixed> $meta */
+    private static function said(array $meta, string $en, string $ar): string
+    {
+        return self::languageOf($meta) === 'ar' ? $ar : $en;
+    }
+
+    private static function encoded(mixed $value): string
+    {
+        return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /** XML has no way to write most control characters, escaped or not. */
+    private static function xmlText(string $value): string
+    {
+        return (string) preg_replace('/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($value, 'UTF-8'));
     }
 
     /**
@@ -582,12 +937,15 @@ final class ReportWriter
 
         $label = static fn (string $en, string $ar): string => $arabic ? $ar : $en;
 
-        $lines = [];
+        $lines = self::standing($meta);
 
         foreach ([
             [$label('Period', 'الفترة'), $meta['period'] ?? null],
             [$label('Companies', 'الشركات'), $meta['companies'] ?? null],
+            [$label('Legal entity', 'الكيان القانوني'), $meta['entity'] ?? null],
             [$label('Currency', 'العملة'), $meta['currency'] ?? null],
+            [$label('Rules used', 'القواعد المستخدمة'), $meta['rules'] ?? null],
+            [$label('Taxonomy', 'التصنيف'), $meta['taxonomy'] ?? null],
             [$label('Generated', 'تاريخ الإصدار'), $meta['generated'] ?? null],
             [$label('Data synced', 'آخر مزامنة'), $meta['synced'] ?? null],
         ] as [$name, $value]) {
@@ -606,10 +964,46 @@ final class ReportWriter
     }
 
     /**
+     * What kind of document this is, first of everything. A management figure is one glance away
+     * from being read as a filed statement, and a file outlives the page it was downloaded from.
+     *
+     * @param  array<string, mixed>  $meta
+     * @return list<string>
+     */
+    private static function standing(array $meta): array
+    {
+        $said = isset($meta['artifact_class']) ? ArtifactClass::describe((string) $meta['artifact_class']) : null;
+
+        return $said === null ? [] : [$said[self::languageOf($meta)]];
+    }
+
+    /**
      * @param  list<string>  $headers
      * @param  array<string, mixed>  $meta
      */
     private function pdfHead(string $title, array $headers, array $meta): string
+    {
+        return $this->documentHead($title, $meta).$this->tableHead($headers, $meta);
+    }
+
+    /**
+     * @param  list<string>  $headers
+     * @param  array<string, mixed>  $meta
+     */
+    private function tableHead(array $headers, array $meta): string
+    {
+        $cellClasses = $this->cellClasses($meta);
+        $cells = '';
+
+        foreach (array_values($headers) as $index => $header) {
+            $cells .= '<th'.($cellClasses[$index] ?? '').'><bdi>'.e($header).'</bdi></th>';
+        }
+
+        return '<table><thead><tr>'.$cells.'</tr></thead><tbody>';
+    }
+
+    /** @param array<string, mixed> $meta */
+    private function documentHead(string $title, array $meta): string
     {
         $isRtl = ($meta['locale'] ?? 'en') === 'ar';
         $dir = $isRtl ? 'rtl' : 'ltr';
@@ -639,26 +1033,16 @@ final class ReportWriter
         $subtitle = e(collect([
             $meta['period'] ?? null,
             $meta['companies'] ?? null,
+            $meta['entity'] ?? null,
             $meta['currency'] ?? null,
+            $meta['rules'] ?? null,
+            $meta['taxonomy'] ?? null,
             $meta['synced'] ?? null,
         ])->filter()->implode(' · '));
 
         // Method and availability go under the title rather than in a footnote: a reader who
         // only looks at page one is exactly the reader who needs them.
-        $notes = '';
-
-        foreach ((array) ($meta['notes'] ?? []) as $note) {
-            if (is_string($note) && $note !== '') {
-                $notes .= '<p class="note">'.e($note).'</p>';
-            }
-        }
-
-        $classes = $this->cellClasses($meta);
-        $headerCells = '';
-
-        foreach (array_values($headers) as $index => $header) {
-            $headerCells .= '<th'.($classes[$index] ?? '').'><bdi>'.e($header).'</bdi></th>';
-        }
+        $notes = self::noteLines([...self::standing($meta), ...(array) ($meta['notes'] ?? [])]);
 
         return <<<HTML
         <!DOCTYPE html>
@@ -707,6 +1091,9 @@ final class ReportWriter
           tr { break-inside: avoid; }
           tbody tr:nth-child(even) { background: #f7f8fb; }
           footer { margin-top: 10px; font-size: 7.5pt; color: #5b6176; }
+          section { margin: 0 0 14px; }
+          h2 { font-size: 11pt; margin: 14px 0 4px; color: #1e2a5a; break-after: avoid; }
+          section table { margin-top: 6px; }
         </style>
         </head>
         <body>
@@ -715,8 +1102,21 @@ final class ReportWriter
           <div class="subtitle">{$subtitle}</div>
           {$notes}
         </header>
-        <table><thead><tr>{$headerCells}</tr></thead><tbody>
         HTML;
+    }
+
+    /** @param array<int, mixed> $notes */
+    private static function noteLines(array $notes): string
+    {
+        $lines = '';
+
+        foreach ($notes as $note) {
+            if (is_string($note) && $note !== '') {
+                $lines .= '<p class="note">'.e($note).'</p>';
+            }
+        }
+
+        return $lines;
     }
 
     /**
@@ -749,7 +1149,6 @@ final class ReportWriter
         $rows = number_format($count);
 
         return <<<HTML
-        </tbody></table>
         <footer>{$rows} rows · generated {$generated} · Premier Dashboard</footer>
         </body></html>
         HTML;

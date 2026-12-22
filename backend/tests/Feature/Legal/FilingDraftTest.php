@@ -6,12 +6,12 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Closing\ArtifactClass;
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Money\Money;
+use App\Domain\Support\ArtifactClass;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -268,19 +268,54 @@ final class FilingDraftTest extends TestCase
     }
 
     /**
-     * R13.15 asks for a rule-pack version and a taxonomy version. Neither exists in this codebase, so
-     * the field is null and the absence is stated in both languages rather than filled with a
-     * plausible-looking string.
+     * The publication behind the rate is named, on the artefact and in the file.
+     *
+     * Rules move between versions of a pack, so a rate with only a rule id behind it cannot be taken
+     * back to the text a reviewer approved.
      */
     #[Test]
-    public function the_two_versions_this_platform_does_not_hold_are_stated_as_absent(): void
+    public function the_pack_version_behind_the_rate_is_named(): void
     {
-        $draft = (new FilingDraft)->from($this->position());
+        $entity = $this->entity();
+        $this->link($entity);
+        $this->sale(base: '1000.000', tax: '50.000');
+        $version = $this->rateRule('5');
 
-        self::assertNull($draft['provenance']['rule_pack_version']);
-        self::assertNull($draft['provenance']['taxonomy_version']);
-        self::assertStringContainsString('no rule-pack version record', $draft['provenance']['version_note']);
-        self::assertNotSame('', trim((string) $draft['provenance']['version_note_ar']));
+        $draft = (new FilingDraft)->from(
+            (new TaxPosition)->for($entity, self::FROM, self::TO, new TaxDisclosure(true, true)),
+        );
+
+        self::assertSame('AE.vat 2026.01', $draft['provenance']['rule_pack_version']);
+        self::assertSame(
+            [[(int) $version->country_pack_version_id, [(int) $version->id]]],
+            array_map(
+                static fn (array $pack): array => [$pack['version_id'], $pack['rule_version_ids']],
+                $draft['provenance']['rule_packs'],
+            ),
+        );
+
+        foreach (['en' => 'version 2026.01', 'ar' => 'النسخة 2026.01'] as $locale => $expected) {
+            $payload = (new FilingDraft)->writerPayload($draft, $locale);
+            self::assertNotNull($payload);
+            self::assertStringContainsString($expected, implode("\n", $payload['meta']['notes']));
+        }
+    }
+
+    /** A statement that used no rate names no pack, and no statement claims a reporting taxonomy. */
+    #[Test]
+    public function a_version_that_was_not_used_is_stated_as_absent(): void
+    {
+        $position = $this->position();
+        $position['basis']['rates_in_force'] = [];
+
+        $provenance = (new FilingDraft)->from($position)['provenance'];
+
+        self::assertNull($provenance['rule_pack_version']);
+        self::assertSame([], $provenance['rule_packs']);
+        self::assertNull($provenance['taxonomy_version']);
+        self::assertStringContainsString('No published rule pack was used', $provenance['version_note']);
+        self::assertStringContainsString('not mapped to an official reporting taxonomy', $provenance['version_note']);
+        self::assertNotSame('', trim((string) $provenance['version_note_ar']));
     }
 
     #[Test]

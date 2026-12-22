@@ -39,6 +39,7 @@ namespace App\Domain\Legal\Tax;
  * | Tax | Measured on | In the mirror? |
  * |---|---|---|
  * | `vat` | sales, and the tax rows against them | yes — {@see TaxPosition} |
+ * | `sales_tax` | sales, by the place each was made to | yes, where the customer's place is recorded — {@see SalesTaxByPlace} |
  * | `withholding` | amounts payable to non-resident suppliers | partly — supplier invoices exist and `partners.country_code` says where a supplier is, where it is recorded |
  * | `payroll` | wages, by employee | **no** — no employee or payroll table is mirrored |
  * | `customs` | the customs value of imports, by tariff code | **no** — movements record quantity, not customs value, and no tariff code is held |
@@ -55,6 +56,15 @@ final class TaxType
 {
     /** Tax on sales. The one {@see TaxPosition} answers. */
     public const VAT = 'vat';
+
+    /**
+     * Tax on a sale charged by the place it is made to, as some states and provinces do.
+     *
+     * Not another name for {@see self::VAT}. Nothing is recovered on purchases, several places can
+     * each charge their own on one sale, and a country has one regime or the other: which it is
+     * comes from what its approved rules state a rate for.
+     */
+    public const SALES = 'sales_tax';
 
     /** Tax deducted at source from an amount payable to somebody else. */
     public const WITHHOLDING = 'withholding';
@@ -78,11 +88,15 @@ final class TaxType
     /** @var list<string> */
     public const ALL = [
         self::VAT,
+        self::SALES,
         self::WITHHOLDING,
         self::PAYROLL,
         self::CUSTOMS,
         self::CORPORATE_INCOME,
     ];
+
+    /** The taxes charged on what a business sells, each with a position of its own. */
+    public const ON_SALES = [self::VAT, self::SALES];
 
     /**
      * The taxes this platform can state an estimate for at all.
@@ -92,7 +106,7 @@ final class TaxType
      *
      * @var list<string>
      */
-    public const ESTIMABLE = [self::VAT, self::WITHHOLDING];
+    public const ESTIMABLE = [self::VAT, self::SALES, self::WITHHOLDING];
 
     /**
      * The taxes charged on a result that can come out below nought.

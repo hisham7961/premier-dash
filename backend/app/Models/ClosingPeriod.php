@@ -55,6 +55,7 @@ class ClosingPeriod extends Model
             'opened_at' => 'datetime',
             'reopened_at' => 'datetime',
             'source_fingerprint_at' => 'datetime',
+            'reviewer_assigned_at' => 'datetime',
         ];
     }
 
@@ -71,6 +72,34 @@ class ClosingPeriod extends Model
     public function reopener(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reopened_by');
+    }
+
+    /**
+     * Who the accountant's review is waiting for, where somebody has been named.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewer_id');
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function reviewerAssigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewer_assigned_by');
+    }
+
+    /** @return HasMany<ClosingExplanation, $this> */
+    public function explanations(): HasMany
+    {
+        return $this->hasMany(ClosingExplanation::class, 'closing_period_id');
+    }
+
+    /** @return HasMany<ClosingDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ClosingDocument::class, 'closing_period_id');
     }
 
     public function checklistItems(): HasMany

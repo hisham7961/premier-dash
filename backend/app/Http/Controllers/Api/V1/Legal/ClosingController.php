@@ -6,7 +6,6 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Approvals\ApprovalOperation;
-use App\Domain\Legal\Closing\ArtifactClass;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingLifecycle;
@@ -14,8 +13,10 @@ use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Controller;
 use App\Models\ClosingBlocker;
 use App\Models\ClosingPeriod;
@@ -167,7 +168,7 @@ class ClosingController extends Controller
         return response()->json([
             'data' => [
                 ...$this->summarise($period),
-                'readiness' => $this->readiness->for($period),
+                'readiness' => $this->readiness->readFor($period, $this->user($request)),
             ],
             'meta' => [
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
@@ -195,7 +196,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /** Take a completion back. */
@@ -207,7 +208,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)]);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))]);
     }
 
     /** Raise an entry in the register of what the accountant does not have. */
@@ -229,7 +230,7 @@ class ClosingController extends Controller
             return $this->refused($problems);
         }
 
-        return response()->json(['data' => $this->readiness->for($period->fresh() ?? $period)], 201);
+        return response()->json(['data' => $this->readiness->readFor($period->fresh() ?? $period, $this->user($request))], 201);
     }
 
     /** Record that the data arrived, or that the entry should not have been raised. */
@@ -254,7 +255,7 @@ class ClosingController extends Controller
         $period = $row->period;
 
         return response()->json([
-            'data' => $period instanceof ClosingPeriod ? $this->readiness->for($period) : [],
+            'data' => $period instanceof ClosingPeriod ? $this->readiness->readFor($period, $this->user($request)) : [],
         ]);
     }
 
@@ -294,7 +295,7 @@ class ClosingController extends Controller
         }
 
         return response()->json([
-            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->for($row)],
+            'data' => [...$this->summarise($row), 'readiness' => $this->readiness->readFor($row, $this->user($request))],
         ]);
     }
 
@@ -341,7 +342,10 @@ class ClosingController extends Controller
         if (($data['closing_period_id'] ?? null) !== null) {
             $period = ClosingPeriod::query()->whereKey((int) $data['closing_period_id'])->first();
 
-            if (! $period instanceof ClosingPeriod) {
+            // A close is of one company's books and a filing is of one legal entity. Naming a close
+            // of books this entity does not keep would put another company's state on its statement.
+            if (! $period instanceof ClosingPeriod
+                || ! in_array((int) $period->company_id, EntityBooks::verifiedCompanies($entity), true)) {
                 return $this->refused(['unknown:closing_period']);
             }
 

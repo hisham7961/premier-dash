@@ -20,7 +20,7 @@ final class ReorderExportRequest extends ReorderRequest
     {
         return [
             ...parent::rules(),
-            'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['required', Rule::in(ReportDefinition::TABLE_FORMATS)],
         ];
     }
 
