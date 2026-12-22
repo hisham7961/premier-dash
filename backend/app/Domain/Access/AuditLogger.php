@@ -90,6 +90,7 @@ class AuditLogger
         // Who may read a legal person's records, changed by hand.
         'legal.entity.access_granted',
         'legal.entity.access_revoked',
+        'legal.entity.put_back',
 
         // Who let what through. An approval is authority handed over, a refusal turned on or off
         // changes what the platform will stop, and a release is somebody deciding that it should

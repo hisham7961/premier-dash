@@ -334,6 +334,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'app/Domain/Access/LegalEntityContext.php::legal_entities' => 'Works out the scope. It starts from the entities already granted.',
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
+        'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Console/Commands/AuditBooks.php::legal_entity_companies' => 'A scheduled run, asking which companies a legal person answers for. Only their numbers come out, and what a run finds is shown to whoever may open that company.',
     ];

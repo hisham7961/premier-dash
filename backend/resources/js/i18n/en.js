@@ -6495,6 +6495,7 @@ export default {
                         access_revoked: 'Access to a legal entity taken back',
                         amended: 'Legal entity changed by a governance act',
                         promoted: 'Planned legal entity formed',
+                        put_back: 'Legal entity records put back from a backup',
                     },
                     fact: {
                         recorded: 'Fact about a legal entity recorded',

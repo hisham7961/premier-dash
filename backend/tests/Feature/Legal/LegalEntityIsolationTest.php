@@ -27,10 +27,12 @@ use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
+use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\CorporateTaxComputation;
 use App\Models\Approval;
+use App\Models\AuditLog;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\ClosingBlocker;
@@ -183,9 +185,11 @@ use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RestoresFromACopy;
 use Tests\TestCase;
 
 /**
@@ -203,6 +207,7 @@ use Tests\TestCase;
 final class LegalEntityIsolationTest extends TestCase
 {
     use RefreshDatabase;
+    use RestoresFromACopy;
 
     /**
      * Every model carrying `LegalEntityScoped`, with the entity-id column the scope applies.
@@ -1084,11 +1089,105 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
+     * The numbers a legal page can be narrowed by, and whose number is tried there. A page that
+     * learns to take another one is asked about until it is here.
+     *
+     * @var array<string, class-string|null> null for what belongs to nobody
+     */
+    private const NARROWED_BY = [
+        'entities' => LegalEntity::class,
+        'entity' => LegalEntity::class,
+        'legal_entity_id' => LegalEntity::class,
+        'companies' => Company::class,
+        'closing_period_id' => ClosingPeriod::class,
+        'policy' => LegalGuardrailPolicy::class,
+        'jurisdiction_id' => null,
+        'authority_id' => null,
+        'parent_id' => null,
+        'assigned_to' => null,
+    ];
+
+    /** Numbers that name nothing. */
+    private const HOW_MUCH = ['per_page', 'limit', 'horizon', 'horizon_months', 'history_months', 'within_days', 'expiring_within_days'];
+
+    /**
+     * An address is not the only place to put somebody else's number. Asked of a page as something
+     * to narrow it by, it is answered like a number nobody has.
+     */
+    #[Test]
+    public function a_number_in_a_question_opens_no_more_than_one_in_an_address(): void
+    {
+        // Numbers that cannot be taken for a count of something.
+        foreach (['companies', 'legal_entities', 'legal_closing_periods', 'legal_guardrail_policies'] as $place => $table) {
+            DB::select("select setval(pg_get_serial_sequence('{$table}', 'id'), ?)", [7_700_000 + 10_000 * $place]);
+        }
+
+        $this->travelTo('2026-06-15 09:00:00');
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+        $mine = $this->entityLinkedTo($first);
+        $record = $this->strangersRecords($mine, $first);
+        $theirs = $this->entityLinkedTo($second, 'Zumurrud Holding');
+        $strangers = $this->strangersRecords($theirs, $second) + [LegalEntity::class => $theirs->id, Company::class => $second->id];
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $reader = $this->userWithEverything([$first->id]);
+        $tried = [];
+
+        foreach (Route::getRoutes() as $route) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/')) {
+                continue;
+            }
+
+            foreach (['entities', 'companies', ...$this->numbersAskedFor($route)] as $name) {
+                self::assertArrayHasKey($name, self::NARROWED_BY, $route->uri()." is narrowed by {$name}: say in NARROWED_BY whose number that is");
+
+                if (self::NARROWED_BY[$name] === null) {
+                    continue;
+                }
+
+                $number = $strangers[self::NARROWED_BY[$name]];
+                $said = function (int $with) use ($reader, $record, $route, $name): string {
+                    [$answer] = array_values($this->everyAnswer($reader, $record, "?from=2026-01-01&to=2026-06-30&tax=vat&{$name}={$with}", $route->uri()));
+                    self::assertLessThan(500, $answer[0], "{$route->uri()} breaks when it is narrowed by {$name}");
+
+                    return str_replace((string) $with, 'the number asked for', json_encode($answer, JSON_THROW_ON_ERROR));
+                };
+
+                self::assertSame($said(987654321), $said($number), "{$route->uri()} says something of somebody else's {$name}");
+                $tried[$name] = ($tried[$name] ?? 0) + 1;
+            }
+        }
+
+        self::assertEqualsCanonicalizing(array_keys(array_filter(self::NARROWED_BY)), array_keys($tried));
+    }
+
+    /** @return list<string> the names a page looks for a number under */
+    private function numbersAskedFor(RoutingRoute $route): array
+    {
+        $action = new \ReflectionMethod(...explode('@', $route->getActionName()));
+        $source = implode('', array_slice((array) file((string) $action->getFileName()), $action->getStartLine() - 1, $action->getEndLine() - $action->getStartLine() + 1));
+        preg_match_all("/'([a-z_]+)'\s*=>\s*\[[^\]]*'(?:integer|exists)/", $source, $checked);
+        preg_match_all("/->(?:query|integer|input)\('([a-z_]+)'/", $source, $read);
+        $numbers = array_filter([...$checked[1], ...$read[1]], static fn (string $name): bool => in_array($name, [...array_keys(self::NARROWED_BY), ...self::HOW_MUCH], true)
+            || str_ends_with($name, '_id') || in_array($name, $checked[1], true));
+
+        return array_values(array_unique(array_diff($numbers, self::HOW_MUCH)));
+    }
+
+    /** @return iterable<string, array{0: bool}> */
+    public static function howAReaderAsks(): iterable
+    {
+        yield 'about everything they reach' => [false];
+        yield 'about one country, which is not a grant to what is filed in it' => [true];
+    }
+
+    /**
      * The same question of somebody else's records: a total, a count or an order over the whole group
      * that includes a legal person the reader does not hold says something about it.
      */
     #[Test]
-    public function what_belongs_to_somebody_else_changes_nothing_a_reader_is_told(): void
+    #[DataProvider('howAReaderAsks')]
+    public function what_belongs_to_somebody_else_changes_nothing_a_reader_is_told(bool $oneCountry): void
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
@@ -1098,7 +1197,8 @@ final class LegalEntityIsolationTest extends TestCase
         $this->travelTo('2026-06-15 09:00:00');
         $reader = $this->userWithEverything([$first->id]);
         DB::table('user_legal_entity_access')->insert(['user_id' => $reader->id, 'legal_entity_id' => $mine->id, 'created_at' => now(), 'updated_at' => now()]);
-        $asked = '?companies=all&entities=all&from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD';
+        $asked = '?companies=all&entities=all&from=2026-01-01&to=2026-06-30&tax=vat&currency=KWD'
+            .($oneCountry ? '&jurisdiction_id='.Jurisdiction::query()->value('id') : '');
 
         $this->everyAnswer($reader, $record, $asked);
         $before = $this->everyAnswer($reader, $record, $asked);
@@ -1111,6 +1211,77 @@ final class LegalEntityIsolationTest extends TestCase
         // Whoever holds both is told more, or there was nothing here to be told.
         $both = $this->userWithEverything([$first->id, $second->id]);
         self::assertGreaterThan(10, count(self::moved($before, $this->everyAnswer($both, $record, $asked))));
+    }
+
+    /**
+     * A database is backed up whole, and one company's records come back out of it without the
+     * others. One of everything is lost here, so a register added later is put back or asked about.
+     */
+    #[Test]
+    public function what_one_entity_lost_comes_back_and_nothing_of_anybody_elses_is_touched(): void
+    {
+        Storage::fake('local');
+        $this->seedPermissions();
+        [, $its, $theirs] = $this->seedCompanies();
+        $lost = $this->entityLinkedTo($its, 'Harbour Holding');
+        $other = $this->entityLinkedTo($theirs, 'Saltmarsh Holding');
+        $owner = $this->linkVerifier();
+
+        foreach ([[$lost, $its], [$other, $theirs]] as [$entity, $company]) {
+            $record = $this->strangersRecords($entity, $company);
+            $this->alsoOf($entity, $company, $record);
+            Storage::disk('local')->put($path = "legal-documents/{$entity->id}/licence.pdf", 'The licence of '.$entity->name);
+            DB::table('legal_documents')->where('id', $record[LegalDocument::class])->update(['ai_attachment_id' => DB::table('ai_attachments')->insertGetId([
+                'legal_entity_id' => $entity->id, 'user_id' => $owner->id, 'company_ids' => '[]', 'original_name' => 'licence.pdf', 'mime' => 'application/pdf', 'extension' => 'pdf',
+                'bytes' => 20, 'sha256' => hash('sha256', 'The licence of '.$entity->name), 'path' => $path, 'kind' => 'document', 'state' => 'ready', 'created_at' => now(),
+            ])]);
+        }
+
+        $this->takeACopy();
+        $before = $this->rowsOf($lost->id);
+        self::assertGreaterThan(30, count(array_filter($before)));
+        $this->lose($lost->id);
+        // Another entity has lost something too, and that is not what is being put back.
+        DB::table('legal_costs')->where('legal_entity_id', $other->id)->delete();
+        $others = $this->everythingBut($lost->id);
+        self::assertSame([], array_filter($this->rowsOf($lost->id)));
+
+        // Without --write it says what would happen, and nothing has.
+        [$code, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles()]);
+        self::assertSame(0, $code, $said);
+        self::assertStringContainsString('would be put back. Nothing was changed.', $said);
+        self::assertStringContainsString('1 to copy', $said);
+        self::assertSame([], array_filter($this->rowsOf($lost->id)));
+        self::assertSame([], Storage::disk('local')->files("legal-documents/{$lost->id}"));
+
+        [$code, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $owner->email]);
+        self::assertSame(0, $code, $said);
+        self::assertStringNotContainsString('Harbour', $said, 'what is printed is numbers, and never what a record says');
+
+        // What gives access, and what could still be used, is not the copy's to give.
+        $kept = array_diff_key($before, EntityRestore::LEFT_ALONE);
+        $after = $this->rowsOf($lost->id);
+        $different = array_keys(array_filter($kept, static fn (array $rows, string $table): bool => $rows !== $after[$table], ARRAY_FILTER_USE_BOTH));
+        self::assertSame(['approvals', 'legal_guardrail_releases'], $different);
+        self::assertSame([], array_diff($after['approvals'], $before['approvals']));
+        self::assertSame(0, DB::table('approvals')->where('legal_entity_id', $lost->id)->whereNull('consumed_at')->count());
+        self::assertGreaterThan(0, count($after['approvals']), 'an approval that was used is part of the record it was used for');
+        self::assertSame([], $after['legal_entity_companies']);
+        self::assertSame('The licence of Harbour Holding', Storage::disk('local')->get("legal-documents/{$lost->id}/licence.pdf"));
+        self::assertSame($others, $this->everythingBut($lost->id));
+        self::assertSame(0, DB::table('pg_trigger')->where('tgenabled', 'D')->count(), 'the rules of a table were left asleep');
+
+        // Nobody who could open it before can now, until somebody matches its company again.
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$its->id]);
+        $this->actingAs($reader)->getJson("/api/v1/legal/entities/{$lost->id}")->assertNotFound();
+
+        $entry = AuditLog::query()->where('action', 'legal.entity.put_back')->sole();
+        self::assertSame($owner->id, (int) $entry->user_id);
+        self::assertSame($lost->id, (int) $entry->legal_entity_id);
+
+        // A second time finds nothing to do.
+        [, $said] = $this->restoreEntity($lost->id, ['--files' => $this->restoredFiles(), '--write' => true, '--by' => $owner->email]);
+        self::assertStringContainsString("\n0 row(s) put back", $said);
     }
 
     /**
@@ -1127,7 +1298,7 @@ final class LegalEntityIsolationTest extends TestCase
 
     /** @param  array<string, int>  $record
      * @return array<string, mixed> every legal page that can be read, and what it answers this reader */
-    private function everyAnswer(User $reader, array $record, string $asked = ''): array
+    private function everyAnswer(User $reader, array $record, string $asked = '', ?string $of = null): array
     {
         $private = [];
 
@@ -1140,7 +1311,7 @@ final class LegalEntityIsolationTest extends TestCase
         $public = ['jurisdiction' => Jurisdiction::query()->value('id'), 'pack' => CountryPack::query()->value('id')];
 
         foreach (Route::getRoutes() as $route) {
-            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/')) {
+            if (! in_array('GET', $route->methods(), true) || ! str_starts_with($route->uri(), 'api/v1/legal/') || ($of !== null && $of !== $route->uri())) {
                 continue;
             }
 
@@ -1353,7 +1524,7 @@ final class LegalEntityIsolationTest extends TestCase
             Approval::class => DB::table('approvals')->insertGetId($owned + [
                 'operation' => ApprovalOperation::GUARDRAIL_RELEASE, 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => $digest,
             ]),
-            Task::class => DB::table('tasks')->insertGetId($owned + ['kind' => 'general', 'scope_kind' => 'legal_entity', 'title' => 'Fixture']),
+            Task::class => DB::table('tasks')->insertGetId($owned + ['kind' => 'general', 'scope_kind' => 'legal_entity', 'title' => 'Fixture', 'jurisdiction_id' => $this->jurisdictionForIsolation()->id]),
             ClosingPeriod::class => $period,
             ClosingBlocker::class => DB::table('legal_closing_blockers')->insertGetId($books + [
                 'closing_period_id' => $period, 'subject' => 'Fixture', 'subject_ar' => 'تجربة', 'affects' => 'Fixture', 'affects_ar' => 'تجربة', 'raised_at' => now(),
@@ -1573,7 +1744,7 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
-     * Â§22's document, written straight through the scope.
+     * §22's document, written straight through the scope.
      *
      * Deliberately not through `DocumentRegister`: this test is about whether the *global scope*
      * fails closed, and routing it through a writer with its own validation would make a scope
@@ -1630,12 +1801,13 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
-    /** Â§23's exchange, written the same way and for the same reason. */
+    /** §23's exchange, written the same way and for the same reason. */
     private function correspondenceFor(LegalEntity $entity): LegalCorrespondence
     {
         /** @var LegalCorrespondence $thread */
         $thread = LegalCorrespondence::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
             'direction' => CorrespondenceVocabulary::INCOMING,
             'classification' => CorrespondenceVocabulary::INFORMATION_REQUEST,
             'subject' => 'Request for records '.$entity->id,
@@ -2063,6 +2235,7 @@ final class LegalEntityIsolationTest extends TestCase
     {
         return LegalRisk::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
             'title' => 'Written by the isolation fixture',
             'title_ar' => 'كتبه تثبيت العزل التجريبي',
             'description' => 'Written by the isolation fixture.',
@@ -2242,10 +2415,33 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /** One case under that entity — §21's file, scoped like everything else here. */
+    /**
+     * What no address opens by its own number, and is this entity's all the same.
+     *
+     * @param  array<string, int>  $record
+     */
+    private function alsoOf(LegalEntity $entity, Company $company, array $record): void
+    {
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->findOrFail($record[LegalRisk::class]);
+        $duty = LegalObligation::query()->withoutLegalEntityScope()->findOrFail($record[LegalObligation::class]);
+        $this->factFor($entity);
+        $this->legalCostFor($entity);
+        $this->productComplianceFileFor($entity, $company);
+        $this->riskEvidenceFor($risk);
+        $this->caseRiskFor(LegalCase::query()->withoutLegalEntityScope()->findOrFail($record[LegalCase::class]), $risk);
+        $this->correspondenceEventFor(LegalCorrespondence::query()->withoutLegalEntityScope()->findOrFail($record[LegalCorrespondence::class]));
+        $this->obligationEvidenceFor($duty);
+        $this->obligationContributionFor($duty);
+        $this->obligationExceptionFor($duty);
+        $this->potentialMatchFor($this->screeningRunFor($entity));
+        $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
+    }
+
     private function caseFor(LegalEntity $entity): LegalCase
     {
         return LegalCase::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
             'type' => CaseVocabulary::DISPUTE,
             'forum' => CaseVocabulary::BETWEEN_THE_PARTIES,
             'posture' => CaseVocabulary::BROUGHT_AGAINST_US,

@@ -147,6 +147,16 @@ final class LegalEntityScopeOptOutTest extends TestCase
      * @var array<string, array{kinds: list<string>, why: string}>
      */
     private const LIFT_ALLOWED = [
+        'Domain/Legal/Restore/EntityRestore.php::run' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A command run on the server puts one named entity back from a backup, with nobody '
+                .'signed in. The lift reads that entity, by its number, to name it in the audit log.',
+        ],
+        'Domain/Legal/Restore/EntityRestore.php::checkFiles' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The same command holds each file it copied to what was recorded when it arrived. It '
+                .'reads the papers of the one entity being put back, and only those whose file it copied.',
+        ],
         'Domain/Legal/Obligations/ObligationEngine.php::evaluateEntity' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The scheduled evaluation §9 requires. A nightly scan has no signed-in caller, so '

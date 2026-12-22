@@ -242,3 +242,15 @@ process. If you have been given access and you find something, tell the owner di
 - [ ] The Odoo integration user verified read-only by the connection test
 - [ ] The owner's own account on 2FA
 - [ ] `php artisan premier:reset-password` used to set the first real password, not a default
+
+---
+
+## 12. What could go wrong with the legal records
+
+Two documents say it, and a test holds each to the code:
+
+- [docs/V4_THREAT_MODEL.md](docs/V4_THREAT_MODEL.md): eleven threats, what answers each, the test
+  that proves it and what is left.
+- [docs/V4_ISOLATION_MATRIX.md](docs/V4_ISOLATION_MATRIX.md): every way to reach a record, and the
+  test that shows it is closed to whoever should not. `scripts/isolation-gate.sh` runs exactly those.
+  Run it before a release.
