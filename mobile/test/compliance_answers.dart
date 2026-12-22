@@ -454,6 +454,23 @@ Json records(List<Json> rows, [Json meta = const {}]) => {
   },
 };
 
+/// What one country asks for in an area: [rows] where it has approved rules, or why nothing is known
+/// of it.
+Json country(
+  String name,
+  String arabic, {
+  String state = 'covered',
+  List<Json> rows = const [],
+  int drafts = 0,
+}) => {
+  'jurisdiction': {'id': null, 'name': name, 'name_ar': arabic},
+  'state': state,
+  'rule_version_ids': <int>[],
+  'contested': <Json>[],
+  'drafts': drafts,
+  'by_source': _bySource(rows),
+};
+
 /// One area's own page. [rows] are the requirements it is asked for, so its totals agree with them.
 Json areaPage({
   Json over = const {},
@@ -465,7 +482,7 @@ Json areaPage({
     ...area(over: over),
     'legal_entity_id': 1,
     'applicability_lines': <Json>[],
-    'coverage': <Json>[],
+    'coverage': over['coverage'] ?? <Json>[],
     'requirements': {
       'total': rows.length,
       'by_status': _requirementCounts(),
@@ -484,6 +501,7 @@ Json areaPage({
       ('unknown', 'Not known', 'غير معروف'),
       ('held', 'Held', 'موجود'),
     ]),
+    'requirement_statuses': askingWords['statuses'],
   },
 };
 

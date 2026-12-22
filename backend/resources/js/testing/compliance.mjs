@@ -154,16 +154,22 @@ export const records = (...rows) => ({
     meta: { legal_entity_id: 1, total: rows.length, page: 1, per_page: 50, pages: 1, live: rows.length, ended: 0, expired: 0, may_read_people: true, may_read_money: true },
 });
 
+/** What one country asks for in an area: `rows` where it has approved rules, or why nothing is known of it. */
+export const country = (name, nameAr, { state = 'covered', rows = [], drafts = 0 } = {}) => ({
+    jurisdiction: { id: null, name, name_ar: nameAr }, state, rule_version_ids: [], contested: [], drafts, by_source: bySource(rows),
+});
+
 /** One area's own page. `rows` are the requirements it is asked for, so its totals agree with them. */
-export const areaPage = ({ registers = [], rows = [], held = [], ...over } = {}) => ({
+export const areaPage = ({ registers = [], rows = [], held = [], coverage = [], ...over } = {}) => ({
     data: {
-        ...area(over), legal_entity_id: 1, applicability_lines: [], coverage: [],
+        ...area(over), legal_entity_id: 1, applicability_lines: [], coverage,
         requirements: { total: rows.length, by_status: statusCounts(), by_source: bySource(rows) },
         registers, required_and_held: held, on_file: [],
     },
     meta: {
         absence_note: 'An area with nothing in it says so.',
         held_states: words([['missing', 'Missing', 'غير موجود'], ['lapsed', 'Lapsed', 'منتهٍ'], ['unknown', 'Not known', 'غير معروف'], ['held', 'Held', 'موجود']]),
+        requirement_statuses: WORDS.statuses,
     },
 });
 

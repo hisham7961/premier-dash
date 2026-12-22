@@ -415,14 +415,21 @@ final class RegistersTest extends TestCase
     #[Test]
     public function a_register_without_a_classification_number_is_incomplete_and_not_wrong(): void
     {
-        $id = $this->record('customs_declaration', 'June import', [
+        $declared = [
             'direction' => 'import', 'declaration_number' => 'D-1', 'goods' => 'Fixture goods', 'origin' => 'FR', 'starts_on' => '2026-06-01',
-            'customs_value' => ['amount' => '100', 'currency' => 'AED'],
-        ]);
+            'ends_on' => '2026-06-30', 'customs_value' => ['amount' => '100', 'currency' => 'AED'], 'duty_status' => 'owed', 'due_on' => '2026-07-15',
+        ];
 
-        $line = $this->reading($id);
+        $line = $this->reading($this->record('customs_declaration', 'June import', $declared));
         $line->assertJsonPath('data.standing', 'incomplete');
         $line->assertJsonPath('data.missing', ['classification_code']);
+
+        // Whether the duty of the period was paid is not known until somebody says so.
+        $line = $this->reading($this->record('customs_declaration', 'July import', ['classification_code' => '9018', 'duty_status' => null, ...array_diff_key($declared, ['duty_status' => 1])]));
+        $line->assertJsonPath('data.missing', ['duty_status']);
+
+        $due = collect($this->getJson($this->url('compliance-due-items').'?module=customs')->assertOk()->json('data'))->where('event', 'Duty to be paid by');
+        self::assertSame(['2026-07-15', '2026-07-15'], $due->pluck('due_on')->all());
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────

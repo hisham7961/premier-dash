@@ -728,6 +728,17 @@ export default {
                 document: 'Document',
                 version: 'Version',
             },
+            markets: {
+                title: 'Market by market',
+                about: 'What each market asks of whoever sells in it, and how much of it has been shown.',
+                market: 'Market',
+                asks: 'What it asks',
+                no_approved_rule_version: 'No approved rule covers this market, so what it asks is not known.',
+                approved_versions_disagree: 'Two approved versions of one rule both claim today, so nothing is concluded from either.',
+                market_not_verified: 'Nobody has verified that the business sells here, so nothing is listed for it.',
+                notListed: 'Approved rules cover this market. Nothing has been listed from them yet.',
+                drafts: 'Drafts waiting for approval: {n}.',
+            },
             held: {
                 title: 'Required, and held',
                 about: 'What approved rules ask this entity to hold, beside what is on file.',

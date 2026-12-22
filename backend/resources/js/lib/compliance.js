@@ -57,6 +57,22 @@ const TONES = {
 
 export const toneOf = (state) => TONES[state] ?? 'neutral';
 
+/**
+ * How a set of requirements stands, from the server's count of each status.
+ *
+ * What nobody has assessed is among the ones asked for and never among the ones met.
+ *
+ * @param {Record<string, number>} by
+ * @param {{value: string}[]} statuses the closed list, in the order it is told in
+ */
+export function standingOf(by, statuses) {
+    return {
+        met: by.met,
+        owed: Object.values(by).reduce((all, n) => all + n, 0) - by.not_applicable,
+        counts: statuses.filter(({ value }) => value !== 'met' && by[value] > 0).map(({ value }) => ({ value, n: by[value] })),
+    };
+}
+
 /* ── Addresses ────────────────────────────────────────────────────────────────────────── */
 
 /** The same address the server puts in an alert, so a link opens on the entity it was about. */

@@ -11,7 +11,7 @@ import DateDue from './DateDue.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
-import { quoted, requirementPlace, said, together, toneOf, wordFor } from '../../../lib/compliance.js';
+import { quoted, requirementPlace, said, standingOf, together, toneOf, wordFor } from '../../../lib/compliance.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
 
 const props = defineProps({
@@ -42,16 +42,8 @@ const groups = computed(() => props.words.source_classes
         const standing = group.rows.filter((row) => row.retired_at === null);
         const by = props.totals?.find((one) => one.source_class === group.value)?.by_status
             ?? Object.fromEntries(props.words.statuses.map(({ value }) => [value, standing.filter((row) => row.status === value).length]));
-        const sum = Object.values(by).reduce((all, n) => all + n, 0);
 
-        return {
-            ...group,
-            // What nobody has assessed is among the ones asked for and never among the ones met.
-            met: by.met,
-            owed: sum - by.not_applicable,
-            counts: props.words.statuses.filter(({ value }) => value !== 'met' && by[value] > 0).map(({ value }) => ({ value, n: by[value] })),
-            ended: group.rows.length - standing.length,
-        };
+        return { ...group, ...standingOf(by, props.words.statuses), ended: group.rows.length - standing.length };
     }));
 
 /** Where the duty comes from, in the few words a list has room for. */

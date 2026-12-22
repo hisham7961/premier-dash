@@ -46,7 +46,9 @@ return static function (LegalDemoWorld $world): void {
                 ['insurance.property', 'Insure the warehouse (example)', 'التأمين على المستودع (مثال)', RuleOutcome::APPLICABILITY, [], null],
                 ['insurance.employer_liability', 'Insure employees at work (example)', 'التأمين على العاملين أثناء العمل (مثال)', RuleOutcome::APPLICABILITY, [], null],
                 ['aml.risk_assessment', 'Assess the risk of money laundering (example)', 'تقييم مخاطر غسل الأموال (مثال)', RuleOutcome::APPLICABILITY, [], null],
-                ['ecommerce.returns_policy', 'Publish how a purchase can be returned (example)', 'نشر طريقة إرجاع المشتريات (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.returns_policy', 'Publish how a purchase can be returned (example)', 'نشر طريقة إرجاع المشتريات (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.price_display', 'Show the full price before a purchase (example)', 'إظهار السعر الكامل قبل الشراء (مثال)', RuleOutcome::APPLICABILITY, [], null],
+                ['consumer.renewal_notice', 'Tell a subscriber before a subscription renews (example)', 'إبلاغ المشترك قبل تجديد اشتراكه (مثال)', RuleOutcome::APPLICABILITY, [], null],
             ]],
             'governance_and_filings' => ['governance', [
                 ['kyc.document.identity', 'Hold an identity document for each owner (example)', 'الاحتفاظ بمستند هوية لكل مالك (مثال)', RuleOutcome::APPLICABILITY, [], null],
@@ -116,6 +118,12 @@ return static function (LegalDemoWorld $world): void {
             'fact_key' => LegalFactKey::ACTUAL_ACTIVITY, 'value' => ['label' => 'Medical supplies', 'code' => 'pharmaceuticals'],
             'provenance' => LegalFactKey::VERIFIED, 'effective_from' => '2024-01-01',
         ]);
+        // Two markets somebody confirmed, one with rules and one nobody has looked into, and one only typed in.
+        foreach ([['AE', LegalFactKey::VERIFIED], ['DE', LegalFactKey::VERIFIED], ['OM', LegalFactKey::ASSERTED]] as [$market, $known]) {
+            $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/facts", [
+                'fact_key' => LegalFactKey::MARKET, 'value' => ['country' => $market], 'provenance' => $known, 'effective_from' => '2025-01-01',
+            ]);
+        }
         $this->fact($trading, LegalFactKey::DIRECTOR, ['name' => 'Example Director One']);
         $this->fact($trading, LegalFactKey::ULTIMATE_BENEFICIAL_OWNER, ['name' => 'Example Shareholder One', 'percentage' => 60]);
 
@@ -148,7 +156,7 @@ return static function (LegalDemoWorld $world): void {
         }
         $record('ip_asset', 'Cedarline word mark', 'العلامة اللفظية لخط الأرز', ['asset_type' => 'trademark', 'registration_number' => 'EXAMPLE-TM-5561', 'registration_state' => 'registered', 'classes' => ['5', '10', '35'], 'held_as' => 'owner', 'starts_on' => $day(-3300), 'ends_on' => $day(350), 'due_on' => $day(170)], ['jurisdiction_id' => $this->kuwait->id]);
         $record('ip_asset', 'cedarline.example', 'cedarline.example', ['asset_type' => 'domain', 'registration_state' => 'registered', 'held_as' => 'owner', 'starts_on' => $day(-700), 'ends_on' => $day(30)]);
-        $record('customs_declaration', 'Syringes, October shipment', 'محاقن، شحنة أكتوبر', ['direction' => 'import', 'declaration_number' => 'EXAMPLE-CD-3321', 'classification_code' => '9018.31', 'goods' => 'Disposable syringes', 'origin' => 'DE', 'customs_value' => ['amount' => '18250.750', 'currency' => 'KWD'], 'duty' => ['amount' => '912.538', 'currency' => 'KWD'], 'starts_on' => $day(-60)], ['jurisdiction_id' => $this->kuwait->id]);
+        $record('customs_declaration', 'Syringes, October shipment', 'محاقن، شحنة أكتوبر', ['direction' => 'import', 'declaration_number' => 'EXAMPLE-CD-3321', 'classification_code' => '9018.31', 'goods' => 'Disposable syringes', 'origin' => 'DE', 'customs_value' => ['amount' => '18250.750', 'currency' => 'KWD'], 'duty' => ['amount' => '912.538', 'currency' => 'KWD'], 'duty_status' => 'owed', 'due_on' => $day(12), 'starts_on' => $day(-60)], ['jurisdiction_id' => $this->kuwait->id]);
 
         // ── People the bank asks about, and what money laundering rules ask for ─────────────
         $party = $record('kyc_party', null, null, ['party_role' => 'beneficial_owner', 'party_kind' => 'person', 'party_name' => 'Example Shareholder One', 'identity_number' => 'EXAMPLE-ID-1', 'documents_held' => ['identity', 'address'], 'ends_on' => $day(120), 'review_on' => $day(45)], ['retain_until' => $day(2200)]);

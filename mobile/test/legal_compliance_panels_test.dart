@@ -137,6 +137,33 @@ final _regime = _duty(
   },
 );
 
+/// Four markets: one with rules, one nobody has looked into, one whose rules nobody has worked
+/// through and one nobody has verified.
+final _markets = _duty(
+  'e_commerce',
+  'Selling online',
+  'البيع عبر الإنترنت',
+  const ['markets'],
+  {
+    'follows_the_market': true,
+    'coverage': [
+      country(
+        'Kuwait',
+        'الكويت',
+        rows: [
+          requirement(status: 'met'),
+          requirement(status: 'not_met', over: {'id': 3}),
+          requirement(over: {'id': 4}),
+          requirement(asks: 'contract', over: {'id': 5}),
+        ],
+      ),
+      country('Germany', 'ألمانيا', state: 'no_approved_rule_version', drafts: 12),
+      country('France', 'فرنسا'),
+      country('Oman', 'عُمان', state: 'market_not_verified'),
+    ],
+  },
+);
+
 final _parties = _duty(
   'banking_kyc',
   'Banking, KYC and KYB',
@@ -467,6 +494,35 @@ void main() {
       expect(page.says('No approved rule of that regulation is on file'), isTrue);
     });
 
+    testWidgets(
+      'each market says what it asks for, and one nobody has a rule for is not left out',
+      (tester) async {
+        final page = await openLegalScreen(
+          tester,
+          LegalModule.technology,
+          page: areaOf('e_commerce'),
+          answers: panelOf(_markets, const {}),
+        );
+        String below(String market) => page.lines[page.lines.indexOf(market) + 1];
+
+        expect(below('Kuwait'), 'Law: 1 of 3 met, Not assessed: 1, Not met: 1');
+        expect(page.lines, contains('Contract: 0 of 1 met, Not assessed: 1'));
+        expect(
+          below('Germany'),
+          'No approved rule covers this market, so what it asks is not known. Drafts waiting for approval: 12.',
+        );
+        expect(
+          below('France'),
+          'Approved rules cover this market. Nothing has been listed from them yet.',
+        );
+        expect(
+          below('Oman'),
+          'Nobody has verified that the business sells here, so nothing is listed for it.',
+        );
+        expect(page.times('Germany'), 1, reason: 'the same thing is not said twice on the page');
+      },
+    );
+
     testWidgets('a name is withheld as a name, and nobody unverified is called verified', (
       tester,
     ) async {
@@ -677,6 +733,7 @@ void main() {
       'controls': ('internal_controls', _controls([_control()], coverage: _nothingToMeasure)),
       'a regulation': ('privacy', panelOf(_regime, const {})),
       'the people behind an entity': ('banking_kyc', panelOf(_parties, const {})),
+      'markets': ('e_commerce', panelOf(_markets, const {})),
       'open cases': ('legal_cases', panelOf(_cases, const {'$of/cases': _openCases})),
       'invoices': ('e_invoicing', panelOf(_invoicing, _invoices)),
       'changed texts': (

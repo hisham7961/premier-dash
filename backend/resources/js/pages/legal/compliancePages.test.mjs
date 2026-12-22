@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../testing/openPage.mjs';
 import { legalEntities } from '../../testing/legal.mjs';
 import {
-    UNDECIDED, WORDS, area, areaPage, areas, choices, closedArea, dueItem, dueItems, permit, permits, recordPage, records, refusal, requirement, requirementPage, requirements,
+    UNDECIDED, WORDS, area, areaPage, areas, choices, closedArea, country, dueItem, dueItems, permit, permits, recordPage, records, refusal, requirement, requirementPage, requirements,
 } from '../../testing/compliance.mjs';
 
 const OF = '/legal/entities/1';
@@ -105,6 +105,28 @@ test('an area sets what is required beside what is held, and lists its entries w
         assert.equal(linkTo(page, 'Storage permit').props.href, '/legal/controls/licences_permits/requirements/2?entity=1');
         assert.equal(linkTo(page, 'Example Gazette'), undefined);
         assert.match(text, /Example Gazette, Article 4/, 'a duty of law says where it is written');
+    });
+});
+
+/** Four markets: one with rules, one nobody has looked into, one still in draft and one nobody has verified. */
+const markets = [
+    country('Kuwait', 'الكويت', { rows: [requirement({ status: 'met' }), requirement({ id: 3, status: 'not_met' }), requirement({ id: 4 }), requirement({ id: 5, source_class: 'contract' })] }),
+    country('Germany', 'ألمانيا', { state: 'no_approved_rule_version', drafts: 12 }),
+    country('France', 'فرنسا'),
+    country('Oman', 'عُمان', { state: 'market_not_verified' }),
+];
+
+test('each market says what it asks for, and one nobody has a rule for is not left out', async () => {
+    const page = { panels: ['markets'], follows_the_market: true, coverage: markets };
+
+    await look('/legal/controls/licences_permits', areaAnswers({ page }), {}, async (at) => {
+        const text = at.text();
+
+        assert.match(text, /Kuwait\nLaw ?1 of 3 met ?Not assessed: 1 ?Not met: 1\nContract ?0 of 1 met/, 'a law and a contract are never one figure');
+        assert.match(text, /Germany\nNo approved rule covers this market, so what it asks is not known\. Drafts waiting for approval: 12\./);
+        assert.match(text, /France\nApproved rules cover this market\. Nothing has been listed from them yet\./);
+        assert.match(text, /Oman\nNobody has verified that the business sells here, so nothing is listed for it\./);
+        assert.equal(times(text, 'Germany'), 1, 'the same thing is not said twice on the page');
     });
 });
 
@@ -440,6 +462,7 @@ test('in Arabic every page keeps its figures in place and uses the server\'s Ara
 
     await read('/legal/controls', landing({ modules: [area({ entries: { live: 12, expired: 3 }, requirements: { unknown: 2 } })], due: dueItems([dueItem()]), asked: requirements(...rows) }), [/الرخص والتصاريح/, /قانون/, /قاعدة منصة/]);
     await read('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1 } })], held: [missing] }, rows, due: dueItems([dueItem()]) }), [/تصريح تخزين/, /غير موجود/]);
+    await read('/legal/controls/licences_permits', areaAnswers({ page: { panels: ['markets'], follows_the_market: true, coverage: markets } }), [/ألمانيا\nلا توجد قاعدة معتمدة تغطي هذا السوق/, /مسودات تنتظر الاعتماد: 12/]);
     await read('/legal/controls/compliance_reports', reportAnswers({ meta: { undated: 12 } }), [/12 سطراً لا تحمل تاريخاً/, /سطران محجوبان عنك/]);
     await read('/legal/controls/legal_cost_forecast', costAnswers(estimated), [/الاتجاه الخطي/, /الأشهر أقل من أن يُحجز بعضها للاختبار/]);
     await read('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: recordPage({ missing: ['permit_number'] }) }, [/الرخصة التجارية 2026/, /رقم التصريح/]);

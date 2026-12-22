@@ -48,6 +48,9 @@ final readonly class ModuleApplicability
     /** @var list<string> */
     public const STATES = [self::APPLICABLE, self::NOT_APPLICABLE, self::UNKNOWN];
 
+    /** How many rules one sentence names. Every one of them is on the page as a requirement. */
+    private const NAMED = 3;
+
     /**
      * Which registration kinds, held by the entity, make a module applicable.
      *
@@ -100,9 +103,9 @@ final readonly class ModuleApplicability
     {
         $asOf ??= CarbonImmutable::now();
         $covered = $this->jurisdictionHasCoverage($entity);
-        $jurisdictions = $this->rules->jurisdictionsOf($entity, $asOf);
+        $reach = $this->rules->reach($entity, $asOf);
         $ruled = $this->byModule($this->rules->answersFor($entity, $asOf));
-        $contested = $this->contestedIn($jurisdictions, $asOf);
+        $contested = $this->contestedIn($reach, $asOf);
 
         $registrations = $this->liveRegistrationKinds($entity, $asOf);
         $deregistered = $this->deregisteredKinds($entity);
@@ -111,8 +114,7 @@ final readonly class ModuleApplicability
         $answers = [];
 
         foreach (array_keys($modules ?? ComplianceModuleRegistry::all()) as $key) {
-            $reach = $key === ComplianceModuleRegistry::PRIVACY ? $this->rules->jurisdictionsOf($entity, $asOf, $key) : $jurisdictions;
-            $byRule = $this->byRule($ruled[$key] ?? [], count($reach), $contested[$key] ?? []);
+            $byRule = $this->byRule($ruled[$key] ?? [], count(ModuleRules::reaching($reach, $key)), $contested[$key] ?? []);
 
             $answers[$key] = match (true) {
                 $byRule !== null && $byRule['state'] === self::APPLICABLE => $byRule,
@@ -145,7 +147,7 @@ final readonly class ModuleApplicability
 
         foreach ($jurisdictions as $jurisdictionId) {
             $here = array_filter($answers, static fn (RuleAnswer $answer): bool => $answer->jurisdictionId === $jurisdictionId);
-            $contested = $this->contestedIn([$jurisdictionId], $asOf)[$module->key] ?? [];
+            $contested = $this->contestedIn([$jurisdictionId => null], $asOf)[$module->key] ?? [];
 
             foreach ($activities === [] ? [null] : $activities as $activity) {
                 $about = array_values(array_filter(
@@ -240,8 +242,8 @@ final readonly class ModuleApplicability
 
             return [
                 'state' => self::APPLICABLE,
-                'basis' => 'An approved rule applies: '.self::titles($rules, 'title', '; ').'.',
-                'basis_ar' => 'تنطبق قاعدة معتمدة: '.self::titles($rules, 'title_ar', '؛ ').'.',
+                'basis' => 'An approved rule applies: '.self::titles($rules, 'title').'.',
+                'basis_ar' => 'تنطبق قاعدة معتمدة: '.self::titles($rules, 'title_ar').'.',
                 'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
             ];
         }
@@ -249,8 +251,8 @@ final readonly class ModuleApplicability
         if ($contested !== []) {
             return [
                 'state' => self::UNKNOWN,
-                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.self::titles($contested, 'title', '; ').'.',
-                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.self::titles($contested, 'title_ar', '؛ ').'.',
+                'basis' => 'Two approved versions claim the same dates, so which of them counts is not settled: '.self::titles($contested, 'title').'.',
+                'basis_ar' => 'نسختان معتمدتان تشملان التواريخ نفسها، فلم يُحسم أيُّهما يُعتدّ بها: '.self::titles($contested, 'title_ar').'.',
                 'evidence' => [],
             ];
         }
@@ -287,21 +289,30 @@ final readonly class ModuleApplicability
 
         return [
             'state' => self::NOT_APPLICABLE,
-            'basis' => 'The approved rules were asked and do not apply: '.self::titles($rules, 'title', '; ').'.',
-            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.self::titles($rules, 'title_ar', '؛ ').'.',
+            'basis' => 'The approved rules were asked and do not apply: '.self::titles($rules, 'title').'.',
+            'basis_ar' => 'لا تنطبق القواعد المعتمدة التي جرى تقييمها: '.self::titles($rules, 'title_ar').'.',
             'evidence' => array_map(static fn (int $id): string => 'rule_version:'.$id, array_keys($rules)),
         ];
     }
 
     /**
-     * The rules by name, each kept whole: one that has only an English title stands in an Arabic
-     * sentence too.
+     * The first few rules by name, and how many more there are.
+     *
+     * Two countries often give a rule the same name, which is said once. Each name is kept whole:
+     * a rule that has only an English title stands in an Arabic sentence too.
      *
      * @param  array<int, array{title: string, title_ar: string}>  $rules
      */
-    private static function titles(array $rules, string $key, string $between): string
+    private static function titles(array $rules, string $key): string
     {
-        return implode($between, array_map(Figures::name(...), array_column($rules, $key)));
+        $names = array_values(array_unique(array_column($rules, $key)));
+        [$between, $more] = $key === 'title' ? ['; ', '; and %d more'] : ['؛ ', '؛ و%d غيرها'];
+        $rest = count($names) - self::NAMED;
+
+        // One left over is shorter to name than to count.
+        return $rest > 1
+            ? implode($between, array_map(Figures::name(...), array_slice($names, 0, self::NAMED))).sprintf($more, $rest)
+            : implode($between, array_map(Figures::name(...), $names));
     }
 
     /**
@@ -390,15 +401,19 @@ final readonly class ModuleApplicability
     }
 
     /**
-     * @param  list<int>  $jurisdictions
+     * @param  array<int, list<string>|null>  $reach
      * @return array<string, list<array{title: string, title_ar: string}>>
      */
-    private function contestedIn(array $jurisdictions, CarbonImmutable $asOf): array
+    private function contestedIn(array $reach, CarbonImmutable $asOf): array
     {
         $found = [];
 
-        foreach ($jurisdictions as $id) {
+        foreach ($reach as $id => $only) {
             foreach ($this->rules->contested($id, $asOf) as [$rule, $module]) {
+                if ($only !== null && ! in_array($module->key, $only, true)) {
+                    continue;
+                }
+
                 $title = (string) $rule->title;
                 $found[$module->key][] = ['title' => $title, 'title_ar' => (string) ($rule->title_ar ?: $title)];
             }

@@ -1164,6 +1164,20 @@ const Map<String, String> _en = {
   'legal.compliance.party.isVerified': 'Verified',
   'legal.compliance.party.notVerified': 'Not verified',
   'legal.compliance.party.documents': 'Their documents on file',
+  'legal.compliance.markets.title': 'Market by market',
+  'legal.compliance.markets.about':
+      'What each market asks of whoever sells in it, and how much of it has been shown.',
+  'legal.compliance.markets.market': 'Market',
+  'legal.compliance.markets.asks': 'What it asks',
+  'legal.compliance.markets.no_approved_rule_version':
+      'No approved rule covers this market, so what it asks is not known.',
+  'legal.compliance.markets.approved_versions_disagree':
+      'Two approved versions of one rule both claim today, so nothing is concluded from either.',
+  'legal.compliance.markets.market_not_verified':
+      'Nobody has verified that the business sells here, so nothing is listed for it.',
+  'legal.compliance.markets.notListed':
+      'Approved rules cover this market. Nothing has been listed from them yet.',
+  'legal.compliance.markets.drafts': 'Drafts waiting for approval: {n}.',
   'legal.compliance.held.title': 'Required, and held',
   'legal.compliance.held.about':
       'What approved rules ask this entity to hold, beside what is on file.',
@@ -4812,6 +4826,19 @@ const Map<String, String> _ar = {
   'legal.compliance.party.isVerified': 'تم التحقق',
   'legal.compliance.party.notVerified': 'لم يُتحقق',
   'legal.compliance.party.documents': 'مستنداتهم المحفوظة',
+  'legal.compliance.markets.title': 'بحسب السوق',
+  'legal.compliance.markets.about': 'ما يطلبه كل سوق ممن يبيع فيه، وكم استُوفي منه.',
+  'legal.compliance.markets.market': 'السوق',
+  'legal.compliance.markets.asks': 'ما يطلبه',
+  'legal.compliance.markets.no_approved_rule_version':
+      'لا توجد قاعدة معتمدة تغطي هذا السوق، فما يطلبه غير معروف.',
+  'legal.compliance.markets.approved_versions_disagree':
+      'نسختان معتمدتان من قاعدة واحدة تسريان اليوم معاً، فلا يُبنى حكم على أي منهما.',
+  'legal.compliance.markets.market_not_verified':
+      'لم يتحقق أحد من أن المنشأة تبيع هنا، فلم يُدرَج له شيء.',
+  'legal.compliance.markets.notListed':
+      'توجد قواعد معتمدة تغطي هذا السوق، ولم يُدرَج منها شيء بعد.',
+  'legal.compliance.markets.drafts': 'مسودات تنتظر الاعتماد: {n}.',
   'legal.compliance.held.title': 'المطلوب وما هو محفوظ',
   'legal.compliance.held.about':
       'ما تطلب القواعد المعتمدة أن يحوزه هذا الكيان، إلى جانب ما هو في الملف.',

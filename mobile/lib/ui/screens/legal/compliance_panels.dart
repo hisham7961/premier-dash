@@ -6,6 +6,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/filing_period.dart';
@@ -36,6 +37,7 @@ Widget? compliancePanel(
   'registrations' => _Registrations(area),
   'parties' => _Parties(area),
   'required_and_held' => _Held(desk, area, rowsOf(meta['held_states'])),
+  'markets' => _Markets(area, rowsOf(meta['requirement_statuses'])),
   'screening' => ScreeningPanel(desk),
   'controls' => ControlsPanel(desk),
   'invoice_readiness' when period != null => _Invoices(desk, area, period),
@@ -293,6 +295,49 @@ class _Held extends StatelessWidget {
           : DateDue('${record['ends_on']}', what: strings('legal.compliance.date.ends_on')),
     );
   }
+}
+
+/// What each market asks of whoever sells in it, one kind of source at a time.
+///
+/// A market nobody has approved a rule for is a line that says so. Left out, it would read as a
+/// place where nothing is owed.
+class _Markets extends StatelessWidget {
+  const _Markets(this.area, this.statuses);
+
+  final Json area;
+  final List<Json> statuses;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return RowsCard(
+      title: strings('legal.compliance.markets.title'),
+      note: strings('legal.compliance.markets.about'),
+      rows: [
+        for (final market in rowsOf(area['coverage']))
+          RowTile(
+            title: said(strings, market['jurisdiction'], 'name'),
+            lines: switch (rowsOf(market['by_source'])) {
+              [] => [_silent(strings, formatsOf(context), market)],
+              final asked => [
+                for (final source in asked)
+                  '${said(strings, source)}: ${standingWords(strings, formatsOf(context), SourceGroup.counted(source, statuses), statuses)}',
+              ],
+            },
+          ),
+      ],
+    );
+  }
+
+  /// Why nothing is told of what a market asks.
+  static String _silent(Strings strings, Formats formats, Json market) => [
+    strings(
+      'legal.compliance.markets.${market['state'] == 'covered' ? 'notListed' : market['state']}',
+    ),
+    if (countOf(market['drafts']) case final drafts when drafts > 0)
+      strings('legal.compliance.markets.drafts', {'n': formats.count(drafts)}),
+  ].join(' ');
 }
 
 /// Which invoices of the period carry what an approved rule asks an invoice to carry.

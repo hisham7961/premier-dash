@@ -55,28 +55,55 @@ final readonly class ModuleRules
     ) {}
 
     /**
-     * The countries whose rules reach this entity, as the obligation engine finds them.
+     * Every country whose rules are put to this entity, each with the modules it is asked about.
      *
-     * For privacy also the bloc whose regulation somebody determined reaches it from abroad.
+     * Null is all of them: the countries the obligation engine finds it set up in. A country that
+     * reaches it from abroad is asked about what reaches that far and nothing else. The bloc whose
+     * regulation somebody determined applies is asked about privacy, and a market it sells in about
+     * what a seller owes there.
+     *
+     * @return array<int, list<string>|null>
+     */
+    public function reach(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        $reach = array_fill_keys($this->engine->jurisdictionsFor($entity, $asOf), null);
+        $abroad = [ComplianceModuleRegistry::PRIVACY => array_filter([PrivacyRegime::blocFor($entity, $asOf)])];
+        $markets = Markets::of($entity, $asOf);
+
+        foreach (ComplianceModuleRegistry::every() as $module) {
+            if ($module->followsTheMarket) {
+                $abroad[$module->key] = Markets::reaching($entity, $module, $markets);
+            }
+        }
+
+        foreach ($abroad as $module => $countries) {
+            foreach ($countries as $id) {
+                if (! array_key_exists($id, $reach) || $reach[$id] !== null) {
+                    $reach[$id][] = $module;
+                }
+            }
+        }
+
+        return $reach;
+    }
+
+    /**
+     * The countries whose rules reach this entity in one module, or in every module where none is named.
      *
      * @return list<int>
      */
     public function jurisdictionsOf(LegalEntity $entity, CarbonImmutable $asOf, ?string $module = null): array
     {
-        $own = $this->engine->jurisdictionsFor($entity, $asOf);
-
-        return $module === ComplianceModuleRegistry::PRIVACY ? $this->andTheBloc($own, $entity, $asOf) : $own;
+        return self::reaching($this->reach($entity, $asOf), $module);
     }
 
     /**
-     * @param  list<int>  $own
+     * @param  array<int, list<string>|null>  $reach
      * @return list<int>
      */
-    private function andTheBloc(array $own, LegalEntity $entity, CarbonImmutable $asOf): array
+    public static function reaching(array $reach, ?string $module): array
     {
-        $bloc = PrivacyRegime::blocFor($entity, $asOf);
-
-        return $bloc === null || in_array($bloc, $own, true) ? $own : [...$own, $bloc];
+        return array_keys(array_filter($reach, static fn (?array $only): bool => $only === null || in_array($module, $only, true)));
     }
 
     /**
@@ -87,13 +114,11 @@ final readonly class ModuleRules
     public function answersFor(LegalEntity $entity, CarbonImmutable $asOf): array
     {
         $held = $this->activityCodes($entity, $asOf);
-        $own = $this->jurisdictionsOf($entity, $asOf);
         $answers = [];
 
-        foreach ($this->andTheBloc($own, $entity, $asOf) as $jurisdictionId) {
+        foreach ($this->reach($entity, $asOf) as $jurisdictionId => $only) {
             foreach ($this->governing($jurisdictionId, $asOf) as [$rule, $version, $topic, $module]) {
-                if ($module->key !== ComplianceModuleRegistry::PRIVACY && ! in_array($jurisdictionId, $own, true)) {
-                    // The determination was about data protection, not about every law of the bloc.
+                if ($only !== null && ! in_array($module->key, $only, true)) {
                     continue;
                 }
 
