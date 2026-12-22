@@ -46,7 +46,7 @@ final class MirroredBooks
         foreach ($steps as $step) {
             DB::table('sync_checkpoints')->updateOrInsert(
                 ['odoo_connection_id' => $this->company->odoo_connection_id, 'step_key' => $step, 'company_id' => null],
-                ['model' => $step, 'last_success_at' => now()->subMinutes(10), 'created_at' => now(), 'updated_at' => now()],
+                ['model' => $step, 'last_success_at' => now()->subMinutes(10), 'backfill_complete' => true, 'created_at' => now(), 'updated_at' => now()],
             );
         }
 
@@ -122,6 +122,24 @@ final class MirroredBooks
             'is_customer' => true,
             'is_supplier' => true,
             ...$with,
+        ]);
+
+        return $odooId;
+    }
+
+    /** @param  string  $type  Odoo's own: `consu` for goods, `service` for work */
+    public function product(string $name, string $type = 'consu'): int
+    {
+        $odooId = $this->odooId();
+
+        DB::table('products')->insert([
+            'odoo_connection_id' => $this->company->odoo_connection_id,
+            'odoo_id' => $odooId,
+            'name' => $name,
+            'product_type' => $type,
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
 
         return $odooId;
@@ -465,7 +483,8 @@ final class MirroredBooks
     }
 
     /**
-     * @param  list<array<string, mixed>>  $lines  each with ordered, moved (delivered or received) and invoiced
+     * @param  list<array<string, mixed>>  $lines  each with `ordered`, `moved` (delivered or received),
+     *                                             `invoiced`, `subtotal`, `product` and `uom`
      * @param  array<string, mixed>  $with
      * @return object{id: int, odoo_id: int, name: string}
      */
@@ -521,6 +540,7 @@ final class MirroredBooks
                 $foreign => $id,
                 'order_odoo_id' => $odooId,
                 'product_odoo_id' => $line['product'] ?? 900001,
+                'uom_odoo_id' => $line['uom'] ?? 1,
                 'name' => 'Fixture product',
                 $quantities[0] => $line['ordered'] ?? '1',
                 $quantities[1] => $line['moved'] ?? '0',

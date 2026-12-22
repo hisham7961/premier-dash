@@ -246,7 +246,7 @@ final class AuditTool implements AiTool
 
         foreach ($row['values'] ?? [] as $value) {
             $label = (string) ($arabic ? $value['label_ar'] : $value['label']);
-            $values[$label] = trim($value['value'].' '.($value['currency'] ?? ''));
+            $values[$label] = $value['withheld'] ?? false ? null : trim($value['value'].' '.($value['currency'] ?? ''));
         }
 
         return array_filter([

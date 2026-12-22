@@ -111,7 +111,7 @@ final class InvoiceTaxAgreement extends CompanyCheck
                 'The tax on this document is not the sum of its tax lines.',
                 'ضريبة هذا المستند ليست مجموع سطوره الضريبية.',
             ), $suspect
-                ->selectRaw('i.id as record_id, i.odoo_id, i.name as reference, i.invoice_date as on_date')
+                ->selectRaw('i.id as record_id, i.odoo_id, i.partner_odoo_id as party_odoo_id, i.name as reference, i.invoice_date as on_date')
                 ->selectRaw('i.amount_tax::numeric - coalesce(tax_lines.recorded, 0) as amount, i.currency_code as currency')
                 ->selectRaw('i.amount_tax, coalesce(tax_lines.recorded, 0) as recorded'),
                 static fn (object $row): array => [

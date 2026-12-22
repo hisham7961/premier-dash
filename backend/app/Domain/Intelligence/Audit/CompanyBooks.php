@@ -9,7 +9,9 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Freshness;
 use App\Models\Company;
 use App\Models\Currency;
+use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -106,7 +108,7 @@ final readonly class CompanyBooks
     }
 
     /** Narrow to rows whose calendar date falls in the period. */
-    public function during(Builder $query, string $dateColumn): Builder
+    public function during(Builder $query, string|Expression $dateColumn): Builder
     {
         return $query->whereBetween($dateColumn, [$this->from(), $this->to()]);
     }
@@ -132,6 +134,25 @@ final readonly class CompanyBooks
         }
 
         return true;
+    }
+
+    /**
+     * Has the whole history of these datasets been read, so that a record which is not here is not
+     * in Odoo either?
+     *
+     * A stricter question than `hasRead()`, and the one a check about something missing has to ask:
+     * a number nobody holds is a gap in the books only once the reading has reached the end.
+     */
+    public function holdsAll(string ...$steps): bool
+    {
+        return SyncCheckpoint::query()
+            ->whereIn('step_key', $steps)
+            ->where('odoo_connection_id', $this->connectionId)
+            ->where(fn ($query) => $query->whereNull('company_id')->orWhere('company_id', $this->companyId))
+            ->whereNotNull('last_success_at')
+            ->where('backfill_complete', true)
+            ->distinct()
+            ->count('step_key') === count(array_unique($steps));
     }
 
     /** The smallest amount this company's currency can express, for a comparison between rounded figures. */

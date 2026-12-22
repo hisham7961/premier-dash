@@ -99,7 +99,7 @@ final class UnpostedDocuments extends CompanyCheck
                 'This document is still a draft, so no figure includes it.',
                 'هذا المستند ما زال مسوّدة، فلا يشمله أي رقم.',
             ), $drafts
-                ->selectRaw('i.id as record_id, i.odoo_id, i.name as reference, i.invoice_date as on_date')
+                ->selectRaw('i.id as record_id, i.odoo_id, i.partner_odoo_id as party_odoo_id, i.name as reference, i.invoice_date as on_date')
                 ->selectRaw('i.amount_total as amount, i.currency_code as currency'),
                 static fn (object $row): array => [
                     'total' => (string) $row->amount,

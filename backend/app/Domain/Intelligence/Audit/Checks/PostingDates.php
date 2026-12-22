@@ -98,7 +98,7 @@ final class PostingDates extends CompanyCheck
                 'This document is posted with an accounting date that has not arrived.',
                 'هذا المستند مُرحَّل بتاريخ محاسبي لم يحن بعد.',
             ), $ahead
-                ->selectRaw('i.id as record_id, i.odoo_id, i.name as reference, i.date as on_date')
+                ->selectRaw('i.id as record_id, i.odoo_id, i.partner_odoo_id as party_odoo_id, i.name as reference, i.date as on_date')
                 ->selectRaw('i.amount_total as amount, i.currency_code as currency'),
                 static fn (object $row): array => [
                     'total' => (string) $row->amount,

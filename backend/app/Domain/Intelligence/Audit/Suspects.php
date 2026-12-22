@@ -41,20 +41,13 @@ final class Suspects
         ?Closure $describe = null,
         bool $monthsAreListed = false,
     ): self {
-        $month = $monthsAreListed ? "unnest(string_to_array(s.months, ','))" : "to_char(s.on_date, 'YYYY-MM')";
-
-        $periods = DB::query()->fromSub(clone $rows, 's')
-            ->selectRaw('distinct '.$month.' as period')
-            ->orderBy('period')
-            ->pluck('period')
-            ->filter()
-            ->values()
-            ->all();
-
+        // One pass gives the count, the months and the totals, so a check that finds nothing has
+        // read its condition once.
         $totals = DB::query()->fromSub(clone $rows, 's')
-            ->selectRaw('s.currency, count(*) as found, sum(abs(s.amount::numeric)) as total')
-            ->groupBy('s.currency')
-            ->orderBy('s.currency')
+            ->selectRaw('s.currency, '.($monthsAreListed ? 's.months' : "to_char(s.on_date, 'YYYY-MM')").' as months')
+            ->selectRaw('count(*) as found, sum(abs(s.amount::numeric)) as total')
+            ->groupByRaw('1, 2')
+            ->orderByRaw('1, 2')
             ->get();
 
         $affected = (int) $totals->sum('found');
@@ -62,6 +55,22 @@ final class Suspects
         if ($affected === 0) {
             return $this;
         }
+
+        $amounts = [];
+        $periods = [];
+
+        foreach ($totals as $row) {
+            foreach (array_filter(explode(',', (string) $row->months)) as $month) {
+                $periods[$month] = true;
+            }
+
+            if ($row->total !== null && (string) $row->currency !== '') {
+                $held = BigDecimal::of($amounts[(string) $row->currency] ?? '0');
+                $amounts[(string) $row->currency] = (string) $held->plus((string) $row->total);
+            }
+        }
+
+        ksort($periods);
 
         $examples = DB::query()->fromSub(clone $rows, 's')
             ->select('s.*')
@@ -80,11 +89,8 @@ final class Suspects
                 $condition, $kind, $said, $row, $describe === null ? [] : $describe($row),
             ))->all(),
             'affected' => $affected,
-            'amounts' => $totals
-                ->filter(static fn (object $row): bool => $row->total !== null && (string) $row->currency !== '')
-                ->mapWithKeys(static fn (object $row): array => [(string) $row->currency => (string) $row->total])
-                ->all(),
-            'periods' => $periods,
+            'amounts' => $amounts,
+            'periods' => array_keys($periods),
         ];
 
         return $this;
@@ -249,6 +255,9 @@ final class Suspects
             // mirror is rebuilt. A record without one is known by its reference.
             'identity' => implode('|', [$condition, $kind, $odooId ?? $reference]),
             'months' => self::monthsOf($row),
+            // Who it is with, as an identifier only. A name is looked up when somebody who may see
+            // it asks, and is never copied into a finding.
+            'party_odoo_id' => isset($row->party_odoo_id) ? (int) $row->party_odoo_id : null,
             'link' => null,
             ...$more,
         ];

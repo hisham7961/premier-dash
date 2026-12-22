@@ -26,6 +26,40 @@ abstract class CompanyCheck implements LedgerCheck
 
     abstract protected function examineBooks(CompanyBooks $books): CheckResult;
 
+    /** The dataset exists in Odoo and has never been read for this company. */
+    protected static function unread(string $en, string $ar): CheckResult
+    {
+        return CheckResult::notChecked(self::said($en, $ar), CheckResult::NEVER_SYNCHRONISED);
+    }
+
+    /**
+     * The dataset is still being read for the first time, so what is missing here may only be on
+     * its way. A check about something absent has nothing to say until it is all in.
+     */
+    protected static function stillReading(): CheckResult
+    {
+        return CheckResult::notChecked(self::said(
+            'Odoo is still being read for the first time, and a record missing here may only not have arrived yet.',
+            'ما زالت بيانات أودو تُقرأ للمرة الأولى، وقد يكون السجل الناقص هنا لم يصل بعد فحسب.',
+        ), CheckResult::OUTSIDE_COVERAGE);
+    }
+
+    /** The period holds no record of the kind this check reads. Not a clean result. */
+    protected static function nothing(string $en, string $ar): CheckResult
+    {
+        return CheckResult::nothingToExamine(self::said($en, $ar));
+    }
+
+    /**
+     * Records the check met and could not decide about, counted and explained.
+     *
+     * @return array{count: int, en: string, ar: string}
+     */
+    protected static function unjudged(int $count, string $en, string $ar): array
+    {
+        return ['count' => $count, 'en' => $en, 'ar' => $ar];
+    }
+
     /** @return array{en: string, ar: string} */
     protected static function said(string $en, string $ar): array
     {

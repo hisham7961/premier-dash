@@ -5,12 +5,23 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Intelligence\Audit\Checks\CreditNoteOrigins;
+use App\Domain\Intelligence\Audit\Checks\DeliveredNotInvoiced;
+use App\Domain\Intelligence\Audit\Checks\DocumentNumbering;
+use App\Domain\Intelligence\Audit\Checks\DocumentReferences;
+use App\Domain\Intelligence\Audit\Checks\DocumentTotalsAgreement;
 use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Intelligence\Audit\Checks\ExchangeRatesPresent;
+use App\Domain\Intelligence\Audit\Checks\InvoicedBeyondOrdered;
 use App\Domain\Intelligence\Audit\Checks\InvoiceTaxAgreement;
+use App\Domain\Intelligence\Audit\Checks\PaymentStatusAgreement;
+use App\Domain\Intelligence\Audit\Checks\PossibleDuplicates;
 use App\Domain\Intelligence\Audit\Checks\PostingDates;
+use App\Domain\Intelligence\Audit\Checks\PurchaseAgreement;
+use App\Domain\Intelligence\Audit\Checks\ReceivedNotBilled;
 use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
 use App\Domain\Intelligence\Audit\Checks\TaxSettingsAgreement;
+use App\Domain\Intelligence\Audit\Checks\UnclassifiedExpenses;
 use App\Domain\Intelligence\Audit\Checks\UnpostedDocuments;
 use App\Models\User;
 use Illuminate\Contracts\Container\Container;
@@ -60,6 +71,21 @@ final class BooksAudit
         ExchangeRatesPresent::class,
         PostingDates::class,
         UnpostedDocuments::class,
+
+        // The documents themselves.
+        DocumentTotalsAgreement::class,
+        PaymentStatusAgreement::class,
+        CreditNoteOrigins::class,
+        DocumentReferences::class,
+        DocumentNumbering::class,
+        PossibleDuplicates::class,
+
+        // Orders against what was delivered, received and invoiced.
+        InvoicedBeyondOrdered::class,
+        DeliveredNotInvoiced::class,
+        PurchaseAgreement::class,
+        ReceivedNotBilled::class,
+        UnclassifiedExpenses::class,
     ];
 
     /** @var list<LedgerCheck> */
@@ -157,7 +183,7 @@ final class BooksAudit
                 'affected' => $result->affected,
                 'amount' => $result->amount,
                 'currency' => $result->currency,
-                'evidence' => $result->evidence,
+                'evidence' => Evidence::allShownTo($reader, $result->evidence),
                 'evidence_capped' => $result->evidenceCapped,
                 'figures' => $result->figures,
                 'finding_type' => $check->key(),
