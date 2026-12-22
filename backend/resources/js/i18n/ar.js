@@ -583,6 +583,7 @@ export default {
             notRecorded: 'غير مسجَّل',
             nameWithheld: 'الاسم محجوب',
             withheld: 'محجوب',
+            companyOutside: 'شركة خارج صلاحيتك',
             namesWithheld: 'الأسماء محجوبة، وتتطلب صلاحية الاطلاع على الأطراف الحساسة.',
             amountsWithheld: 'المبالغ محجوبة، وتتطلب صلاحية الاطلاع على الأرقام المالية.',
             confirm: 'تأكيد',
