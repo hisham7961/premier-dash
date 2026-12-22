@@ -9011,6 +9011,7 @@ export default {
             financial_year_not_recorded: 'Nobody has recorded when this company\'s financial year opens, so a figure for the year has no first day. Record it on the company\'s page and the figure appears.',
             no_registration_on_record: 'No registration for this tax is on record, and nothing here says the business is not registered.',
             taxes_not_sorted: 'Some taxes have not been placed on a line of the return, so what they are is not known.',
+            books_in_several_accounts: 'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
             recurring_amount_not_recorded: 'This Odoo database keeps the subscriptions but records no monthly amount against them.',
             units_do_not_convert: 'Units of measure that do not convert into one another',
         },

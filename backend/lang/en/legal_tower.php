@@ -28,7 +28,6 @@ return [
         'not_permitted' => 'This figure needs the financial exposure permission.',
         'not_everybody_has_one' => ':name has no amount here, so a total would leave it out. Each company\'s own amount is listed.',
         'nobody_has_one' => 'None of these companies has an amount here, and each for a reason of its own. The reasons are listed beside them.',
-        'two_accounts' => 'These companies keep their books in more than one Odoo account. Amounts from two accounts are not added together, so each company\'s own amount is listed.',
         'estimate' => 'Worked out from approved rules. Nobody has asked for this amount.',
     ],
 

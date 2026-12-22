@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
@@ -252,13 +253,17 @@ class LegalThresholdController extends Controller
         $series = $this->figures->seriesFor($entity, (string) $row['measures'], $from, $to, $importedFrom);
 
         if ($series['unavailable_reason'] !== null) {
+            // Here every month is there to read. What keeps the figure from being stated keeps its
+            // history from being drawn, and the position has said it.
+            $apart = $series['unavailable_reason'] === Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS;
+
             return $answer + [
                 'projection' => null,
                 'crossing' => null,
                 'series' => null,
                 'coverage' => $this->coverage($series),
-                'reason' => __('legal.threshold_forecast_has_no_series'),
-                'reason_ar' => __('legal.threshold_forecast_has_no_series', [], 'ar'),
+                'reason' => $apart ? $row['reason'] : __('legal.threshold_forecast_has_no_series'),
+                'reason_ar' => $apart ? $row['reason_ar'] : __('legal.threshold_forecast_has_no_series', [], 'ar'),
             ];
         }
 

@@ -145,6 +145,13 @@ final class DerivedFigures
             );
         }
 
+        // A rule as well: what it is asked about is the whole entity, and nobody knows that sum.
+        $apart = EntityBooks::whyKeptApart($companies);
+
+        if ($apart !== null) {
+            return $this->gap($answer, 'the_books_of_this_entity_are_in_several_odoo_accounts', $apart);
+        }
+
         if ($currency === null) {
             return $this->gap(
                 $answer,
@@ -277,6 +284,10 @@ final class DerivedFigures
 
         if ($this->isForAReader && EntityBooks::whyNotReadable($companies) !== null) {
             return $empty + ['unavailable_reason' => Unavailable::NOT_PERMITTED];
+        }
+
+        if (EntityBooks::whyKeptApart($companies) !== null) {
+            return $empty + ['unavailable_reason' => Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS];
         }
 
         if ($currency === null) {
@@ -588,17 +599,18 @@ final class DerivedFigures
 
     /**
      * @param  array<string, mixed>  $answer
+     * @param  Metric|string  $reason  the missing figure itself, where somebody else has already said it
      * @return array<string, mixed>
      */
     private function gap(
         array $answer,
         string $gap,
-        string $reason = Unavailable::DATA_NOT_AVAILABLE,
+        Metric|string $reason = Unavailable::DATA_NOT_AVAILABLE,
         ?string $detail = null,
         ?string $detailAr = null,
     ): array {
         return $answer + [
-            'metric' => Metric::unavailable($reason, $detail, [], $detailAr),
+            'metric' => $reason instanceof Metric ? $reason : Metric::unavailable($reason, $detail, [], $detailAr),
             'gap' => $gap,
         ];
     }

@@ -190,6 +190,7 @@ return [
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'لا يبلغ مجموع الحصص المسجَّلة 100%.',
     'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا توجد شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان القانوني، وليست كلها ضمن صلاحيتك.',
+    'rule_gap_the_books_of_this_entity_are_in_several_odoo_accounts' => 'دفاتر هذا الكيان القانوني في أكثر من حساب على أودو، ولا تُجمع مبالغها معاً.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدد هذا الكيان عملة، وشركاته تمسك دفاترها بعملات مختلفة.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'تعذّر التعبير عن كل الأرقام بعملة واحدة.',
     'rule_gap_part_of_the_window_has_not_been_read' => 'لم يُقرأ من أودو جزء من الفترة التي ترجع إليها القاعدة.',
@@ -573,6 +574,15 @@ return [
     ],
 
     'tax_working_not_permitted' => 'تظهر ورقة احتساب الضريبة هذه لمن يملك فتح التقرير الذي يحمل اسمها.',
+
+    // Books in more than one Odoo account. Said by whatever would otherwise have added them up, with
+    // what is left to do where it is said.
+    'books_kept_apart' => [
+        'why' => '{2} هذه الدفاتر في حسابين على أودو، ولا تُجمع مبالغ حسابين معاً.|[3,10] هذه الدفاتر في :count حسابات على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.|[11,*] هذه الدفاتر في :count حساباً على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
+        'choose' => 'اختر شركة واحدة لقراءة أرقامها.',
+        'listed' => 'مبلغ كل شركة مذكور على حدة.',
+        'apart' => 'اقرأ دفاتر كل شركة وحدها، ودع محاسباً يحدّد ما تبلغه معاً.',
+    ],
 
     'advisor_pack_period' => 'يغطي الملف الواحد ثلاث سنوات على الأكثر.',
     'executive_review_period' => 'تنظر المراجعة الواحدة في سنتين على الأكثر.',

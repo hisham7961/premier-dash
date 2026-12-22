@@ -32,7 +32,8 @@ final readonly class GroupMoney
      * @param  string  $on  the day whose exchange rates bring them together
      * @param  array{0: string, 1: string}|null  $basis  what an estimate rests on, in both languages
      * @param  list<string>|null  $mayLeaveOut  reasons a company may be without an amount and the
-     *                                          total still stand; null is every one but a missing rate
+     *                                          total still stand; null is every one but a missing rate,
+     *                                          or books in several accounts, where there is an amount
      * @param  array<string, mixed>  $meta
      * @param  array<string, string>  $shared  what to say of several companies that are all without an
      *                                         amount for one reason: a sentence's key, by reason
@@ -74,7 +75,7 @@ final readonly class GroupMoney
                 );
             }
 
-            if ($mayLeaveOut !== null && ! in_array($why->reason, $mayLeaveOut, true)) {
+            if ($why->reason === Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS || ($mayLeaveOut !== null && ! in_array($why->reason, $mayLeaveOut, true))) {
                 $named = TowerScope::named($scope->everyone[$id]);
                 [$en, $ar] = TowerWords::pair('money.not_everybody_has_one', ['name' => $named['name']], ['name' => $named['name_ar']]);
 
@@ -94,13 +95,8 @@ final readonly class GroupMoney
             $companies[$id] = EntityBooks::verifiedCompanies($scope->everyone[$id]);
         }
 
-        if (count(EntityBooks::connectionsOf(array_merge(...array_values($companies)))) > 1) {
-            [$en, $ar] = TowerWords::pair('money.two_accounts');
-
-            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $meta, $ar);
-        }
-
-        return $this->added($scope, $amounts, $companies, $is, $on, $basis, $meta);
+        return EntityBooks::whyKeptApart(array_merge(...array_values($companies)), EntityBooks::EACH_IS_LISTED)?->withMeta($meta)
+            ?? $this->added($scope, $amounts, $companies, $is, $on, $basis, $meta);
     }
 
     /**
