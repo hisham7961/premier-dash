@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Books;
 
+use App\Domain\Legal\Intake\NotATable;
+use App\Domain\Legal\Intake\TableFile;
 use App\Domain\Legal\Profile\Statement;
 use App\Models\LegalAccountingEntry;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use Brick\Math\RoundingMode;
-use DateTimeInterface;
-use OpenSpout\Common\Entity\Cell\FormulaCell;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\CSV\Reader as CsvReader;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
-use Throwable;
-use ZipArchive;
 
 /**
  * A file of accounting entries, read a line at a time and judged a line at a time.
@@ -27,12 +22,9 @@ use ZipArchive;
  */
 final class EntriesFile
 {
-    public const FORMATS = ['csv', 'xlsx'];
+    public const FORMATS = TableFile::FORMATS;
 
     public const MOST_LINES = 20000;
-
-    /** Enough for the largest file of that many lines, and too little to fill a disk with. */
-    private const MOST_UNPACKED = 100 * 1024 * 1024;
 
     /** How many lines are named when many are wrong. The count says how many there are in all. */
     private const MOST_NAMED = 100;
@@ -78,68 +70,52 @@ final class EntriesFile
     public static function read(string $path, string $format, string $currency): array
     {
         $found = ['lines' => [], 'problems' => [], 'refused' => 0, 'read' => 0];
-
-        if (! in_array($format, self::FORMATS, true) || ($format === 'xlsx' && ! self::unpacksToSomethingSane($path))) {
-            return ['problems' => [['line' => null, 'problem' => 'not_a_table:file']]] + $found;
-        }
-
-        $reader = $format === 'csv' ? new CsvReader : new XlsxReader;
         $where = null;
+        $ledger = null;
         $seen = [];
 
         try {
-            $reader->open($path);
-
-            foreach ($reader->getSheetIterator() as $sheet) {
-                foreach ($sheet->getRowIterator() as $at => $row) {
-                    $cells = self::cells($row);
-
-                    if (implode('', $cells) === '') {
-                        continue;
-                    }
-
-                    if ($where === null) {
-                        $where = self::headings($cells);
-                        $missing = array_diff(self::needed(), array_keys($where));
-
-                        if ($missing !== []) {
-                            $found['problems'] = array_values(array_map(static fn (string $column): array => ['line' => (int) $at, 'problem' => 'no_such_column:'.$column], $missing));
-
-                            return $found;
-                        }
-
-                        continue;
-                    }
-
-                    if (++$found['read'] > self::MOST_LINES) {
-                        return ['lines' => [], 'problems' => [['line' => null, 'problem' => 'too_many:file']], 'refused' => 0, 'read' => $found['read']];
-                    }
-
-                    [$line, $problems] = self::line($cells, $where, $currency);
-
-                    if ($problems !== []) {
-                        $found['refused']++;
-                        $found['problems'] = [...$found['problems'], ...array_map(static fn (string $problem): array => ['line' => (int) $at, 'problem' => $problem], $problems)];
-
-                        continue;
-                    }
-
-                    // Two lines that say the same thing in one file are two lines. The second is
-                    // told apart by being the second, here and in the next file they come in.
-                    $said = implode("\x1f", [$line['entry_date'], $line['reference'] ?? '', $line['account_code'], $line['description'] ?? '', $line['debit'], $line['credit'], $line['currency']]);
-                    $seen[$said] = ($seen[$said] ?? 0) + 1;
-                    $found['lines'][] = ['line' => (int) $at, ...$line, 'digest' => hash('sha256', $said."\x1f".$seen[$said])];
-                }
-
+            foreach (TableFile::rows($path, $format) as ['sheet' => $sheet, 'line' => $at, 'cells' => $cells]) {
                 // The first sheet with a heading is the ledger. What is on the others is notes.
-                if ($where !== null) {
+                if ($ledger !== null && $sheet !== $ledger) {
                     break;
                 }
+
+                if ($where === null) {
+                    $ledger = $sheet;
+                    $where = TableFile::headings($cells, array_map(static fn (array $column): array => $column[1], self::COLUMNS));
+                    $missing = array_diff(self::needed(), array_keys($where));
+
+                    if ($missing !== []) {
+                        $found['problems'] = array_values(array_map(static fn (string $column): array => ['line' => $at, 'problem' => 'no_such_column:'.$column], $missing));
+
+                        return $found;
+                    }
+
+                    continue;
+                }
+
+                if (++$found['read'] > self::MOST_LINES) {
+                    return ['lines' => [], 'problems' => [['line' => null, 'problem' => 'too_many:file']], 'refused' => 0, 'read' => $found['read']];
+                }
+
+                [$line, $problems] = self::line($cells, $where, $currency);
+
+                if ($problems !== []) {
+                    $found['refused']++;
+                    $found['problems'] = [...$found['problems'], ...array_map(static fn (string $problem): array => ['line' => $at, 'problem' => $problem], $problems)];
+
+                    continue;
+                }
+
+                // Two lines that say the same thing in one file are two lines. The second is
+                // told apart by being the second, here and in the next file they come in.
+                $said = implode("\x1f", [$line['entry_date'], $line['reference'] ?? '', $line['account_code'], $line['description'] ?? '', $line['debit'], $line['credit'], $line['currency']]);
+                $seen[$said] = ($seen[$said] ?? 0) + 1;
+                $found['lines'][] = ['line' => $at, ...$line, 'digest' => hash('sha256', $said."\x1f".$seen[$said])];
             }
-        } catch (Throwable) {
-            return ['lines' => [], 'problems' => [['line' => null, 'problem' => 'not_a_table:file']], 'refused' => 0, 'read' => 0];
-        } finally {
-            $reader->close();
+        } catch (NotATable $file) {
+            return ['lines' => [], 'problems' => [['line' => null, 'problem' => $file->problem]], 'refused' => 0, 'read' => 0];
         }
 
         if ($where === null || $found['read'] === 0) {
@@ -149,28 +125,6 @@ final class EntriesFile
         $found['problems'] = array_slice($found['problems'], 0, self::MOST_NAMED);
 
         return $found;
-    }
-
-    /**
-     * @param  list<string>  $cells
-     * @return array<string, int> column => where it is
-     */
-    private static function headings(array $cells): array
-    {
-        $where = [];
-
-        foreach ($cells as $at => $cell) {
-            // A file saved by a spreadsheet can begin with a mark nobody sees.
-            $name = mb_strtolower(trim(str_replace(["\u{FEFF}", '_'], ['', ' '], $cell)));
-
-            foreach (self::COLUMNS as $column => [, $names]) {
-                if (in_array($name, $names, true)) {
-                    $where[$column] ??= $at;
-                }
-            }
-        }
-
-        return $where;
     }
 
     /**
@@ -272,43 +226,5 @@ final class EntriesFile
         }
 
         return in_array($said, LegalAccountingEntry::TYPES, true) ? $said : null;
-    }
-
-    /** @return list<string> */
-    private static function cells(Row $row): array
-    {
-        return array_values(array_map(static function ($cell): string {
-            // A formula is never worked out here: what the spreadsheet last wrote beside it is read.
-            $value = $cell instanceof FormulaCell ? $cell->getComputedValue() : $cell->getValue();
-
-            return match (true) {
-                $value === null, is_bool($value) => '',
-                $value instanceof DateTimeInterface => $value->format('Y-m-d'),
-                is_string($value) => trim($value),
-                // Written the shortest way that reads back as the same number, which is the way the
-                // file has it.
-                default => (string) json_encode($value),
-            };
-        }, $row->getCells()));
-    }
-
-    /** A spreadsheet is a zip, and a small zip can unpack to something enormous. */
-    private static function unpacksToSomethingSane(string $path): bool
-    {
-        $zip = new ZipArchive;
-
-        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-            return false;
-        }
-
-        $size = 0;
-
-        for ($at = 0; $at < $zip->numFiles; $at++) {
-            $size += (int) ($zip->statIndex($at)['size'] ?? 0);
-        }
-
-        $zip->close();
-
-        return $size <= self::MOST_UNPACKED;
     }
 }

@@ -1,0 +1,414 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Intake;
+
+use App\Domain\Legal\FactField;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Profile\Statement;
+use App\Models\LegalObligationEvidence;
+use Brick\Math\BigDecimal;
+
+/**
+ * A file of facts about a company, or of the proof that its duties were met, read a row at a time.
+ *
+ * Every row comes back with what it says and with everything about it that could not be read. What
+ * could be read two ways is not read: a share written as 0.4 is four tenths of one per cent to one
+ * person and forty per cent to a spreadsheet, and only whoever has the file knows which.
+ *
+ * Whether a row may be recorded is not asked here. {@see RecordsImport} asks the same registers a
+ * person writes to.
+ */
+final class RecordsFile
+{
+    public const FACTS = 'facts';
+
+    public const EVIDENCE = 'evidence';
+
+    public const HOLDS = [self::FACTS, self::EVIDENCE];
+
+    /** Each row goes through the registers one at a time, as if a person had typed it. */
+    public const MOST_ROWS = 500;
+
+    /** An official text is evidence by its version in the library, which a file has no way to name. */
+    public const PROOFS = [
+        LegalObligationEvidence::FILING_RECEIPT, LegalObligationEvidence::DOCUMENT, LegalObligationEvidence::TRANSACTION,
+        LegalObligationEvidence::ATTESTATION, LegalObligationEvidence::EXTERNAL_REFERENCE,
+    ];
+
+    /** column => whether every row needs it. Facts have, besides these, what their kind records. */
+    private const COLUMNS = [
+        self::FACTS => ['fact' => true, 'effective_from' => true, 'effective_to' => false, 'source_note' => false, 'paper' => false, 'company' => false],
+        self::EVIDENCE => [
+            'duty' => true, 'due' => false, 'proof' => true, 'reference' => true, 'shows' => false, 'occurred_on' => false, 'valid_until' => false,
+            'description' => false, 'paper' => false, 'company' => false,
+        ],
+    ];
+
+    private const LONGEST = ['reference' => 255, 'description' => 5000, 'source_note' => 2000];
+
+    private const YES = ['yes', 'true', '1', 'y', 'نعم'];
+
+    private const NO = ['no', 'false', '0', 'n', 'لا'];
+
+    /** Digits and marks an Arabic keyboard writes, as the ones every figure here is kept in. */
+    private const WESTERN = [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+        '٪' => '%', '٫' => '.', '٬' => ',',
+    ];
+
+    /** @return array<string, bool> column => whether every row needs it */
+    public static function columns(string $holds): array
+    {
+        return self::COLUMNS[$holds];
+    }
+
+    /**
+     * @return array{rows: list<array{line: int, said: array<string, mixed>, problems: list<string>}>, problems: list<array{line: ?int, problem: string}>}
+     *                                                                                                                                                     a problem is a code, a colon and the column it is about
+     */
+    public static function read(string $path, string $format, string $holds): array
+    {
+        $found = ['rows' => [], 'problems' => []];
+        $columns = null;
+        $sheetRead = null;
+
+        try {
+            foreach (TableFile::rows($path, $format) as ['sheet' => $sheet, 'line' => $line, 'cells' => $cells]) {
+                if ($sheetRead !== null && $sheet !== $sheetRead) {
+                    break;
+                }
+
+                if ($columns === null) {
+                    $sheetRead = $sheet;
+                    [$columns, $problems] = self::headings($cells, $holds);
+
+                    if ($problems !== []) {
+                        return ['rows' => [], 'problems' => array_map(static fn (string $problem): array => ['line' => $line, 'problem' => $problem], $problems)];
+                    }
+
+                    continue;
+                }
+
+                if (count($found['rows']) === self::MOST_ROWS) {
+                    return ['rows' => [], 'problems' => [['line' => null, 'problem' => 'too_many:file']]];
+                }
+
+                $found['rows'][] = ['line' => $line, ...self::row($cells, $columns, $holds)];
+            }
+        } catch (NotATable $file) {
+            return ['rows' => [], 'problems' => [['line' => null, 'problem' => $file->problem]]];
+        }
+
+        if ($found['rows'] === []) {
+            $found['problems'][] = ['line' => null, 'problem' => 'nothing_in_it:file'];
+        }
+
+        return $found;
+    }
+
+    /**
+     * What each column is, and what is wrong with the line that names them.
+     *
+     * A column nobody here knows is told and not passed over. What stands under it would otherwise
+     * be left out with nobody noticing.
+     *
+     * @param  list<string>  $cells
+     * @return array{0: array{fixed: array<string, int>, fields: array<int, string>, names: array<int, string>}, 1: list<string>}
+     */
+    private static function headings(array $cells, string $holds): array
+    {
+        $fixed = TableFile::headings($cells, self::names($holds));
+        $fields = $holds === self::FACTS ? self::fieldNames() : [];
+        $known = array_unique(array_merge([], ...array_map(static fn (array $of): array => array_merge([], ...array_values($of)), array_values($fields))));
+        $isFixed = array_flip($fixed);
+        [$others, $seen, $problems] = [[], [], []];
+
+        foreach ($cells as $at => $cell) {
+            $said = TableFile::plain($cell);
+
+            if ($said === '' || isset($isFixed[$at])) {
+                continue;
+            }
+
+            if (isset($seen[$said]) || self::isFixed($said, $holds)) {
+                $problems[] = 'twice:'.$cell;
+            } elseif (in_array($said, $known, true)) {
+                $others[$at] = $said;
+            } else {
+                $problems[] = 'no_such_heading:'.$cell;
+            }
+
+            $seen[$said] = true;
+        }
+
+        foreach (array_keys(array_filter(self::COLUMNS[$holds])) as $needed) {
+            if (! isset($fixed[$needed])) {
+                $problems[] = 'no_such_column:'.$needed;
+            }
+        }
+
+        return [['fixed' => $fixed, 'fields' => $others, 'names' => $cells], $problems];
+    }
+
+    private static function isFixed(string $said, string $holds): bool
+    {
+        return in_array($said, array_map(TableFile::plain(...), array_merge([], ...array_values(self::names($holds)))), true);
+    }
+
+    /**
+     * @param  list<string>  $cells
+     * @param  array{fixed: array<string, int>, fields: array<int, string>, names: array<int, string>}  $columns
+     * @return array{said: array<string, mixed>, problems: list<string>}
+     */
+    private static function row(array $cells, array $columns, string $holds): array
+    {
+        $said = array_map(static fn (int $at): string => $cells[$at] ?? '', $columns['fixed']) + array_fill_keys(array_keys(self::COLUMNS[$holds]), '');
+        $problems = [];
+
+        foreach ($cells as $at => $cell) {
+            if ($cell !== '' && trim($columns['names'][$at] ?? '') === '') {
+                $problems[] = 'no_heading:'.self::letterOf($at);
+            }
+        }
+
+        foreach (array_keys(array_filter(self::COLUMNS[$holds])) as $needed) {
+            if ($said[$needed] === '') {
+                $problems[] = 'missing:'.$needed;
+            }
+        }
+
+        foreach (self::LONGEST as $column => $longest) {
+            if (mb_strlen($said[$column] ?? '') > $longest) {
+                $problems[] = 'too_long:'.$column;
+            }
+        }
+
+        foreach (['effective_from', 'effective_to', 'occurred_on', 'valid_until', 'due'] as $column) {
+            if (($said[$column] ?? '') === '') {
+                continue;
+            }
+
+            $said[$column] = strtr($said[$column], self::WESTERN);
+
+            if (! Statement::isDate($said[$column])) {
+                $problems[] = 'not_a_date:'.$column;
+            }
+        }
+
+        if ($said['paper'] !== '') {
+            $number = ltrim(strtr($said['paper'], self::WESTERN), '#');
+            $said['paper'] = $number;
+
+            if (preg_match('/^\d{1,15}$/D', $number) !== 1) {
+                $problems[] = 'not_a_number_of_a_paper:paper';
+            }
+        }
+
+        [$more, $wrong] = $holds === self::FACTS ? self::fact($said['fact'], $cells, $columns) : self::proof($said);
+
+        return ['said' => [...$said, ...$more], 'problems' => [...$problems, ...$wrong]];
+    }
+
+    /**
+     * Which kind of fact a row is, and the value it gives, in the types its kind records.
+     *
+     * @param  list<string>  $cells
+     * @param  array{fixed: array<string, int>, fields: array<int, string>, names: array<int, string>}  $columns
+     * @return array{0: array{key: ?string, value: array<string, mixed>}, 1: list<string>}
+     */
+    private static function fact(string $kind, array $cells, array $columns): array
+    {
+        $key = self::keyOf($kind, self::kindNames());
+
+        if ($key === null) {
+            return [['key' => null, 'value' => []], $kind === '' ? [] : ['no_such_kind:fact']];
+        }
+
+        [$value, $problems] = [[], []];
+        $names = self::fieldNames()[$key];
+
+        foreach ($columns['fields'] as $at => $heading) {
+            $given = $cells[$at] ?? '';
+
+            if ($given === '') {
+                continue;
+            }
+
+            $field = self::keyOf($heading, $names);
+
+            if ($field === null) {
+                $problems[] = 'not_of_this_kind:'.$columns['names'][$at];
+
+                continue;
+            }
+
+            [$value[$field], $problem] = self::typed(FactField::typeOf($key, $field), $given, FactField::choicesFor($key, $field));
+
+            if ($problem !== null) {
+                $problems[] = $problem.':'.$field;
+            }
+        }
+
+        return [['key' => $key, 'value' => $value], $problems];
+    }
+
+    /**
+     * @param  array<string, mixed>  $said
+     * @return array{0: array{proof: string, shows: string}, 1: list<string>}
+     */
+    private static function proof(array $said): array
+    {
+        $kind = self::keyOf($said['proof'], self::called('proofs', self::PROOFS));
+        $shows = $said['shows'] === '' ? LegalObligationEvidence::FULFILMENT : self::keyOf($said['shows'], self::called('shows', LegalObligationEvidence::SHOWS));
+
+        return [['proof' => (string) $kind, 'shows' => (string) $shows], array_values(array_filter([
+            $kind === null && $said['proof'] !== '' ? 'not_on_the_list:proof' : null,
+            $shows === null ? 'not_on_the_list:shows' : null,
+            Statement::isDate($said['occurred_on']) && Statement::isDate($said['valid_until']) && $said['valid_until'] < $said['occurred_on'] ? 'out_of_order:valid_until' : null,
+        ]))];
+    }
+
+    /**
+     * What a cell says, in the type its field records, or as it stands where it cannot be read, so
+     * that the register says what is wrong with it.
+     *
+     * @param  list<string>  $choices
+     * @return array{0: mixed, 1: ?string}
+     */
+    private static function typed(string $type, string $said, array $choices): array
+    {
+        return match ($type) {
+            FactField::PERCENTAGE => self::percentage($said),
+            FactField::AMOUNT, FactField::WHOLE, FactField::MONTH, FactField::DAY,
+            FactField::ENTITY, FactField::USER, FactField::RULE_VERSION => [self::figure($said), null],
+            FactField::DATE => [strtr($said, self::WESTERN), null],
+            FactField::YES_NO => [match (true) {
+                in_array(TableFile::plain($said), self::YES, true) => true,
+                in_array(TableFile::plain($said), self::NO, true) => false,
+                default => $said,
+            }, null],
+            FactField::COUNTRY, FactField::CURRENCY, FactField::LAST_FOUR, FactField::JURISDICTION => [mb_strtoupper(strtr($said, self::WESTERN)), null],
+            FactField::CHOICE => [self::keyOf($said, self::inBoth('legal_entities.choices.', $choices)) ?? $said, null],
+            default => [$said, null],
+        };
+    }
+
+    /**
+     * A share of a hundred.
+     *
+     * A cell formatted as a percentage holds 0.4 for forty per cent, and the file does not say that
+     * it was formatted. So one per cent and less is read only where the sign was written.
+     *
+     * @return array{0: string, 1: ?string}
+     */
+    private static function percentage(string $said): array
+    {
+        $figure = self::figure(rtrim(rtrim(strtr($said, self::WESTERN)), '%'));
+        $share = FactField::decimal($figure);
+        $hasTheSign = str_contains(strtr($said, self::WESTERN), '%');
+
+        return [$figure, ! $hasTheSign && $share instanceof BigDecimal && $share->isPositive() && $share->isLessThanOrEqualTo(1) ? 'could_be_two_shares' : null];
+    }
+
+    /** "1,234.50" and "1234.5" are one figure. "1.234,50" is left as it is, and is refused as none. */
+    private static function figure(string $said): string
+    {
+        $said = trim(strtr($said, self::WESTERN));
+
+        return preg_match('/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/', $said) === 1 ? str_replace(',', '', $said) : $said;
+    }
+
+    /** @param  array<string, list<string>>  $names */
+    private static function keyOf(string $said, array $names): ?string
+    {
+        $said = TableFile::plain($said);
+
+        foreach ($names as $key => $called) {
+            if ($said !== '' && in_array($said, $called, true)) {
+                return (string) $key;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array<string, list<string>> column => its names in both languages, and its key */
+    private static function names(string $holds): array
+    {
+        return self::inBoth("legal_intake.columns.{$holds}.", array_keys(self::COLUMNS[$holds]));
+    }
+
+    /** @return array<string, list<string>> */
+    private static function kindNames(): array
+    {
+        return self::inBoth('legal_entities.asked.', LegalFactKey::all());
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<string, list<string>>
+     */
+    private static function called(string $group, array $keys): array
+    {
+        return self::inBoth("legal_intake.{$group}.", $keys);
+    }
+
+    /**
+     * What the fields of each kind of fact go by.
+     *
+     * @return array<string, array<string, list<string>>> kind => [field => names]
+     */
+    private static function fieldNames(): array
+    {
+        static $names = null;
+
+        return $names ??= array_map(static fn (string $key): array => self::fieldsOf($key), array_combine(LegalFactKey::all(), LegalFactKey::all()));
+    }
+
+    /** @return array<string, list<string>> */
+    private static function fieldsOf(string $key): array
+    {
+        [, $required, $optional] = LegalFactKey::catalogue()[$key];
+        $names = self::inBoth('legal_entities.fields.', [...$required, ...$optional]);
+
+        foreach ($names as $field => $called) {
+            // An identifier is a person's number, and an account's where the row is an account.
+            if (trans()->has("legal_entities.fields_of.{$key}.{$field}")) {
+                $names[$field] = [...$called, ...self::inBoth("legal_entities.fields_of.{$key}.", [$field])[$field]];
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @return array<string, list<string>>
+     */
+    private static function inBoth(string $group, array $keys): array
+    {
+        $names = [];
+
+        foreach ($keys as $key) {
+            $names[$key] = array_values(array_unique(array_map(TableFile::plain(...), [
+                $key, (string) __($group.$key, locale: 'en'), (string) __($group.$key, locale: 'ar'),
+            ])));
+        }
+
+        return $names;
+    }
+
+    /** The letter a spreadsheet writes above a column. */
+    private static function letterOf(int $at): string
+    {
+        $letters = '';
+
+        for ($left = $at + 1; $left > 0; $left = intdiv($left - 1, 26)) {
+            $letters = chr(65 + ($left - 1) % 26).$letters;
+        }
+
+        return $letters;
+    }
+}
