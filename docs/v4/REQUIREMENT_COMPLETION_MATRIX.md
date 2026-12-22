@@ -40,25 +40,25 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 215 |
-| `partial` | 153 |
+| `planned` | 167 |
+| `partial` | 148 |
 | `implemented` | 54 |
-| `tested` | 192 |
-| `verified` | 254 |
+| `tested` | 203 |
+| `verified` | 296 |
 | `externally blocked` | 10 |
 | **total** | **878** |
 
 | Milestone | `planned` | `partial` | `implemented` | `tested` | `verified` | `externally blocked` | total |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| M1 | 18 | 36 | 6 | 38 | 37 | — | 135 |
-| M2 | 4 | 18 | 11 | 32 | 14 | 4 | 83 |
-| M3 | 8 | 21 | 30 | 28 | 20 | 1 | 108 |
-| M4 | 57 | 24 | 5 | 23 | 7 | — | 116 |
-| M5 | 2 | 2 | 1 | 15 | 76 | — | 96 |
+| M1 | 16 | 36 | 6 | 40 | 37 | — | 135 |
+| M2 | 3 | 18 | 11 | 32 | 15 | 4 | 83 |
+| M3 | 7 | 21 | 30 | 28 | 21 | 1 | 108 |
+| M4 | 17 | 20 | 5 | 32 | 42 | — | 116 |
+| M5 | 1 | 1 | 1 | 15 | 78 | — | 96 |
 | M6 | 28 | 9 | — | 37 | 18 | — | 92 |
 | M7 | 26 | 7 | — | 2 | 43 | 4 | 82 |
 | M8 | 38 | 25 | 1 | 13 | 17 | — | 94 |
-| M9 | 32 | 3 | — | 2 | 22 | — | 59 |
+| M9 | 29 | 3 | — | 2 | 25 | — | 59 |
 | M10 | 2 | 8 | — | 2 | — | 1 | 13 |
 
 ## The third pass: reconciling the matrix against what actually landed
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**47** now `partial`, **48** now `implemented`, **192** now `tested`, **254** now `verified`, **4** now `externally blocked` — 545 of 878 sub-capabilities.
+**46** now `partial`, **48** now `implemented`, **203** now `tested`, **296** now `verified`, **4** now `externally blocked` — 597 of 878 sub-capabilities.
 
 ## Index
 
@@ -4008,216 +4008,318 @@ milestones.
 
 The owner wants one specialised centre that tells a company whether it is ready to close a financial period and file a return: a closing checklist for month, quarter and year, bank and tax reconciliations, a register of the financial data still missing, supporting documents, tax working papers, an accountant review stage, a final approval stage, and a filing-readiness state. Its two closing sentences are the point of the whole section — name the data the chartered accountant will need before the deadline, and produce one complete audit package. The normative English adds the honesty rules that make it testable: use the real accounting sources and say plainly where a balance check is unavailable or incomplete, make the evidence package reproducible from calculation traces and dated rule versions, never let a completed checklist read as a compliant filing or an audited statement, and make a reopened period or a changed source snapshot invalidate the approvals that rested on it.
 
-| `planned` | `partial` |
+| `tested` | `verified` |
 |---|---|
-| 21 | 2 |
+| 5 | 18 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R12.1` | M1 | `planned` | Implement one shared approval/review workflow primitive outside the legal module — subject type plus subject id, ordered stages, assignee, decision (pending/approved/rejected/withdrawn), decided_by/decided_at and an invalidation hook — that the closing workspace and the two existing decision logs can both use. |
-| `R12.2` | M4 | `planned` | A company-scoped closing period record carrying scope (month\|quarter\|year), exact period start and end resolved from the company's fiscal-year anchor, and a lifecycle (open, in progress, in review, approved, reopened) in which only declared transitions are accepted. |
-| `R12.3` | M4 | `planned` | A financial closing checklist declared per period scope, each item carrying a key, bilingual label, the evidence it requires, a responsible role and a completion record (who, when); items are declared in code and never created from request input. |
-| `R12.4` | M4 | `partial` | Run reconciliation checks for a closing period through the existing LedgerCheck interface and record the outcome against the period, so a close reports which checks ran, which found something, which were withheld and which were not checked. |
-| `R12.5` | M4 | `planned` | A bank and cash reconciliation view for a closing period built from the mirror's liquidity journal lines and reconciliation records, which states that the figure is the balance recorded in the accounting source and not a bank statement balance, and returns a named unavailable reason rather than a zero where statement evidence is absent. |
-| `R12.6` | M4 | `partial` | Reconcile, for a closing period, the taxes the accounting source actually recorded (collected, charged, recoverable, paid, outstanding) against the modelled statutory liability, presenting the two as separate figures that are never netted into one, with the difference and its reason shown. |
-| `R12.7` | M4 | `planned` | Per closing period, a register of the financial data the accountant needs and does not have — each entry naming what is missing, the records or sub-period it affects, who it is requested from, its due date and its status — where an unanswered blocking entry holds readiness back instead of being counted as zero. |
-| `R12.8` | M4 | `planned` | Surface and alert on outstanding missing-data entries and incomplete checklist items a declared lead time before the period's filing deadline, scoped to readers who hold both the closing permission and the company. |
-| `R12.9` | M4 | `planned` | Attach supporting documents to a closing period or an individual checklist item, through the existing accepted-type gate and text extraction, with a withheld-copy response when the reader loses access to the company rather than a leak of the original filename. |
-| `R12.10` | M4 | `planned` | Produce a tax working paper for a closing period in which every figure is declared (metric ids, dimensions, grain) rather than hand-queried, and each line carries the records behind it, the rate actually recorded, the currency basis and the conversion rate used. |
-| `R12.11` | M4 | `planned` | Assign a named reviewer to a closing period and record that reviewer's accountant-review decision with notes and a timestamp, bound to the exact period state reviewed, so a later change to the period cannot inherit the review. |
-| `R12.12` | M4 | `planned` | A final approval stage, separate from the accountant review and gated by its own permission granted to nobody by default, which stores the hash of the exact payload the approver saw and refuses an approval whose recomputed hash no longer matches. |
-| `R12.13` | M4 | `planned` | Reopening a closing period, or a change to the source snapshot the period was computed from, invalidates every affected readiness approval and returns the period to review; an invalidated approval is kept and marked, never deleted. |
-| `R12.14` | M4 | `planned` | Store each readiness computation as a versioned calculation artifact keyed by metric ids, scope fingerprint, MetricRegistry::version(), rule-pack version and as-of instant, holding the computed payload, its inputs and the underlying record references, so an evidence package can be regenerated and shown to reproduce the same figures. |
-| `R12.15` | M4 | `planned` | Every balance and reconciliation figure in a closing workspace returns an explicit unavailable reason with a bilingual detail when its source is missing, the reader lacks a grant, or the mirror's coverage does not reach the period — never a zero, and never an empty list that reads as reassurance. |
-| `R12.16` | M4 | `planned` | Compute a filing-readiness state per filing and period from the checklist, the reconciliation results, the missing-data register and the review chain, where any blocking item that is missing or unknown holds the state away from ready and the blocking reason is named. |
-| `R12.17` | M4 | `planned` | Every readiness surface, payload and exported file carries a bilingual statement that a completed checklist is not a legally compliant filing and not an audited financial statement, and no state in the closing vocabulary is named compliant, audited or filed. |
-| `R12.18` | M4 | `planned` | Produce one downloadable complete audit/evidence package for a closing period containing the checklist state, the reconciliation results, the tax working papers, the supporting-document index, the calculation traces, the rule versions in force and the review/approval chain, generated through the existing export lifecycle. |
-| `R12.19` | M1 | `planned` | Every closing, checklist, missing-data, review and approval table carries a non-nullable company_id with the CompanyScoped trait, carries none of odoo_connection_id/odoo_id/synced_at, and stored readiness records re-check company, connection and permission at read time rather than trusting the write-time authorisation. |
-| `R12.20` | M3 | `planned` | The closing and readiness workspace is reachable only as an internal route or tab of the single Legal & Compliance Center, with no second main-menu entry and no duplicate tax or closing workspace elsewhere in either shell. |
-| `R12.21` | M9 | `planned` | Vue screens for the closing workspace — period list, checklist, reconciliations, missing data, working papers, documents, review and approval, package download — in Arabic RTL and English, light and dark, built from the existing component vocabulary. |
-| `R12.22` | M9 | `planned` | Flutter screens reaching the same closing endpoints with the same states, disclaimers, unavailable reasons and permission behaviour as the web, in both languages. |
-| `R12.23` | M4 | `planned` | Period opened, checklist item completed, missing-data entry raised or answered, review recorded, approval granted or refused, period reopened, and evidence package downloaded each write one audit entry with a dotted action and an explicit company id. |
+| `R12.1` | M1 | `tested` ⟵ | Implement one shared approval/review workflow primitive outside the legal module — subject type plus subject id, ordered stages, assignee, decision (pending/approved/rejected/withdrawn), decided_by/decided_at and an invalidation hook — that the closing workspace and the two existing decision logs can both use. |
+| `R12.2` | M4 | `verified` ⟵ | A company-scoped closing period record carrying scope (month\|quarter\|year), exact period start and end resolved from the company's fiscal-year anchor, and a lifecycle (open, in progress, in review, approved, reopened) in which only declared transitions are accepted. |
+| `R12.3` | M4 | `verified` ⟵ | A financial closing checklist declared per period scope, each item carrying a key, bilingual label, the evidence it requires, a responsible role and a completion record (who, when); items are declared in code and never created from request input. |
+| `R12.4` | M4 | `verified` ⟵ | Run reconciliation checks for a closing period through the existing LedgerCheck interface and record the outcome against the period, so a close reports which checks ran, which found something, which were withheld and which were not checked. |
+| `R12.5` | M4 | `verified` ⟵ | A bank and cash reconciliation view for a closing period built from the mirror's liquidity journal lines and reconciliation records, which states that the figure is the balance recorded in the accounting source and not a bank statement balance, and returns a named unavailable reason rather than a zero where statement evidence is absent. |
+| `R12.6` | M4 | `verified` ⟵ | Reconcile, for a closing period, the taxes the accounting source actually recorded (collected, charged, recoverable, paid, outstanding) against the modelled statutory liability, presenting the two as separate figures that are never netted into one, with the difference and its reason shown. |
+| `R12.7` | M4 | `verified` ⟵ | Per closing period, a register of the financial data the accountant needs and does not have — each entry naming what is missing, the records or sub-period it affects, who it is requested from, its due date and its status — where an unanswered blocking entry holds readiness back instead of being counted as zero. |
+| `R12.8` | M4 | `tested` ⟵ | Surface and alert on outstanding missing-data entries and incomplete checklist items a declared lead time before the period's filing deadline, scoped to readers who hold both the closing permission and the company. |
+| `R12.9` | M4 | `verified` ⟵ | Attach supporting documents to a closing period or an individual checklist item, through the existing accepted-type gate and text extraction, with a withheld-copy response when the reader loses access to the company rather than a leak of the original filename. |
+| `R12.10` | M4 | `verified` ⟵ | Produce a tax working paper for a closing period in which every figure is declared (metric ids, dimensions, grain) rather than hand-queried, and each line carries the records behind it, the rate actually recorded, the currency basis and the conversion rate used. |
+| `R12.11` | M4 | `verified` ⟵ | Assign a named reviewer to a closing period and record that reviewer's accountant-review decision with notes and a timestamp, bound to the exact period state reviewed, so a later change to the period cannot inherit the review. |
+| `R12.12` | M4 | `verified` ⟵ | A final approval stage, separate from the accountant review and gated by its own permission granted to nobody by default, which stores the hash of the exact payload the approver saw and refuses an approval whose recomputed hash no longer matches. |
+| `R12.13` | M4 | `verified` ⟵ | Reopening a closing period, or a change to the source snapshot the period was computed from, invalidates every affected readiness approval and returns the period to review; an invalidated approval is kept and marked, never deleted. |
+| `R12.14` | M4 | `tested` ⟵ | Store each readiness computation as a versioned calculation artifact keyed by metric ids, scope fingerprint, MetricRegistry::version(), rule-pack version and as-of instant, holding the computed payload, its inputs and the underlying record references, so an evidence package can be regenerated and shown to reproduce the same figures. |
+| `R12.15` | M4 | `verified` ⟵ | Every balance and reconciliation figure in a closing workspace returns an explicit unavailable reason with a bilingual detail when its source is missing, the reader lacks a grant, or the mirror's coverage does not reach the period — never a zero, and never an empty list that reads as reassurance. |
+| `R12.16` | M4 | `verified` ⟵ | Compute a filing-readiness state per filing and period from the checklist, the reconciliation results, the missing-data register and the review chain, where any blocking item that is missing or unknown holds the state away from ready and the blocking reason is named. |
+| `R12.17` | M4 | `verified` ⟵ | Every readiness surface, payload and exported file carries a bilingual statement that a completed checklist is not a legally compliant filing and not an audited financial statement, and no state in the closing vocabulary is named compliant, audited or filed. |
+| `R12.18` | M4 | `verified` ⟵ | Produce one downloadable complete audit/evidence package for a closing period containing the checklist state, the reconciliation results, the tax working papers, the supporting-document index, the calculation traces, the rule versions in force and the review/approval chain, generated through the existing export lifecycle. |
+| `R12.19` | M1 | `tested` ⟵ | Every closing, checklist, missing-data, review and approval table carries a non-nullable company_id with the CompanyScoped trait, carries none of odoo_connection_id/odoo_id/synced_at, and stored readiness records re-check company, connection and permission at read time rather than trusting the write-time authorisation. |
+| `R12.20` | M3 | `verified` ⟵ | The closing and readiness workspace is reachable only as an internal route or tab of the single Legal & Compliance Center, with no second main-menu entry and no duplicate tax or closing workspace elsewhere in either shell. |
+| `R12.21` | M9 | `verified` ⟵ | Vue screens for the closing workspace — period list, checklist, reconciliations, missing data, working papers, documents, review and approval, package download — in Arabic RTL and English, light and dark, built from the existing component vocabulary. |
+| `R12.22` | M9 | `verified` ⟵ | Flutter screens reaching the same closing endpoints with the same states, disclaimers, unavailable reasons and permission behaviour as the web, in both languages. |
+| `R12.23` | M4 | `tested` ⟵ | Period opened, checklist item completed, missing-data entry raised or answered, review recorded, approval granted or refused, period reopened, and evidence package downloaded each write one audit entry with a dotted action and an explicit company id. |
 
 <details>
 <summary>Acceptance and evidence for §12</summary>
 
-**`R12.1` — M1 · `planned`**
+**`R12.1` — M1 · `tested`**
+
+> Moved from `planned` (M1).
 
 *Acceptance.* A migration creating the shared approvals table; a test asserting a two-stage subject cannot reach the final stage before the earlier stage is decided; a test asserting PlanningAssumptionLog's four statuses still behave after the migration.
 
+*Evidence.* app/Domain/Approvals/ApprovalGate.php and app/Domain/Approvals/ApprovalDigest.php are the one workflow, on the table created by backend/database/migrations/2026_12_30_094000_approvals_the_one_record_an_official_act_hangs_on.php: a subject, an operation, who asked, who decided and when, a digest of what was shown, and supersession. app/Domain/Legal/Closing/ClosingApproval.php only names the two stages of a close and their order. The two older logs (the cash plan and the reorder decision) keep their own tables, and nothing here was changed in them.
+
+*Tests.* `an_approval_cannot_be_requested_before_a_review_is_standing`, `the_two_stages_in_order_reach_an_approved_close`, `a_changed_payload_invalidates_the_approval`, `superseding_closes_a_pending_request_so_nobody_approves_a_stale_description`
+
 *Notes.* Nearest existing shapes are backend/app/Domain/Intelligence/CashFlow/PlanningAssumptionLog.php over cash_flow_assumptions (one company, one amount, one currency, one date, one direction; no assignee, no stages, no reopen) and App\Domain\Intelligence\Reorder\DecisionLog. docs/v4/ARCHITECTURE_AND_REUSE.md:2396-2399 records the gap after reviewing all 80 migration filenames. Spec §2 forbids a legal-only workflow engine, so this must not be built inside app/Domain/Legal.
 
-**`R12.2` — M4 · `planned`**
+**`R12.2` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A migration creating the closing-period table with a non-nullable company_id; a test asserting all three scopes resolve exact bounds for a company whose fiscal year does not start in January; a test rejecting an undeclared transition.
 
-*Remaining.* No closing period record exists — no table, model or class; the 116 migrations under backend/database/migrations/ contain no closing_period table and no lifecycle vocabulary.
+*Evidence.* app/Models/ClosingPeriod.php holds one company's close of one month, quarter or year. app/Domain/Legal/Closing/ClosingScope.php works out the exact first and last day from the financial year on the record of the entity the books are linked to (app/Domain/Legal/Closing/FiscalAnchor.php), and app/Domain/Legal/Closing/ClosingLifecycle.php declares the five states and the only moves between them; the table holds the same list. Without a recorded financial year a quarter or a year cannot be opened. Seen on the running application: the list and the periods on both clients, a month and a year opened, and a year refused while nobody had recorded when the financial year begins.
+
+*Tests.* `a_fiscal_year_opening_in_april_resolves_exact_bounds`, `the_four_quarters_tile_the_fiscal_year_exactly`, `an_undeclared_lifecycle_move_is_refused_by_name`, `a_company_with_no_recorded_fiscal_period_cannot_open_a_quarter_or_a_year`
 
 *Notes.* Covers the owner's three bullets (Monthly / Quarterly / Annual Closing) as one scope vocabulary, matching the normative wording 'scoped closing workspaces for month/quarter/year'. DateRange's presets (backend/app/Domain/Analytics/Support/DateRange.php:65-83) are calendar-anchored only — this_quarter and this_year use firstOfQuarter()/startOfYear() — so a fiscal-year anchor is new. The only existing fiscal_year is BudgetPlan's calendar-year integer.
 
-**`R12.3` — M4 · `planned`**
+**`R12.3` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A registry class with ids()/get() following the MetricRegistry pattern; an endpoint returning the checklist for a closing period; a test asserting an item cannot be marked complete by a reader lacking that item's permission.
 
-*Remaining.* No financial closing checklist exists anywhere; grep for 'checklist' over backend/app returns only app/Domain/Ai/Agents/AgentProfile.php and AgentRegistry.php, which are unrelated AI agent definitions.
+*Evidence.* app/Domain/Legal/Closing/ChecklistRegistry.php declares every step for each length of period with its two names, the evidence it needs and the permission of whoever does it; app/Models/ClosingChecklistItem.php keeps only completions, with who and when. No request can add a step. Seen on the running application: the steps on both clients, and one recorded and taken back.
+
+*Tests.* `the_catalogue_publishes_the_declared_steps_and_the_closed_vocabularies`, `completing_an_item_costs_that_items_own_permission`, `an_item_cannot_be_completed_by_a_reader_lacking_that_items_permission`, `an_item_that_this_scope_does_not_declare_is_refused`
 
 *Notes.* Follow the registry exemplar at backend/app/Domain/Intelligence/MetricRegistry.php with MetricDefinition.php, and the pluggable-check exemplar backend/app/Domain/Quality/Checks/MissingProductCosts.php (key/label/labelAr/remediation/run with $scope->table() for isolation).
 
-**`R12.4` — M4 · `partial`**
+**`R12.4` — M4 · `verified`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* An endpoint or service returning BooksAudit's clean / checks_run / findings / not_checked / withheld shape bound to a closing period id, plus a test asserting a not-checked check never counts as clean.
 
-*Evidence.* backend/app/Domain/Intelligence/Audit/BooksAudit.php (168 lines) with LedgerCheck.php, CheckResult.php, AuditScope.php in the same directory and all seven checks present in Checks/ (EntriesBalance, ReconciliationConsistency, InvoiceTaxAgreement, TaxSettingsAgreement, ExchangeRatesPresent, PostingDates, UnpostedDocuments). BooksAudit::run() returns exactly clean / checks_run / findings / not_checked / withheld (+ companies, period). CheckResult::notChecked() keeps an unrun check out of the clean set structurally: a non-ran result `continue`s before `$ran++`, so it never enters $findings or $found, and 'clean' => $ran > 0 && $found === []. The acceptance's test half is already met in backend/tests/Feature/Ai/FinancialAuditTest.php: a_ledger_that_was_never_synchronised_is_not_checked_rather_than_clean (:142), a_period_with_nothing_to_convert_is_not_checked_rather_than_clean (:295) and an_audit_over_no_companies_is_never_reported_clean (:327, asserts clean false, checks_run 0, not_checked count 7).
+*Evidence.* app/Domain/Legal/Closing/LedgerReview.php is what a close asks and app/Providers/Legal/BooksLedgerReview.php answers it with the ledger checks the platform already had, over the days of the period and the one company. What was clean, what was found with its records, what could not be checked and what a reader may not see are four different things on the period, and a check that could not run holds the close. A finding that is right as it stands is answered for by name (app/Domain/Legal/Closing/ClosingExplanations.php) and stays a finding. Seen on the running application on both clients.
 
-*Remaining.* The LedgerCheck interface and its three-valued outcome exist, but there is no closing period to run them for and nothing records a check outcome against a period.
+*Tests.* `books_that_agree_with_themselves_hold_nothing`, `an_entry_that_does_not_balance_holds_the_close_and_is_named`, `a_check_that_could_not_run_holds_the_close`, `a_check_that_did_not_run_is_never_counted_as_clean`, `an_explained_finding_stays_a_finding_and_stops_holding_the_close`
 
 *Notes.* Missing: BooksAudit is reachable only through app/Domain/Ai/Tools/Definitions/AuditTool.php — grep for BooksAudit finds no controller, no route in routes/api.php and no screen. Nothing binds a run to a period record, to an approval, or to a readiness state. Do not write a second check interface.
 
-**`R12.5` — M4 · `planned`**
+**`R12.5` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* The period view returns, per liquidity journal, the recorded balance, the unreconciled residual and an explicit unavailable marker for the statement comparison; a test asserting the response never reports a statement balance.
 
-*Remaining.* No bank-and-cash reconciliation view for a period exists; the liquidity journal (app/Models/Journal.php) and app/Domain/Reconciliation/ exist but nothing assembles a period view, states the source-balance-not-statement-balance caveat, or returns a named unavailable reason for absent statement evidence.
+*Evidence.* app/Http/Controllers/Api/V1/Legal/ClosingFiguresController.php gives, for each bank and cash journal of the books, the balance the ledger holds (app/Domain/Reporting/Statements/LiquidityJournals.php), what is not reconciled, and a comparison with the bank's statement that is unavailable with its reason, because no bank statement is mirrored. The page calls the balances the ledger's own. Seen on the running application on both clients.
+
+*Tests.* `bank_and_cash_say_whose_figure_it_is_and_what_nobody_can_say`, `each_bank_journal_states_the_ledgers_balance_and_that_no_statement_was_compared`, `the balances are called the ledger\'s own, and tax recorded stands apart from what the rules give`
+
+*Remaining.* Comparing with a bank's own statement needs statements, which the accounting source does not send here. Until then the comparison says it was not made.
 
 *Notes.* account.bank.statement and account.bank.statement.line are NOT among the 33 registered Odoo models (the account.* set is account, journal, move, move.line, payment, partial.reconcile, tax, tax.group, fiscal.position), so no statement data exists in the mirror at all: either a new SyncRunner step is added or the comparison is declared permanently unavailable. Raw material that does exist: AccountingEntryLine::LIQUIDITY_TYPES and journal_type in ('bank','cash') at app/Models/AccountingEntryLine.php:118, the accounting_reconciliations mirror table, and the exact disclaimer wording already written at app/Domain/Intelligence/CashFlow/Stratum.php:75 and app/Domain/Analytics/Kpi/FinanceMetrics.php:479.
 
-**`R12.6` — M4 · `partial`**
+**`R12.6` — M4 · `verified`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* A period tax-reconciliation endpoint whose payload carries distinct recorded and modelled keys plus a difference, and a test asserting no code path sums one into the other.
 
-*Evidence.* The recorded side exists but is narrower than the requirement's list. FactSource::TAX_LINES over invoice_taxes supplies exactly four money metrics, all permission Permissions::FINANCE_VIEW_TAX, in backend/app/Domain/Intelligence/MetricRegistry.php: tax_collected (:1652), tax_paid (:1667, 'Tax paid on purchases' - input tax, not tax remitted to an authority), tax_net (:1682, documented as 'an arithmetic position from the posted lines, not a filed return'), taxable_base (:1715) plus taxable_base_collected (:1730) and taxable_base_paid (:1745). Report definitions in backend/app/Domain/Reporting/Definition/ReportCatalogue.php: 'tax_reconciliation' at :995 and 'tax_as_recorded' at :833 (not 993-1021); RecordSource::taxReconciliation() is defined at backend/app/Domain/Reporting/Definition/RecordSource.php:545 (line 102 is only its match arm). Audit checks InvoiceTaxAgreement and TaxSettingsAgreement exist; backend/app/Domain/Tax/TaxConsistency.php exists.
+*Evidence.* app/Domain/Reporting/Statements/RecordedTax.php states what the books recorded for the days of the period: charged, collected, recoverable, paid and outstanding. The tax the approved rules give is a second figure from app/Domain/Legal/Tax/TaxPosition.php, and the difference is a third with its reason; nothing nets one into the other. Seen on the running application, beside each other on the period's page.
 
-*Remaining.* The recorded-versus-modelled separation exists per filing period but not per closing period, and the recorded side provides no charged, recoverable or outstanding figures — only collected, paid and net.
+*Tests.* `recorded_and_worked_out_are_two_figures_and_their_difference_is_a_third`, `each_figure_is_what_the_books_say_it_is`, `tax_is_collected_as_far_as_the_invoice_has_been_paid`, `what_was_paid_to_the_authority_is_read_from_the_tax_accounts`, `the_books_side_agrees_with_the_tax_position_of_the_entity`
 
 *Notes.* Every existing comparison is recorded-against-recorded — a document's header tax against its own tax lines, or a declared registration against what Odoo posted. There is no modelled statutory liability to reconcile against; that is owner §10's versioned rules engine, which does not exist, so this row is blocked on it. M4's acceptance requires 'recorded versus estimated tax separated'.
 
-**`R12.7` — M4 · `planned`**
+**`R12.7` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A migration and endpoint listing missing-data entries for a period; a test asserting a period with an open blocking entry cannot reach ready; a test asserting a missing amount is never rendered as 0.
 
-*Remaining.* No missing-data register exists: no table, no model, no class; grep for 'missing_data' over backend/app, database/migrations and routes returns nothing.
+*Evidence.* app/Models/ClosingBlocker.php is the register of what the accountant still needs: what it is in both languages, what it touches, who was asked, by when, and what was answered. It has no amount column, so nothing missing can be read as nought. An open one that the close cannot do without holds it. Seen on the running application on both clients.
+
+*Tests.* `an_unanswered_blocking_entry_holds_the_close_and_answering_it_releases_the_close`, `the_missing_data_register_holds_no_amount_column`, `an_entry_cannot_be_answered_without_an_answer`, `the_register_takes_both_languages_or_nothing`
 
 *Notes.* The Quality Center's 24 checks (app/Domain/Quality/QualityRegistry.php) answer 'is the mirror complete' — missing fields, missing historical periods, missing currency rates — not 'what does the accountant still need to close this period'. QualityRegistry cannot take a 25th check without failing two ordered-list assertions in tests/Architecture/DataQualityCoverageTest; compose legal checks through the existing injection point `new QualityCenter($legalChecks, app(QualityCache::class))` instead, reusing QualityCheck/Finding/QualityScope unchanged.
 
-**`R12.8` — M4 · `planned`**
+**`R12.8` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A new notification type with a permission mapping, a scheduled job yielding candidates into the existing dispatcher, and a test asserting a reader without access to the company receives nothing.
 
-*Remaining.* There are no missing-data entries or checklist items to alert on, and no declared lead-time rule tied to a closing period's filing deadline.
+*Evidence.* app/Providers/Legal/ClosingDeadlineDetector.php gives the existing notification dispatcher what is still open in a period 30 days ahead of the filing that waits for it, and app/Domain/Legal/Closing/ClosingDeadlines.php reads that day from the duties on record and never works one out. It goes to whoever runs the closing and holds the company, once per mark on the way to the day. The list of periods shows the same day.
+
+*Tests.* `whoever_runs_the_closing_is_told_how_much_is_open_and_by_when`, `nobody_else_is_told`, `each_set_of_books_is_spoken_of_on_its_own`, `it_is_said_on_the_way_to_the_day_and_not_every_morning`, `a_link_nobody_verified_brings_no_deadline`, `the_list_of_periods_shows_the_day_and_what_is_open`
 
 *Notes.* This is the owner's explicit 'before the deadline' sentence. Yield candidates into the existing notification dispatch, which already enforces NotificationTypes::permissionFor() and User::canAccessCompany(); extend the existing cadence/slot-claim scheduler rather than adding a second one, and copy the per-delivery revalidation ladder described at docs/v4/ARCHITECTURE_AND_REUSE.md:327. The deadline dates themselves come from owner §25's calendar and §13's filing obligations.
 
-**`R12.9` — M4 · `planned`**
+**`R12.9` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* An upload endpoint bound to a period id; a test asserting a reader who lost the company sees the withheld shape with no original_name; a test asserting a refused extension is refused by name with its reason.
 
-*Remaining.* The accepted-type gate and text extraction exist (backend/app/Domain/Ai/Attachments/AcceptedTypes.php, Extraction.php, Readers/) but there is no closing period or checklist item to attach a document to, and no withheld-copy response path.
+*Evidence.* app/Models/ClosingDocument.php binds a file to a period or to one step, and app/Domain/Legal/Closing/ClosingDocuments.php sends it through the one pipeline every upload takes: accepted kinds, text reading, sealing, and the state of its scan. Somebody who lost the company or the permission gets the same words and no file name. A signed period keeps the files it was signed with. Seen on the running application on both clients.
+
+*Tests.* `a_file_is_kept_with_the_step_it_supports_and_given_back_unchanged`, `a_kind_of_file_that_is_not_taken_is_refused_by_name`, `somebody_who_lost_access_is_told_only_that_it_is_withheld`, `a_file_that_a_scan_set_aside_is_listed_and_never_handed_over`, `a_signed_period_keeps_the_files_it_was_signed_with`
 
 *Notes.* Reuse backend/app/Domain/Ai/Attachments/ (AcceptedTypes, Attachments, Limits, Quoted, Readers/). Today the only attachment store is conversation-scoped (ai_attachment tables, migration 2026_12_14_150000_create_ai_attachment_tables.php). Copy the allowlist construction in Attachments::listFor() — the comment at Attachments.php:258-275 records a denylist that leaked original_name in the very response meant to withhold the file. The general legal document store is owner §22's; this row needs only the binding to a period.
 
-**`R12.10` — M4 · `planned`**
+**`R12.10` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A declared workpaper panel plus an export whose rows resolve to record references; a test asserting totals are recomputed from components rather than summed; a test asserting the stated rate is the one CurrencyConverter::rateOn() returned.
 
-*Remaining.* No tax working paper exists; grep for 'working_paper' and 'workpaper' over backend/app, database/migrations and routes returns nothing.
+*Evidence.* app/Domain/Reporting/Statements/TaxWorkingPaper.php is declared as metrics, dimensions and grain, worked out by the one engine and shown on the period's page; the report `tax_working_paper` lists every entry behind it with the rate it was recorded at, its currency and the rate the converter used for that day. A day no rate is held for says so and states none. Seen on the running application, on the period's page and in the report centre.
+
+*Tests.* `every_figure_in_it_is_a_declared_one`, `a_line_names_the_entries_behind_it`, `the_exchange_rate_stated_is_the_converters_own`, `totals_are_worked_out_again_and_not_added_up`, `every_row_of_the_register_leads_to_its_entry`, `a_day_no_rate_is_held_for_says_so_and_states_none`
 
 *Notes.* Reuse the StatisticsPanel declaration shape and FactSource::TAX_LINES / INVOICES / PAYMENTS as evidence sources (company scoping is applied inside FactSource::query(), so a workpaper inherits isolation). Use CurrencyConverter::rateOn() or DatabaseConversion::join() — a hand-written `select rate from currency_rates ... limit 1` is a second rate policy that skips the company-before-shared preference, the direct-before-reciprocal order and the 31-day tolerance refusal (ARCHITECTURE_AND_REUSE.md:1308). Exact decimals only: tests/Architecture/FinancialEngineTest fails any float type-hint or cast under the engine directories.
 
-**`R12.11` — M4 · `planned`**
+**`R12.11` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* An assign endpoint and a review endpoint; a test asserting a review recorded against one period state does not survive a change to that state; a test asserting only the assigned reviewer (or a holder of the review permission) may record it.
 
-*Remaining.* No closing period exists to assign a reviewer to, and no accountant-review record bound to a period state exists.
+*Evidence.* app/Domain/Legal/Closing/ClosingReviewers.php names who a close waits for, and app/Http/Controllers/Api/V1/Legal/ClosingDecisionController.php records that person's review with notes and a stated standing, bound to a digest of the figures, the steps and the answers as they stood. Any change to them ends the review and the page names what did. Seen on the running application on both clients.
+
+*Tests.* `the_named_reviewer_reviews_and_the_approver_signs`, `only_the_named_reviewer_or_a_holder_of_the_review_permission_may_review`, `a_review_does_not_survive_a_change_to_the_state_it_was_recorded_against`, `somebody_who_cannot_read_the_figures_cannot_be_named`
+
+*Remaining.* The qualified accountant is a person: the platform records the review and does not supply one.
 
 *Notes.* Depends on R12.1's shared primitive and R12.14's snapshot identity. The existing cash-plan log has no assignee at all, so nothing here can be reused as-is. The qualified accountant performing the review is an external prerequisite; the software records the decision, it does not supply the reviewer.
 
-**`R12.12` — M4 · `planned`**
+**`R12.12` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A new permission constant seeded to the owner role only; an approval endpoint returning a conflict when the stored hash differs from the recomputed one; a test asserting an approved row's figures are immutable (withdraw and re-enter, never edit).
 
-*Remaining.* No final approval stage exists, and no payload hash is stored or recomputed anywhere — grep for 'payload_hash', 'approval_hash' and 'content_hash' over backend/app and database/migrations returns nothing.
+*Evidence.* `legal.approve_closing` (backend/database/migrations/2027_02_01_090000_who_may_approve_a_close_is_a_grant_of_its_own.php) is given to no role. The approver signs the digest of what the page showed; the state is worked out again at that moment and a different one answers 409. The password is asked for on every page a signature can be given on. An approved period takes no further work until it is reopened. Seen on the running application on both clients.
+
+*Tests.* `no_role_ships_with_the_final_approval`, `a_period_that_moved_since_it_was_asked_about_cannot_be_signed`, `every_signature_asks_for_the_password_again_whichever_page_it_is_given_on`, `an_approved_period_takes_no_further_work`, `a_decision_on_something_else_than_what_is_waiting_is_a_conflict`
 
 *Notes.* finance.plan_cash and inventory.decide_reorder are the precedent for an authority permission that opens something new and is therefore granted to nobody but the owner (ARCHITECTURE_AND_REUSE.md:1699). The hashing primitive already exists with the same algorithm and column width (:131). Copy PlanningAssumptionLog's deliberate rule that an approved figure is immutable so the approval stays attached to the figure the approver saw.
 
-**`R12.13` — M4 · `planned`**
+**`R12.13` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A test asserting that reopening a period flips its approvals to invalidated and its readiness away from ready; a test asserting that a sync which changes a figure inside the period does the same; a test asserting the superseded approval row still exists with its original payload hash.
 
-*Remaining.* There is no closing period to reopen and no readiness approval to invalidate.
+*Evidence.* app/Domain/Legal/Closing/ClosingWorkspace.php reopens a period with a reason, and the check that runs after each reading of the books sends a signed period whose figures moved back to review by itself. The approval stays on record with the digest it was given to, marked as no longer binding. A finding on figures that did not move is shown beside the signature and does not end it. Seen on the running application: a reopened quarter with its approval kept and marked as no longer binding.
+
+*Tests.* `reopening_keeps_the_approval_and_marks_it_as_no_longer_binding`, `an_invoice_posted_into_a_signed_month_ends_the_signature`, `a_signed_period_whose_books_moved_goes_back_to_review_without_anybody_opening_it`, `what_does_not_belong_to_the_month_leaves_the_signature_standing`
 
 *Notes.* The sharpest testable rule in owner §12 and it has no substrate. There is no as-of or snapshot basis anywhere: grep for asOf|as_of in app/Domain/Analytics/Kpi/MetricContext.php returns nothing, and only FinanceMetrics::cashPosition/receivablesAsOf/payablesAsOf take a date as a separate argument; no snapshot, artifact or trace table exists in the 80 migrations. See docs/v4/ARCHITECTURE_AND_REUSE.md:2351-2354.
 
-**`R12.14` — M4 · `planned`**
+**`R12.14` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* An artifact table plus a test that re-running a stored artifact key reproduces the payload byte-for-byte, and that a changed rule-pack version yields a new artifact rather than overwriting the old.
 
-*Remaining.* MetricRegistry::version() exists (backend/app/Domain/Intelligence/MetricRegistry.php:73) but no calculation artifact is stored: no table holds a computed payload keyed by scope fingerprint, rule-pack version and as-of instant, and no evidence package can be regenerated.
+*Evidence.* app/Domain/Support/CalculationArtifacts.php and app/Models/CalculationArtifact.php are a shared store, not a legal one: a computed answer is kept under the metrics, the scope, the definitions' version, the rules in force and the instant, with its inputs and the records behind it, and the database refuses to change it. app/Providers/Legal/BooksSnapshot.php takes the one a signature rests on.
+
+*Tests.* `what_a_signature_rests_on_is_stored_with_everything_needed_to_repeat_it`, `the_same_books_give_the_same_bytes`, `a_new_rule_version_gives_a_new_artifact_and_leaves_the_old_one`, `a_stored_answer_cannot_be_rewritten`, `what_is_stored_does_not_depend_on_who_asked`
 
 *Notes.* grep for calculation_artifact|CalculationTrace|snapshot_id|baseline_snapshot returns nothing; MetricRegistry::version() is a per-release code fingerprint, constant within a release. Build it as a shared capability the Reporting export lifecycle can also use, not a legal-only table (ARCHITECTURE_AND_REUSE.md:2356-2359). WhatIfScenario::DEFINITION_VERSION with ScenarioDefinition::fromRow()'s revalidate-and-report-problems mechanism is the right shape for replaying a stored definition under a changed vocabulary.
 
-**`R12.15` — M4 · `planned`**
+**`R12.15` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A test asserting a period starting before the mirror's earliest coverage returns before_coverage rather than zeros; a test asserting a withheld figure names not_permitted; a test asserting no closing figure defaults to 0 when its source is absent.
 
-*Remaining.* The Metric/Unavailable envelope exists and is used by the tax and threshold engines, but there is no closing workspace, so no balance or reconciliation figure in one returns anything.
+*Evidence.* Every figure of a close is a `Metric` with a reason in both languages where it has no value: books that start later, books nobody has read, tax lines that never arrived, a currency with no rate, or a permission this reader lacks. app/Domain/Reporting/Statements/LedgerCoverage.php and app/Domain/Reporting/Statements/StatementBooks.php decide it once for every statement. Seen on the running application: balances with their reason, and one sentence for a reader without the permission.
+
+*Tests.* `a_figure_without_its_source_names_why_and_is_not_nought`, `the_tax_position_of_a_period_read_in_part_has_no_figures`, `a_month_before_the_books_begin_is_unknown_in_every_figure`, `books_nobody_has_read_have_no_tax_figures_at_all`, `a_reader_without_the_tax_grant_is_told_so_and_given_no_accounts`
 
 *Notes.* Reuse App\Domain\Analytics\Support\Unavailable, which already declares BEFORE_COVERAGE, DATA_NOT_AVAILABLE, NOT_PERMITTED, NEVER_SYNCED and MISSING_EXCHANGE_RATE; CheckResult::notChecked(); and HistoricalCoverage::for(), which already reports where imported history begins and which refuses before it. The pattern is enforced structurally elsewhere in the tree but nothing applies it to a closing workspace, which does not exist.
 
-**`R12.16` — M4 · `planned`**
+**`R12.16` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* An endpoint returning the readiness state with its blocking reasons; a test asserting a period with one unknown check is not ready; a test asserting readiness is never expressed as a percentage or a score.
 
-*Remaining.* No filing-readiness state is computed; backend/app/Domain/Legal/ControlTower.php:157 returns 'audit_readiness' as notYetMeasured with the stated reason that the figures it combines are not measured yet.
+*Evidence.* app/Domain/Legal/Closing/ClosingReadiness.php answers from the steps, the ledger checks, the open requests and the signatures, and names each thing that holds a period; app/Domain/Legal/Filings/FilingReadiness.php does the same for a filing. A check that did not run holds it like one that failed. There is no score and no percentage, and the answer says why. Seen on the running application on both clients.
+
+*Tests.* `a_new_period_is_blocked_by_every_declared_item_and_by_checks_that_never_ran`, `a_complete_checklist_and_a_clean_ledger_reach_ready_for_review`, `readiness_publishes_no_score_and_says_why`, `a_period_with_one_unknown_is_not_ready`, `a_filing_names_everything_that_holds_it`
 
 *Notes.* Do not publish a score: V3 §30 forbids one and tests/Architecture/DataQualityCoverageTest::the_four_states_stay_four_and_none_of_them_is_a_score enforces its absence in the Quality Center, where QualityCenter.php:244 publishes 'score' => null beside 'why_no_score'. Reuse Finding's state/severity vocabulary and QualityCenter::howThisWasMeasured()'s methodology-block shape so the published denominator, coverage and unknown counts read identically on both pages.
 
-**`R12.17` — M4 · `planned`**
+**`R12.17` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A test over the closing status vocabulary asserting those words are absent; a test asserting the disclaimer is present in both languages in the readiness payload and in every exported package's provenance block.
 
-*Remaining.* There is no readiness surface, payload or exported file to carry the bilingual statement, and no closing vocabulary exists to check for the forbidden names.
+*Evidence.* The statement that a finished checklist is neither a compliant filing nor audited accounts is in every readiness answer, on both clients and in every file of a package, in both languages. None of the five states is called compliant, audited or filed. Seen on the running application, and in the files of the packages made there.
+
+*Tests.* `no_closing_state_is_named_compliant_audited_or_filed`, `every_readiness_payload_carries_the_disclaimer_in_both_languages`, `every_file_in_it_carries_the_statement_in_both_languages`
 
 *Notes.* Spec §12 states this directly and §35 adds 'a draft is not a filing' and 'unknown is not compliant'. Carry the statement in the provenance block already written into every exported file by app/Domain/Reporting/ReportWriter.php (provenance() :579) so it survives a file read months later with no screen to return to. The reader-facing strings themselves land with the M9 UI work.
 
-**`R12.18` — M4 · `planned`**
+**`R12.18` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* A package export that completes and downloads through the existing token endpoint with an export row, expiry and audit entry; a test asserting a reader who lost the company is refused at download time; a test asserting the package names every record reference it rests on.
 
-*Remaining.* No evidence package exists; none of its seven contents (checklist state, reconciliation results, tax working papers, document index, calculation traces, rule versions, review chain) is built.
+*Evidence.* app/Providers/Legal/ClosingPackages.php makes one file of the steps, the checks, the tax working paper, the index of documents, the calculation traces, the rule versions in force and the signatures, from the figures that were signed. It is an ordinary export (row, link, audit entry), kept past the usual removal while the close rests on it, and refused at download to somebody who lost the company. Seen on the running application: made in both languages, downloaded and opened, and refused while a policy held files back.
+
+*Tests.* `a_package_of_a_signed_close_is_made_from_what_was_signed`, `it_names_every_record_it_rests_on`, `it_goes_through_the_one_export_link_and_stops_with_the_company`, `made_again_from_the_same_figures_it_is_the_same_package`, `what_people_typed_and_attached_is_carried_safely`
 
 *Notes.* This is the owner's 'produce a complete audit package' sentence. ReportWriter::write() is a three-arm match (csv|xlsx|pdf) that throws on anything else, and ReportDefinition::FORMATS = ['csv','xlsx','pdf'] (ReportDefinition.php:56) — a bundle is a NEW arm plus a FORMATS entry (ARCHITECTURE_AND_REUSE.md:245). Route it through ReportRunner::run()/runView() and copy ExportController::download()'s authorisation sequence, using grantedIds() not the narrowed request scope for the entitlement check. Use ReportWriter::safeCell() on every authored cell. Note PruneExports deletes export bytes after config('premier.exports.retention_hours', 48) and a hold cannot currently suppress it — an evidence package needs one.
 
-**`R12.19` — M1 · `planned`**
+**`R12.19` — M1 · `tested`**
+
+> Moved from `planned` (M1).
 
 *Acceptance.* An isolation test asserting a reader of company A cannot read company B's closing period by id; a schema test asserting the new tables carry no odoo_* columns; a withholding test whose message is identical whichever grant was lost.
 
+*Evidence.* Every closing table names a company and none of them carries a column of Odoo's; the models use the company scope. A stored record asks for the company, the connection and the permission again whenever it is read, and says the same words whichever of them was lost.
+
+*Tests.* `a_reader_of_another_company_cannot_read_a_period_by_id`, `a_reader_of_another_company_cannot_write_to_a_period_either`, `every_closing_table_belongs_to_a_company_and_none_of_them_to_odoo`, `somebody_who_lost_access_is_told_only_that_it_is_withheld`, `another_connections_books_never_reach_this_close`
+
 *Notes.* 28 models already use CompanyScoped, so the trait and its scope are reusable verbatim. The three odoo_* columns are the structural statement that a row belongs to Odoo — CashFlowAssumption and ReorderDecision deliberately carry none (ARCHITECTURE_AND_REUSE.md:1482). Copy the store-the-authorisation-on-the-row / re-check-all-three-on-read pattern at :1619, including the deliberately identical withholding message (distinguishing 'you lost the company' from 'you lost the permission' is itself a disclosure).
 
-**`R12.20` — M3 · `planned`**
+**`R12.20` — M3 · `verified`**
+
+> Moved from `planned` (M3).
 
 *Acceptance.* A navigation test asserting exactly one legal main-menu destination and that the closing route resolves beneath it; existing deep links unchanged.
 
-*Remaining.* The closing and readiness workspace does not exist on either shell, so there is nothing to place inside the centre: backend/resources/js/lib/legalModules.js declares six modules (overview, approvals, tax-position, thresholds, governance, tax) and none is closing or readiness, mobile/lib/ui/screens/legal/legal_modules.dart has fewer still, and §12's closing workspaces are an explicitly pending M4 task.
+*Evidence.* `closing` is a page of the one legal centre, in its audit group, on the web (lib/legalModules.js) and on the handset (lib/ui/screens/legal/legal_modules.dart). The main menu has one legal entry and no second place for closing or tax work. Seen on the running application.
+
+*Tests.* `the closing is reached through the one legal entry of the main menu`, `the main navigation has one way in, and no second place for tax or audit work`, `every page the center lists is a route of the center, and every route of it is listed`
 
 *Notes.* Spec §3 is binding and names the proposed grouping 'Financial audit & closing'. No legal or compliance page exists today: backend/resources/js/pages holds 43 pages (plus 15 under admin/) and none is legal, compliance or closing; mobile/lib/ui/screens is the same. app/Domain has 17 modules and no Legal — adding one requires a row in tests/Architecture/ModuleBoundaryTest::BOUNDARIES and the table at ARCHITECTURE.md:74-92 in the same commit.
 
-**`R12.21` — M9 · `planned`**
+**`R12.21` — M9 · `verified`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* The pages load in pages/pagesLoad.test.mjs; states render through StatusChip so colour is never the only channel; the approval step goes through the existing reauth_required step-up; both locale dictionaries carry every new string.
 
+*Evidence.* backend/resources/js/pages/legal/ClosingPage.vue and backend/resources/js/pages/legal/ClosingPeriodPage.vue, with the parts under components/legal/closing: the list, where a period stands and what holds it, the steps, the checks, bank and cash, tax, what is missing, the documents, the signatures and the package. Seen on the running application in both languages and themes, on a desktop and at the width of a phone, as the owner and as a reader without the figures.
+
+*Tests.* `a period says how it stands and what holds it: the books, a step, somebody who has not answered`, `a step is recorded and taken back by whoever may do that step, and by nobody else`, `the approval signs what the page showed, and a refusal says why in the reader\'s language`, `a package is made on request, and what stands in its way is said where it cannot be`
+
 *Notes.* Reuse StatusChip, SegmentedTabs and UiModal. There is no approval dialog component yet — grep for approval/Approval in resources/js returns zero hits, and the only step-up mechanism the client has is components/ReauthDialog.vue with the 403 / error:'reauth_required' contract in api/client.js. UiIcon's PATHS registry declares 67 names with no legal, document, evidence or approval mark, and UiIcon renders nothing for an undeclared name, so new marks must be added to the registry. Read the premier-ui-excellence skill before building any of these screens.
 
-**`R12.22` — M9 · `planned`**
+**`R12.22` — M9 · `verified`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* The screens build and render against the same endpoints; every new string is present in both languages in mobile/lib/l10n/strings.dart; a parity check lists no closing capability present on web and absent on mobile.
 
+*Evidence.* mobile/lib/ui/screens/legal/closing_screen.dart, mobile/lib/ui/screens/legal/closing_period_screen.dart, mobile/lib/ui/screens/legal/closing_figures.dart, mobile/lib/ui/screens/legal/closing_work.dart, mobile/lib/ui/screens/legal/closing_signing.dart and mobile/lib/ui/screens/legal/closing_finding_screen.dart read the same endpoints and take the same acts as the web, with the same states, reasons and permissions; nothing of the closing is kept to the web. Seen on the running application's own answers in both languages and themes, and laid out at one and a half times the text size.
+
+*Tests.* `says where it stands, why, and which filing waits on it`, `a step is marked as done with what shows it`, `is not offered over figures that have moved since`, `a figure this reader may not see is said to be withheld, once`
+
+*Remaining.* Drawn by the handset's own code from the answers of the running application. A real iPhone and a real Android device are an outside prerequisite.
+
 *Notes.* Parity, localization, theme and accessibility are M9 acceptance conditions. mobile/lib/ui/screens has no legal, compliance or closing screen today. Real-device verification remains an explicit external prerequisite under spec §33.
 
-**`R12.23` — M4 · `planned`**
+**`R12.23` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* New action constants registered where security-relevant, and a test asserting each of those acts writes exactly one audit entry naming its company.
 
-*Remaining.* The dotted-action audit logger exists and is used elsewhere (e.g. 'export.downloaded' in app/Http/Controllers/Api/V1/ExportController.php), but none of the seven §12 events exists to be logged.
+*Evidence.* app/Domain/Access/AuditLogger.php takes one entry, with the company on it, for a period opened, a step recorded or taken back, something asked for or answered, a review, an approval given or refused, a reopening, a finding answered for, a file attached and a package made or downloaded.
+
+*Tests.* `every_act_leaves_one_audit_entry_naming_the_company`, `sending_a_period_back_needs_a_reason_and_returns_it_to_work`, `anybody_entitled_to_the_figures_may_take_it_and_nobody_else`
 
 *Notes.* Reuse App\Domain\Access\AuditLogger::log() and logChange() (app/Domain/Access/AuditLogger.php, SECURITY_ACTIONS :23-62, which already holds export.created/failed/cancelled/cancel_requested/downloaded); it is auto-wired with no container binding. For an edit, capture $subject->getAttributes() before the mutation. This is what makes R12.18's approval chain evidence rather than assertion.
 
@@ -4254,296 +4356,430 @@ milestones.
 
 The owner asks for a centre that prepares government and financial returns and reports — fourteen named artifacts from Balance Sheet and General Ledger through VAT, corporate tax, related-party and transfer-pricing reports to audit packages and custom government reports — and exports them in seven formats (PDF, Excel, CSV, XML, JSON, XBRL, iXBRL). He insists XBRL/iXBRL be built properly, with real taxonomies, fact mapping, validation, taxonomy versions and per-authority/per-country forms, saying explicitly that merely exporting a file with an .xbrl extension is not enough. He also asks for a register of returns, submissions, amendments, acknowledgement receipts and acceptance/rejection status, and for future electronic submission through official government integrations only when they are available and after approval; the normative section adds that external submission defaults to disabled, that artifact classes (management report, accounting statement, workpaper, draft, official accepted submission) must be distinguished, and that a local draft is never submitted or accepted merely because it was exported.
 
-| `planned` | `partial` | `externally blocked` |
+| `tested` | `verified` | `externally blocked` |
 |---|---|---|
-| 27 | 3 | 1 |
+| 6 | 24 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
-| `R13.1` | M4 | `planned` | Produce a trial-balance report per company and period from the mirrored ledger, grouped by accounting account, showing opening balance, period debit, period credit and closing balance per account, where total debits equal total credits. |
-| `R13.2` | M4 | `planned` | Produce a general-ledger report listing posted entry lines per account in date order with a running balance, filterable by company, period, account and journal, each row linking to its source document. |
-| `R13.3` | M4 | `planned` | Produce an as-of balance sheet classifying account balances into assets, liabilities and equity from the account's recorded type and internal group, where assets equal liabilities plus equity, and an account whose type cannot be classified is shown in an explicit unclassified section with its reason rather than dropped or assumed. |
-| `R13.4` | M4 | `planned` | Produce a period profit-and-loss statement from the income and expense ledger groups with the comparative prior period, whose net result reconciles to the existing net-profit metric rather than being recomputed in a second place. |
-| `R13.5` | M4 | `planned` | Produce a statutory cash-flow statement for a closed period — operating, investing and financing movements reconciling opening cash to closing cash from posted ledger movements — as an artifact distinct from the existing forward-looking cash-flow forecast. |
-| `R13.6` | M4 | `planned` | Produce a VAT return report for a filing period — output tax, input tax, adjustments and the net payable or reclaimable — computed from approved dated rule versions for the entity's jurisdiction with exact decimal arithmetic and a per-line explainable trace, presented in the company's own books currency. |
-| `R13.7` | M4 | `planned` | Produce a sales-tax report for jurisdictions that levy sales tax rather than VAT, showing taxable base and tax per taxing jurisdiction and rate from approved rule versions, and answering 'not applicable' for an entity whose jurisdiction has no sales-tax regime. |
-| `R13.8` | M4 | `planned` | Produce a corporate-tax report for a tax year showing accounting profit, each adjustment applied, taxable income and the tax charge, with every adjustment citing the approved rule version it came from and every unresolved adjustment shown as unknown rather than zero. |
-| `R13.9` | M5 | `partial` ⟵ | Produce a related-party report listing transactions with declared related parties for a period — counterparty, relationship basis, transaction class, amount and currency — built only from an authorised, explicitly declared related-party or intercompany relationship record, never inferred from name or identifier similarity. |
-| `R13.10` | M5 | `planned` | Produce a transfer-pricing report and workpaper per related-party transaction class — the transactions, the pricing method stated by the preparer, supporting evidence references and reviewer notes — changing no accounting figure and shifting no revenue between entities. |
-| `R13.11` | M4 | `planned` | Assemble an annual report pack for a fiscal year bundling the balance sheet, profit and loss, cash-flow statement and the entity's governance facts into one reproducible downloadable artifact carrying its own index and provenance. |
-| `R13.12` | M4 | `planned` | Produce an audit package for a period containing the statements, the reconciliations, the calculation traces, the approved rule versions in force and references to the underlying records, reproducible from the stored period snapshot, and carrying no audit opinion. |
-| `R13.13` | M4 | `planned` | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
-| `R13.14` | M4 | `planned` | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
-| `R13.15` | M4 | `partial` | Render every §13 report to PDF, Excel and CSV through the single existing export writer and the single export lifecycle — row, download token, audit entry, expiry, cancellation — with no second PDF or spreadsheet library, and with a filing-grade provenance block naming the period, entity, currency, rule-pack version and taxonomy version. |
-| `R13.16` | M4 | `planned` | Add xml and json as export formats on the shared writer, each with a declared per-report shape (an XSD or a documented JSON schema) that the generated file is validated against before the export may be marked complete. |
-| `R13.17` | M2 | `planned` | Store taxonomies as versioned records scoped to jurisdiction and authority, holding the schema and linkbase files, the entry point, the effective dates and an approval status, so several versions of one authority's taxonomy coexist and a draft version can never be used to produce a filing. |
-| `R13.18` | M4 | `planned` | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
-| `R13.19` | M4 | `planned` | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
-| `R13.20` | M4 | `planned` | Validate every generated instance against its taxonomy's schema and linkbases and against the authority's business rules before the artifact may be marked valid, using a maintained validator, and record the validator name, version and the full result alongside the artifact. |
-| `R13.21` | M4 | `planned` | Add a filing register holding one row per filing obligation instance — entity, jurisdiction, authority, form, period, due date and status — with its status vocabulary declared as constants on one class, linked to the obligation it discharges and to the artifacts rendered for it. |
-| `R13.22` | M4 | `planned` | Preserve the exact rendered bytes of every filing draft, amendment and submitted artifact for as long as the filing is retained, exempt from the 48-hour export pruner, so a filing can be re-read months later precisely as it was rendered. |
-| `R13.23` | M4 | `planned` | Record an amendment as a new filing version naming the filing it supersedes and the reason for the amendment, keeping every earlier version and its artifact readable, so the register shows the original and each amendment rather than an overwritten row. |
-| `R13.24` | M4 | `planned` | Bind each filing's review and approval to the exact artifact it was taken on via a content hash of the rendered bytes, recording who reviewed, who approved and when, and invalidate the approval whenever the artifact or its source snapshot changes. |
-| `R13.25` | M4 | `planned` | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
-| `R13.26` | M4 | `planned` | Classify every artifact this centre produces as exactly one of management report, accounting statement, workpaper, draft, or official accepted submission; carry that class on the stored row and print it on the rendered file, so a management figure can never be read as a filed statement. |
-| `R13.27` | M4 | `partial` | Produce a §13 report only where its evidence and required mappings are complete; where they are not, answer with the named reason for each missing input, in both languages, instead of a zero, a blank or an error. |
-| `R13.28` | M4 | `planned` | Default external submission to disabled so that under default configuration no §13 artifact can leave the platform: enabling requires a configuration flag, the legal.approve_actions permission and an explicit per-submission approval, and completing an export never changes a filing's status. |
-| `R13.29` | M4 | `planned` | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
-| `R13.30` | M9 | `planned` | Render the §13 filings pages as internal routes inside the single Legal & Compliance Center on web and Flutter — report catalogue, rendered draft, filing register with status, amendment history, validation result and submission evidence — in Arabic RTL and English LTR, light and dark, with no second tax or reports workspace and with existing report and export deep links still working. |
+| `R13.1` | M4 | `verified` ⟵ | Produce a trial-balance report per company and period from the mirrored ledger, grouped by accounting account, showing opening balance, period debit, period credit and closing balance per account, where total debits equal total credits. |
+| `R13.2` | M4 | `verified` ⟵ | Produce a general-ledger report listing posted entry lines per account in date order with a running balance, filterable by company, period, account and journal, each row linking to its source document. |
+| `R13.3` | M4 | `verified` ⟵ | Produce an as-of balance sheet classifying account balances into assets, liabilities and equity from the account's recorded type and internal group, where assets equal liabilities plus equity, and an account whose type cannot be classified is shown in an explicit unclassified section with its reason rather than dropped or assumed. |
+| `R13.4` | M4 | `verified` ⟵ | Produce a period profit-and-loss statement from the income and expense ledger groups with the comparative prior period, whose net result reconciles to the existing net-profit metric rather than being recomputed in a second place. |
+| `R13.5` | M4 | `verified` ⟵ | Produce a statutory cash-flow statement for a closed period — operating, investing and financing movements reconciling opening cash to closing cash from posted ledger movements — as an artifact distinct from the existing forward-looking cash-flow forecast. |
+| `R13.6` | M4 | `verified` ⟵ | Produce a VAT return report for a filing period — output tax, input tax, adjustments and the net payable or reclaimable — computed from approved dated rule versions for the entity's jurisdiction with exact decimal arithmetic and a per-line explainable trace, presented in the company's own books currency. |
+| `R13.7` | M4 | `tested` ⟵ | Produce a sales-tax report for jurisdictions that levy sales tax rather than VAT, showing taxable base and tax per taxing jurisdiction and rate from approved rule versions, and answering 'not applicable' for an entity whose jurisdiction has no sales-tax regime. |
+| `R13.8` | M4 | `verified` ⟵ | Produce a corporate-tax report for a tax year showing accounting profit, each adjustment applied, taxable income and the tax charge, with every adjustment citing the approved rule version it came from and every unresolved adjustment shown as unknown rather than zero. |
+| `R13.9` | M5 | `verified` ⟵ | Produce a related-party report listing transactions with declared related parties for a period — counterparty, relationship basis, transaction class, amount and currency — built only from an authorised, explicitly declared related-party or intercompany relationship record, never inferred from name or identifier similarity. |
+| `R13.10` | M5 | `verified` ⟵ | Produce a transfer-pricing report and workpaper per related-party transaction class — the transactions, the pricing method stated by the preparer, supporting evidence references and reviewer notes — changing no accounting figure and shifting no revenue between entities. |
+| `R13.11` | M4 | `verified` ⟵ | Assemble an annual report pack for a fiscal year bundling the balance sheet, profit and loss, cash-flow statement and the entity's governance facts into one reproducible downloadable artifact carrying its own index and provenance. |
+| `R13.12` | M4 | `verified` ⟵ | Produce an audit package for a period containing the statements, the reconciliations, the calculation traces, the approved rule versions in force and references to the underlying records, reproducible from the stored period snapshot, and carrying no audit opinion. |
+| `R13.13` | M4 | `verified` ⟵ | Render jurisdiction-specific regulatory forms from versioned form definitions (authority, country, form code, version, field list) populated from entity facts and computed figures, where every field with no mapping is rendered as explicitly unmapped rather than left blank. |
+| `R13.14` | M4 | `verified` ⟵ | Let an authorised user define a custom government report — chosen figures, grouping, period and output format — saved as a definition that is replayed under the reader's own permissions and company scope, and that becomes unrunnable with a named reason when a figure it names no longer exists. |
+| `R13.15` | M4 | `tested` ⟵ | Render every §13 report to PDF, Excel and CSV through the single existing export writer and the single export lifecycle — row, download token, audit entry, expiry, cancellation — with no second PDF or spreadsheet library, and with a filing-grade provenance block naming the period, entity, currency, rule-pack version and taxonomy version. |
+| `R13.16` | M4 | `verified` ⟵ | Add xml and json as export formats on the shared writer, each with a declared per-report shape (an XSD or a documented JSON schema) that the generated file is validated against before the export may be marked complete. |
+| `R13.17` | M2 | `verified` ⟵ | Store taxonomies as versioned records scoped to jurisdiction and authority, holding the schema and linkbase files, the entry point, the effective dates and an approval status, so several versions of one authority's taxonomy coexist and a draft version can never be used to produce a filing. |
+| `R13.18` | M4 | `verified` ⟵ | Map each report figure to a taxonomy concept with its context (entity identifier and scheme, instant or duration period), unit, decimals or precision and sign convention, stored per taxonomy version so a mapping is never silently carried across versions. |
+| `R13.19` | M4 | `tested` ⟵ | Generate an XBRL instance document and an iXBRL document (inline, human-readable HTML with embedded facts) from the mapped facts, writing contexts, units, periods and decimals from the mapping record and inventing nothing that the mapping does not supply. |
+| `R13.20` | M4 | `tested` ⟵ | Validate every generated instance against its taxonomy's schema and linkbases and against the authority's business rules before the artifact may be marked valid, using a maintained validator, and record the validator name, version and the full result alongside the artifact. |
+| `R13.21` | M4 | `verified` ⟵ | Add a filing register holding one row per filing obligation instance — entity, jurisdiction, authority, form, period, due date and status — with its status vocabulary declared as constants on one class, linked to the obligation it discharges and to the artifacts rendered for it. |
+| `R13.22` | M4 | `tested` ⟵ | Preserve the exact rendered bytes of every filing draft, amendment and submitted artifact for as long as the filing is retained, exempt from the 48-hour export pruner, so a filing can be re-read months later precisely as it was rendered. |
+| `R13.23` | M4 | `verified` ⟵ | Record an amendment as a new filing version naming the filing it supersedes and the reason for the amendment, keeping every earlier version and its artifact readable, so the register shows the original and each amendment rather than an overwritten row. |
+| `R13.24` | M4 | `tested` ⟵ | Bind each filing's review and approval to the exact artifact it was taken on via a content hash of the rendered bytes, recording who reviewed, who approved and when, and invalidate the approval whenever the artifact or its source snapshot changes. |
+| `R13.25` | M4 | `verified` ⟵ | Store, per submission attempt, the authority's submission or reference identifier, the acknowledgement receipt as received, the acceptance or rejection outcome with the authority's own stated reason, and the timestamp, as evidence attached to the filing and never derived from the platform's own actions. |
+| `R13.26` | M4 | `verified` ⟵ | Classify every artifact this centre produces as exactly one of management report, accounting statement, workpaper, draft, or official accepted submission; carry that class on the stored row and print it on the rendered file, so a management figure can never be read as a filed statement. |
+| `R13.27` | M4 | `verified` ⟵ | Produce a §13 report only where its evidence and required mappings are complete; where they are not, answer with the named reason for each missing input, in both languages, instead of a zero, a blank or an error. |
+| `R13.28` | M4 | `verified` ⟵ | Default external submission to disabled so that under default configuration no §13 artifact can leave the platform: enabling requires a configuration flag, the legal.approve_actions permission and an explicit per-submission approval, and completing an export never changes a filing's status. |
+| `R13.29` | M4 | `verified` ⟵ | Define a connector interface for official government filing APIs — an authority endpoint record, a declared submit/poll/receipt workflow and a connection state — shipped with no live endpoint configured, so that a connector exists to be enabled rather than a submission path that is always open, and provide a working local workflow (render, validate, approve, record) with external execution disabled. |
+| `R13.30` | M9 | `verified` ⟵ | Render the §13 filings pages as internal routes inside the single Legal & Compliance Center on web and Flutter — report catalogue, rendered draft, filing register with status, amendment history, validation result and submission evidence — in Arabic RTL and English LTR, light and dark, with no second tax or reports workspace and with existing report and export deep links still working. |
 | `R13.31` | M10 | `externally blocked` | Before a taxonomy or an authority form is listed anywhere as supported, validate representative real filings for that authority and version through the maintained validator and record the evidence; until then the taxonomy and the form are listed as not certified. |
 
 <details>
 <summary>Acceptance and evidence for §13</summary>
 
-**`R13.1` — M4 · `planned`**
+**`R13.1` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* ReportCatalogue::ids() contains 'trial_balance'; the run endpoint answers one row per account with debit/credit/closing columns; a test seeds a ledger and asserts sum(debit) === sum(credit) and that an out-of-balance ledger is reported as a finding rather than silently balanced.
 
-*Remaining.* No trial-balance report exists; the 53 report ids in backend/app/Domain/Reporting/Definition/ReportCatalogue.php contain no trial balance, and grep for 'trial_balance' over backend/app, database/migrations and routes returns nothing.
+*Evidence.* The report `trial_balance` (app/Domain/Reporting/Statements/TrialBalance.php): for each company and account what it carried in, its debits and credits of the period and what it carries out, in the currency the books are kept in. Books that do not balance have the difference on a line of its own. Seen on the running application in the report centre on both clients.
+
+*Tests.* `a_trial_balance_adds_up_and_carries_each_account_in_and_out`, `books_that_do_not_balance_say_by_how_much_on_every_statement`, `two_companies_are_two_statements_and_nothing_adds_them`
 
 *Notes.* Data source exists: app/Models/AccountingEntryLine.php (company-scoped, debit/credit) joined to app/Models/AccountingAccount.php, whose docblock says account_type and internal_group 'drive every P&L and balance-sheet figure'. No such report exists — the 54 ids in ReportCatalogue::build() contain no statement report. Register as a new ReportDefinition entry plus a new category row, per ARCHITECTURE_AND_REUSE.md:187.
 
-**`R13.2` — M4 · `planned`**
+**`R13.2` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'general_ledger' exists; RecordSource::for() has a 'general_ledger' arm returning an Eloquent builder so the screen and the export stream share one query and one order; rows carry the existing 'ledger-lines' drilldown target.
 
-*Remaining.* No general-ledger report exists; app/Http/Controllers/Api/V1/LedgerController.php::entryLines is a per-account drilldown whose own docblock states each row is its line's posted balance and not a running residual, it is not a catalogue report, and it returns only the ledger segments the reader may read.
+*Evidence.* The report `general_ledger`, from app/Domain/Reporting/Definition/RecordSource.php, so the page and the file read one query in one order: every posted line, account by account and by date, narrowed by company, days, account and journal, with the balance after it carried on from page to page. A row opens the document it came from. Seen on the running application on both clients.
+
+*Tests.* `the_general_ledger_carries_its_balance_across_pages_and_from_before_the_period`, `a ledger is read account by account, with each entry on the side it stands on`, `an entry opens the invoice it came from, for a reader who may see invoices`
 
 *Notes.* Reuse backend/app/Domain/Reporting/Definition/RecordSource.php::for() (a match on report id; an unlisted id throws by name) and the registered 'ledger-lines' DrilldownRegistry target. Do not add a second record-list endpoint.
 
-**`R13.3` — M4 · `planned`**
+**`R13.3` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'balance_sheet'; a test seeds a ledger and asserts assets === liabilities + equity, and that an account of an unmapped account_type appears under 'unclassified' with a named reason.
 
-*Remaining.* No balance sheet exists; ReportCatalogue.php has no balance-sheet id and nothing classifies account balances into assets, liabilities and equity or declares an unclassified section.
+*Evidence.* The report `balance_sheet` (app/Domain/Reporting/Statements/BalanceSheet.php) places each account by the type Odoo gives it. An account with no type, or one the statement has no place for, is listed on its own with the reason. Profit not yet distributed is worked out and stands in equity. Seen on the running application.
+
+*Tests.* `a_balance_sheet_balances_and_puts_undistributed_profit_in_equity`, `an_account_odoo_does_not_classify_is_listed_with_the_reason_and_not_guessed_at`, `books_read_back_to_a_date_do_not_give_a_balance_they_cannot_know`
 
 *Notes.* AccountingEntryLine already names the type vocabulary it relies on (LIQUIDITY_TYPES, RECEIVABLE_TYPE 'asset_receivable', PAYABLE_TYPE 'liability_payable', COGS_TYPES) and its docblock at :134 records the bug where equity and non-current-liability movements read as cash collected — the classification map is the hard part, not the aggregation.
 
-**`R13.4` — M4 · `planned`**
+**`R13.4` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'profit_and_loss'; a test asserts the statement's net result equals FinanceMetrics::netProfit() for the same MetricContext and period, and that the statement reads the metric by id rather than re-aggregating money.
 
-*Remaining.* No profit-and-loss statement exists; the net_profit metric exists in app/Domain/Analytics/KpiDefinitions.php but no report reconciles to it and there is no comparative prior-period statement.
+*Evidence.* The report `profit_and_loss` (app/Domain/Reporting/Statements/ProfitAndLoss.php), with the period before beside it. Its last line is the net profit of the metric registry, asked for by name. Seen on the running application on both clients.
+
+*Tests.* `profit_and_loss_ends_on_the_figure_the_finance_screen_gives`, `whole_months_are_compared_with_whole_months`, `a_total_that_cannot_be_stated_is_empty_with_its_reason_and_never_zero`
 
 *Notes.* FinanceMetrics (app/Domain/Analytics/Kpi/FinanceMetrics.php) already answers ledgerRevenue, costOfSales, grossProfit, operatingExpenses and netProfit; ARCHITECTURE_AND_REUSE.md:1980 states every recorded fact must be read by id from the metric registry, never recomputed, and FinancialEngineTest restricts which directories may aggregate money.
 
-**`R13.5` — M4 · `planned`**
+**`R13.5` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'cash_flow_statement'; a test asserts opening cash + net movement === closing cash computed from liquidity-account entry lines, and asserts the figure does not come from CashFlowEngine.
 
-*Remaining.* No statutory cash-flow statement exists; ReportCatalogue.php holds only the forward-looking 'cash_flow_forecast' that R13.5 asks this to be distinct from.
+*Evidence.* The report `cash_flow_statement` (app/Domain/Reporting/Statements/CashMovement.php): opening cash, operating, investing and financing movements and closing cash, from posted lines of the cash accounts. The forecast is not read. Seen on the running application.
+
+*Tests.* `cash_starts_and_ends_on_what_the_ledger_holds`, `the_cash_statement_takes_nothing_from_the_forecast`
 
 *Notes.* Name collision to avoid: App\Domain\Intelligence\CashFlow\CashFlowStatement already exists and is the FORECAST value object returned by CashFlowEngine::statement() (opening cash, scheduled in/out, four claim strata). The owner's §13 bullet is a historical statement of what happened, not a projection; do not reuse that class, that name or that engine.
 
-**`R13.6` — M4 · `planned`**
+**`R13.6` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'vat_return'; each computed line carries the id of the approved rule version it was computed from plus a trace; a test asserts the report refuses to compute, with a named reason, when no approved rule version covers the period, instead of answering zero.
 
-*Remaining.* No VAT return report exists; ReportCatalogue.php has no VAT-return id and nothing produces output tax, input tax, adjustments and net payable with a per-line explainable trace.
+*Evidence.* The report `vat_return` (app/Domain/Legal/Tax/VatReturn.php, app/Providers/Legal/RuleReportRows.php): tax on sales, tax on purchases, credits and the balance, each line with the approved rule version it was worked out from and the steps to it, in exact decimals and the currency of the books. Purchases come back only under an approved rule, a rate that changed inside the period cuts it in two, and without an approved rule the report is refused with the reason. Seen on the running application on both clients with invented rules.
+
+*Tests.* `every_line_of_a_return_names_the_approved_rule_it_was_worked_out_from`, `without_an_approved_rule_the_report_is_refused_and_never_nought`, `tax_on_purchases_is_not_assumed_to_come_back`, `a_rate_that_changed_inside_the_period_cuts_it_in_two`, `a_credit_counts_once_it_is_approved_and_eligible`
+
+*Remaining.* Real rates come from a reviewed and approved rule pack. None is shipped.
 
 *Notes.* No tax calculation engine exists anywhere: ARCHITECTURE_AND_REUSE.md:1333 records that greps for calculate_tax, compute_tax, tax_due, statutory, vat_rate, applyRate and rateFor over backend/app return three hits, all docblock prose saying the opposite. Depends on §10's engine (M4) and §6/§7's approved versioned rules (M2). The fourteen existing tax reports are deliberately 'evidence, not interpretation' (tax_as_recorded methodology) and must stay separate from the computed statutory figure — M4's acceptance requires recorded and estimated tax be separated.
 
-**`R13.7` — M4 · `planned`**
+**`R13.7` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'sales_tax'; rows group by taxing jurisdiction with base and tax columns; a test asserts an entity in a VAT-only jurisdiction gets an explicit not-applicable answer rather than a zero row.
 
-*Remaining.* No sales-tax report exists and nothing answers 'not applicable' for an entity whose jurisdiction has no sales-tax regime.
+*Evidence.* The report `sales_tax` (app/Domain/Legal/Tax/SalesTaxByPlace.php) gives the base and the tax of each place that charges it, by the approved rule of that place. Where sales are taxed through value added tax it says it does not apply, and a sale nobody can place leaves the total open with the reason.
+
+*Tests.* `sales_tax_is_worked_out_for_each_place_that_charges_it`, `where_sales_are_taxed_through_value_added_tax_it_does_not_apply`, `a_sale_nobody_can_place_leaves_the_total_open`
+
+*Remaining.* Real rates of real places come from a reviewed and approved rule pack. None is shipped.
 
 *Notes.* Shares the §10 engine with R13.6 but needs a jurisdiction dimension VAT does not — place-of-supply per transaction, which is §14's analysis (M5). Keep it one report definition, not a second engine.
 
-**`R13.8` — M4 · `planned`**
+**`R13.8` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* report id 'corporate_tax'; a test asserts an adjustment with no approved rule version renders as 'unknown' and that the total is then not presented as a final liability.
 
-*Remaining.* No corporate-tax report exists; nothing computes accounting profit, adjustments, taxable income or a tax charge for a tax year.
+*Evidence.* The report `corporate_tax` (app/Domain/Legal/Tax/CorporateTaxComputation.php, app/Domain/Legal/Tax/TaxAdjustments.php) starts from the net profit of the metric registry and takes each adjustment under the approved rule it answers. One with no approved rule or no amount, and an approved one nobody answered, are unknown, and the total is then not called a final liability. The adjustments have a page of their own. Seen on the running application on both clients.
+
+*Tests.* `the_working_runs_from_the_profit_in_the_books_to_the_tax`, `an_adjustment_with_no_approved_rule_leaves_no_final_liability`, `an_approved_adjustment_nobody_answered_is_open_and_nought_answers_it`, `an_adjustment_taken_out_is_kept_with_who_took_it_out`
+
+*Remaining.* Real adjustments and rates come from a reviewed and approved rule pack. None is shipped.
 
 *Notes.* §35: 'Unknown is not compliant, missing is not zero.' The starting accounting profit must be read from FinanceMetrics::netProfit(), not recomputed.
 
-**`R13.9` — M5 · `partial`**
+**`R13.9` — M5 · `verified`**
 
-> Moved from `planned` (reconciliation).
+> Moved from `planned` (M5).
 
 *Acceptance.* report id 'related_party'; a test asserts a counterparty with no declared relationship record is absent from the report, and that a reader entitled to only one side of a relationship sees only the permitted side with no counterparty facts.
 
-*Evidence.* backend/app/Domain/Legal/LegalFactKey.php — LegalFactKey::RELATED_PARTY is a declared dated fact key (required name; optional relationship, country, identifier) stored on legal_entity_facts, which carries provenance, verified_by and effective_from/effective_to; backend/app/Domain/Reporting/Definition/ReportCatalogue.php and backend/app/Domain/Reporting/ReportExecutor.php are the shared report pipeline
+*Evidence.* The report `related_party` (app/Providers/Legal/RelatedDealingsRows.php, app/Providers/Legal/DeclaredParties.php) lists what was done in the period with the parties somebody declared and linked to a contact: the party, on what basis it is related, the kind, the document, the amount and its currency, with a total for each kind and each currency. Nobody is found by a name that looks alike. A register nobody filled in and what the list cannot cover are said in it. Seen on the running application on both clients.
 
-*Remaining.* No related-party report exists — ReportCatalogue declares only company, finance, sales, inventory, subscriptions, tax, quality and intelligence reports — and no transaction is ever joined to a declared related-party record, so nothing lists counterparty, relationship basis, transaction class, amount and currency for a period.
+*Tests.* `a_counterparty_nobody_declared_is_not_in_the_report`, `a_reader_of_one_side_is_told_nothing_of_the_other`, `the_dealings_of_each_party_stand_together`, `each_kind_is_added_up_by_itself_and_so_is_each_currency`, `a_register_nobody_filled_in_is_not_an_empty_list`
 
 *Notes.* Depends on §14's intercompany relationship records (M5), which do not exist. Do NOT source the relationship from App\Domain\Analytics\Kpi\IntercompanyTransfers — that matches mirrored bank legs (same amount, currency and accounting date) to eliminate double-counting in a combined reading, as FinanceMetrics.php:361-370 explains; it is a reconciliation heuristic, not a declaration of relationship, and the docblock already notes it misses pairs whose halves differ.
 
-**`R13.10` — M5 · `planned`**
+**`R13.10` — M5 · `verified`**
+
+> Moved from `planned` (M5).
 
 *Acceptance.* report id 'transfer_pricing'; the export carries the method and evidence-reference columns; a test asserts the module writes nothing to invoices, accounting_entry_lines or any mirror table.
 
-*Remaining.* Nothing exists: no transfer-pricing report, workpaper, pricing-method field or reviewer-note record anywhere in backend/app or backend/database/migrations; a repo-wide search for transfer_pricing or TransferPricing returns hits only inside docs/v4/REQUIREMENT_COMPLETION_MATRIX.md itself.
+*Evidence.* The report `transfer_pricing` (app/Providers/Legal/TransferPricingRows.php) reads the approved pricing files: the transactions each covers, the method its preparer stated, the evidence it names and the reviewer's note, and then the transactions no file covers. It writes nothing anywhere, and the conclusion about a price stays the preparer's. Seen on the running application on both clients.
+
+*Tests.* `the_file_carries_the_method_the_evidence_and_the_reviewers_note_as_columns`, `the_books_are_the_same_after_as_before`, `a_pricing_file_brings_its_method_its_evidence_and_its_reviewers_note`, `a_transfer_pricing_workpaper_changes_no_figure_in_the_books`
 
 *Notes.* §14 requires transfer-pricing workpapers 'without altering accounting or automatically shifting revenue'; §35 keeps Odoo strictly read-only. The arm's-length conclusion itself is a human judgement, not a computed figure.
 
-**`R13.11` — M4 · `planned`**
+**`R13.11` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* an export of kind 'annual_report' produces one bundle whose index names each included statement with the period, the rule-pack version and the snapshot it was built from; a test asserts a second run from the same snapshot produces the same figures.
 
-*Remaining.* No annual report pack exists, and none of the four statements it would bundle (balance sheet, P&L, cash-flow statement, governance facts pack) is built.
+*Evidence.* app/Providers/Legal/ClosingPackages.php makes an annual report of a closed year: the balance sheet, profit and loss, the cash flow and what is on record about the entity's governance (app/Domain/Legal/Closing/GovernanceFacts.php), with an index naming for each its days, the rule versions and the stored figures it was written from, and a copy to read. Less than a year is refused by name. Seen on the running application: made for a year in both languages, downloaded and opened.
+
+*Tests.* `an_annual_report_names_what_each_statement_was_made_from`, `part_of_a_year_is_not_an_annual_report`, `made_again_from_the_same_figures_it_is_the_same_package`, `the_copy_for_reading_is_the_same_tables_printed`
 
 *Notes.* Needs a bundle writer arm that does not exist: ReportWriter::write() is a three-arm match (csv/xlsx/pdf) that throws on anything else, and ARCHITECTURE_AND_REUSE.md:548-550 confirms no zip/ZipArchive in the Reporting module. Build the bundle arm once and share it with R13.12 and §12's evidence package — do not add a second file writer or a PDF library.
 
-**`R13.12` — M4 · `planned`**
+**`R13.12` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* an export of kind 'audit_package' regenerates identical figures from the stored snapshot on a second run; a test asserts the package contains no opinion wording and that reopening the period or changing the snapshot invalidates the package.
 
-*Remaining.* No audit package exists; grep for 'audit_package' over backend/app, database/migrations and routes returns nothing, and there is no stored period snapshot to reproduce one from.
+*Evidence.* The same builder makes the audit package of a period: the statements, the reconciliations, the calculation traces, the rule versions in force and the records behind them, from the stored figures. Made again it is the same file; once the period says something else it is marked as overtaken. It gives no opinion. Seen on the running application: made in both languages, downloaded and opened.
+
+*Tests.* `nothing_in_it_reads_as_an_opinion`, `a_package_is_marked_once_the_period_says_something_else`, `made_again_from_the_same_figures_it_is_the_same_package`, `it_names_every_record_it_rests_on`
 
 *Notes.* Overlaps §12's 'exportable, reproducible evidence packages including calculation traces, historical rule versions and underlying record references' — one implementation must serve both. §11 forbids claiming an audit opinion; §12 requires that reopening a period invalidates affected approvals.
 
-**`R13.13` — M4 · `planned`**
+**`R13.13` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a form-definition registry answers 'which forms exist for this authority and version' with effective dates; rendering a form whose field has no mapping marks that field 'unmapped' in both the rendered draft and the validation result, and blocks the form from being marked ready to file.
 
-*Remaining.* No form definitions exist: no table or class carries authority, country, form code, version and field list, and nothing renders an unmapped field.
+*Evidence.* app/Models/LegalFormDefinition.php and app/Domain/Legal/Filings/PublishedLibrary.php keep an authority's forms, version by version, each with the days it is used for and its fields; app/Domain/Legal/Filings/FormField.php fills a field from a figure, a fact on record or an answer. One that nothing fills is marked as such in the document and in what the filing still needs, and holds it. A version is approved whole and never edited after. Seen on the running application with invented forms.
+
+*Tests.* `the_registry_says_which_forms_an_authority_has_and_from_when_each_is_used`, `an_unmapped_field_is_marked_in_the_document_and_holds_the_filing`, `a_form_is_approved_whole_and_does_not_change_afterwards`, `describing_a_form_and_approving_one_are_two_permissions`
+
+*Remaining.* The real layouts and field codes of an authority are an outside prerequisite. None is shipped and none is invented.
 
 *Notes.* Synthetic form definitions are fully testable in a container; the real field codes, layouts and submission schemas per authority are an external prerequisite. Reuse §6's Country Builder jurisdiction/authority registry (migration 2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php already exists) rather than a filing-only authority table.
 
-**`R13.14` — M4 · `planned`**
+**`R13.14` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a saved custom-report definition replays correctly for a second reader with that reader's narrower scope; a test asserts a definition naming a withdrawn figure answers 'unrunnable' with the reason rather than silently dropping the figure.
 
-*Remaining.* No custom government report definition exists; app/Domain/Reporting/AdHocView.php and ReportAvailability.php provide the ad-hoc and named-reason machinery but nothing saves or replays a government-report definition.
+*Evidence.* app/Domain/Reporting/CustomReport.php: the figures, what they are split by, the days and the format, kept as a definition and answered for whoever opens it with their own companies and permissions. A figure that was withdrawn stops the report and is named; one the reader may not see is not named to them. Seen on the running application on both clients.
+
+*Tests.* `a_colleague_is_answered_for_their_own_companies`, `a_figure_that_was_withdrawn_stops_the_report_and_is_named`, `a_figure_a_reader_may_not_see_is_not_named_to_them`, `the_file_is_the_same_table_and_says_it_is_a_draft`
 
 *Notes.* Reuse the existing precedents rather than a new table: SavedReport / saved_analyses, WhatIfScenario::DEFINITION_VERSION plus ScenarioDefinition::fromRow()'s revalidate-and-report mechanism (ARCHITECTURE_AND_REUSE.md:2148), and the write-time company_ids / connection_ids / required_permissions re-check on read (:1619), whose withholding message is deliberately identical whatever the reason.
 
-**`R13.15` — M4 · `partial`**
+**`R13.15` — M4 · `tested`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* ReportWriter::write() still holds exactly one implementation per format and ReportExport remains the only export status vocabulary; a §13 export file carries the extended provenance block; the existing architecture and module-boundary tests still pass.
 
-*Evidence.* VERIFIED EXACTLY, every cited anchor: backend/app/Domain/Reporting/ReportWriter.php::write() at :38 is a three-arm match over 'csv' -> csv() :59, 'xlsx' -> xlsx() :100, 'pdf' -> pdf() :151 with a default that throws — one implementation per format, no second arm per format; provenance() at :579 exactly; safeCell() at :824 (via stringify() :762); csv() writes the UTF-8 BOM at :67 then '# '-prefixed provenance comment lines; xlsx() uses OpenSpout (XlsxWriter) and pdf() a headless Chromium via Symfony Process. Single-library constraint holds: composer.json:23 'openspout/openspout' is the only spreadsheet library and composer.json/composer.lock contain no dompdf/mPDF/TCPDF/PhpSpreadsheet. ReportRunner.php has run() :45, queue() :74, runView() :101; AuditLogger injected :34 with 'export.created' :180, 'export.cancelled' :202, 'export.failed' :225; Str::random(64) download token at :82 and :120, matching database/migrations/2026_01_01_000900_create_ops_tables.php:186 ($table->string('download_token', 64)->unique()); cancellation via backend/app/Domain/Reporting/ReportCancelled.php:16. backend/app/Models/ReportExport.php holds the whole status vocabulary (QUEUED/RUNNING/COMPLETED/FAILED/CANCELLED/EXPIRED, HOLDS_A_FILE, IN_FLIGHT) and is the ONLY export model — app/Models has no other *Export class and database/migrations has no second exports table, so 'the only export status vocabulary' holds today. ExportController::download() is at app/Http/Controllers/Api/V1/ExportController.php:302 and re-checks access held now (noLongerPermitted(), three distinct 403 reasons) before status :332 and expiry :338. Duplication-risk citations are exact: docs/v4/ARCHITECTURE_AND_REUSE.md:485 'A SECOND FILE WRITER' and :487 'A SECOND EXPORT ROW/LIFECYCLE'. GAPS — larger than the claim states. (1) Provenance is short of the requirement by THREE fields, not two: ReportMeta.php::build() :27-47 returns exactly locale/period/companies/currency/generated/synced, and provenance() :588-598 prints only Period, Companies, Currency, Generated, Data synced, plus free-text notes. No rule-pack version and no taxonomy version — and neither concept exists anywhere in the codebase (grep for rule_version|rule_pack|approved_rule|RulePack|xbrl|taxonomy over backend/app and backend/database returns nothing; database/migrations/2026_12_30_091000_the_jurisdiction_registry_public_legal_knowledge.php creates `jurisdictions` and `legal_authorities` with no version column), so this is new modelling, not a field to pass through. (2) The 'entity' the claim treats as already present is the WRONG entity: ReportMeta::build() :36-40 resolves App\Models\Company and prints Company::displayName(), i.e. Odoo companies. A §13 filing names a legal entity, and app/Models/LegalEntity.php, LegalEntityCompany.php, LegalEntityFact.php, LegalEntityRegistration.php are separate models with a separate scope (migration 2026_12_30_092000). The provenance block cannot name the filing entity today. (3) No §13 report definitions exist: ReportCatalogue.php holds 54 report ids, none of them balance sheet, P&L, trial balance, general ledger, related parties, transfer pricing, audit package or regulatory form (grep for those identifiers over backend/app returns only LegalFactKey.php:70 RELATED_PARTY, a fact key, not a report). (4) Scope note: MASTER_V4.md:122 (§13) also demands XML, JSON and XBRL/iXBRL export; write()'s three arms cover none of those, so R13.15 as worded covers only part of what §13 asks of the writer.
+*Evidence.* app/Domain/Reporting/ReportWriter.php is still the only writer, with one way to make each format, and app/Models/ReportExport.php the only lifecycle. app/Domain/Reporting/ReportMeta.php puts the period, the entity, the companies, the currency, the versions of the rules and the taxonomy on the file.
 
-*Remaining.* The single writer and the single export lifecycle exist but no §13 report is wired to them, and the provenance block carries period, companies and currency only — grep for 'rule_pack' and 'taxonomy' over app/Domain/Reporting returns nothing.
+*Tests.* `the_file_says_whose_it_is_and_which_rules_made_it`, `in_every_format_the_file_opens_as_the_figures_on_the_screen`, `a_spreadsheet_says_what_period_currency_and_sync_it_came_from`, `a_file_nobody_is_waiting_for_is_the_same_file`
 
 *Notes.* The three writers and the whole lifecycle exist and must be reused — ARCHITECTURE_AND_REUSE.md names 'a second file writer' (:485) and 'a second export row/lifecycle' (:487) as the two highest-cost duplication risks here. Missing: the §13 report definitions that feed them, and ReportMeta::build() returns only locale/period/companies/currency/generated/synced — no rule-pack or taxonomy version, which a filing read months later needs.
 
-**`R13.16` — M4 · `planned`**
+**`R13.16` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* ReportDefinition::FORMATS includes 'xml' and 'json' and ReportWriter::write() has an arm for each; a test asserts a generated file validates against its declared schema, and that a file failing validation marks the export failed rather than completed.
 
-*Remaining.* ReportWriter::write() is still a three-arm match on csv/xlsx/pdf (app/Domain/Reporting/ReportWriter.php:47-49); no xml or json arm exists, and no XSD or documented JSON schema is declared or validated against.
+*Evidence.* `xml` and `json` are formats of the one writer. app/Domain/Reporting/Files/ReportShape.php publishes the shape of each report as a schema, and the finished file is read back against it before the row may say completed; one that departs from it is thrown away and the export marked as failed. Amounts are written as text with their own decimals. Seen on the running application: a trial balance as XML and a balance sheet as JSON, downloaded and read.
+
+*Tests.* `an_xml_file_is_what_the_published_schema_says_it_is`, `a_json_file_is_what_the_published_schema_says_it_is`, `a_file_that_departs_from_its_shape_is_not_kept`, `the_checker_refuses_a_schema_it_cannot_check`
 
 *Notes.* Verified today: ReportWriter::write() throws InvalidArgumentException("Unsupported format '{format}'.") on anything but csv/xlsx/pdf, and ReportDefinition::FORMATS === ['csv','xlsx','pdf'] at ReportDefinition.php:56. ExportController::store() validates format with Rule::in(ReportDefinition::FORMATS), so the const and the match must grow in the same commit. Note the deliberate rule that numbers are written as TEXT in csv/xlsx so three-decimal dinar figures survive — xml/json must preserve scale the same way.
 
-**`R13.17` — M2 · `planned`**
+**`R13.17` — M2 · `verified`**
+
+> Moved from `planned` (M2).
 
 *Acceptance.* a taxonomy registry answers 'which taxonomy versions exist for this authority' with effective dates and status; a test asserts a taxonomy whose status is draft is refused by the generator with a named reason, and that a version is never substituted for another.
 
-*Remaining.* No taxonomy records exist at all — grepping backend/database/migrations and backend/app/Models for taxonom / linkbase / entry_point / xbrl returns nothing, and the only occurrence of the word in backend/app is a prose aside at RuleExpression.php:130.
+*Evidence.* app/Models/LegalTaxonomy.php and app/Models/LegalTaxonomyFile.php keep each version of an authority's taxonomy with its files, its entry point, the days it is used for and whether it was approved. A document is written in the approved version that was named, and never in another. Seen on the running application with an invented taxonomy.
+
+*Tests.* `a_document_is_written_in_the_version_that_was_named_or_not_at_all`, `only_the_parts_of_a_taxonomy_are_taken_in`, `describing_a_form_and_approving_one_are_two_permissions`
+
+*Remaining.* The published taxonomies themselves are an outside prerequisite.
 
 *Notes.* Nothing exists — grep for 'xbrl' across backend/, mobile/ and docs/ returns only the two gap entries in ARCHITECTURE_AND_REUSE.md (:245, :548). Placed in M2 because a published taxonomy is versioned jurisdiction knowledge with an approval gate, which is exactly M2's shape; it must use §6/§7's shared rule-approval primitive, not a taxonomy-only approval path. The taxonomy FILES themselves are an external prerequisite (see external blockers).
 
-**`R13.18` — M4 · `planned`**
+**`R13.18` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a mapping record exists per (taxonomy version, report figure, concept) with context, unit and decimals; a test asserts a figure with no mapping for the selected version blocks generation and is listed as unmapped, and that a mapping made for one version is not inherited by another.
 
-*Remaining.* No taxonomy concept mapping exists; grep for 'taxonomy' over backend/app returns only an unrelated mention in app/Domain/Legal/Rules/RuleExpression.php, and no table stores a mapping per taxonomy version.
+*Evidence.* app/Models/LegalTaxonomyMapping.php ties one figure to one concept of one version, with its context, unit, decimals and sign; app/Domain/Legal/Filings/TaxonomyLibrary.php refuses one the taxonomy's own files do not allow. Carrying the names over to a new version is an act somebody takes, and a figure without a name in the version used is listed and stops the document. Seen on the running application.
+
+*Tests.* `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `a_mapping_has_to_fit_what_the_taxonomy_declares`, `a figure is given one of the names its own kind can have, and the rest is carried over`
 
 *Notes.* The owner names Mapping as its own requirement alongside Taxonomies and Validation. Sign convention matters: the spec requires exact decimal arithmetic, and the repository's convention is BigDecimal money with per-currency scale (see the migration 'convert money without a division postgres chooses the scale of').
 
-**`R13.19` — M4 · `planned`**
+**`R13.19` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* xbrl and ixbrl appear in the format vocabulary; a generated instance's facts, contexts and units correspond one-for-one with the mapping records; a test asserts the iXBRL document renders the same figures as the PDF of the same report for the same period.
 
-*Remaining.* No XBRL or iXBRL generation exists; grep for 'xbrl' and 'ixbrl' over backend/app, database/migrations, routes, backend/resources/js and mobile/lib returns nothing.
+*Evidence.* app/Domain/Reporting/Files/XbrlDocument.php writes the instance and the readable page with the facts in it from app/Domain/Legal/Filings/InstanceFacts.php, which supplies nothing the mapping does not state. Each mapped figure is reported once, and the readable page holds the figures of the printed document.
+
+*Tests.* `an_instance_reports_each_mapped_figure_once`, `the_readable_document_holds_the_same_figures_as_the_printed_one`
 
 *Notes.* Only meaningful together with R13.20 — an unvalidated instance must never be offered or labelled as a filing. Both formats are new ReportWriter arms plus FORMATS entries, like R13.16.
 
-**`R13.20` — M4 · `planned`**
+**`R13.20` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* an instance with a deliberate calculation-linkbase breach is marked invalid naming the rule that failed; the stored artifact carries the validator name and version; a test asserts an artifact with no validation result cannot be marked ready to file and is never labelled valid XBRL.
 
-*Remaining.* No instance document exists to validate, no validator is integrated, and nothing records a validator name, version or result.
+*Evidence.* app/Domain/Legal/Filings/InstanceCheck.php reads the finished bytes back beside the taxonomy and names the rule a document breaks, a sum that does not add up among them. app/Domain/Legal/Filings/TaxonomyValidator.php is where a maintained validator goes, with its name and version kept beside the document; app/Domain/Legal/Filings/NoTaxonomyValidator.php is what is installed, so a document nothing was found wrong with says it was not validated, is never called valid and cannot be made ready to file.
+
+*Tests.* `a_sum_that_does_not_add_up_makes_the_document_invalid`, `without_a_maintained_validator_nothing_is_called_valid`
+
+*Remaining.* A maintained validator is an outside prerequisite. The contract is there and nothing is installed behind it.
 
 *Notes.* Spec §13 forbids labelling an arbitrary XML file as valid XBRL. If no maintained validator can run in the container, the artifact must report 'not validated' rather than 'valid' — silence is not a pass.
 
-**`R13.21` — M4 · `planned`**
+**`R13.21` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a filings table and model exist with a non-nullable company_id and the CompanyScoped trait; the status vocabulary is public consts on that one model; an isolation test proves no cross-company and no cross-connection read, including in group mode and for standalone and planned entities.
 
-*Remaining.* No filing register exists; grep for 'filing_register' over backend/app, database/migrations and routes returns nothing, and there is no filing status vocabulary class.
+*Evidence.* app/Models/LegalFiling.php: one filing for one duty, one authority and one period, from one set of books, with its states declared on that class and the files made for it (app/Models/LegalFilingArtifact.php). It is read only by somebody who reaches both the entity and the books, whichever way they reach it. Seen on the running application on both clients.
+
+*Tests.* `a_filing_is_opened_for_a_duty_with_an_authority_that_can_take_it`, `a_filing_stays_with_its_own_books`, `a_filing_stays_with_its_entity_when_the_books_leave_it`, `the_scope_is_the_only_filter_the_query_needs`, `a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity`, `every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was`
 
 *Notes.* Must NOT become a second export row: report_exports stays the artifact lifecycle, and the filing is the obligation-side record that points at report_exports rows (ARCHITECTURE_AND_REUSE.md:487 records that a parallel compliance_exports table with its own status column and pruner is how a vocabulary drifts and files are retained for ever). One class owns the vocabulary, per the ReportExport precedent where three files once each believed in a different one.
 
-**`R13.22` — M4 · `planned`**
+**`R13.22` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* running the prune command leaves a filing-held export's file in place with its status unchanged; a test seeds an export older than the retention window attached to a filing and asserts the bytes and the status survive, while an ordinary export of the same age is still pruned.
 
-*Remaining.* The 48-hour pruner exists (app/Console/Commands/PruneExports.php, premier.exports.retention_hours default 48) but it has no exemption mechanism, and there are no filing artifacts whose bytes would be preserved.
+*Evidence.* A file a filing rests on is held (backend/database/migrations/2027_02_01_092000_an_export_says_what_it_is_and_whether_it_is_kept.php), and app/Console/Commands/PruneExports.php passes it over; an ordinary one of the same age is still removed. The hash of the bytes is on the row.
+
+*Tests.* `a_document_of_a_filing_is_kept_when_an_ordinary_export_is_cleared_away`, `a_held_file_outlives_the_retention_window_and_an_ordinary_one_does_not`
 
 *Notes.* Direct conflict with existing behaviour, verified today: app/Console/Commands/PruneExports.php reads premier.exports.retention_hours (48, config/premier.php:140) and at :48-60 deletes the file and sets status EXPIRED with file_path null for every qualifying row, with no hold check; ARCHITECTURE_AND_REUSE.md:515-516 confirms no legal_hold, hold_until, retain_until or retention_policy column exists anywhere in app/ or database/. Extend that one loop with a hold check — do not write a second pruner.
 
-**`R13.23` — M4 · `planned`**
+**`R13.23` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* amending a filing creates a new row carrying a supersedes reference and a reason, leaving the prior row intact; a test asserts the original artifact is still downloadable after the amendment and that the register lists both.
 
-*Remaining.* No filing exists, so no amendment versioning, supersession link or reason is recorded; grep for 'filing_version' over backend/app and database/migrations returns nothing.
+*Evidence.* An amendment is another filing that names the one it replaces and why; the first keeps its documents, its state and what was heard back, and the register lists both. Seen on the running application.
+
+*Tests.* `an_amendment_is_another_filing_and_the_first_one_stays_as_it_was`, `a filing that was handed in is amended with a reason, and the new version is opened`, `it is amended with a reason, and the new version is opened`
 
 *Notes.* No versioning or supersession primitive exists for stored artifacts: ARCHITECTURE_AND_REUSE.md:510 records that greps for legal_hold, immutab, tamper, write_once, supersede, document_version and versioned find only CarbonImmutable imports, SubscriptionState::SUPERSEDED and definition_version columns that the migration explicitly says mean the shape of a stored configuration, not a user's revision.
 
-**`R13.24` — M4 · `planned`**
+**`R13.24` — M4 · `tested`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* an approval row carries the artifact hash; regenerating the artifact after approval marks the approval stale and returns the filing to not-approved; a test asserts a filing cannot reach 'approved' with a hash that does not match the stored artifact.
 
-*Remaining.* No content hash of rendered bytes is computed or stored anywhere, and there is no filing review or approval record to bind to an artifact.
+*Evidence.* app/Domain/Legal/Filings/FilingApproval.php binds a review and an approval to the hash of one document, worked out from the file as it lies in storage each time it matters (app/Domain/Legal/Filings/FilingDecision.php), and to the figures behind it. Making the document again, or figures that move, takes the approval away and the filing back to a draft.
+
+*Tests.* `an_approval_names_the_file_it_was_given_to`, `making_the_document_again_takes_the_approval_away`, `a_file_that_is_not_the_one_that_was_made_cannot_be_approved`, `figures_that_moved_send_an_approved_filing_back`
 
 *Notes.* Must be built on the shared approval primitive M1 owes ('approval primitives'), not a filing-only workflow: §2 forbids a legal-only workflow engine and ARCHITECTURE_AND_REUSE.md:2335/:2396-2399 record that the only propose-decide state machines today are PlanningAssumptionLog over cash_flow_assumptions (one company, one amount, one date, no assignee, no stages, same user may approve their own row) and Intelligence\Reorder\DecisionLog; a third would be the clearest avoidable duplication in the inventory. The hashing primitive of the right algorithm and column width already exists (:131).
 
-**`R13.25` — M4 · `planned`**
+**`R13.25` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a submission row holds submission_reference, the receipt artifact, the outcome and the outcome reason; a test asserts the outcome can be set only from recorded authority evidence or an authorised person's manual entry marked as such, and never by an export completing or a job finishing.
 
-*Remaining.* No submission attempt record exists; nothing stores an authority reference id, acknowledgement receipt, acceptance or rejection outcome or its timestamp.
+*Evidence.* app/Models/LegalFilingSubmission.php keeps each attempt: the authority's reference, the receipt as a file, what was decided with the authority's own reason and when, and where that was learned. app/Domain/Legal/Filings/FilingSubmissions.php is the only place a filing becomes submitted, accepted or rejected, and what somebody was only told stays marked as that. Seen on the running application on both clients.
+
+*Tests.* `a_submission_somebody_made_is_written_down_with_its_reference_and_receipt`, `what_the_authority_decided_is_recorded_with_where_it_was_learned`, `what_somebody_was_only_told_stays_marked_as_that`, `only_a_recorded_submission_can_say_submitted`
 
 *Notes.* Manual entry is the normal path while electronic submission is disabled: a filer who files on an authority portal records the reference and uploads the receipt. Receipt uploads need the document intake of §22 — note that image files are currently refused outright at the door with reason no_text_recognition (ARCHITECTURE_AND_REUSE.md:61-63), so a photographed receipt cannot be ingested until that list changes.
 
-**`R13.26` — M4 · `planned`**
+**`R13.26` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* the class is a public const vocabulary on one class; every §13 export row carries it and every rendered PDF, Excel and CSV shows it in the header; a test asserts an artifact cannot be classed 'official accepted submission' without a recorded acceptance from R13.25.
 
-*Remaining.* The five-class artifact vocabulary does not exist; app/Domain/Reporting/Definition/ReportDefinition.php declares only KIND_ANALYSIS and KIND_RECORDS, and no class is carried on a stored row or printed on a rendered file.
+*Evidence.* app/Domain/Support/ArtifactClass.php names the five kinds. Every export row carries one and every file says it at its head; a draft says on each page and each sheet that nothing was sent; and a file is called an accepted submission only once the acceptance is on record. Seen on the running application, in the list of files and in files made there.
+
+*Tests.* `every_file_says_what_it_is_and_the_row_carries_the_same`, `every_document_says_it_is_a_draft_and_that_nothing_was_sent`, `every_printed_page_and_the_sheet_say_it_is_a_draft`, `no_file_is_called_an_accepted_submission_without_its_acceptance`
 
 *Notes.* The existing tax reports already draw the related line in prose — tax_as_recorded's methodology says 'This is evidence, not interpretation' — but nothing structural carries a class. §35: 'a draft is not a filing.'
 
-**`R13.27` — M4 · `partial`**
+**`R13.27` — M4 · `verified`**
+
+> Moved from `partial` (M4).
 
 *Acceptance.* a §13 report whose period has no approved rule version, or whose taxonomy mapping is incomplete, returns its columns with zero rows and a bilingual reason through the existing unavailable path, and its exported file carries that reason as a note row rather than being empty.
 
-*Evidence.* VERIFIED EXACTLY: backend/app/Domain/Reporting/ReportExecutor.php:61 is `$availability = $this->availability->check($report->requires);` and :82 is `private function unavailable(...)`, which returns the report's own columns, `'rows' => []` and `'totals' => (object) []` — never an error and never a misleading populated table; meta() :554-556 carries 'available', 'unavailable_reason' and 'unavailable_reason_ar', so the API answer IS bilingual. Definition/ReportDefinition.php:92 is `public readonly array $requires = []`. ReportFile.php:80 runs the same check and :84-93 yields a single 'note' column (header 'Note'/'ملاحظة') whose one row is the locale-selected reason, so an unavailable export is a file that says why rather than an empty file. ReportAvailability::check() DOES name a reason per missing input: :65-68 implodes $reasons[$m]['en'] / ['ar'] across every entry of $missing, and reasons() :172+ carries all 19 keys in both languages. REFUTATIONS the claim's notes do not account for. (1) The missing pieces are NOT merely 'availability keys' — the gate is structurally period-blind and cannot express three of the four V4 conditions. Definition/ReportAvailability.php:52 `check(array $requirements)` and :93 `resolve(string $requirement)` receive no period, no filters and no entity; the cache key :85-89 is requirement + sorted company ids + KpiCacheVersion with TTL 300 (:41), so a period-dependent answer would be cached across periods and returned wrong. The class docblock :33-36 rules this out in terms: 'A requirement is about *existence*, never about the reporting period. "No orders in the last 7 days" is a real, correct, empty report.' Of the four V4 conditions in the notes, 'an approved rule version is in force for this period' and 'the period snapshot is still valid' are period-scoped and 'the required evidence is attached' is per-filing — only mapping completeness is existence-shaped. Delivering these means widening check()/resolve() and the cache key, not appending match arms. (2) Scope is by Odoo company, not legal entity: ReportAvailability is constructed with App\Domain\Access\CompanyContext (:45) and resolve() narrows on $this->companies->ids(); §13 filings are per LegalEntity (app/Models/LegalEntity.php, LegalEntityCompany.php), so the gate answers for the wrong unit. (3) resolve()'s `default => throw new \InvalidArgumentException("Unknown availability requirement ...")` (:166) means a §13 report shipped with a key absent from resolve() raises exactly the error the requirement forbids — adding keys is a hard prerequisite, not a refinement. (4) The cited exemplar is a DIFFERENT mechanism and is monolingual at row level: ReportCatalogue.php:488-517 declares financial_summary with NO `requires:` argument, so it never passes through ReportAvailability at all; its per-figure reasons come from App\Domain\Analytics\Support\Unavailable. Metric::jsonSerialize() (app/Domain/Analytics/Support/Metric.php:142-145) publishes both detail and detail_ar, but Definition/RecordSource.php:1081 copies only `'reason' => $metric['detail'] ?? null` and drops detail_ar (no occurrence of detail_ar anywhere in RecordSource.php), and the column is declared `ReportColumn::text('reason', ...)` at ReportCatalogue.php:512 rather than localisedText — the file's own comment at :499-501 notes text defaults to localised: false. So the report cited as the bilingual pattern prints English-only reasons to an Arabic reader. Prior art for keeping the bilingual lists honest exists at tests/Architecture/UnavailableReasonCoverageTest.php (reflects Unavailable's constants against en.js, ar.js and the handset's two strings.dart tables).
+*Evidence.* A report that lacks an approved rule, a name in the taxonomy, a figure or its evidence answers with its columns, no rows and the reason in both languages, and its file carries the same reason. An unavailable figure stops a filing's document instead of becoming nought (app/Domain/Legal/Closing/FilingDraft.php). Seen on the running application.
 
-*Remaining.* The bilingual named-reason machinery exists for V1–V3 reports, but there is no §13 report whose evidence or mapping completeness it could gate.
+*Tests.* `without_an_approved_rule_the_report_is_refused_and_never_nought`, `a_figure_without_a_name_in_this_version_is_listed_and_stops_the_document`, `an_unavailable_figure_blocks_the_export`, `a_file_with_nothing_in_it_says_why`, `a_report_that_cannot_be_drawn_says_why_in_the_same_shape`
 
 *Notes.* The mechanism exists and the §13 reports must use it rather than inventing a second gate; what is missing are availability keys for the V4 conditions — 'an approved rule version is in force for this period', 'every fact is mapped for this taxonomy version', 'the period snapshot is still valid', 'the required evidence is attached'.
 
-**`R13.28` — M4 · `planned`**
+**`R13.28` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* under default configuration every submission endpoint refuses with a named bilingual reason and no outbound request is attempted; a test asserts that completing an export leaves the filing in 'draft', and a code search asserts no path sets 'submitted' or 'accepted' from an export or job event.
 
-*Remaining.* No configuration flag for external submission exists, there is no per-submission approval, and there is no §13 artifact or filing status — only the legal.approve_actions permission and tests/Architecture/ExternalActionBoundaryTest.php, which asserts that today zero legal routes read as outward acts.
+*Evidence.* app/Domain/Legal/Filings/SubmissionGate.php is the one door, shut as shipped: the setting `external_submission` is off, and opening it also takes `legal.approve_actions`, an address confirmed and allowed, a connection, an approved document and an approval of that one sending, which is spent before the bytes leave. Everything missing is named. Making, downloading or approving a file changes no state. Seen on the running application: every way of sending refuses and says why.
+
+*Tests.* `as_shipped_every_way_of_sending_refuses_and_says_why`, `what_is_missing_is_named_one_by_one`, `a_finished_document_leaves_the_filing_where_it_was`, `only_a_recorded_submission_can_say_submitted`, `an_approval_of_sending_goes_with_the_document_it_was_given_for`
 
 *Notes.* The permission key already exists and is catalogued: Permissions::LEGAL_APPROVE_ACTIONS = 'legal.approve_actions' at app/Domain/Access/Permissions.php:416, catalogued at :569 as 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it', and migration 2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php puts the key on a deployed database. The flag, the refusal path and the payload-bound approval binding are not built. §35: 'A local draft is never submitted or accepted merely because it was exported.'
 
-**`R13.29` — M4 · `planned`**
+**`R13.29` — M4 · `verified`**
+
+> Moved from `planned` (M4).
 
 *Acceptance.* a connector registry lists authorities with state 'no verified endpoint'; a test asserts no connector can make an outbound request without a verified endpoint record, a host approval and an explicit approval, and that a mock connector exercises the entire local workflow with no network access.
 
-*Remaining.* No connector interface for filing APIs exists: no authority endpoint record, no submit/poll/receipt workflow, no connection state, and no local render-validate-approve-record workflow, because nothing renders or validates a filing.
+*Evidence.* app/Domain/Legal/Filings/FilingConnector.php is what a connection to an authority has to do, app/Domain/Legal/Filings/FilingConnectors.php lists them (none is shipped) and app/Domain/Legal/Filings/FilingEndpoints.php keeps the addresses, each confirmed with where that was seen and allowed separately. The whole of the local work runs without one, and a stand-in connection takes a filing all the way in the tests with no network. No answer is not a submission. Seen on the running application: every authority with how far a connection has come.
+
+*Tests.* `every_authority_is_listed_with_how_far_a_connection_has_come`, `a_filing_goes_out_once_on_an_approval_of_its_own`, `no_answer_is_not_a_submission`, `as_shipped_every_way_of_sending_refuses_and_says_why`
+
+*Remaining.* A connection to a real authority needs its address, its credentials and its agreement, all from outside.
 
 *Notes.* Reuse the existing outbound precedents rather than inventing one: HostGuard's SSRF guard with request-time DNS re-resolution plus per-connection HostApprovals and the odoo_host_approvals row (app/Domain/Odoo/Support/HostGuard.php, app/Domain/Odoo/HostApprovals.php), and AiProvider's approved_at/approved_by with OutboundPolicy's fail-closed ceiling (an unknown ceiling refuses outright, nothing is silently downgraded). tests/Architecture/LayeringTest.php restricts which layers may make an outbound request, so the connector needs its own row in ModuleBoundaryTest::BOUNDARIES and in the ARCHITECTURE.md §2 table. Actually enabling a connector against a real authority is externally blocked — see external blockers.
 
-**`R13.30` — M9 · `planned`**
+**`R13.30` — M9 · `verified`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* exactly one legal main-menu entry exists; the Vue route set and the Flutter screen set each reach every filings page behind declared permission keys; router.test.mjs still asserts exactly one permissionGuard and that every declared key parses out of Permissions.php; existing /reports and /exports deep links still resolve.
+
+*Evidence.* `filings` is a page of the one legal centre on both clients: the register, one filing with what it still needs, its documents, its signatures and what the authority said, the reports, reports put together here, and the adjustments (backend/resources/js/pages/legal/FilingsPage.vue, backend/resources/js/pages/legal/FilingPage.vue, mobile/lib/ui/screens/legal/filings_screen.dart, mobile/lib/ui/screens/legal/filing_screen.dart). It opens the existing report centre and list of files. Describing forms, taxonomies and addresses stays at a desk, and the handset says so. Seen on the running application in both languages and themes, on a desktop and on a phone.
+
+*Tests.* `the next filing to hand in leads, and every other says where it stands`, `a filing says what it still needs, with a way to each thing, and then what it says`, `the reports say what kind of document each is, and open in the report centre over these books`, `every page the center lists is a route of the center, and every route of it is listed`, `every declared permission is one the server catalogue defines`, `says what it needs with a way to each thing, and then what it says`
 
 *Notes.* Surface the existing reports and exports screens with deep links rather than re-authoring them — ReportsPage.vue and ExportsPage.vue, mobile/lib/ui/screens/reports_screen.dart and exports_screen.dart exist today, and ARCHITECTURE_AND_REUSE.md:1322 names 'a parallel tax report catalogue or navigation' as a duplication risk (fourteen tax reports already exist with bilingual methodology, availability gates and drilldowns). Caveat at :2936: ScopePill renders nothing when the route path starts with /admin, so filing configuration must not live under /admin/legal/*.
 
 **`R13.31` — M10 · `externally blocked`**
 
 *Acceptance.* the taxonomy registry shows a certification state per version with the validated representative filings recorded as evidence; a test asserts an uncertified taxonomy or form cannot be presented as supported in any API response or screen.
+
+*Evidence.* What the platform can hold is here. Each version of a form or a taxonomy says that nobody has proven it until an authority accepted a filing made with it and that answer is on record (app/Domain/Legal/Filings/PublishedProof.php, backend/database/migrations/2027_02_01_097000_a_published_version_is_proven_by_a_filing_its_authority_accepted.php), and for a taxonomy only where a maintained validator had found the document valid. Both lists and both pages say it, with the filings behind it for whoever may open them. A form was seen going from the one to the other on the running application; the taxonomy's half and the three tests have not been run.
+
+*Tests.* `a_form_is_proven_only_by_what_its_authority_accepted`, `an_acceptance_somebody_was_only_told_of_proves_no_form`, `a_taxonomy_is_proven_by_a_valid_document_that_was_accepted`
+
+*Remaining.* The authorities' own taxonomy files, representative filings of theirs and a maintained validator all come from outside. Until they are here no format is proven, and every one says so.
 
 *Notes.* Needs each authority's real taxonomy files and representative filings, which cannot be obtained or lawfully exercised in a container. Spec §13: do not claim a taxonomy is supported without validating representative filings. Spec §34: country added does not mean country certified, and real legal-source coverage is recorded separately from software feature coverage. §35: a mock test is not a real-country verification.
 
