@@ -43,9 +43,12 @@ final class CrossBorderSentencesTest extends TestCase
         self::assertSame([], array_values(array_diff($reasons, array_keys($said['reasons']))), 'a reason has no sentence');
         self::assertSame([], array_values(array_diff($problems, array_keys($said['problems']))), 'a refusal has no sentence');
 
-        foreach (['reasons', 'problems', 'notes'] as $group) {
+        foreach (['reasons', 'problems', 'notes', 'ledgers'] as $group) {
             foreach (array_keys($said[$group]) as $key) {
-                self::assertMatchesRegularExpression("/['.]{$key}'/", $code, "nothing says {$group}.{$key}");
+                // What is said of either side is put together from the side and the rest of the key.
+                $word = (string) preg_replace('/^(ours|theirs)_/', '_', (string) $key);
+
+                self::assertMatchesRegularExpression("/['.]{$word}'/", $code, "nothing says {$group}.{$key}");
             }
         }
     }
@@ -85,10 +88,11 @@ final class CrossBorderSentencesTest extends TestCase
         return $found;
     }
 
+    /** Less the matcher, whose words are labels beside a row and are worded by each client. */
     private function code(): string
     {
         $files = [
-            ...glob(app_path('Domain/Legal/CrossBorder/*.php')) ?: [],
+            ...array_diff(glob(app_path('Domain/Legal/CrossBorder/*.php')) ?: [], [app_path('Domain/Legal/CrossBorder/IntercompanyMatching.php')]),
             // Asks three of the same questions, and is answered in the same sentences.
             app_path('Domain/Legal/Tax/TaxStanding.php'),
             ...glob(app_path('Http/Controllers/Api/V1/Legal/Legal{Crossing,Presence,RelatedParty,Intercompany,Arrangement,Treaty,TransferPricing}Controller.php'), GLOB_BRACE) ?: [],

@@ -77,6 +77,11 @@ class AuditLogger
         'legal.closing_period_reopened',
         'legal.closing_document_downloaded',
         'legal.closing_package_downloaded',
+
+        // Two of the owner's businesses may now be read side by side, or no longer. Either is a
+        // change in who can see what, and nobody's own permissions were touched to make it.
+        'legal.intercompany_relationship_approved',
+        'legal.intercompany_relationship_revoked',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}
