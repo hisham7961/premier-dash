@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -31,11 +32,14 @@ final class ScenarioVocabulary
         'classification_code' => ['names' => [SuppositionName::CLASSIFICATION_CODE], 'facts' => []],
     ];
 
-    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
+    public function __construct(
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
+        private readonly ActivityNames $activities = new ActivityNames,
+    ) {}
 
     /**
      * @param  list<int>  $jurisdictionIds
-     * @return array<string, list<array{code: string, jurisdiction_ids: list<int>, named_by: list<string>}>>
+     * @return array<string, list<array{code: string, label: string, label_ar: string, jurisdiction_ids: list<int>, named_by: list<string>}>>
      */
     public function for(array $jurisdictionIds, string $asOf): array
     {
@@ -61,13 +65,17 @@ final class ScenarioVocabulary
             }
         }
 
-        return array_map(static function (array $codes): array {
+        $called = $this->activities->of(array_map(strval(...), array_keys($found['activity_codes'])));
+
+        return array_map(static function (array $codes) use ($called): array {
             ksort($codes);
             $rows = [];
 
             foreach ($codes as $code => $where) {
                 $rows[] = [
                     'code' => (string) $code,
+                    'label' => $called[$code]['en'] ?? (string) $code,
+                    'label_ar' => $called[$code]['ar'] ?? (string) $code,
                     'jurisdiction_ids' => array_values($where['jurisdiction_ids']),
                     'named_by' => array_values($where['named_by']),
                 ];

@@ -30,7 +30,7 @@ final class RecordedRules implements RuleSource
 
         $this->held = LegalRuleVersion::query()
             ->whereIn('id', array_values(array_unique($ids)))
-            ->with(['rule.pack', 'packVersion.pack', 'sourceVersions'])
+            ->with(['rule.pack', 'packVersion.pack', 'sourceVersions.source.authority'])
             ->get()
             ->keyBy(static fn (LegalRuleVersion $v): int => (int) $v->id)
             ->all();

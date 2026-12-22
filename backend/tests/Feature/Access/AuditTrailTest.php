@@ -323,6 +323,36 @@ final class AuditTrailTest extends TestCase
         self::assertSame(3, AuditLog::query()->whereIn('action', [CheckAuditTrail::FOUND_WHOLE, CheckAuditTrail::FOUND_CHANGED])->count());
     }
 
+    /** Who was given which company is what the trail is read for, and it is no column of the account. */
+    #[Test]
+    public function what_somebody_was_given_is_on_the_trail_beside_what_they_had_before(): void
+    {
+        $colleague = $this->userWith([Permissions::LEGAL_VIEW], [$this->one->id]);
+        $this->actingAs($this->userWith([], [], true));
+        $change = fn (array $to) => $this->patchJson("/api/v1/admin/users/{$colleague->id}", $to)->assertOk();
+        $said = fn (string $act): array => AuditLog::query()->where('action', $act)->where('subject_id', (string) $colleague->id)->orderBy('id')->get()
+            ->map(static fn (AuditLog $entry): array => $entry->context)->all();
+
+        $change(['company_ids' => [$this->two->id, $this->one->id]]);
+        $change(['company_ids' => [$this->two->id]]);
+        self::assertEquals([
+            ['before' => [$this->one->id], 'after' => [$this->one->id, $this->two->id]],
+            ['before' => [$this->one->id, $this->two->id], 'after' => [$this->two->id]],
+        ], $said('admin.company_access_changed'));
+
+        $before = $colleague->permissionOverrides()->get()->mapWithKeys(static fn ($permission): array => [$permission->key => (bool) $permission->pivot->granted])->all();
+        $change(['permission_overrides' => [['key' => Permissions::SALES_VIEW, 'granted' => true], ['key' => Permissions::LEGAL_VIEW, 'granted' => false]]]);
+        self::assertEquals(
+            [['before' => $before, 'after' => [Permissions::LEGAL_VIEW => false, Permissions::SALES_VIEW => true]]],
+            $said('admin.permissions_changed'),
+        );
+
+        // The form sends everything it shows, so most of what arrives is what was there already.
+        $change(['name' => 'Another Name', 'company_ids' => [$this->two->id], 'permission_overrides' => [['key' => Permissions::LEGAL_VIEW, 'granted' => false], ['key' => Permissions::SALES_VIEW, 'granted' => true]]]);
+        self::assertCount(2, $said('admin.company_access_changed'));
+        self::assertCount(1, $said('admin.permissions_changed'));
+    }
+
     #[Test]
     public function the_trail_is_read_under_the_same_grants_as_the_records_it_is_about(): void
     {

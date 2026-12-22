@@ -8,6 +8,9 @@ use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\LegalAuthority;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalSourceVersion;
 
 /**
  * How one line of a scenario's answer is written, whatever type of scenario it came from.
@@ -77,7 +80,31 @@ final class ScenarioEntries
     /** @return array<string, mixed> */
     public static function cite(RuleReading $reading): array
     {
-        return RuleCitation::of($reading->rule, $reading->version, $reading->jurisdictionId);
+        return [
+            ...RuleCitation::of($reading->rule, $reading->version, $reading->jurisdictionId),
+            'issued_by' => self::issuersOf($reading->version),
+        ];
+    }
+
+    /**
+     * The authorities whose texts a rule was read from, as whoever recorded each text named them.
+     *
+     * @return list<array{authority_id: int, name: string, name_ar: string|null}>
+     */
+    private static function issuersOf(LegalRuleVersion $version): array
+    {
+        return $version->sourceVersions
+            ->map(static fn (LegalSourceVersion $text): ?LegalAuthority => $text->source?->authority)
+            ->filter()
+            ->unique('id')
+            ->sortBy('id')
+            ->map(static fn (LegalAuthority $authority): array => [
+                'authority_id' => (int) $authority->id,
+                'name' => (string) $authority->name,
+                'name_ar' => $authority->name_ar,
+            ])
+            ->values()
+            ->all();
     }
 
     /**
@@ -209,7 +236,8 @@ final class ScenarioEntries
             return true;
         }
 
-        foreach ($reading->declared as $name => $spec) {
+        // As approved: an answer the author gave takes the place of the fact the rule asks for.
+        foreach ($reading->version->inputs ?? [] as $name => $spec) {
             if (in_array($name, [SuppositionName::HAS_RELATED_PARTY_DEALINGS, SuppositionName::RELATED_PARTY_VALUE], true)) {
                 return true;
             }

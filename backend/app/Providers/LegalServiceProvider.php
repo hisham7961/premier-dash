@@ -9,7 +9,10 @@ use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
+use App\Domain\Business\Profiles\ActivityRegistry;
+use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
@@ -32,6 +35,7 @@ use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
 use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Notifications\LegalNotices;
+use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -40,6 +44,7 @@ use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
+use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use Illuminate\Contracts\Foundation\Application;
@@ -71,6 +76,12 @@ class LegalServiceProvider extends ServiceProvider
             static fn (array $companyIds): ?string => $app->make(ProvenanceLine::class)->troubleWith($companyIds),
         ));
 
+        // A rule compares the codes of the business profiles, whose names the legal module may not read.
+        $this->app->bind(ActivityNames::class, static fn (): ActivityNames => new ActivityNames(array_map(
+            static fn (BusinessActivity $one): array => ['en' => $one->label, 'ar' => $one->labelAr],
+            ActivityRegistry::all(),
+        )));
+
         // One search box. The legal records join it here, because neither module may name the other.
         $this->app->bind(GlobalSearch::class, static fn ($app): GlobalSearch => new GlobalSearch([
             'legal' => $app->make(LegalSearch::class)->definitions(...),
@@ -95,6 +106,7 @@ class LegalServiceProvider extends ServiceProvider
         $this->app->bind(ClosingSnapshot::class, BooksSnapshot::class);
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
+        $this->app->scoped(LegalReports::class, LegalReportRows::class);
 
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);

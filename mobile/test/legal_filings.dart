@@ -70,6 +70,7 @@ Map<String, dynamic> filingRegister(
     'current_page': 1,
     'last_page': 1,
     'books_not_shown': <String>[],
+    'books_closed': 0,
     'sending_is_open': false,
     'disclaimer': sentToNobody,
     'statuses': [

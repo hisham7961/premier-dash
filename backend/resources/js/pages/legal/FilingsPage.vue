@@ -36,8 +36,8 @@ const auth = useAuthStore();
 const router = useRouter();
 const { entityId } = useLegalEntity();
 
-const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status']);
-const { meta, rows, filters, resource } = register;
+const register = useLegalList((entity, params, signal) => api.list(entity, params, signal), ['status'], ['place']);
+const { meta, rows, filters, resource, viewed } = register;
 
 const said = (row, key) => inLocale(row, key, locale.value);
 const page = (row) => ({ name: 'legal.filing', params: { filing: row.id } });
@@ -56,6 +56,9 @@ const facts = computed(() => [
 
 /* ── The register ──────────────────────────────────────────────────────────────────────── */
 
+const none = computed(() => rows.value.length === 0 && !filters.status);
+/** Filings are kept with the books: some of this entity's may be there and not be this reader's. */
+const closed = computed(() => (meta.value?.books_closed ?? 0) > 0);
 const several = computed(() => new Set(rows.value.map((row) => row.company_id)).size > 1);
 const columns = computed(() => [
     { key: 'what', label: t('legal.filing.what'), primary: true },
@@ -75,7 +78,10 @@ const under = (row) => [
 const notes = computed(() => {
     const names = meta.value?.books_not_shown ?? [];
 
-    return names.length > 0 ? [t('legal.filing.notShown', { names: formatList(names, locale.value) })] : [];
+    return [
+        names.length > 0 && t('legal.filing.notShown', { names: formatList(names, locale.value) }),
+        closed.value && !none.value && t('legal.filing.notOpen'),
+    ].filter(Boolean);
 });
 
 /* ── Opening one ───────────────────────────────────────────────────────────────────────── */
@@ -103,7 +109,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
 </script>
 
 <template>
-  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity>
+  <LegalPage :title="t('legal.filing.title')" :subtitle="t('legal.filing.subtitle')" entity :follows="['place']">
     <template v-if="mayOpen && meta && meta.total > 0" #actions>
       <UiButton variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
     </template>
@@ -121,7 +127,7 @@ const opened = ({ id }) => router.push({ name: 'legal.filing', params: { filing:
     </template>
 
     <ResourceState :resource="resource" :rows="6">
-      <NothingYet v-if="rows.length === 0 && !filters.status" :text="t('legal.filing.none')">
+      <NothingYet v-if="none" :text="t(closed ? 'legal.filing.notOpen' : viewed ? 'legal.view.nothing' : 'legal.filing.none')">
         <UiButton v-if="mayOpen" variant="primary" :loading="opening" @click="begin">{{ t('legal.filing.open.title') }}</UiButton>
       </NothingYet>
       <PageSection v-else :title="t('legal.filing.register')" framed>

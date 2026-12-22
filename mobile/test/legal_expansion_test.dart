@@ -71,7 +71,13 @@ Json _study([Json over = const {}]) => {
     'turnover_band': {'low': '120000', 'high': '300000'},
   },
   'named': {
-    'activities': ['Medical supplies'],
+    'activities': [
+      {
+        'code': 'medical_supplies_wholesale',
+        'name': 'Medical supplies',
+        'name_ar': 'مستلزمات طبية',
+      },
+    ],
     'target_markets': [_iraq],
     'owner_nationalities': [_country('LB', 'Lebanon', 'لبنان')],
   },
@@ -342,7 +348,11 @@ final _choices = {
   '/legal/expansion-choices': {
     'data': {
       'activities': [
-        {'value': 'medical_supplies_wholesale', 'label': 'Medical supplies'},
+        {
+          'value': 'medical_supplies_wholesale',
+          'label': 'Medical supplies',
+          'label_ar': 'مستلزمات طبية',
+        },
       ],
       'countries': [
         for (final (code, name, nameAr) in const [
@@ -928,8 +938,8 @@ void main() {
     expect(page.lines.where((line) => RegExp('[٠-٩]').hasMatch(line)), isEmpty);
     expect(
       page.lines.where((line) => RegExp('[a-z]{3,}').hasMatch(line)),
-      // An activity somebody typed, and the name of the books.
-      everyElement(anyOf(contains('Medical supplies'), contains('First Trading'))),
+      // The name of the books.
+      everyElement(contains('First Trading')),
     );
 
     final one = await _opened(tester, subject: 'dissolution', locale: 'ar');

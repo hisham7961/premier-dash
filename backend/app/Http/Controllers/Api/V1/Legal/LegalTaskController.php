@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Controller;
+use App\Models\Jurisdiction;
 use App\Models\LegalObligation;
 use App\Models\Task;
 use App\Models\User;
@@ -58,7 +59,7 @@ class LegalTaskController extends Controller
     /** The board: what is open, who holds it, and how it stands against the statute. */
     public function index(Request $request): JsonResponse
     {
-        $query = Task::query()->with(['assignee', 'subject']);
+        $query = Task::query()->with(['assignee', 'subject', 'completionDocument:id,legal_entity_id']);
 
         if ($request->filled('state')) {
             $query->where('state', (string) $request->string('state'));
@@ -85,7 +86,7 @@ class LegalTaskController extends Controller
         }
 
         if ($request->filled('jurisdiction_id')) {
-            $query->where('jurisdiction_id', (int) $request->integer('jurisdiction_id'));
+            $query->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $request->integer('jurisdiction_id')));
         }
 
         $rows = $query
@@ -335,6 +336,8 @@ class LegalTaskController extends Controller
          * audit may say who a payment went to, and a task from a letter says who wrote.
          */
         $masked = in_array((string) $task->kind, Task::NAMES_PARTIES, true) && ! $maySeeParties;
+        // Its number, and only where this reader may know of the paper.
+        $task->loadMissing('completionDocument:id,legal_entity_id');
 
         return [
             'id' => (int) $task->id,
@@ -368,7 +371,7 @@ class LegalTaskController extends Controller
             'completed_at' => $task->completed_at?->toIso8601String(),
             'completed_by' => $task->completed_by === null ? null : (int) $task->completed_by,
             'completion_note' => $masked ? null : $task->completion_note,
-            'completion_document_id' => $task->completion_document_id === null ? null : (int) $task->completion_document_id,
+            'completion_document_id' => $task->completionDocument === null ? null : (int) $task->completionDocument->id,
             // What it will ask for before it can be marked done, so that a client asks first.
             'closes_on_evidence' => in_array((string) $task->kind, Task::CLOSES_ON_EVIDENCE, true),
         ];

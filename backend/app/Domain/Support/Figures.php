@@ -98,6 +98,17 @@ final class Figures
         return $noun === null ? null : self::FSI.$noun.self::PDI;
     }
 
+    /**
+     * The same words without what keeps them in order on a page.
+     *
+     * For the cell of a file, where somebody filters by a name or looks one up and a character
+     * nobody can see is the reason it is not found.
+     */
+    public static function plain(string $text): string
+    {
+        return str_replace([self::LRI, "\u{2067}", self::FSI, self::PDI], '', $text);
+    }
+
     /*
      * There is deliberately no `points()` here. A figure travels in one array for both languages,
      * so a unit written in words would have to pick one of them; "pts" and "نقطة" are not the same

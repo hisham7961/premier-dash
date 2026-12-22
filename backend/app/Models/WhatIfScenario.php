@@ -59,6 +59,7 @@ class WhatIfScenario extends Model
             'legal_definition' => 'array',
             'legal_definition_version' => 'integer',
             'pinned_rule_versions' => 'array',
+            'pinned_treaty_versions' => 'array',
         ];
     }
 

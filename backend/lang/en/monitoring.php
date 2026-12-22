@@ -35,7 +35,7 @@ return [
         'its_conditions_are_not_met' => 'What is recorded about this entity does not meet the conditions of the rule.',
         'something_it_reads_is_missing' => 'Something the rule needs to know is missing, so nobody can say yet.',
         'an_exemption_lets_it_go' => 'An approved exemption releases this entity from the duty.',
-        'recorded_by_hand' => 'Somebody recorded it by hand. No rule was asked.',
+        'recorded_by_hand' => 'It was put on the register, and no rule was asked.',
     ],
 
     // What a compliance share leaves out, and why there is none.
@@ -143,7 +143,7 @@ return [
 
     'rule_standing' => [
         'in_force' => 'Approved, and in force for this period.',
-        'stated_by_hand' => 'Recorded by hand. Its stated origin stands where a rule would.',
+        'stated_by_hand' => 'No rule says so. Its stated origin stands where a rule would.',
         'not_approved' => 'Not approved.',
         'withdrawn' => 'Withdrawn after it was published.',
         'outside_its_dates' => 'Not in force for this period.',

@@ -104,6 +104,32 @@ class Jurisdiction extends Model
         return $chain;
     }
 
+    /**
+     * This place and every place inside it, by id: a country, its emirates and their free zones.
+     *
+     * What a reader who chooses a country means by it. A case recorded in Dubai is a case in the
+     * United Arab Emirates, and a list of the country that left it out would say there is none.
+     *
+     * @return list<int>
+     */
+    public static function idsWithin(int $place): array
+    {
+        $inside = self::query()->whereNotNull('parent_id')->get(['id', 'parent_id'])->groupBy('parent_id');
+        $found = [$place => true];
+        $next = [$place];
+
+        while ($next !== []) {
+            foreach ($inside->get(array_shift($next)) ?? [] as $child) {
+                if (! isset($found[(int) $child->id])) {
+                    $found[(int) $child->id] = true;
+                    $next[] = (int) $child->id;
+                }
+            }
+        }
+
+        return array_keys($found);
+    }
+
     /** The display name for the current locale, falling back to the English one. */
     public function displayName(string $locale = 'en'): string
     {

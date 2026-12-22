@@ -139,7 +139,9 @@ String supposedInWords(
     'date' => dayOf(strings, value),
     'period' => formats.range('${mapOf(value)['from']}', '${mapOf(value)['to']}') ?? '',
     'entity' => companyOf(value),
-    'codes' => namesOf(strings, [for (final code in listOf(value)) '$code']),
+    'codes' =>
+      wordsOf(strings, one, 'says') ??
+          namesOf(strings, [for (final code in listOf(value)) '$code']),
     'amounts_by_jurisdiction' => formats.list([
       for (final MapEntry(key: place, value: sales) in mapOf(value).entries)
         strings('legal.scenario.amountIn', {

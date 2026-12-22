@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\ActivityNames;
 use App\Domain\Support\Figures;
 use App\Models\ExpansionFact;
 
@@ -32,13 +33,18 @@ final class Conditions
     /** Shown on their own, each with the market that calls for it. */
     private const ELSEWHERE = ['requirements'];
 
-    /** @return list<array{key: string, label: string, label_ar: string, says: string, says_ar: string}> */
-    public static function inWords(?ExpansionFact $fact): array
+    /**
+     * @param  array<string, array{en: string, ar: string}>  $activities  what the activities are called
+     * @return list<array{key: string, label: string, label_ar: string, says: string, says_ar: string}>
+     */
+    public static function inWords(?ExpansionFact $fact, array $activities = []): array
     {
         $said = [];
 
         foreach (array_diff_key($fact?->conditions() ?? [], array_flip(self::ELSEWHERE)) as $key => $value) {
-            [$says, $saysAr] = self::value((string) $key, $value, $fact?->currency);
+            [$says, $saysAr] = $key === 'activities'
+                ? array_values(ActivityNames::listed(ActivityNames::among($activities, self::strings($value))))
+                : self::value((string) $key, $value, $fact?->currency);
 
             if ($says === '') {
                 continue;
@@ -62,13 +68,17 @@ final class Conditions
             return array_fill(0, 2, (string) Figures::money((string) $value, $currency));
         }
 
-        $names = array_map(
-            static fn (mixed $one): string => is_scalar($one) ? self::spaced((string) $one) : '',
-            is_array($value) ? array_values($value) : [$value],
-        );
-        $names = array_values(array_filter($names, static fn (string $one): bool => $one !== ''));
+        $names = array_map(self::spaced(...), self::strings($value));
 
         return [implode(', ', $names), implode('، ', $names)];
+    }
+
+    /** @return list<string> */
+    private static function strings(mixed $value): array
+    {
+        $these = array_map(static fn (mixed $one): string => is_scalar($one) ? trim((string) $one) : '', is_array($value) ? array_values($value) : [$value]);
+
+        return array_values(array_filter($these, static fn (string $one): bool => $one !== ''));
     }
 
     private static function spaced(string $code): string

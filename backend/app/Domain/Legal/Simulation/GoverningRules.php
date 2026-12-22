@@ -98,7 +98,7 @@ final class GoverningRules implements RuleSource
         $settled = $this->rules->governingOn($jurisdictionId, $date, RuleOutcome::KINDS);
 
         // What every line cites, in one read rather than one per line.
-        (new Collection(array_column($settled['governing'], 1)))->loadMissing(['packVersion.pack', 'sourceVersions']);
+        (new Collection(array_column($settled['governing'], 1)))->loadMissing(['packVersion.pack', 'sourceVersions.source.authority']);
 
         return $settled;
     }

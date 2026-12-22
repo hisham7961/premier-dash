@@ -14,7 +14,7 @@ namespace App\Domain\Legal\Simulation;
 interface ScenarioBlocks
 {
     /**
-     * @return array{tax: array<string, mixed>, legal_impact: list<array<string, mixed>>, risks: list<array<string, mixed>>, ruled_out?: list<array<string, mixed>>, comparisons?: list<array<string, mixed>>}
+     * @return array{tax: array<string, mixed>, legal_impact: list<array<string, mixed>>, risks: list<array<string, mixed>>, ruled_out?: list<array<string, mixed>>, comparisons?: list<array<string, mixed>>, reliefs?: list<array<string, mixed>>}
      */
     public function blocks(ScenarioRun $run): array;
 }

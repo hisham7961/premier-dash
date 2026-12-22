@@ -141,6 +141,40 @@ void main() {
       expect(page.says('are kept on the web dashboard'), isTrue);
     });
 
+    testWidgets('says that filings from books closed to the reader are not among these', (
+      tester,
+    ) async {
+      const closed = 'Filings from books that are not open to you are not listed.';
+
+      final some = await _register(
+        tester,
+        filingRegister([filingRow(3, 'accepted')], {'books_closed': 1}),
+      );
+      expect(some.times(closed), 1);
+
+      final page = await _register(
+        tester,
+        filingRegister([], {'books_closed': 1}),
+        more: {
+          '/legal/entities/1/filing-options': {
+            'data': {
+              'planned': false,
+              'books': <Object>[],
+              'books_not_shown': <String>[],
+              'books_closed': 1,
+              'obligations': <Object>[],
+            },
+          },
+        },
+      );
+      expect(page.times(closed), 1);
+      expect(page.says('No filing has been opened'), isFalse, reason: 'one may be there');
+
+      await page.tap('Open a filing');
+      expect(page.says('books are not open to you'), isTrue);
+      expect(page.says('No company’s books are confirmed'), isFalse);
+    });
+
     testWidgets('one is opened from what is owed, and each choice narrows the next', (
       tester,
     ) async {
@@ -870,6 +904,49 @@ void main() {
     });
   });
 
+  group('an entity none of whose companies is open to the reader', () {
+    final pages = {
+      'there is nothing to report from': (AuthController auth, FiltersController filters) =>
+          FilingReportsScreen(auth: auth, filters: filters),
+      'there is no profit to adjust': (AuthController auth, FiltersController filters) =>
+          FilingAdjustmentsScreen(auth: auth, filters: filters),
+    };
+    Map<String, dynamic> entity(String state) => legalEntities([
+      {
+        // The link is told, and whose it is is not.
+        'company_links': [
+          {'id': 1, 'company_id': 8, 'company_name': null, 'link_state': state},
+        ],
+      },
+    ]);
+
+    for (final MapEntry(key: none, value: screen) in pages.entries) {
+      testWidgets('is not said to have none: "$none"', (tester) async {
+        Future<LegalScreen> open(String state, {String locale = 'en'}) => openLegalScreen(
+          tester,
+          LegalModule.filings,
+          entities: entity(state),
+          answers: {
+            customPath: {'data': <Object>[]},
+          },
+          page: screen,
+          permissions: const ['legal.view', 'legal.view_financial_exposure', 'reports.view'],
+          locale: locale,
+        );
+
+        final closed = await open('verified');
+        expect(closed.times('books are not open to you'), 2, reason: '${closed.lines}');
+        expect(closed.says(none), isFalse);
+        expect(closed.says('No Odoo company is linked'), isFalse);
+        expect((await open('verified', locale: 'ar')).times('دفاتر هذا الكيان غير متاحة لك'), 2);
+
+        final without = await open('proposed');
+        expect(without.says('No Odoo company is linked'), isTrue);
+        expect(without.says(none), isTrue);
+      });
+    }
+  });
+
   group('tax adjustments', () {
     Future<LegalScreen> open(
       WidgetTester tester,
@@ -948,7 +1025,7 @@ void main() {
       final asked = page.last(adjustmentsPath).query;
       // The last button that says so is the rule nobody has answered, below what is put back.
       await page.tap('Record it');
-      await page.enter('Amount (\u2068KWD\u2069)', '٠');
+      await page.enter('Amount (KWD)', '٠');
       await page.enter('What it rests on', 'No dividends were received.');
       await page.tap('Record it');
       await page.tap('Take it out');

@@ -13,8 +13,10 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
 import { useI18n } from '../i18n/index.js';
+import { useAuthStore } from '../stores/auth.js';
 
 const { t } = useI18n();
+const auth = useAuthStore();
 const route = useRoute();
 
 /** What they asked for, as typed, or nothing when the guard named no page. */
@@ -34,7 +36,8 @@ const attempted = computed(() => {
             :retryable="false"
         />
         <p v-if="attempted" class="forbidden__path">{{ attempted }}</p>
-        <router-link to="/" class="forbidden__link">{{ t('nav.dashboard') }}</router-link>
+        <!-- Somebody refused at the start has no page of their own to be sent to. -->
+        <router-link v-if="attempted !== '/'" to="/" class="forbidden__link">{{ t(auth.can('dashboard.view') ? 'nav.dashboard' : 'states.start') }}</router-link>
     </div>
 </template>
 

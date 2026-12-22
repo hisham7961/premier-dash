@@ -64,7 +64,7 @@ final class RecordSource
         private readonly FinancialStatements $statements,
         private readonly TaxWorkingPaper $workingPaper,
         private readonly CurrencyConverter $converter,
-        private readonly RuleReports $rules,
+        private readonly LegalReports $legal,
     ) {}
 
     /**
@@ -113,14 +113,15 @@ final class RecordSource
             'tax_reconciliation' => $this->taxReconciliation($filters),
             'tax_working_paper' => $this->taxWorkingPaper($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
-            RuleReports::VAT_RETURN, RuleReports::SALES_TAX, RuleReports::CORPORATE_TAX, RuleReports::WITHHOLDING_TAX => $this->shape(
+            RuleReports::VAT_RETURN, RuleReports::SALES_TAX, RuleReports::CORPORATE_TAX, RuleReports::WITHHOLDING_TAX,
+            LegalReports::RELATED_PARTY, LegalReports::TRANSFER_PRICING => $this->shape(
                 null,
                 static fn (array $row): array => $row,
                 [],
                 null,
                 'asc',
                 'id',
-                fn (): array => $this->rules->rows($report->id, (string) $filters['from'], (string) $filters['to']),
+                fn (): array => $this->legal->rows($report->id, (string) $filters['from'], (string) $filters['to']),
             ),
             'general_ledger' => $this->generalLedger($filters),
             'trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement' => $this->shape(

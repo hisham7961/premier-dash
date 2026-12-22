@@ -14,6 +14,7 @@ use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\FilingPresenter;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -45,12 +46,17 @@ class FilingController extends Controller
         $asked = $request->validate([
             'legal_entity_id' => ['sometimes', 'integer'],
             'status' => ['sometimes', Rule::in(LegalFiling::STATUSES)],
+            'jurisdiction_id' => ['sometimes', 'integer'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
         $register = LegalFiling::query()
             ->with(FilingPresenter::RELATIONS)
             ->when($asked['legal_entity_id'] ?? null, static fn ($query, $entity) => $query->where('legal_entity_id', '=', (int) $entity))
+            // Where the duty it answers is owed.
+            ->when($asked['jurisdiction_id'] ?? null, static fn ($query, $place) => $query->whereHas(
+                'obligation', static fn ($duty) => $duty->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $place)),
+            ))
             ->soonestFirst();
 
         $rows = (clone $register)
@@ -69,10 +75,9 @@ class FilingController extends Controller
                     static fn (string $status): array => ['key' => $status, 'label' => LegalFiling::describe($status)['en'], 'label_ar' => LegalFiling::describe($status)['ar']],
                     LegalFiling::STATUSES,
                 ),
-                // Whatever the list is narrowed to.
+                // Whatever stage the list is narrowed to.
                 'next' => $next === null ? null : FilingPresenter::summary($next),
-                // The entity's books that are the reader's to see and are not among those chosen.
-                'books_not_shown' => isset($asked['legal_entity_id']) ? $this->booksNotShown((int) $asked['legal_entity_id']) : [],
+                ...$this->booksLeftOut(isset($asked['legal_entity_id']) ? LegalEntity::query()->find((int) $asked['legal_entity_id']) : null),
                 'sending_is_open' => SubmissionGate::isOpen(),
                 'disclaimer' => FilingReadiness::disclaimer(),
             ],
@@ -109,7 +114,7 @@ class FilingController extends Controller
                 ->get()
                 ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()])
                 ->all(),
-            'books_not_shown' => $this->booksNotShown((int) $entity->id),
+            ...$this->booksLeftOut($entity),
             'obligations' => $obligations->map(static fn (LegalObligation $obligation): array => [
                 'id' => (int) $obligation->id,
                 'title' => $obligation->called()['en'],
@@ -215,23 +220,26 @@ class FilingController extends Controller
         return response()->json(['data' => $this->presenter->whole($filing->fresh() ?? $filing, self::reader($request))]);
     }
 
-    /** @return list<string> the names of the books */
-    private function booksNotShown(int $entityId): array
+    /**
+     * The entity's books whose filings are not in the answer: by name where the reader may choose
+     * them, and only counted where they may not, so that an empty register is not read as no filing.
+     *
+     * @return array{books_not_shown: list<string>, books_closed: int}
+     */
+    private function booksLeftOut(?LegalEntity $entity): array
     {
-        $entity = LegalEntity::query()->find($entityId);
+        $books = $entity === null ? [] : EntityBooks::verifiedCompanies($entity);
+        $theirs = $this->companies->grantedIds();
 
-        if ($entity === null) {
-            return [];
-        }
-
-        $hidden = array_diff(array_intersect(EntityBooks::verifiedCompanies($entity), $this->companies->grantedIds()), $this->companies->ids());
-
-        return Company::query()
-            ->whereIn('id', array_values($hidden))
-            ->orderBy('id')
-            ->get()
-            ->map(static fn (Company $company): string => $company->displayName())
-            ->values()
-            ->all();
+        return [
+            'books_not_shown' => Company::query()
+                ->whereIn('id', array_values(array_diff(array_intersect($books, $theirs), $this->companies->ids())))
+                ->orderBy('id')
+                ->get()
+                ->map(static fn (Company $company): string => $company->displayName())
+                ->values()
+                ->all(),
+            'books_closed' => count(array_diff($books, $theirs)),
+        ];
     }
 }

@@ -114,7 +114,9 @@ final class LawfulPlanning
         $option = $this->option($rule, $version->loadMissing('sourceVersions'), $jurisdictionId);
 
         return [
-            ...array_diff_key($option, ['is_full' => 0, 'reduced_rate_percent' => 0, 'verification' => 0, 'verification_ar' => 0, 'is_a_qualification_finding' => 0]),
+            ...array_diff_key($option, array_flip([
+                'treaty', 'would_withhold', 'is_full', 'reduced_rate_percent', 'verification', 'verification_ar', 'is_a_qualification_finding',
+            ])),
             'conditions' => array_map(static fn (array $one): array => [
                 'input' => $one['input'],
                 'label' => $one['label'],
@@ -219,9 +221,10 @@ final class LawfulPlanning
      * The options in force for a scenario's jurisdictions on its date.
      *
      * @param  RuleSource|null  $rules  the rules a past run recorded, to reproduce it
+     * @param  list<array<string, mixed>>  $beside  what the scenario found in a treaty rather than in a rule
      * @return array{options: list<array<string, mixed>>, coverage: Metric|null, verification: string, verification_ar: string, rule_versions: list<LegalRuleVersion>}
      */
-    public function for(LegalScenarioDefinition $definition, ?RuleSource $rules = null): array
+    public function for(LegalScenarioDefinition $definition, ?RuleSource $rules = null, array $beside = []): array
     {
         $rules ??= new GoverningRules($this->rules);
         $asOf = (string) $definition->asOf;
@@ -240,6 +243,8 @@ final class LawfulPlanning
                 $options[] = $this->option($rule, $version, $jurisdictionId);
             }
         }
+
+        $options = [...$options, ...$beside];
 
         return [
             'options' => $options,
@@ -267,6 +272,8 @@ final class LawfulPlanning
 
         return [
             ...RuleCitation::of($rule, $version, $jurisdictionId),
+            'treaty' => null,
+            'would_withhold' => null,
             'scope' => isset($outcome['scope']) ? (string) $outcome['scope'] : null,
 
             // Full or partial, and the reduced rate where the relief is a reduction rather than a

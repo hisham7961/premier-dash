@@ -28,51 +28,57 @@ final class DistributionScenario implements ScenarioBlocks
         $supposed = $this->payment($run, $amount, $currency);
         $legal = [];
         $trace = [];
+        $reliefs = [];
         $liability = null;
 
         foreach ($run->places() as $place) {
             $decision = ScenarioRates::decide(ScenarioRates::read($run, $place, [TaxType::WITHHOLDING], $supposed));
+            $treaty = TreatyPosition::onADividend($run, $place, $amount, $currency, $decision['rate']);
+            $reliefs = [...$reliefs, ...$treaty['options']];
 
             if ($decision['reading'] === null) {
                 $legal[] = $this->undecided($place, $decision);
+            } else {
+                $reading = $decision['reading'];
+                $rate = (string) $decision['rate'];
+                $withheld = ScenarioRates::percentOf($amount, $rate);
 
-                continue;
+                $liability = SimulatedBasis::estimated(Money::of($withheld, $currency), [
+                    'base' => $amount,
+                    'rate_percent' => $rate,
+                    'rule_key' => $reading->key(),
+                    'rule_version_id' => (int) $reading->version->id,
+                ]);
+
+                $trace[] = [
+                    ...ScenarioEntries::cite($reading),
+                    'component' => 'withholding',
+                    'label' => 'Withheld from the distribution',
+                    'label_ar' => 'المستقطَع من التوزيع',
+                    'base' => $amount,
+                    'base_currency' => $currency,
+                    'rate_percent' => $rate,
+                    'amount' => $run->disclosure->text((string) $withheld),
+
+                    // Which half of the figure somebody typed, and which came from a rule.
+                    'base_is_an_assumption' => true,
+                    'rate_is_from_an_approved_rule' => true,
+                ];
+
+                $legal[] = [
+                    ...ScenarioRates::entry($reading, 'withholding_rate'),
+                    ...($treaty['note'] === null ? [] : ['note' => $treaty['note'][0], 'note_ar' => $treaty['note'][1]]),
+                    'undecided_beside_it' => array_map(ScenarioEntries::cite(...), $decision['undecided']),
+                    'net_to_shareholder' => $run->disclosure->modelled(SimulatedBasis::estimated(
+                        Money::of(BigDecimal::of($amount)->minus($withheld), $currency),
+                        ['distribution' => $amount, 'withheld' => (string) $withheld],
+                    )),
+                ];
             }
 
-            $reading = $decision['reading'];
-            $rate = (string) $decision['rate'];
-            $withheld = ScenarioRates::percentOf($amount, $rate);
-
-            $liability = SimulatedBasis::estimated(Money::of($withheld, $currency), [
-                'base' => $amount,
-                'rate_percent' => $rate,
-                'rule_key' => $reading->key(),
-                'rule_version_id' => (int) $reading->version->id,
-            ]);
-
-            $trace[] = [
-                ...ScenarioEntries::cite($reading),
-                'component' => 'withholding',
-                'label' => 'Withheld from the distribution',
-                'label_ar' => 'المستقطَع من التوزيع',
-                'base' => $amount,
-                'base_currency' => $currency,
-                'rate_percent' => $rate,
-                'amount' => $run->disclosure->text((string) $withheld),
-
-                // Which half of the figure somebody typed, and which came from a rule.
-                'base_is_an_assumption' => true,
-                'rate_is_from_an_approved_rule' => true,
-            ];
-
-            $legal[] = [
-                ...ScenarioRates::entry($reading, 'withholding_rate'),
-                'undecided_beside_it' => array_map(ScenarioEntries::cite(...), $decision['undecided']),
-                'net_to_shareholder' => $run->disclosure->modelled(SimulatedBasis::estimated(
-                    Money::of(BigDecimal::of($amount)->minus($withheld), $currency),
-                    ['distribution' => $amount, 'withheld' => (string) $withheld],
-                )),
-            ];
+            if ($treaty['unknown'] !== null) {
+                $legal[] = ScenarioEntries::unknown($place, 'treaty', ...$treaty['unknown'], category: ScenarioEntries::TAX);
+            }
         }
 
         return [
@@ -95,6 +101,7 @@ final class DistributionScenario implements ScenarioBlocks
             ],
             'legal_impact' => $legal,
             'risks' => $this->reserves($run, $amount, $currency),
+            'reliefs' => $reliefs,
         ];
     }
 

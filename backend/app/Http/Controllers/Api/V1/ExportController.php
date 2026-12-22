@@ -459,7 +459,20 @@ final class ExportController extends Controller
             return 'not_permitted';
         }
 
-        return ReportCatalogue::get($export->report_key)->permits($user) ? null : 'not_permitted';
+        return ReportCatalogue::get($export->report_key)->permits($user) && self::stillHoldsWhatItReliesOn($export, $user)
+            ? null : 'not_permitted';
+    }
+
+    /** What some of a file's cells needed beyond its own report or route, as it was recorded when the file was written. */
+    private static function stillHoldsWhatItReliesOn(ReportExport $export, User $user): bool
+    {
+        foreach (array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...)) as $permission) {
+            if (! $user->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -531,16 +544,13 @@ final class ExportController extends Controller
             return false;
         }
 
-        // A view whose rows needed more than its route did says so on the row, and that is asked again.
-        $needed = [...self::AD_HOC_VIEW_PERMISSIONS[$view], ...array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...))];
-
-        foreach ($needed as $permission) {
+        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }
         }
 
-        return true;
+        return self::stillHoldsWhatItReliesOn($export, $user);
     }
 
     /**
