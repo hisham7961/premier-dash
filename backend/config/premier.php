@@ -350,6 +350,13 @@ return [
          */
         'at_risk_days' => (int) env('LEGAL_AT_RISK_DAYS', 14),
 
+        /*
+         * Whether this installation may hand a filing to an authority's own system. Off as shipped,
+         * and turning it on is not enough: the address, the connection and each submission are
+         * confirmed and approved separately.
+         */
+        'external_submission' => (bool) env('LEGAL_EXTERNAL_SUBMISSION', false),
+
         'fetch' => [
             /*
              * The hosts this installation may fetch from. Exact lowercase names, matched against

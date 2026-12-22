@@ -48,8 +48,11 @@ final class ReportPackages
      *
      * The whole or nothing: a package is one file, and a file with some of its tables taken out for
      * one reader would be a different package under the same name.
+     *
+     * @param  list<string>  $carries  the reports whose figures this one happens to hold, where that
+     *                                 is not the same for every one of its kind
      */
-    public static function permits(string $key, User $user): bool
+    public static function permits(string $key, User $user, array $carries = []): bool
     {
         if (! self::has($key)) {
             return false;
@@ -62,9 +65,8 @@ final class ReportPackages
         }
 
         // The reports whose figures it carries have the last word, whatever they take today.
-
-        foreach (self::reports($key) as $report) {
-            if (! ReportCatalogue::get($report)->permits($user)) {
+        foreach ([...self::reports($key), ...$carries] as $report) {
+            if (! ReportCatalogue::has($report) || ! ReportCatalogue::get($report)->permits($user)) {
                 return false;
             }
         }

@@ -284,6 +284,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'is nobody signed in to scope that to. It reads two ids a row and queues a job each; '
                 .'the job reads one period under the one company it belongs to and decides there.',
         ],
+        'Console/Commands/RecheckFilings.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The same for filings that were reviewed or approved. It reads three ids a row and '
+                .'queues a job each; the job reads one filing under the one company and the one entity '
+                .'it belongs to and decides there.',
+        ],
     ];
 
     /** @var list<string> */

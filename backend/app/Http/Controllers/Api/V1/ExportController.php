@@ -361,7 +361,7 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.$export->format;
+        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.self::extensionOf($export);
         $companies = array_values((array) ($export->filters['companies'] ?? []));
 
         return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
@@ -437,7 +437,9 @@ final class ExportController extends Controller
         }
 
         if (ReportPackages::has($export->report_key)) {
-            return ReportPackages::permits($export->report_key, $user) ? null : 'not_permitted';
+            $carries = array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)));
+
+            return ReportPackages::permits($export->report_key, $user, $carries) ? null : 'not_permitted';
         }
 
         if (! ReportCatalogue::has($export->report_key)) {

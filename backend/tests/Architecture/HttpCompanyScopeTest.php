@@ -168,6 +168,9 @@ final class HttpCompanyScopeTest extends TestCase
      * That is right for the state a closing approval is bound to, which has to be the same for every
      * reader, and it is a way past the grant for anything else. A request never needs it: whoever
      * calls it has to decide what the reader may be shown, and that decision belongs in the domain.
+     *
+     * `LegalEntityContext::runOnly()` does the same for one legal entity. `LegalMonitoringBoundaryTest`
+     * says which files may call it.
      */
     #[Test]
     public function the_http_layer_never_answers_on_nobodys_behalf(): void
@@ -194,10 +197,15 @@ final class HttpCompanyScopeTest extends TestCase
             'Providers/Legal/BooksSnapshot.php',
             // Answers nobody: it compares a signed close with its figures and moves it to review.
             'Jobs/RecheckApprovedClose.php',
+            // Audits the one company its run is about, and keeps what each check read. A finding is
+            // shown only to whoever holds every permission that check costs.
+            'Jobs/RunBooksAudit.php',
             // Looks on a schedule. What it finds is kept as a kind and a count, names the permission
             // it costs, and is told and shown only to whoever holds that.
             'Jobs/WatchLegalEntity.php',
             'Providers/Legal/BooksForMonitoring.php',
+            // The same for one filing, over the one company and the one entity it is of.
+            'Jobs/RecheckFiling.php',
         ];
 
         $this->assertNotSame([], $callers, 'nothing calls it — this guard is vacuous');

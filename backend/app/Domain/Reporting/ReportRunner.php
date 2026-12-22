@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\Files\ReportShape;
+use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\Redactor;
 use App\Jobs\RunReportExport;
@@ -114,7 +115,7 @@ final class ReportRunner
      * both halves of it. The same row, link, audit entry and expiry as any other export.
      *
      * @param  array<string, mixed>  $filters
-     * @param  Closure(string): array{title: string, rows: \Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>}  $build
+     * @param  Closure(string): array{title: string, rows: \Generator, class: string, columns?: list<string>, types?: list<string>, headers?: list<string>, notes?: list<string>, shape?: ?ReportShape, manifest?: array<string, mixed>, facts?: ?XbrlFacts}  $build
      */
     public function runPackage(User $user, string $key, string $format, array $filters, array $meta, Closure $build): ReportExport
     {
@@ -190,6 +191,7 @@ final class ReportRunner
             $meta['shape'] = $built['shape'] ?? null;
             $meta['artifact_class'] = $built['class'] ?? ArtifactClass::MANAGEMENT_REPORT;
             $meta['manifest'] = $built['manifest'] ?? [];
+            $meta['facts'] = $built['facts'] ?? null;
 
             if (($built['unavailable'] ?? false) && in_array($format, ['xml', 'json'], true)) {
                 // The reason is among the notes. A program is given the report it asked for with no

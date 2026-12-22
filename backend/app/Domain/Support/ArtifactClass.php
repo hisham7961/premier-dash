@@ -55,6 +55,23 @@ final class ArtifactClass
     }
 
     /**
+     * The same in a few words, for the edge of every page. A page can be printed on its own.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public static function label(string $class): ?array
+    {
+        return match ($class) {
+            self::MANAGEMENT_REPORT => ['en' => 'Management report', 'ar' => 'تقرير إداري'],
+            self::ACCOUNTING_STATEMENT => ['en' => 'Accounting statement, not audited', 'ar' => 'قائمة محاسبية غير مدقَّقة'],
+            self::WORKPAPER => ['en' => 'Workpaper', 'ar' => 'ورقة عمل'],
+            self::DRAFT => ['en' => 'Draft, not filed with anybody', 'ar' => 'مسوّدة لم تُقدَّم إلى أي جهة'],
+            self::ACCEPTED_SUBMISSION => ['en' => 'Accepted by the authority', 'ar' => 'مقبول لدى الجهة'],
+            default => null,
+        };
+    }
+
+    /**
      * The bilingual line a rendered file prints, so the class survives the file.
      *
      * @return array{en: string, ar: string}|null

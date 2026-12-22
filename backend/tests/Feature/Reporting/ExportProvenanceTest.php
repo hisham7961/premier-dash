@@ -88,7 +88,7 @@ final class ExportProvenanceTest extends TestCase
 
         return [$built, [
             'locale' => $locale,
-            'period' => '2026-06-01 → 2026-06-30',
+            'period' => '2026-06-01 to 2026-06-30',
             'companies' => 'First Company',
             'currency' => 'KWD',
             'generated' => '2026-12-14 04:40',
@@ -108,7 +108,7 @@ final class ExportProvenanceTest extends TestCase
 
         $contents = (string) file_get_contents($path);
 
-        self::assertStringContainsString('# Period: 2026-06-01 → 2026-06-30', $contents);
+        self::assertStringContainsString('# Period: 2026-06-01 to 2026-06-30', $contents);
         self::assertStringContainsString('# Currency: KWD', $contents);
         self::assertStringContainsString('# Generated: 2026-12-14 04:40', $contents);
         self::assertStringContainsString('# Data synced: 2026-12-14 03:10', $contents);

@@ -17,22 +17,10 @@ use Carbon\CarbonImmutable;
  *
  * ## This is not an exporter and must never become one
  *
- * `ReportWriter` (in `Domain\Reporting`) is the single file writer: a three-arm match over csv,
- * xlsx and pdf, one implementation per format, one spreadsheet library and one headless-Chromium
- * PDF path. `ARCHITECTURE_AND_REUSE.md` names "a second file writer" and "a second export
- * row/lifecycle" as the two highest-cost duplication risks in this area, and §2 and §35 forbid both.
- *
- * So this class produces the **content** — a title, headers, rows and a provenance block, in exactly
- * the shape `ReportWriter::write()` consumes — and writes no bytes. {@see self::writerPayload()} is
- * the hand-off.
- *
- * Why it cannot do the hand-off itself: `ARCHITECTURE.md` §2 gives `Legal` three dependencies —
- * `Access`, `Approvals` and `Money` — and `Reporting` is not among them, while `Reporting`'s own row
- * does not name `Legal` either, so the import is unavailable in both directions.
- * `ModuleBoundaryTest` fails on an undeclared import *and* on a declared dependency the module does
- * not have, so adding the edge is a change to `ARCHITECTURE.md` and to that test in one commit —
- * the Lead Architect's call, not a workstream's. Until it is made, a thin controller or a provider
- * (neither is governed by the boundary map) is where the payload meets the writer.
+ * `ReportWriter` (in `Domain\Reporting`) is the single file writer. This class produces the
+ * **content**, in the shape `ReportWriter::write()` takes, and writes no bytes:
+ * {@see self::writerPayload()} is the hand-over. `Legal` and `Reporting` may not import each other,
+ * so the two meet in `FilingDocuments`, a provider, which the boundary map leaves free to know both.
  *
  * ## A filing refuses rather than reporting a zero
  *
@@ -57,8 +45,9 @@ use Carbon\CarbonImmutable;
  * ## Every draft is a draft
  *
  * {@see ArtifactClass::DRAFT} is hard-coded. There is no argument that makes this an accepted
- * submission, because an acceptance comes from an authority and nothing in this repository can
- * record one yet. §35: a local draft is never submitted or accepted merely because it was exported.
+ * submission, because an acceptance comes from an authority. It is recorded on a filing, by
+ * `FilingSubmissions`, and the database refuses the word on any file without one. §35: a local draft
+ * is never submitted or accepted merely because it was exported.
  */
 final class FilingDraft
 {
@@ -87,6 +76,18 @@ final class FilingDraft
         ['base_without_a_decided_rate', 'Sales no rule decided a rate for', 'المبيعات التي لم تقرّر قاعدة نسبتها', 'base_without_a_decided_rate', false],
         ['modelled_less_recorded', 'Approved rules less recorded', 'القواعد المعتمدة ناقص المسجَّل', 'estimate_difference', true],
     ];
+
+    /** @return array<string, array{label: string, label_ar: string, figure: string}> what the statement holds, by line */
+    public static function lines(): array
+    {
+        $lines = [];
+
+        foreach (self::LINES as [$key, $label, $labelAr, $figure]) {
+            $lines[$key] = ['label' => $label, 'label_ar' => $labelAr, 'figure' => $figure];
+        }
+
+        return $lines;
+    }
 
     /**
      * Build the draft, or the refusal.
@@ -148,13 +149,13 @@ final class FilingDraft
                 // null for an unavailable figure and for a range, and that null travels.
                 'amount' => $metric->decimal(),
                 'currency' => $metric->money()?->currency ?? $position['currency'] ?? null,
-                'reason' => $available ? null : $this->reasonOf($metric)['en'],
-                'reason_ar' => $available ? null : $this->reasonOf($metric)['ar'],
+                'reason' => $available ? null : self::whyNoAmount($metric)['en'],
+                'reason_ar' => $available ? null : self::whyNoAmount($metric)['ar'],
                 'required_to_file' => $required,
             ];
 
             if ($required && ! $available) {
-                $described = $this->reasonOf($metric);
+                $described = self::whyNoAmount($metric);
 
                 $refusals[] = $this->refusal(
                     $key,
@@ -213,7 +214,7 @@ final class FilingDraft
         foreach ($lines as $line) {
             $rows[] = [
                 (string) ($arabic ? $line['label_ar'] : $line['label']),
-                (string) $line['state'],
+                self::standingOf((string) $line['state'])[$arabic ? 'ar' : 'en'],
                 /*
                  * An unavailable line that was not required still reaches the file, and it reaches
                  * it as its reason rather than as an empty cell. An empty cell in a tax filing reads
@@ -302,15 +303,14 @@ final class FilingDraft
             'rule_pack_version' => PackVersions::named($packs),
             'taxonomy_version' => null,
             'version_note' => $packs === []
-                ? 'No published rule pack was used, because no approved rate covers this period. This '
-                    .'statement is not mapped to an official reporting taxonomy.'
-                : 'The rates come from the published rule packs named here. This statement is not '
-                    .'mapped to an official reporting taxonomy.',
+                ? 'No published rule pack was used, because no approved rate covers this period.'
+                : 'The rates come from the published rule packs named here.',
             'version_note_ar' => $packs === []
-                ? 'لم تُستخدم أي حزمة قواعد منشورة، إذ لا نسبة معتمدة تغطي هذه الفترة. وهذا البيان غير مرتبط '
-                    .'بأي تصنيف رسمي للتقارير.'
-                : 'النسب مأخوذة من حزم القواعد المنشورة المذكورة هنا. وهذا البيان غير مرتبط بأي تصنيف '
-                    .'رسمي للتقارير.',
+                ? 'لم تُستخدم أي حزمة قواعد منشورة، إذ لا نسبة معتمدة تغطي هذه الفترة.'
+                : 'النسب مأخوذة من حزم القواعد المنشورة المذكورة هنا.',
+            // Printed on every copy except one written in a taxonomy, which names it.
+            'taxonomy_note' => 'This statement is not mapped to an official reporting taxonomy.',
+            'taxonomy_note_ar' => 'هذا البيان غير مرتبط بأي تصنيف رسمي للتقارير.',
             // Where a close is bound to the draft, which close and which state of it.
             'closing_period' => $period === null ? null : [
                 'id' => (int) $period->id,
@@ -357,6 +357,7 @@ final class FilingDraft
             $arabic ? $classNote['ar'] : $classNote['en'],
             $arabic ? $disclaimer['ar'] : $disclaimer['en'],
             $arabic ? $provenance['version_note_ar'] : $provenance['version_note'],
+            $arabic ? $provenance['taxonomy_note_ar'] : $provenance['taxonomy_note'],
         ];
 
         /** @var list<array<string, mixed>> $packs */
@@ -395,6 +396,17 @@ final class FilingDraft
         return $notes;
     }
 
+    /** What the state of a figure is called. @return array{en: string, ar: string} */
+    private static function standingOf(string $state): array
+    {
+        return match ($state) {
+            Metric::OK => ['en' => 'Recorded', 'ar' => 'مسجَّل'],
+            Metric::ESTIMATED => ['en' => 'Estimate', 'ar' => 'تقدير'],
+            Metric::RANGE => ['en' => 'Range', 'ar' => 'نطاق'],
+            default => ['en' => 'Unavailable', 'ar' => 'غير متاح'],
+        };
+    }
+
     /**
      * One refused line.
      *
@@ -423,7 +435,7 @@ final class FilingDraft
      *
      * @return array{en: string, ar: string}
      */
-    private function reasonOf(Metric $metric): array
+    public static function whyNoAmount(Metric $metric): array
     {
         if ($metric->isRange()) {
             return [
@@ -433,10 +445,6 @@ final class FilingDraft
             ];
         }
 
-        return Unavailable::describe(
-            (string) ($metric->reason ?? Unavailable::DATA_NOT_AVAILABLE),
-            $metric->detail,
-            $metric->detailAr,
-        );
+        return Unavailable::because($metric);
     }
 }

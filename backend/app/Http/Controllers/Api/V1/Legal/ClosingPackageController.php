@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Http\Controllers\Concerns\SendsExportedFiles;
@@ -40,11 +41,11 @@ class ClosingPackageController extends Controller
         $stateNow = $made->isEmpty() ? '' : $this->readiness->stateNow($period);
 
         return response()->json(['data' => [
-            'may_be_made' => array_map(static fn (string $kind): array => [
-                'kind' => $kind,
-                ...self::named($kind),
-                'problems' => ClosingPackages::problemsMaking($period, $kind, $user),
-            ], ClosingPackages::KINDS),
+            'may_be_made' => array_map(static function (string $kind) use ($period, $user): array {
+                $problems = ClosingPackages::problemsMaking($period, $kind, $user);
+
+                return ['kind' => $kind, ...self::named($kind), 'problems' => $problems, 'details' => ClosingProblems::explain($problems)];
+            }, ClosingPackages::KINDS),
             'packages' => $made
                 ->map(fn (ClosingPackage $package): array => $this->present($package, $period, $stateNow, $user))
                 ->all(),
@@ -61,7 +62,11 @@ class ClosingPackageController extends Controller
 
         if ($package === null) {
             return response()->json(
-                ['error' => $problems === ['not_permitted'] ? 'forbidden' : 'unprocessable', 'problems' => $problems],
+                [
+                    'error' => $problems === ['not_permitted'] ? 'forbidden' : 'unprocessable',
+                    'problems' => $problems,
+                    'details' => ClosingProblems::explain($problems),
+                ],
                 $problems === ['not_permitted'] ? 403 : 422,
             );
         }
@@ -85,6 +90,7 @@ class ClosingPackageController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'This package holds figures your role does not include.',
+                'message_ar' => 'تتضمن هذه الحزمة أرقاماً لا يشملها دورك.',
             ], 403);
         }
 
@@ -94,6 +100,7 @@ class ClosingPackageController extends Controller
             return response()->json([
                 'error' => 'expired',
                 'message' => 'This package is no longer kept. Make it again.',
+                'message_ar' => 'لم تعد هذه الحزمة محفوظة. أصدرها من جديد.',
             ], 410);
         }
 

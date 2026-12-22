@@ -69,6 +69,13 @@ use App\Http\Controllers\Api\V1\Legal\EntityProfileController;
 use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionResearchController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
+use App\Http\Controllers\Api\V1\Legal\FilingConnectionController;
+use App\Http\Controllers\Api\V1\Legal\FilingController;
+use App\Http\Controllers\Api\V1\Legal\FilingDecisionController;
+use App\Http\Controllers\Api\V1\Legal\FilingDocumentController;
+use App\Http\Controllers\Api\V1\Legal\FilingFormController;
+use App\Http\Controllers\Api\V1\Legal\FilingSubmissionController;
+use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
@@ -3011,6 +3018,135 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('periods/{period}/reopening', [ClosingController::class, 'reopen'])
                             ->whereNumber('period')->middleware('guardrail:closing.reopen')->name('reopen');
                     });
+                });
+
+                /*
+                 * The filing register, from opening a filing to recording what the authority said.
+                 *
+                 *   `legal.view`                   read the register and one filing. What it says is
+                 *                                  withheld from whoever may not read the reports
+                 *                                  its figures come from.
+                 *   `legal.manage_obligations`     open one, fill it in, make its document, ask for
+                 *                                  its two signatures, record that it was handed in
+                 *                                  and what was heard back, and amend it.
+                 *   `legal.approve_actions`        give or refuse the final approval, ask for an act
+                 *                                  of sending, and send.
+                 *   `legal.manage_jurisdictions`   describe a form or a taxonomy, and record and
+                 *                                  confirm an authority's address.
+                 *   `legal.approve_rules`          withdraw a form or a taxonomy. Approving one is
+                 *                                  done with every other approval.
+                 *   `legal.manage_settings`        let this platform talk to an address.
+                 *
+                 * `submit` is the only route in this centre that could make something leave, and as
+                 * shipped it always refuses: see `SubmissionGate`.
+                 */
+                Route::get('entities/{entity}/filing-options', [FilingController::class, 'options'])
+                    ->whereNumber('entity')->name('entities.filing-options');
+
+                Route::prefix('filings')->name('filings.')->group(function (): void {
+                    Route::get('/', [FilingController::class, 'index'])->name('index');
+                    Route::get('{filing}', [FilingController::class, 'show'])->whereNumber('filing')->name('show');
+                    Route::get('documents/{document}/download', [FilingDocumentController::class, 'download'])
+                        ->whereNumber('document')->name('documents.download');
+                    Route::get('{filing}/submission', [FilingSubmissionController::class, 'gate'])
+                        ->whereNumber('filing')->name('submission.gate');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('/', [FilingController::class, 'store'])->name('store');
+                        Route::patch('{filing}', [FilingController::class, 'update'])->whereNumber('filing')->name('update');
+                        Route::put('{filing}/answers', [FilingController::class, 'answers'])->whereNumber('filing')->name('answers');
+                        Route::post('{filing}/documents', [FilingDocumentController::class, 'store'])
+                            ->middleware('throttle:exports')
+                            ->whereNumber('filing')->name('documents.store');
+                        Route::post('{filing}/review', [FilingDecisionController::class, 'requestReview'])
+                            ->whereNumber('filing')->name('review.request');
+                        Route::post('{filing}/approval', [FilingDecisionController::class, 'requestApproval'])
+                            ->whereNumber('filing')->name('approval.request');
+                        Route::post('{filing}/submissions', [FilingSubmissionController::class, 'store'])
+                            ->whereNumber('filing')->name('submissions.store');
+                        Route::put('submissions/{submission}/receipt', [FilingSubmissionController::class, 'receipt'])
+                            ->whereNumber('submission')->name('submissions.receipt');
+                        Route::put('submissions/{submission}/outcome', [FilingSubmissionController::class, 'outcome'])
+                            ->whereNumber('submission')->name('submissions.outcome');
+                        Route::post('{filing}/amendments', [FilingController::class, 'amend'])
+                            ->whereNumber('filing')->name('amendments.store');
+
+                        Route::post('{filing}/review/decision', [FilingDecisionController::class, 'decideReview'])
+                            ->whereNumber('filing')->middleware('reauth')->name('review.decide');
+                    });
+
+                    Route::middleware('permission:legal.approve_actions')->group(function (): void {
+                        Route::post('{filing}/approval/decision', [FilingDecisionController::class, 'decideApproval'])
+                            ->whereNumber('filing')->middleware('reauth')->name('approval.decide');
+                        Route::post('{filing}/external-approval', [FilingSubmissionController::class, 'requestSending'])
+                            ->whereNumber('filing')->name('external-approval.request');
+                        // The password is asked for in the action, once nothing else is missing.
+                        Route::post('{filing}/submit', [FilingSubmissionController::class, 'submit'])
+                            ->whereNumber('filing')->name('submit');
+                        Route::post('submissions/{submission}/check', [FilingSubmissionController::class, 'check'])
+                            ->whereNumber('submission')->name('submissions.check');
+                    });
+                });
+
+                Route::prefix('filing-forms')->name('filing-forms.')->group(function (): void {
+                    Route::get('/', [FilingFormController::class, 'index'])->name('index');
+                    Route::get('vocabulary', [FilingFormController::class, 'vocabulary'])->name('vocabulary');
+                    Route::get('{form}', [FilingFormController::class, 'show'])->whereNumber('form')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [FilingFormController::class, 'store'])->name('store');
+                        Route::patch('{form}', [FilingFormController::class, 'update'])->whereNumber('form')->name('update');
+                        Route::delete('{form}', [FilingFormController::class, 'destroy'])->whereNumber('form')->name('destroy');
+                        Route::post('{form}/approval', [FilingFormController::class, 'requestApproval'])
+                            ->whereNumber('form')->name('approval.request');
+                    });
+
+                    Route::post('{form}/retirement', [FilingFormController::class, 'retire'])
+                        ->middleware('permission:legal.approve_rules')
+                        ->whereNumber('form')->name('retire');
+                });
+
+                Route::prefix('taxonomies')->name('taxonomies.')->group(function (): void {
+                    Route::get('/', [FilingTaxonomyController::class, 'index'])->name('index');
+                    Route::get('{taxonomy}', [FilingTaxonomyController::class, 'show'])->whereNumber('taxonomy')->name('show');
+                    Route::get('{taxonomy}/concepts', [FilingTaxonomyController::class, 'concepts'])
+                        ->whereNumber('taxonomy')->name('concepts');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [FilingTaxonomyController::class, 'store'])->name('store');
+                        Route::patch('{taxonomy}', [FilingTaxonomyController::class, 'update'])->whereNumber('taxonomy')->name('update');
+                        Route::delete('{taxonomy}', [FilingTaxonomyController::class, 'destroy'])->whereNumber('taxonomy')->name('destroy');
+                        Route::post('{taxonomy}/approval', [FilingTaxonomyController::class, 'requestApproval'])
+                            ->whereNumber('taxonomy')->name('approval.request');
+                        Route::post('{taxonomy}/parts', [FilingTaxonomyController::class, 'upload'])
+                            ->whereNumber('taxonomy')->name('parts.store');
+                        Route::delete('{taxonomy}/parts/{part}', [FilingTaxonomyController::class, 'removeUpload'])
+                            ->whereNumber('taxonomy')->whereNumber('part')->name('parts.destroy');
+                        Route::put('{taxonomy}/mappings', [FilingTaxonomyController::class, 'map'])
+                            ->whereNumber('taxonomy')->name('mappings.set');
+                        Route::delete('{taxonomy}/mappings/{mapping}', [FilingTaxonomyController::class, 'unmap'])
+                            ->whereNumber('taxonomy')->whereNumber('mapping')->name('mappings.destroy');
+                    });
+
+                    Route::post('{taxonomy}/retirement', [FilingTaxonomyController::class, 'retire'])
+                        ->middleware('permission:legal.approve_rules')
+                        ->whereNumber('taxonomy')->name('retire');
+                });
+
+                Route::prefix('filing-connections')->name('filing-connections.')->group(function (): void {
+                    Route::get('/', [FilingConnectionController::class, 'index'])->name('index');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [FilingConnectionController::class, 'store'])->name('store');
+                        Route::post('{endpoint}/verification', [FilingConnectionController::class, 'verify'])
+                            ->whereNumber('endpoint')->name('verify');
+                        Route::delete('{endpoint}', [FilingConnectionController::class, 'destroy'])
+                            ->whereNumber('endpoint')->name('destroy');
+                    });
+
+                    Route::post('{endpoint}/permission', [FilingConnectionController::class, 'allow'])
+                        ->middleware(['permission:legal.manage_settings', 'reauth'])
+                        ->whereNumber('endpoint')->name('allow');
                 });
 
                 /*

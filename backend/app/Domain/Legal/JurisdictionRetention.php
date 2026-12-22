@@ -76,6 +76,9 @@ final class JurisdictionRetention
         // Removed with the country, a refusal somebody relied on would stop without a word.
         'legal_guardrail_policies',
 
+        // What was filed under this country's law, with whom and when.
+        'legal_filings',
+
         /*
          * §10's three tax registers. Counted among the records, and they are the clearest case of
          * the set: each row is a figure *this business* asserted about its own tax under a named
@@ -171,7 +174,10 @@ final class JurisdictionRetention
      *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties'];
+    public const KNOWLEDGE_TABLES = [
+        'country_packs', 'legal_sources', 'legal_holiday_years', 'legal_holidays', 'tax_treaty_parties',
+        'legal_form_definitions', 'legal_taxonomies',
+    ];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.
@@ -217,6 +223,13 @@ final class JurisdictionRetention
         // Whoever issued a permit or a certificate, and whoever a notice is drafted for.
         'compliance_records' => ['compliance_records', 'compliance register entries'],
         'compliance_notices' => ['compliance_notices', 'compliance notices'],
+
+        // A filing names who it was handed to, and a form and a taxonomy who published them. The
+        // address of its system goes with an authority, and is counted so that the refusal says so.
+        'legal_filings' => ['filings', 'filings'],
+        'legal_form_definitions' => ['forms', 'filing forms'],
+        'legal_taxonomies' => ['taxonomies', 'taxonomies'],
+        'legal_filing_endpoints' => ['connections', 'connections'],
 
         'legal_sources' => ['sources', 'legal sources'],
     ];

@@ -9,11 +9,13 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingLifecycle;
+use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Filings\SubmissionGate;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Support\ArtifactClass;
@@ -53,12 +55,9 @@ use Illuminate\Http\Request;
  *
  * ## The filing draft writes no file
  *
- * {@see FilingDraft} produces the content and the refusal; the bytes are `ReportWriter`'s (in
- * `Domain\Reporting`) and the module boundary does not let `Legal` reach it today. So this
- * endpoint answers the draft as JSON, with `may_be_exported` and, where false, every figure that is
- * unavailable and why. A client must not render a file from a refused draft, and the server will not
- * produce one either: see that class's docblock for what the Lead Architect has to add before the
- * payload meets the writer.
+ * It answers the draft as JSON, with `may_be_exported` and, where false, every figure that is
+ * unavailable and why. The file is made from a filing in the register, which knows who it is for:
+ * see `FilingDocumentController`.
  */
 class ClosingController extends Controller
 {
@@ -376,7 +375,7 @@ class ClosingController extends Controller
                 // JSON would otherwise never see it.
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
                 'refusal_note' => __('legal.closing_export_refused'),
-                'external_submission_enabled' => false,
+                'external_submission_enabled' => SubmissionGate::isOpen(),
             ],
         ]);
     }
@@ -440,7 +439,7 @@ class ClosingController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json(['error' => 'unprocessable', 'problems' => $problems, 'details' => ClosingProblems::explain($problems)], 422);
     }
 
     private function user(Request $request): User

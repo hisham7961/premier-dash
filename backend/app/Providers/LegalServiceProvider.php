@@ -14,6 +14,14 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\Filings\AdoptionDecision;
+use App\Domain\Legal\Filings\FilingApproval;
+use App\Domain\Legal\Filings\FilingConnectors;
+use App\Domain\Legal\Filings\FilingDecision;
+use App\Domain\Legal\Filings\FilingFigures;
+use App\Domain\Legal\Filings\NoTaxonomyValidator;
+use App\Domain\Legal\Filings\PublishedLibrary;
+use App\Domain\Legal\Filings\TaxonomyValidator;
 use App\Domain\Legal\Guardrails\FindingReader;
 use App\Domain\Legal\Guardrails\IntegrationSignal;
 use App\Domain\Legal\Guardrails\ReadsFindings;
@@ -25,6 +33,7 @@ use App\Domain\Legal\Workspace\LegalSearch;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
@@ -83,6 +92,12 @@ class LegalServiceProvider extends ServiceProvider
 
         $this->app->scoped(RuleReports::class, RuleReportRows::class);
 
+        $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
+        // Where a maintained validator is installed, it is named here.
+        $this->app->bind(TaxonomyValidator::class, NoTaxonomyValidator::class);
+        // Where a connection to an authority is built, it is registered on this. None is shipped.
+        $this->app->singleton(FilingConnectors::class);
+
         // What a decision on the shared approval gate means for the thing it was about. One list for
         // the whole request, because a gate holding an empty one would let every decision through
         // unchecked and leave nothing to show for it.
@@ -91,6 +106,14 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (ClosingApproval::STAGES as $stage) {
                 $rules->register($stage, ClosingDecision::class);
+            }
+
+            foreach (FilingApproval::STAGES as $stage) {
+                $rules->register($stage, FilingDecision::class);
+            }
+
+            foreach (PublishedLibrary::OPERATIONS as $operation) {
+                $rules->register($operation, AdoptionDecision::class);
             }
 
             return $rules;

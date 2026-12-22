@@ -377,7 +377,7 @@ final class AdHocView
 
             $notes[] = ($arabic ? 'المقارنة: ' : 'Compared against: ')
                 .($arabic ? ($label['ar'] ?? $comparison) : ($label['en'] ?? $comparison))
-                .($window === null ? '' : ' ('.$window->start->toDateString().' → '.$window->end->toDateString().')').'.';
+                .($window === null ? '' : ' ('.ReportMeta::period($window->start->toDateString(), $window->end->toDateString(), $arabic ? 'ar' : 'en').')').'.';
         }
 
         if ($query->filters !== []) {
