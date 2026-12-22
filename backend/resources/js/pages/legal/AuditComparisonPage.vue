@@ -13,6 +13,7 @@ import ExplainNotes from '../../components/ExplainNotes.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
+import NothingFound from '../../components/legal/audit/NothingFound.vue';
 import PageSection from '../../components/PageSection.vue';
 import PeriodFinding from '../../components/legal/audit/PeriodFinding.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
@@ -27,12 +28,12 @@ import { useAct } from '../../composables/useAct.js';
 import { useEntityResource, useLegalEntity, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber } from '../../lib/format.js';
-import { byReason, counted, inLanguage, periodLabel } from '../../lib/legalAudit.js';
+import { byReason, counted, inLanguage, notComparedLine, periodLabel, saidByAll } from '../../lib/legalAudit.js';
 
 /** Said by the periods themselves, each with its reason, under what was not compared. */
 const SAID_BY_THE_PERIODS = ['period_precedes_mirrored_history', 'period_precedes_formation'];
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 const route = useRoute();
 const { entityId } = useLegalEntity();
 const id = useRecordId('run');
@@ -52,9 +53,9 @@ const going = ref(false);
 const progress = ref(null);
 let left = false;
 
-const periods = computed(() => progress.value ?? run.value?.periods ?? null);
-const settled = computed(() => (periods.value === null ? 0 : periods.value.total - periods.value.not_attempted));
-const unfinished = computed(() => run.value?.state === 'open' && periods.value.not_attempted > 0);
+const counts = computed(() => progress.value ?? run.value?.period_counts ?? null);
+const settled = computed(() => (counts.value === null ? 0 : counts.value.total - counts.value.not_attempted));
+const unfinished = computed(() => run.value?.state === 'open' && counts.value.not_attempted > 0);
 
 async function carryOn() {
     going.value = true;
@@ -62,7 +63,7 @@ async function carryOn() {
     await act.run(async () => {
         while (!left && unfinished.value) {
             const { data } = await api.continueComparison(entityId.value, id.value);
-            progress.value = data.periods;
+            progress.value = data.period_counts;
             if (data.state !== 'open') break;
         }
     });
@@ -85,9 +86,18 @@ onBeforeUnmount(() => { left = true; });
 const findings = computed(() => (run.value?.findings ?? []).filter((row) => !SAID_BY_THE_PERIODS.includes(row.finding_type)));
 const withheld = computed(() => findings.value.find((row) => row.figures_state === 'not_permitted') ?? null);
 
+const said = (row) => t(`legal.audit.law.type.${row.finding_type}`);
+const saidOnce = computed(() => saidByAll(findings.value, said));
+
+/** What holds for every one of them: what was found, and why no amount is shown. */
+const overAll = computed(() => [
+    saidOnce.value && t('legal.audit.each', { said: saidOnce.value }),
+    withheld.value && words(withheld.value, 'figures_reason'),
+].filter(Boolean).join(' ') || null);
+
 const columns = computed(() => [
     { key: 'period', label: t('legal.audit.col.period'), primary: true },
-    { key: 'type', label: t('legal.audit.col.note'), prose: true },
+    ...(saidOnce.value === null ? [{ key: 'type', label: t('legal.audit.col.note'), prose: true }] : []),
     ...(withheld.value === null
         ? [['recorded', 'tax_recorded'], ['byRule', 'tax_estimated'], ['difference', 'difference']]
             .filter(([, figure]) => findings.value.some((row) => row.figures?.[figure] !== undefined))
@@ -97,6 +107,8 @@ const columns = computed(() => [
 
 const notCompared = computed(() => byReason((run.value?.not_checked ?? []).map((row) => ({ ...row, code: row.unavailable_reason })), locale.value)
     .map((group) => ({ ...group, names: group.rows.map((row) => period(row.period_key)) })));
+
+const short = computed(() => (counts.value === null ? null : notComparedLine(counts.value, { tn, locale: locale.value })));
 
 const scope = computed(() => (run.value === null ? [] : [
     t(`legal.audit.law.by.${run.value.period_frequency}`),
@@ -124,13 +136,14 @@ function asked() {
 
     <RecordState :resource="resource" :title="t('legal.audit.law.notHere')" :body="t('legal.audit.law.notHereBody')">
       <div v-if="unfinished" class="going" role="status">
-        <p>{{ isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(periods.total) })) }}</p>
-        <ProgressBar :percent="(100 * settled) / periods.total" :height="6" />
+        <p>{{ isolateFigures(t('legal.audit.law.progress', { done: number(settled), total: number(counts.total) })) }}</p>
+        <ProgressBar :percent="(100 * settled) / counts.total" :height="6" />
         <UiButton v-if="meta.may?.run" size="sm" :loading="going" @click="carryOn">{{ t('legal.audit.law.carryOn') }}</UiButton>
       </div>
       <RefusalNote :reasons="act.refusals.value" />
 
-      <LeadFigure :label="t('legal.audit.law.lead')" :metric="counted(run.periods.examined)" kind="count">
+      <LeadFigure :label="t('legal.audit.law.lead')" :metric="counted(counts.examined)" kind="count">
+        <template v-if="short" #answer><p class="said">{{ isolateFigures(short) }}</p></template>
         <p class="days figures">{{ isolateFigures(formatDateRange(run.scope.from, run.scope.to, locale)) }}</p>
         <ul class="lines figures">
           <li v-for="line in scope" :key="line">{{ line }}</li>
@@ -139,12 +152,13 @@ function asked() {
 
       <p class="standing">{{ t('legal.audit.notAnOpinion') }}</p>
 
-      <PageSection :title="t('legal.audit.found')" :subtitle="withheld ? words(withheld, 'figures_reason') : null" framed>
-        <DataTable :columns="columns" :rows="findings" :empty-text="t('legal.audit.law.foundNone')">
+      <PageSection v-if="counts.examined > 0 || findings.length > 0" :title="t('legal.audit.found')" :subtitle="isolateFigures(overAll)" framed>
+        <NothingFound v-if="findings.length === 0" :text="t('legal.audit.law.foundNone')" />
+        <DataTable v-else :columns="columns" :rows="findings">
           <template #cell-period="{ row }">
             <button type="button" class="open" @click="opened = row.id">{{ row.affected_periods.map(period).join(locale === 'ar' ? '، ' : ', ') }}</button>
           </template>
-          <template #cell-type="{ row }">{{ t(`legal.audit.law.type.${row.finding_type}`) }}</template>
+          <template #cell-type="{ row }">{{ said(row) }}</template>
           <template v-for="column in columns.filter((one) => one.figure)" :key="column.key" #[`cell-${column.key}`]="{ row }">
             <MoneyText v-if="row.figures?.[column.figure] !== undefined" :value="row.figures[column.figure]" :currency="row.currency" :decimals="row.currency_decimals" />
             <template v-else>—</template>
@@ -190,6 +204,7 @@ function asked() {
 .going p { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.7; }
 .going > .bar { grid-column: 1; grid-row: 2; }
 .going > .btn { grid-column: 2; grid-row: 1 / span 2; }
+.said { margin: 8px 0 0; font-size: 14.5px; line-height: 1.7; color: var(--text-muted); }
 .days { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--text); }
 .lines { margin: 0; padding: 0; list-style: none; }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }

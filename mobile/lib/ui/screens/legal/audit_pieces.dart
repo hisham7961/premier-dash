@@ -13,9 +13,12 @@ import '../../../data/audit_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/audit.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figure_text.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
@@ -310,7 +313,7 @@ class DayField extends StatelessWidget {
 
 // ─── Reading ───
 
-/// The one figure a page leads with, and what it was read from.
+/// How many a page is about, what follows from it, and what it was read from.
 class AuditLead extends StatelessWidget {
   const AuditLead({
     super.key,
@@ -326,7 +329,7 @@ class AuditLead extends StatelessWidget {
   final String label;
   final int count;
 
-  /// Said in place of the figure where there is none to give.
+  /// Said in place of the figure where nobody has counted.
   final String? statement;
   final String? said;
 
@@ -337,43 +340,21 @@ class AuditLead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final text = Theme.of(context).textTheme;
 
-    return SectionCard(
-      title: label,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (statement case final words?)
-            Text(words, style: theme.textTheme.titleLarge?.copyWith(color: colors.muted))
-          else
-            Text(
-              formatsOf(context).count(count),
-              style: theme.textTheme.displaySmall?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          if (said case final words? when words.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            ProseText(words, style: theme.textTheme.bodyMedium),
-          ],
-          if (days case final range?) ...[
-            const SizedBox(height: 12),
-            Text(range, style: theme.textTheme.labelLarge),
-          ],
-          if (lines.isNotEmpty) SizedBox(height: days == null ? 12 : 2),
-          for (final line in lines)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: ProseText(line, style: theme.textTheme.bodySmall),
-            ),
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            Wrap(spacing: 10, runSpacing: 8, children: actions),
-          ],
-        ],
-      ),
+    return LeadFigure(
+      label: label,
+      metric: Metric(state: MetricState.ok, raw: count),
+      kind: MetricKind.count,
+      statement: statement,
+      answer: [
+        if (said case final words? when words.isNotEmpty) ProseText(words, style: text.bodyMedium),
+        if (actions.isNotEmpty) Wrap(spacing: 10, runSpacing: 8, children: actions),
+      ],
+      scope: [
+        if (days case final range?) Text(range, style: text.labelLarge),
+        for (final line in lines) ProseText(line, style: text.bodySmall),
+      ],
     );
   }
 }
@@ -489,12 +470,10 @@ class AuditRowTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.onTap,
-    this.titleIsFigure = false,
     this.children = const [],
   });
 
   final String title;
-  final bool titleIsFigure;
   final VoidCallback onTap;
 
   /// What stands under the name: a state, and the figures that belong to it.

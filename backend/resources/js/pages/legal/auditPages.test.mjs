@@ -56,7 +56,7 @@ const checks = [
     check('entries_balance'),
     unread('bank_statements', notHeld),
     unread('fixed_assets', notHeld),
-    unread('loans', notStated, 'not_classified'),
+    unread('loans', notStated, 'accounts_not_named'),
     unread('exchange_rates', ['Every entry is in the currency of the books.', 'كل القيود بعملة الدفاتر.'], 'nothing_to_examine'),
 ];
 
@@ -80,6 +80,8 @@ test('what is open leads, the worst of it first, and what nobody could look at s
     assert.ok(text.indexOf('Check payment_status') < text.indexOf('Check possible_duplicates'), 'the urgent one comes first');
     assert.match(text, /What could not be looked at\nNone of this is reported as right\.\nCheck bank_statements, Check fixed_assets\nBank statements are not mirrored\./);
     assert.equal(times(text, 'Bank statements are not mirrored.'), 1, 'two checks share the reason, and it is said once');
+    assert.match(text, /Check possible_duplicates2 new, 1 explained\nWorth a look\n9\n/);
+    assert.match(text, /Check payment_status\nShould not wait\n3\n/, 'none new and none explained is not said of every row');
     assert.match(text, /1 check found nothing/);
     assert.match(text, /1 check had nothing of its kind to look at/);
     assert.match(text, /They are not an audit opinion/);
@@ -122,7 +124,11 @@ test('a reader is offered what they may do and told what their role leaves out',
     assert.match(text, /Your role does not open these checks: What moved between the company and its owners\./);
     assert.doesNotMatch(text, /Run the checks now|Download|Say what each account is for/);
 
-    assert.match(await audit(books()), /Nobody has said which accounts are whose\. Say what each account is for/, 'somebody who can settle it is taken there');
+    const other = ['No related party is on record.', 'لا طرف ذا علاقة مسجَّلاً.'];
+    const settling = await audit(books({ checks: [...checks, unread('related_parties', other, 'not_classified')] }));
+
+    assert.match(settling, /Nobody has said which accounts are whose\. Say what each account is for/, 'somebody who can settle it is taken there');
+    assert.equal(times(settling, 'Say what each account is for'), 1, 'and not from a check another thing is missing for');
 });
 
 test('one company is read at a time, and the entity\'s others are chosen and never added up', async () => {
@@ -142,6 +148,30 @@ test('one company is read at a time, and the entity\'s others are chosen and nev
     // An address naming a company of another entity opens on this one's own books.
     await read('/legal/audit?company=99', { [BOOKS]: books() }, {}, (page) => {
         assert.equal(page.asked.at(-1).query.get('company_id'), null);
+    });
+});
+
+test('an address naming a company the reader holds and is not looking at opens on that company', async () => {
+    const reader = {
+        id: 1, name: 'Test reader', is_owner: true, permissions: [], security: { must_change_password: false, two_factor_enabled: true },
+        preferences: { locale: 'en', reporting_currency: 'KWD' },
+        companies: [{ id: 1, name: 'First Trading' }, { id: 7, name: 'Second Trading' }], selected_company_ids: [1],
+    };
+    const [first, second] = legalEntities({}, { name: 'Second Trading L.L.C.', company_links: [{ id: 2, company_id: 7, company_name: 'Second Trading', link_state: 'verified' }] }).data;
+    const answers = {
+        '/auth/me': { user: reader, demo_mode: false, server_time: '2026-12-22T09:00:00Z' },
+        '/legal/entities': ({ query }) => ({ ...legalEntities(), data: query.getAll('companies[]').includes('7') ? [second] : [first] }),
+        [BOOKS]: books(),
+        [BOOKS.replace('/1/', '/2/')]: books({ company: { id: 7, name: 'Second Trading', currency_code: 'AED' }, open: 4 }),
+    };
+
+    await read('/legal/audit?entity=2&company=7', answers, {}, (page) => {
+        assert.match(page.text(), /Second Trading L\.L\.C\.[\s\S]*Open findings\n4\n/);
+        assert.ok(!page.asked.some(({ path }) => path === BOOKS), 'the first entity is not asked about on the way');
+    });
+    await read('/legal/audit?entity=2&company=99', answers, {}, (page) => {
+        assert.ok(page.asked.every(({ query }) => !query.getAll('companies[]').includes('99')), 'a company the reader does not hold is not asked for');
+        assert.match(page.text(), /Open findings\n12\n/);
     });
 });
 
@@ -185,7 +215,8 @@ const line = (id, over = {}) => ({
 const list = (rows, over = {}) => ({ data: rows, meta: { ...said, may: may(), check: about, company, page: 1, per_page: 25, total: rows.length, last_page: 1, ...over } });
 
 test('a check says what to do before it lists what it found', async () => {
-    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2)]) }, {}, (page) => {
+    const other = { note: 'It is marked unpaid and nothing is owed.', note_ar: 'مسجَّل غير مدفوع ولا شيء مستحق.' };
+    const text = await read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list([line(1, { new: true }), line(2, other)]) }, {}, (page) => {
         const { query } = page.asked.at(-1);
         assert.deepEqual([query.get('check'), query.get('state')], ['payment_status', 'open']);
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/findings/1'));
@@ -193,7 +224,24 @@ test('a check says what to do before it lists what it found', async () => {
 
     assert.match(text, /Payment state against what is owed/);
     assert.ok(text.indexOf('look at its reconciliation') < text.indexOf('INV/2026/1'));
-    assert.match(text, /It is marked paid and 40\.500 is still owed\.INV\/2026\/1 New\nMar 04, 2026\n−40\.500 ?KWD/);
+    assert.match(text, /\nRecord\nDate\nAmount\n/);
+    assert.match(text, /INV\/2026\/1 NewIt is marked paid and 40\.500 is still owed\.\nMar 04, 2026\n−40\.500 ?KWD/);
+    assert.match(text, /INV\/2026\/2It is marked unpaid and nothing is owed\.\n/, 'two things were found, so each record says which');
+    assert.doesNotMatch(text, /In each of these/);
+});
+
+test('what every record of a check says is said once over them, and a finding about no record says it itself', async () => {
+    const opened = (rows) => read('/legal/audit/checks/payment_status', { [`${BOOKS}/findings`]: list(rows) });
+    const note = { note: 'The ledger and the invoices differ for this month.', note_ar: 'يختلف الدفتر عن الفواتير في هذا الشهر.' };
+
+    const months = await opened(['2026-03', '2026-04'].map((reference, at) => line(at + 1, { ...note, kind: 'month', reference, date: `${reference}-30`, link: null })));
+    assert.match(months, /What was found\nIn each of these: The ledger and the invoices differ for this month\./);
+    assert.equal(times(months, note.note), 1);
+    assert.match(months, /\nMonth\nAmount\nFirst found\nMar 2026\n−40\.500/, 'the day a month ends on is not a second thing to read');
+
+    const nameless = await opened([1, 2].map((id) => line(id, { ...note, kind: 'tax_setting', reference: '', date: null, amount: null, link: null })));
+    assert.doesNotMatch(nameless, /In each of these|\nRecord\n/);
+    assert.equal(times(nameless, note.note), 2, 'nothing else tells one row from the other');
 });
 
 test('a check keeps what was asked of it in the address, and says which kind of nothing it shows', async () => {
@@ -219,7 +267,7 @@ test('the same check answers about other days, with its figures month by month',
         data: {
             company, from: '2026-01-01', to: '2026-02-28', not_checked: [], coverage: null,
             result: {
-                affected: 1, examined: 2, evidence: [{ kind: 'month', reference: '2026-02', note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null }],
+                affected: 2, examined: 2, evidence: ['2026-01', '2026-02'].map((reference) => ({ kind: 'month', reference, note: 'The two differ.', note_ar: 'يختلفان.', date: null, link: null })),
                 figures: { table: {
                     title: 'Sales and the ledger', title_ar: 'المبيعات والدفتر', currency: 'KWD', currency_decimals: 3,
                     columns: [
@@ -242,7 +290,9 @@ test('the same check answers about other days, with its figures month by month',
         assert.deepEqual([query.get('company_id'), query.get('from'), query.get('to')], ['1', '2026-01-01', '2026-02-28']);
     });
 
-    assert.match(text, /1 record was found in this period\. 2 records looked at\./);
+    assert.match(text, /2 records were found in this period\. 2 records looked at\. In each of these: The two differ\./);
+    assert.equal(times(text, 'The two differ.'), 1);
+    assert.equal(times(text, 'Feb 2026'), 1, 'a month in the table is not listed under it again');
     assert.match(text, /Feb 2026\n1,250\.500 ?KWD\n—/);
 });
 
@@ -372,15 +422,15 @@ const runs = (rows) => ({ data: rows, meta: { ...said, may: may(), company_id: 1
 
 const years = (rows, more = {}, look) => read('/legal/audit?view=years', { [BOOKS]: books(), [SWEEPS]: runs(rows), [`${SWEEPS}/50`]: wholeRun(), ...more }, {}, look);
 
-test('every year is in the table, and one nobody could look at is not a year with nothing found', async () => {
+test('every year with records is in the table, and those without are named in one sentence', async () => {
     const text = await years([back()], {}, (page) => {
         assert.equal(page.asked.find((request) => request.path === SWEEPS).query.get('span'), 'history');
     });
 
-    assert.match(text, /Years looked at\n3\n/, 'the first of the four has no records');
+    assert.match(text, /Years looked at\n3\nNo records are held for Mar 1 – Dec 31, 2023, so nothing could be looked at there\./);
     assert.match(text, /Starts on the day the entity was formed\nThe first record held is from Oct 02, 2024/);
     assert.match(text, /2024\n2\n1\n1\n3/);
-    assert.match(text, /Mar 1 – Dec 31, 2023\n0\n0\n0\n7/);
+    assert.equal(times(text, '2023'), 2, 'the day the run began and the sentence, and no row of noughts');
 });
 
 test('nobody having looked back is said, and looking back starts where the reader says', async () => {
@@ -414,8 +464,8 @@ test('one year opens on what every check said about it', async () => {
         assert.ok(page.all('a').some((link) => link.props.href === '/legal/audit/checks/payment_status?company=1&year=2025'));
     });
 
-    assert.match(text, /^2025$/m);
-    assert.match(text, /First Trading, 3 of 7 checks could be made/);
+    assert.match(text, /^The year 2025$/m, 'a title of figures alone would stand at the wrong side of an Arabic page');
+    assert.match(text, /3 of 7 checks could be made in the books of First Trading/);
     assert.match(text, /Records\n/);
     assert.match(await read('/legal/audit/years/2011', answers), /This year has not been looked at/);
 });
@@ -427,7 +477,7 @@ const comparison = (over = {}) => ({
     id: 9, state: 'complete', period_frequency: 'quarter', from_formation: true,
     scope: { from: '2024-01-01', to: '2025-12-31', company_count: 1, currency: 'KWD' },
     formation_on_record: '2024-01-01', earliest_mirrored_document: '2024-10-02',
-    periods: { total: 8, examined: 5, not_checked: 3, not_attempted: 0 }, opened_at: '2026-12-20T09:00:00Z', finished_at: '2026-12-20T09:01:00Z', ...over,
+    period_counts: { total: 8, examined: 5, not_checked: 3, not_attempted: 0 }, opened_at: '2026-12-20T09:00:00Z', finished_at: '2026-12-20T09:01:00Z', ...over,
 });
 const before = ['This period ends before the earliest document held.', 'تنتهي هذه الفترة قبل أقدم مستند محفوظ.'];
 const differs = (over = {}) => ({
@@ -437,9 +487,10 @@ const differs = (over = {}) => ({
     figures: { tax_recorded: '500.000', tax_estimated: '412.500', difference: '87.500000', sales_base: '10000.000' }, figures_state: 'ok', figures_reason: null, figures_reason_ar: null,
     currency: 'KWD', currency_decimals: 3, rules: [{ rule_version_id: 9, title: 'Standard rate', title_ar: 'النسبة الأساسية', version: '2025.01', from: '2025-07-01', to: '2025-09-30' }], requests: [], ...over,
 });
+const quarters = ['2024-Q1', '2024-Q2', '2024-Q3', '2024-Q4', '2025-Q1', '2025-Q2', '2025-Q3', '2025-Q4'];
 const compared = (over = {}, meta = {}) => ({
     data: {
-        ...comparison(), findings: [differs(), differs({ id: 72, finding_type: 'period_precedes_mirrored_history', affected_periods: ['2024-Q1', '2024-Q2', '2024-Q3'], figures: {} })],
+        ...comparison(), periods: quarters.map((key, at) => ({ key, state: at < 3 ? 'not_checked' : 'examined', findings_count: 0 })), findings: [differs(), differs({ id: 72, finding_type: 'period_precedes_mirrored_history', affected_periods: ['2024-Q1', '2024-Q2', '2024-Q3'], figures: {} })],
         not_checked: ['2024-Q1', '2024-Q2', '2024-Q3'].map((key) => ({ period_key: key, unavailable_reason: 'before_coverage', reason: before[0], reason_ar: before[1] })),
         not_attempted: [], withheld: [], ...over,
     },
@@ -453,11 +504,29 @@ test('a comparison says how many periods it reached and why the others are not a
         assert.match(page.text(), /Compare it with the return that was filed\./);
     });
 
-    assert.match(text, /Past periods compared\n5\n/);
-    assert.match(text, /Q3 2025\nThe tax on record differs from the rule in force then\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD/);
+    assert.match(text, /Past periods compared\n5\n3 periods could not be compared\.\n/);
+    assert.match(text, /Q3 2025\nThe tax on record differs from the rule in force then\.\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD/);
     assert.match(text, /Periods that were not compared\nNone of this is reported as right\.\nQ1 2024, Q2 2024, Q3 2024\nThis period ends before the earliest document held\./);
     assert.equal(times(text, before[0]), 1);
-    assert.doesNotMatch(text, /Before the first record held/, 'the periods say that themselves, with their reason');
+    assert.doesNotMatch(text, /before the first record held/, 'the periods say that themselves, with their reason');
+
+    const alike = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(), differs({ id: 73, affected_periods: ['2025-Q4'] })] }) });
+    assert.match(alike, /What was found\nIn each of these: The tax on record differs from the rule in force then\./);
+    assert.match(alike, /Q3 2025\n500\.000 ?KWD\n412\.500 ?KWD\n87\.500 ?KWD\nQ4 2025\n500\.000/);
+});
+
+test('a comparison that could compare nothing does not say that no difference was found', async () => {
+    const none = { ...comparison({ period_counts: { total: 3, examined: 0, not_checked: 3, not_attempted: 0 } }), findings: [] };
+    const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(none) });
+
+    assert.match(text, /Past periods compared\n0\nNone of the 3 periods could be compared\./);
+    assert.doesNotMatch(text, /What was found|No difference was found/);
+
+    const some = { ...comparison(), findings: [] };
+    assert.match(await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(some) }), /What was found\nNo difference was found in the periods that were compared\./);
+
+    const listed = await read('/legal/audit?view=periods', { [COMPARISONS]: { data: [comparison(none)], meta: { ...said, ...law, may: may() } } });
+    assert.match(listed, /Past periods compared\n0\nNone of the 3 periods could be compared\./);
 });
 
 test('the amounts of a comparison are withheld whole, and it says from whom', async () => {
@@ -465,11 +534,15 @@ test('the amounts of a comparison are withheld whole, and it says from whom', as
     const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept)] }) });
 
     assert.match(text, /What was found\nSeeing them needs two rights\./);
+    assert.match(
+        await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared({ findings: [differs(kept), differs({ ...kept, id: 73, affected_periods: ['2025-Q4'] })] }) }),
+        /In each of these: The tax on record differs from the rule in force then\. Seeing them needs two rights\./,
+    );
     assert.doesNotMatch(text, /Tax on record\n|KWD/);
 });
 
 test('a comparison that was asked for goes on until every period is settled', async () => {
-    const open = (left) => comparison({ state: left > 0 ? 'open' : 'complete', periods: { total: 8, examined: 8 - left, not_checked: 0, not_attempted: left } });
+    const open = (left) => comparison({ state: left > 0 ? 'open' : 'complete', period_counts: { total: 8, examined: 8 - left, not_checked: 0, not_attempted: left } });
     let left = 4;
 
     await read('/legal/audit?view=periods', {
@@ -493,7 +566,7 @@ test('a comparison that was asked for goes on until every period is settled', as
 });
 
 test('an unfinished comparison opened later waits for somebody to carry it on', async () => {
-    const open = { ...comparison({ state: 'open', periods: { total: 8, examined: 3, not_checked: 1, not_attempted: 4 } }), findings: [], not_checked: [] };
+    const open = { ...comparison({ state: 'open', period_counts: { total: 8, examined: 3, not_checked: 1, not_attempted: 4 } }), findings: [], not_checked: [] };
 
     const text = await read('/legal/audit/periods/9', { [`${COMPARISONS}/9`]: compared(open) });
     assert.match(text, /Comparing: 4 of 8 periods done\.\nCarry on/);

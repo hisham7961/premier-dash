@@ -90,7 +90,7 @@ final class LoansAndDistributions extends CompanyCheck
             return CheckResult::notChecked(self::said(
                 'No account has been named as a loan or a dividend account, so there is nothing to tell their postings from the rest by.',
                 'لم يُسمَّ أي حساب على أنه لقرض أو لتوزيع أرباح، فلا يوجد ما يميّز ترحيلاتهما من غيرها.',
-            ), CheckResult::NOT_CLASSIFIED);
+            ), CheckResult::ACCOUNTS_NOT_NAMED);
         }
 
         $lines = $books->during($books->linesOn(...AccountRoles::OF_LOANS_AND_DISTRIBUTIONS), 'l.date');

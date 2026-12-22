@@ -118,6 +118,33 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
         self::assertSame(CheckResult::CLEAN, $this->examine('tax_settings_agreement')->status);
     }
 
+    /** No document stands behind a setting: its sentence says what is wrong, and beside it is what was counted. */
+    #[Test]
+    public function a_disagreement_about_a_setting_names_no_document_and_says_what_was_counted(): void
+    {
+        $this->books->invoice('INV/1', '2026-02-05', ['untaxed' => '1000.000', 'tax' => '50.000']);
+        $this->books->creditNote('RINV/1', '2026-02-20', ['untaxed' => '200.000', 'tax' => '10.000']);
+        $this->books->invoice('INV/2', '2026-04-05', ['untaxed' => '1000.000', 'tax' => '50.000']);
+        $this->books->tax('Fixture home 5', 'KW');
+        CompanyTaxSetting::query()->create([
+            'company_id' => $this->home->id, 'registration_state' => CompanyTaxSetting::REGISTERED, 'registered_from' => '2026-03-01',
+        ]);
+
+        $result = $this->examine('tax_settings_agreement');
+        $said = array_map(static fn (array $row): array => array_map(
+            static fn (array $fact): string => is_numeric($fact['value']) ? self::bare($fact['value']) : $fact['value'],
+            array_column($row['values'], null, 'label'),
+        ), array_column($result->evidence, null, 'condition'));
+
+        self::assertSame([
+            'tax_recorded_before_registration' => ['Tax lines recorded' => '2', 'Tax recorded' => '40', 'Registered from' => '2026-03-01'],
+            'taxes_without_a_reporting_category' => ['Taxes concerned' => '1', 'Which ones' => 'Fixture home 5'],
+        ], $said);
+        self::assertSame(['', ''], $this->references($result));
+        // Three tax lines, one tax and the settings: never fewer records than findings.
+        self::assertSame([5, 2], [$result->examined, $result->affected]);
+    }
+
     // ─── Costs that may be deductible ───
 
     #[Test]

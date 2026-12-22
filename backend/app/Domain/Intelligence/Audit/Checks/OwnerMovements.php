@@ -86,7 +86,7 @@ final class OwnerMovements extends CompanyCheck
             return CheckResult::notChecked(self::said(
                 'No account has been named as an owner\'s or a partner\'s, so a movement with one of them cannot be told from any other posting.',
                 'لم يُسمَّ أي حساب على أنه لمالك أو شريك، فلا يمكن تمييز الحركة معهم من أي ترحيل آخر.',
-            ), CheckResult::NOT_CLASSIFIED);
+            ), CheckResult::ACCOUNTS_NOT_NAMED);
         }
 
         $lines = $books->during($books->linesOn(...AccountRoles::OF_OWNERS), 'l.date');

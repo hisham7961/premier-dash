@@ -278,7 +278,7 @@ final class TaxPosition
         $sum = new MoneySum($currency, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add((string) $row->{$column}, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+            $sum->add((string) $row->{$column}, (string) $row->code, CarbonImmutable::parse((string) $row->date), (int) $row->company);
         }
 
         return Metric::summed($sum);

@@ -115,10 +115,7 @@ class AuditComparisons extends StatelessWidget {
                           strings('legal.audit.$label'),
                           formats.count(countOf(mapOf(run['periods'])[count])),
                         ),
-                    Counted(
-                      strings('legal.audit.law.opened'),
-                      formats.date('${run['opened_at']}'),
-                    ),
+                    Counted(strings('legal.audit.law.opened'), formats.date('${run['opened_at']}')),
                   ],
                 ),
             ],
@@ -547,10 +544,7 @@ class _PeriodFindingScreen extends StatelessWidget {
                   style: theme.textTheme.bodyLarge,
                 ),
                 const SizedBox(height: 14),
-                Text(
-                  strings('legal.audit.finding.confidence'),
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text(strings('legal.audit.finding.confidence'), style: theme.textTheme.titleMedium),
                 const SizedBox(height: 2),
                 ProseText(
                   wordsOf(strings, finding, 'confidence_description') ?? '',

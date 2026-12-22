@@ -72,7 +72,8 @@ class _AuditScreenState extends State<AuditScreen> {
             )
           else
             AsyncSection<Map<String, dynamic>>(
-              key: ValueKey('$_view/${books.companyId}'),
+              // What is open and the years before are read from one answer.
+              key: ValueKey(books.companyId),
               rows: 5,
               panel: true,
               load: () => books.calls.books(companyId: books.companyId),

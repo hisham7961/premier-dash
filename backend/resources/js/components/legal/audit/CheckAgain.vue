@@ -19,7 +19,7 @@ import { useAct } from '../../../composables/useAct.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 import { formatDate, formatDateRange, formatNumber, toApiDate } from '../../../lib/format.js';
-import { inLanguage } from '../../../lib/legalAudit.js';
+import { inLanguage, recordName, saidByAll } from '../../../lib/legalAudit.js';
 
 const props = defineProps({
     check: { type: String, required: true },
@@ -48,6 +48,17 @@ const result = computed(() => answer.value?.result ?? null);
 const table = computed(() => result.value?.figures?.table ?? null);
 const reasons = computed(() => [...new Set((answer.value?.not_checked ?? []).map((row) => words(row, 'reason')).filter(Boolean))]);
 
+const evidence = computed(() => result.value?.evidence ?? []);
+/** The months are in the table already, each with its figures. */
+const listed = computed(() => (table.value !== null && evidence.value.every((row) => row.kind === 'month') ? [] : evidence.value));
+const saidOnce = computed(() => (evidence.value.every((row) => recordName(row, locale.value) !== null)
+    ? saidByAll(evidence.value, (row) => words(row, 'note'))
+    : null));
+
+/** What a row says beside its record: what was found, unless that is said over all of them, and the day. */
+const beside = (row) => [saidOnce.value === null && words(row, 'note'), row.date && formatDate(row.date, locale.value)]
+    .filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ');
+
 const verdict = computed(() => {
     if (result.value === null) return null;
 
@@ -56,7 +67,8 @@ const verdict = computed(() => {
             ? tn('legal.audit.check.foundHere', result.value.affected, { n: number(result.value.affected) })
             : t('legal.audit.check.nothing'),
         result.value.examined !== null && `${tn('legal.audit.examined', result.value.examined, { n: number(result.value.examined) })}.`,
-        result.value.evidence.length < result.value.affected && t('legal.audit.check.first', { n: number(result.value.evidence.length) }),
+        evidence.value.length < result.value.affected && t('legal.audit.check.first', { n: number(evidence.value.length) }),
+        saidOnce.value !== null && t('legal.audit.each', { said: saidOnce.value }),
     ].filter(Boolean).join(' ');
 });
 </script>
@@ -80,10 +92,10 @@ const verdict = computed(() => {
       <p v-for="reason in reasons" :key="reason">{{ isolateFigures(reason) }}</p>
 
       <FigureRows v-if="table" :table="table" />
-      <ul v-if="result?.evidence.length > 0" class="records">
-        <li v-for="(row, index) in result.evidence" :key="index">
-          <RecordLink :reference="row.reference" :link="row.link" :company-id="companyId" />
-          <span>{{ isolateFigures([words(row, 'note'), row.date && formatDate(row.date, locale)].filter(Boolean).join(locale === 'ar' ? '، ' : ', ')) }}</span>
+      <ul v-if="listed.length > 0" class="records">
+        <li v-for="(row, index) in listed" :key="index">
+          <RecordLink v-if="recordName(row, locale)" :reference="recordName(row, locale)" :link="row.link" :company-id="companyId" />
+          <span>{{ isolateFigures(beside(row)) }}</span>
         </li>
       </ul>
     </div>
@@ -97,6 +109,7 @@ const verdict = computed(() => {
 .answer { display: grid; gap: 6px; margin-block-start: 14px; font-size: 14px; line-height: 1.7; }
 .answer p { margin: 0; max-width: 76ch; }
 .answer__days { font-weight: 600; }
+.answer > .figures { margin-block-start: 10px; }
 .records { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
 .records li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-block: 6px; border-block-start: 1px solid var(--border); color: var(--text-muted); }
 </style>

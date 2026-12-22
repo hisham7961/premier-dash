@@ -59,6 +59,13 @@ async function stop(run) {
     }
 }
 
+const about = computed(() => [
+    t('legal.audit.aboutOpen'),
+    t('legal.audit.aboutNew'),
+    inLanguage(locale.value, meta.value.not_an_audit_opinion, meta.value.not_an_audit_opinion_ar),
+    inLanguage(locale.value, meta.value.source_is_read_only, meta.value.source_is_read_only_ar),
+]);
+
 const saving = ref(false);
 </script>
 
@@ -101,17 +108,10 @@ const saving = ref(false);
     :to="checkPage"
     :company-id="books.company.id"
     :may-classify="meta.may.classify"
-  />
-
-  <ExplainNotes
-    :title="t('legal.audit.about')"
-    :notes="[
-      t('legal.audit.aboutOpen'),
-      t('legal.audit.aboutNew'),
-      inLanguage(locale, meta.not_an_audit_opinion, meta.not_an_audit_opinion_ar),
-      inLanguage(locale, meta.source_is_read_only, meta.source_is_read_only_ar),
-    ]"
-  />
+  >
+    <template #about><ExplainNotes :title="t('legal.audit.about')" :notes="about" /></template>
+  </AuditOutcomes>
+  <ExplainNotes v-else :title="t('legal.audit.about')" :notes="about" />
 
   <AuditFile :open="saving" :company-id="company.id" @close="saving = false" />
 </template>

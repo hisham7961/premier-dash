@@ -22,19 +22,23 @@ const history = useHistoryRun(() => companyId.value);
 const run = computed(() => history.data.value?.run ?? null);
 const stretch = computed(() => run.value?.stretches.find(({ from }) => from.startsWith(year.value)) ?? null);
 
-const subtitle = computed(() => (stretch.value === null ? null : isolateFigures([
-    run.value.company.name,
-    t('legal.audit.made', {
-        done: formatNumber(madeCount(stretch.value.checks), { locale: locale.value }),
-        total: formatNumber(stretch.value.checks.length, { locale: locale.value }),
-    }),
-].join(locale.value === 'ar' ? '، ' : ', '))));
+const subtitle = computed(() => (stretch.value === null ? null : isolateFigures(t('legal.audit.years.madeIn', {
+    done: formatNumber(madeCount(stretch.value.checks), { locale: locale.value }),
+    total: formatNumber(stretch.value.checks.length, { locale: locale.value }),
+    company: run.value.company.name,
+}))));
+
+const title = computed(() => {
+    const label = stretch.value === null ? year.value : stretchLabel(stretch.value, locale.value);
+
+    return label === year.value ? t('legal.audit.years.one', { year: label }) : label;
+});
 
 const checkPage = (check) => ({ name: 'legal.audit.check', params: { check: check.check }, query: booksQuery(run.value.company.id, { year: year.value }) });
 </script>
 
 <template>
-  <LegalPage :title="stretch ? stretchLabel(stretch, locale) : year" :subtitle="subtitle">
+  <LegalPage :title="title" :subtitle="subtitle">
     <WhoseRecord list="legal.audit" :label="t('legal.audit.years.back')" :query="booksQuery(companyId, { view: 'years' })" />
 
     <RecordState :resource="history" :title="t('legal.audit.years.notHere')" :body="t('legal.audit.years.notHereBody')">

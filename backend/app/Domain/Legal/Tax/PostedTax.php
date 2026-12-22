@@ -22,11 +22,13 @@ use Illuminate\Support\Facades\DB;
 final class PostedTax
 {
     /**
-     * By currency and date, so that each amount can be converted at its own.
+     * By company, currency and date, so that each amount can be converted at its own rate: an
+     * exchange rate in Odoo belongs to the company that entered it.
      *
      * @param  list<int>  $companies
      * @param  list<string>  $moveTypes
-     * @return Collection<int, \stdClass> each with `code`, `date`, `tax` and the `base` it was charged on
+     * @return Collection<int, \stdClass> each with `company`, `code`, `date`, `tax` and the `base` it was
+     *                                    charged on
      */
     public static function rows(array $companies, string $from, string $to, array $moveTypes): Collection
     {
@@ -38,10 +40,10 @@ final class PostedTax
             ->whereNotNull('t.invoice_date')
             ->whereBetween('t.invoice_date', [$from, $to])
             ->selectRaw(
-                'coalesce(t.company_currency_code, t.currency_code) as code, t.invoice_date as date, '
+                't.company_id as company, coalesce(t.company_currency_code, t.currency_code) as code, t.invoice_date as date, '
                 .'sum(t.tax_amount_company * t.sign) as tax, sum(t.base_amount_company * t.sign) as base'
             )
-            ->groupBy('code', 't.invoice_date')
+            ->groupBy('t.company_id', 'code', 't.invoice_date')
             ->get();
     }
 

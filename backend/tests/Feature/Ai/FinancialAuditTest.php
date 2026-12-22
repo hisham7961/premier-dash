@@ -274,7 +274,9 @@ final class FinancialAuditTest extends TestCase
         self::assertSame(CheckResult::FOUND, $result['status']);
         // The engine behind this is the Tax Centre's own, so the audit and the Tax screen
         // cannot disagree about what "registered" means.
-        self::assertSame('recorded_tax_while_not_registered', $result['evidence'][0]['reference']);
+        self::assertSame('recorded_tax_while_not_registered', $result['evidence'][0]['condition']);
+        // It is a setting and not a document, so nothing is offered as the name of one.
+        self::assertSame('', $result['evidence'][0]['reference']);
     }
 
     // ─── Draft and future-dated documents ─────────────────────────────────────────────────

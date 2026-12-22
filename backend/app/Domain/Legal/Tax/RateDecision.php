@@ -252,7 +252,7 @@ final class RateDecision
      *
      * @param  list<string>  $attributes
      * @param  list<int>  $companies
-     * @return list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}>
+     * @return list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string, company: int}>}>
      */
     private function salesBy(array $attributes, array $companies, string $from, string $to, ?Closure $only): array
     {
@@ -312,6 +312,10 @@ final class RateDecision
             $groupBy[] = DB::raw($columns[$key]);
         }
 
+        // A company's documents are converted at that company's own rates.
+        $select[] = 'li.company_id as company';
+        $groupBy[] = 'li.company_id';
+
         $rows = $query
             ->select($select)
             ->selectRaw('sum(li.price_subtotal * li.sign) as amount, count(*) as lines')
@@ -327,8 +331,8 @@ final class RateDecision
                 $values[$key] = $row->{'a'.$index} ?? null;
             }
 
-            // The signature is the attribute tuple and nothing else. Currency and date split the
-            // query's rows so each can be converted on its own day's rate; they are not part of
+            // The signature is the attribute tuple and nothing else. Currency, date and company split
+            // the query's rows so each can be converted at its own rate; they are not part of
             // what a rule can see, so they must not split the groups a rule is asked about.
             $signature = json_encode($values, JSON_THROW_ON_ERROR);
 
@@ -341,6 +345,7 @@ final class RateDecision
                 'amount' => (string) $row->amount,
                 'code' => (string) $row->code,
                 'date' => (string) $row->date,
+                'company' => (int) $row->company,
             ];
         }
 
@@ -350,7 +355,7 @@ final class RateDecision
     /**
      * Ask every rate rule about one group of sales, and say what came of it.
      *
-     * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}  $group
+     * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string, company: int}>}  $group
      * @param  list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>  $rates
      * @param  array<string, list<string>>  $contested
      * @return array<string, mixed>
@@ -434,7 +439,7 @@ final class RateDecision
     /**
      * Sales no rate was settled on, with what they came to and why.
      *
-     * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}  $group
+     * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string, company: int}>}  $group
      * @param  array<string, array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}>  $gaps
      * @return array<string, mixed>
      */
@@ -544,20 +549,20 @@ final class RateDecision
     /**
      * A group's untaxed sales value, summed into one currency.
      *
-     * @param  list<array{amount: string, code: string, date: string}>  $rows
+     * @param  list<array{amount: string, code: string, date: string, company: int}>  $rows
      */
     private function baseOf(array $rows, string $currency): Metric
     {
         return Metric::summed($this->summed($rows, $currency));
     }
 
-    /** @param list<array{amount: string, code: string, date: string}> $rows */
+    /** @param list<array{amount: string, code: string, date: string, company: int}> $rows */
     private function summed(array $rows, string $currency): MoneySum
     {
         $sum = new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']));
+            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']), $row['company']);
         }
 
         return $sum;

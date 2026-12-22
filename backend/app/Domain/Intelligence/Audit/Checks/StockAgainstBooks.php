@@ -78,7 +78,7 @@ final class StockAgainstBooks extends CompanyCheck
             return CheckResult::notChecked(self::said(
                 'No account has been named as the stock valuation account, so there is no balance to compare the stock with.',
                 'لم يُسمَّ أي حساب على أنه لتقييم المخزون، فلا يوجد رصيد يُقارَن به المخزون.',
-            ), CheckResult::NOT_CLASSIFIED);
+            ), CheckResult::ACCOUNTS_NOT_NAMED);
         }
 
         $held = $books->table('inventory_balances', 'q')

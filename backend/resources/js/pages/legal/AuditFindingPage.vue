@@ -97,7 +97,7 @@ function asked() {
         <h2 v-if="words(finding, 'note')" class="lead__said">{{ isolateFigures(words(finding, 'note')) }}</h2>
 
         <dl class="facts">
-          <div>
+          <div v-if="finding.reference && finding.kind !== 'month'">
             <dt>{{ t('legal.audit.finding.record') }}</dt>
             <dd><RecordLink :reference="finding.reference" :link="finding.link" :company-id="finding.company.id" /></dd>
           </div>
@@ -169,7 +169,7 @@ function asked() {
       </PageSection>
 
       <PageSection v-if="finding.explanation" :title="t('legal.audit.finding.explanation')">
-        <p class="prose" dir="auto">{{ finding.explanation.withheld ? t('legal.audit.finding.wordsWithheld') : finding.explanation.words }}</p>
+        <p class="prose prose--theirs"><bdi>{{ finding.explanation.withheld ? t('legal.audit.finding.wordsWithheld') : finding.explanation.words }}</bdi></p>
         <p class="by">
           {{ isolateFigures(t('legal.audit.finding.saidBy', { name: finding.explanation.by ?? '—', when: date(finding.explanation.at) })) }}
         </p>
@@ -224,25 +224,31 @@ function asked() {
 }
 .lead__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .lead__said { margin: 0 0 12px; max-width: 60ch; font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--text); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: 32px; margin: 0; font-size: 14px; }
+/* Two columns at most, ruled straight across: the gap between them is inside each cell. */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, 40%)), 1fr)); margin: 0; font-size: 14px; }
 .facts > div {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
     gap: 14px;
     padding-block: 8px;
+    padding-inline-end: 20px;
     border-block-start: 1px solid var(--border);
 }
+.facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .facts dd.quiet { color: var(--text-muted); }
-.facts--framed { padding: 4px 20px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
-.facts--framed > div:first-child { border-block-start: 0; }
+.facts--framed { overflow: hidden; padding-inline: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+/* The frame is the first rule, over however many cells the first row has. */
+.facts--framed > div { margin-block-start: -1px; }
 .standing { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
 .prose { margin: 0; max-width: 72ch; font-size: 14.5px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
+.prose--theirs { white-space: pre-line; }
 .by { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 @media (max-width: 640px) {
     .lead { padding: 14px 16px; }
+    .facts > div { grid-template-columns: minmax(0, 38%) minmax(0, 1fr); padding-inline-end: 0; }
     .facts--framed { padding-inline: 16px; }
 }
 </style>

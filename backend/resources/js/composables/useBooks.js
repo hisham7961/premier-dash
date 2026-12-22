@@ -7,6 +7,7 @@
 import { computed, onBeforeUnmount, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { audit as api } from '../api/endpoints.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useEntityResource, useLegalEntity } from './useLegalScope.js';
 
@@ -15,13 +16,21 @@ const EVERY = 4000;
 
 /** `?company=12` in the address chooses it, so an alert opens on the books it is about. */
 export function useBooksOf() {
+    const auth = useAuthStore();
     const filters = useFilterStore();
     const route = useRoute();
     const router = useRouter();
-    const { entity } = useLegalEntity();
 
     const named = Number(route.query.company);
-    if (Number.isInteger(named) && named > 0) filters.setBooksCompany(named);
+    if (Number.isInteger(named) && named > 0) {
+        filters.setBooksCompany(named);
+        // The entities on offer are those of the companies chosen at the top. An alert about another
+        // one would open on the wrong entity's books, so that company is chosen first. It names a
+        // view and never a grant: a company the reader does not hold changes nothing.
+        if (!filters.companies.includes(named) && auth.companies.some(({ id }) => id === named)) filters.setCompanies([named]);
+    }
+
+    const { entity } = useLegalEntity();
 
     return {
         /** Null leaves it to the server, which answers for the entity's first. */

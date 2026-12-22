@@ -44,7 +44,10 @@ final class CheckResult implements JsonSerializable
     /** This platform does not copy that kind of record from Odoo at all. */
     public const SOURCE_NOT_HELD = 'source_not_held';
 
-    /** Nobody has said which accounts, parties or relationships the check is about. */
+    /** Nobody has said which accounts the check is about, which somebody who may name them can do. */
+    public const ACCOUNTS_NOT_NAMED = 'accounts_not_named';
+
+    /** Nobody has said which parties, relationships or registrations the check is about. */
     public const NOT_CLASSIFIED = 'not_classified';
 
     /** No approved rule covers the question for this company and period. */
@@ -67,6 +70,7 @@ final class CheckResult implements JsonSerializable
         self::NOTHING_TO_EXAMINE,
         self::NEVER_SYNCHRONISED,
         self::SOURCE_NOT_HELD,
+        self::ACCOUNTS_NOT_NAMED,
         self::NOT_CLASSIFIED,
         self::NO_RULE_IN_FORCE,
         self::OUTSIDE_COVERAGE,
