@@ -21,7 +21,6 @@ const { t, locale } = useI18n();
 
 const site = computed(() => props.file.site_certification);
 const date = (value) => formatDate(value, locale.value);
-const name = (thing) => (thing.withheld ? t('legal.shared.withheld') : thing.name);
 
 const partyColumns = computed(() => [
     { key: 'role', label: t('legal.products.roleLabel'), primary: true },
@@ -54,11 +53,14 @@ function held({ effective_from: from, effective_to: to }) {
     <DataTable v-else :columns="partyColumns" :rows="file.parties">
       <template #cell-role="{ value }">{{ t(`legal.products.role.${value}`) }}</template>
       <template #cell-party="{ row }">
-        <bdi>{{ name(row.party) }}</bdi>
-        <span v-if="row.party.country_code" class="under">{{ countryName(row.party.country_code, locale) }}</span>
+        <div>
+          <bdi v-if="!row.party.withheld">{{ row.party.name }}</bdi>
+          <span v-if="row.party.country_code" :class="{ under: !row.party.withheld }">{{ countryName(row.party.country_code, locale) }}</span>
+          <span v-else-if="row.party.withheld" class="quiet">{{ t('legal.shared.withheld') }}</span>
+        </div>
       </template>
       <template #cell-site="{ row }">
-        <bdi v-if="row.site">{{ name(row.site) }}</bdi>
+        <bdi v-if="row.site" :class="{ quiet: row.site.withheld }">{{ row.site.withheld ? t('legal.shared.withheld') : row.site.name }}</bdi>
         <span v-else class="quiet">{{ t('legal.shared.notRecorded') }}</span>
       </template>
       <template #cell-since="{ row }">

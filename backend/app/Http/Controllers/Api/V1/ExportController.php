@@ -45,6 +45,7 @@ final class ExportController extends Controller
      * @var array<string, list<string>>
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
+        'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],

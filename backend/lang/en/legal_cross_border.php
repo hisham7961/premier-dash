@@ -152,6 +152,7 @@ return [
         'it_has_no_conclusion' => 'Write the conclusion.',
         'it_cites_no_approved_rule' => 'No approved rule of this entity\'s country asks for it yet, so there is nothing to approve it under.',
         'there_is_nothing_in_it_to_price' => 'The books hold nothing between the two in this period.',
+        'a_file_of_several_companies_needs_combined_reporting' => 'This paper covers several companies, and a file of them needs the permission for combined reporting.',
         'the_books_have_changed_since' => 'The books have changed since it was drawn up. Save it again to read them afresh.',
 
         // Tax treaties
@@ -175,7 +176,7 @@ return [
     ],
 
     'notes' => [
-        'same_country' => 'Documents between two parties in one country are not listed. If the goods on one were sent abroad, record it on the document.',
+        'same_country' => 'Documents between two parties in one country are not listed. If the goods on one were sent abroad, open its invoice and record it from there.',
         'not_a_conclusion' => 'This is what the approved rules say of what is on record. It is not a legal opinion.',
         'asked_of_a_document' => 'Read from the document and from what somebody recorded about it. Nothing is written to the books.',
         'declared_by_people' => 'Every party here was declared by somebody. The platform does not guess a relationship from a name.',

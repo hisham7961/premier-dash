@@ -508,6 +508,19 @@ export const routes = [
             // What a business does and what that asks of it, and which countries have been researched for it.
             { path: '/legal/industries', name: 'legal.industries', component: () => import('./pages/legal/IndustriesPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/industries/coverage', name: 'legal.industry-coverage', component: () => import('./pages/legal/IndustryCoveragePage.vue'), meta: { permission: 'legal.view' } },
+            // Business across borders: what crosses them, who is there, who is related, and what was agreed.
+            { path: '/legal/cross-border', name: 'legal.cross-border', component: () => import('./pages/legal/CrossingsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/documents/:id(\\d+)', name: 'legal.crossing-document', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'documents' } },
+            { path: '/legal/cross-border/classes/:id(\\d+)', name: 'legal.crossing-class', component: () => import('./pages/legal/CrossingPage.vue'), meta: { permission: 'legal.view', about: 'classes' } },
+            { path: '/legal/cross-border/classifications', name: 'legal.supply-kinds', component: () => import('./pages/legal/SupplyKindsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/presence', name: 'legal.presence', component: () => import('./pages/legal/PresencePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/related-parties', name: 'legal.related-parties', component: () => import('./pages/legal/RelatedPartiesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/related-parties/:id(\\d+)', name: 'legal.related-party', component: () => import('./pages/legal/RelatedPartyPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/agreements', name: 'legal.agreements', component: () => import('./pages/legal/AgreementsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/agreements/:id(\\d+)', name: 'legal.agreement', component: () => import('./pages/legal/AgreementPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/transfer-pricing', name: 'legal.transfer-pricing', component: () => import('./pages/legal/PricingFilesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/transfer-pricing/:id(\\d+)', name: 'legal.pricing-file', component: () => import('./pages/legal/PricingFilePage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cross-border/treaties', name: 'legal.treaties', component: () => import('./pages/legal/TreatiesPage.vue'), meta: { permission: 'legal.view' } },
         ],
     },
 

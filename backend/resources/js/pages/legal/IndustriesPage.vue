@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import ActivityRows from '../../components/legal/industries/ActivityRows.vue';
+import BoxedRegion from '../../components/legal/BoxedRegion.vue';
 import DataTable from '../../components/DataTable.vue';
 import DatedRecords from '../../components/legal/DatedRecords.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
@@ -150,9 +151,9 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
         </div>
         <template v-if="markets.length > 0">
           <h3 class="records">{{ t('legal.industries.placeRecords') }}</h3>
-          <div class="framed framed--padded">
+          <BoxedRegion>
             <DatedRecords :records="markets" :may-write="mayWrite" @confirm="acts.confirm" @end="acts.end" />
-          </div>
+          </BoxedRegion>
         </template>
       </PageSection>
 
@@ -169,7 +170,6 @@ const dashboardOnly = computed(() => scope.value.dashboard.only_on_the_dashboard
 h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
 .way { display: block; }
 .records { margin-block-start: 16px; }
-.framed--padded { padding: 4px 16px; }
 @media (min-width: 641px) {
     .framed {
         overflow: hidden;
@@ -177,8 +177,5 @@ h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--text); }
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
     }
-}
-@media (max-width: 640px) {
-    .framed--padded { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 }
 </style>

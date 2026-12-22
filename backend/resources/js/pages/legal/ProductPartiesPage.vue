@@ -39,16 +39,20 @@ const { query, params, setPage, setPerPage, setFilter } = useListQuery({ default
 const list = useCompanyResource((signal) => api.parties(params(), signal));
 const parties = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? {});
-const notes = computed(() => [
-    meta.value.names_withheld && t('legal.shared.namesWithheld'),
-    meta.value.search_ignored && t('legal.products.parties.searchIgnored'),
-].filter(Boolean));
+const notes = computed(() => (meta.value.names_withheld ? [t('legal.shared.namesWithheld')] : []));
 
 const dialog = useDialog(() => list.load());
 const { opening } = dialog;
 
-const name = (thing) => (thing.withheld ? t('legal.shared.withheld') : thing.name);
-const said = (key) => t(`legal.products.parties.${key}`);
+/* A name this reader may not see gives its place to where it is: that much is open to them. */
+const where = (thing) => (thing.country_code ? countryName(thing.country_code, locale.value) : t('legal.shared.withheld'));
+const partyName = (party) => (party.withheld ? where(party) : party.name);
+const siteName = (site) => {
+    if (!site.withheld) return site.name;
+
+    return site.country_code ? said('siteIn', { country: where(site) }) : where(site);
+};
+const said = (key, values) => t(`legal.products.parties.${key}`, values);
 const paper = (party) => choices.paper(party.legal_entity_id);
 
 const certificateFacts = (row) => [
@@ -120,7 +124,7 @@ const withdraw = (certificate) => dialog.ask({
 
     <ProductTabs />
 
-    <FilterBar>
+    <FilterBar v-if="!meta.names_withheld">
       <SearchField id="parties-search" :model-value="query.search" :label="t('app.search')" :placeholder="t('legal.products.parties.search')" @update:model-value="setFilter('search', $event)" />
     </FilterBar>
 
@@ -130,10 +134,10 @@ const withdraw = (certificate) => dialog.ask({
         <li v-for="party in parties" :key="party.id" class="party">
           <div class="party__head">
             <div>
-              <h2><bdi>{{ name(party) }}</bdi></h2>
-              <p v-if="party.country_code || party.registration_number" class="quiet">
+              <h2><bdi>{{ partyName(party) }}</bdi></h2>
+              <p v-if="!party.withheld && (party.country_code || party.registration_number)" class="quiet">
                 <span v-if="party.country_code">{{ countryName(party.country_code, locale) }}</span>
-                <bdi v-if="party.registration_number" class="num">{{ party.registration_number }}</bdi>
+                <bdi v-if="party.registration_number">{{ party.registration_number }}</bdi>
               </p>
             </div>
             <UiButton v-if="mayWrite" size="sm" variant="ghost" @click="addSite(party)">{{ t('legal.products.parties.addSite') }}</UiButton>
@@ -142,8 +146,8 @@ const withdraw = (certificate) => dialog.ask({
           <div v-for="site in party.sites" :key="site.id" class="site">
             <div class="party__head">
               <div>
-                <h3><bdi>{{ name(site) }}</bdi></h3>
-                <p v-if="site.country_code || site.address" class="quiet">
+                <h3><bdi>{{ siteName(site) }}</bdi></h3>
+                <p v-if="!site.withheld && (site.country_code || site.address)" class="quiet">
                   <span v-if="site.country_code">{{ countryName(site.country_code, locale) }}</span>
                   <bdi v-if="site.address">{{ site.address }}</bdi>
                 </p>

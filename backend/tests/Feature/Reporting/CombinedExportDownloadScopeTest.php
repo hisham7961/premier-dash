@@ -208,6 +208,7 @@ final class CombinedExportDownloadScopeTest extends TestCase
     public static function adHocViews(): array
     {
         return [
+            'transfer pricing file' => ['transfer_pricing_workpaper', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW]],
             'what-if comparison' => ['what_if_scenarios', [
                 Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS,
             ]],

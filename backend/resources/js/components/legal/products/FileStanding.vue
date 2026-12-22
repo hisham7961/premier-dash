@@ -24,7 +24,10 @@ const facts = computed(() => {
     const { classification, research } = props.file;
 
     return [
-        { key: 'holder', label: t('legal.products.file.holder'), value: status.value.holder_name },
+        {
+            key: 'holder', label: t('legal.products.file.holder'),
+            value: props.file.parties_withheld && status.value.holder_is_recorded ? t('legal.shared.withheld') : status.value.holder_name,
+        },
         { key: 'until', label: t('legal.products.file.until'), value: status.value.expires_on ? formatDate(status.value.expires_on, locale.value) : null },
         {
             key: 'class', label: t('legal.products.file.class'), value: classification ? `${classification.scheme} ${classification.code}` : t('legal.shared.notRecorded'),

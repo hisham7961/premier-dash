@@ -60,6 +60,9 @@ export const LEGAL_MODULES = [
     { to: '/legal/correspondence', key: 'correspondence', group: 'documents', permission: ['legal.view'] },
 
     { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
+
+    { to: '/legal/cross-border', key: 'crossBorder', group: 'crossBorder', permission: ['legal.view'] },
+
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

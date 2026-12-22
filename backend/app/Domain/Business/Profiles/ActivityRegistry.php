@@ -157,7 +157,7 @@ final class ActivityRegistry
                 // goods cross borders, licensing because trading is a licensed activity nearly
                 // everywhere this platform targets.
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'customs_and_trade', 'licensing', 'company_formation', 'accounting_and_audit', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::RETAIL,
@@ -180,7 +180,7 @@ final class ActivityRegistry
                 terminology: ['order' => 'Sale', 'orders' => 'Sales', 'customer' => 'Shopper'],
                 terminologyAr: ['order' => 'عملية بيع', 'orders' => 'عمليات البيع', 'customer' => 'المتسوّق'],
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'licensing', 'employment', 'payroll_and_social', 'company_formation', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products'],
             ),
             new BusinessActivity(
                 key: self::WHOLESALE,
@@ -199,7 +199,7 @@ final class ActivityRegistry
                 forecastMetrics: ['revenue', 'gross_profit', 'outstanding_balance', 'collections'],
                 agents: ['executive', 'cfo', 'sales', 'customer', 'inventory', 'purchasing'],
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'customs_and_trade', 'licensing', 'company_formation', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::ECOMMERCE,
@@ -220,7 +220,7 @@ final class ActivityRegistry
                 // and the cross-border VAT question is the one an e-commerce owner is most often
                 // surprised by.
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'data_and_privacy', 'licensing', 'customs_and_trade', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::SERVICES,
@@ -242,7 +242,7 @@ final class ActivityRegistry
                 terminology: ['order' => 'Engagement', 'orders' => 'Engagements', 'product' => 'Service', 'products' => 'Services'],
                 terminologyAr: ['order' => 'ارتباط', 'orders' => 'الارتباطات', 'product' => 'خدمة', 'products' => 'الخدمات'],
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'withholding_tax', 'employment', 'payroll_and_social', 'licensing', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::SAAS,
@@ -263,7 +263,7 @@ final class ActivityRegistry
                 // The digital-services VAT question and the data one are the two a subscription
                 // business most often meets first, and both are jurisdiction-by-jurisdiction.
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'data_and_privacy', 'withholding_tax', 'licensing', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::SOFTWARE,
@@ -282,7 +282,7 @@ final class ActivityRegistry
                 terminology: ['order' => 'Contract', 'orders' => 'Contracts'],
                 terminologyAr: ['order' => 'عقد', 'orders' => 'العقود'],
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'withholding_tax', 'data_and_privacy', 'employment', 'licensing', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::PROJECTS,
@@ -302,7 +302,7 @@ final class ActivityRegistry
                 terminology: ['order' => 'Contract', 'orders' => 'Contracts', 'qty_undelivered' => 'Uninvoiced commitment'],
                 terminologyAr: ['order' => 'عقد', 'orders' => 'العقود', 'qty_undelivered' => 'التزام غير مفوتر'],
                 obligationFamilies: ['corporate_tax', 'value_added_tax', 'withholding_tax', 'employment', 'payroll_and_social', 'licensing', 'accounting_and_audit', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
 
             /*
@@ -332,7 +332,7 @@ final class ActivityRegistry
                 // cosmetics business whose compliance screen showed only the general topics would
                 // be missing the whole of what makes it a cosmetics business.
                 obligationFamilies: ['sector_specific', 'licensing', 'customs_and_trade', 'value_added_tax', 'corporate_tax', 'company_formation', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::FOOD_SUPPLEMENTS,
@@ -351,7 +351,7 @@ final class ActivityRegistry
                 forecastMetrics: ['revenue', 'gross_profit', 'qty_delivered'],
                 agents: ['executive', 'sales', 'inventory', 'product', 'cfo'],
                 obligationFamilies: ['sector_specific', 'licensing', 'customs_and_trade', 'value_added_tax', 'corporate_tax', 'company_formation', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::IMPORT_EXPORT,
@@ -370,7 +370,7 @@ final class ActivityRegistry
                 forecastMetrics: ['revenue', 'gross_profit', 'qty_delivered'],
                 agents: ['executive', 'sales', 'purchasing', 'inventory', 'cfo'],
                 obligationFamilies: ['customs_and_trade', 'licensing', 'value_added_tax', 'corporate_tax', 'sector_specific', 'company_formation', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'products', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::HOSTING,
@@ -390,7 +390,7 @@ final class ActivityRegistry
                 // different business from SaaS, and they are the ones a hosting company is held to
                 // whoever the data belongs to.
                 obligationFamilies: ['data_and_privacy', 'licensing', 'sector_specific', 'corporate_tax', 'value_added_tax', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
                 terminology: ['order' => 'Subscription', 'orders' => 'Subscriptions', 'customer' => 'Subscriber'],
                 terminologyAr: ['order' => 'اشتراك', 'orders' => 'الاشتراكات', 'customer' => 'المشترك'],
             ),
@@ -409,7 +409,7 @@ final class ActivityRegistry
                 forecastMetrics: ['revenue', 'invoiced_revenue', 'collections'],
                 agents: ['executive', 'cfo', 'customer', 'sales', 'accounting'],
                 obligationFamilies: ['data_and_privacy', 'value_added_tax', 'corporate_tax', 'licensing', 'withholding_tax', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
             new BusinessActivity(
                 key: self::LOGISTICS,
@@ -427,7 +427,7 @@ final class ActivityRegistry
                 forecastMetrics: ['revenue', 'invoiced_revenue', 'collections'],
                 agents: ['executive', 'cfo', 'customer', 'purchasing', 'accounting'],
                 obligationFamilies: ['licensing', 'customs_and_trade', 'employment', 'payroll_and_social', 'sector_specific', 'corporate_tax', 'value_added_tax', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
                 terminology: ['order' => 'Consignment', 'orders' => 'Consignments'],
                 terminologyAr: ['order' => 'شحنة', 'orders' => 'الشحنات'],
             ),
@@ -448,7 +448,7 @@ final class ActivityRegistry
                 // The place-of-supply question is the whole of what makes this its own activity:
                 // where the customer is, not where the seller is, decides the VAT.
                 obligationFamilies: ['value_added_tax', 'data_and_privacy', 'corporate_tax', 'withholding_tax', 'licensing', 'governance_and_filings'],
-                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance'],
+                legalSections: ['overview', 'approvals', 'taxPosition', 'thresholds', 'governance', 'industries', 'crossBorder'],
             ),
         ];
 

@@ -194,7 +194,7 @@ word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard
 | `products.title` | Products / المنتجات | `products` | Products page heading |
 | `products.name` | Product / المنتج | `product` | Products table, stock balances, lots |
 | `orders.product` | Product / المنتج | `product` | order lines, invoice lines, delivery lines |
-| `legal.products.product` | Product / المنتج | `product` | the market files, recalls and reports of harm of the legal center |
+| `legal.products.product` | Product / المنتج | `product` | the market files, recalls, reports of harm and kinds of supply of the legal center |
 
 Grammatical number is most of the work on the screens that write both: the Products heading
 takes `products` and the name column under it `product`; a customer's orders tab takes `orders`

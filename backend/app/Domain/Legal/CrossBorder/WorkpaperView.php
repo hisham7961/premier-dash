@@ -41,13 +41,9 @@ final readonly class WorkpaperView
     /** @return array<string, mixed> */
     public function one(LegalEntity $entity, TransferPricingWorkpaper $row, User $reader): array
     {
-        $mayReadAmounts = $reader->hasPermission(Permissions::FINANCE_VIEW);
-        $readable = $this->books->of($entity);
-        $companies = Invoice::query()->withoutCompanyScope()->withRemoved()
-            ->whereKey(array_column(array_filter($row->tested_transactions, static fn (array $one): bool => $one['what'] === 'document'), 'id'))
-            ->pluck('company_id', 'id');
-        $shown = array_values(array_filter($row->tested_transactions, static fn (array $one): bool => $one['what'] !== 'document'
-            || in_array((int) $companies->get($one['id']), $readable, true)));
+        ['rows' => $shown] = $this->shown($entity, $row);
+        $mayRead = static fn (array $one): bool => $reader->hasPermission(self::permissionFor($one));
+        $readable = array_filter($shown, $mayRead);
         $leftOut = count($row->tested_transactions) - count($shown);
         $benchmark = $row->benchmark_document_id === null ? null : LegalDocument::query()->find($row->benchmark_document_id);
 
@@ -59,12 +55,13 @@ final readonly class WorkpaperView
                 DocumentDisclosure::visibleTo($reader)->payload($benchmark), array_flip(['id', 'title', 'title_ar', 'issued_on', 'masked']),
             ),
             'transactions' => array_map(static fn (array $one): array => [
-                ...$one, 'amount' => $mayReadAmounts ? Money::of($one['amount'], $one['currency'])->jsonSerialize() : null,
+                ...$one, 'amount' => $mayRead($one) ? Money::of($one['amount'], $one['currency'])->jsonSerialize() : null,
             ], $shown),
             'transactions_left_out' => $leftOut,
             // A total of the rows somebody may see, offered as the total of the paper, is a wrong one.
-            'totals' => $mayReadAmounts && $leftOut === 0 ? self::totals($shown) : null,
-            'amounts_withheld' => ! $mayReadAmounts,
+            'totals' => $leftOut > 0 || ($shown !== [] && $readable === []) ? null : self::totals($readable),
+            'amounts_withheld' => ! $reader->hasPermission(Permissions::FINANCE_VIEW),
+            'estimates_withheld' => array_filter($shown, static fn (array $one): bool => self::isWorkedOut($one) && ! $mayRead($one)) !== [],
             'rules' => LegalRuleVersion::query()->with('rule')->whereKey($row->rule_version_ids)->orderBy('id')->get()
                 ->map(static fn (LegalRuleVersion $version): array => [
                     'rule_version_id' => (int) $version->id,
@@ -82,6 +79,40 @@ final readonly class WorkpaperView
                 ->whereDate('period_from', $row->period_from->toDateString())->whereDate('period_to', $row->period_to->toDateString())
                 ->orderByDesc('version')->get(['id', 'version', 'state'])
                 ->map(static fn (TransferPricingWorkpaper $one): array => ['id' => (int) $one->id, 'version' => (int) $one->version, 'state' => $one->state])->all(),
+        ];
+    }
+
+    /**
+     * What is asked again of whoever downloads this paper as a file: that they may still read the
+     * companies, the names and the estimates that are in it.
+     *
+     * @return array{companies: list<int>, relies_on: list<string>}
+     */
+    public function restsOn(LegalEntity $entity, TransferPricingWorkpaper $row, User $reader): array
+    {
+        ['rows' => $shown, 'companies' => $companies] = $this->shown($entity, $row);
+
+        return ['companies' => $companies, 'relies_on' => array_values(array_filter(
+            [Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, ...array_unique(array_map(self::permissionFor(...), $shown))],
+            $reader->hasPermission(...),
+        ))];
+    }
+
+    /**
+     * The rows of a paper that are out of companies this reader holds, and which companies those are.
+     *
+     * @return array{rows: list<array<string, mixed>>, companies: list<int>}
+     */
+    private function shown(LegalEntity $entity, TransferPricingWorkpaper $row): array
+    {
+        $companies = Invoice::query()->withoutCompanyScope()->withRemoved()
+            ->whereKey(array_column(array_filter($row->tested_transactions, static fn (array $one): bool => $one['what'] === 'document'), 'id'))
+            ->whereIn('company_id', $this->books->of($entity))
+            ->pluck('company_id', 'id');
+
+        return [
+            'rows' => array_values(array_filter($row->tested_transactions, static fn (array $one): bool => $one['what'] !== 'document' || $companies->has($one['id']))),
+            'companies' => $companies->map(intval(...))->unique()->sort()->values()->all(),
         ];
     }
 
@@ -115,8 +146,24 @@ final readonly class WorkpaperView
         ];
     }
 
+    /** @param  array<string, mixed>  $one */
+    private static function isWorkedOut(array $one): bool
+    {
+        return $one['what'] === 'worked_out';
+    }
+
     /**
-     * @param  list<array<string, mixed>>  $rows
+     * A row out of the books costs what the books cost, and a figure of ours what every estimate does.
+     *
+     * @param  array<string, mixed>  $one
+     */
+    private static function permissionFor(array $one): string
+    {
+        return self::isWorkedOut($one) ? Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE : Permissions::FINANCE_VIEW;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
      * @return list<array{flow: string, currency: string, count: int, amount: Money}>
      */
     private static function totals(array $rows): array

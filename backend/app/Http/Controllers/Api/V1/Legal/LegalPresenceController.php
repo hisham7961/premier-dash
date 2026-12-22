@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderRecords;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
@@ -19,6 +20,7 @@ use App\Models\CrossBorderDetermination;
 use App\Models\CrossBorderPresence;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,7 +41,7 @@ final class LegalPresenceController extends Controller
     {
         $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
 
-        return response()->json($this->countries($entity, CarbonImmutable::parse($data['as_of'] ?? 'today')));
+        return response()->json($this->countries($entity, CarbonImmutable::parse($data['as_of'] ?? 'today'), $request->user()));
     }
 
     public function store(Request $request, LegalEntity $entity, CrossBorderRecords $records): JsonResponse
@@ -91,7 +93,7 @@ final class LegalPresenceController extends Controller
     {
         $review->ofEstablishments($entity, CarbonImmutable::today(), $request->user());
 
-        return response()->json($this->countries($entity, CarbonImmutable::today()));
+        return response()->json($this->countries($entity, CarbonImmutable::today(), $request->user()));
     }
 
     /** Ask for the approval a conclusion needs. It is about one answer and about these words. */
@@ -151,7 +153,7 @@ final class LegalPresenceController extends Controller
     }
 
     /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
-    private function countries(LegalEntity $entity, CarbonImmutable $on): array
+    private function countries(LegalEntity $entity, CarbonImmutable $on, User $reader): array
     {
         $recorded = $this->exposure->recordedAbroad($entity, $on);
         $answers = CrossBorderDetermination::query()
@@ -164,6 +166,11 @@ final class LegalPresenceController extends Controller
             ->whereNull('superseded_by_id')->orderBy('id')->get()->keyBy('id');
         $shown = collect(DeterminationView::many($answers->values()))->keyBy('id');
         $open = OpenApprovals::of(CrossBorderDetermination::class, $answers->pluck('id'));
+
+        // Whoever records a conclusion records the words that were approved, so they are given those.
+        if ($reader->hasPermission(Permissions::LEGAL_APPROVE_ACTIONS)) {
+            $open = EstablishmentConclusions::withTheirWords($open);
+        }
 
         $rows = Jurisdiction::query()->whereKey($ids)->orderBy('name')->get()->map(
             static function (Jurisdiction $country) use ($recorded, $answers, $shown, $open, $presences, $entity): array {
