@@ -382,6 +382,34 @@ void main() {
       });
     });
 
+    testWidgets('names what a later change undid, a review or the approval after it', (
+      tester,
+    ) async {
+      final approval = {
+        ...signedOff,
+        'operation': 'legal.closing_period.approve',
+        'decided_by': 'Example owner',
+      };
+      final review = {...signedOff, 'operation': 'legal.closing_period.review'};
+      Future<LegalScreen> fallen(List<Object> chain) => _period(
+        tester,
+        wholePeriod(
+          november,
+          readiness: {'state': 'approval_invalidated'},
+          approval: {'invalidated': true, 'chain': chain},
+        ),
+      );
+
+      var page = await fallen([review]);
+      expect(page.says('The review no longer stands'), isTrue, reason: '${page.lines}');
+      expect(page.says('${review['decided_by']} reviewed it on'), isTrue);
+      expect(page.says('approval no longer stands'), isFalse, reason: 'nobody had approved it');
+
+      page = await fallen([approval, review]);
+      expect(page.says('The approval no longer stands'), isTrue);
+      expect(page.says('Example owner approved it on'), isTrue);
+    });
+
     testWidgets('is not offered over figures that have moved since', (tester) async {
       final page = await _period(
         tester,

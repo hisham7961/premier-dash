@@ -15,7 +15,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'compliance_pieces.dart' show StateChip;
+import 'compliance_pieces.dart' show DateDue, StateChip;
 import 'filing_acts.dart';
 import 'filing_adjustments_screen.dart';
 import 'filing_reports_screen.dart';
@@ -260,14 +260,7 @@ class _RegisterState extends State<_Register> with Acts {
         if (due == null) strings('legal.filing.${version > 1 ? 'amendmentUndated' : 'noDate'}'),
       ],
       children: [
-        if (due != null)
-          SaidText((
-            text: together(strings, [
-              '${strings('legal.filing.due')}: ${isolated(formatsOf(context).date(due))}',
-              if (open) daysAway(strings, due).text,
-            ]),
-            tone: open ? daysAway(strings, due).tone : null,
-          )),
+        if (due != null) DateDue(due, what: strings('legal.filing.dueOn'), settled: !open),
       ],
       onTap: () => _read(row['id']),
     );

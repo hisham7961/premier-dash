@@ -215,7 +215,9 @@ class _Missing extends StatelessWidget {
         },
       ),
       lines: [
-        said('neededFor', {'what': named(inLanguage(strings, row['affects'], row['affects_ar']))}),
+        said('neededFor', {
+          'what': written(inLanguage(strings, row['affects'], row['affects_ar']) ?? ''),
+        }),
         if (row['requested_from'] case final who?) said('askedOf', {'who': named(who)}),
         if (due != null && !late) said('neededBy', {'date': day(due)}),
         if (row['answered_by'] != null)

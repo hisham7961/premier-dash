@@ -10,7 +10,8 @@
 /// `SHOT_BASE`     the server, `http://127.0.0.1:8099` unless said otherwise
 /// `SHOT_TOKENS`   the file `tools/screens/demo/legal.php` writes
 /// `SHOT_AS`       whose token of that file, `owner` unless said otherwise
-/// `SHOT_SCREENS`  names of `LegalModule`, comma separated; all of them unless said otherwise
+/// `SHOT_SCREENS`  names of `LegalModule`, comma separated; all of them unless said otherwise. One
+///                 that starts with a slash is the address of a record: `/legal/closing/3?view=tax`
 /// `SHOT_ENTITY`   a name under `entities` in the tokens file; the one the app chooses otherwise
 /// `SHOT_CORNERS`  `ar-light,en-dark` and so on; all four unless said otherwise
 /// `SHOT_SCALE`    the reader's text size, 1 unless said otherwise
@@ -36,6 +37,7 @@ import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/theme/app_theme.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
@@ -181,7 +183,9 @@ void main() {
               data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
-            home: LegalModule.values.byName(name).screen(auth, filters),
+            home: name.startsWith('/')
+                ? legalRecord(Uri.parse(name), auth, filters)
+                : LegalModule.values.byName(name).screen(auth, filters),
           ),
         );
 
@@ -200,7 +204,9 @@ void main() {
 
         await expectLater(
           find.byType(MaterialApp),
-          matchesGoldenFile(Uri.file('$_directory/m-$name-$corner.png')),
+          matchesGoldenFile(
+            Uri.file('$_directory/m-${name.replaceAll(RegExp(r'\W+'), '-')}-$corner.png'),
+          ),
         );
 
         expect(tester.takeException(), isNull);

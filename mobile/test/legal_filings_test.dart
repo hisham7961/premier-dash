@@ -99,7 +99,7 @@ void main() {
         'Version 2',
         'An amendment has no date of its own',
         'Accepted by the authority',
-        '30 Apr 2026',
+        '30\u00A0Apr\u00A02026',
         'Approving a filing here sends it to nobody.',
       ]);
       expect(page.says('ago'), isFalse, reason: '${page.lines}');
@@ -495,7 +495,7 @@ void main() {
             'holding': ['document'],
             'figures_moved': true,
           },
-          may: {'change': true, 'make_document': true},
+          may: {'change': true, 'make_document': true, 'record_submission': true},
           over: {
             'requests': [
               filingRequest(41, 'legal.filing.approve', 'approved', {'stands': false}),
@@ -508,6 +508,11 @@ void main() {
       expect(page.says('Something changed after'), isTrue);
       expect(page.says('The figures changed. Make it again.'), isTrue);
       expect(page.says('Make a document'), isTrue);
+
+      await page.tap('Part of the filing');
+      await page.tap('The authority');
+      expect(page.says('What was approved has changed since'), isTrue, reason: '${page.lines}');
+      expect(page.says('It is approved'), isFalse, reason: 'it was, and is not now');
     });
   });
 

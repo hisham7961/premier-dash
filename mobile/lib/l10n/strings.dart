@@ -7617,10 +7617,13 @@ const Map<String, String> _en = {
   'legal.closing.state.review_recorded': 'Reviewed',
   'legal.closing.state.approval_recorded': 'Approved',
   'legal.closing.state.approval_invalidated': 'The approval no longer stands',
+  'legal.closing.state.review_invalidated': 'The review no longer stands',
   'legal.closing.why.ready': 'Nothing is holding it. The next step is a review.',
   'legal.closing.why.reviewed': '{name} reviewed it on {date}. What remains is the final approval.',
   'legal.closing.why.approved': '{name} approved it on {date}.',
   'legal.closing.why.invalidated': 'Something changed after {name} approved it on {date}. It has to be reviewed and approved again.',
+  'legal.closing.why.reviewInvalidated':
+      'Something changed after {name} reviewed it on {date}. It has to be reviewed again.',
   'legal.closing.why.askedReview': '{name} asked for the review on {date}.',
   'legal.closing.why.askedApproval': '{name} asked for the final approval on {date}.',
   'legal.closing.why.overtaken':
@@ -7823,6 +7826,7 @@ const Map<String, String> _en = {
   'legal.filing.what': 'Filing',
   'legal.filing.period': 'Period',
   'legal.filing.authority': 'Authority',
+  'legal.filing.dueOn': 'Due on',
   'legal.filing.due': 'Due',
   'legal.filing.stage': 'Where it stands',
   'legal.filing.anyStage': 'Every stage',
@@ -7964,6 +7968,8 @@ const Map<String, String> _en = {
   'legal.filing.authorityPart.none':
       'Nothing has been handed in. A document has to be approved first.',
   'legal.filing.authorityPart.notYet': 'It is approved and nobody has recorded handing it in.',
+  'legal.filing.authorityPart.fallen':
+      'What was approved has changed since, and nobody has recorded handing it in.',
   'legal.filing.authorityPart.handIn': 'Record that it was handed in',
   'legal.filing.authorityPart.handInBody': 'For a filing somebody handed in on the authority’s own site or at its desk. Nothing is sent from here.',
   'legal.filing.authorityPart.which': 'Which document was handed in',
@@ -15812,11 +15818,14 @@ const Map<String, String> _ar = {
   'legal.closing.state.review_recorded': 'تمت مراجعتها',
   'legal.closing.state.approval_recorded': 'معتمدة',
   'legal.closing.state.approval_invalidated': 'لم يعد الاعتماد قائماً',
+  'legal.closing.state.review_invalidated': 'لم تعد المراجعة قائمة',
   'legal.closing.why.ready': 'لا شيء يوقفها. الخطوة التالية هي المراجعة.',
   'legal.closing.why.reviewed': 'راجعها {name} في {date}. لم يبقَ إلا الاعتماد النهائي.',
   'legal.closing.why.approved': 'اعتمدها {name} في {date}.',
   'legal.closing.why.invalidated':
       'تغيّر شيء بعد أن اعتمدها {name} في {date}، فلا بد من مراجعتها واعتمادها من جديد.',
+  'legal.closing.why.reviewInvalidated':
+      'تغيّر شيء بعد أن راجعها {name} في {date}، فلا بد من مراجعتها من جديد.',
   'legal.closing.why.askedReview': 'طلب {name} المراجعة في {date}.',
   'legal.closing.why.askedApproval': 'طلب {name} الاعتماد النهائي في {date}.',
   'legal.closing.why.overtaken': 'تغيّرت الفترة منذ ذلك الحين، فيمكن ردّها ولا يمكن توقيعها.',
@@ -16039,6 +16048,7 @@ const Map<String, String> _ar = {
   'legal.filing.what': 'الإقرار',
   'legal.filing.period': 'الفترة',
   'legal.filing.authority': 'الجهة',
+  'legal.filing.dueOn': 'موعده',
   'legal.filing.due': 'الموعد',
   'legal.filing.stage': 'وضعه الآن',
   'legal.filing.anyStage': 'كل المراحل',
@@ -16181,6 +16191,7 @@ const Map<String, String> _ar = {
   'legal.filing.authorityPart.title': 'التقديم والرد',
   'legal.filing.authorityPart.none': 'لم يُقدَّم شيء بعد. لا بد من اعتماد مستند أولاً.',
   'legal.filing.authorityPart.notYet': 'الإقرار معتمد، ولم يسجّل أحد تقديمه.',
+  'legal.filing.authorityPart.fallen': 'تغيّر الإقرار بعد اعتماده، ولم يسجّل أحد تقديمه.',
   'legal.filing.authorityPart.handIn': 'تسجيل تقديمه',
   'legal.filing.authorityPart.handInBody':
       'لإقرار قدّمه أحدكم على موقع الجهة أو في مقرها. لا يُرسَل شيء من هنا.',

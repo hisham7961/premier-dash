@@ -10,6 +10,18 @@ export const STANDING_TONES = {
     blocked: 'warning', ready_for_review: 'neutral', review_recorded: 'neutral', approval_recorded: 'positive', approval_invalidated: 'danger',
 };
 
+/** The signature a later change undid: the final approval where one was given, else the review. */
+export function undoneBy({ approval }) {
+    const given = approval.chain.filter(({ status }) => status === 'approved');
+
+    return given.find(({ operation }) => operation.endsWith('approve')) ?? given[0] ?? null;
+}
+
+/** The name of where it stands. A change can undo a review before anybody approves the close. */
+export const standingName = (readiness) => (readiness.state === 'approval_invalidated' && undoneBy(readiness)?.operation.endsWith('review')
+    ? 'review_invalidated'
+    : readiness.state);
+
 /** Reasons a close is held that the page already shows as rows of their own: a step, a question. */
 const ROWS = ['checklist_item_outstanding', 'missing_data_unanswered'];
 

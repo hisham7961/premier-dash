@@ -1610,6 +1610,7 @@ export default {
                 review_recorded: 'Reviewed',
                 approval_recorded: 'Approved',
                 approval_invalidated: 'The approval no longer stands',
+                review_invalidated: 'The review no longer stands',
             },
             why: {
                 holding: { one: '1 thing is holding it.', other: '{n} things are holding it.' },
@@ -1617,6 +1618,7 @@ export default {
                 reviewed: '{name} reviewed it on {date}. What remains is the final approval.',
                 approved: '{name} approved it on {date}.',
                 invalidated: 'Something changed after {name} approved it on {date}. It has to be reviewed and approved again.',
+                reviewInvalidated: 'Something changed after {name} reviewed it on {date}. It has to be reviewed again.',
                 askedReview: '{name} asked for the review on {date}.',
                 askedApproval: '{name} asked for the final approval on {date}.',
                 overtaken: 'It has changed since then, so it can be sent back and not signed.',
@@ -1972,6 +1974,7 @@ export default {
                 title: 'Handed in, and answered',
                 none: 'Nothing has been handed in. A document has to be approved first.',
                 notYet: 'It is approved and nobody has recorded handing it in.',
+                fallen: 'What was approved has changed since, and nobody has recorded handing it in.',
                 handIn: 'Record that it was handed in',
                 handInBody: 'For a filing somebody handed in on the authority’s own site or at its desk. Nothing is sent from here.',
                 handInSaid: 'It is recorded as handed in.',

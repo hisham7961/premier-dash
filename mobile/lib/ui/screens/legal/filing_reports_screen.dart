@@ -177,7 +177,7 @@ class _PutTogether extends StatelessWidget {
             title: isolated('${report['name']}'),
             end: report['may_be_run'] == true ? null : StateChip(said('stopped'), Signal.warning),
             lines: [
-              if (report['description'] case final about?) named(about),
+              if (report['description'] case final about?) written('$about'),
               said('shows', {
                 'what': madeOf(strings, formats, report),
                 'period': reportDays(strings, formats, report),

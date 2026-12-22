@@ -122,16 +122,16 @@ class _Standing extends StatelessWidget {
         'accepted' => said('why.accepted', {'date': day(last?['outcome_on'])}),
         'rejected' => said('why.rejected', {
           'date': day(last?['outcome_on']),
-          'reason': named(last?['outcome_reason']),
+          'reason': written('${last?['outcome_reason'] ?? ''}'),
         }),
         _ => null,
       },
       notes: [
-        if (back != null) said('why.sentBack', {...by(back), 'reason': named(back['note'])}),
+        if (back != null) said('why.sentBack', {...by(back), 'reason': written('${back['note']}')}),
         if (filed && readiness['figures_moved'] == true) said('why.movedSince'),
         if (filed && holding.contains('closes')) said('why.booksOpenAgain'),
         if (one['supersedes_id'] != null)
-          said('why.amends', {'reason': named(one['amendment_reason'])}),
+          said('why.amends', {'reason': written('${one['amendment_reason']}')}),
         if (one['amended_by_id'] != null) said('why.amended'),
       ],
       facts: [
@@ -414,7 +414,8 @@ class _Line extends StatelessWidget {
           value,
         ] else
           FigureRow(start: name, end: value),
-        if (!settled)
+        // That somebody has to fill it in is what "not filled in" says.
+        if (!settled && line['state'] != 'unanswered')
           if (inLanguage(strings, line['why'], line['why_ar']) case final why?)
             ProseText(why, style: small),
         if (inLanguage(strings, line['basis'], line['basis_ar']) case final basis?)
@@ -612,7 +613,7 @@ class _Authority extends StatelessWidget {
           row['receipt'] == null
               ? said('noReceipt')
               : said('receipt', {'paper': paper(row['receipt'])}),
-          if (row['note'] != null) named(row['note']),
+          if (row['note'] != null) written('${row['note']}'),
           ...answer(row),
         ],
         children: [
@@ -633,7 +634,14 @@ class _Authority extends StatelessWidget {
     return Panel(
       title: said('title'),
       rows: [
-        if (handed.isEmpty) NothingYet(said(may['record_submission'] == true ? 'notYet' : 'none')),
+        if (handed.isEmpty)
+          NothingYet(
+            said(switch (standingOf(one)) {
+              'approved' => 'notYet',
+              'invalidated' => 'fallen',
+              _ => 'none',
+            }),
+          ),
         for (final row in handed) submission(row),
       ],
       foot: may['record_submission'] == true && nextOf(one) != FilingStep.handIn

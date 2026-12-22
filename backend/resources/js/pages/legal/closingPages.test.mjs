@@ -223,6 +223,18 @@ test('a period that moved since it was asked about can be sent back and not sign
     assert.ok(!other.includes('Send it back'), 'somebody else decides');
 });
 
+test('what a later change undid is named: a review, or the approval that came after it', async () => {
+    const fallen = (...chain) => whole(november, { readiness: { state: 'approval_invalidated', approval: { standing: null, invalidated: true, chain, reviewer: null } } });
+    const review = signature();
+    const approval = signature({ operation: 'legal.closing_period.approve', decided_by: 'Example owner' });
+
+    const reviewOnly = await visit('/legal/closing/11', { [at]: fallen(review) });
+    inOrder(reviewOnly, 'The review no longer stands', `Something changed after ${review.decided_by} reviewed it`);
+    assert.ok(!reviewOnly.includes('approval no longer stands'), 'nobody had approved it');
+
+    inOrder(await visit('/legal/closing/11', { [at]: fallen(approval, review) }), 'The approval no longer stands', 'Something changed after Example owner approved it');
+});
+
 test('a review is asked for once nothing holds the period, and not before', async () => {
     const ready = { readiness: { state: 'ready_for_review' }, may: { request_review: true } };
 
