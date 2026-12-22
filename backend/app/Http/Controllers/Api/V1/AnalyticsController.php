@@ -277,6 +277,7 @@ class AnalyticsController extends Controller
             return response()->json([
                 'error' => 'no_companies',
                 'message' => 'You have not been granted access to any company.',
+                'message_ar' => 'لم تُمنح صلاحية على أي شركة.',
             ], 403);
         }
 
