@@ -192,12 +192,9 @@ class _ShellScreenState extends State<ShellScreen> {
     };
   }
 
-  /// Everything that is not one of the four tabs, grouped the way the web groups it.
-  ///
-  /// Thirty-one destinations in one unbroken list is a list nobody reads to the end of. They
-  /// are the same three groups the web side navigation uses — Overview, Records, Tools — so a
-  /// reader who has learned one client has learned the other, and the order inside each group
-  /// matches too.
+  /// Everything that is not one of the four tabs, grouped the way the web groups it: the same
+  /// groups in the same order, and the same order inside each, so that a reader who has learned one
+  /// client has learned the other.
   void _openMore() {
     final strings = Strings.of(context);
     unawaited(widget.auth.recountWaiting());
@@ -255,6 +252,20 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.targets',
             'targets.view',
             () => TargetsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ],
+      ),
+      (
+        // One entry for the whole Legal & Compliance Center, directly under the overview, as on the
+        // web. Its other pages are reached from inside it, by the navigation `LegalNav` draws at the
+        // top of each.
+        'nav.groupCompliance',
+        [
+          (
+            Icons.balance_rounded,
+            'nav.legal',
+            'legal.view',
+            () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
       ),
@@ -364,25 +375,6 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.deliveries',
             'inventory.view',
             () => DeliveriesScreen(auth: widget.auth),
-          ),
-        ],
-      ),
-      (
-        /*
-         * §3's single main-navigation entry for the Legal & Compliance Center, in the position
-         * the web's side navigation puts it: after the records, before the tools. One entry and
-         * not several, because §3 asks for one place an owner goes to find out what the business
-         * owes and who is doing something about it, and forbids the same subject being reachable
-         * from two menu items. Its other pages are reached from inside it, by the navigation
-         * `LegalNav` draws at the top of each.
-         */
-        'nav.groupCompliance',
-        [
-          (
-            Icons.balance_rounded,
-            'nav.legal',
-            'legal.view',
-            () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
       ),
