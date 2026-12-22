@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\Roles;
 use App\Domain\Dashboards\WidgetKind;
 use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Reporting\Definition\RuleReports;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -206,7 +207,7 @@ final class NarrowedGrantTest extends TestCase
             ),
         );
 
-        self::assertCount(19, $narrowed, 'the two families are no longer fifteen reports and four');
+        self::assertCount(22, $narrowed, 'the two families are no longer eighteen reports and four');
 
         foreach ($narrowed as $definition) {
             self::assertFalse(
@@ -217,12 +218,18 @@ final class NarrowedGrantTest extends TestCase
         }
 
         // And the parent brings every one of them back, so the refusal above is the missing
-        // parent and not some other property of the fixture.
+        // parent and not some other property of the fixture. The returns worked out from rules ask
+        // for more than the tax key: the modelled figures' own, and the profit's.
         $whole = $this->userWith(
             [
                 Permissions::REPORTS_VIEW,
                 Permissions::FINANCE_VIEW,
                 Permissions::FINANCE_VIEW_TAX,
+                Permissions::FINANCE_VIEW_PROFIT,
+                Permissions::FINANCE_VIEW_EXPENSES,
+                Permissions::FINANCE_VIEW_PAYROLL_EXPENSES,
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
                 Permissions::SALES_VIEW,
                 Permissions::SALES_VIEW_SUBSCRIPTIONS,
             ],
@@ -282,6 +289,16 @@ final class NarrowedGrantTest extends TestCase
             self::assertTrue($definition->permits($both), "'{$id}' is refused to a reader holding both keys.");
         }
 
+        // A return worked out from rules is an estimated liability, so it takes the key every other
+        // estimated liability takes, beside the one for recorded tax.
+        $returns = array_diff(RuleReports::ALL, [RuleReports::CORPORATE_TAX]);
+        $recorded = [Permissions::REPORTS_VIEW, Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::LEGAL_VIEW];
+
+        foreach ($returns as $id) {
+            self::assertFalse($catalogue[$id]->permits($this->userWith($recorded)), "'{$id}' opens without the modelled figures' key.");
+            self::assertTrue($catalogue[$id]->permits($this->userWith([...$recorded, Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE])), $id);
+        }
+
         // The cash-flow statement is not an extrapolation and keeps one key, which is the state
         // this test pins rather than an omission it tolerates.
         $cash = $catalogue['cash_flow_forecast'] ?? null;
@@ -295,6 +312,6 @@ final class NarrowedGrantTest extends TestCase
             static fn ($definition): bool => $definition->alsoRequires !== null,
         ));
         sort($withSecond);
-        self::assertSame(['demand_forecast', 'scenario_comparison'], $withSecond);
+        self::assertEqualsCanonicalizing(['demand_forecast', 'scenario_comparison', ...RuleReports::ALL], $withSecond);
     }
 }

@@ -70,6 +70,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxAdjustmentController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
@@ -2049,6 +2050,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-loss-schedule');
+
+                /*
+                 * What stands between the profit in the books and the taxable one. A modelled figure
+                 * to read, and an obligation's own grant to record, as on the registers above.
+                 */
+                Route::get('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'index'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.view_financial_exposure')
+                    ->name('entities.tax-adjustments.index');
+                Route::post('entities/{entity}/tax-adjustments', [LegalTaxAdjustmentController::class, 'store'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('entities.tax-adjustments.store');
+                Route::delete('tax-adjustments/{adjustment}', [LegalTaxAdjustmentController::class, 'destroy'])
+                    ->whereNumber('adjustment')
+                    ->middleware('permission:legal.manage_obligations')
+                    ->name('tax-adjustments.destroy');
 
                 /*
                  * §11's continuous financial audit, walked through history.

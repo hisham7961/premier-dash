@@ -38,6 +38,9 @@ final class ReportCatalogue
             'finance' => ['label' => 'Finance', 'label_ar' => 'المالية'],
             'subscriptions' => ['label' => 'Subscriptions', 'label_ar' => 'الاشتراكات'],
             'tax' => ['label' => 'Tax', 'label_ar' => 'الضريبة'],
+            // Apart from `tax`, which is what Odoo recorded. These are worked out from approved
+            // rules, and the two must never be read as one.
+            'returns' => ['label' => 'Returns and declarations', 'label_ar' => 'الإقرارات والبيانات النظامية'],
             'inventory' => ['label' => 'Inventory', 'label_ar' => 'المخزون'],
             'catalogue' => ['label' => 'Products and purchasing', 'label_ar' => 'المنتجات والمشتريات'],
             'intelligence' => ['label' => 'Forecasts and decisions', 'label_ar' => 'التوقعات والقرارات'],
@@ -97,12 +100,33 @@ final class ReportCatalogue
         return array_filter(
             self::all(),
             static fn (ReportDefinition $report): bool => $report->permits($user)
-                && ! ($taxIsHidden && $report->category === TaxReportVisibility::CATEGORY),
+                && ! ($taxIsHidden && in_array($report->category, TaxReportVisibility::CATEGORIES, true)),
         );
     }
 
     /** Every segment `LedgerDisclosure` knows, for the statements that show every account. */
     private const WHOLE_LEDGER = ['expenses', 'payroll', 'income', 'receivables', 'payables', 'bank'];
+
+    /**
+     * The columns of a tax worked out from rules, with any that only one of them needs.
+     *
+     * @return list<ReportColumn>
+     */
+    private static function workingColumns(ReportColumn ...$own): array
+    {
+        return [
+            ReportColumn::text('company', 'Company', 'الشركة'),
+            ...$own,
+            ReportColumn::localisedText('line', 'Line', 'البند'),
+            ReportColumn::money('base', 'On', 'على'),
+            new ReportColumn('rate', 'Rate, %', 'النسبة، %', ValueType::DECIMAL),
+            ReportColumn::money('amount', 'Amount', 'المبلغ'),
+            ReportColumn::text('currency', 'Currency', 'العملة'),
+            ReportColumn::localisedText('rule', 'Approved rule', 'القاعدة المعتمدة'),
+            ReportColumn::text('rule_version', 'Rule version', 'إصدار القاعدة'),
+            ReportColumn::localisedText('note', 'How, or why not', 'كيف، أو لماذا لا'),
+        ];
+    }
 
     /**
      * The columns every financial statement shares, around its own figures.
@@ -1227,6 +1251,67 @@ final class ReportCatalogue
                 respondsToCurrency: false,
                 methodology: 'A local setting never overrules the books. Declaring a company unregistered does not erase tax Odoo recorded for it: the tax is still reported, and the disagreement is listed here for you to resolve in one place or the other. Most of these checks are bounded by the period you chose. The registration-date checks are not, on purpose: a registration that began or ended on a date is a fact about the whole book and not about a month, so they scan every mirrored document before the registration date and every one after the date registration ended, whatever period is selected. Each finding states the range it was found in. An empty list means the two agree — over this period for the period-bounded checks, and over the whole mirrored history for the registration dates.',
                 methodologyAr: 'الإعداد المحلي لا يَعلو على الدفاتر أبداً. فإعلان شركة غير مسجَّلة لا يمحو ضريبة سجَّلها أودو لها: تبقى الضريبة معروضة، ويُدرج التعارض هنا لتحسمه في أحد الموضعين. ومعظم هذه الفحوص مقيَّدة بالفترة التي اخترتها، أما فحوص تاريخ التسجيل فغير مقيَّدة بها عن قصد: فبدء التسجيل أو انتهاؤه في تاريخ ما حقيقة تخص الدفتر كله لا شهراً بعينه، لذا تفحص كل مستند مُرحَّل قبل تاريخ التسجيل وكل مستند بعد تاريخ انتهائه، أياً كانت الفترة المختارة. وتذكر كل ملاحظة النطاق الذي وُجدت فيه. والقائمة الفارغة تعني اتفاقهما — خلال هذه الفترة للفحوص المقيَّدة بها، وعلى كامل التاريخ المُرحَّل لتواريخ التسجيل.',
+            ),
+
+            // ------------------------------------ worked out from approved rules
+            new ReportDefinition(
+                id: RuleReports::VAT_RETURN,
+                category: 'returns',
+                label: 'VAT return',
+                labelAr: 'إقرار ضريبة القيمة المضافة',
+                description: 'Tax on sales, the tax on purchases that may be recovered, the adjustments and what is left to pay or reclaim, each line with the approved rule it comes from.',
+                descriptionAr: 'الضريبة على المبيعات، والقابل للاسترداد من الضريبة على المشتريات، والتعديلات، وما يتبقى للسداد أو الاسترداد، وكل سطر مع القاعدة المعتمدة التي جاء منها.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'approved_rules',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: self::workingColumns(),
+                respondsToCurrency: false,
+                methodology: 'Worked out here from the sales and the supplier tax in the books and from approved rules. It is a draft: it has been sent to nobody, and an accountant has to check it before it is used. Each line is rounded to the currency and the totals add up the lines as printed. A line with no figure says why, and the totals below it are left empty. Each company is worked out by itself, in the currency its books are kept in.',
+                methodologyAr: 'محتسب هنا من المبيعات وضريبة الموردين في الدفاتر ومن قواعد معتمدة. وهو مسوّدة لم تُرسَل إلى أحد، ويجب أن يراجعها محاسب قبل استخدامها. يُقرَّب كل سطر إلى وحدة العملة وتجمع الإجماليات السطور كما هي مطبوعة. والسطر الذي لا رقم فيه يبيّن السبب، وتُترك الإجماليات بعده فارغة. وتُحتسب كل شركة وحدها بعملة دفاترها.',
+                formats: ReportDefinition::DATA_FORMATS,
+                alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                artifactClass: ArtifactClass::DRAFT,
+            ),
+            new ReportDefinition(
+                id: RuleReports::SALES_TAX,
+                category: 'returns',
+                label: 'Sales tax by place',
+                labelAr: 'ضريبة المبيعات حسب المكان',
+                description: 'What was sold to customers in each state or town that charges a sales tax, the approved rate there and the tax on it.',
+                descriptionAr: 'ما بيع لعملاء كل ولاية أو مدينة تفرض ضريبة مبيعات، والنسبة المعتمدة فيها، والضريبة عليه.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'approved_rules',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: self::workingColumns(ReportColumn::localisedText('place', 'Charged by', 'الجهة الفارضة')),
+                respondsToCurrency: false,
+                methodology: 'Worked out here from approved rules and the customer\'s address as Odoo holds it: the state or the town has to be written there by the name it is registered under. A sale whose place is not recorded, or that no approved rule covers, has no figure and the total is then not given. It is a draft and has been sent to nobody. Where the approved rules tax sales through value added tax, this report does not apply.',
+                methodologyAr: 'محتسبة هنا من قواعد معتمدة ومن عنوان العميل كما يحمله أودو: يجب أن تكون الولاية أو المدينة مكتوبة بالاسم المسجَّل لها. والبيع الذي لم يُسجَّل مكانه أو لا تشمله قاعدة معتمدة لا رقم له، ولا يُعطى الإجمالي حينها. وهي مسوّدة لم تُرسَل إلى أحد. وحيث تفرض القواعد المعتمدة الضريبة على المبيعات عبر ضريبة القيمة المضافة فلا ينطبق هذا التقرير.',
+                formats: ReportDefinition::DATA_FORMATS,
+                alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                artifactClass: ArtifactClass::DRAFT,
+            ),
+            new ReportDefinition(
+                id: RuleReports::CORPORATE_TAX,
+                category: 'returns',
+                label: 'Tax on profit',
+                labelAr: 'الضريبة على الأرباح',
+                description: 'From the profit in the books to the taxable profit and the tax on it, with each adjustment, the losses set against it and the approved rule behind each.',
+                descriptionAr: 'من الربح في الدفاتر إلى الربح الخاضع للضريبة والضريبة عليه، مع كل تعديل والخسائر المقابَلة به والقاعدة المعتمدة خلف كل منها.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'approved_rules',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: self::workingColumns(),
+                requires: ['ledger'],
+                respondsToCurrency: false,
+                methodology: 'Starts from the net profit of the profit and loss for the same days. An adjustment counts only where an approved rule makes it and somebody has recorded what it applies to. One with neither is unknown, and then no final tax is stated. Losses come from the results recorded for earlier periods. It is a working paper and has been sent to nobody.',
+                methodologyAr: 'يبدأ من صافي الربح في قائمة الدخل للأيام نفسها. ولا يُحتسب التعديل إلا إذا نصّت عليه قاعدة معتمدة وسجّل أحدٌ ما ينطبق عليه. وما نقصه أحدهما يبقى مجهولاً، ولا تُذكر حينها ضريبة نهائية. وتأتي الخسائر من النتائج المسجَّلة للفترات السابقة. وهي ورقة عمل لم تُرسَل إلى أحد.',
+                formats: ReportDefinition::DATA_FORMATS,
+                alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                ledgerSegments: ['income', 'expenses', 'payroll'],
+                artifactClass: ArtifactClass::WORKPAPER,
             ),
 
             // ------------------------------------------- companies and connections

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Analytics\Support\BusinessTime;
@@ -50,7 +51,7 @@ class DeliverScheduledReports extends Command
 
     protected $description = 'Produce the reports people have scheduled, once each per slot';
 
-    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection): int
+    public function handle(ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities): int
     {
         $now = CarbonImmutable::now()->timezone(BusinessTime::zone());
 
@@ -84,7 +85,7 @@ class DeliverScheduledReports extends Command
             }
 
             try {
-                $this->deliver($schedule, $runner, $companies, $selection, $now);
+                $this->deliver($schedule, $runner, $companies, $selection, $entities, $now);
                 $delivered++;
             } catch (Throwable $e) {
                 // The slot stays claimed. A report that failed because its data is wrong
@@ -128,7 +129,7 @@ class DeliverScheduledReports extends Command
     /**
      * Produce one schedule's file as its owner, or record why not.
      */
-    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, CarbonImmutable $now): void
+    private function deliver(ReportSchedule $schedule, ReportRunner $runner, CompanyContext $companies, ScopeSelection $selection, LegalEntityContext $entities, CarbonImmutable $now): void
     {
         $user = $schedule->user;
 
@@ -181,15 +182,14 @@ class DeliverScheduledReports extends Command
             return;
         }
 
-        $range = DateRange::preset($definition->range ?? 'last_30_days');
+        // And the legal entities behind them, for a report that needs to know whose books they are.
+        $entities->resolve($user);
 
-        if ($definition->range === 'custom' && $definition->start !== null && $definition->end !== null) {
-            $range = DateRange::of(
-                CarbonImmutable::parse($definition->start),
-                CarbonImmutable::parse($definition->end),
-                'custom',
-            );
-        }
+        // The preset is asked for only where there is one: `custom` is not a preset and asking for it
+        // failed every delivery of a schedule with dates of its own.
+        $range = $definition->range === 'custom' && $definition->start !== null && $definition->end !== null
+            ? DateRange::of(CarbonImmutable::parse($definition->start), CarbonImmutable::parse($definition->end), 'custom')
+            : DateRange::preset($definition->range ?? 'last_30_days');
 
         $filters = [
             'from' => $range->start->toDateString(),

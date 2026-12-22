@@ -384,6 +384,10 @@ final class ExportTest extends TestCase
                 Permissions::DASHBOARD_VIEW,
                 Permissions::DASHBOARD_VIEW_FORECASTS,
                 Permissions::FINANCE_VIEW_SIMULATIONS,
+                // The returns are worked out from approved rules, and that is an estimate of a
+                // liability.
+                Permissions::LEGAL_VIEW,
+                Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
             ],
             [$this->companyId],
         );

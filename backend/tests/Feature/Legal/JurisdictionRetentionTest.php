@@ -247,6 +247,7 @@ final class JurisdictionRetentionTest extends TestCase
              * one whose jurisdiction had been detached would be an amount the business says it
              * owes, claims or lost, with no way left to say under what.
              */
+            'legal_tax_adjustments.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_provisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',

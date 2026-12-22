@@ -177,6 +177,8 @@ final class ReportRunner
 
             // The sentences the report declares about itself travel with the file, so a
             // spreadsheet opened months later still says what it measured and on what basis.
+            // What only the figures know: whose they are and which rules they came from.
+            $meta = [...$meta, ...($built['about'] ?? [])];
             $meta['notes'] = $built['notes'] ?? [];
 
             // So the writer can align figures to the column's edge and keep a date on one

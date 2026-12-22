@@ -113,6 +113,25 @@ final class RecordedTaxTest extends TestCase
         self::assertStringContainsString('بقدر ما سُدِّد', $wire['basis_ar']);
     }
 
+    /**
+     * Odoo says an invoice charged tax and the lines saying how much never arrived. The rest of the
+     * month's tax is a figure, and printing it as the month's would be a false one.
+     */
+    #[Test]
+    public function a_document_whose_tax_lines_never_arrived_is_a_gap_and_not_a_nought(): void
+    {
+        DB::table('invoice_taxes')->where('company_id', $this->company->id)->where('tax_amount', '50')->delete();
+        $figures = $this->recorded()['figures'];
+
+        foreach (['charged', 'collected'] as $name) {
+            self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $figures[$name]->reason, $name);
+            self::assertNull(self::shown($figures[$name]), $name);
+        }
+
+        // Only the customers' side has the gap.
+        self::assertSame('15.000', self::shown($figures['recoverable']));
+    }
+
     #[Test]
     public function what_was_paid_to_the_authority_is_read_from_the_tax_accounts(): void
     {

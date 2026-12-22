@@ -17,6 +17,7 @@ use App\Domain\Reporting\Statements\TaxWorkingPaper;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
 use App\Models\CurrencyRate;
+use App\Models\Invoice;
 use App\Models\InvoiceTax;
 use App\Models\SyncCheckpoint;
 use App\Models\Tax;
@@ -77,7 +78,9 @@ final class TaxWorkingPaperTest extends TestCase
         // Not November's, not posted, and no longer in Odoo.
         $this->taxed('2026-12-01', '9000.000', '450.000', 'Fixture 5%', '5.0000');
         $this->document($this->company, '2026-11-18', '777.000', '38.850', state: 'draft');
-        $this->taxed('2026-11-19', '600.000', '30.000', 'Fixture 5%', '5.0000')->update(['removed_at' => now()]);
+        $gone = $this->taxed('2026-11-19', '600.000', '30.000', 'Fixture 5%', '5.0000');
+        $gone->update(['removed_at' => now()]);
+        Invoice::query()->withoutGlobalScopes()->whereKey($gone->invoice_id)->update(['removed_at' => now()]);
     }
 
     /** Which figures, by what and over what are declared, and declared figures are what it holds. */
@@ -222,6 +225,20 @@ final class TaxWorkingPaperTest extends TestCase
 
         foreach ($paper['totals'] as $metric => $total) {
             self::assertSame(Unavailable::NEVER_SYNCED, $total->reason, $metric);
+        }
+    }
+
+    /** A paper that listed the lines that did arrive would be signed for less than was charged. */
+    #[Test]
+    public function a_document_whose_tax_lines_never_arrived_leaves_no_paper(): void
+    {
+        InvoiceTax::query()->withoutGlobalScopes()->where('tax_amount_company', '50')->delete();
+        $paper = $this->paper();
+
+        self::assertSame([], $paper['lines']);
+
+        foreach ($paper['totals'] as $metric => $total) {
+            self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $total->reason, $metric);
         }
     }
 

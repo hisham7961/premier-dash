@@ -39,7 +39,7 @@ class CountryPack extends Model
      * qualified reviewer, and "qualified" is meaningless against free text.
      */
     public const TOPICS = [
-        'corporate_tax', 'value_added_tax', 'withholding_tax', 'payroll_and_social',
+        'corporate_tax', 'value_added_tax', 'sales_tax', 'withholding_tax', 'payroll_and_social',
         'customs_and_trade', 'company_formation', 'licensing', 'accounting_and_audit',
         'governance_and_filings', 'employment', 'sector_specific', 'data_and_privacy', 'penalties',
     ];

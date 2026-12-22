@@ -48,15 +48,15 @@ final class TaxSettingConsumersTest extends TestCase
 
         // Before: the Centre offers its tax section.
         $before = array_column($this->actingAs($user)->getJson('/api/v1/reports')->assertOk()->json('data'), 'id');
-        self::assertContains('tax', $before, 'The tax section is offered before the setting is turned off.');
+        self::assertSame(['tax', 'returns'], array_values(array_intersect($before, ['tax', 'returns'])), 'Both tax sections are offered before the setting is turned off.');
 
         $this->hide($company->id);
 
         $after = array_column($this->actingAs($user)->getJson('/api/v1/reports')->assertOk()->json('data'), 'id');
 
-        self::assertNotContains(
-            'tax',
-            $after,
+        self::assertSame(
+            [],
+            array_intersect(['tax', 'returns'], $after),
             'Tax reports were turned off for every company in scope and the Centre still offers '
             .'the tax section. Apply the ReportCatalogue::permitted() handoff.',
         );
@@ -401,17 +401,13 @@ final class TaxSettingConsumersTest extends TestCase
         ]);
     }
 
-    /** Kept honest: the catalogue the gate filters still has a tax section to withdraw. */
+    /** Kept honest: the catalogue the gate filters still has each section it withdraws. */
     #[Test]
-    public function the_catalogue_still_has_a_tax_section(): void
+    public function the_catalogue_still_has_the_sections_it_withdraws(): void
     {
-        self::assertArrayHasKey(TaxReportVisibility::CATEGORY, ReportCatalogue::categories());
-
-        $tax = array_filter(
-            ReportCatalogue::all(),
-            static fn ($report): bool => $report->category === TaxReportVisibility::CATEGORY,
-        );
-
-        self::assertNotSame([], $tax);
+        foreach (TaxReportVisibility::CATEGORIES as $section) {
+            self::assertArrayHasKey($section, ReportCatalogue::categories());
+            self::assertContains($section, array_column(ReportCatalogue::all(), 'category'));
+        }
     }
 }
