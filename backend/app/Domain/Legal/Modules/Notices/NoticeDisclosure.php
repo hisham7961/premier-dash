@@ -14,7 +14,7 @@ use App\Models\User;
 /** A notice as one reader may see it: the text and who it is for are names, and are withheld as names. */
 final readonly class NoticeDisclosure
 {
-    public const WITH = ['jurisdiction', 'authority', 'approval.decider:id,name', 'approval.requester:id,name', 'proof', 'drafter:id,name'];
+    public const WITH = ['jurisdiction', 'authority', 'approval.decider:id,name', 'approval.requester:id,name', 'proof.attachment', 'drafter:id,name'];
 
     private function __construct(
         private bool $people,

@@ -26,7 +26,7 @@ final readonly class RequirementDisclosure
 {
     public const WITH = [
         'subject', 'jurisdiction', 'owner:id,name', 'rule', 'ruleVersion.citations.sourceVersion.source',
-        'agreement', 'policy', 'currentAssessment.evidence.document', 'controls.tests',
+        'agreement.attachment', 'policy', 'currentAssessment.evidence.document.attachment', 'controls.tests',
     ];
 
     public function __construct(
@@ -103,7 +103,7 @@ final readonly class RequirementDisclosure
     /** @return array<string, mixed> */
     public function full(ComplianceRequirement $row): array
     {
-        $row->loadMissing(['assessments.evidence.document', 'evidence.document']);
+        $row->loadMissing(['assessments.evidence.document.attachment', 'evidence.document.attachment']);
 
         return [
             ...$this->line($row),

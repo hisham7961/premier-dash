@@ -78,7 +78,7 @@ final class ControlsTest extends TestCase
 
         // Proof from another entity is no proof here.
         $elsewhere = $this->documentOnFile('Theirs', $this->entityIn($this->country(), 'Second Fixture LLC'));
-        $this->close($failure, $elsewhere->id, $second)->assertUnprocessable()->assertJsonPath('problems.0', 'required:remediation_evidence');
+        $this->close($failure, $elsewhere->id, $second)->assertUnprocessable()->assertJsonPath('details.0.field', 'remediation_document_id')->assertJsonPath('problems.0', 'unknown:remediation_document_id');
 
         $closed = $this->close($failure, $proof->id, $second)->assertOk();
         $closed->assertJsonPath('data.exceptions.0.state', 'closed')->assertJsonPath('data.exceptions.0.closed_by', $second->name);
