@@ -158,12 +158,13 @@ class CashFlowController extends Controller
                  * expected kind, and a second column distinguishes it in a way a label cannot.
                  */
                 'assumptions_are_a_separate_chain' => 'Closing cash counts only what is on a '
-                    .'document. Recurring costs inferred from the ledger and planning assumptions '
-                    .'entered by hand are added in closing_cash_with_assumptions, beside it, never '
-                    .'into it.',
+                    .'document or a filed tax return. Recurring costs inferred from the ledger, '
+                    .'planning assumptions entered by hand and tax worked out from approved rules are '
+                    .'added in closing_cash_with_assumptions, beside it, never into it.',
                 'assumptions_are_a_separate_chain_ar' => 'يحتسب النقد الختامي ما على المستندات '
-                    .'فقط. أما التكاليف المتكرّرة المستنتَجة من القيود وافتراضات التخطيط المدخلة '
-                    .'يدوياً فتُضاف في closing_cash_with_assumptions بجانبه لا فيه.',
+                    .'والإقرارات الضريبية المُقدَّمة فقط. أما التكاليف المتكرّرة المستنتَجة من القيود '
+                    .'وافتراضات التخطيط المدخلة يدوياً والضريبة المحتسبة من القواعد المعتمدة فتُضاف في '
+                    .'closing_cash_with_assumptions بجانبه لا فيه.',
                 'plan_statuses' => CashFlowAssumption::STATUSES,
                 'plan_decisions' => CashFlowAssumption::DECISIONS,
                 'plan_directions' => CashFlowAssumption::DIRECTIONS,
