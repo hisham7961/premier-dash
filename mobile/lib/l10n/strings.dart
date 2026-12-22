@@ -9462,6 +9462,12 @@ const Map<String, String> _en = {
   'cashFlow.tax.standing.owed_back':
       'Owed back to the business, and nothing says when it will arrive.',
   'cashFlow.tax.standing.no_source': 'What it is charged on is not recorded here.',
+  'cashFlow.legal.title': 'Legal costs still to pay',
+  'cashFlow.legal.subtitle': 'What the legal register says is agreed, on the day it falls due',
+  'cashFlow.legal.total': 'Counted with the assumptions',
+  'cashFlow.legal.standing.payment_not_recorded': 'Nobody recorded whether it was paid.',
+  'cashFlow.legal.standing.not_all_books_here':
+      'Not all the books of this company are in this statement.',
 
   // What is filed with each authority.
   'legal.filing.title': 'Government filings',
@@ -19440,6 +19446,11 @@ const Map<String, String> _ar = {
   'cashFlow.tax.standing.period_not_begun': 'لم تبدأ فترتها بعد.',
   'cashFlow.tax.standing.owed_back': 'مستحقة للمنشأة، ولا شيء يحدّد متى تصل.',
   'cashFlow.tax.standing.no_source': 'ما تُحتسب عليه غير مسجَّل هنا.',
+  'cashFlow.legal.title': 'تكاليف قانونية لم تُسدَّد بعد',
+  'cashFlow.legal.subtitle': 'ما يقول السجل القانوني إنه متفق عليه، في يوم استحقاقه',
+  'cashFlow.legal.total': 'محتسب مع الافتراضات',
+  'cashFlow.legal.standing.payment_not_recorded': 'لم يسجّل أحد ما إذا كانت قد سُدِّدت.',
+  'cashFlow.legal.standing.not_all_books_here': 'ليست كل دفاتر هذه الشركة في هذا البيان.',
 
   // What is filed with each authority.
   'legal.filing.title': 'الإقرارات الحكومية',

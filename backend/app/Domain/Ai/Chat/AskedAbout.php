@@ -146,22 +146,26 @@ final class AskedAbout
     /**
      * What is stored on the question and drawn as chips above the answer.
      *
-     * @return array{kind: string, id: ?string, label: string, reference: ?string, range: array{preset: string, start: string, end: string}, currency: ?string, tax: string, company_ids: list<int>}
+     * @return array{kind: string, id: ?string, label: string, reference: ?string, range: ?array{preset: string, start: string, end: string}, currency: ?string, tax: ?string, company_ids: list<int>}
      */
     public function toArray(): array
     {
+        // The filters of the page behind are no part of a question about the law, and the name the
+        // tools know a contract by is for them and not for a reader.
+        $isLegal = in_array($this->kind, self::LEGAL, true);
+
         return [
             'kind' => $this->kind,
             'id' => $this->id,
             'label' => $this->label,
-            'reference' => $this->reference,
-            'range' => [
+            'reference' => $isLegal ? null : $this->reference,
+            'range' => $isLegal ? null : [
                 'preset' => $this->range->preset,
                 'start' => $this->range->start->toDateString(),
                 'end' => $this->range->end->toDateString(),
             ],
-            'currency' => $this->currency,
-            'tax' => $this->taxPresentation,
+            'currency' => $isLegal ? null : $this->currency,
+            'tax' => $isLegal ? null : $this->taxPresentation,
             'company_ids' => $this->companyIds,
         ];
     }

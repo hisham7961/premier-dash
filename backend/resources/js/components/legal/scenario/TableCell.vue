@@ -14,7 +14,8 @@ defineProps({
 
 <template>
   <template v-if="column.primary">
-    <component :is="row.supposed ? 'strong' : 'span'">{{ isolateFigures(nameIn(row[column.key])) }}</component>
+    <router-link v-if="row.to" :to="row.to" class="open">{{ isolateFigures(nameIn(row[column.key])) }}</router-link>
+    <component :is="row.supposed ? 'strong' : 'span'" v-else>{{ isolateFigures(nameIn(row[column.key])) }}</component>
     <span v-for="line in [row.under ?? []].flat()" :key="line" class="under">{{ isolateFigures(line) }}</span>
   </template>
   <StatusChip v-else-if="column.kind === 'answer'" :tone="row[column.key].tone" :label="row[column.key].label" />
@@ -27,6 +28,7 @@ defineProps({
 </template>
 
 <style scoped>
+.open { color: var(--brand-ink); text-underline-offset: 3px; }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; line-height: 1.6; font-weight: 400; color: var(--text-muted); }
 .none { font-size: 13px; color: var(--text-muted); }
 </style>

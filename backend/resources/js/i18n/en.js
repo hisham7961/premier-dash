@@ -10102,6 +10102,17 @@ export default {
             },
             named: '{what} ({period})',
         },
+        legal: {
+            title: 'Legal costs still to pay',
+            subtitle: 'What the legal register says is agreed, on the day it falls due',
+            total: 'Counted with the assumptions',
+            cost: 'Cost',
+            item: '{cost}, {entity}',
+            standing: {
+                payment_not_recorded: 'Nobody recorded whether it was paid.',
+                not_all_books_here: 'Not all the books of this company are in this statement.',
+            },
+        },
     },
     whatIf: {
         title: 'What if',
