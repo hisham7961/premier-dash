@@ -106,6 +106,9 @@ final class ClosingSnapshotTest extends TestCase
         // Every entry of the month is named, so the figures can be traced to records.
         self::assertCount(3, $stored->record_references['account.move']);
 
+        // And so is every tax line of its working paper.
+        self::assertCount(2, $stored->record_references['account.move.line']);
+
         $answer = $stored->answer();
         self::assertEqualsCanonicalizing(FinancialStatements::ALL, array_keys($answer['statements']));
 
@@ -114,6 +117,7 @@ final class ClosingSnapshotTest extends TestCase
         }
 
         self::assertSame('50.000', $answer['tax']['recorded']['charged']['value']);
+        self::assertSame('35.000', $answer['tax_working_paper']['totals']['tax_net']['value']);
         self::assertStringContainsString('not an audited financial statement', $answer['disclaimer']['en']);
     }
 

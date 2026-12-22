@@ -10,11 +10,14 @@ use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
+use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\ReportExecutor;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\ReportRunRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -81,7 +84,7 @@ class ReportController extends Controller
                     static fn (string $t): array => ['id' => $t, ...TaxPresentation::labels()[$t]],
                     TaxPresentation::all(),
                 ),
-                'formats' => ReportDefinition::FORMATS,
+                'formats' => ReportDefinition::TABLE_FORMATS,
                 'visualisations' => ReportDefinition::VISUALISATIONS,
                 'per_page' => ReportExecutor::DEFAULT_PER_PAGE,
                 'max_per_page' => ReportExecutor::MAX_PER_PAGE,
@@ -116,5 +119,25 @@ class ReportController extends Controller
         );
 
         return response()->json($answer);
+    }
+
+    /**
+     * The shape of a report's XML or JSON file, for whoever writes the program that reads it.
+     *
+     * The same document the file is checked against before it counts as made.
+     */
+    public function shape(Request $request, string $report, string $format): Response
+    {
+        $definition = ReportCatalogue::has($report) ? ReportCatalogue::get($report) : null;
+
+        if ($definition === null || ! $definition->permits($request->user()) || ! in_array($format, $definition->formats, true)) {
+            throw new NotFoundHttpException("Unknown report '{$report}'.");
+        }
+
+        $shape = ReportShape::of($definition);
+
+        return $format === 'xml'
+            ? response($shape->xmlSchema(), 200, ['Content-Type' => 'application/xml; charset=utf-8'])
+            : response()->json($shape->jsonSchema(), options: JSON_UNESCAPED_SLASHES);
     }
 }

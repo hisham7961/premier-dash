@@ -89,6 +89,12 @@ final class MetricContext
         return $this->companyIds !== [];
     }
 
+    /** Whether this is being worked out for a set of books, with no reader to check. */
+    public function answersOnNobodysBehalf(): bool
+    {
+        return $this->onNobodysBehalf;
+    }
+
     public function can(string $permission): bool
     {
         return $this->onNobodysBehalf || ($this->user?->hasPermission($permission) ?? false);

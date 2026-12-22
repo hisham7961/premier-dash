@@ -10,8 +10,11 @@ use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\StatementBooks;
+use App\Domain\Reporting\Statements\StatementLine;
+use App\Domain\Reporting\Statements\TaxWorkingPaper;
 use App\Domain\Tax\TaxConsistency;
 use App\Domain\Tax\TaxRate;
 use App\Models\AccountingEntryLine;
@@ -31,6 +34,7 @@ use App\Models\Shipment;
 use App\Models\SyncCompletenessCheck;
 use App\Models\User;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -58,6 +62,8 @@ final class RecordSource
         private readonly KpiService $kpis,
         private readonly EngineRows $engines,
         private readonly FinancialStatements $statements,
+        private readonly TaxWorkingPaper $workingPaper,
+        private readonly CurrencyConverter $converter,
     ) {}
 
     /**
@@ -104,6 +110,7 @@ final class RecordSource
             'untaxed_sales' => $this->untaxedSales($filters),
             'tax_documents' => $this->taxDocuments($filters),
             'tax_reconciliation' => $this->taxReconciliation($filters),
+            'tax_working_paper' => $this->taxWorkingPaper($filters),
             'tax_settings_review' => $this->taxSettingsReview($filters),
             'general_ledger' => $this->generalLedger($filters),
             'trial_balance', 'balance_sheet', 'profit_and_loss', 'cash_flow_statement' => $this->shape(
@@ -302,7 +309,7 @@ final class RecordSource
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{query: ?Builder, map: Closure, rows: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
+     * @return array{query: ?Builder, map: Closure, rows: ?Closure, closing: ?Closure, sorts: array<string, string|Expression>, default_sort: ?string, default_direction: string, key: string}
      */
     private function shape(
         ?Builder $query,
@@ -312,11 +319,14 @@ final class RecordSource
         string $direction = 'desc',
         string $key = 'id',
         ?Closure $rows = null,
+        ?Closure $closing = null,
     ): array {
         return [
             'query' => $query,
             'map' => $map,
             'rows' => $rows,
+            // Rows that stand after the last record: a register's totals.
+            'closing' => $closing,
             'sorts' => $sorts,
             'default_sort' => $defaultSort,
             'default_direction' => $direction,
@@ -631,6 +641,109 @@ final class RecordSource
             'desc',
             'invoice_taxes.id',
         );
+    }
+
+    /**
+     * Every posted tax line with what a reviewer needs to check it: the entry it is, the rate recorded
+     * on the tax, the currency the document was in and the exchange rate held for its day.
+     *
+     * The rate comes from the converter every other figure uses, so the paper cannot state one the
+     * platform would not have applied. Beside it stands the rate the entry itself works out to.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    private function taxWorkingPaper(array $filters): array
+    {
+        $register = $this->taxDocuments($filters);
+        $from = (string) $filters['from'];
+        $to = (string) $filters['to'];
+
+        return $this->shape(
+            $register['query']->with('company:id,name,display_name_override'),
+            function (InvoiceTax $line): array {
+                $books = strtoupper((string) ($line->company_currency_code ?? $line->currency_code));
+                $document = strtoupper((string) $line->currency_code);
+                $sign = (int) $line->sign;
+                $tax = BigDecimal::of((string) $line->tax_amount_company)->multipliedBy($sign);
+                $inDocument = BigDecimal::of((string) $line->tax_amount)->multipliedBy($sign);
+                $foreign = $document !== $books;
+                $rate = $foreign && $line->invoice_date !== null
+                    ? $this->converter->rateOn($document, $books, $line->invoice_date, (int) $line->company_id, (int) $line->odoo_connection_id)
+                    : null;
+
+                return [
+                    'company' => $line->company?->displayName(),
+                    'document' => $line->document_name,
+                    'date' => $line->invoice_date?->toDateString(),
+                    'direction' => in_array($line->move_type, Invoice::CUSTOMER_TYPES, true) ? 'collected' : 'paid',
+                    'tax' => $line->tax_name ?? $line->name,
+                    'rate' => TaxRate::label($line->tax_amount_type, $line->tax_rate_amount),
+                    'base' => (string) BigDecimal::of((string) $line->base_amount_company)->multipliedBy($sign),
+                    'tax_amount' => (string) $tax,
+                    'books_currency' => $books,
+                    'document_currency' => $document,
+                    'tax_in_document_currency' => (string) $inDocument,
+                    'exchange_rate' => $rate === null ? null : (string) $rate->strippedOfTrailingZeros(),
+                    'rate_in_the_entry' => $foreign && ! $inDocument->isZero()
+                        ? (string) $tax->dividedBy($inDocument, 6, RoundingMode::HalfUp)
+                        : null,
+                    'entry_id' => (string) $line->move_odoo_id,
+                    'line_id' => (string) $line->odoo_id,
+                    'source' => $line->invoice_id === null ? null : ['type' => 'invoice', 'id' => $line->invoice_id],
+                ];
+            },
+            array_intersect_key($register['sorts'], array_flip(['date', 'document', 'tax'])),
+            'date',
+            'asc',
+            $register['key'],
+            closing: fn (): array => $this->taxTotals($from, $to),
+        );
+    }
+
+    /**
+     * What the paper comes to, one company at a time, in that company's own currency.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function taxTotals(string $from, string $to): array
+    {
+        $rows = [];
+
+        foreach ($this->companies->companies() as $company) {
+            $books = StatementBooks::of($company, $from, $to, balances: false);
+
+            if ($books->problem !== null) {
+                $rows[] = [
+                    'company' => $company->displayName(),
+                    'tax' => $books->problem['en'],
+                    'tax_ar' => $books->problem['ar'],
+                    'level' => StatementLine::TOTAL,
+                ];
+
+                continue;
+            }
+
+            $totals = $this->workingPaper->totals($company, $from, $to, (string) $books->currency);
+
+            foreach ([
+                ['Total on sales', 'الإجمالي على المبيعات', 'collected', 'taxable_base_collected', 'tax_collected'],
+                ['Total on purchases', 'الإجمالي على المشتريات', 'paid', 'taxable_base_paid', 'tax_paid'],
+                ['Sales less purchases', 'المبيعات ناقص المشتريات', null, null, 'tax_net'],
+            ] as [$label, $labelAr, $direction, $base, $tax]) {
+                $rows[] = [
+                    'company' => $company->displayName(),
+                    'direction' => $direction,
+                    'tax' => $label,
+                    'tax_ar' => $labelAr,
+                    'base' => $base === null ? null : $totals[$base]->decimal(),
+                    'tax_amount' => $totals[$tax]->decimal(),
+                    'books_currency' => $books->currency,
+                    'level' => StatementLine::TOTAL,
+                ];
+            }
+        }
+
+        return $rows;
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Domain\Reporting\Statements\FinancialStatements;
 use App\Domain\Reporting\Statements\LiquidityJournals;
 use App\Domain\Reporting\Statements\RecordedTax;
 use App\Domain\Reporting\Statements\Statement;
+use App\Domain\Reporting\Statements\TaxWorkingPaper;
 use App\Domain\Support\CalculationArtifacts;
 use App\Models\CalculationArtifact;
 use App\Models\ClosingDocument;
@@ -37,7 +38,7 @@ final class BooksSnapshot implements ClosingSnapshot
 {
     /** The declared metrics the statements and the tax position read. */
     public const METRICS = [
-        'ledger_revenue', 'cost_of_sales', 'gross_profit', 'operating_expenses', 'tax_collected', 'tax_paid',
+        'ledger_revenue', 'cost_of_sales', 'gross_profit', 'operating_expenses', ...TaxWorkingPaper::METRICS,
     ];
 
     /** Raised when the shape changes, so a reader of an old snapshot knows what it is looking at. */
@@ -48,6 +49,7 @@ final class BooksSnapshot implements ClosingSnapshot
         private readonly FinancialStatements $statements,
         private readonly LiquidityJournals $liquidity,
         private readonly RecordedTax $recorded,
+        private readonly TaxWorkingPaper $workingPaper,
         private readonly TaxReconciliation $tax,
         private readonly CalculationArtifacts $artifacts,
     ) {}
@@ -63,10 +65,11 @@ final class BooksSnapshot implements ClosingSnapshot
         $from = (string) $period->period_start?->toDateString();
         $to = (string) $period->period_end?->toDateString();
 
-        [$statements, $liquidity, $tax] = $this->companies->runOver([(int) $company->id], fn (): array => [
+        [$statements, $liquidity, $tax, $workingPaper] = $this->companies->runOver([(int) $company->id], fn (): array => [
             $this->statements($company, $from, $to),
             $this->liquidity->of($company, $from, $to),
             $this->tax->of($company, $from, $to, $this->recorded->of($company, $from, $to), new TaxDisclosure(true, true)),
+            $this->workingPaper->of($company, $from, $to),
         ]);
 
         $rules = PackVersions::behind(array_map(
@@ -95,6 +98,7 @@ final class BooksSnapshot implements ClosingSnapshot
             'statements' => $statements,
             'bank_and_cash' => $liquidity,
             'tax' => $tax,
+            'tax_working_paper' => $workingPaper,
             'rules' => $rules,
             'documents' => $this->documents($period),
             'disclaimer' => ClosingReadiness::disclaimer(),
@@ -123,7 +127,10 @@ final class BooksSnapshot implements ClosingSnapshot
                 'fiscal_year_start_month' => $period->fiscal_year_start_month,
                 'fiscal_year_start_day' => $period->fiscal_year_start_day,
             ],
-            recordReferences: ['account.move' => $this->entries($company, $from, $to)],
+            recordReferences: [
+                'account.move' => $this->entries($company, $from, $to),
+                TaxWorkingPaper::RECORDS => self::taxLines($workingPaper['lines']),
+            ],
             by: $by,
         );
     }
@@ -188,6 +195,20 @@ final class BooksSnapshot implements ClosingSnapshot
             ->pluck('move_odoo_id')
             ->map(intval(...))
             ->all();
+    }
+
+    /**
+     * The posted tax lines the working paper is made of.
+     *
+     * @param  list<array<string, mixed>>  $lines
+     * @return list<int>
+     */
+    private static function taxLines(array $lines): array
+    {
+        $ids = array_merge([], ...array_column($lines, 'records'));
+        sort($ids);
+
+        return $ids;
     }
 
     /**

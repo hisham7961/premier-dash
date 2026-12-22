@@ -27,7 +27,7 @@ class ReportScheduleRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
-            'format' => ['required', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['required', Rule::in(ReportDefinition::TABLE_FORMATS)],
             'cadence' => ['required', Rule::in(ReportSchedule::CADENCES)],
             'hour' => ['required', 'integer', 'min:0', 'max:23'],
             // 0 is Sunday, matching Carbon's own dayOfWeek, which is what the delivery

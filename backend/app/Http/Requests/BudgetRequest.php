@@ -40,7 +40,7 @@ class BudgetRequest extends AnalyticsRequest
             // Only the export route reads this. Validated here rather than in a request of its
             // own, because the two endpoints ask the identical question and differ only in
             // whether the answer is drawn or written to a file.
-            'format' => ['sometimes', 'string', Rule::in(ReportDefinition::FORMATS)],
+            'format' => ['sometimes', 'string', Rule::in(ReportDefinition::TABLE_FORMATS)],
         ];
     }
 }

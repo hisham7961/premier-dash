@@ -36,6 +36,11 @@ class ReportExport extends Model
     /** The states in which a file may exist on disk and so may need pruning. */
     public const HOLDS_A_FILE = [self::COMPLETED];
 
+    /** Why a file is kept past the retention window. See `ReportRunner::hold()`. */
+    public const HELD_FOR_CLOSING = 'closing_package';
+
+    public const HELD_FOR_FILING = 'filing';
+
     /** The states from which the work can still be asked to stop. */
     public const IN_FLIGHT = [self::QUEUED, self::RUNNING];
 
@@ -52,6 +57,8 @@ class ReportExport extends Model
             'completed_at' => 'datetime',
             'queued_at' => 'datetime',
             'cancel_requested_at' => 'datetime',
+            'validation' => 'array',
+            'held_at' => 'datetime',
         ];
     }
 

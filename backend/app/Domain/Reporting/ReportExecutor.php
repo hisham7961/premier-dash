@@ -222,12 +222,17 @@ final class ReportExecutor
 
         $models = $query->forPage($page, $perPage)->get();
         $map = $shape['map'];
+        $lastPage = max(1, (int) ceil($total / max(1, $perPage)));
+        // A register's totals stand under its last record, and are not counted as one.
+        $closing = $page === $lastPage && $shape['closing'] !== null ? ($shape['closing'])() : [];
 
         return [
             'data' => [
                 'columns' => array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $columns),
                 'rows' => $models
-                    ->map(fn ($model): array => $this->cells($map($model), $columns, $context->reportingCurrency))
+                    ->map(static fn ($model): array => $map($model))
+                    ->concat($closing)
+                    ->map(fn (array $row): array => $this->cells($row, $columns, $context->reportingCurrency))
                     ->values()
                     ->all(),
                 'totals' => (object) [],
@@ -236,7 +241,7 @@ final class ReportExecutor
                 'total' => $total,
                 'current_page' => $page,
                 'per_page' => $perPage,
-                'last_page' => max(1, (int) ceil($total / max(1, $perPage))),
+                'last_page' => $lastPage,
                 'sort' => $sort,
                 'direction' => $direction,
                 'sortable' => array_values(array_filter(array_map(

@@ -960,6 +960,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('reportSchedule')->name('destroy');
             });
 
+            // What a report's XML or JSON file looks like, for a program that has to read one.
+            Route::get('{report}/schema/{format}', [ReportController::class, 'shape'])
+                ->where(['report' => '[a-z_]+', 'format' => 'xml|json'])
+                ->name('shape');
+
             Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
                 ->middleware('throttle:analytics')
                 ->where('report', '[a-z_]+')
@@ -2164,6 +2169,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('period')->name('review.request');
                     });
 
+                    Route::get('periods/{period}/tax-working-paper', [ClosingFiguresController::class, 'taxWorkingPaper'])
+                        ->whereNumber('period')->name('tax-working-paper');
                     Route::get('periods/{period}/bank-and-cash', [ClosingFiguresController::class, 'bankAndCash'])
                         ->whereNumber('period')->name('bank-and-cash');
                     Route::get('periods/{period}/tax', [ClosingFiguresController::class, 'tax'])

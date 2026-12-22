@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Intelligence\ValueType;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Tax\TaxReportVisibility;
 use App\Models\User;
@@ -560,6 +561,7 @@ final class ReportCatalogue
                 methodology: 'Posted entries only, each company in the currency its books are kept in and never added to another. Opening and closing are debit less credit. Where debits and credits do not agree the difference has a line of its own.',
                 methodologyAr: 'القيود المرحَّلة فقط، وكل شركة بعملة دفاترها ولا تُجمع مع غيرها. والرصيدان الافتتاحي والختامي هما المدين ناقص الدائن. وإذا لم يتساوَ المدين والدائن ظهر الفرق في سطر مستقل.',
                 ledgerSegments: self::WHOLE_LEDGER,
+                formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
             new ReportDefinition(
@@ -595,6 +597,7 @@ final class ReportCatalogue
                 methodologyAr: 'يبدأ الرصيد بعد كل بند من رصيد الحساب عند بداية الفترة، ويُحتسب على الحساب كله فيستمر من صفحة إلى أخرى. ويبقى رصيد الحساب نفسه عند عرض دفتر يومية واحد. ويُترك فارغاً لشركة لم تُستورد دفاترها من بدايتها.',
                 drilldown: 'ledger-lines',
                 ledgerSegments: self::WHOLE_LEDGER,
+                formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
             new ReportDefinition(
@@ -614,6 +617,7 @@ final class ReportCatalogue
                 methodology: 'Balances on the last day of the period, placed by the type Odoo gives each account. Odoo posts no closing entries, so profit not yet distributed is worked out from the income and expense accounts and split at the first day of the period. An account with no type, or one this statement has no place for, is listed on its own with the reason.',
                 methodologyAr: 'الأرصدة في آخر يوم من الفترة، وموضع كل حساب بحسب نوعه في أودو. ولا يرحّل أودو قيود إقفال، فتُحتسب الأرباح غير الموزعة من حسابات الإيرادات والمصروفات وتُقسم عند أول يوم من الفترة. والحساب الذي لا نوع له، أو لا موضع له في هذه القائمة، يُدرج وحده مع السبب.',
                 ledgerSegments: self::WHOLE_LEDGER,
+                formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
             new ReportDefinition(
@@ -636,6 +640,7 @@ final class ReportCatalogue
                 methodology: 'The totals are the finance screen\'s own figures and the accounts under them are the ledger\'s, both in the currency of the books. A period of whole months is compared with as many whole months before it. Where no cost of sales was posted, gross and net profit are not stated, because sales with no cost behind them would look like profit.',
                 methodologyAr: 'الإجماليات هي أرقام شاشة المالية نفسها، والحسابات تحتها من دفتر الأستاذ، وكلها بعملة الدفاتر. وتُقارَن الفترة المكوّنة من أشهر كاملة بعدد مماثل من الأشهر الكاملة قبلها. وإذا لم تُقيَّد أي تكلفة مبيعات فلا يُذكر مجمل الربح ولا صافيه، لأن المبيعات بلا تكلفة تبدو ربحاً.',
                 ledgerSegments: ['income', 'expenses', 'payroll'],
+                formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
             new ReportDefinition(
@@ -655,6 +660,7 @@ final class ReportCatalogue
                 methodology: 'What happened, from posted entries, and not a forecast. Each movement is placed by the type of the account on the other side of the entry, which is not the same as an accountant\'s classification under a reporting standard. Moving money between two of a company\'s own accounts is not a movement here. The balances are the ledger\'s and have not been compared with a bank statement.',
                 methodologyAr: 'ما حدث فعلاً من القيود المرحَّلة، وليس توقعاً. وتُصنَّف كل حركة بحسب نوع الحساب في الطرف المقابل من القيد، وهذا ليس تصنيف محاسب وفق معيار للتقارير. ونقل المال بين حسابين للشركة نفسها ليس حركة هنا. والأرصدة هي أرصدة دفتر الأستاذ ولم تُقارَن بكشف حساب بنكي.',
                 ledgerSegments: self::WHOLE_LEDGER,
+                formats: ReportDefinition::DATA_FORMATS,
                 artifactClass: ArtifactClass::ACCOUNTING_STATEMENT,
             ),
 
@@ -1160,6 +1166,44 @@ final class ReportCatalogue
                 methodology: 'Both figures are in the document\'s own currency: the header total Odoo wrote, and the sum of the tax lines it posted. They should be equal, and a difference is a synchronisation gap or a document Odoo itself holds inconsistently — either way it is shown rather than reconciled away. Every posted document type is compared, customer and supplier alike: invoices, credit notes and receipts. Rows are ordered by the largest difference first.',
                 methodologyAr: 'كلا الرقمين بعملة المستند: الإجمالي الذي كتبه أودو في الترويسة، ومجموع السطور الضريبية التي رحَّلها. ويُفترض تساويهما، والفرق إما فجوة مزامنة أو مستند يحمله أودو نفسه متعارضاً — وفي الحالين يُعرض بدل تسويته. وتُقارَن كل أنواع المستندات المرحَّلة لدى العملاء والموردين: الفواتير وإشعارات الدائن والإيصالات. والسطور مرتَّبة بالأكبر فرقاً أولاً.',
                 drilldown: 'invoices',
+            ),
+            new ReportDefinition(
+                id: 'tax_working_paper',
+                category: 'tax',
+                label: 'Tax working paper',
+                labelAr: 'ورقة العمل الضريبية',
+                description: 'The working behind the period\'s tax: every posted tax line with its entry, the rate recorded, its currency and the exchange rate for its day, and the totals.',
+                descriptionAr: 'الاحتساب الواقع خلف ضريبة الفترة: كل سطر ضريبي مُرحَّل مع قيده والنسبة المسجَّلة وعملته وسعر صرف يومه، ثم الإجماليات.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'invoice_taxes',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: [
+                    ReportColumn::text('company', 'Company', 'الشركة'),
+                    ReportColumn::text('document', 'Document', 'المستند', sortable: true),
+                    ReportColumn::date('date', 'Date', 'التاريخ'),
+                    ReportColumn::status('direction', 'Direction', 'الاتجاه', StatusLabels::TAX_DIRECTION),
+                    ReportColumn::text('tax', 'Tax', 'الضريبة', sortable: true, localised: true),
+                    ReportColumn::status('rate', 'Recorded rate', 'النسبة المسجَّلة', StatusLabels::TAX_RATE),
+                    ReportColumn::money('base', 'Base', 'الوعاء', currencyFrom: 'books_currency'),
+                    ReportColumn::money('tax_amount', 'Tax', 'الضريبة', currencyFrom: 'books_currency'),
+                    ReportColumn::text('books_currency', 'Books currency', 'عملة الدفاتر'),
+                    ReportColumn::text('document_currency', 'Document currency', 'عملة المستند'),
+                    ReportColumn::money('tax_in_document_currency', 'Tax on the document', 'الضريبة على المستند', currencyFrom: 'document_currency'),
+                    new ReportColumn('exchange_rate', 'Exchange rate that day', 'سعر الصرف في ذلك اليوم', ValueType::DECIMAL),
+                    new ReportColumn('rate_in_the_entry', 'Rate in the entry', 'السعر في القيد', ValueType::DECIMAL),
+                    ReportColumn::text('entry_id', 'Odoo entry', 'رقم القيد في أودو'),
+                    ReportColumn::text('line_id', 'Odoo line', 'رقم السطر في أودو'),
+                ],
+                requires: ['tax_lines'],
+                sort: 'date',
+                direction: 'asc',
+                formats: ReportDefinition::DATA_FORMATS,
+                respondsToCurrency: false,
+                methodology: 'Amounts are the ones Odoo posted, in the books\' own currency, with credit notes taken off. The exchange rate is the one held for the document\'s day and is empty where the document was already in the books\' currency. The rate in the entry is what the posted amounts work out to, so the two can be compared. The totals are asked for on their own and are not the lines added up.',
+                methodologyAr: 'المبالغ كما رحَّلها أودو بعملة الدفاتر، بعد خصم إشعارات الدائن. وسعر الصرف هو السعر المحفوظ ليوم المستند، ويبقى خالياً إذا كان المستند بعملة الدفاتر أصلاً. أما السعر في القيد فهو ما تنتهي إليه المبالغ المرحَّلة، لتمكن المقارنة بينهما. وتُطلب الإجماليات مستقلةً ولا تُجمع من السطور.',
+                drilldown: 'invoices',
+                artifactClass: ArtifactClass::WORKPAPER,
             ),
             new ReportDefinition(
                 id: 'tax_settings_review',
