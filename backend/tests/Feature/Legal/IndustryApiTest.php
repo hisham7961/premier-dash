@@ -414,9 +414,10 @@ final class IndustryApiTest extends TestCase
         // What is on record is not known to be the whole of it, so nobody is told that hosting is no.
         self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
 
-        // One that nobody has checked puts every answer in doubt, until the entity's own page checks it.
+        // One that nobody has checked leaves its own duty open and takes nothing from the one that was
+        // checked, until the entity's own page checks it too.
         $hosting = $record('hosting');
-        self::assertSame(['cosmetics' => 'unknown', 'hosting' => 'unknown'], $applies());
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
 
         $this->ask('POST', "facts/{$hosting}/verify")->assertOk();
         self::assertSame(['cosmetics' => 'yes', 'hosting' => 'yes'], $applies());
