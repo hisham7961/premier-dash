@@ -45,6 +45,7 @@ final class EveryTableIsIsolatedTest extends TestCase
             'tax_treaties', 'tax_treaty_parties', 'tax_treaty_versions', 'tax_treaty_rates',
             'expansion_facts', 'expansion_comparable_jurisdictions',
         ],
+        'What trying out a draft of the law said: its own declared cases, and no business\'s records' => ['country_pack_dry_runs'],
         'What an authority published to file with: its forms, its taxonomies and its address' => [
             'legal_form_definitions', 'legal_taxonomies', 'legal_taxonomy_files', 'legal_taxonomy_mappings', 'legal_filing_endpoints',
         ],

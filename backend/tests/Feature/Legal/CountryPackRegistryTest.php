@@ -11,6 +11,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -356,6 +357,7 @@ final class CountryPackRegistryTest extends TestCase
         $this->ruleVersionFor($pack, $second);
         $this->registry()->markVersion($second, CountryPackVersion::REVIEWED, $this->curator());
         $second = $second->fresh() ?? $second;
+        $this->tryOut($second);
 
         [$approval] = $this->registry()->requestPublication($second, $this->curator());
         self::assertInstanceOf(Approval::class, $approval);
@@ -615,6 +617,8 @@ final class CountryPackRegistryTest extends TestCase
 
     private function publish(CountryPackVersion $version): CountryPackVersion
     {
+        $this->tryOut($version);
+
         [$approval, $problems] = $this->registry()->requestPublication($version, $this->curator());
 
         self::assertSame([], $problems);
@@ -693,8 +697,15 @@ final class CountryPackRegistryTest extends TestCase
     {
         [$pack, $version] = $this->reviewedVersion();
         $this->ruleVersionFor($pack, $version);
+        $this->tryOut($version);
 
         return [$pack, $version->fresh() ?? $version];
+    }
+
+    /** What has to be done before anybody may ask for a version to be published. */
+    private function tryOut(CountryPackVersion $version): void
+    {
+        self::assertSame([], app(PackDryRuns::class)->run($version, $this->curator())[1]);
     }
 
     private function ruleVersionFor(CountryPack $pack, CountryPackVersion $packVersion): LegalRuleVersion
