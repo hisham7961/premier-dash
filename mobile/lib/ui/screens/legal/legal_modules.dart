@@ -13,6 +13,7 @@ import 'control_tower_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
 import 'other_taxes_screen.dart';
+import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
@@ -39,6 +40,7 @@ enum LegalGroup {
 /// answers with a refusal.
 enum LegalModule {
   overview(LegalGroup.overview, ['legal.view']),
+  status(LegalGroup.overview, ['legal.view']),
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
@@ -65,6 +67,7 @@ enum LegalModule {
 
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),
+    status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
@@ -79,6 +82,10 @@ const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
+  'settings':
+      'How many people a decision needs, how often each subject is looked at and whether paid '
+      'research is on are set for everybody and seldom. They sit with the rest of the '
+      'administration, and what they lead to is on this app: the approvals and the monitoring.',
 };
 
 /// What this reader can open, group by group.
