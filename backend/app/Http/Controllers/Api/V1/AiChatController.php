@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Ai\Agents\AgentRegistry;
 use App\Domain\Ai\Agents\TaskClass;
 use App\Domain\Ai\Attachments\AttachmentRefused;
@@ -27,6 +28,7 @@ use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\AiRoutingProfile;
+use App\Models\LegalEntity;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,12 +58,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class AiChatController extends Controller
 {
+    /** @var array<int, array{id: int, name: string, name_ar: string}> the entities already named in this request */
+    private array $names = [];
+
     public function __construct(
         private readonly Conversations $conversations,
         private readonly CompanyContext $companies,
         private readonly Attachments $attachments,
         private readonly Recordings $recordings,
         private readonly Subjects $subjects,
+        private readonly LegalEntityContext $entities,
     ) {}
 
     /** This reader's conversations, newest activity first. */
@@ -264,9 +270,10 @@ class AiChatController extends Controller
         // reader holds now — so the stamp moves with them. Without this a reader could rename
         // a conversation and have the new title judged against the old question's scope.
         if (array_key_exists('title', $validated)) {
-            $conversation->title_company_ids = $validated['title'] === null || $validated['title'] === ''
-                ? null
-                : $this->scope($request)->ids();
+            $named = $validated['title'] !== null && $validated['title'] !== '';
+            $conversation->title_company_ids = $named ? $this->scope($request)->ids() : null;
+            // Where the conversation reached the legal centre, the new words are about its entities.
+            $conversation->title_entity_ids = $named && $conversation->legalEntityIds() !== [] ? $this->entities->ids() : null;
         }
 
         $conversation->save();
@@ -520,7 +527,7 @@ class AiChatController extends Controller
          * see that the row is theirs and when they last used it; what they do not get is what
          * it was about. The flag is there so a client can say so rather than render a blank.
          */
-        $readable = $conversation->titleReadableBy($allowed);
+        $readable = $conversation->titleReadableBy($allowed, $this->entities->ids());
 
         return [
             'id' => $conversation->id,
@@ -592,8 +599,12 @@ class AiChatController extends Controller
                     'record_id' => $source->record_id,
                     'label' => $source->label,
                     'href' => $source->href,
+                    'legal_entity_id' => $source->legal_entity_id,
                 ])->all()
                 : [],
+            // What an answer about the law stands on, as the application recorded it, and the names of
+            // the entities its figures and citations belong to. Null for an answer about anything else.
+            'legal' => $message->legal_basis === null ? null : [...$message->legal_basis, 'entities' => $this->named($message)],
             'attachments' => $message->relationLoaded('attachments')
                 ? $message->attachments->map(static fn (AiAttachment $a): array => [
                     'id' => $a->id,
@@ -618,6 +629,28 @@ class AiChatController extends Controller
             'tool_calls' => (int) $message->tool_calls,
             'created_at' => $message->created_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The legal entities an answer covered, by the names they have today.
+     *
+     * Only ever asked for a turn this reader may see, which is one whose entities are all theirs.
+     *
+     * @return list<array{id: int, name: string, name_ar: string}>
+     */
+    private function named(AiMessage $message): array
+    {
+        $ids = array_intersect($message->legalEntityIds() ?? [], $this->entities->ids());
+
+        return array_values(array_map(fn (int $id): array => $this->names[$id] ??= self::nameOf($id), $ids));
+    }
+
+    /** @return array{id: int, name: string, name_ar: string} */
+    private static function nameOf(int $id): array
+    {
+        $entity = LegalEntity::query()->find($id);
+
+        return ['id' => $id, 'name' => $entity?->displayName('en') ?? '', 'name_ar' => $entity?->displayName('ar') ?? ''];
     }
 
     /**

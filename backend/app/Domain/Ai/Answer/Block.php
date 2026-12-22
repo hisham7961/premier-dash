@@ -63,12 +63,14 @@ final class Block
     /**
      * @param  list<array{key: string, label: string, kind: string}>  $columns
      * @param  list<array<string, mixed>>  $rows
-     * @return array{type: string, columns: list<array{key: string, label: string, kind: string}>, rows: list<array<string, mixed>>, total_rows: int|null}
+     * @param  ?string  $title  what the table holds, where one answer draws more than one
+     * @return array{type: string, title: ?string, columns: list<array{key: string, label: string, kind: string}>, rows: list<array<string, mixed>>, total_rows: int|null}
      */
-    public static function table(array $columns, array $rows, ?int $totalRows = null): array
+    public static function table(array $columns, array $rows, ?int $totalRows = null, ?string $title = null): array
     {
         return [
             'type' => self::TABLE,
+            'title' => $title,
             'columns' => array_values($columns),
             'rows' => array_values($rows),
             // How many rows there were, not merely that there were more. A reader deciding

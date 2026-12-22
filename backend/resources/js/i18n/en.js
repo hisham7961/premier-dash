@@ -10960,6 +10960,7 @@ export default {
                     budget_saved: 'Assistant budget saved',
                     gateway_configured: 'Assistant connection set up',
                     gateway_probed: 'Assistant connection tested',
+                    legal_consulted: 'Legal records consulted through the assistant',
                     model_generation_verified: 'Assistant model tested',
                     model_saved: 'Assistant model saved',
                     models_discovered: 'Assistant models listed',
