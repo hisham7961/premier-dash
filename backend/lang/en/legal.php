@@ -221,6 +221,7 @@ return [
     'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
     'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
     'rule_gap_not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the legal entity, and you do not hold all of them.',
+    'rule_gap_the_books_of_this_entity_are_in_several_odoo_accounts' => 'The books of this legal entity are in more than one Odoo account, and their amounts are not added together.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
     'rule_gap_part_of_the_window_has_not_been_read' => 'Part of the period the rule looks back over has not been read from Odoo.',
@@ -647,6 +648,15 @@ return [
     ],
 
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
+
+    // Books in more than one Odoo account. Said by whatever would otherwise have added them up, with
+    // what is left to do where it is said.
+    'books_kept_apart' => [
+        'why' => 'These books are kept in :count Odoo accounts, and amounts from different accounts are not added together.',
+        'choose' => 'Choose one company to read its own figures.',
+        'listed' => 'Each company\'s own amount is listed.',
+        'apart' => 'Read each company\'s books by themselves, and have an accountant say what they come to together.',
+    ],
 
     'advisor_pack_period' => 'One pack covers at most three years.',
     'executive_review_period' => 'One review looks back over at most two years.',

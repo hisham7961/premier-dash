@@ -51,20 +51,22 @@ final class MissingFacts
 
     public const CHECK_TAXES = 'check_the_taxes';
 
+    public const READ_APART = 'read_them_apart';
+
     public const ANSWER = 'answer_it';
 
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
-        self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER,
+        self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER,
     ];
 
     /** Where a rule reads something that no record of the entity holds. */
     private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
-    private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER];
+    private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::READ_APART, self::ANSWER];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
     public const GAPS = [
@@ -91,6 +93,7 @@ final class MissingFacts
         RuleVerdict::COULD_NOT_BE_EVALUATED => self::CORRECT_RULE,
         'no_company_is_linked_to_this_entity_with_a_verified_link' => self::LINK_COMPANY,
         'not_every_company_of_this_entity_is_open_to_the_reader' => self::ASK_FOR_ACCESS,
+        'the_books_of_this_entity_are_in_several_odoo_accounts' => self::READ_APART,
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => self::STATE_CURRENCY,
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'part_of_the_window_has_not_been_read' => self::WAIT_FOR_ODOO,

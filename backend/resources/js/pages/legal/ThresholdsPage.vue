@@ -66,7 +66,7 @@ function measured(row) {
 
 const windowOf = (row) => (row.window_from ? formatDateRange(row.window_from, row.window_to, locale.value) : null);
 
-/** When the limit is projected to be reached, or why nothing is said about that. */
+/** When the limit is projected to be reached, or why nothing is said about that where the limit has not said it. */
 function outlook(row) {
     const { crossing, projection, reason, reason_ar: reasonAr } = row.projected ?? {};
 
@@ -74,7 +74,9 @@ function outlook(row) {
     if (crossing?.crosses) return t('legal.threshold.reachedIn', { month: formatBucket(crossing.bucket, 'month', locale.value, { long: true }) });
     if (crossing?.crosses === false) return tn('legal.threshold.notReached', crossing.months_examined);
 
-    return projection?.available === false || crossing === null ? inThisLanguage(reason, reasonAr) : null;
+    const why = inThisLanguage(reason, reasonAr);
+
+    return (projection?.available === false || crossing === null) && why !== reasonFor(row) ? why : null;
 }
 
 const columns = computed(() => [

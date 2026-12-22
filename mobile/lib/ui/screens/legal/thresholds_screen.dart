@@ -180,7 +180,8 @@ String _measured(Strings strings, RegistrationLimit limit, Map<String, dynamic> 
         });
 }
 
-/// When the limit is projected to be reached, or why nothing is said about that.
+/// When the limit is projected to be reached, or why nothing is said about that where the limit has
+/// not said it.
 String? _outlook(Strings strings, RegistrationLimit limit) {
   final (:month, :monthsExamined, :reason, :reasonAr) = limit.outlook;
 
@@ -191,7 +192,9 @@ String? _outlook(Strings strings, RegistrationLimit limit) {
   }
   if (monthsExamined != null) return strings.plural('legal.threshold.notReached', monthsExamined);
 
-  return (strings.isArabic ? reasonAr : null) ?? reason;
+  final why = (strings.isArabic ? reasonAr : null) ?? reason;
+
+  return why == limit.reason(strings.isArabic) ? null : why;
 }
 
 Widget _stateChip(BuildContext context, LimitState state) => StatusChip(

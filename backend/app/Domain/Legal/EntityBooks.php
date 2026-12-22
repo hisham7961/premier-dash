@@ -36,6 +36,15 @@ use Illuminate\Support\Facades\DB;
  */
 final class EntityBooks
 {
+    /** Said where a reader can ask for one company's books instead. */
+    public const CHOOSE_ONE = 'choose';
+
+    /** Said where every company's own amount stands beside the missing total. */
+    public const EACH_IS_LISTED = 'listed';
+
+    /** Said where the question is about all of the books, so that no one of them answers it. */
+    public const READ_APART = 'apart';
+
     /**
      * The companies whose books are this entity's, and only those.
      *
@@ -140,14 +149,39 @@ final class EntityBooks
     }
 
     /**
+     * Why these books come to no one amount, or null where a single Odoo account holds them all.
+     *
+     * Whoever would add amounts out of the books asks this first, a rule as much as a reader. How two
+     * accounts are to be brought together is the owner's to decide and they have not, so nothing does
+     * it in the meantime. One company is one account, and what is asked of it alone is answered.
+     *
+     * @param  list<int>  $companies
+     * @param  string  $instead  what is left to somebody who meets this: one of the three above
+     */
+    public static function whyKeptApart(array $companies, string $instead = self::READ_APART): ?Metric
+    {
+        $accounts = count(self::connectionsOf($companies));
+
+        if ($accounts < 2) {
+            return null;
+        }
+
+        $say = static fn (string $locale): string => trans_choice('legal.books_kept_apart.why', $accounts, ['count' => $accounts], $locale)
+            .' '.__('legal.books_kept_apart.'.$instead, [], $locale);
+
+        return Metric::missing(Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS, $say('en'), $say('ar'), ['accounts' => $accounts]);
+    }
+
+    /**
      * Why no figure of this entity's can be stated at all, or null where they can.
      *
      * Said on every figure it applies to. A nought in one of them would be read as a period with
      * nothing in it, when the truth is that nobody has said whose books these are.
      *
      * @param  list<int>  $companies
+     * @param  string  $instead  see {@see self::whyKeptApart()}
      */
-    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from): ?Metric
+    public static function whyNothingCanBeAdded(array $companies, ?string $currency, string $from, string $instead = self::READ_APART): ?Metric
     {
         return match (true) {
             $companies === [] => Metric::unavailable(
@@ -157,6 +191,7 @@ final class EntityBooks
                 'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
             ),
             ($withheld = self::whyNotReadable($companies)) !== null => $withheld,
+            ($apart = self::whyKeptApart($companies, $instead)) !== null => $apart,
             $currency === null => Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
                 'This entity states no functional currency and its companies do not agree on one, so these figures cannot be added together.',

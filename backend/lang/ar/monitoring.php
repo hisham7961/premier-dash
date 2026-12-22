@@ -181,6 +181,7 @@ return [
         'the_stored_rule_could_not_be_evaluated' => 'تعذّر تشغيل القاعدة المعتمدة بصيغتها الحالية.',
         'no_company_is_linked_to_this_entity_with_a_verified_link' => 'لا شركة مرتبطة بهذا الكيان برابط موثَّق، فلا يمكن قراءة دفاتره.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'يجمع الرقم دفاتر كل شركات الكيان، وليست كلها ضمن صلاحيتك.',
+        'the_books_of_this_entity_are_in_several_odoo_accounts' => 'دفاتر الكيان في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معًا.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'لا يحدّد الكيان عملة، وشركاته تستخدم عملات مختلفة، فلا يمكن جمع أرقامها.',
         'the_figures_could_not_be_stated_in_one_currency' => 'ينقص سعر صرف، فلا يمكن عرض الأرقام بعملة واحدة.',
         'part_of_the_window_has_not_been_read' => 'ترجع القاعدة إلى أيام لم تُقرأ من أودو بعد.',
@@ -218,6 +219,7 @@ return [
         'answer_it' => 'يجيب عنه هنا من يعرف ما حدث.',
         'wait_for_odoo' => 'لا شيء مطلوب هنا، فما زالت المستندات الأقدم تُقرأ من أودو.',
         'check_the_taxes' => 'راجع الضرائب على هذه المستندات في أودو، أو اسأل مستشاراً ضريبياً عمّا يُحتسب ضمن الحدّ.',
+        'read_them_apart' => 'اقرأ رقم كل شركة من دفاترها، واسأل مستشارًا ضريبيًا عمّا تبلغه معًا.',
     ],
 
     // How far a source can still be relied on.

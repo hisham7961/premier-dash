@@ -316,6 +316,14 @@ final class Unavailable
     public const TAXES_NOT_SORTED = 'taxes_not_sorted';
 
     /**
+     * The books a figure would add up lie in more than one Odoo account.
+     *
+     * Every amount is there and every rate may be too. How two accounts are to be brought together is
+     * the owner's to decide, so until they have, each account is read by itself.
+     */
+    public const BOOKS_IN_SEVERAL_ACCOUNTS = 'books_in_several_accounts';
+
+    /**
      * Why a figure is not there, said once.
      *
      * {@see self::describe()} puts the general sentence before the particular one. In a cell that is
@@ -329,6 +337,7 @@ final class Unavailable
         $saidByItsDetail = in_array($figure->reason, [
             self::DATA_NOT_AVAILABLE, self::NO_RATE_RULE_IN_FORCE, self::RATE_NOT_SETTLED,
             self::RULES_DO_NOT_SETTLE_IT, self::WORKED_OUT_FROM_AN_UNKNOWN, self::NOBODY_RECORDED_IT,
+            self::BOOKS_IN_SEVERAL_ACCOUNTS,
         ], true);
 
         return $saidByItsDetail && $figure->detail !== null && $figure->detailAr !== null
@@ -520,6 +529,10 @@ final class Unavailable
             self::TAXES_NOT_SORTED => [
                 'en' => 'Some taxes have not been placed on a line of the return, so what they are is not known.',
                 'ar' => 'لم توضع بعض الضرائب في بند من بنود الإقرار، فلا يُعرف ما هي.',
+            ],
+            self::BOOKS_IN_SEVERAL_ACCOUNTS => [
+                'en' => 'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
+                'ar' => 'هذه الدفاتر في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
             ],
             default => [
                 'en' => 'This figure is not available.',

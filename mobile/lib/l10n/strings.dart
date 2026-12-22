@@ -5338,6 +5338,8 @@ const Map<String, String> _en = {
   'metric.reason.no_registration_on_record': 'No registration for this tax is on record, and nothing here says the business is not registered.',
   'metric.reason.taxes_not_sorted':
       'Some taxes have not been placed on a line of the return, so what they are is not known.',
+  'metric.reason.books_in_several_accounts':
+      'These books are kept in more than one Odoo account, and amounts from different accounts are not added together.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -15248,6 +15250,8 @@ const Map<String, String> _ar = {
   'metric.reason.no_registration_on_record':
       'لا يوجد في السجل تسجيل لهذه الضريبة، ولا شيء هنا يقول إن المنشأة غير مسجَّلة.',
   'metric.reason.taxes_not_sorted': 'لم توضع بعض الضرائب في بند من بنود الإقرار، فلا يُعرف ما هي.',
+  'metric.reason.books_in_several_accounts':
+      'هذه الدفاتر في أكثر من حساب على أودو، ولا تُجمع مبالغ حسابات مختلفة معاً.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

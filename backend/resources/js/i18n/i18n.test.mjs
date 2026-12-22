@@ -254,6 +254,7 @@ test('every unavailable reason the server can send has a sentence in both langua
         'financial_year_not_recorded',
         'no_registration_on_record',
         'taxes_not_sorted',
+        'books_in_several_accounts',
         'recurring_amount_not_recorded',
         'units_do_not_convert',
     ];

@@ -188,6 +188,7 @@ return [
         'the_stored_rule_could_not_be_evaluated' => 'The approved rule could not be run as it is written.',
         'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this entity with a verified link, so its books cannot be read.',
         'not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the entity, and you do not hold all of them.',
+        'the_books_of_this_entity_are_in_several_odoo_accounts' => 'The entity keeps its books in more than one Odoo account, and amounts from different accounts are not added together.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'The entity states no currency and its companies use different ones, so their figures cannot be added.',
         'the_figures_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the figures cannot be stated in one currency.',
         'part_of_the_window_has_not_been_read' => 'The rule looks back over days Odoo has not been read for yet.',
@@ -227,6 +228,7 @@ return [
         'answer_it' => 'Somebody who knows what happened has to answer it here.',
         'wait_for_odoo' => 'Nothing to do here. The older documents are still being read from Odoo.',
         'check_the_taxes' => 'Check the taxes on these documents in Odoo, or ask a tax adviser what counts towards the limit.',
+        'read_them_apart' => 'Read each company\'s own figure, and ask a tax adviser what they come to together.',
     ],
 
     // How far a source can still be relied on.

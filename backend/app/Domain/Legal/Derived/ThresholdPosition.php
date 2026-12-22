@@ -265,7 +265,8 @@ final class ThresholdPosition
         $row['figure'] = $metric;
 
         if (! $metric->isAvailable()) {
-            return $metric->reason === Unavailable::NOT_PERMITTED
+            // The two that say what to do about it in their own words.
+            return in_array($metric->reason, [Unavailable::NOT_PERMITTED, Unavailable::BOOKS_IN_SEVERAL_ACCOUNTS], true)
                 ? $this->undecided($row, (string) $metric->detail, (string) $metric->detailAr)
                 : $this->undecided(
                     $row,
