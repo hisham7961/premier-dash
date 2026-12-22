@@ -238,7 +238,7 @@ final class LegalStatusVocabularyTest extends TestCase
             'registration' => [...LegalEntityRegistration::COMMON_KINDS, 'other'],
             // The day a rule stops is named by the walk that finds it, and every other moment here.
             'calendar_moment' => ['ceases', ...self::writtenInTheCalendar(
-                "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to)' => '([a-z_]+)'/",
+                "/moment: '([a-z_]+)'|(?:_deadline|_on|_from|_to|_date|clock|test|step)' => '([a-z_]+)'/",
             )],
             'inbox_kind' => Inbox::KINDS,
             'due_state' => Inbox::DUE,
