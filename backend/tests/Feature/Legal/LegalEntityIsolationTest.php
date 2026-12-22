@@ -917,7 +917,7 @@ final class LegalEntityIsolationTest extends TestCase
         'finding' => BooksAuditFinding::class, 'sweep' => BooksAuditSweep::class, 'run' => WhatIfScenarioRun::class, 'invoice' => Invoice::class,
         'act' => LegalGovernanceAct::class, 'case' => LegalLifecycleCase::class, 'stage' => LegalLifecycleStage::class,
         'opening' => LegalBankOpening::class, 'succession' => LegalEntitySuccession::class,
-        'part' => LegalTaxonomyFile::class, 'mapping' => LegalTaxonomyMapping::class,
+        'part' => LegalTaxonomyFile::class, 'mapping' => LegalTaxonomyMapping::class, 'import' => LegalAccountingImport::class,
     ];
 
     /**

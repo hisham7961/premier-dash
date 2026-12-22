@@ -53,12 +53,12 @@ enum LegalModule {
 
   audit(LegalGroup.audit, ['legal.view']),
 
-  documents(LegalGroup.documents, ['legal.view']),
-  correspondence(LegalGroup.documents, ['legal.view']),
-
   technology(LegalGroup.industry, ['legal.view']),
 
   controls(LegalGroup.risks, ['legal.view']),
+
+  documents(LegalGroup.documents, ['legal.view']),
+  correspondence(LegalGroup.documents, ['legal.view']),
 
   approvals(LegalGroup.work, ['legal.view']);
 
