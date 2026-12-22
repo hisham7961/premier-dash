@@ -144,6 +144,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
@@ -2397,6 +2398,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('throttle:search')->name('legal-knowledge.search');
                     Route::get('responsible-people', [ComplianceEntityController::class, 'people'])->name('responsible-people.index');
                 });
+
+                /*
+                | The workspace: what an answer offered, asked for by the reader. An assistant can
+                | offer a file and never makes one, so the permission, the limit and the line in the
+                | trail are those of the person who presses the button.
+                */
+                Route::post('entities/{entity}/advisor-packs', [LegalWorkspaceController::class, 'advisorPack'])
+                    ->whereNumber('entity')
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,advisor_pack'])
+                    ->name('entities.advisor-packs.store');
 
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
