@@ -45,7 +45,7 @@ const cell = (dimension, over = {}) => ({
 });
 
 const found = (dimension, statement, over = {}) => cell(dimension, {
-    statement, statement_ar: 'عبارة مثال.', as_of: '2026-08-24', provenance: 'observed', source_locator: 'Example schedule, page 4', needs_expert_verification: false, unavailable: null, ...over,
+    statement, statement_ar: 'حتى 49% دون ترخيص (مثال).', as_of: '2026-08-24', provenance: 'observed', source_locator: 'Example schedule, page 4', needs_expert_verification: false, unavailable: null, ...over,
 });
 
 const row = (dimension, group, shape, cells, state = 'same_conditions') => ({

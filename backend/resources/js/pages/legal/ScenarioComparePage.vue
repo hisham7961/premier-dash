@@ -79,7 +79,7 @@ const under = (scenario) => [
               <tr>
                 <th scope="col" class="side__line">{{ t('legal.scenario.side.line') }}</th>
                 <th v-for="scenario in data.scenarios" :key="scenario.id" scope="col">
-                  <router-link :to="{ name: 'legal.scenario', params: { scenario: scenario.id } }" class="side__name"><bdi>{{ scenario.name }}</bdi></router-link>
+                  <router-link :to="{ name: 'legal.scenario', params: { scenario: scenario.id } }" class="side__name">{{ nameIn(scenario.name) }}</router-link>
                   <span v-for="line in under(scenario)" :key="line" class="side__under">{{ isolateFigures(line) }}</span>
                 </th>
               </tr>
@@ -91,7 +91,7 @@ const under = (scenario) => [
               <tr v-for="row in block.rows" :key="row.key">
                 <th scope="row" class="side__line">{{ words(row, 'label') }}</th>
                 <td v-for="(cell, at) in row.cells" :key="data.scenarios[at].id">
-                  <span class="side__of" aria-hidden="true"><bdi>{{ data.scenarios[at].name }}</bdi></span>
+                  <span class="side__of" aria-hidden="true">{{ nameIn(data.scenarios[at].name) }}</span>
                   <span class="side__figure" :class="{ 'side__figure--nought': cell === 0 }"><FigureValue :metric="metricOf(cell)" :kind="row.kind" /></span>
                 </td>
               </tr>

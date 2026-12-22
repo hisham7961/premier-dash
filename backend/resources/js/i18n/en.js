@@ -3380,7 +3380,7 @@ export default {
             group: {
                 eligibility: 'Whether it can be done there',
                 cost: 'What it costs',
-                tax: 'Tax',
+                tax: 'What is taxed',
                 trade: 'Trade',
                 operations: 'Running the business',
                 risk: 'Risks',
@@ -3462,7 +3462,7 @@ export default {
             need: {
                 residence_needed: 'Residence',
                 premises_needed: 'Premises',
-                warehousing_needed: 'A warehouse',
+                warehousing_needed: 'Warehouse',
             },
             zone: {
                 mainland: 'On the mainland',

@@ -51,7 +51,7 @@ const taxes = computed(() => (props.cell.rules?.groups ?? []).filter(({ state })
     label: words(group, 'label'),
     lines: group.lines.map((line) => ({
         id: line.rule_version_id,
-        says: line.rate ? rateInWords(line, { t, locale: locale.value }) : words(line, 'title'),
+        says: line.rate ? rateInWords(line, { t, locale: locale.value }) : nameIn(words(line, 'title')),
         title: words(line, 'title'),
         depends: line.depends_on.map((one) => words(one, 'label')),
     })),
@@ -92,12 +92,12 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
       <p v-if="known && cell.native_figure" class="answer__quiet">{{ t('legal.expansion.quoted') }} <FigureValue :metric="cell.native_figure" /></p>
       <p v-else-if="cell.native_figure" class="answer__quiet">{{ isolateFigures(t('legal.expansion.noRate', { date: formatDate(cell.as_of, locale) })) }}</p>
     </template>
-    <p v-if="!reasoned && cell.statement" class="answer__says"><bdi>{{ words(cell, 'statement') }}</bdi></p>
+    <p v-if="!reasoned && cell.statement" class="answer__says">{{ nameIn(words(cell, 'statement')) }}</p>
     <p v-if="near.length > 0" class="answer__under">{{ names(near) }}</p>
 
     <ul v-if="markets?.requirements.length > 0" class="answer__list">
       <li v-for="one in markets.requirements" :key="one.statement">
-        <bdi>{{ words(one, 'statement') }}</bdi>
+        {{ nameIn(words(one, 'statement')) }}
         <span class="answer__quiet">{{ one.applies_to_all_markets ? t('legal.expansion.everyMarket') : t('legal.expansion.forMarkets', { markets: names(one.triggered_by_named.map((market) => words(market, 'name'))) }) }}</span>
       </li>
     </ul>
@@ -121,7 +121,7 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
         <ul class="answer__list">
           <template v-for="tax in taxes" :key="tax.key">
             <li v-for="line in tax.lines" :key="line.id">
-              <bdi>{{ line.title }}</bdi>
+              {{ nameIn(line.title) }}
               <span v-if="line.depends.length > 0" class="answer__quiet">{{ t('legal.expansion.turnsOn', { questions: names(line.depends) }) }}</span>
             </li>
           </template>
@@ -131,7 +131,7 @@ const read = computed(() => isolateFigures(t('legal.expansion.source.read', { da
       <template v-else>
         <ul v-if="parts.length > 0" class="parts">
           <li v-for="part in parts" :key="part.label">
-            <bdi>{{ words(part, 'label') }}</bdi>
+            {{ nameIn(words(part, 'label')) }}
             <span class="parts__cost"><FigureValue :metric="part.native_figure" /></span>
             <span class="answer__quiet parts__day">{{ isolateFigures(t('legal.expansion.source.read', { date: formatDate(part.as_of, locale) })) }}</span>
           </li>

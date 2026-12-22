@@ -3,6 +3,8 @@
  *
  * A colour here only ever repeats the word beside it.
  */
+import { isolateFigures } from '../components/figureText.js';
+
 const ZONE = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
 
 /* What each menu of the register offers, the gravest or the surest first. */
@@ -23,8 +25,11 @@ export const inLanguage = (locale, english, arabic) => (locale === 'ar' ? arabic
 /** A record's own title, or null where it is withheld from this reader. */
 export const titleOf = (row, locale) => (row?.masked ? null : inLanguage(locale, row?.title, row?.title_ar));
 
-/** A name or a title inside a sentence of ours, whichever way it is written: its full stop stays with it. */
-export const nameIn = (name) => (name ? `\u2068${name}\u2069` : '');
+/**
+ * A name, a title or a sentence somebody wrote, apart from the words around it and whichever way it
+ * runs: its full stop stays at its end, and every figure in it in order.
+ */
+export const nameIn = (name) => (name ? `\u2068${isolateFigures(String(name))}\u2069` : '');
 
 /** A count the server sent as a plain number, as the figure a strip prints. */
 export const counted = (number) => (Number.isInteger(number) ? { state: 'ok', value: number } : null);

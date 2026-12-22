@@ -49,7 +49,7 @@ const opened = (study) => router.push({ name: 'legal.expansionStudy', params: { 
       <PageSection v-else :title="t('legal.expansion.studies')" framed>
         <DataTable :columns="columns" :rows="studies.data.value.data" :row-to="(row) => ({ name: 'legal.expansionStudy', params: { study: row.id } })">
           <template #cell-title="{ row }">
-            <router-link :to="{ name: 'legal.expansionStudy', params: { study: row.id } }" class="study__title" @click.stop><bdi>{{ words(row, 'title') }}</bdi></router-link>
+            <router-link :to="{ name: 'legal.expansionStudy', params: { study: row.id } }" class="study__title" @click.stop>{{ nameIn(words(row, 'title')) }}</router-link>
             <span class="study__under"><bdi>{{ about(row) }}</bdi></span>
           </template>
           <template #cell-places="{ row }">
