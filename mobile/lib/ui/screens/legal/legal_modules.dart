@@ -70,6 +70,10 @@ const legalWebOnly = <String, String>{
   'tax':
       'Tax settings decide which Odoo taxes count and how they are read. They sit with the rest '
       'of the administration of figures, which this app shows and does not change.',
+  'onboarding':
+      'Entering a company from nothing goes part by part with its documents at hand, and so do '
+      'forming or closing one, writing its decisions down and taking in its books. This app shows '
+      'every part of a company, names what it lacks and takes single changes to it.',
 };
 
 /// What this reader can open, group by group.

@@ -1,171 +1,31 @@
-/// The legal entities on a handset — V4 §5.
+/// One company at a glance: whether its record is complete, what its books say, what it owes the
+/// authorities, and the way into every part of its record.
 ///
-/// The identity half of the Legal & Compliance Center. Every other screen in the centre opens with
-/// a chooser listing entity names and says nothing about what those names ARE; this is the screen
-/// they come from.
-///
-/// Read-only, like the web client's. §5's writes carry an approval behind them and are their own
-/// piece of work — a form that can propose a company link and not withdraw one strands a reader
-/// inside their own mistake, and a phone is the worst place to be stranded.
-///
-/// ## Where this deliberately differs from the web client
-///
-/// The browser gets a master list beside the detail, because a register is something you scan. A
-/// handset gets the house chooser and one entity at a time: a 390pt column showing twelve entities
-/// AND one entity's facts shows neither well. The register's own reading — how many are registered,
-/// how many are only planned, how many connections they span — is kept, above the chooser, because
-/// those three numbers are the part a reader needs before trusting any figure elsewhere.
-///
-/// ## The four kinds of entity
-///
-/// `source` is the server's reading of what an entity is, and the pair this screen exists to keep
-/// apart is `standalone` against `link_proposed`. A registered company with no ERP behind it has no
-/// mirrored figures to expect; one with an unverified link has figures that are not yet its own.
-/// They read identically unless each is given its own sentence, which is why each has one.
-///
-/// ## The total goes with what it adds up
-///
-/// `shareholding.total` is the masked percentages added together, and with one holder it is that
-/// holder's percentage. The server keeps it back and says `withheld`. This screen also drops it
-/// wherever a fact came back masked, so an answer from an older server is not printed.
-///
-/// ## Four sentences this screen will not say
-///
-/// **"0 per cent"** for an entity with no ownership register. Nobody has entered one.
-///
-/// **"Annual"** for a registration whose `filing_period_days` is null. §9 forbids the conversion.
-///
-/// **"Not linked to a warehouse"** for a null `warehouse_id` — it means that OR a warehouse outside
-/// this reader's company scope, and nothing in the payload separates them.
-///
-/// **"No shareholders"** for a masked register. Masked is not empty, which is why the server masks
-/// the values and keeps the rows.
+/// What is missing is named and counted. A share of a list is not a measure of compliance, and none
+/// is given.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/formats.dart';
-import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/metric.dart';
+import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/figure_text.dart';
+import '../../widgets/figures.dart';
+import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'act_sheet.dart';
+import 'company_life_screen.dart';
+import 'company_part_screen.dart';
+import 'company_pieces.dart';
+import 'company_words.dart';
+import 'governance_screen.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
-
-/// §5's four kinds of entity, as the server's `sourceOf()` names them.
-const entitySources = <String>[
-  'odoo_linked',
-  'multi_source',
-  'link_proposed',
-  'standalone',
-  'planned',
-];
-
-/// A link whose state still describes the present. `rejected` and `unlinked` are history.
-const _liveLinkStates = <String>['verified', 'proposed'];
-
-/// The ownership register's arithmetic, in one of four states.
-///
-/// `absent` is nothing recorded and is NOT nought. `withheld` is the percentages behind the total
-/// being masked for this reader, in which case the figure is dropped rather than printed.
-class Ownership {
-  const Ownership({required this.state, this.total, this.problem});
-
-  factory Ownership.from(Map<String, dynamic> entity) {
-    final held = entity['shareholding'];
-
-    if (held is! Map) return const Ownership(state: 'absent');
-
-    if (held['withheld'] == true || EntityFact.all(entity).any((fact) => fact.masked)) {
-      return const Ownership(state: 'withheld');
-    }
-
-    final problem = held['problem'] as String?;
-
-    return Ownership(
-      state: problem == null ? 'whole' : 'partial',
-      total: held['total'] as String?,
-      problem: problem,
-    );
-  }
-
-  /// `85%`, and `33.3333%` where thirds are recorded. The server keeps four places for every total,
-  /// and zeros nothing needed read as a precision nobody claimed.
-  String get percent {
-    final digits = total ?? '';
-
-    return '${digits.contains('.') ? digits.replaceFirst(RegExp(r'\.?0+$'), '') : digits}%';
-  }
-
-  final String state;
-  final String? total;
-  final String? problem;
-}
-
-/// One dated fact, with the two silences the payload keeps apart.
-class EntityFact {
-  const EntityFact({
-    required this.key,
-    required this.masked,
-    required this.noteWithheld,
-    required this.note,
-    required this.provenance,
-    required this.from,
-    required this.recordedAt,
-    required this.verifiedAt,
-    required this.fields,
-  });
-
-  factory EntityFact.from(Map<String, dynamic> raw) => EntityFact(
-    key: '${raw['fact_key'] ?? ''}',
-    masked: raw['masked'] == true,
-    // "There is no note" against "there is a note you may not read". Different facts.
-    noteWithheld: raw['source_note_masked'] == true,
-    note: raw['source_note'] as String?,
-    provenance: '${raw['provenance'] ?? ''}',
-    from: raw['effective_from'] as String?,
-    // §8's two clocks: when it became true, and when somebody wrote it down.
-    recordedAt: raw['recorded_at'] as String?,
-    verifiedAt: raw['verified_at'] as String?,
-    fields: mapOf(raw['value']).entries.map((e) => MapEntry(e.key, '${e.value}')).toList(),
-  );
-
-  static List<EntityFact> all(Map<String, dynamic> entity) =>
-      listOf(entity['facts'])
-          .whereType<Map>()
-          .map((raw) => EntityFact.from(Map<String, dynamic>.from(raw)))
-          .toList();
-
-  final String key;
-  final bool masked;
-  final bool noteWithheld;
-  final String? note;
-  final String provenance;
-  final String? from;
-  final String? recordedAt;
-  final String? verifiedAt;
-  final List<MapEntry<String, String>> fields;
-}
-
-/// The distinct Odoo connections behind an entity's VERIFIED links.
-///
-/// Proposed links are excluded deliberately: a proposal is not yet a second source of figures, and
-/// counting it would have proposing a link silently change what the screen claims about the
-/// entity's totals.
-List<int> verifiedConnectionIds(Map<String, dynamic> entity) {
-  final ids = listOf(entity['company_links'])
-      .whereType<Map>()
-      .where((link) => link['link_state'] == 'verified')
-      .map((link) => (link['odoo_connection_id'] as num?)?.toInt())
-      .whereType<int>()
-      .toSet();
-
-  return ids.toList()..sort();
-}
+import 'paper_pieces.dart';
 
 class EntitiesScreen extends StatelessWidget {
   const EntitiesScreen({super.key, required this.auth, required this.filters});
@@ -176,170 +36,91 @@ class EntitiesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LegalPage(
     module: LegalModule.entities,
-    title: Strings.of(context)('legal.entity.title'),
+    title: Strings.of(context)('legal.entities.title'),
     auth: auth,
     filters: filters,
     entity: true,
-    regions: (context, subject) => [
-      _Counts(meta: mapOf(subject.directory['meta'])),
-      AsyncSection<Map<String, dynamic>>(
-        rows: 4,
-        load: () => LegalRepository(auth.api).entity(subject.entityId),
-        builder: (context, payload) => _Body(entity: mapOf(payload['data'])),
-      ),
-    ],
+    regions: (context, subject) {
+      final desk = CompanyDesk.of(auth, filters, subject);
+
+      return [
+        CompanyLine(desk.company),
+        AsyncSection<(Json, Json)>(
+          rows: 6,
+          panel: true,
+          load: () async {
+            final (twin, kinds) = (desk.record.twin(), desk.record.kinds());
+            await Future.wait([twin, kinds]);
+
+            return (await twin, await kinds);
+          },
+          builder: (context, read) => _Overview(desk, read.$1, mapOf(read.$2['meta'])),
+        ),
+        _Everyone(mapOf(subject.directory['meta'])),
+      ];
+    },
   );
 }
 
-class _Body extends StatelessWidget {
-  const _Body({required this.entity});
+/// The Odoo systems that a company's confirmed companies are read from. One that is only proposed is
+/// not a source of its figures yet.
+Set<Object> connectionsOf(Json company) => {
+  for (final link in rowsOf(company['company_links']))
+    if (link['link_state'] == 'verified') ?link['odoo_connection_id'] as Object?,
+};
 
-  final Map<String, dynamic> entity;
+/// What a company is, where, and where its figures come from.
+class CompanyLine extends StatelessWidget {
+  const CompanyLine(this.company, {super.key});
 
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: [
-      _Identity(entity: entity),
-      _Records(entity: entity),
-      _Registrations(entity: entity),
-      _Ownership(entity: entity),
-      _Facts(entity: entity),
-      _Places(entity: entity),
-      Text(
-        Strings.of(context)('legal.entity.recordsNote'),
-        style: Theme.of(context).textTheme.bodySmall
-            ?.copyWith(color: PremierColors.of(context).muted),
-      ),
-    ],
-  );
-}
+  final Json company;
 
-/// How many entities there are, and what the count does NOT include.
-///
-/// Registered and planned are two figures side by side and are never added: §4 keeps a company
-/// that does not exist yet out of every compliance denominator, and a single total here is the
-/// first place that rule would quietly stop holding.
-class _Counts extends StatelessWidget {
-  const _Counts({required this.meta});
-
-  final Map<String, dynamic> meta;
+  static const _sources = <String, Mark>{
+    'multi_source': Mark.warning,
+    'link_proposed': Mark.warning,
+  };
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final source = company['source'];
+    final systems = connectionsOf(company).length;
 
-    final registered = (meta['registered'] as num?)?.toInt();
-    final planned = (meta['planned'] as num?)?.toInt();
-    final connections = listOf(mapOf(meta['scope'])['connection_ids']).toSet().length;
-
-    return SectionCard(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
         children: [
-          Wrap(
-            spacing: 16,
-            runSpacing: 4,
-            children: [
-              if (registered != null)
-                Text(
-                  strings.plural('legal.entity.registeredCount', registered),
-                  style: theme.textTheme.titleSmall,
-                ),
-              if (planned != null)
-                Text(
-                  strings.plural('legal.entity.plannedCount', planned),
-                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted),
-                ),
-            ],
+          ProseText(
+            together(strings, [
+              strings('legal.entities.kind.${company['kind']}'),
+              whereIn(strings, company),
+              if (company['registration_number'] case final number?) named(number),
+            ]),
+            style: theme.textTheme.bodyMedium,
           ),
-          if (connections > 1) ...[
-            const SizedBox(height: 6),
-            Text(
-              strings.plural('legal.entity.manyConnections', connections),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// What the entity is: its name, what kind of thing it is, and the fields recorded about it.
-class _Identity extends StatelessWidget {
-  const _Identity({required this.entity});
-
-  final Map<String, dynamic> entity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-
-    final source = '${entity['source'] ?? ''}';
-    final kind = '${entity['kind'] ?? ''}';
-    final status = '${entity['status'] ?? ''}';
-    final says = strings('legal.entity.sourceSays.$source');
-    final jurisdiction = mapOf(entity['jurisdiction']);
-
-    return SectionCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${entity['display_name'] ?? entity['name'] ?? ''}',
-            style: theme.textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: [
-              StatusChip(_word(strings, 'legal.entity.kind.$kind', kind)),
-              StatusChip(_word(strings, 'legal.entity.status.$status', status)),
-              StatusChip(
-                _word(strings, 'legal.entity.source.$source', source),
-                tone: source == 'multi_source' ? colors.warning : null,
-              ),
+              // One that does not exist yet has no standing to speak of.
+              if (company['kind'] != 'planned')
+                StandingChip((
+                  label: strings('legal.governance.entityStatus.${company['status']}'),
+                  mark: company['status'] == 'active' ? Mark.none : Mark.warning,
+                )),
+              StandingChip((
+                label: strings('legal.entities.source.$source'),
+                mark: _sources[source] ?? Mark.none,
+              )),
             ],
           ),
-          if (says != 'legal.entity.sourceSays.$source') ...[
-            const SizedBox(height: 8),
-            Text(says, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
-          ],
-          /*
-           * The owner's standing rule, said where it bites. An entity whose verified links span two
-           * Odoo connections is one where a combined figure is not a thing this platform may
-           * compute, and a reader who does not know will add two cards together.
-           */
-          if (verifiedConnectionIds(entity).length > 1) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              decoration: BoxDecoration(
-                // Directional, not `Border(left:)`. Arabic is the default locale here, and a bar
-                // pinned to the physical left sits at the END of every Arabic line it marks.
-                border: BorderDirectional(start: BorderSide(color: colors.warning, width: 3)),
-              ),
-              child: Text(strings('legal.entity.manySources'), style: theme.textTheme.bodySmall),
-            ),
-          ],
-          const SizedBox(height: 12),
-          // An unrecorded field keeps its row: a dropped row reads as a field this platform does
-          // not hold, which an owner cannot tell from one they have simply not filled in.
-          for (final field in _identityFields(entity))
-            _Field(label: strings('legal.entity.field.${field.key}'), value: field.value),
-          if (jurisdiction.isNotEmpty)
-            _Field(
-              label: strings('legal.entity.field.jurisdiction'),
-              value: strings.isArabic
-                  ? '${jurisdiction['name_ar'] ?? jurisdiction['name'] ?? ''}'
-                  : '${jurisdiction['name'] ?? ''}',
+          if (systems > 1)
+            ProseText(
+              strings.plural('legal.entities.manyConnections', systems),
+              style: theme.textTheme.bodySmall,
             ),
         ],
       ),
@@ -347,476 +128,423 @@ class _Identity extends StatelessWidget {
   }
 }
 
-/// The identity fields in the order the web client shows them, absence carried rather than hidden.
-///
-/// `taxResidency` is NOT defaulted to `country_code`: where a company is registered and where it is
-/// tax resident are different questions, §10's withholding treatment turns on the second, and
-/// filling one in from the other invents a legal conclusion.
-List<MapEntry<String, String?>> _identityFields(Map<String, dynamic> entity) => [
-  MapEntry('entityForm', entity['entity_form'] as String?),
-  MapEntry('registrationNumber', entity['registration_number'] as String?),
-  MapEntry('taxIdentificationNumber', entity['tax_identification_number'] as String?),
-  MapEntry('formationDate', entity['formation_date'] as String?),
-  MapEntry('dissolutionDate', entity['dissolution_date'] as String?),
-  MapEntry('functionalCurrency', entity['functional_currency'] as String?),
-  MapEntry('taxResidency', entity['tax_residency_country'] as String?),
-];
+class _Overview extends StatelessWidget {
+  const _Overview(this.desk, this.twin, this.offered);
 
-/// A label and its value, or the word for a value nobody recorded.
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.value});
+  final CompanyDesk desk;
+  final Json twin;
 
-  final String label;
-  final String? value;
+  /// What the server calls a kind of place and of registration.
+  final Json offered;
+
+  void _openPart(BuildContext context, String part, String title) => openPage<void>(
+    context,
+    CompanyPartScreen(
+      desk: desk,
+      part: part,
+      title: title,
+      onWritten: () async {
+        if (context.mounted) await SectionedPage.refresh(context);
+      },
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final known = value != null && value!.isNotEmpty;
+    final sections = rowsOf(twin['sections']);
+    final names = {
+      for (final section in sections) '${section['key']}': nameOf(strings, section) ?? '',
+    };
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 132,
-            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        _Lead(twin),
+        _parts(context, sections),
+        ..._books(context),
+        _duties(context),
+        _Kinds(
+          mapOf(twin['records']),
+          offered,
+          onOpen: (part) => _openPart(context, part, names[part] ?? ''),
+        ),
+      ],
+    );
+  }
+
+  // ─── Its record ───
+
+  Widget _parts(BuildContext context, List<Json> sections) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    PanelRow row(String name, String says, VoidCallback onTap, {Standing? standing}) => PanelRow(
+      onTap: onTap,
+      children: [
+        FigureRow(
+          start: Text(name, style: theme.textTheme.titleSmall),
+          end: standing == null ? const SizedBox.shrink() : StandingChip(standing),
+        ),
+        ProseText(says, style: theme.textTheme.bodySmall),
+      ],
+    );
+
+    return Panel(
+      title: strings('legal.twin.parts'),
+      rows: [
+        for (final section in sections)
+          row(
+            nameOf(strings, section) ?? '',
+            partCounts(strings, section),
+            () => _openPart(context, '${section['key']}', nameOf(strings, section) ?? ''),
+            standing: partStanding(strings, section),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              known ? value! : strings('legal.entity.unknownValue'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: known ? null : colors.muted,
-                fontStyle: known ? null : FontStyle.italic,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ],
-      ),
+        row(
+          strings('legal.parts.decisions'),
+          strings('legal.governance.subtitle'),
+          () => openPage<void>(context, GovernanceScreen(auth: desk.auth, filters: desk.filters)),
+        ),
+        row(
+          strings('legal.parts.lifecycle'),
+          strings('legal.timeline.title'),
+          () => openPage<void>(context, CompanyLifeScreen(desk: desk)),
+        ),
+      ],
     );
   }
-}
 
-/// Which Odoo companies this entity's figures are read from, live and historical.
-class _Records extends StatelessWidget {
-  const _Records({required this.entity});
+  // ─── Its books ───
 
-  final Map<String, dynamic> entity;
-
-  @override
-  Widget build(BuildContext context) {
+  List<Widget> _books(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
+    final formats = formatsOf(context);
+    final position = mapOf(twin['position']);
+    final tax = mapOrNull(position['tax']);
+    final own = mapOf(position['own_books']);
+    final toConfirm = ((position['companies_to_confirm'] as num?) ?? 0).toInt();
+    final waiting = toConfirm == 0 ? null : strings.plural('legal.twin.toConfirm', toConfirm);
+    String? span(Json said) => formats.range('${said['from']}', '${said['to']}');
 
-    final links = listOf(entity['company_links']).whereType<Map>().toList();
-    final live = links.where((l) => _liveLinkStates.contains(l['link_state'])).toList();
-    final history = links.where((l) => !_liveLinkStates.contains(l['link_state'])).toList();
-
-    return SectionCard(
-      title: strings('legal.entity.records'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (live.isEmpty)
-            Text(
-              strings('legal.entity.noLive'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          for (final link in live) _Link(link: Map<String, dynamic>.from(link), live: true),
-          // The history is kept rather than filtered away: §5 asks for audit history, and "what was
-          // this linked to before" is a question the live state cannot answer.
-          if (history.isNotEmpty)
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              title: Text(
-                strings.plural('legal.entity.linkHistory', history.length),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+    return [
+      if (((position['companies_counted'] as num?) ?? 0) > 0)
+        FigureStrip(
+          title: strings('legal.twin.books'),
+          subtitle: waiting,
+          figures: [
+            for (final figure in rowsOf(position['figures']))
+              Figure(
+                together(strings, [
+                  nameOf(strings, figure),
+                  strings('legal.twin.window.${figure['window']}'),
+                ]),
+                Metric.from(figure['metric']),
+                kind: figure['currency'] == null ? MetricKind.count : MetricKind.money,
+                note: span(figure),
               ),
-              children: [
-                for (final link in history)
-                  _Link(link: Map<String, dynamic>.from(link), live: false),
-              ],
-            ),
-        ],
-      ),
-    );
+            if (tax != null)
+              for (final part in const ['collected', 'paid', 'net'])
+                Figure(
+                  strings('legal.twin.tax.$part'),
+                  Metric.from(tax[part]),
+                  signed: part == 'net',
+                  note: span(tax),
+                ),
+          ],
+        )
+      else
+        Panel(
+          title: strings('legal.twin.books'),
+          note: waiting,
+          rows: [SaidInstead(strings('legal.twin.noBooks'))],
+        ),
+      // No books of its own is the usual case for a company on Odoo, and says nothing.
+      if (own['state'] == 'read')
+        // Each currency is a strip of its own: two are never put together.
+        for (final one in rowsOf(own['currencies']))
+          FigureStrip(
+            title: strings('legal.twin.own.title'),
+            subtitle: [
+              strings('legal.twin.own.body'),
+              strings('legal.twin.own.span', {
+                'span': formats.range('${one['first_on']}', '${one['last_on']}'),
+              }),
+            ].join(' '),
+            figures: [
+              for (final part in const ['income', 'expenses', 'net'])
+                Figure(
+                  strings('legal.twin.own.$part'),
+                  Metric.from(one[part]),
+                  signed: part == 'net',
+                ),
+            ],
+          )
+      else if (own['state'] case final String state when state != 'none')
+        Panel(
+          title: strings('legal.twin.own.title'),
+          rows: [SaidInstead(strings('legal.twin.own.state.$state'))],
+        ),
+    ];
   }
-}
 
-class _Link extends StatelessWidget {
-  const _Link({required this.link, required this.live});
+  // ─── What it owes ───
 
-  final Map<String, dynamic> link;
-  final bool live;
+  static const _dutyStates = [
+    'non_compliant',
+    'at_risk',
+    'pending',
+    'under_review',
+    'unknown',
+    'compliant',
+    'not_applicable',
+  ];
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _duties(BuildContext context) {
     final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final state = '${link['link_state'] ?? ''}';
+    final duties = mapOf(twin['obligations']);
+    final counts = mapOf(duties['counts']);
+    final uncovered = rowsOf(duties['places_without_rules']);
+    final unanswered = ((duties['unanswered'] as num?) ?? 0).toInt();
+    int count(String state) => ((counts[state] as num?) ?? 0).toInt();
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
+    return Panel(
+      title: strings('legal.twin.duties'),
+      rows: [
+        if (((duties['on_record'] as num?) ?? 0) == 0)
+          SaidInstead(strings('legal.twin.noDuties'))
+        else
+          PanelRow(
             children: [
-              Text('${link['company_name'] ?? ''}', style: theme.textTheme.bodyMedium),
-              StatusChip(
-                _word(strings, 'legal.entity.link.$state', state),
-                tone: live && state == 'verified' ? colors.positive : null,
-              ),
+              for (final state in _dutyStates)
+                if (count(state) > 0)
+                  Fact(
+                    strings('legal.twin.duty.$state'),
+                    isolated(formatsOf(context).count(count(state))),
+                  ),
+              if (duties['next_due_on'] case final Object on)
+                Fact(strings('legal.twin.nextDue'), dayIn(strings, on)!),
+              if (uncovered.isNotEmpty)
+                Fact(
+                  strings('legal.twin.noRules'),
+                  formatsOf(
+                    context,
+                  ).list([for (final place in uncovered) isolated(nameOf(strings, place) ?? '')]),
+                ),
             ],
           ),
-          if (link['connection_name'] != null)
-            Text(
-              strings('legal.entity.throughConnection', {'name': '${link['connection_name']}'}),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          if (link['reason'] != null)
-            Text(
-              '${link['reason']}',
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-        ],
-      ),
+        if (unanswered > 0) SaidInstead(strings.plural('legal.twin.unanswered', unanswered)),
+      ],
     );
   }
 }
 
-/// What the entity is registered for, and how often each registration is filed.
-class _Registrations extends StatelessWidget {
-  const _Registrations({required this.entity});
+/// Whether the record is complete and, where it is not, what it lacks by name. What is recorded and
+/// withheld from this reader is not missing, and is said to be withheld.
+class _Lead extends StatelessWidget {
+  const _Lead(this.twin);
 
-  final Map<String, dynamic> entity;
+  final Json twin;
+
+  /// How many are named. The parts below hold every one.
+  static const _named = 8;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final rows = listOf(entity['registrations']).whereType<Map>().toList();
+    final formats = formatsOf(context);
+    final record = mapOf(twin['record']);
+    final evidence = mapOf(twin['evidence']);
+    int count(Json counts, String key) => ((counts[key] as num?) ?? 0).toInt();
+
+    final missing = count(record, 'not_recorded') + count(record, 'falls_short');
+    final toCheck = count(record, 'to_check');
+    final withheld = count(record, 'withheld');
+    final proposed = count(evidence, 'proposed_by_a_model');
+    final lacks = {
+      for (final lack in lacking(strings, [
+        for (final section in rowsOf(twin['sections']))
+          for (final finding in rowsOf(section['findings']))
+            if (const {'confirmed', 'unknown'}.contains(finding['state']) &&
+                finding['because'] != 'not_yours_to_see')
+              finding,
+      ]))
+        ...lack.names,
+    };
+    String of(String part) => strings('legal.twin.papersOf', {
+      'with': formats.count(count(evidence, part)),
+      'all': formats.count(count(evidence, 'recorded')),
+    });
 
     return SectionCard(
-      title: strings('legal.entity.registrations'),
+      title: strings('legal.twin.lead'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
         children: [
-          if (rows.isEmpty)
+          Text(switch (missing) {
+            > 0 => strings.plural('legal.twin.missing', missing),
+            _ when withheld > 0 => strings('legal.twin.nothingMissingSeen'),
+            _ => strings('legal.twin.nothingMissing'),
+          }, style: theme.textTheme.titleLarge),
+          if (lacks.isNotEmpty)
             Text(
-              strings('legal.entity.noRegistrations'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              formats.list([
+                for (final name in lacks.take(_named)) isolated(name),
+                if (lacks.length > _named)
+                  strings.plural('legal.twin.others', lacks.length - _named),
+              ]),
+              style: theme.textTheme.bodyLarge,
             ),
-          for (final row in rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        _word(
-                          strings,
-                          'legal.entity.regKind.${row['kind']}',
-                          '${row['kind'] ?? ''}',
-                        ),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      StatusChip(
-                        _word(
-                          strings,
-                          'legal.entity.regStatusWord.${row['status']}',
-                          '${row['status'] ?? ''}',
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (row['number'] != null)
-                    Text(
-                      '${row['number']}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.muted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  /*
-                   * Null is "event-driven, or nobody has researched the cycle" and reads as not
-                   * established. §9 forbids the conversion to annual, and the cost of guessing is a
-                   * missed filing rather than a wrong pixel.
-                   */
-                  Text(
-                    _cycle(strings, (row['filing_period_days'] as num?)?.toInt()),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                ],
-              ),
+          if (toCheck > 0)
+            ProseText(
+              strings.plural('legal.twin.alsoToCheck', toCheck),
+              style: theme.textTheme.bodyMedium,
             ),
-        ],
-      ),
-    );
-  }
-}
-
-String _cycle(Strings strings, int? days) {
-  final cycle = days == null
-      ? strings('legal.entity.cycleUnknown')
-      : strings.plural('legal.entity.cycleDays', days);
-
-  return '${strings('legal.entity.regCycle')}: $cycle';
-}
-
-/// The ownership register's arithmetic, in one of its four states.
-class _Ownership extends StatelessWidget {
-  const _Ownership({required this.entity});
-
-  final Map<String, dynamic> entity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final held = Ownership.from(entity);
-
-    return SectionCard(
-      title: strings('legal.entity.ownership'),
-      child: held.state == 'absent' || held.state == 'withheld'
-          ? Text(
-              strings(
-                held.state == 'absent'
-                    ? 'legal.entity.ownershipAbsent'
-                    : 'legal.entity.ownershipWithheld',
-              ),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      isolateFigure(held.percent),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      strings('legal.entity.perCent'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  held.state == 'whole'
-                      ? strings('legal.entity.ownershipWhole')
-                      : strings('legal.entity.ownershipProblem.${held.problem}'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                ),
+          if (withheld > 0)
+            ProseText(
+              strings.plural('legal.twin.alsoWithheld', withheld),
+              style: theme.textTheme.bodyMedium,
+            ),
+          const Divider(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Out of nothing, neither count says anything.
+              if (count(evidence, 'recorded') > 0) ...[
+                Fact(strings('legal.twin.papers'), of('with_a_paper')),
+                Fact(strings('legal.twin.checked'), of('checked')),
               ],
-            ),
-    );
-  }
-}
-
-/// What has been recorded about the entity, masked where this reader may not read it.
-class _Facts extends StatelessWidget {
-  const _Facts({required this.entity});
-
-  final Map<String, dynamic> entity;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final facts = EntityFact.all(entity);
-
-    return SectionCard(
-      title: strings('legal.entity.facts'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (facts.isEmpty)
-            Text(
-              strings('legal.entity.noFacts'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-          for (final fact in facts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        _word(strings, 'legal.entity.fact.${fact.key}', fact.key),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      // Masked, not omitted: a shareholder list that vanished would read as a
-                      // company with no shareholders, which is a false fact about the company.
-                      if (fact.masked) StatusChip(strings('legal.entity.withheld')),
-                      Text(
-                        _word(
-                          strings,
-                          'legal.entity.provenance.${fact.provenance}',
-                          fact.provenance,
-                        ),
-                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  // The fields are iterated rather than named, so «•••» prints wherever the server
-                  // put it and a fact kind nobody anticipated still arrives whole.
-                  for (final field in fact.fields)
-                    _Field(
-                      label: _word(strings, 'legal.entity.factField.${field.key}', field.key),
-                      value: field.value,
-                    ),
-                  Text(
-                    isolateFiguresInProse(_clocks(strings, fact, context)),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                  if (fact.noteWithheld)
-                    Text(
-                      strings('legal.entity.noteWithheld'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    )
-                  else if (fact.note != null)
-                    Text(
-                      fact.note!,
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                ],
-              ),
-            ),
+              if (proposed > 0)
+                Fact(strings('legal.twin.proposed'), isolated(formats.count(proposed))),
+              Fact(strings('legal.shared.asOf'), dayIn(strings, twin['as_of']) ?? ''),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-/// §8's two clocks, in one line and under their own words.
-///
-/// "True since" and "written down" are different facts, and a screen that showed one under the
-/// other's label would make a late entry look like a late fact.
-String _clocks(Strings strings, EntityFact fact, BuildContext context) {
-  final formats = Formats(strings.isArabic ? 'ar' : 'en');
-  final parts = <String>[];
+/// Everything on record that belongs to a company, kept apart by what it is, each leading to where
+/// it is kept. A kind with nothing in it is still named: a branch nobody recorded is not a branch
+/// that does not exist.
+class _Kinds extends StatelessWidget {
+  const _Kinds(this.records, this.offered, {required this.onOpen});
 
-  if (fact.from != null) {
-    parts.add(strings('legal.entity.trueSince', {'date': formats.date(fact.from)}));
-  }
+  final Json records;
+  final Json offered;
+  final void Function(String part) onOpen;
 
-  if (fact.recordedAt != null) {
-    parts.add(strings('legal.entity.recordedOn', {'date': formats.date(fact.recordedAt)}));
-  }
-
-  if (fact.verifiedAt != null) {
-    parts.add(strings('legal.entity.verifiedOn', {'date': formats.date(fact.verifiedAt)}));
-  }
-
-  return parts.join(' · ');
-}
-
-/// The places the entity operates from.
-class _Places extends StatelessWidget {
-  const _Places({required this.entity});
-
-  final Map<String, dynamic> entity;
+  /// Each kind and the part of the record that keeps it. A plan is worked out at a desk, and is
+  /// named here without a page to open.
+  static const _keptIn = <String, String?>{
+    'legal_entity': 'identity',
+    'erp_company': 'identity',
+    'branch': 'presence',
+    'establishment': 'presence',
+    'warehouse': 'presence',
+    'tax_registration': 'registrations',
+    'planned_scenario': null,
+  };
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
-    final colors = PremierColors.of(context);
-    final places = listOf(entity['establishments']).whereType<Map>().toList();
+
+    String called(String list, Object? key) =>
+        nameOf(strings, rowsOf(offered[list]).where((one) => one['key'] == key).firstOrNull) ??
+        '$key';
+
+    (String, String?) says(String kind, Json row) => switch (kind) {
+      'erp_company' => ('${row['name']}', row['connection'] as String?),
+      'establishment' => (nameOf(strings, row) ?? '', called('establishment_kinds', row['use'])),
+      // A place where goods are counted is evidence of a place of work and is not one.
+      'warehouse' => (
+        '${row['name']}',
+        strings(
+          row['stands_for'] == null ? 'legal.twin.standsForNothing' : 'legal.twin.standsForPlace',
+        ),
+      ),
+      'tax_registration' => (
+        called('registration_kinds', row['kind']),
+        nameOf(strings, row['where']),
+      ),
+      _ => (nameOf(strings, row) ?? '', null),
+    };
+
+    return Panel(
+      title: strings('legal.twin.kinds'),
+      note: strings('legal.twin.kindsBody'),
+      rows: [
+        for (final MapEntry(key: kind, value: part) in _keptIn.entries)
+          PanelRow(
+            onTap: part == null ? null : () => onOpen(part),
+            children: [
+              Text(strings('legal.twin.kind.$kind'), style: theme.textTheme.bodySmall),
+              if (rowsOf(records[kind]).isEmpty)
+                Text(
+                  strings('legal.record.none'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: PremierColors.of(context).muted,
+                  ),
+                ),
+              for (final row in rowsOf(records[kind]))
+                if (says(kind, row) case (final name, final about))
+                  FigureRow(
+                    start: Text(isolated(name), style: theme.textTheme.titleSmall),
+                    end: about == null
+                        ? const SizedBox.shrink()
+                        : ProseText(about, style: theme.textTheme.bodySmall),
+                  ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// How many companies this reader may see. Those that exist and those that are only planned are two
+/// figures: a company nobody has formed owes nothing, and is in no other count.
+class _Everyone extends StatelessWidget {
+  const _Everyone(this.meta);
+
+  final Json meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final (registered, planned) = (meta['registered'] as num?, meta['planned'] as num?);
+    final systems = listOf(mapOf(meta['scope'])['connection_ids']).toSet().length;
 
     return SectionCard(
-      title: strings('legal.entity.places'),
+      title: strings('legal.entities.all'),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
         children: [
-          if (places.isEmpty)
+          if (registered != null)
             Text(
-              strings('legal.entity.noPlaces'),
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              strings.plural('legal.entities.group.registered', registered.toInt()),
+              style: theme.textTheme.bodyLarge,
             ),
-          for (final place in places)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 2,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    '${place['display_name'] ?? place['name'] ?? ''}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  Text(
-                    _word(strings, 'legal.entity.place.${place['kind']}', '${place['kind'] ?? ''}'),
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                  ),
-                  if (place['licence_number'] != null)
-                    Text(
-                      '${place['licence_number']}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.muted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  /*
-                   * Only ever shown when present. A null `warehouse_id` means the place is not a
-                   * warehouse OR its warehouse is outside this reader's company scope, and nothing
-                   * in the payload separates the two — so absence is given no sentence at all.
-                   */
-                  if (place['warehouse_id'] != null)
-                    Text(
-                      strings('legal.entity.warehouseLinked'),
-                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
-                    ),
-                ],
-              ),
+          if (planned != null && planned > 0) ...[
+            Text(
+              strings.plural('legal.entities.group.planned', planned.toInt()),
+              style: theme.textTheme.bodyLarge,
+            ),
+            ProseText(strings('legal.entities.plannedBody'), style: theme.textTheme.bodySmall),
+          ],
+          if (systems > 1)
+            ProseText(
+              strings.plural('legal.entities.manyConnections', systems),
+              style: theme.textTheme.bodySmall,
             ),
         ],
       ),
     );
   }
-}
-
-/// A dictionary word, or the server's own if this build has no word for it.
-///
-/// `Strings.call` falls back to the KEY, which would put `legal.entity.fact.something_new` on
-/// screen. Registration kinds and fact keys are open vocabularies by design — §6 is explicit that
-/// a jurisdiction can require a registration kind nobody has met before and that adding one must
-/// not be a migration — so the fallback is the server's raw word, which is at least true.
-String _word(Strings strings, String key, String raw) {
-  final found = strings(key);
-
-  return found == key ? raw : found;
 }
