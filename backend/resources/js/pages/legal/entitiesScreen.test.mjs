@@ -7,7 +7,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
+import { act, companies, fact, lack, masked, place, recordOf, refusal, registration, section, twin } from '../../testing/company.mjs';
 import { LEGAL_MODULES } from '../../lib/legalModules.js';
 import { inOrder, press, times, visit, written } from '../../testing/visit.mjs';
 import { money, unavailable } from '../../testing/legal.mjs';
@@ -385,6 +385,41 @@ test('a change keeps the earlier record, and a mistake says that it never held a
         assert.deepEqual(bodies[1], {
             fact_key: 'registered_address', value: { address: 'Example Street 11' }, effective_from: '2024-01-01', correction: true, reason: 'A digit was left out', supersedes: held.id,
         });
+    });
+});
+
+test('a share passes on by a decision, and with the document that shows it', async () => {
+    const holder = fact('shareholder', { name: 'Example Holder', percentage: '60' });
+    const answers = recordOf({
+        facts: [holder],
+        '/governance-acts': { data: [act({ id: 9, kind: 'share_transfer', title: 'Transfer to a partner' })] },
+        '/documents': { data: [{ id: 4, title: 'Signed transfer', title_ar: null, issued_on: '2026-04-30' }] },
+        'POST /legal/entities/1/ownership/transfers': { data: {} },
+    });
+
+    await visit('/legal/entities/1/ownership', answers, {}, async (page) => {
+        await page.click('Transfer a share');
+        await page.fill('From', holder.id);
+        await page.fill('Share handed over (%)', '12.5');
+        await page.fill('Name', 'Example Partner');
+        await page.fill('On', '2026-05-01');
+        await page.fill('Decision behind it', '9');
+        await press(page, 'Transfer');
+        assert.match(page.text(), /Still needed: Document\./);
+
+        // Words in the box are not a document, and are not taken for one.
+        await page.fill('Document', 'signed');
+        await press(page, 'Transfer');
+        assert.match(page.text(), /Choose one from the list, or clear the box: Document\./);
+        assert.deepEqual(written(page), []);
+
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await page.settle();
+        await page.fire(page.all('button').find((piece) => piece.text().startsWith('Signed transfer')), 'click');
+        await press(page, 'Transfer');
+        assert.deepEqual(written(page), [['POST /legal/entities/1/ownership/transfers', {
+            from: holder.id, percentage: '12.5', to: { name: 'Example Partner' }, effective_on: '2026-05-01', caused_by_act_id: 9, evidence_document_id: 4,
+        }]]);
     });
 });
 

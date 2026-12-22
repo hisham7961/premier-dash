@@ -202,6 +202,7 @@ export default {
             change: 'Change',
             typeToSearch: 'Type a name or a code',
             needed: 'Still needed: {fields}.',
+            unchosen: 'Choose one from the list, or clear the box: {fields}.',
             chooseFile: 'Choose a file',
             changeFile: 'Choose another file',
         },

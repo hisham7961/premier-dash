@@ -219,6 +219,7 @@ export default {
             change: 'تغيير',
             typeToSearch: 'اكتب اسماً أو رمزاً',
             needed: 'ما زال مطلوباً: {fields}.',
+            unchosen: 'اختر واحداً من القائمة أو أفرغ الخانة: {fields}.',
             chooseFile: 'اختيار ملف',
             changeFile: 'اختيار ملف آخر',
         },

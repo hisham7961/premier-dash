@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openWith, plainNumber, sendable, stillNeeded } from './formFields.js';
+import { UNCHOSEN, notChosen, openWith, plainNumber, sendable, stillNeeded } from './formFields.js';
 
 test('a figure typed on an Arabic keyboard or pasted with commas is one plain decimal', () => {
     assert.equal(plainNumber('١٢٬٣٤٥٫٦٧٨'), '12345.678');
@@ -65,6 +65,17 @@ test('a record that was picked is sent as the server named it, and one let go is
     values.party_id = 7;
     assert.deepEqual(sendable(asked, values), { party_id: 7 });
     assert.deepEqual(sendable(asked, { party_id: '' }, { party_id: 7 }), { party_id: null });
+});
+
+test('words typed in a picker with nothing chosen are said, and not dropped as if none had been meant', () => {
+    const paper = { key: 'paper', type: 'pick', label: 'Document' };
+    const fields = [paper, { key: 'signed', type: 'rows', label: 'Signed copies', of: [{ ...paper, key: 'id' }] }];
+
+    assert.deepEqual(notChosen(fields, { paper: UNCHOSEN, signed: [{ id: 4 }, { id: UNCHOSEN }] }), ['Document', 'Signed copies']);
+    assert.deepEqual(notChosen(fields, { paper: '', signed: [{ id: 4 }] }), []);
+    assert.deepEqual(sendable([paper], { paper: UNCHOSEN }), {});
+    // It is said once: as something to choose, and not as something missing as well.
+    assert.deepEqual(stillNeeded([{ ...paper, required: true }], { paper: UNCHOSEN }), []);
 });
 
 test('what must be filled in and is not is named by its label, and only while it is asked for', () => {

@@ -23,6 +23,9 @@
  * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
  * | `file` | one file, of the kinds `accept` names |
  */
+/** What a picker holds while words stand in it and no record is chosen: neither a record nor none. */
+export const UNCHOSEN = Symbol('typed and not chosen');
+
 const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
 
 /**
@@ -78,9 +81,16 @@ export function openWith(fields, held = {}) {
 /** The fields on show for these values. */
 export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
 
+const isUnchosen = (field, values) => (field.type === 'rows'
+    ? values[field.key].some((row) => field.of.some((one) => isUnchosen(one, row)))
+    : values[field.key] === UNCHOSEN);
+
+/** The pickers somebody typed in and chose nothing from, by label. What was typed would be lost without a word. */
+export const notChosen = (fields, values) => shownFields(fields, values).filter((field) => isUnchosen(field, values)).map(({ label }) => label);
+
 /** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
 export const stillNeeded = (fields, values) => shownFields(fields, values)
-    .filter((field) => field.required && Object.keys(sendable([field], values)).length === 0)
+    .filter((field) => field.required && !isUnchosen(field, values) && Object.keys(sendable([field], values)).length === 0)
     .map(({ label }) => label);
 
 /** The body of the request: only the fields on show, and only what somebody filled in or took away. */
@@ -108,7 +118,7 @@ export function sendable(fields, values, held = {}) {
             const amount = plainNumber(value);
             put(field.key, amount);
             put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
-        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value);
+        } else if (field.type === 'pick' || field.type === 'file') put(field.key, value === UNCHOSEN ? '' : value);
         else words(field.key);
     }
 
