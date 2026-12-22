@@ -213,6 +213,9 @@ final readonly class ControlTower
                 ? $penalties['imposed'] : GroupMoney::withheld(AmountState::IMPOSED, $asOf->toDateString()),
             ...array_filter($costs, static fn (mixed $said): bool => $said instanceof Metric),
         ];
+        // One that could not be read rests on nothing, and says so under the same names as the rest.
+        $figures = array_map(static fn (Metric $figure): Metric => isset($figure->meta['references'])
+            ? $figure : $figure->withMeta(['references' => References::of([])]), $figures);
         $confirmed = $critical->perEntity();
         $companies = $each->companies($confirmed, [
             'complete' => $completeness['companies'],
