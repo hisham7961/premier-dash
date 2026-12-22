@@ -13,8 +13,10 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\SaleAttribute;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -671,7 +673,217 @@ final class HistoricalAuditTest extends TestCase
         }
     }
 
+    // ── A comparison that was not made is never a clean period ────────────────────────
+
+    /**
+     * The books charged 5% on both sales and the approved rate reaches one of them.
+     *
+     * Subtracting the estimate from the recorded tax gives 20, all of it the sale no rate was
+     * settled on. Filed as "recorded tax differs from the rule in force" it would accuse a business
+     * that charged exactly what the law says, so the gap is the finding and there is no difference.
+     */
+    #[Test]
+    public function an_estimate_over_part_of_the_sales_reports_the_gap_and_never_a_difference(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateForFoodOnly();
+
+        $this->sale(base: '1000.000', tax: '50.000', date: '2026-02-10', on: ['product' => $this->aProduct($this->connectionId, category: 'All / Food')]);
+        $this->sale(base: '400.000', tax: '20.000', date: '2026-02-11', on: ['product' => $this->aProduct($this->connectionId, category: null)]);
+
+        $run = $this->sweep($entity, AuditPeriod::QUARTER, '2026-01-01', '2026-03-31');
+        $finding = $this->onlyFindingOf($run, '2026-Q1');
+
+        self::assertSame(FindingType::SALES_WITHOUT_A_DECIDED_RATE, $finding->finding_type);
+        self::assertSame(FindingConfidence::INCOMPLETE_EVIDENCE, $finding->confidence);
+        self::assertSame('400.000', $finding->figures['sales_base_without_a_decided_rate']);
+        self::assertSame('1000.000', $finding->figures['sales_base_at_a_decided_rate']);
+        self::assertArrayNotHasKey('difference', $finding->figures);
+        self::assertSame(1, $finding->evidence[0]['sale_shapes_undecided']);
+        self::assertSame(2, $finding->evidence[0]['sale_shapes']);
+    }
+
+    /**
+     * A sale and its credit note, on goods no rate covers. Worth nought, and still never compared.
+     *
+     * A test on the amount files this quarter as examined with nothing wrong.
+     */
+    #[Test]
+    public function a_kind_of_sale_that_was_credited_back_to_nought_is_still_reported_as_uncompared(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateForFoodOnly();
+
+        $food = $this->aProduct($this->connectionId, category: 'All / Food');
+        $other = $this->aProduct($this->connectionId, category: null);
+
+        $this->sale(base: '1000.000', tax: '50.000', date: '2026-02-10', on: ['product' => $food]);
+        $this->sale(base: '400.000', tax: '20.000', date: '2026-02-11', on: ['product' => $other]);
+        $this->aSale($this->connectionId, $this->companyId, 'out_refund', '400.000', '20.000', sign: -1, date: '2026-02-12', on: ['product' => $other]);
+
+        $run = $this->sweep($entity, AuditPeriod::QUARTER, '2026-01-01', '2026-03-31');
+        $finding = $this->onlyFindingOf($run, '2026-Q1');
+
+        self::assertSame(FindingType::SALES_WITHOUT_A_DECIDED_RATE, $finding->finding_type);
+        self::assertSame('0.000', $finding->figures['sales_base_without_a_decided_rate']);
+    }
+
+    /** A rate in force and no sale to apply it to. The reason is the tax engine's own, and carried. */
+    #[Test]
+    public function a_period_with_nothing_to_compare_is_not_checked_and_says_what_was_missing(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateForFoodOnly();
+
+        // January holds a document, so the mirror reaches back this far; February to March hold none.
+        $this->sale(base: '1000.000', tax: '50.000', date: '2026-01-10', on: ['product' => $this->aProduct($this->connectionId, category: 'All / Food')]);
+
+        $run = $this->sweep($entity, AuditPeriod::MONTH, '2026-01-01', '2026-02-28');
+        $period = $this->period($run, '2026-02');
+
+        self::assertSame(LegalAuditPeriod::EXAMINED, $this->period($run, '2026-01')->state);
+        self::assertSame(LegalAuditPeriod::NOT_CHECKED, $period->state);
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $period->unavailable_reason);
+        self::assertSame('There are no posted sales in this period for a rate to apply to.', $period->reason);
+        self::assertStringContainsString('لا توجد مبيعات', (string) $period->reason_ar);
+    }
+
+    /**
+     * The quarter the business is in the middle of.
+     *
+     * Its invoices are still being written. "Examined, nothing found" would go on saying so after
+     * the rest of them arrive, on a run nobody re-opens.
+     */
+    #[Test]
+    public function a_period_that_has_not_ended_is_not_reported_as_examined(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateForFoodOnly();
+        $this->sale(base: '1000.000', tax: '50.000', date: '2026-01-10', on: ['product' => $this->aProduct($this->connectionId, category: 'All / Food')]);
+
+        $this->travelTo('2026-03-31 09:00:00');
+        $open = $this->sweep($entity, AuditPeriod::QUARTER, '2026-01-01', '2026-03-31');
+
+        self::assertSame(LegalAuditPeriod::NOT_CHECKED, $this->period($open, '2026-Q1')->state);
+        self::assertSame(Unavailable::NOT_YET_MEASURED, $this->period($open, '2026-Q1')->unavailable_reason);
+
+        // The first morning after it ended.
+        $this->travelTo('2026-04-01 09:00:00');
+        $closed = $this->sweep($entity, AuditPeriod::QUARTER, '2026-01-01', '2026-03-31');
+
+        self::assertSame(LegalAuditPeriod::EXAMINED, $this->period($closed, '2026-Q1')->state);
+    }
+
+    /**
+     * Two versions of one rate nobody linked, beside a second rate that is perfectly clear.
+     *
+     * The clear one still estimates its own sales, and that estimate against the whole of the
+     * recorded tax is a number about the unresolved rule rather than about the business.
+     */
+    #[Test]
+    public function an_unresolved_rule_is_the_finding_and_the_rates_left_over_are_compared_with_nothing(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        // The clear one: 5% on food. The other rate, on everything, has two versions and no link.
+        $this->rateForFoodOnly(topic: 'customs_and_trade');
+        [$old, $new] = $this->twoDatedRates(oldFrom: '2026-01-01', oldTo: '2026-12-31', newFrom: '2026-01-01');
+        LegalRuleVersion::query()->whereKey($old->id)->update(['superseded_by_id' => null]);
+
+        $this->sale(base: '1000.000', tax: '50.000', date: '2026-02-10', on: ['product' => $this->aProduct($this->connectionId, category: 'All / Food')]);
+        $this->sale(base: '400.000', tax: '20.000', date: '2026-02-11', on: ['product' => $this->aProduct($this->connectionId, category: null)]);
+
+        $run = $this->sweep($entity, AuditPeriod::QUARTER, '2026-01-01', '2026-03-31');
+        $finding = $this->onlyFindingOf($run, '2026-Q1');
+
+        self::assertSame(FindingType::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD, $finding->finding_type);
+        self::assertSame([(int) $old->id, (int) $new->id], array_map(intval(...), $finding->rule_version_ids));
+        self::assertSame([], $finding->figures);
+        self::assertSame(LegalAuditPeriod::EXAMINED, $this->period($run, '2026-Q1')->state);
+    }
+
+    /**
+     * A finding is written before its period is marked settled, so a pass that dies in between must
+     * take the finding with it — or the next call finds the period still due and writes it again.
+     */
+    #[Test]
+    public function a_pass_that_fails_part_way_leaves_nothing_behind_and_the_next_one_records_each_finding_once(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateForFoodOnly();
+
+        foreach (['2026-01-10', '2026-02-10'] as $date) {
+            $this->sale(base: '1000.000', tax: '40.000', date: $date, on: ['product' => $this->aProduct($this->connectionId, category: 'All / Food')]);
+        }
+
+        $this->resolveScope();
+        $audit = new HistoricalAudit;
+        [$run] = $audit->open($entity, AuditPeriod::MONTH, '2026-01-01', '2026-02-28');
+        self::assertInstanceOf(LegalAuditRun::class, $run);
+
+        $settled = 0;
+        $armed = true;
+        DB::listen(static function ($query) use (&$settled, &$armed): void {
+            if ($armed && str_starts_with($query->sql, 'update "legal_audit_periods"') && ++$settled === 2) {
+                throw new \RuntimeException('the worker was killed here');
+            }
+        });
+
+        try {
+            $audit->advance($run);
+            self::fail('the pass was supposed to die on its second period');
+        } catch (\RuntimeException $death) {
+            self::assertSame('the worker was killed here', $death->getMessage());
+        }
+
+        $armed = false;
+        self::assertSame(0, LegalAuditFinding::query()->where('legal_audit_run_id', $run->id)->count());
+        self::assertSame(2, $run->fresh()?->periodsNotAttempted());
+
+        $audit->advance($run->fresh() ?? $run);
+
+        self::assertSame(
+            ['2026-01', '2026-02'],
+            LegalAuditFinding::query()->where('legal_audit_run_id', $run->id)->orderBy('id')->get()
+                ->map(static fn (LegalAuditFinding $finding): string => $finding->affectedPeriodKeys()[0])->all(),
+        );
+    }
+
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
+
+    /** 5% on food and nothing recorded about anything else, in force through 2026. */
+    private function rateForFoodOnly(string $topic = 'value_added_tax'): LegalRuleVersion
+    {
+        return $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.reduced',
+            packCode: 'AE.vat',
+            topic: $topic,
+            expression: ['compare' => ['input' => 'where', 'op' => '=', 'value' => 'All / Food']],
+            inputs: ['where' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]],
+        );
+    }
+
+    /** The one finding a period produced. Two is a different answer, so two fails here. */
+    private function onlyFindingOf(LegalAuditRun $run, string $key): LegalAuditFinding
+    {
+        $found = LegalAuditFinding::query()->where('legal_audit_period_id', $this->period($run, $key)->id)->get();
+        self::assertCount(1, $found, $found->pluck('finding_type')->implode(', '));
+
+        return $found->sole();
+    }
 
     /** Open a run and settle every period in it, which is what a caller with time does. */
     private function sweep(LegalEntity $entity, string $frequency, string $from, string $to): LegalAuditRun

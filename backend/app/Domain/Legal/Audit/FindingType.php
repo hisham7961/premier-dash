@@ -57,13 +57,14 @@ final class FindingType
     public const RULE_IN_FORCE_CHANGED_WITHIN_PERIOD = 'rule_in_force_changed_within_period';
 
     /**
-     * Several readable rule versions of one rule cover the same date.
+     * Several versions of one rule cover the period and nothing on record says which replaced which.
      *
-     * A pack defect, not a business one. It happens when a curator activates a successor without
-     * closing the predecessor's `effective_to` — which the database freezes on an active row, so
-     * it has to be done before activation. Named as the pack's problem, with every competing
-     * version listed, because resolving it here would be this platform deciding which law applied
-     * by the order rows came back in.
+     * A defect in the pack, not in the business. Versions of one rule ordinarily overlap — a
+     * predecessor activated with no end date still "covers" every later year — and the recorded
+     * supersession settles it, so that alone is never reported. This is the case where that link is
+     * missing, which the registry will not produce and a data repair could. Every competing version
+     * is listed, because picking one here would be this platform deciding which law applied by the
+     * order rows came back in.
      */
     public const SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD = 'several_rule_versions_cover_the_period';
 
@@ -130,20 +131,20 @@ final class FindingType
                 'ar' => 'سرت نسخة قاعدة في أثناء هذه الفترة، فلم تحكمها نسبة واحدة بكاملها. وتاريخ التغيير وكلتا النسختين مذكوران، ولم تُحتسب نسبة مُمزَّجة.',
             ],
             self::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD => [
-                'en' => 'More than one readable version of the same rule covers a date in this period. This is a defect in the rule pack: a superseded version whose effective window was never closed. Every competing version is listed and none was chosen.',
-                'ar' => 'تغطي أكثر من نسخة مقروءة للقاعدة نفسها تاريخاً في هذه الفترة. وهذا خلل في حزمة القواعد: نسخة مُحالة لم تُغلَق نافذة سريانها. وكل النسخ المتنازعة مذكورة ولم تُختَر أيٌّ منها.',
+                'en' => 'More than one version of the same rule covers this period, and nothing on record says which of them replaced the other. This is a defect in the rule pack. Every competing version is listed, none was chosen, and no tax was compared.',
+                'ar' => 'تغطي هذه الفترة أكثر من نسخة للقاعدة نفسها، ولا شيء مسجَّل يبيّن أيّها حلّت محل الأخرى. وهذا خلل في حزمة القواعد. وكل النسخ المتنازعة مذكورة، ولم تُختَر أيٌّ منها، ولم تُقارَن أي ضريبة.',
             ],
             self::SALES_WITHOUT_A_DECIDED_RATE => [
-                'en' => 'Some sales in this period fell under no rate that the rules in force then decided. The amount is reported as base the estimate does not cover, not as a difference.',
-                'ar' => 'لم تقع بعض مبيعات هذه الفترة تحت أي نسبة قرّرتها القواعد النافذة حينها. ويُذكر المبلغ بوصفه وعاءً لا يغطيه التقدير، لا بوصفه فرقاً.',
+                'en' => 'Some sales in this period fell under no rate that the rules in force then decided. The amount is reported as base the estimate does not cover, and no difference was computed: it would have set tax on part of the sales against tax recorded on all of them.',
+                'ar' => 'لم تقع بعض مبيعات هذه الفترة تحت أي نسبة قرّرتها القواعد النافذة حينها. ويُذكر المبلغ بوصفه وعاءً لا يغطيه التقدير، ولم يُحتسب فرق: إذ كان سيضع ضريبة جزء من المبيعات مقابل ضريبة مسجَّلة على كلها.',
             ],
             self::PERIOD_PRECEDES_MIRRORED_HISTORY => [
-                'en' => 'This period begins before the earliest document the mirror holds for these companies, so part or all of it could not be examined. It is not reported as clean.',
-                'ar' => 'تبدأ هذه الفترة قبل أقدم مستند تحتفظ به النسخة المرآة لهذه الشركات، فتعذَّر فحص جزء منها أو كلها. ولا تُذكر بوصفها سليمة.',
+                'en' => 'This period ends before the earliest document the mirror holds for these companies, so none of it could be examined. It is not reported as clean.',
+                'ar' => 'تنتهي هذه الفترة قبل أقدم مستند تحتفظ به النسخة المرآة لهذه الشركات، فتعذَّر فحص أي جزء منها. ولا تُذكر بوصفها سليمة.',
             ],
             self::PERIOD_PRECEDES_FORMATION => [
-                'en' => 'This period begins before the formation date recorded for this legal entity, so there was no business to audit in it.',
-                'ar' => 'تبدأ هذه الفترة قبل تاريخ التأسيس المسجَّل لهذا الكيان القانوني، فلم يكن ثمّة عمل يُدقَّق فيها.',
+                'en' => 'This period ends before the formation date recorded for this legal entity, so there was no business to audit in it.',
+                'ar' => 'تنتهي هذه الفترة قبل تاريخ التأسيس المسجَّل لهذا الكيان القانوني، فلم يكن ثمّة عمل يُدقَّق فيها.',
             ],
             default => [
                 'en' => 'An unrecognised finding type. This is a defect in this platform, not a statement about the books.',

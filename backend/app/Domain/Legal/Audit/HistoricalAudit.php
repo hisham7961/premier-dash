@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Audit;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -48,11 +49,18 @@ use Illuminate\Support\Facades\DB;
  *   forbid outright. So the straddle is reported with the change date and both versions, and the
  *   period's estimate is withheld. A reader who needs the answer splits the period at the date they
  *   are given.
- * - **Two versions cover one date.** `activate()` marks the predecessor superseded but cannot close
- *   its `effective_to` — the database freezes dates on an active row, so the window has to be closed
- *   before activation or not at all. A pack where somebody forgot has two readable versions covering
- *   a past date, and there is no fact of the matter about which was meant. Reported as a defect in
- *   the pack, with every competing version named, and nothing is chosen.
+ * - **Two versions cover one date and neither replaced the other.** Overlap alone is ordinary and is
+ *   settled by the recorded supersession. Where that link is missing there is no fact of the matter
+ *   about which was meant, so it is reported as a defect in the pack, with every competing version
+ *   named, nothing chosen, and no tax compared.
+ *
+ * ## Examined means compared
+ *
+ * A period is `examined` when its recorded tax was set against its own law, or when the audit found
+ * the reason it could not be and that reason is itself the finding. Everything else is
+ * `not_checked`: no rate, no sales, a period still open, a figure the tax engine could not produce.
+ * "Examined, no findings" is the sentence an owner stops reading at, so it is only ever written about
+ * a comparison somebody made.
  *
  * ## Bounded, resumable, and honest about what it never reached
  *
@@ -229,12 +237,36 @@ final class HistoricalAudit
      * holds, and — worse — would make a finding's existence depend on when the pass happened to run
      * relative to a curator's activation.
      *
+     * One transaction, with the run row locked for the whole of it, and both halves are needed. A
+     * finding is written before its period is marked settled, so a pass that died between the two
+     * would leave the finding behind and write it again on the next call. And two passes started
+     * together — a double click is enough — would otherwise both read the same twelve periods as
+     * due and record every finding twice. The second now waits, and takes the twelve after them.
+     *
      * @return array{
      *     run_id: int, state: string, periods_settled: int, periods_remaining: int,
      *     findings_recorded: int, complete: bool,
      * }
      */
     public function advance(LegalAuditRun $run, int $budget = self::BUDGET): array
+    {
+        return DB::transaction(function () use ($run, $budget): array {
+            /** @var ?LegalAuditRun $held */
+            $held = LegalAuditRun::query()->whereKey($run->id)->lockForUpdate()->first();
+
+            return $held === null ? $this->summary($run, 0, 0) : $this->pass($held, $budget);
+        });
+    }
+
+    /**
+     * The pass itself, inside the lock {@see self::advance()} holds.
+     *
+     * @return array{
+     *     run_id: int, state: string, periods_settled: int, periods_remaining: int,
+     *     findings_recorded: int, complete: bool,
+     * }
+     */
+    private function pass(LegalAuditRun $run, int $budget): array
     {
         $entity = $run->entity;
         $settled = 0;
@@ -350,6 +382,18 @@ final class HistoricalAudit
             ]);
         }
 
+        // ── The period is not over ──
+        //
+        // Its invoices are still being written, so a comparison made now is about the part of it
+        // that happens to be posted, and stored as "examined, nothing found" it would go on saying
+        // that after the rest arrives. The live tax screen answers for a period in progress.
+        if ($period->end->toDateString() >= BusinessTime::today()->toDateString()) {
+            return $this->notChecked($row, Unavailable::NOT_YET_MEASURED, [
+                'en' => 'This period had not ended when the audit reached it, so its books were still open. It is not reported as clean: open an audit over it once it has ended.',
+                'ar' => 'لم تكن هذه الفترة قد انتهت حين وصل إليها التدقيق، فكانت دفاترها ما زالت مفتوحة. ولا تُذكر بوصفها سليمة: افتح تدقيقاً عليها بعد انتهائها.',
+            ]);
+        }
+
         // ── The law moved inside the period ──
         //
         // Checked BEFORE the rules are resolved, because once it has moved there is no single
@@ -392,18 +436,10 @@ final class HistoricalAudit
             // Examined, not not-checked: the audit looked, and what it found is that the period is
             // the wrong shape to judge as one. That is a finding about the request, and recording it
             // as "could not check" would bury it among the periods nobody reached.
-            $row->forceFill([
-                'state' => LegalAuditPeriod::EXAMINED,
-                'rules_resolved_on' => $period->governingDate(),
-                'rule_version_ids' => array_values(array_unique(array_map(
-                    static fn (array $change): int => $change['rule_version_id'],
-                    $changes,
-                ))),
-                'findings_count' => 1,
-                'settled_at' => now(),
-            ])->save();
-
-            return 1;
+            return $this->examined($row, $period, array_values(array_unique(array_map(
+                static fn (array $change): int => $change['rule_version_id'],
+                $changes,
+            ))), 1);
         }
 
         // ── The period's own law, resolved at the period's own date ──
@@ -426,13 +462,15 @@ final class HistoricalAudit
             $basis['rates_in_force'],
         ));
 
-        $found = 0;
-
         /** @var list<array{rule_key: string, rule_id: int, version_ids: list<int>}> $ambiguous */
         $ambiguous = $basis['rules_ambiguous'];
 
         if ($ambiguous !== []) {
-            $found += $this->record($run, $entity, $row, new AuditFinding(
+            $competing = array_values(array_unique(array_merge(
+                ...array_map(static fn (array $clash): array => $clash['version_ids'], $ambiguous),
+            )));
+
+            $this->record($run, $entity, $row, new AuditFinding(
                 type: FindingType::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD,
                 scope: $this->scopeOf($run),
                 evidence: array_map(
@@ -447,27 +485,64 @@ final class HistoricalAudit
                 confidence: FindingConfidence::ARITHMETIC,
                 affectedPeriods: [$period->key],
                 remediation: [
-                    'en' => 'Close the effective window of the superseded version in the rule pack so that exactly one version covers each date. A version cannot be dated once it is active, so this is corrected by recording and activating a replacement with the correct dates rather than by editing the live row.',
-                    'ar' => 'أغلِق نافذة سريان النسخة المُحالة في حزمة القواعد بحيث تغطي نسخة واحدة بالضبط كل تاريخ. ولا يمكن تأريخ نسخة بعد نفاذها، فيُصحَّح ذلك بتسجيل بديل بتواريخ صحيحة وتفعيله لا بتعديل الصف النافذ.',
+                    'en' => 'Record and activate a version of this rule that supersedes the ones named here, so that one version answers for these dates. No tax was compared for this period, because the rates left over would have been set against tax recorded on every sale.',
+                    'ar' => 'سجِّل نسخة من هذه القاعدة تَحلّ محل النسخ المذكورة هنا وفعِّلها، حتى تجيب نسخة واحدة عن هذه التواريخ. ولم تُقارَن أي ضريبة لهذه الفترة، لأن النِّسَب المتبقية كانت ستوضع مقابل ضريبة مسجَّلة على كل المبيعات.',
                 ],
-                ruleVersionIds: array_values(array_unique(array_merge(
-                    ...array_map(static fn (array $clash): array => $clash['version_ids'], $ambiguous),
-                ))),
+                ruleVersionIds: $competing,
             ));
+
+            // Nothing further is compared. The rates that did settle are a subset, and an estimate
+            // over them against the whole of the recorded tax is a difference made of coverage.
+            return $this->examined($row, $period, $competing, 1);
         }
 
         if ($versionIds === []) {
             // A period whose law this platform does not hold. Not clean, and not an estimate of
             // nought: §11's "no coverage means unknown, not compliance", one period at a time.
-            return $found + $this->notChecked($row, Unavailable::NO_RATE_RULE_IN_FORCE, [
+            return $this->notChecked($row, Unavailable::NO_RATE_RULE_IN_FORCE, [
                 'en' => 'No approved rule version states a percentage sales-tax rate for this jurisdiction over this period, so the recorded tax could not be compared with anything. This is not a clean period.',
                 'ar' => 'لا تنص أي نسخة قاعدة معتمَدة على نسبة مئوية لضريبة المبيعات لهذه الولاية القضائية في هذه الفترة، فتعذَّرت مقارنة الضريبة المسجَّلة بشيء. وهذه ليست فترة سليمة.',
             ]);
         }
 
-        $found += $this->recordTaxDifference($run, $entity, $row, $period, $figures, $versionIds);
-        $found += $this->recordUncoveredSales($run, $entity, $row, $period, $figures, $versionIds);
+        $undecided = (int) $basis['sale_shapes_undecided'];
 
+        if ($undecided > 0) {
+            $this->recordUncoveredSales($run, $entity, $row, $period, $figures, $versionIds, $undecided, (int) $basis['sale_shapes']);
+
+            return $this->examined($row, $period, $versionIds, 1);
+        }
+
+        if (! $figures['estimate_difference']->isAvailable()) {
+            // The rates are known and the two figures still could not be set against each other. The
+            // reason belongs to whichever of them is missing, and it is carried rather than dropped:
+            // "examined, no findings" about a comparison nobody made is the one wrong answer here.
+            $missing = $figures['tax_estimated']->isAvailable() ? $figures['tax_collected'] : $figures['tax_estimated'];
+            $said = Unavailable::describe((string) $missing->reason);
+
+            return $this->notChecked($row, (string) $missing->reason, [
+                'en' => $missing->detail ?? $said['en'],
+                'ar' => $missing->detailAr ?? $said['ar'],
+            ]);
+        }
+
+        return $this->examined(
+            $row,
+            $period,
+            $versionIds,
+            $this->recordTaxDifference($run, $entity, $row, $period, $figures, $versionIds),
+        );
+    }
+
+    /**
+     * Mark a period as one that was judged, with the versions that judged it.
+     *
+     * Answers the number of findings written, so a caller returns it as it stands.
+     *
+     * @param  list<int>  $versionIds
+     */
+    private function examined(LegalAuditPeriod $row, AuditPeriod $period, array $versionIds, int $found): int
+    {
         $row->forceFill([
             'state' => LegalAuditPeriod::EXAMINED,
             'rules_resolved_on' => $period->governingDate(),
@@ -501,24 +576,16 @@ final class HistoricalAudit
         $recorded = $figures['tax_collected'];
         $estimated = $figures['tax_estimated'];
 
-        // `isAvailable()` is false for a RANGE, which is what makes this the right question: a
-        // comparison between an exact figure and a range is not a difference, and reporting one
-        // would turn an interval into a point.
-        if (! $recorded->isAvailable() || ! $estimated->isAvailable()) {
-            return 0;
-        }
-
-        $difference = BigDecimal::of($estimated->decimal())->minus(BigDecimal::of($recorded->decimal()));
+        // The tax engine's own difference, never a second subtraction. It refuses an estimate that
+        // reached only part of the period's sales, because the size of that "difference" is mostly
+        // the part no rate was settled on — and it is the figure the tax screen shows, so the two
+        // cannot disagree about one quarter.
+        $difference = BigDecimal::of((string) $figures['estimate_difference']->decimal());
 
         if ($difference->abs()->isLessThanOrEqualTo(BigDecimal::of(self::TOLERANCE))) {
             return 0;
         }
 
-        // The part of the sale base the estimate did reach, so a reader can see what proportion of
-        // the period the difference is actually about. An estimate over a fifth of the sales
-        // differing from the whole of the recorded tax is a different statement from one over all
-        // of them, and a payload carrying only the two totals cannot tell them apart.
-        $covered = $figures['base_at_a_decided_rate'];
         $total = $figures['sales_base'];
 
         return $this->record($run, $entity, $row, new AuditFinding(
@@ -542,7 +609,6 @@ final class HistoricalAudit
                 'tax_estimated' => $estimated->decimal(),
                 'difference' => (string) $difference,
                 'sales_base' => $total->isAvailable() ? $total->decimal() : null,
-                'sales_base_at_a_decided_rate' => $covered->isAvailable() ? $covered->decimal() : null,
             ], static fn (?string $value): bool => $value !== null),
             ruleVersionIds: $versionIds,
             currency: (string) $run->currency_code,
@@ -555,7 +621,11 @@ final class HistoricalAudit
      * Its own finding type rather than a note on the difference, because it is a different claim.
      * A difference is "these two figures disagree"; this is "part of the period was never compared
      * at all", and folding the second into the first is how a reader comes to believe an estimate
-     * covered sales it never saw.
+     * covered sales it never saw. Where there is one of these there is no difference at all.
+     *
+     * Reached by the COUNT of unsettled shapes and not by their value. A shape whose sales were
+     * all credited back is worth nought and is still a shape no rate was settled on, and a test on
+     * the amount would file that period as clean.
      *
      * @param  array<string, Metric>  $figures
      * @param  list<int>  $versionIds
@@ -567,16 +637,11 @@ final class HistoricalAudit
         AuditPeriod $period,
         array $figures,
         array $versionIds,
+        int $undecided,
+        int $shapes,
     ): int {
         $uncovered = $figures['base_without_a_decided_rate'];
-
-        if (! $uncovered->isAvailable()) {
-            return 0;
-        }
-
-        if (BigDecimal::of($uncovered->decimal())->abs()->isLessThanOrEqualTo(BigDecimal::of(self::TOLERANCE))) {
-            return 0;
-        }
+        $covered = $figures['base_at_a_decided_rate'];
 
         return $this->record($run, $entity, $row, new AuditFinding(
             type: FindingType::SALES_WITHOUT_A_DECIDED_RATE,
@@ -584,6 +649,8 @@ final class HistoricalAudit
             evidence: [[
                 'kind' => 'unclassified_sale_base',
                 'period_key' => $period->key,
+                'sale_shapes_undecided' => $undecided,
+                'sale_shapes' => $shapes,
                 'rules_resolved_on' => $period->governingDate(),
                 'rule_version_ids' => $versionIds,
             ]],
@@ -591,10 +658,13 @@ final class HistoricalAudit
             confidence: FindingConfidence::INCOMPLETE_EVIDENCE,
             affectedPeriods: [$period->key],
             remediation: [
-                'en' => 'Open this period on the tax screen to see which shapes of sale no rate covered and what each rule could not answer about them. Either the pack states no rate for these goods, or the evidence a rate rule reads about them is not recorded in the accounting source.',
-                'ar' => 'افتح هذه الفترة في شاشة الضريبة لترى أشكال المبيعات التي لم تغطِّها نسبة وما تعذَّر على كل قاعدة الإجابة عنه بشأنها. فإمّا أن الحزمة لا تنص على نسبة لهذه السلع، وإمّا أن الدليل الذي تقرؤه قاعدة النسبة عنها غير مسجَّل في المصدر المحاسبي.',
+                'en' => 'Open this period on the tax screen to see which shapes of sale no rate covered and what each rule could not answer about them. Either the pack states no rate for these goods, or the evidence a rate rule reads about them is not recorded in the accounting source. The recorded tax was not compared for this period, because the estimate would have covered less of it than the books do.',
+                'ar' => 'افتح هذه الفترة في شاشة الضريبة لترى أشكال المبيعات التي لم تغطِّها نسبة وما تعذَّر على كل قاعدة الإجابة عنه بشأنها. فإمّا أن الحزمة لا تنص على نسبة لهذه السلع، وإمّا أن الدليل الذي تقرؤه قاعدة النسبة عنها غير مسجَّل في المصدر المحاسبي. ولم تُقارَن الضريبة المسجَّلة لهذه الفترة، لأن التقدير كان سيغطي منها أقل مما تغطيه الدفاتر.',
             ],
-            figures: ['sales_base_without_a_decided_rate' => $uncovered->decimal()],
+            figures: array_filter([
+                'sales_base_without_a_decided_rate' => $uncovered->isAvailable() ? $uncovered->decimal() : null,
+                'sales_base_at_a_decided_rate' => $covered->isAvailable() ? $covered->decimal() : null,
+            ], static fn (?string $value): bool => $value !== null),
             ruleVersionIds: $versionIds,
             currency: (string) $run->currency_code,
         ));

@@ -1743,6 +1743,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')->name('entities.thresholds');
 
                 /*
+                 * R10.13: when each monitored threshold is projected to be crossed.
+                 *
+                 * A separate route from the position, and that separation is the point. The
+                 * position is a measurement — what the books say today — and this is an
+                 * extrapolation. Serving them from one payload would let a screen render a
+                 * measured figure and a projected date in the same row, in the same weight, and
+                 * the reader would have no way to tell which is which.
+                 *
+                 * `finance.view` and nothing less, for the whole payload rather than per field. A
+                 * limit without its figure is still worth reading on the position screen — it
+                 * says what the law requires. A crossing DATE without the figure behind it is
+                 * this business's own turnover expressed as a date.
+                 */
+                Route::get('entities/{entity}/thresholds/forecast', [LegalThresholdController::class, 'forecast'])
+                    ->whereNumber('entity')
+                    ->middleware('permission:finance.view')
+                    ->name('entities.thresholds.forecast');
+
+                /*
                  * R10.18's tax provisions: what this entity expects to owe for a period nobody has
                  * settled yet.
                  *
@@ -1785,25 +1804,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::post('tax-provisions/{provision}/reject', [LegalTaxProvisionController::class, 'reject'])
                         ->whereNumber('provision')->name('tax-provisions.reject');
                 });
-
-                /*
-                 * R10.13: when each monitored threshold is projected to be crossed.
-                 *
-                 * A separate route from the position, and that separation is the point. The
-                 * position is a measurement — what the books say today — and this is an
-                 * extrapolation. Serving them from one payload would let a screen render a
-                 * measured figure and a projected date in the same row, in the same weight, and
-                 * the reader would have no way to tell which is which.
-                 *
-                 * `finance.view` and nothing less, for the whole payload rather than per field. A
-                 * limit without its figure is still worth reading on the position screen — it
-                 * says what the law requires. A crossing DATE without the figure behind it is
-                 * this business's own turnover expressed as a date.
-                 */
-                Route::get('entities/{entity}/thresholds/forecast', [LegalThresholdController::class, 'forecast'])
-                    ->whereNumber('entity')
-                    ->middleware('permission:finance.view')
-                    ->name('entities.thresholds.forecast');
 
                 /*
                  * §11's continuous financial audit, walked through history.

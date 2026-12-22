@@ -888,6 +888,12 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
+     * One legal risk on that entity — §21's register.
+     *
+     * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
+     * finding nobody made. This suite is about scope, not about what a risk may say.
+     */
+    /**
      * One tax provision under that entity — R10.18's estimate, scoped like everything else here.
      *
      * Written as a proposal: the lifecycle is not what this test is about, and a proposal is as
@@ -984,12 +990,6 @@ final class LegalEntityIsolationTest extends TestCase
         return $finding;
     }
 
-    /**
-     * One legal risk on that entity — §21's register.
-     *
-     * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
-     * finding nobody made. This suite is about scope, not about what a risk may say.
-     */
     private function riskFor(LegalEntity $entity): LegalRisk
     {
         return LegalRisk::query()->withoutLegalEntityScope()->create([
