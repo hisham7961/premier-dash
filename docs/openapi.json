@@ -46998,7 +46998,7 @@
         "/api/v1/legal/portal/entities/{entity}/reviews/{review}": {
             "get": {
                 "operationId": "legalPortalReviewsShow",
-                "summary": "One question with what the record said when it was asked. `data.seen` is the digest to send back with the answer. Where the record has changed since, it says so and an answer is refused until it is asked again.",
+                "summary": "One question with what the record said when it was asked. `data.versions.now` is the digest to send back as `seen`. Where the record has changed since, it says so and an answer is refused until it is asked again.",
                 "tags": [
                     "Analytics"
                 ],
