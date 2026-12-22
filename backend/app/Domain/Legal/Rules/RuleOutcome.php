@@ -167,9 +167,9 @@ final class RuleOutcome
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
-     * `cross_border_question` (one of `CrossBorderVocabulary`'s),
-     * `month` (1-12), `day` (1-28, so a date exists in every month of every year), `part_period`
-     * (one of `PART_PERIODS`), `period_days` (1-366).
+     * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
+     * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
+     * `period_days` (1-366).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */

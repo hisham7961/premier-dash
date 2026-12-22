@@ -59,6 +59,7 @@ final class RuleCitation
         return [
             'corporate_tax' => ['en' => 'Tax on profits', 'ar' => 'ضريبة الأرباح'],
             'value_added_tax' => ['en' => 'Tax on sales', 'ar' => 'ضريبة المبيعات'],
+            'sales_tax' => ['en' => 'Sales tax by place', 'ar' => 'ضريبة البيع حسب المكان'],
             'withholding_tax' => ['en' => 'Withholding on payments', 'ar' => 'الاستقطاع من المدفوعات'],
             'payroll_and_social' => ['en' => 'Payroll and social contributions', 'ar' => 'الرواتب والاشتراكات الاجتماعية'],
             'customs_and_trade' => ['en' => 'Customs and trade', 'ar' => 'الجمارك والتجارة'],
@@ -82,6 +83,9 @@ final class RuleCitation
     {
         return [
             TaxType::VAT => ['en' => 'Tax on sales', 'ar' => 'ضريبة المبيعات'],
+            TaxType::SALES => ['en' => 'Sales tax by place', 'ar' => 'ضريبة البيع حسب المكان'],
+            TaxType::GST => ['en' => 'Goods and services tax', 'ar' => 'ضريبة السلع والخدمات'],
+            TaxType::DIGITAL_SERVICES => ['en' => 'Tax on digital services', 'ar' => 'ضريبة الخدمات الرقمية'],
             TaxType::CORPORATE_INCOME => ['en' => 'Tax on profits', 'ar' => 'ضريبة الأرباح'],
             TaxType::WITHHOLDING => ['en' => 'Withholding on payments', 'ar' => 'الاستقطاع من المدفوعات'],
             TaxType::PAYROLL => ['en' => 'Payroll and social contributions', 'ar' => 'الرواتب والاشتراكات الاجتماعية'],

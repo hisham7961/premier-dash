@@ -40,8 +40,11 @@ trait TaxLedgerEntry
 
     public const WITHDRAWN = 'withdrawn';
 
+    /** Carried once, and taken off under an approval of its own. It says who, when and why. */
+    public const RELEASED = 'released';
+
     /** @var list<string> */
-    public const STATUSES = [self::PROPOSED, self::APPROVED, self::REJECTED, self::WITHDRAWN];
+    public const STATUSES = [self::PROPOSED, self::APPROVED, self::REJECTED, self::WITHDRAWN, self::RELEASED];
 
     /** The column that holds this ledger's money. */
     abstract public static function figureColumn(): string;
@@ -63,6 +66,7 @@ trait TaxLedgerEntry
             'period_to' => 'date',
             'proposed_at' => 'datetime',
             'decided_at' => 'datetime',
+            'released_at' => 'datetime',
         ]);
     }
 
@@ -84,6 +88,11 @@ trait TaxLedgerEntry
     public function decidedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    public function releasedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'released_by');
     }
 
     /** The entry this one asks to replace. */

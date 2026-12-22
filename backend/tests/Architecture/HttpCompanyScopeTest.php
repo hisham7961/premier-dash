@@ -45,6 +45,12 @@ final class HttpCompanyScopeTest extends TestCase
      * @var array<string, array{kind: string, why: string}>
      */
     private const ALLOWED = [
+        'Controllers/Api/V1/Legal/LegalTaxRegistrationController.php::answers' => [
+            'kind' => 'narrowed',
+            'why' => 'The names of the suppliers a treaty claim is about. Bounded by the connections '
+                .'and the companies of the entity that this reader is granted, both read explicitly, '
+                .'because the page is about the entity\'s books and not the company selected.',
+        ],
         'Controllers/Api/V1/TaxController.php::assignCategory' => [
             'kind' => 'rechecks',
             'why' => 'A configuration control offered for every granted company. Binding through '

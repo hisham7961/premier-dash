@@ -70,7 +70,7 @@ final class OtherTaxesApiTest extends TestCase
         self::assertSame(self::PERIOD, $body['data']['period']);
 
         self::assertSame(
-            [TaxType::WITHHOLDING, TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME],
+            [TaxType::WITHHOLDING, TaxType::DIGITAL_SERVICES, TaxType::PAYROLL, TaxType::CUSTOMS, TaxType::CORPORATE_INCOME],
             array_keys($body['data']['taxes']),
             'every tax must be present even when it cannot be measured',
         );

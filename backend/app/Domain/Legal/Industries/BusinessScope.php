@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Industries;
 
 use App\Domain\Access\AuditLogger;
-use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Profile\FactRegister;
+use App\Domain\Legal\Profile\Statement;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
@@ -40,7 +41,7 @@ final readonly class BusinessScope
         self::LICENSED_AND_CARRIED_ON, self::NO_LICENCE_ON_RECORD, self::LICENSED_ONLY, self::NOT_CONFIRMED,
     ];
 
-    public function __construct(private LegalEntityDirectory $directory, private AuditLogger $audit) {}
+    public function __construct(private FactRegister $facts, private AuditLogger $audit) {}
 
     /**
      * What the entity does, one row for each activity, the licence and the practice kept apart.
@@ -128,15 +129,11 @@ final readonly class BusinessScope
             return [null, $problems];
         }
 
-        [$fact, $refused] = $this->directory->recordFact(
-            (int) $entity->id,
-            $kind,
-            $value,
-            $checkedAgainst === null ? LegalFactKey::ASSERTED : LegalFactKey::VERIFIED,
+        [$fact, $refused] = $this->facts->record((int) $entity->id, $kind, $value, new Statement(
             $from->toDateString(),
-            $by,
-            sourceNote: $checkedAgainst,
-        );
+            $checkedAgainst === null ? LegalFactKey::ASSERTED : LegalFactKey::VERIFIED,
+            $checkedAgainst,
+        ), $by);
 
         if ($fact instanceof LegalEntityFact) {
             $this->audit->log('legal.fact.recorded', $fact, [], [
@@ -146,7 +143,11 @@ final readonly class BusinessScope
             ], $by);
         }
 
-        return [$fact, $refused];
+        // The register names a region it does not know by the box it was typed in.
+        return [$fact, array_map(
+            static fn (string $problem): string => $problem === 'unknown:jurisdiction_code' ? 'the_region_is_not_on_the_register' : $problem,
+            $refused,
+        )];
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Tax\TaxStanding;
 use App\Models\CrossBorderDetermination;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -128,6 +129,9 @@ final readonly class Determinations
 
         return match ($case['question']) {
             CrossBorderVocabulary::PERMANENT_ESTABLISHMENT => EstablishmentExposure::decide($case, $versions),
+            CrossBorderVocabulary::RESIDENCE,
+            CrossBorderVocabulary::ECONOMIC_NEXUS,
+            CrossBorderVocabulary::TREATY_ENTITLEMENT => TaxStanding::decide($case, $versions),
             CrossBorderVocabulary::WITHHOLDING => Withholding::decide(
                 $case, $versions,
                 TaxTreatyVersion::query()->with('rates')->whereKey($case['treaty_version_ids'])->get()->keyBy('id'),

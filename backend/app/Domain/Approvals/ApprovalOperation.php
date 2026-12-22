@@ -220,6 +220,15 @@ final class ApprovalOperation
     public const TAX_PERIOD_RESULT_APPROVE = 'legal.tax_period_result.approve';
 
     /**
+     * An approved provision, credit or period result is taken off its register.
+     *
+     * A revision keeps the period of what it revises, so a figure approved against the wrong year
+     * could be replaced by nothing. Taking one off changes what the accounts carry exactly as
+     * putting it on did, so it costs what putting it on cost.
+     */
+    public const TAX_LEDGER_RELEASE = 'legal.tax_ledger.release';
+
+    /**
      * §12's two closing stages, which are two operations because they are two claims.
      *
      * The first says *an accountant has reviewed this close*; the second says *this close is
@@ -276,6 +285,9 @@ final class ApprovalOperation
     /** One step of a compliance workflow that needs a second person before the next can start. */
     public const WORKFLOW_STEP_APPROVE = 'legal.workflow_step.approve';
 
+    /** A conclusion on tax residence, economic nexus or a supplier's claim to a treaty's rate. */
+    public const TAX_STANDING_CONCLUDE = 'legal.tax_standing.conclude';
+
     /**
      * A risk leaves the open register, on the evidence the approver was shown.
      *
@@ -324,6 +336,13 @@ final class ApprovalOperation
                 'second_person' => false,
                 'single_use' => false,
                 'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+            self::TAX_LEDGER_RELEASE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
             self::RULE_ACTIVATE => [
@@ -640,6 +659,13 @@ final class ApprovalOperation
             ],
 
             self::ESTABLISHMENT_CONCLUDE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::TAX_STANDING_CONCLUDE => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
                 'single_use' => true,

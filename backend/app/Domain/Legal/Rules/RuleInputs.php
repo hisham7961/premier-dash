@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\SaleAttribute;
 use Brick\Math\BigDecimal;
@@ -332,8 +333,12 @@ final class RuleInputs
             // and a validator that newly rejects what it previously stored makes those rows throw
             // rather than answer — which `RuleEvaluator` documents as meaning "changed outside the
             // registry". One without a key is answered with a named gap instead.
-            if ($key !== null && (! is_string($key) || ! DerivedFigure::exists($key))) {
+            if ($key !== null && (! is_string($key) || ! (DerivedFigure::exists($key) || OwnershipFigure::exists($key)))) {
                 $problems[] = 'unknown_derived_key:'.$name;
+            } elseif (is_string($key) && OwnershipFigure::exists($key) && ($type !== self::DECIMAL || ($spec['unit'] ?? null) !== OwnershipFigure::UNIT)) {
+                // A share of an entity is a percentage, and a rule comparing it with anything else
+                // could never be answered.
+                $problems[] = 'an_ownership_figure_is_a_percentage:'.$name;
             }
         } elseif (array_key_exists('derived_key', $spec)) {
             $problems[] = 'derived_key_without_a_derived_source:'.$name;

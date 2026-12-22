@@ -137,6 +137,12 @@ abstract class LegalTaxLedgerController extends Controller
         return (int) $request->validate(['approval_id' => ['required', 'integer']])['approval_id'];
     }
 
+    /** Why a carried figure should come off, as it will be shown to whoever decides. */
+    protected function reason(Request $request): string
+    {
+        return (string) $request->validate(['reason' => ['required', 'string', 'min:12', 'max:2000']])['reason'];
+    }
+
     protected function note(Request $request): string
     {
         return (string) $request->validate(['note' => ['required', 'string', 'min:12', 'max:2000']])['note'];

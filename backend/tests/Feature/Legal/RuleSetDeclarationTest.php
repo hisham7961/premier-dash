@@ -168,6 +168,9 @@ final class RuleSetDeclarationTest extends TestCase
             LegalFactKey::MARKET,
             LegalFactKey::CUSTOMER_COUNTRY,
             LegalFactKey::SUPPLIER_COUNTRY,
+            // Two countries may each hold a company resident for the same year, so a rule asks
+            // whether any residency is here and not what the residency is.
+            LegalFactKey::TAX_RESIDENCY,
             LegalFactKey::LICENCE,
             LegalFactKey::CERTIFICATE,
             LegalFactKey::RELATED_PARTY,

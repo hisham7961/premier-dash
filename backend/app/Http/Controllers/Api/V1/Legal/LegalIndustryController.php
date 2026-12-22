@@ -15,6 +15,7 @@ use App\Domain\Legal\Industries\ActivityCoverage;
 use App\Domain\Legal\Industries\ActivityRequirements;
 use App\Domain\Legal\Industries\BusinessScope;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Monitoring\ReEvaluation;
 use App\Domain\Legal\Rules\RuleReach;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
@@ -37,7 +38,7 @@ final class LegalIndustryController extends Controller
 {
     private const CATALOGUE = 'legal_industries';
 
-    public function __construct(private readonly BusinessScope $scope) {}
+    public function __construct(private readonly BusinessScope $scope, private readonly ReEvaluation $again) {}
 
     public function index(Request $request, int $entity, CompanyContext $companies, RecordedDealings $records): JsonResponse
     {
@@ -152,16 +153,20 @@ final class LegalIndustryController extends Controller
             $request->user(),
         );
 
-        return $fact instanceof LegalEntityFact
-            ? response()->json(['data' => self::fact($fact)], 201)
-            : Refusal::because($problems, self::CATALOGUE);
+        if (! $fact instanceof LegalEntityFact) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        $this->again->afterFact($row, (int) $fact->id, $request->user());
+
+        return response()->json(['data' => self::fact($fact)], 201);
     }
 
     public function confirm(Request $request, int $entity, int $fact): JsonResponse
     {
         $data = $request->validate(['checked_against' => ['present', 'nullable', 'string', 'max:500']]);
 
-        return $this->settle($entity, $fact, fn (LegalEntityFact $row): array => $this->scope->confirm(
+        return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->confirm(
             $row, $data['checked_against'], $request->user(),
         ));
     }
@@ -170,7 +175,7 @@ final class LegalIndustryController extends Controller
     {
         $data = $request->validate(['last_day' => ['required', 'date_format:Y-m-d']]);
 
-        return $this->settle($entity, $fact, fn (LegalEntityFact $row): array => $this->scope->end(
+        return $this->settle($request, $entity, $fact, fn (LegalEntityFact $row): array => $this->scope->end(
             $row, CarbonImmutable::parse($data['last_day']), $request->user(),
         ));
     }
@@ -217,8 +222,12 @@ final class LegalIndustryController extends Controller
         ]);
     }
 
-    /** @param  callable(LegalEntityFact): array{0: LegalEntityFact|null, 1: list<string>}  $act */
-    private function settle(int $entity, int $fact, callable $act): JsonResponse
+    /**
+     * Confirm or end one, and have what the entity owes worked out again: a rule reads these.
+     *
+     * @param  callable(LegalEntityFact): array{0: LegalEntityFact|null, 1: list<string>}  $act
+     */
+    private function settle(Request $request, int $entity, int $fact, callable $act): JsonResponse
     {
         $row = LegalEntityFact::query()
             ->where('legal_entity_id', $entity)
@@ -232,9 +241,13 @@ final class LegalIndustryController extends Controller
 
         [$settled, $problems] = $act($row);
 
-        return $settled instanceof LegalEntityFact
-            ? response()->json(['data' => self::fact($settled)])
-            : Refusal::because($problems, self::CATALOGUE);
+        if (! $settled instanceof LegalEntityFact) {
+            return Refusal::because($problems, self::CATALOGUE);
+        }
+
+        $this->again->afterFact(LegalEntity::query()->findOrFail($entity), (int) $settled->id, $request->user());
+
+        return response()->json(['data' => self::fact($settled)]);
     }
 
     /**

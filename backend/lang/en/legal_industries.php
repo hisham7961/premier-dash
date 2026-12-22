@@ -24,6 +24,7 @@ return [
         'choose_an_activity_from_the_list' => 'Choose the activity from the list. A rule finds an activity by its name on that list, so one typed by hand would never be read.',
         'something_required_is_missing' => 'Something needed is missing. Choose the activity, or give the country.',
         'the_country_is_not_a_code' => 'Give the country as its two-letter code.',
+        'the_region_is_not_on_the_register' => 'That region is not on the register of places. Leave it empty, or have the region added first.',
         'it_is_already_on_record_for_that_date' => 'This is already on record for that date. End the earlier one first if its dates have changed.',
         'it_is_already_confirmed' => 'This has already been confirmed.',
         'say_what_it_was_checked_against' => 'Say what you checked it against, such as the licence and its number. A rule relies on this.',

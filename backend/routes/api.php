@@ -61,6 +61,10 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceRequirementController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceWorkflowController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\CustomReportController;
+use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
+use App\Http\Controllers\Api\V1\Legal\EntityFactController;
+use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
+use App\Http\Controllers\Api\V1\Legal\EntityRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\GuardrailController;
@@ -111,6 +115,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxCreditController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPeriodResultController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxProvisionController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
@@ -1299,6 +1304,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
+                    // Before anybody saves a company, whether it is here already.
+                    Route::get('duplicates', [LegalEntityController::class, 'duplicates'])->name('duplicates');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
                         ->whereNumber('entity')->name('show');
 
@@ -1319,6 +1326,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('{entity}/access/{grant}/revocation', [LegalEntityAccessController::class, 'revoke'])
                                 ->whereNumber('entity')->whereNumber('grant')->name('access.revoke');
                         });
+                    });
+
+                    // The entity's own records, each as of a day. Protected values are masked in the
+                    // presenter rather than refused here: a reader without the names still has a
+                    // register to read, and is told what is being kept from them.
+                    Route::whereNumber(['entity', 'registration'])->group(function (): void {
+                        Route::get('{entity}/facts', [EntityFactController::class, 'index'])->name('facts.index');
+                        Route::get('{entity}/ownership', [EntityFactController::class, 'ownership'])->name('ownership');
+                        Route::get('{entity}/establishments', [EntityPlaceController::class, 'index'])->name('establishments.index');
+                        Route::get('{entity}/registrations', [EntityRegistrationController::class, 'index'])->name('registrations.index');
+                        Route::get('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'show'])->name('registrations.show');
+                        Route::get('{entity}/changes', [EntityChangeController::class, 'index'])->name('changes.index');
                     });
 
                     // The register, and the one read that turns a database refusal into a sentence
@@ -1650,8 +1669,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::patch('{entity}', [LegalEntityController::class, 'update'])
                             ->whereNumber('entity')->name('update');
 
-                        Route::post('{entity}/facts', [LegalEntityController::class, 'recordFact'])
-                            ->whereNumber('entity')->name('facts.store');
+                        // Nothing under these is edited or deleted. A fact is followed, corrected,
+                        // ended or taken back; a place closes; a registration ends.
+                        Route::whereNumber(['entity', 'fact', 'place', 'registration'])->group(function (): void {
+                            Route::post('{entity}/facts', [EntityFactController::class, 'store'])->name('facts.store');
+                            Route::post('{entity}/facts/{fact}/end', [EntityFactController::class, 'end'])->name('facts.end');
+                            Route::post('{entity}/facts/{fact}/withdraw', [EntityFactController::class, 'withdraw'])->name('facts.withdraw');
+                            Route::post('{entity}/facts/{fact}/verify', [EntityFactController::class, 'verify'])->name('facts.verify');
+
+                            Route::post('{entity}/establishments', [EntityPlaceController::class, 'store'])->name('establishments.store');
+                            Route::patch('{entity}/establishments/{place}', [EntityPlaceController::class, 'update'])->name('establishments.update');
+                            Route::post('{entity}/establishments/{place}/close', [EntityPlaceController::class, 'close'])->name('establishments.close');
+                            Route::post('{entity}/establishments/{place}/verify', [EntityPlaceController::class, 'verify'])->name('establishments.verify');
+
+                            Route::post('{entity}/registrations', [EntityRegistrationController::class, 'store'])->name('registrations.store');
+                            Route::patch('{entity}/registrations/{registration}', [EntityRegistrationController::class, 'update'])->name('registrations.update');
+                            Route::post('{entity}/registrations/{registration}/verify', [EntityRegistrationController::class, 'verify'])->name('registrations.verify');
+                        });
 
                         /*
                         | §18's register, as M5e builds it. Every write goes through
@@ -2579,8 +2613,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ['approval', 'requestApproval', 'legal.manage_obligations'],
                         ['withdraw', 'withdraw', 'legal.manage_obligations'],
                         ['supersede', 'supersede', 'legal.manage_obligations'],
+                        ['release-approval', 'requestRelease', 'legal.manage_obligations'],
                         ['approve', 'approve', 'legal.approve_actions'],
                         ['reject', 'reject', 'legal.approve_actions'],
+                        ['release', 'release', 'legal.approve_actions'],
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)
@@ -2604,6 +2640,31 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('entity')
                     ->middleware('permission:legal.view_financial_exposure')
                     ->name('entities.tax-loss-schedule');
+
+                /*
+                 * Where an entity is registered for which tax, how far each matter of the tax centre
+                 * is covered by an approved rule, and where it stands in each country's tax law.
+                 *
+                 *   `legal.view`                read. What Odoo posted beside a registration costs
+                 *                               `finance.view_tax`, and a supplier's name
+                 *                               `legal.view_sensitive_parties`; each is said to be
+                 *                               withheld from a reader without it.
+                 *   `legal.manage_obligations`  put residence, nexus or a treaty claim to the rules.
+                 *   `legal.approve_actions`     record what a qualified person concluded, through the
+                 *                               same two steps as an establishment abroad.
+                 */
+                Route::prefix('entities/{entity}')->whereNumber(['entity', 'determination'])->group(function (): void {
+                    Route::get('tax-registrations', [LegalTaxRegistrationController::class, 'show'])->name('entities.tax-registrations');
+                    Route::post('tax-standing', [LegalTaxRegistrationController::class, 'ask'])
+                        ->middleware('permission:legal.manage_obligations')->name('entities.tax-standing.ask');
+
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('tax-standing/{determination}/conclusion-request', [LegalPresenceController::class, 'requestConclusion'])
+                            ->name('entities.tax-standing.conclusion.request');
+                        Route::post('tax-standing/{determination}/conclusion', [LegalPresenceController::class, 'conclude'])
+                            ->name('entities.tax-standing.conclusion.store');
+                    });
+                });
 
                 /*
                  * What stands between the profit in the books and the taxable one. A modelled figure

@@ -213,6 +213,11 @@ return [
     'rule_gap_the_recorded_figure_is_not_exact' => 'The recorded figure is not exact enough to compare.',
     'rule_gap_this_platform_does_not_compute_that_figure' => 'This platform does not compute that figure.',
     'rule_gap_this_platform_cannot_place_that_window_on_a_date' => 'The period the rule names cannot be placed on a calendar.',
+    'rule_gap_this_entity_records_no_country' => 'This entity records no country, so nothing can be told to be abroad.',
+    'rule_gap_nobody_has_recorded_who_owns_it' => 'Nobody has recorded who owns this entity.',
+    'rule_gap_the_holdings_are_in_several_classes' => 'The holdings are in several classes of shares, and each percentage is of its own class.',
+    'rule_gap_a_holder_has_no_country_on_record' => 'One of the holders has no country on record.',
+    'rule_gap_the_recorded_holdings_do_not_come_to_a_hundred' => 'The recorded holdings do not come to 100%.',
     'rule_gap_no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this legal entity by a verified link.',
     'rule_gap_this_entity_states_no_currency_and_its_companies_do_not_agree' => 'This entity states no currency and its companies keep theirs in different ones.',
     'rule_gap_the_figures_could_not_be_stated_in_one_currency' => 'The figures could not all be stated in one currency.',
@@ -275,6 +280,15 @@ return [
         .'taxable profit, which is not the accounting profit in the books — not because a sync has '
         .'failed. The rules in force for them are still listed, so that a rate this platform '
         .'cannot apply is visible rather than silent.',
+    'tax_domains_not_covered_is_not_not_required' => 'Not covered means that nobody has approved a rule on it here. It does not mean that nothing is required.',
+    'tax_standing_is_for_a_person_to_conclude' => 'The approved rules may indicate where this entity is resident or answerable. Whether it is so is for a qualified adviser to conclude, and until somebody has, it is not known.',
+    // What a sale is waiting for before digital services tax can be worked out on it.
+    'digital_services_waiting' => [
+        'nobody_has_said_what_was_sold' => '{1} One document sells a service nobody has classified, so whether it was supplied online is not known.|[2,*] :count documents sell a service nobody has classified, so whether they were supplied online is not known.',
+        'the_customers_country_is_not_recorded' => '{1} One document names a customer whose country is not recorded.|[2,*] :count documents name customers whose country is not recorded.',
+        'the_place_of_supply_has_not_been_asked' => '{1} For one document, nobody has asked the approved rules where it is taxed.|[2,*] For :count documents, nobody has asked the approved rules where they are taxed.',
+        'the_place_of_supply_is_not_settled' => '{1} Where one document is taxed is not settled.|[2,*] Where :count documents are taxed is not settled.',
+    ],
     'other_taxes_residence_is_approximated_by_country' => 'The withholding base is supplier '
         .'documents whose partner’s recorded country differs from this entity’s. Country is a '
         .'proxy for tax residence and not the legal test: a supplier incorporated abroad with a '
@@ -371,6 +385,7 @@ return [
         'legal.tax_provision.approve' => 'Carry a tax provision',
         'legal.tax_credit.approve' => 'Put a tax credit on the register',
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
+        'legal.tax_ledger.release' => 'Take an approved tax figure off its register',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',
@@ -385,6 +400,7 @@ return [
         'legal.transfer_pricing_workpaper.approve' => 'Accept a transfer pricing workpaper',
         'legal.treaty_version.activate' => 'Put a verified treaty version in force',
         'legal.permanent_establishment.conclude' => 'Record a conclusion on a permanent establishment',
+        'legal.tax_standing.conclude' => 'Record a conclusion on residence, nexus or a treaty claim',
     ],
     'closing_is_not_a_filing' => 'A completed closing checklist is not a legally compliant filing and not an audited financial statement.',
     'closing_period_rejected' => 'This closing period could not be changed. The reasons are listed.',

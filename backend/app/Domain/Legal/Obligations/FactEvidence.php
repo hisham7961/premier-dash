@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -134,6 +135,10 @@ final class FactEvidence
         LegalFactKey::TAX_CLASSIFICATION => [
             RuleInputs::STRING => 'classification',
             RuleInputs::COUNTRY_CODE => 'jurisdiction_code',
+        ],
+        LegalFactKey::TAX_RESIDENCY => [
+            RuleInputs::STRING => 'basis',
+            RuleInputs::COUNTRY_CODE => 'country',
         ],
         LegalFactKey::FISCAL_PERIOD => [
             RuleInputs::INTEGER => 'start_month',
@@ -323,6 +328,12 @@ final class FactEvidence
 
         if (! is_string($key) || $key === '') {
             return [null, 'the_rule_does_not_say_which_figure_it_means'];
+        }
+
+        if (OwnershipFigure::exists($key)) {
+            [$share, $gap] = OwnershipFigure::of($entity, $key, $asOf);
+
+            return $gap === null ? [['value' => $share, 'unit' => OwnershipFigure::UNIT], null] : [null, $gap];
         }
 
         if (! is_string($window) || $window === '') {

@@ -230,9 +230,7 @@ final class VatReturn
             $sum->add((string) $row->tax, (string) $row->code, CarbonImmutable::parse((string) $row->date));
         }
 
-        return $sum->isComplete()
-            ? Metric::ok($sum->total())
-            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
+        return Metric::summed($sum);
     }
 
     /**
