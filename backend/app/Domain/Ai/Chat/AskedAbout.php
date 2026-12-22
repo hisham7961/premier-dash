@@ -78,6 +78,8 @@ final class AskedAbout
      * @param  list<array{kind: string, id: int|string, name: ?string}>  $names  whoever else the
      *                                                                           record names, for the minimiser to learn; never stored
      * @param  ?int  $legalEntityId  the legal entity it belongs to, where it is a legal record
+     * @param  ?string  $task  the task whose specialist has to answer, where the application asks for one by
+     *                         name; never read from a request
      */
     public function __construct(
         public readonly string $kind,
@@ -90,7 +92,17 @@ final class AskedAbout
         public readonly string $taxPresentation = TaxPresentation::EXCLUDING,
         public readonly array $names = [],
         public readonly ?int $legalEntityId = null,
+        public readonly ?string $task = null,
     ) {}
+
+    /** The same subject, to be answered by the specialist of one task. */
+    public function forTask(string $task): self
+    {
+        return new self(
+            $this->kind, $this->id, $this->label, $this->reference, $this->companyIds, $this->range,
+            $this->currency, $this->taxPresentation, $this->names, $this->legalEntityId, $task,
+        );
+    }
 
     /**
      * What the model is told, before it asks for anything.

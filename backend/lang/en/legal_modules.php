@@ -51,6 +51,7 @@ return [
         'inbox' => 'My work',
         'approvals' => 'Approvals',
         'monitoring' => 'Monitoring',
+        'workspace' => 'Legal assistant',
         'settings' => 'Center settings',
         'guardrails' => 'Guardrails',
     ],

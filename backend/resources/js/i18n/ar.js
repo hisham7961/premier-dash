@@ -11309,6 +11309,10 @@ export default {
                         leave_ended: 'سُحب إذن المسؤول القانوني',
                         run_ended: 'انتهى تشغيل للمسؤول القانوني',
                     },
+                    executive_review: {
+                        asked: 'طُلبت مراجعة من المديرين',
+                        finished: 'انتهت مراجعة من المديرين',
+                    },
                     officer_proposal: {
                         accepted: 'أُخذ باقتراح للمسؤول القانوني',
                         declined: 'رُفض اقتراح للمسؤول القانوني',

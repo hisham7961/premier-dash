@@ -15,6 +15,7 @@ use App\Domain\Legal\Officer\Steps\LawCoverage;
 use App\Domain\Legal\Officer\Steps\Letters;
 use App\Domain\Legal\Officer\Steps\OfficerStep;
 use App\Domain\Legal\Officer\Steps\Remedies;
+use App\Domain\Legal\Officer\Steps\Review;
 use App\Domain\Legal\Officer\Steps\Risks;
 use App\Domain\Legal\Officer\Steps\Stages;
 use App\Domain\Legal\Officer\Steps\TheBooks;
@@ -49,6 +50,7 @@ final class OfficerCycle
         Remedies::class,
         Work::class,
         Stages::class,
+        Review::class,
     ];
 
     public const LEAVE_TAKEN_BACK = 'leave_was_taken_back';

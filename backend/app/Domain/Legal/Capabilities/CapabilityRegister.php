@@ -252,6 +252,12 @@ final class CapabilityRegister
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
             ),
 
+            new Capability('workspace', true,
+                ofAnEntity: ['executive-reviews', 'memory'],
+                // The history and the figures of a review are there without a model. An answer is not.
+                betterWith: [Prerequisite::LANGUAGE_MODEL, Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],
+            ),
+
             new Capability('settings', false, addresses: ['modules', 'settings']),
             new Capability('guardrails', false,
                 addresses: ['guardrail-vocabulary', 'guardrails'],

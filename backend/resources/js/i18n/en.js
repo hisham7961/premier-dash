@@ -10768,6 +10768,10 @@ export default {
                         leave_ended: 'Leave for the legal officer taken back',
                         run_ended: 'Run of the legal officer ended',
                     },
+                    executive_review: {
+                        asked: 'Review by the executives asked for',
+                        finished: 'Review by the executives ended',
+                    },
                     officer_proposal: {
                         accepted: 'Suggestion of the legal officer taken up',
                         declined: 'Suggestion of the legal officer declined',

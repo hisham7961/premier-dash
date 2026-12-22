@@ -51,6 +51,7 @@ return [
         'inbox' => 'أعمالي',
         'approvals' => 'الموافقات',
         'monitoring' => 'المتابعة',
+        'workspace' => 'المساعد القانوني',
         'settings' => 'إعدادات المركز',
         'guardrails' => 'الضوابط',
     ],

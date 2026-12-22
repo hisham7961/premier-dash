@@ -154,10 +154,10 @@ final class ExecutiveRoles
                 'profiles' => [AgentRegistry::LEGAL],
                 'note' => [
                     'en' => 'Legal and regulatory exposure, through the legal officer\'s risk task '
-                        .'and §21\'s register. A potential penalty and an imposed one are separate '
+                        .'and the risk register. A potential penalty and an imposed one are separate '
                         .'figures and are never summed.',
                     'ar' => 'التعرُّض القانوني والتنظيمي، عبر مهمة المخاطر لدى المسؤول القانوني '
-                        .'وسجلّ §21. والغرامة المحتملة والمفروضة رقمان منفصلان لا يُجمعان.',
+                        .'وسجل المخاطر. والغرامة المحتملة والمفروضة رقمان منفصلان لا يُجمعان.',
                 ],
             ],
         ];

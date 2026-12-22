@@ -21,6 +21,7 @@ use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGuardrailDecision;
@@ -58,6 +59,7 @@ final class RecordPage
         LegalCorrespondence::class => '/legal/correspondence/',
         LegalDocument::class => '/legal/documents/',
         LegalEntity::class => '/legal/entities/',
+        LegalExecutiveRun::class => '/legal/workspace/reviews/',
         LegalFiling::class => '/legal/filings/',
         LegalGovernanceAct::class => '/legal/governance/',
         LegalGuardrailDecision::class => '/legal/guardrails/decisions/',

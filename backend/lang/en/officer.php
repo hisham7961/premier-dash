@@ -62,6 +62,7 @@ return [
         'remedies' => 'What would close each gap',
         'work' => 'Work to put on the list',
         'stages' => 'How far each duty has got',
+        'review' => 'The month\'s review by the executives',
     ],
     'cause' => ['schedule' => 'At its hour', 'asked' => 'Somebody asked for it'],
     'run_state' => [
@@ -297,6 +298,7 @@ return [
         'WatchLegalEntity' => 'A scheduled look at an entity',
         'CarryOutwardAct' => 'Doing something outside that was approved',
         'RunLegalOfficer' => 'The legal officer\'s run',
+        'RunExecutiveReview' => 'A review by the executives together',
         'something' => 'A piece of legal work',
     ],
 
