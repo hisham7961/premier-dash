@@ -42,6 +42,16 @@ test('an address belongs to its own page, and a record to the list it came from'
     assert.equal(legalModuleAt('/legal/nowhere'), null, 'the overview does not claim every address under it');
 });
 
+test('the center has one inbox, and the notifications page is still its own', () => {
+    const inboxes = LEGAL_MODULES.filter(({ key, to }) => /inbox|work$|tasks/.test(`${key} ${to}`));
+    assert.deepEqual(inboxes.map(({ to }) => to), ['/legal/inbox']);
+    assert.equal(router.match(/InboxPage\.vue/g).length, 1);
+
+    // Being told of something and having to do it are two lists, each at its own address.
+    assert.match(router, /path: '\/notifications',[^}]*NotificationsPage\.vue/);
+    assert.doesNotMatch(router, /path: '\/notifications',\s*redirect/);
+});
+
 test('one page and one group are marked, and they are the ones being read', () => {
     const groups = legalNavigation(everything, '/legal/thresholds');
 

@@ -820,6 +820,7 @@ return [
         'already_done' => 'This work is already finished.',
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
+        'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
         'title_is_blank' => 'Give it a title.',
         'it_did_not_finish' => 'It was cut off before it finished.',
     ],

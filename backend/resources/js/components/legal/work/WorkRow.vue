@@ -1,0 +1,123 @@
+<script setup>
+/*
+ * One thing that waits for the reader: what it is, whose, by when, and how far along they say it is.
+ *
+ * A decision and a request to step in are answered on their own pages, where what they are about
+ * can be read. A piece of work is started, stopped and finished from here.
+ */
+import { computed } from 'vue';
+import RefusalNote from '../RefusalNote.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiButton from '../../UiButton.vue';
+import { isolateFigures } from '../../figureText.js';
+import { asWritten, inLocale } from '../../../lib/bilingual.js';
+import { formatDate } from '../../../lib/format.js';
+import { howFar, inOneLine, periodName, said } from '../../../lib/legalDuty.js';
+import { stepsFor } from '../../../lib/legalWork.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    /** A row of `GET /legal/inbox`. */
+    item: { type: Object, required: true },
+    /** More than one legal entity is on the page, so each row says whose it is. */
+    whose: { type: Boolean, default: false },
+    /** The one an address asked for. */
+    named: { type: Boolean, default: false },
+    busy: { type: Boolean, default: false },
+    /** Why the last thing said about it was refused. */
+    refusals: { type: Array, default: () => [] },
+});
+defineEmits(['step']);
+
+const { t, tn, locale } = useI18n();
+
+const title = computed(() => (props.item.is_title_withheld ? t('legal.calendar.withheld') : said(props.item.title, locale.value)));
+
+/** What is asked, then which duty and for when, then whose. */
+const about = computed(() => {
+    const { what, kind, about: duty, period_key: period, entity } = props.item;
+    const name = said(duty, locale.value);
+
+    return inOneLine([
+        said(what ?? kind, locale.value),
+        name && t('legal.inbox.forDuty', { duty: asWritten(name) }),
+        period && periodName(period, { t, locale: locale.value }),
+        props.whose && asWritten(inLocale(entity, 'name', locale.value) ?? ''),
+    ], locale.value);
+});
+
+const cameFrom = computed(() => {
+    const date = props.item.since ? formatDate(props.item.since, locale.value) : null;
+
+    return props.item.from
+        ? t('legal.inbox.from', { name: asWritten(props.item.from.name), date })
+        : date && t('legal.inbox.since', { date });
+});
+
+/** The law's day, where the work was given for an earlier one. */
+const law = computed(() => {
+    const { statutory_due_on: day, on } = props.item;
+
+    return day && day !== on ? t('legal.inbox.lawSays', { date: formatDate(day, locale.value) }) : null;
+});
+
+const steps = computed(() => stepsFor(props.item));
+const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
+</script>
+
+<template>
+  <div class="work" :class="{ 'work--named': named }">
+    <div class="work__what">
+      <p class="work__title" :class="{ 'work__title--withheld': item.is_title_withheld }">
+        <router-link v-if="item.link" :to="item.link"><bdi>{{ title }}</bdi></router-link>
+        <bdi v-else>{{ title }}</bdi>
+      </p>
+      <p class="work__line">{{ isolateFigures(about) }}</p>
+      <p v-if="item.detail" class="work__detail"><bdi>{{ item.detail }}</bdi></p>
+      <p v-if="item.blocked_reason" class="work__detail">{{ t('legal.inbox.stopped', { reason: asWritten(item.blocked_reason) }) }}</p>
+      <p v-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+    </div>
+    <div class="work__when">
+      <p v-if="item.on" class="work__far figures" :class="{ 'work__far--late': item.due.code === 'overdue' }">{{ howFar(item.days_left, { t, tn }) }}</p>
+      <p v-if="item.on" class="work__line figures">{{ formatDate(item.on, locale) }}</p>
+      <p v-if="law" class="work__line">{{ isolateFigures(law) }}</p>
+      <StatusChip v-if="TONES[item.state.code]" :tone="TONES[item.state.code]" :label="said(item.state, locale)" />
+    </div>
+    <div v-if="steps.length > 0" class="work__steps">
+      <UiButton
+        v-for="(step, at) in steps"
+        :key="step"
+        size="sm"
+        :variant="at === 0 ? 'secondary' : 'ghost'"
+        :disabled="busy"
+        :aria-label="t('legal.inbox.stepOn', { step: t(`legal.inbox.step.${step}`), what: title })"
+        @click="$emit('step', step)"
+      >{{ t(`legal.inbox.step.${step}`) }}</UiButton>
+    </div>
+    <RefusalNote class="work__refused" :reasons="refusals" />
+  </div>
+</template>
+
+<style scoped>
+.work { display: grid; gap: 8px 20px; min-width: 0; padding: 14px 16px; }
+.work--named { background: var(--brand-50); }
+.work__what, .work__when { min-width: 0; }
+.work p { margin: 0; overflow-wrap: anywhere; }
+.work__title { font-size: 15px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.work__title a { color: var(--brand-ink); text-decoration: none; }
+.work__title a:hover { text-decoration: underline; }
+.work__title--withheld { font-weight: 500; color: var(--text-muted); }
+.work__line { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.work__detail { font-size: 14px; line-height: 1.7; color: var(--text); }
+.work__far { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
+.work__far--late { color: var(--danger-text); }
+.work__steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 719px) {
+    .work__when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+}
+@media (min-width: 720px) {
+    .work { grid-template-columns: minmax(0, 1fr) 10rem 12rem; padding-inline: 20px; }
+    .work__steps { align-self: start; justify-content: flex-end; }
+    .work__refused { grid-column: 1 / -1; }
+}
+</style>

@@ -16,19 +16,13 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Models\Approval;
 use App\Models\Company;
-use App\Models\LegalCase;
-use App\Models\LegalCorrespondence;
-use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
-use App\Models\LegalRisk;
-use App\Models\LegalSourceChange;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * What waits for one person: the work given to them, the decisions they may take, and the duties
@@ -134,18 +128,23 @@ final class Inbox
         $named = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
         $items = [];
 
-        foreach (Task::query()->live()->assignedTo((int) $reader->id)->with(['subject', 'assigner:id,name'])->get() as $task) {
+        foreach (Task::query()->live()->assignedTo((int) $reader->id)->withSubjectNamed()->with('assigner:id,name')->get() as $task) {
             // A corrective action says who the dispute is with. It is still theirs to do, so it is
             // listed with its words withheld and not left out.
             $withheld = $task->kind === Task::RISK_CORRECTIVE_ACTION && ! $named;
             $target = $task->target_on?->toDateString();
             $statutory = $task->statutoryDueOn();
+            $duty = $task->subject instanceof LegalObligation ? $task->subject : null;
 
             $items[] = [
                 'kind' => self::TASK,
                 'id' => (int) $task->id,
-                'title' => $withheld ? null : ['en' => $task->title, 'ar' => $task->title],
+                'title' => $withheld ? null : $task->called(),
                 'is_title_withheld' => $withheld,
+                // What was typed says what to do. The duty it is for says whose return and which one.
+                'about' => $duty?->called(),
+                'period_key' => $duty?->period_key,
+                'closes_here' => ! in_array($task->kind, Task::CLOSES_WITH_ITS_SUBJECT, true),
                 'detail' => $withheld ? null : $task->detail,
                 'what' => Worded::of('task_kind', (string) $task->kind),
                 'state' => (string) $task->state,
@@ -157,7 +156,7 @@ final class Inbox
                 'from' => $task->assigner?->only(['id', 'name']),
                 'entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
                 'company_id' => $task->company_id === null ? null : (int) $task->company_id,
-                'link' => self::whereItIs($task->subject),
+                'link' => RecordPage::about($task->subject),
             ];
         }
 
@@ -186,6 +185,9 @@ final class Inbox
                 'id' => (int) $request->id,
                 'title' => ApprovalDates::called((string) $request->operation),
                 'is_title_withheld' => false,
+                'about' => null,
+                'period_key' => null,
+                'closes_here' => false,
                 'detail' => $request->request_note,
                 'what' => null,
                 'state' => self::WAITING,
@@ -223,6 +225,9 @@ final class Inbox
                 'id' => (int) $escalation->id,
                 'title' => $duty?->called(),
                 'is_title_withheld' => false,
+                'about' => null,
+                'period_key' => $duty?->period_key,
+                'closes_here' => false,
                 'detail' => $escalation->reason,
                 'what' => null,
                 'state' => self::WAITING,
@@ -234,7 +239,7 @@ final class Inbox
                 'from' => $escalation->raiser?->only(['id', 'name']),
                 'entity_id' => (int) $escalation->legal_entity_id,
                 'company_id' => null,
-                'link' => $duty === null ? null : '/legal/status/'.$duty->id,
+                'link' => RecordPage::about($duty),
             ];
         }
 
@@ -281,6 +286,10 @@ final class Inbox
                 'what' => $item['what'],
                 'title' => $item['title'],
                 'is_title_withheld' => $item['is_title_withheld'],
+                'about' => $item['about'],
+                'period_key' => $item['period_key'],
+                // Whether its holder may say here that it is done, or has to on the page it leads to.
+                'closes_here' => $item['closes_here'],
                 'detail' => $item['detail'],
                 'state' => Worded::of('work_state', $item['state']),
                 'blocked_reason' => $item['blocked_reason'],
@@ -340,18 +349,5 @@ final class Inbox
     private static function earlier(?string $a, ?string $b): ?string
     {
         return $a === null || $b === null ? $a ?? $b : min($a, $b);
-    }
-
-    private static function whereItIs(?Model $subject): ?string
-    {
-        return match (true) {
-            $subject instanceof LegalObligation => '/legal/status/'.$subject->id,
-            $subject instanceof LegalRisk => '/legal/risks/'.$subject->id,
-            $subject instanceof LegalCase => '/legal/cases/'.$subject->id,
-            $subject instanceof LegalCorrespondence => '/legal/correspondence/'.$subject->id,
-            $subject instanceof LegalDocument => '/legal/documents/'.$subject->id,
-            $subject instanceof LegalSourceChange => '/legal/sources/changes/'.$subject->id,
-            default => null,
-        };
     }
 }

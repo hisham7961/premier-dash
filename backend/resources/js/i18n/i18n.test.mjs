@@ -315,6 +315,7 @@ test('every code the legal pages spell out is one the server has, and no more', 
         ['legal.duty.applicability', 'Domain/Legal/Obligations/ApplicabilityMatrix.php', 'ANSWERS'],
         // What somebody decides about a source. That nobody has yet is no decision.
         ['legal.source.review', 'Models/LegalSource.php', 'REVIEW_STATES', ['proposed']],
+        ['legal.inbox.count', 'Domain/Legal/Work/Inbox.php', 'DUE'],
     ];
     const at = (dictionary, key) => key.split('.').reduce((value, part) => value?.[part], dictionary);
 

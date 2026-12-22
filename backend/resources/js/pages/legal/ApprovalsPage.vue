@@ -30,6 +30,7 @@
  * failed by this screen rather than by the engine.
  */
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import LegalPage from '../../components/legal/LegalPage.vue';
 import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
@@ -43,9 +44,12 @@ import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
+const route = useRoute();
 
 const status = ref('pending');
-const open = ref(null);
+/** A notice and the reader's own list of work each open the request they are about. */
+const open = ref(Number(route.query.request) || null);
+watch(() => route.query.request, (request) => { if (request) open.value = Number(request); });
 const note = ref('');
 const qualification = ref('');
 const busy = ref(false);
@@ -68,7 +72,7 @@ watch(open, () => {
     qualification.value = '';
 
     if (open.value !== null) detail.load();
-});
+}, { immediate: true });
 
 const rows = computed(() => queue.data.value?.data ?? []);
 const meta = computed(() => queue.data.value?.meta ?? null);

@@ -42,6 +42,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
     { to: '/legal/calendar', key: 'calendar', group: 'work', permission: ['legal.view'] },
+    { to: '/legal/inbox', key: 'inbox', group: 'work', permission: ['legal.view'] },
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];
 

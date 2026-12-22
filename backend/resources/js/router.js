@@ -304,6 +304,13 @@ export const routes = [
                 component: () => import('./pages/legal/CalendarPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* What waits for the reader. The notifications page keeps what they were told. */
+            {
+                path: '/legal/inbox',
+                name: 'legal.inbox',
+                component: () => import('./pages/legal/InboxPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
             /* Where the law is published, one source, and one text that changed. */
             {
                 path: '/legal/sources',

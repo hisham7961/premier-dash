@@ -574,6 +574,20 @@ export const legalCalendar = {
     recordWeekend: (place, body) => api.put(`/legal/jurisdictions/${place}/weekend`, body),
 };
 
+/** What waits for the person signed in, and the work that comes round by itself. */
+export const legalWork = {
+    inbox: (params, signal) => api.get('/legal/inbox', { params, signal }),
+    /** How far along its holder is: in_progress, blocked with a reason, or done. */
+    progress: (task, body) => api.post(`/legal/inbox/tasks/${task}/progress`, body),
+    recurring: (params, signal) => api.get('/legal/standing-tasks', { params, signal }),
+    /** Who it could be given to. */
+    people: (entity, signal) => api.get('/legal/standing-tasks/people', { params: { entity }, signal }),
+    addRecurring: (body) => api.post('/legal/standing-tasks', body),
+    /** The whole of it again: how often and on which day change together. */
+    changeRecurring: (id, body) => api.put(`/legal/standing-tasks/${id}`, body),
+    removeRecurring: (id) => api.delete(`/legal/standing-tasks/${id}`),
+};
+
 /** Where the law is published, what was read there, and the texts recorded from it. */
 export const legalSources = {
     all: (signal) => api.get('/legal/sources', { signal }),

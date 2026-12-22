@@ -810,6 +810,7 @@ return [
         'already_done' => 'هذا العمل منجز بالفعل.',
         'already_cancelled' => 'أُلغي هذا العمل.',
         'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
+        'the_text_is_not_decided_yet' => 'ينتهي هذا العمل بحسم النص الذي تغيّر. افتح النص واحسمه هناك.',
         'title_is_blank' => 'اكتب له عنوانًا.',
         'it_did_not_finish' => 'انقطع العمل قبل أن يكتمل.',
     ],

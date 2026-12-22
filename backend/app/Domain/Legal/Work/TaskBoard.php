@@ -267,6 +267,11 @@ final class TaskBoard
             return [$task, ['done_names_nobody']];
         }
 
+        // Ticked off by hand, it would leave a changed text undecided and on nobody's list.
+        if ($state === Task::DONE && $task->subject instanceof LegalSourceChange && $task->subject->isOpen()) {
+            return [$task, ['the_text_is_not_decided_yet']];
+        }
+
         $task->forceFill([
             'state' => $state,
             'blocked_reason' => $state === Task::BLOCKED ? trim((string) $reason) : null,
