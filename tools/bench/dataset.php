@@ -124,7 +124,7 @@ $options['to'] ??= (new DateTimeImmutable('yesterday'))->format('Y-m-d');
 
 // ── Safety ───────────────────────────────────────────────────────────────────────────────────
 //
-// This script truncates tables. The only thing standing between it and someone's real mirror is
+// This script fills a whole database. The only thing standing between it and someone's real mirror is
 // this check, so it is deliberately blunt: the database name has to say what it is.
 
 $database = (string) $options['database'];
@@ -133,7 +133,7 @@ if (! $options['force'] && ! preg_match('/bench|perf/i', $database)) {
     fwrite(STDERR, <<<TEXT
     Refusing to write to "{$database}".
 
-    This script truncates and bulk-loads the mirror tables. Point it at a database whose name
+    This script bulk-loads the mirror tables. Point it at a database whose name
     contains "bench" or "perf", or pass --force if you are certain.
 
     TEXT);
@@ -234,24 +234,17 @@ printf(
 
 // ── Reset ────────────────────────────────────────────────────────────────────────────────────
 
-$tables = [
-    'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
-    'invoice_taxes', 'invoice_items', 'invoices', 'payments',
-    'subscription_observations', 'subscription_observation_runs', 'subscription_plans',
-    'purchase_order_items', 'purchase_orders', 'shipments',
-    'inventory_movements', 'dashboards',
-    'sales_order_items', 'sales_orders',
-    'inventory_balances', 'inventory_locations', 'warehouses', 'inventory_thresholds',
-    'products', 'product_brands', 'product_categories', 'units_of_measure', 'partners',
-    'accounting_accounts', 'journals',
-    'currency_rates', 'currencies', 'sync_checkpoints',
-    'user_company_access', 'companies', 'odoo_connections',
-];
+// An audit trail is only added to, and every other table hangs from the same companies, so a database
+// that holds something cannot be emptied from here. Each load has a database of its own.
+if ((int) $connection->selectOne('select count(*) as held from companies')->held > 0) {
+    fwrite(STDERR, <<<TEXT
+    {$database} holds records already, and its audit trail cannot be emptied. Load a new one:
 
-if ($options['fresh']) {
-    echo "Truncating\n";
-    $connection->statement('truncate '.implode(', ', $tables).' restart identity cascade');
-    echo "\n";
+        createdb NAME
+        cd backend && DB_DATABASE=NAME php artisan migrate --force
+
+    TEXT);
+    exit(1);
 }
 
 // ── Reference data ───────────────────────────────────────────────────────────────────────────

@@ -19,7 +19,7 @@ use Carbon\CarbonImmutable;
 final class StatusView
 {
     /** Relations {@see self::summary()} reads, for a caller listing many. */
-    public const LOADS = ['determinedByVersion.packVersion', 'liveOverride'];
+    public const LOADS = ['determinedByVersion.packVersion', 'liveOverride.requester:id,name', 'liveOverride.decider:id,name'];
 
     /** Relations {@see self::evidence()} reads. */
     public const EVIDENCE_LOADS = [
