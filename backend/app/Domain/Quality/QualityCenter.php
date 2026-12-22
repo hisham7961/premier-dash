@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality;
 
-use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 /**
@@ -124,7 +123,7 @@ final class QualityCenter
 
             $permission = $check->permission();
 
-            if ($permission !== null && ! Gate::forUser($scope->user)->allows($permission)) {
+            if ($permission !== null && ! $scope->user->hasPermission($permission)) {
                 $notPermitted++;
 
                 continue;

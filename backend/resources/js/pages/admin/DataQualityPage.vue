@@ -86,7 +86,7 @@ const text = (pair) => (pair ? (locale.value === 'ar' ? (pair.ar ?? pair.en) : p
 
 /* Where a finding is. A check with no company is about the connection or the database itself. */
 function where(row) {
-    return [row.company, row.connection, row.dataset].filter(Boolean).join(' · ');
+    return [row.company, row.connection, row.dataset && t(`quality.dataset.${row.dataset}`, {}, row.dataset)].filter(Boolean).join(' · ');
 }
 
 /* An ISO date, which is read as a date rather than as a string of digits. */
@@ -217,6 +217,10 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
                             <p>{{ text(row.remediation) }}</p>
                         </details>
 
+                        <p v-if="row.link" class="card__open">
+                            <router-link :to="row.link">{{ t('quality.open') }}</router-link>
+                        </p>
+
                         <p v-if="row.last_verified_at" class="card__verified">
                             {{ t('quality.lastVerified', { at: formatDateTime(row.last_verified_at, locale) }) }}
                         </p>
@@ -311,6 +315,7 @@ const metricIsNamed = (key) => Boolean(metrics.entry(key));
 .more summary { cursor: pointer; color: var(--text-muted); font-size: 0.875rem; }
 .more p { margin-block: 0.5rem 0; font-size: 0.875rem; }
 
+.card__open { margin-block: 0.75rem 0; font-size: 0.875rem; }
 .card__verified { margin-block: 0.75rem 0; color: var(--text-subtle); font-size: 0.75rem; }
 
 .footnotes { margin-block-start: 1rem; }

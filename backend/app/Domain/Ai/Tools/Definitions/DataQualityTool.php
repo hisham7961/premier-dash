@@ -77,7 +77,7 @@ final class DataQualityTool implements AiTool
             'properties' => [
                 'checks' => [
                     'type' => 'array',
-                    'items' => ['type' => 'string', 'enum' => QualityRegistry::keys()],
+                    'items' => ['type' => 'string', 'enum' => QualityRegistry::keysOfTheImport()],
                     'description' => 'Narrow to these condition keys. Omit to run every condition. '
                         .'Narrowing changes which conditions were evaluated, so the answer must say '
                         .'that it looked at a subset.',
@@ -118,12 +118,14 @@ final class DataQualityTool implements AiTool
             throw ToolRefused::noCompanies();
         }
 
-        $report = QualityCenter::make()->report($scope, $only);
+        // The page also lists what the legal records lack. That is told by the legal tools, which hold
+        // a reader to the legal permission and an answer to the care taken over legal records.
+        $report = QualityCenter::make()->report($scope, $only ?? QualityRegistry::keysOfTheImport());
         $arabic = $context->isArabic();
 
         return new ToolResult(
             data: [
-                'conditions_total' => $report['methodology']['conditions_total'],
+                'conditions_total' => count(QualityRegistry::keysOfTheImport()),
                 'conditions_checked' => $report['methodology']['checks_run'],
                 'checks_asked_for' => $only,
                 'counts' => $report['counts'],
@@ -172,7 +174,7 @@ final class DataQualityTool implements AiTool
             return null;
         }
 
-        $keys = QualityRegistry::keys();
+        $keys = QualityRegistry::keysOfTheImport();
         $only = [];
 
         foreach ($asked as $key) {

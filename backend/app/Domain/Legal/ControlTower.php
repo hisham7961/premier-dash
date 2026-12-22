@@ -254,6 +254,59 @@ final readonly class ControlTower
     }
 
     /**
+     * What the records of these companies lack, by company, without the figures around it.
+     *
+     * For the page that says how good the data is. These are the readings the figures above are made
+     * of, under the same switches, so that the two pages cannot tell two stories.
+     *
+     * @return array{
+     *     companies: list<array{
+     *         id: int, name: string, name_ar: string, books: list<int>,
+     *         duties: array<string, int>,
+     *         places: list<Jurisdiction>,
+     *         asked: int, missing: list<array<string, string>>,
+     *         closing: array{held_back: int, not_known: int}|null,
+     *     }>,
+     *     changes: Metric,
+     * }
+     */
+    public function lacking(User $reader, ?CarbonImmutable $asOf = null): array
+    {
+        $scope = TowerScope::read($asOf ?? CarbonImmutable::now(), $reader, false);
+        $duties = new DutiesInScope($scope, self::DUE_SOON_DAYS);
+        $record = $this->completeness->of($scope);
+        $missing = array_column($record['figure']->meta['missing_fields'], 'missing_fields', 'id');
+        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...))['companies'];
+        $companies = [];
+
+        foreach ($scope->entities as $id => $entity) {
+            // Proof is asked of every duty above, and not only of those that came due in the year.
+            $books = array_filter(
+                isset($readiness[$id]) ? $readiness[$id]->meta['inputs'] : [],
+                static fn (array $one): bool => $one['id'] !== ReadinessForAudit::PROOF,
+            );
+
+            $companies[] = [
+                ...TowerScope::named($entity),
+                'books' => EntityBooks::verifiedCompanies($entity),
+                'duties' => $duties->told(entityId: (int) $id),
+                'places' => $scope->placesOf($entity),
+                'asked' => (int) $record['companies'][$id]->meta['denominator'],
+                'missing' => $missing[$id] ?? [],
+                'closing' => $books === [] ? null : [
+                    'held_back' => array_sum(array_column($books, 'of')) - array_sum(array_column($books, 'met')),
+                    'not_known' => array_sum(array_column($books, 'unknown')),
+                ],
+            ];
+        }
+
+        return [
+            'companies' => $companies,
+            'changes' => $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => ['changes' => $this->changes->of($on)])['changes'],
+        ];
+    }
+
+    /**
      * What one part of the centre keeps, read for the companies it is turned on for.
      *
      * A company it is off for has nothing in the answer, and where it is off for all of them each
