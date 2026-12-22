@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Access;
 
 use App\Models\AppSetting;
+use App\Models\User;
 use Illuminate\Validation\Rules\Password;
 use JsonSerializable;
 
@@ -59,6 +60,9 @@ final class PasswordPolicy implements JsonSerializable
 
     public const CEILING = 1024;
 
+    /** The shortest password an account from outside the business may have. */
+    public const LEAST_FROM_OUTSIDE = 12;
+
     private function __construct(
         public readonly int $minLength,
         public readonly bool $requireLetters,
@@ -92,6 +96,25 @@ final class PasswordPolicy implements JsonSerializable
         }
 
         return self::fromArray($stored);
+    }
+
+    /**
+     * What one person's password has to be.
+     *
+     * The four characters the owner chose are for people he hands an account to himself. An adviser
+     * signs in from another office, over a page anybody can reach, so theirs is never shorter than
+     * {@see self::LEAST_FROM_OUTSIDE}, whatever the policy here allows.
+     */
+    public static function for(?User $person): self
+    {
+        $policy = self::current();
+
+        return $person?->isFromOutside() ? $policy->atLeast(self::LEAST_FROM_OUTSIDE) : $policy;
+    }
+
+    public function atLeast(int $length): self
+    {
+        return self::fromArray(['min_length' => max($length, $this->minLength)], $this);
     }
 
     /**

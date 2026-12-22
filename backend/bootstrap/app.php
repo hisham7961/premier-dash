@@ -12,6 +12,7 @@ use App\Http\Middleware\EnsureAccountActive;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
+use App\Http\Middleware\KeepAdvisersToTheirEngagement;
 use App\Http\Middleware\RecordsStandUnderTheirAddress;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
@@ -73,6 +74,13 @@ return Application::configure(basePath: dirname(__DIR__))
             append: EnsureAccountActive::class,
         );
 
+        // Ahead of the two scopes below, because for somebody from outside the business both follow
+        // from the engagement the request is held to. Built first, so it runs first.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: KeepAdvisersToTheirEngagement::class,
+        );
+
         // Ahead of route model binding, which is where this one was quietly broken. Binding
         // resolves `/orders/{order}` by running a query, and every scoped model carries the
         // company scope, which fails closed to `1 = 0` until the caller's companies have been
@@ -110,6 +118,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ApiContract::class,
             SetRequestLocale::class,
             EnsureAccountActive::class,
+            KeepAdvisersToTheirEngagement::class,
             ResolveCompanyContext::class,
             ResolveLegalEntityContext::class,
             RecordsStandUnderTheirAddress::class,

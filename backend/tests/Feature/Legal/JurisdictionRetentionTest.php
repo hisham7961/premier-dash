@@ -160,6 +160,8 @@ final class JurisdictionRetentionTest extends TestCase
         // is not enough on its own — nothing would error, the rows would simply stop saying where they
         // are.
         self::assertSame([
+            // A licence to practise is one country's, and says nothing once the country has gone.
+            'advisor_standings.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
             // The compliance registers refuse too: a permit or a counted deadline that belongs to no

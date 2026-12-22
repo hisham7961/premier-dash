@@ -234,6 +234,11 @@ final class LegalEntityContext
                 ->all();
         }
 
+        // Somebody from outside is let in by an engagement and by nothing else.
+        if ($this->user->isFromOutside()) {
+            return $this->grantedIds = $this->letIntoByName($this->user);
+        }
+
         $throughCompanies = DB::table('legal_entity_companies as l')
             ->join('user_company_access as a', 'a.company_id', '=', 'l.company_id')
             ->where('a.user_id', $this->user->id)
@@ -296,6 +301,10 @@ final class LegalEntityContext
     /** @return list<int> */
     private function letIntoByName(User $user): array
     {
+        if ($user->isFromOutside()) {
+            return app(EngagementInForce::class)->entityIds($user);
+        }
+
         return StandingGrant::only(DB::table(StandingGrant::TABLE))
             ->where('user_id', $user->id)
             ->distinct()

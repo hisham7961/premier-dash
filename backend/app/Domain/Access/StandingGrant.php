@@ -9,8 +9,8 @@ use Illuminate\Contracts\Database\Query\Builder;
 /**
  * Which direct grants count at this moment.
  *
- * The one place that says it. A grant that was taken back or has run out stays on the record, so
- * whatever reads the table without asking here would go on letting its holder in.
+ * The one place that says it. A grant that was taken back, has run out or has not begun is on the
+ * record too, so whatever reads the table without asking here would let its holder in.
  */
 final class StandingGrant
 {
@@ -25,6 +25,9 @@ final class StandingGrant
     public static function only(Builder $query, string $table = self::TABLE): Builder
     {
         $query->whereNull($table.'.revoked_at')
+            ->where(static fn ($beginning) => $beginning
+                ->whereNull($table.'.starts_at')
+                ->orWhere($table.'.starts_at', '<=', now()))
             ->where(static fn ($ending) => $ending
                 ->whereNull($table.'.expires_at')
                 ->orWhere($table.'.expires_at', '>', now()));

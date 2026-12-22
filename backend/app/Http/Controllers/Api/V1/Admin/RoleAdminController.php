@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Escalation;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Roles;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\Role;
@@ -98,6 +99,14 @@ final class RoleAdminController extends Controller
             'permissions' => ['sometimes', 'array'],
             'permissions.*' => [Rule::in(array_keys(Permissions::catalogue()))],
         ]);
+
+        if (Roles::isOutside($role->key) && array_key_exists('permissions', $data)) {
+            return response()->json([
+                'error' => 'outside_role',
+                'message' => __('legal_advisers.accounts.role_opens_nothing', locale: 'en'),
+                'message_ar' => __('legal_advisers.accounts.role_opens_nothing', locale: 'ar'),
+            ], 422);
+        }
 
         if (Escalation::isOwnAuthority($request->user(), role: $role)) {
             return response()->json([

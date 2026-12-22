@@ -53,6 +53,11 @@ class FederatedSignInBoundaryTest extends TestCase
         'api/v1/auth/login',
         'api/v1/auth/login/two-factor',
         'api/v1/auth/login/federated',
+        // An invited adviser setting the first password of an account somebody here made for them,
+        // with the link they were given. It makes no account and signs nobody in, which
+        // AdviserDoorsTest walks up to.
+        'api/v1/auth/invitation',
+        'api/v1/auth/invitation/look',
     ];
 
     #[Test]
@@ -131,7 +136,7 @@ class FederatedSignInBoundaryTest extends TestCase
         ]));
 
         // Said out loud, so a future reader can tell this checked something.
-        $this->assertCount(3, $public);
+        $this->assertCount(5, $public);
     }
 
     #[Test]

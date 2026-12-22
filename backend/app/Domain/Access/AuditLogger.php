@@ -94,6 +94,31 @@ class AuditLogger
         // Who may read a legal person's records, changed by hand.
         'legal.entity.access_granted',
         'legal.entity.access_revoked',
+
+        // Somebody from outside the business let in, turned away at a door, taking a copy, or let go,
+        // and the qualification their signature rests on.
+        'advisor.invited',
+        'advisor.invitation_renewed',
+        'advisor.invitation_withdrawn',
+        'advisor.account_opened',
+        'advisor.engagement_requested',
+        'advisor.engaged',
+        'advisor.engagement_ended',
+        'advisor.refused',
+        'advisor.report_downloaded',
+        'advisor.standing_recorded',
+        'advisor.standing_withdrawn',
+        'advisor.note_privilege_changed',
+
+        // Papers shown to somebody who has no account here at all.
+        'dataroom.released',
+        'dataroom.link_issued',
+        'dataroom.link_revoked',
+        'dataroom.ended',
+        'dataroom.document_viewed',
+        'dataroom.document_downloaded',
+        'dataroom.access_refused',
+        'dataroom.redacted_copy_made',
         'legal.entity.put_back',
 
         // Who let what through. An approval is authority handed over, a refusal turned on or off
