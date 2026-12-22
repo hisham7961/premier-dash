@@ -70,6 +70,36 @@ final class ExpansionApiTest extends TestCase
             ->assertJsonPath('data.problems', []);
     }
 
+    /** A person reads a country and an activity, never their codes, and in their own language. */
+    #[Test]
+    public function a_study_names_what_it_asks_about_and_the_form_offers_what_is_on_file(): void
+    {
+        $writer = $this->writer();
+        $payload = $this->payload();
+        ExpansionFact::query()->create([
+            'jurisdiction_id' => $this->jurisdiction('KW', 'active')->id, 'dimension' => ExpansionDimension::PERMITTED_ACTIVITIES,
+            'statement' => 'Open.', 'statement_ar' => 'متاح.', 'outcome' => ExpansionDimension::PERMITTED,
+            'applicability' => ['activities' => ['medical_supplies']], 'provenance' => 'observed', 'as_of' => '2026-06-01', 'recorded_at' => now(),
+        ]);
+
+        $choices = $this->actingAs($writer)->getJson('/api/v1/legal/expansion-choices')->assertOk()->json('data');
+        self::assertContains(['value' => 'medical_supplies', 'label' => 'medical supplies'], $choices['activities']);
+        self::assertContains(['value' => 'LB', 'label' => 'Lebanon', 'label_ar' => 'لبنان'], $choices['countries']);
+        self::assertNotContains('GCC', array_column($choices['countries'], 'value'), 'a region is not somewhere an owner is from');
+        self::assertContains('KWD', $choices['currencies']);
+
+        $payload['profile'] = [...$payload['profile'], 'activities' => ['medical_supplies'], 'owner_nationalities' => ['LB']];
+        $payload['jurisdiction_ids'] = [(int) $this->jurisdiction('OM', 'unknown')->id, (int) $this->jurisdiction('KW')->id];
+        $study = $this->actingAs($writer)->postJson('/api/v1/legal/expansion-studies', $payload)->assertCreated()->json('data');
+
+        self::assertSame(['medical supplies'], $study['named']['activities']);
+        self::assertSame([['code' => 'LB', 'name' => 'Lebanon', 'name_ar' => 'لبنان']], $study['named']['owner_nationalities']);
+        self::assertSame([['OM', false], ['KW', true]], array_map(
+            static fn (array $place): array => [$place['name'], $place['is_covered']],
+            $study['places'],
+        ), 'in the order they were written, each with whether anything reviewed is on file');
+    }
+
     #[Test]
     public function another_readers_prospect_study_is_a_404_and_not_a_403(): void
     {
@@ -231,7 +261,7 @@ final class ExpansionApiTest extends TestCase
 
         self::assertSame(ExpansionDimension::CAPPED, $ownership['outcome']);
         self::assertSame(ExpansionDimension::CAPPED, $ownership['for_this_study']['outcome']);
-        self::assertStringContainsString('above the 49.0000% cap', $ownership['for_this_study']['reason']);
+        self::assertStringContainsString('above the 49% limit', $ownership['for_this_study']['reason']);
     }
 
     #[Test]

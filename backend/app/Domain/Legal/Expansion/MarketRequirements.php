@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\Modules\Records\Places;
 use App\Models\ExpansionFact;
 
 /**
@@ -45,7 +46,7 @@ final class MarketRequirements
     /**
      * Narrow one trade cell to the study's own markets.
      *
-     * @return array{requirements: list<array<string, mixed>>, set_aside: int, set_aside_markets: list<string>, markets: list<string>}|null
+     * @return array{requirements: list<array<string, mixed>>, set_aside: int, set_aside_markets: list<string>, set_aside_named: list<array{code: string, name: string, name_ar: string}>, markets: list<string>}|null
      */
     public function for(string $dimension, ?ExpansionFact $fact, ExpansionProfile $profile): ?array
     {
@@ -58,6 +59,7 @@ final class MarketRequirements
                 'requirements' => [],
                 'set_aside' => 0,
                 'set_aside_markets' => [],
+                'set_aside_named' => [],
                 'markets' => $profile->targetMarkets,
             ];
         }
@@ -76,7 +78,7 @@ final class MarketRequirements
                  * would publish a comparison in which a jurisdiction requiring an import licence
                  * appeared to require nothing.
                  */
-                $kept[] = [...$requirement, 'triggered_by' => null, 'applies_to_all_markets' => true];
+                $kept[] = [...$requirement, 'triggered_by' => null, 'triggered_by_named' => [], 'applies_to_all_markets' => true];
 
                 continue;
             }
@@ -93,7 +95,12 @@ final class MarketRequirements
                 continue;
             }
 
-            $kept[] = [...$requirement, 'triggered_by' => $triggered, 'applies_to_all_markets' => false];
+            $kept[] = [
+                ...$requirement,
+                'triggered_by' => $triggered,
+                'triggered_by_named' => array_map(Places::named(...), $triggered),
+                'applies_to_all_markets' => false,
+            ];
         }
 
         sort($setAsideMarkets);
@@ -102,6 +109,7 @@ final class MarketRequirements
             'requirements' => $kept,
             'set_aside' => $setAside,
             'set_aside_markets' => $setAsideMarkets,
+            'set_aside_named' => array_map(Places::named(...), $setAsideMarkets),
 
             // The markets this answer was computed against, published so a reader can see that the
             // cell changes when they change — which is R19.14's whole point.

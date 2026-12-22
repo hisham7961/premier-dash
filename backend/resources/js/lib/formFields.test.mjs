@@ -46,3 +46,17 @@ test('what a record holds is shown in its box, and a box emptied is taken away r
     const body = sendable(fields, values, held);
     assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
 });
+
+test('words are sent as they were chosen, a percentage as it is written, and a row nobody filled in not at all', () => {
+    const asked = [
+        { key: 'activities', type: 'words' },
+        { key: 'share', type: 'percent' },
+        { key: 'bands', type: 'rows', of: [{ key: 'headcount', type: 'number' }, { key: 'salary', type: 'number' }] },
+    ];
+    const values = openWith(asked);
+    assert.deepEqual(values.bands, [{ headcount: '', salary: '' }], 'a list of rows opens with one to fill in');
+    assert.deepEqual(sendable(asked, values), {});
+
+    Object.assign(values, { activities: ['trading'], share: '49٫5', bands: [{ headcount: '3', salary: '12,000' }, { headcount: '', salary: '' }] });
+    assert.deepEqual(sendable(asked, values), { activities: ['trading'], share: '49.5', bands: [{ headcount: '3', salary: '12000' }] });
+});

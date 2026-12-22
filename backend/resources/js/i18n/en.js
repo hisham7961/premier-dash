@@ -1171,6 +1171,12 @@ export default {
                 liftReason: 'Why it is lifted',
             },
         },
+        form: {
+            remove: 'Remove {name}',
+            removeRow: 'Remove row {n}',
+            addWord: 'Type one and press Enter',
+            addAnother: 'Add another',
+        },
     },
     auth: {
         lead: 'Every figure from your companies, in one place.',

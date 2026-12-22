@@ -1134,17 +1134,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('expansion-dimensions', [ExpansionStudyController::class, 'dimensions'])
                     ->name('expansion-dimensions');
 
+                Route::get('expansion-choices', [ExpansionStudyController::class, 'choices'])
+                    ->name('expansion-choices');
+
                 /*
                 | §19's expansion advisor. A study holds the question and no figures: the comparison
                 | is recomputed from the recorded sources every time it is opened, because a stored
                 | answer would go on saying what was true the day it was computed under a heading
                 | that says what the law requires.
                 |
-                | `ExpansionStudy` carries no global scope — its scope column is nullable, because
-                | the point of a study is a company nobody has formed — so `readableBy()` is applied
-                | on every action here, and a study the reader may not open answers 404 rather than
-                | 403: a 403 would confirm that somebody in this business is thinking about where
-                | to put a company next.
+                | A study the reader may not open answers 404 rather than 403: a 403 would confirm
+                | that somebody in this business is thinking about where to put a company next.
                 |
                 | The comparison is its own route because computing it reads every pack, every rule
                 | version in force and every source behind them for two or more jurisdictions, and a

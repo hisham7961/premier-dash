@@ -1234,6 +1234,12 @@ export default {
                 liftReason: 'سبب رفعها',
             },
         },
+        form: {
+            remove: 'إزالة {name}',
+            removeRow: 'حذف السطر {n}',
+            addWord: 'اكتب واحداً ثم اضغط Enter',
+            addAnother: 'إضافة آخر',
+        },
     },
     auth: {
         lead: 'كل أرقام شركاتك في مكان واحد.',
