@@ -17,6 +17,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import '../cash_flow_screen.dart';
 import 'act_sheet.dart';
 import 'expansion_words.dart' show dayOf, wordsOf;
 import 'form_asks.dart';
@@ -277,7 +278,17 @@ class ScenarioScreen extends StatelessWidget {
       if (duties.asked.isNotEmpty || duties.ruledOut.isNotEmpty)
         DutiesAsked(reading, asked: duties.asked, ruledOut: duties.ruledOut),
       if (duties.silences.isNotEmpty) NoRuleSays(duties.silences),
-      if (listOf(answer['outflows']).isNotEmpty) CostsAndDates(reading),
+      if (listOf(answer['outflows']).isNotEmpty)
+        CostsAndDates(
+          reading,
+          // The statement works the scenario out as it stands, which an earlier answer may not be.
+          onCashFlow: run == null && _can('finance.view')
+              ? () => openPage<void>(
+                  context,
+                  CashFlowScreen(auth: auth, filters: filters, legalScenario: id),
+                )
+              : null,
+        ),
       if (listOf(answer['risks']).isNotEmpty) WhatCouldGoWrong(reading),
       if (tables.isNotEmpty || notes.isNotEmpty)
         IfDifferent(reading, tables: tables, notes: notes, said: said),

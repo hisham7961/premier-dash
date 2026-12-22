@@ -193,8 +193,12 @@ void main() {
 
         await settle();
         for (final text in (_env['SHOT_TAP'] ?? '').split('|').where((text) => text.isNotEmpty)) {
-          await tester.ensureVisible(find.textContaining(text).first);
-          await tester.tap(find.textContaining(text).first);
+          final said = find.textContaining(text);
+          // A sheet in front may hold the words of the page behind it, which cannot be pressed there.
+          final within = said.hitTestable();
+          final one = within.evaluate().isEmpty ? said.first : within.first;
+          await tester.ensureVisible(one);
+          await tester.tap(one);
           await settle();
         }
 

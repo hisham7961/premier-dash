@@ -32,9 +32,10 @@ const catalogue = {
         relocation: kind('Moving sales between companies', 'نقل المبيعات بين شركتين', 'intercompany'),
         hiring: kind('Hiring people', 'توظيف أشخاص', 'employment'),
         dividends: kind('Paying a dividend', 'توزيع أرباح', 'distribution'),
+        structure_change: kind('Changing the legal form', 'تغيير الشكل القانوني', 'structure'),
     },
     meta: {
-        modelled: ['sales_growth', 'new_market', 'new_branch', 'relocation', 'hiring', 'dividends'],
+        modelled: ['sales_growth', 'new_market', 'new_branch', 'relocation', 'hiring', 'dividends', 'structure_change'],
         fields: {
             sales_growth: [],
             new_market: { sales_by_jurisdiction: ['amounts_by_jurisdiction', false], currency: ['currency', false], product_kind: ['product_kind', false] },
@@ -42,6 +43,7 @@ const catalogue = {
             relocation: { from_legal_entity_id: ['entity', true], to_legal_entity_id: ['entity', true], moved_share_percent: ['percent', true] },
             hiring: { salary_bands: ['bands', true], currency: ['currency', true] },
             dividends: { distribution_amount: ['decimal', true], currency: ['currency', true], recipient_country: ['country', false] },
+            structure_change: { from_form: ['code', true], to_form: ['code', true] },
         },
         common_fields: { expected_on: ['date', false] },
         field_labels: {
@@ -49,6 +51,7 @@ const catalogue = {
             activity_codes: label('Activities', 'الأنشطة'), supposed_turnover: label('Supposed turnover', 'الإيراد المفترض'), headcount: label('Employees', 'عدد الموظفين'),
             from_legal_entity_id: label('Moves from', 'تنتقل من'), to_legal_entity_id: label('Moves to', 'تنتقل إلى'), moved_share_percent: label('Share of sales that moves', 'حصة المبيعات المنقولة'),
             salary_bands: label('People and salaries', 'الأشخاص والرواتب'), distribution_amount: label('Amount to distribute', 'المبلغ المراد توزيعه'), recipient_country: label('Country of the shareholder', 'دولة المساهم'),
+            from_form: label('Form now', 'الشكل الحالي'), to_form: label('Form afterwards', 'الشكل بعد التغيير'),
             expected_on: label('When it would happen', 'متى يحدث ذلك'),
         },
         groups: {},
@@ -286,6 +289,20 @@ test('lower sales are sent as a negative change of what the books show for the t
         assert.deepEqual(body.assumptions, [{ lever: 'sales_volume', change_percent: '-12.5' }]);
         assert.equal(body.range, 'last_quarter');
         assert.equal(body.legal_entity_id, 1);
+    });
+});
+
+test('a change of legal form is offered the forms the rules of the place name', async () => {
+    const named = (code) => ({ code, jurisdiction_ids: [KUWAIT], named_by: 1 });
+    const words = { data: { entity_form: [named('WLL'), named('HOLDING')], activity_codes: [named('4649')], classification_code: [] }, meta: {} };
+
+    await read('/legal/simulator', answers({ '/legal/simulation-vocabulary': words }), {}, async (page) => {
+        await starting(page, 'Changing the legal form');
+        await page.fill('Kuwait', true);
+        await page.settle();
+
+        const offered = page.all('datalist').map((list) => list.all('option').map(({ props }) => props.value));
+        assert.deepEqual(offered, [['WLL', 'HOLDING'], ['WLL', 'HOLDING']]);
     });
 });
 
@@ -556,13 +573,16 @@ test('somebody else’s scenario is copied, never changed', async () => {
 /* ── When it was worked out ───────────────────────────────────────────────────────────── */
 
 test('an earlier run shows what was said then and whether it still comes to the same', async () => {
-    const then = { data: answer({ headline: { ...answer().headline, figure: supposed('700000.00') } }), meta: { run: { id: 30, last_ran_at: '2026-12-02T09:00:00Z' }, places: [places[EMIRATES]], reproduced_exactly: false } };
+    const paid = outflow('employer_contributions', 'Employer contributions', 'اشتراكات صاحب العمل', supposed('70000.00'), { on: '2027-03-12', why_undated: null, why_undated_ar: null });
+    const then = { data: answer({ headline: { ...answer().headline, figure: supposed('700000.00') }, outflows: [paid] }), meta: { run: { id: 30, last_ran_at: '2026-12-02T09:00:00Z' }, places: [places[EMIRATES]], reproduced_exactly: false } };
     const text = await read(`${PAGE}?run=30`, answers({ '/legal/simulations/7/runs/30': then }));
 
     assert.match(text, /This is what it said on Dec 02, 2026/);
     assert.match(text, /it no longer comes to the same answer/);
     assert.match(text, /700,000\.00 ?AED/);
-    assert.doesNotMatch(text, /829,560|Ask for approval|Change the question/);
+    // The cash flow would work out today's answer, so an earlier one does not offer it as its own.
+    assert.match(text, /Employer contributions\n?Mar 12, 2027/);
+    assert.doesNotMatch(text, /829,560|Ask for approval|Change the question|on the cash flow/);
     assert.match(text, /3 times, last on Dec 02, 2026[^\n]*under the rules of Dec 01, 2026 ?\n?Shown now/);
 });
 

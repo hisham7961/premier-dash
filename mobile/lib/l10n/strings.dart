@@ -5681,6 +5681,7 @@ const Map<String, String> _en = {
 
   // --- what if (V3 §36), worded as the web screen words it -------------------------------
   'nav.whatIf': 'What if',
+  'whatIf.withTheLaw': 'To see what tax and company rules would ask of a decision as well:',
   'whatIf.title': 'What if',
   'whatIf.subtitle':
       'Move one lever and see the effect on the last closed period. An estimate, not a forecast.',
@@ -8079,6 +8080,23 @@ const Map<String, String> _en = {
       'answer no longer covers it.',
   'legal.scenario.workedOutOn': 'Worked out on {date}',
   'legal.scenario.notWorkedOut': 'Not worked out yet',
+
+  // What a plan would pay out, laid beside the bills.
+  'cashFlow.supposed.subtitle': 'A scenario laid beside your bills',
+  'cashFlow.supposed.leave': 'Take it off',
+  'cashFlow.supposed.counted': 'Counted as',
+  'cashFlow.supposed.total': 'Counted in this statement',
+  'cashFlow.supposed.notCounted': 'Not counted',
+  'cashFlow.supposed.after': '{date}, after this statement ends',
+  'cashFlow.supposed.before': '{date}, before this statement begins',
+  'cashFlow.supposed.highest': 'Where an amount is a range, its highest figure is counted.',
+  'cashFlow.supposed.rate': 'Converted at the exchange rates of {date}.',
+  'cashFlow.supposed.cannot': 'This scenario cannot be laid beside your bills',
+  'cashFlow.supposed.gone':
+      'It was deleted, it is not shared with you, or it is about a company you are not viewing '
+      'now.',
+  'cashFlow.supposed.without': 'Show the statement without it',
+  'cashFlow.supposed.countedOf': 'Counted here: {counted} of {all}',
 };
 
 const Map<String, String> _ar = {
@@ -13808,6 +13826,7 @@ const Map<String, String> _ar = {
   'budgets.synced': 'نُسخت {at}.',
   // --- ماذا لو (V3 §36) ------------------------------------------------------------------
   'nav.whatIf': 'ماذا لو',
+  'whatIf.withTheLaw': 'لمعرفة ما تطلبه قواعد الضرائب والشركات من القرار أيضاً:',
   'whatIf.title': 'ماذا لو',
   'whatIf.subtitle': 'حرّك عاملاً واحداً وشاهد أثره على آخر فترة مقفلة. تقدير، وليس تنبؤاً.',
   'whatIf.leversTitle': 'العوامل',
@@ -16247,4 +16266,19 @@ const Map<String, String> _ar = {
       'إعادة السؤال وفق قواعد اليوم تُبقيه كما هو، والموافقة على الجواب السابق لا تعود تشمله.',
   'legal.scenario.workedOutOn': 'احتُسب في {date}',
   'legal.scenario.notWorkedOut': 'لم يُحتسب بعد',
+
+  // What a plan would pay out, laid beside the bills.
+  'cashFlow.supposed.subtitle': 'سيناريو موضوع بجانب فواتيرك',
+  'cashFlow.supposed.leave': 'إزالته',
+  'cashFlow.supposed.counted': 'يُحتسب بمبلغ',
+  'cashFlow.supposed.total': 'المحتسب في هذا البيان',
+  'cashFlow.supposed.notCounted': 'غير محتسب',
+  'cashFlow.supposed.after': '{date}، بعد نهاية هذا البيان',
+  'cashFlow.supposed.before': '{date}، قبل بداية هذا البيان',
+  'cashFlow.supposed.highest': 'إذا كان المبلغ نطاقاً احتُسب أعلاه.',
+  'cashFlow.supposed.rate': 'محوَّل بأسعار صرف {date}.',
+  'cashFlow.supposed.cannot': 'لا يمكن وضع هذا السيناريو بجانب فواتيرك',
+  'cashFlow.supposed.gone': 'حُذف، أو لم تتم مشاركته معك، أو أنه عن شركة لا تعرضها الآن.',
+  'cashFlow.supposed.without': 'عرض البيان من دونه',
+  'cashFlow.supposed.countedOf': 'المحتسب هنا: {counted} من {all}',
 };
