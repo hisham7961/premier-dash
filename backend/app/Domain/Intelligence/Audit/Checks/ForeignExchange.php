@@ -14,7 +14,6 @@ use App\Domain\Intelligence\Audit\Suspects;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
-use App\Domain\Money\Money;
 use App\Domain\Quality\Finding;
 use App\Models\Invoice;
 use Brick\Math\BigDecimal;
@@ -159,9 +158,9 @@ final class ForeignExchange extends CompanyCheck
 
         foreach (array_unique(array_filter([(string) $document->invoice_date, (string) $document->date])) as $date) {
             try {
-                $worth = $this->converter->convert(
-                    Money::of((string) $document->amount_total, (string) $document->currency_code),
-                    $books->currency, CarbonImmutable::parse($date), $books->companyId, $books->currency, $books->connectionId,
+                $worth = $this->converter->convertRaw(
+                    (string) $document->amount_total, (string) $document->currency_code,
+                    $books->currency, CarbonImmutable::parse($date), $books->companyId, $books->connectionId,
                 )->amount->abs();
             } catch (MissingExchangeRateException) {
                 continue;
