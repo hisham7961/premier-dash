@@ -201,7 +201,7 @@ final readonly class GroupMoney
         $said = array_unique(array_map(static fn (Metric $one): string => $one->reason.'|'.$one->detail, $figures));
 
         if (count($said) === 1) {
-            return Metric::unavailable((string) $first->reason, $first->detail, $meta, $first->detailAr);
+            return Metric::missingAs($first, $meta);
         }
 
         [$en, $ar] = TowerWords::pair('money.nobody_has_one');

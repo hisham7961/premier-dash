@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Knowledge;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
@@ -49,7 +49,7 @@ final readonly class KnowledgeSearch
         [$documents, $masked] = $this->documents($entity, $words, $disclosure);
 
         return [
-            'law' => $this->law($words),
+            'law' => $this->law($words, (new EntityClock)->today($entity)->toDateString()),
             'rules' => $this->rules($words),
             'documents' => $documents,
             'not_searched' => $this->notSearched($masked),
@@ -77,9 +77,10 @@ final readonly class KnowledgeSearch
 
     /**
      * @param  list<string>  $words
+     * @param  string  $today  the day it is where the entity is
      * @return list<array<string, mixed>>
      */
-    private function law(array $words): array
+    private function law(array $words, string $today): array
     {
         $found = LegalSourceVersion::query()
             ->where('status', LegalSourceVersion::ACCEPTED)
@@ -90,12 +91,10 @@ final readonly class KnowledgeSearch
                 }
             })
             // The text in force today before one that has been replaced.
-            ->orderByRaw('(effective_to is null or effective_to >= ?) desc', [BusinessTime::today()->toDateString()])
+            ->orderByRaw('(effective_to is null or effective_to >= ?) desc', [$today])
             ->orderByDesc('effective_from')->orderByDesc('id')
             ->limit(self::MOST_RESULTS)
             ->get();
-
-        $today = BusinessTime::today()->toDateString();
 
         return $found->map(static function (LegalSourceVersion $version) use ($words, $today): array {
             $source = $version->source;

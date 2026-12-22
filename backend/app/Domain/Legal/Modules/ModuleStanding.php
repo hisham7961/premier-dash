@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordPosition;
 use App\Domain\Legal\Modules\Records\RecordVocabulary;
@@ -78,7 +78,7 @@ final class ModuleStanding
      */
     public static function entries(LegalEntity $entity, array $modules): array
     {
-        $today = BusinessTime::today();
+        $today = (new EntityClock)->today($entity);
         $notCounted = self::notCounted($entity, $modules);
         $live = 'status in ('.implode(', ', array_fill(0, count(RecordVocabulary::LIVE), '?')).')';
 
@@ -114,7 +114,7 @@ final class ModuleStanding
      */
     private static function notCounted(LegalEntity $entity, array $modules): array
     {
-        $today = BusinessTime::today();
+        $today = (new EntityClock)->today($entity);
 
         return ComplianceRecord::query()
             ->where('legal_entity_id', $entity->id)

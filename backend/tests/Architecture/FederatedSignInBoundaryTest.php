@@ -53,6 +53,17 @@ class FederatedSignInBoundaryTest extends TestCase
         'api/v1/auth/login',
         'api/v1/auth/login/two-factor',
         'api/v1/auth/login/federated',
+        // An invited adviser setting the first password of an account somebody here made for them,
+        // with the link they were given. It makes no account and signs nobody in, which
+        // AdviserDoorsTest walks up to.
+        'api/v1/auth/invitation',
+        'api/v1/auth/invitation/look',
+        // A room of papers for somebody with a link and no account. The link's secret is the whole of
+        // what lets them in, to one room and for as long as both stand, and nothing here signs anybody
+        // in. DataRoomDoorsTest tries each of these doors.
+        'api/v1/outside/room',
+        'api/v1/outside/room/documents/{document}',
+        'api/v1/outside/room/documents/{document}/copy',
     ];
 
     #[Test]
@@ -131,7 +142,7 @@ class FederatedSignInBoundaryTest extends TestCase
         ]));
 
         // Said out loud, so a future reader can tell this checked something.
-        $this->assertCount(3, $public);
+        $this->assertCount(8, $public);
     }
 
     #[Test]

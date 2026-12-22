@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -25,7 +26,10 @@ final readonly class ProductMarketMatrix
     /** More columns than this and nobody can read the table. The rest are counted and can be asked for. */
     public const MARKETS_SHOWN = 8;
 
-    public function __construct(private MarketStatusResolver $resolver) {}
+    public function __construct(
+        private MarketStatusResolver $resolver,
+        private EntityClock $clock = new EntityClock,
+    ) {}
 
     /**
      * The products still sold: all of them, or those whose name or code holds a word, or those with a
@@ -83,18 +87,19 @@ final readonly class ProductMarketMatrix
     /**
      * The squares for one page of products.
      *
-     * One query for the files and one for their papers, whatever the size of the page.
+     * One query for the files and one for their papers, whatever the size of the page. Where no day
+     * was asked about, each file is read on the day it is for the entity that opened it.
      *
      * @param  Collection<int, Product>  $products
      * @param  Collection<int, Jurisdiction>  $markets
      * @return array<int, list<array{jurisdiction_id: int, state: string, files: list<array<string, mixed>>}>> by product id
      */
-    public function squares(Collection $products, Collection $markets, CarbonImmutable $asOf): array
+    public function squares(Collection $products, Collection $markets, ?CarbonImmutable $asked): array
     {
         $files = ProductComplianceProfile::query()
             ->whereIn('product_id', $products->pluck('id')->all())
             ->whereIn('jurisdiction_id', $markets->pluck('id')->all())
-            ->with(['records', 'legalEntity:id,name'])
+            ->with(['records', 'legalEntity:id,name,jurisdiction_id'])
             ->orderBy('role')
             ->get()
             ->groupBy(static fn (ProductComplianceProfile $file): string => $file->product_id.':'.$file->jurisdiction_id);
@@ -106,8 +111,8 @@ final readonly class ProductMarketMatrix
                 /** @var Collection<int, ProductComplianceProfile> $here */
                 $here = $files->get($product->id.':'.$market->id) ?? collect();
 
-                $answers = $here->map(function (ProductComplianceProfile $file) use ($asOf): array {
-                    $status = $this->resolver->resolve($file, $asOf, $file->records);
+                $answers = $here->map(function (ProductComplianceProfile $file) use ($asked): array {
+                    $status = $this->resolver->resolve($file, $asked ?? $this->clock->date($file->legalEntity), $file->records);
 
                     return [
                         'id' => (int) $file->id,

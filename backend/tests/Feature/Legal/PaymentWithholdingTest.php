@@ -60,6 +60,19 @@ final class PaymentWithholdingTest extends TestCase
     }
 
     #[Test]
+    public function a_tax_exactly_between_two_fils_goes_up_and_the_amounts_still_add_up(): void
+    {
+        $this->withholdingRule('15');
+        $this->known('tax_residency');
+        $answer = $this->withheld($this->agree('royalty'), '1234.590');
+
+        // 1,234.590 × 15% = 185.1885, and 1,234.590 less 185.189 is 1,049.401.
+        self::assertSame(['1234.590', '185.189', '185.189', '1049.401'], array_map(
+            static fn (string $key): string => $answer[$key]['amount'], ['gross', 'withholding', 'withheld', 'net'],
+        ));
+    }
+
+    #[Test]
     public function a_reduced_royalty_rate_requires_an_approved_treaty_version(): void
     {
         $this->withholdingRule('15');

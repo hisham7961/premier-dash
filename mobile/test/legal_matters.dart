@@ -208,12 +208,24 @@ const notAskedToClose = {
   'may_decide': false,
 };
 
+/// A risk nobody has tied to a rule.
+const noRuleNamed = {
+  'rule': null,
+  'answer': null,
+  'on': null,
+  'on_because': null,
+  'checked_at': null,
+  'trace': null,
+  'missing': <Json>[],
+  'asks': <Json>[],
+  'may_change': true,
+};
+
 /// One risk with everything the page of one says about it.
 Json oneRisk([Json over = const {}, Json closure = const {}]) => {
   'data': {
     ...riskRow(),
-    'conditions': <Json>[],
-    'condition_trace': <Json>[],
+    'applicability': noRuleNamed,
     'citations': <Json>[],
     'remediation_plan': null,
     'closure_note': null,

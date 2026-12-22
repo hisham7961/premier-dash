@@ -7,6 +7,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
@@ -199,6 +200,7 @@ class _ShellScreenState extends State<ShellScreen> {
   /// matches too.
   void _openMore() {
     final strings = Strings.of(context);
+    unawaited(widget.auth.recountWaiting());
 
     final groups = <(String, List<(IconData, String, String?, Widget Function())>)>[
       (
@@ -558,6 +560,7 @@ class _ShellScreenState extends State<ShellScreen> {
                     minLeadingWidth: 24,
                     leading: UprightIcon(icon, size: 22),
                     title: Text(_destination(strings, labelKey)),
+                    trailing: labelKey == 'nav.legal' ? _Waiting(widget.auth.legalWaiting) : null,
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       Navigator.of(this.context)
@@ -629,6 +632,42 @@ class _ShellScreenState extends State<ShellScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// How much waits behind an entry of the menu. Nothing is drawn where nothing waits: a nought would
+/// only be one more thing to read.
+class _Waiting extends StatelessWidget {
+  const _Waiting(this.count);
+
+  final ValueListenable<int?> count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return ValueListenableBuilder<int?>(
+      valueListenable: count,
+      builder: (context, held, _) {
+        final waiting = held ?? 0;
+        if (waiting <= 0) return const SizedBox.shrink();
+
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            child: Text(
+              isolated(waiting > 99 ? '99+' : '$waiting'),
+              style: theme.textTheme.labelLarge,
+              semanticsLabel: Strings.of(context).plural('nav.waiting', waiting),
+            ),
+          ),
+        );
+      },
     );
   }
 }

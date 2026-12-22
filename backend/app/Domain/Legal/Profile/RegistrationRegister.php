@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Profile;
 
 use App\Domain\Access\LegalEntityContext;
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalRegistrationKind;
@@ -206,7 +206,7 @@ final class RegistrationRegister
             $problems[] = 'missing:effective_to';
         }
 
-        if ($status === 'active' && $value('effective_to') !== null && $value('effective_to') < BusinessTime::today()->toDateString()) {
+        if ($status === 'active' && $value('effective_to') !== null && $value('effective_to') < (new EntityClock)->today($entity)->toDateString()) {
             $problems[] = 'ended_but_active:status';
         }
 
@@ -221,8 +221,8 @@ final class RegistrationRegister
         $problems = [
             ...$problems,
             ...self::placeProblems(['jurisdiction_id' => $given['jurisdiction_id'] ?? null], null),
-            ...self::dateProblems($given, ['effective_from', 'effective_to'], $existing, mayBeAhead: ['effective_from', 'effective_to']),
-            ...self::dateProblems($given, ['registered_on', 'effective_to'], $existing, mayBeAhead: ['effective_to']),
+            ...self::dateProblems($entity, $given, ['effective_from', 'effective_to'], $existing, mayBeAhead: ['effective_from', 'effective_to']),
+            ...self::dateProblems($entity, $given, ['registered_on', 'effective_to'], $existing, mayBeAhead: ['effective_to']),
             ...$this->authorityProblems($given, $value('authority_id'), $place),
             ...$this->evidenceProblems($entity, $given),
             ...$this->numberProblems($entity, $existing, $value('kind'), $value('number'), $place?->country_code, (bool) $value('group_registration')),

@@ -133,6 +133,7 @@ return [
         'nothing_shows_it_was_met_yet' => 'الالتزام منطبق، ولا يوجد بعدُ دليل مقبول على الوفاء به.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'الالتزام منطبق، ولا يوجد دليل مقبول على الوفاء به، ولا يُعرف له موعد استحقاق.',
         'an_approved_override' => 'أحلّ شخص تقديره محل الحالة المحسوبة، بسبب مذكور وباعتماد.',
+        'nobody_has_worked_it_out_yet' => 'لم تُحدَّد حالته بعد من قاعدته وأدلته.',
     ],
 
     'rule_standing' => [
@@ -305,6 +306,7 @@ return [
         'unverified' => 'لم يقارنه أحد بالنص الرسمي.',
         'unknown' => 'لا شيء مسجَّل عن مصدره ولا عمّن راجعه.',
         'disputed' => 'هناك من يعترض على أن هذا ما يقوله النص الرسمي.',
+        'no_longer_stands' => 'لم يعد النص الرسمي قائمًا: انتهى سريانه أو سُحب قبوله.',
     ],
 
     // What kind of difference it is, once a person has read it.
@@ -598,6 +600,7 @@ return [
         'its_text_has_changed' => 'تغيّر النص الرسمي الذي يستند إليه، ولم يقرر أحد بعد ما يعنيه ذلك.',
         'its_source_was_not_read_in_time' => 'لم يُقرأ المصدر الرسمي الذي يستند إليه في موعده، فقد يكون تغيّر.',
         'its_text_is_disputed' => 'النص الرسمي الذي يستند إليه محل خلاف.',
+        'its_text_no_longer_stands' => 'لم يعد النص الرسمي الذي يستند إليه قائمًا: انتهى سريانه أو سُحب قبوله.',
         'a_rule_somebody_checked' => 'محسوب من قاعدة معتمدة راجع شخص نصها.',
         'a_rule_only_a_machine_checked' => 'محسوب من قاعدة معتمدة لم يُراجَع نصها إلا آليًا.',
         'nobody_checked_its_text' => 'محسوب من قاعدة لم يراجع أحد نصها.',
@@ -687,7 +690,10 @@ return [
         'compliance_review' => 'مراجعة سجل امتثال',
         'guardrail_escalation' => 'البتّ في عملية موقوفة',
         'guardrail_remediation' => 'معالجة ما أوقف عملية',
+        'outward_answer' => 'التأكد من وصول إجراء خارجي',
         'lifecycle_stage' => 'خطوة في تأسيس كيان أو إنهائه',
+        'adviser_review' => 'رأي مطلوب من مستشار خارجي',
+        'adviser_request' => 'الرد على ما طلبه المستشار',
         'general' => 'عمل قانوني آخر',
     ],
     'cadence' => [
@@ -857,6 +863,9 @@ return [
         'already_cancelled' => 'أُلغي هذا العمل.',
         'blocked_states_no_reason' => 'اذكر ما الذي يوقفه.',
         'the_text_is_not_decided_yet' => 'ينتهي هذا العمل بحسم النص الذي تغيّر. افتح النص واحسمه هناك.',
+        'the_person_is_from_outside' => 'هذا الشخص مستشار خارجي. عمل المنشأة يبقى مع أهلها، ويُطلب من المستشار رأيه لا عملها.',
+        'this_stays_with_the_adviser' => 'هذا مطلوب من مستشار بعينه. ولسؤال غيره، اطلب منه ذلك من تكليفه هو.',
+        'this_ends_with_its_answer' => 'ينتهي هذا العمل بالرد عليه. افتحه وردّ عليه هناك.',
         'title_is_blank' => 'اكتب له عنوانًا.',
         'it_did_not_finish' => 'انقطع العمل قبل أن يكتمل.',
     ],

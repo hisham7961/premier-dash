@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Money;
 
+use App\Domain\Support\PeriodName;
 use Brick\Math\BigDecimal;
 use DateTimeInterface;
 
@@ -224,7 +225,9 @@ final class MoneySum
                 'Missing %s exchange rate%s %s.',
                 implode(', ', $currencies),
                 count($currencies) === 1 ? '' : 's',
-                $dates === 1 ? "on {$first}" : "on {$dates} dates between {$first} and {$last}",
+                $dates === 1
+                    ? 'on '.PeriodName::day((string) $first, 'en')
+                    : "on {$dates} dates between ".PeriodName::day((string) $first, 'en').' and '.PeriodName::day((string) $last, 'en'),
             ),
             $this->withoutCurrency === 0 ? null : sprintf(
                 '%d amount%s carr%s no currency code.',
@@ -244,7 +247,9 @@ final class MoneySum
             $dates === 0 ? null : sprintf(
                 'أسعار الصرف الناقصة: %s. %s.',
                 implode('، ', $currencies),
-                $dates === 1 ? "في تاريخ {$first}" : "عدد التواريخ: {$dates}، بين {$first} و{$last}",
+                $dates === 1
+                    ? 'في تاريخ '.PeriodName::day((string) $first, 'ar')
+                    : "عدد التواريخ: {$dates}، بين ".PeriodName::day((string) $first, 'ar').' و'.PeriodName::day((string) $last, 'ar'),
             ),
             $this->withoutCurrency === 0 ? null : sprintf('مبالغ بلا رمز عملة: %d.', $this->withoutCurrency),
         );

@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\LegalRegistrationKind;
 use App\Domain\Legal\Obligations\LicenceRenewals;
 use App\Domain\Legal\Obligations\LicencesOnRecord;
 use App\Domain\Legal\RecordPage;
@@ -41,18 +42,7 @@ final class LicencesInScope
     /** @return array{figure: Metric, companies: array<int, array{expired: int, due: int, not_recorded: int, on_record: int}>} */
     public function of(TowerScope $scope): array
     {
-        $rows = [];
-
-        foreach ($scope->everyone as $entity) {
-            array_push($rows, ...array_filter(
-                $this->rowsOf($entity, $scope),
-                static fn (array $row): bool => $scope->covers($row['place']['id'] ?? null),
-            ));
-        }
-
-        usort($rows, static fn (array $one, array $other): int => [array_search($one['state'], self::ORDER, true), $one['expires_on'] ?? '', $one['id']]
-            <=> [array_search($other['state'], self::ORDER, true), $other['expires_on'] ?? '', $other['id']]);
-
+        $rows = $this->everyOne($scope);
         $companies = [];
 
         foreach ($scope->everybodysIds() as $id) {
@@ -84,6 +74,28 @@ final class LicencesInScope
     }
 
     /**
+     * Every one on record, in the order somebody has to deal with them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function everyOne(TowerScope $scope): array
+    {
+        $rows = [];
+
+        foreach ($scope->everyone as $entity) {
+            array_push($rows, ...array_filter(
+                $this->rowsOf($entity, $scope),
+                static fn (array $row): bool => $scope->covers($row['place']['id'] ?? null),
+            ));
+        }
+
+        usort($rows, static fn (array $one, array $other): int => [array_search($one['state'], self::ORDER, true), $one['expires_on'] ?? '', $one['id']]
+            <=> [array_search($other['state'], self::ORDER, true), $other['expires_on'] ?? '', $other['id']]);
+
+        return $rows;
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $rows
      * @return array{expired: int, due: int, not_recorded: int, on_record: int}
      */
@@ -111,13 +123,13 @@ final class LicencesInScope
             $rows[] = [
                 'id' => (int) $held->id,
                 'kind' => $held->fact_key === LegalFactKey::LICENCE ? 'licence' : 'certificate',
-                'label' => (string) ($value['label'] ?? ''),
+                ...self::called((string) ($value['label'] ?? '')),
                 'number' => $value['number'] ?? null,
                 'authority' => $this->authority($value['authority'] ?? null),
                 'place' => TowerScope::placed($this->placeCalled($value['jurisdiction_code'] ?? null) ?? $entity->jurisdiction),
                 'evidence' => $this->paper($held->evidence_document_id, $scope),
                 ...self::ending(LicencesOnRecord::endOf($held), $today),
-                ...self::whose($entity),
+                ...self::whose($entity, '/activities'),
             ];
         }
 
@@ -132,7 +144,7 @@ final class LicencesInScope
             $rows[] = [
                 'id' => (int) $registration->id,
                 'kind' => 'registration',
-                'label' => (string) $registration->kind,
+                ...self::called((string) $registration->kind, LegalRegistrationKind::isKnown((string) $registration->kind)),
                 'number' => $registration->number,
                 'authority' => $registration->authority === null ? null : [
                     'name' => (string) $registration->authority->name, 'name_ar' => (string) $registration->authority->name_ar,
@@ -140,11 +152,23 @@ final class LicencesInScope
                 'place' => TowerScope::placed($registration->jurisdiction),
                 'evidence' => $this->paper($registration->evidence_document_id, $scope),
                 ...self::ending($registration->effective_to?->toDateString(), $today),
-                ...self::whose($entity),
+                ...self::whose($entity, '/who'),
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * What it is called: as somebody typed it, or by the name a kind of registration has.
+     *
+     * @return array{label: string, label_ar: string}
+     */
+    private static function called(string $as, bool $isKind = false): array
+    {
+        $said = static fn (string $in): string => $isKind ? (string) __('legal_entities.registration_kinds.'.$as, [], $in) : $as;
+
+        return ['label' => $said('en'), 'label_ar' => $said('ar')];
     }
 
     /** @return array{expires_on: ?string, days_left: ?int, state: string} */
@@ -160,12 +184,15 @@ final class LicencesInScope
         }];
     }
 
-    /** @return array{company: array{id: int, name: string, name_ar: string}, link: string} */
-    private static function whose(LegalEntity $entity): array
+    /**
+     * @param  string  $part  the part of the company's page it is kept on
+     * @return array{company: array{id: int, name: string, name_ar: string}, link: string}
+     */
+    private static function whose(LegalEntity $entity, string $part): array
     {
         return [
             'company' => TowerScope::named($entity),
-            'link' => (string) RecordPage::of(RecordPage::about($entity), (int) $entity->id),
+            'link' => (string) RecordPage::of(RecordPage::about($entity).$part, (int) $entity->id),
         ];
     }
 

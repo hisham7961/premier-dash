@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/duties.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../models/sources.dart';
 import '../../../state/app_state.dart';
@@ -44,13 +45,15 @@ class SourcesScreen extends StatelessWidget {
       title: Strings.of(context)('legal.source.title'),
       auth: auth,
       filters: filters,
-      regions: (context, _) => [
+      follows: const {ViewPart.place},
+      regions: (context, subject) => [
         AsyncSection<(Json, Json)>(
           rows: 6,
           panel: true,
-          load: () => bothOf(desk.law.sources(), desk.law.places()),
+          load: () => bothOf(desk.law.sources(subject.view), desk.law.places(subject.view)),
           builder: (context, answers) => _Registry(
             desk: desk,
+            view: subject.view,
             sources: rowsOf(answers.$1['data']),
             worded: mapOf(mapOf(answers.$1['meta'])['worded']),
             places: rowsOf(answers.$2['data']),
@@ -77,12 +80,16 @@ Future<void> _done(BuildContext context, Object answer) {
 class _Registry extends StatelessWidget {
   const _Registry({
     required this.desk,
+    required this.view,
     required this.sources,
     required this.worded,
     required this.places,
   });
 
   final Desk desk;
+
+  /// The place all of it is narrowed to, as the parameters of a request.
+  final Map<String, String> view;
   final List<Json> sources;
 
   /// What a source can be, in words.
@@ -121,8 +128,12 @@ class _Registry extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: StateBlock(
               state: LoadState.empty,
-              title: strings('legal.source.none'),
-              body: strings(known.isEmpty ? 'legal.source.noPlaceBody' : 'legal.source.noneBody'),
+              title: strings(view.isEmpty ? 'legal.source.none' : 'legal.source.noneMatch'),
+              body: strings(switch ((view.isEmpty, known.isEmpty)) {
+                (false, _) => 'legal.view.nothing',
+                (_, true) => 'legal.source.noPlaceBody',
+                _ => 'legal.source.noneBody',
+              }),
             ),
           ),
           if (add != null) ActRow([add], fill: true, done: (answer) => _done(context, answer)),
@@ -131,7 +142,7 @@ class _Registry extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Feed(desk: desk, places: known),
+              _Feed(desk: desk, view: view, places: known),
               _asked(strings),
               _disagreeing(strings),
               _settledEarlier(strings),
@@ -175,7 +186,7 @@ class _Registry extends StatelessWidget {
   Widget _asked(Strings strings) => OptionalPart(
     title: strings('legal.source.asked'),
     note: strings('legal.source.askedIntro'),
-    load: desk.law.askedFor,
+    load: () => desk.law.askedFor(view),
     rows: (context, answer) => [
       for (final row in rowsOf(answer['data']))
         if (mapOrNull(row['source']) case final source?) _toBring(context, strings, row, source),
@@ -221,7 +232,7 @@ class _Registry extends StatelessWidget {
   Widget _disagreeing(Strings strings) => OptionalPart(
     title: strings('legal.source.disagree'),
     note: strings('legal.source.disagreeIntro'),
-    load: desk.law.disagreeing,
+    load: () => desk.law.disagreeing(view),
     rows: (context, answer) {
       final text = Theme.of(context).textTheme;
 
@@ -263,7 +274,7 @@ class _Registry extends StatelessWidget {
   Widget _settledEarlier(Strings strings) => OptionalPart(
     title: strings('legal.source.earlier'),
     note: strings('legal.source.earlierIntro'),
-    load: desk.law.settledEarlier,
+    load: () => desk.law.settledEarlier(view),
     rows: (context, answer) => [
       for (final row in rowsOf(answer['data'])) _earlier(context, strings, row),
     ],
@@ -331,9 +342,10 @@ class _Registry extends StatelessWidget {
 /// Changed texts: those waiting for a person, those announced and not in force yet, and those
 /// settled.
 class _Feed extends StatefulWidget {
-  const _Feed({required this.desk, required this.places});
+  const _Feed({required this.desk, required this.view, required this.places});
 
   final Desk desk;
+  final Map<String, String> view;
   final List<Json> places;
 
   @override
@@ -344,12 +356,12 @@ class _FeedState extends State<_Feed> {
   String _which = 'open';
 
   Future<Json> _ask() {
-    final law = widget.desk.law;
+    final (law, view) = (widget.desk.law, widget.view);
 
     return switch (_which) {
-      'toCome' => law.toCome(),
-      'decided' => law.changes(state: 'all'),
-      _ => law.changes(state: 'open'),
+      'toCome' => law.toCome(view),
+      'decided' => law.changes(state: 'all', view: view),
+      _ => law.changes(state: 'open', view: view),
     };
   }
 

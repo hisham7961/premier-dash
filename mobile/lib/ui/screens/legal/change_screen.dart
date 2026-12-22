@@ -17,6 +17,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'law_pieces.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
 import 'source_pieces.dart';
@@ -424,7 +425,11 @@ class _Change {
           ),
         if (step['decision_note'] case final String note)
           Text(isolated(note), style: _text.bodySmall),
-        if (drafted != null) _quiet(_w('drafted', {'name': named(drafted['version_label'])})),
+        if (drafted != null)
+          LinkText(
+            _w('drafted', {'name': named(drafted['version_label'])}),
+            onTap: () => openRule(context, desk, drafted['id']),
+          ),
         if (text && isAlive && !isRecorded && !isRead) _quiet(_w('afterReading')),
         if (text && isRecorded) ...[
           _quiet(_w('onRecord')),

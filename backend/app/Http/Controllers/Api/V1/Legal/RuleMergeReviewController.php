@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\Rules\RuleMergeReviews;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Models\CountryPack;
 use App\Models\LegalRule;
 use App\Models\LegalRuleMergeReview;
@@ -53,6 +54,7 @@ final class RuleMergeReviewController extends Controller
                 'candidateRule:id,key,obligation_identity,kind,title,title_ar',
                 'raiser:id,name',
                 'decider:id,name',
+                'approval:id,status',
             ])
             ->orderByDesc('id')
             ->get();
@@ -92,7 +94,7 @@ final class RuleMergeReviewController extends Controller
 
         if ($review === null) {
             return response()->json(
-                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems],
+                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 422,
             );
         }
@@ -119,7 +121,7 @@ final class RuleMergeReviewController extends Controller
 
         if ($approval === null) {
             return response()->json(
-                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems],
+                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 422,
             );
         }
@@ -149,7 +151,7 @@ final class RuleMergeReviewController extends Controller
 
         if ($merged === null) {
             return response()->json(
-                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems],
+                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 422,
             );
         }
@@ -186,7 +188,7 @@ final class RuleMergeReviewController extends Controller
 
         if ($rejected === null) {
             return response()->json(
-                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems],
+                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 422,
             );
         }
@@ -210,7 +212,7 @@ final class RuleMergeReviewController extends Controller
 
         if ($withdrawn === null) {
             return response()->json(
-                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems],
+                ['message' => __('legal.rule_merge_review_rejected'), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 422,
             );
         }
@@ -249,6 +251,7 @@ final class RuleMergeReviewController extends Controller
             'raised_by' => $review->raiser?->name,
             'status' => $review->status,
             'approval_id' => $review->approval_id === null ? null : (int) $review->approval_id,
+            'approval' => $review->approval?->only(['id', 'status']),
             'decided_by' => $review->decider?->name,
             'decided_at' => $review->decided_at?->toJSON(),
             'decision_note' => $review->decision_note,

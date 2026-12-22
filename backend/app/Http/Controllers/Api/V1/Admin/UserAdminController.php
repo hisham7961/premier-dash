@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\EffectivePermissions;
 use App\Domain\Access\Escalation;
+use App\Domain\Access\OutsideAccounts;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\TwoFactorPolicy;
@@ -260,7 +261,7 @@ final class UserAdminController extends Controller
             'permission_overrides.*.granted' => ['sometimes', 'boolean'],
         ]);
 
-        if ($refused = $this->wouldEscalate($request->user(), $data, null)) {
+        if ($refused = $this->wouldEscalate($request->user(), $data, null) ?? $this->refuseForAnAdviser(null, $data)) {
             return $refused;
         }
 
@@ -336,7 +337,7 @@ final class UserAdminController extends Controller
      */
     public function setPassword(Request $request, User $user): JsonResponse
     {
-        $policy = PasswordPolicy::current();
+        $policy = PasswordPolicy::for($user);
 
         $data = $request->validate([
             'password' => ['required', ...$policy->rules()],
@@ -483,7 +484,7 @@ final class UserAdminController extends Controller
             return $refused;
         }
 
-        if ($refused = $this->wouldEscalate($request->user(), $data, $user)) {
+        if ($refused = $this->wouldEscalate($request->user(), $data, $user) ?? $this->refuseForAnAdviser($user, $data)) {
             return $refused;
         }
 
@@ -748,6 +749,22 @@ final class UserAdminController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Refuse to give an account from outside the business anything its engagement does not.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function refuseForAnAdviser(?User $subject, array $data): ?JsonResponse
+    {
+        $problem = OutsideAccounts::problemWith($subject, $data, EffectivePermissions::overridesFrom($data['permission_overrides'] ?? []));
+
+        return $problem === null ? null : response()->json([
+            'error' => 'outside_account_'.$problem,
+            'message' => __('legal_advisers.accounts.'.$problem, locale: 'en'),
+            'message_ar' => __('legal_advisers.accounts.'.$problem, locale: 'ar'),
+        ], 422);
     }
 
     /**

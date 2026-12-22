@@ -27,6 +27,7 @@ use App\Domain\Legal\Modules\Controls\ControlVocabulary;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
 use App\Domain\Legal\Modules\Sanctions\SanctionsVocabulary;
+use App\Domain\Legal\Officer\AutonomyCatalogue;
 use App\Domain\Legal\Restore\EntityRestore;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -102,6 +103,8 @@ use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
 use App\Models\LegalEntitySuccession;
+use App\Models\LegalExecutiveRun;
+use App\Models\LegalExecutiveStep;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
@@ -126,7 +129,14 @@ use App\Models\LegalObligationEvaluation;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
 use App\Models\LegalObligationOverride;
+use App\Models\LegalOfficerItem;
+use App\Models\LegalOfficerMandate;
+use App\Models\LegalOfficerProposal;
+use App\Models\LegalOfficerRun;
+use App\Models\LegalOfficerStep;
 use App\Models\LegalOnboarding;
+use App\Models\LegalOutwardAttempt;
+use App\Models\LegalOutwardOutcome;
 use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRestatement;
 use App\Models\LegalRisk;
@@ -345,6 +355,17 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'compliance workflow run' => [ComplianceWorkflowRun::class, 'legal_entity_id'];
         yield 'compliance workflow run step' => [ComplianceWorkflowRunStep::class, 'legal_entity_id'];
         yield 'compliance report definition' => [ComplianceReportDefinition::class, 'legal_entity_id'];
+
+        yield 'leave for the legal officer' => [LegalOfficerMandate::class, 'legal_entity_id'];
+        yield 'turn of the legal officer' => [LegalOfficerRun::class, 'legal_entity_id'];
+        yield 'step of such a turn' => [LegalOfficerStep::class, 'legal_entity_id'];
+        yield 'what a turn read or made' => [LegalOfficerItem::class, 'legal_entity_id'];
+        yield 'suggestion of the legal officer' => [LegalOfficerProposal::class, 'legal_entity_id'];
+        yield 'attempt to do something outside' => [LegalOutwardAttempt::class, 'legal_entity_id'];
+        yield 'something done outside' => [LegalOutwardOutcome::class, 'legal_entity_id'];
+
+        yield 'review by the executives together' => [LegalExecutiveRun::class, 'legal_entity_id'];
+        yield 'step of such a review' => [LegalExecutiveStep::class, 'legal_entity_id'];
 
         yield 'filing' => [LegalFiling::class, 'legal_entity_id'];
         yield 'filing document' => [LegalFilingArtifact::class, 'legal_entity_id'];
@@ -1682,6 +1703,62 @@ final class LegalEntityIsolationTest extends TestCase
         $this->legalCostFor($entity);
         $this->complianceFor($entity);
         $this->filingFor($obligation, $company);
+        $this->officerFor($entity, $obligation);
+        $this->executiveReviewFor($entity);
+    }
+
+    /** The officer's leave, one turn of it with a step, what it read and what it suggested, and one act outside. */
+    private function officerFor(LegalEntity $entity, LegalObligation $obligation): void
+    {
+        $its = ['legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()];
+        $about = ['subject_kind' => 'duty', 'subject_id' => $obligation->id];
+        $digest = str_repeat('a', 64);
+
+        $leave = DB::table('legal_officer_mandates')->insertGetId($its + ['granted_at' => now(), 'operations' => json_encode([AutonomyCatalogue::FOLLOW_DUTIES])]);
+        $run = DB::table('legal_officer_runs')->insertGetId($its + [
+            'legal_officer_mandate_id' => $leave, 'slot' => '2026-06-15', 'cause' => LegalOfficerRun::BY_SCHEDULE, 'profile' => 'legal',
+            'operations' => json_encode([AutonomyCatalogue::FOLLOW_DUTIES]), 'state' => LegalOfficerRun::FINISHED,
+            'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
+        ]);
+        $step = DB::table('legal_officer_steps')->insertGetId($its + [
+            'legal_officer_run_id' => $run, 'step' => 'duties', 'position' => 1, 'operation' => AutonomyCatalogue::FIND_DUTIES_AND_RISKS,
+            'autonomy' => AutonomyCatalogue::AUTONOMOUS, 'state' => LegalOfficerStep::DONE, 'started_at' => now(), 'finished_at' => now(),
+        ]);
+        DB::table('legal_officer_items')->insert([
+            'legal_officer_run_id' => $run, 'legal_officer_step_id' => $step, 'legal_entity_id' => $entity->id,
+            'part' => LegalOfficerItem::READ, 'kind' => 'duty', 'record_id' => $obligation->id, 'created_at' => now(),
+        ]);
+        DB::table('legal_officer_proposals')->insert($its + [
+            'legal_officer_run_id' => $run, 'kind' => LegalOfficerProposal::REMEDY, 'gap' => 'obligation_overdue', 'gap_key' => 'fixture',
+            'legal_obligation_id' => $obligation->id, 'needs_permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+        ]);
+        DB::table('legal_outward_attempts')->insert($its + $about + [
+            'operation' => AutonomyCatalogue::PAY, 'made_by' => LegalOutwardAttempt::BY_A_PERSON, 'state' => LegalOutwardAttempt::BLOCKED,
+            'reasons' => json_encode(['no_connector']), 'attempted_at' => now(),
+        ]);
+        DB::table('legal_outward_outcomes')->insert($its + $about + [
+            'operation' => AutonomyCatalogue::PAY, 'payload_digest' => $digest, 'evidence_sha256' => $digest, 'done_on' => '2026-06-14',
+            'approval_id' => DB::table('approvals')->insertGetId($its + [
+                'operation' => ApprovalOperation::PAYMENT_AUTHORISE, 'scope_kind' => 'legal_entity', 'payload' => '{}', 'payload_digest' => $digest,
+            ]),
+            'evidence_document_id' => LegalDocument::query()->withoutLegalEntityScope()->where('legal_entity_id', $entity->id)->value('id'),
+        ]);
+    }
+
+    /** One review the executives went through, with the step that checked the records. */
+    private function executiveReviewFor(LegalEntity $entity): void
+    {
+        $its = ['legal_entity_id' => $entity->id, 'created_at' => now(), 'updated_at' => now()];
+        $run = DB::table('legal_executive_runs')->insertGetId($its + [
+            'slot' => 'month:2026-06', 'cause' => LegalExecutiveRun::BY_SCHEDULE, 'period_from' => '2026-01-01', 'period_to' => '2026-06-15',
+            'days_ahead' => 90, 'locale' => 'en', 'state' => LegalExecutiveRun::FINISHED, 'conclusion' => LegalExecutiveRun::NOTHING_FOUND,
+            'because' => '[]', 'open' => '[]', 'started_at' => now(), 'seen_at' => now(), 'finished_at' => now(),
+        ]);
+        DB::table('legal_executive_steps')->insert($its + [
+            'legal_executive_run_id' => $run, 'position' => 1, 'step' => 'evidence', 'role' => 'internal_auditor', 'agent_key' => 'fixture',
+            'state' => LegalExecutiveStep::DONE, 'engine' => 'quality_center', 'engine_version' => 'fixture', 'basis' => LegalExecutiveStep::MEASURED,
+            'permissions' => json_encode([Permissions::LEGAL_VIEW]), 'started_at' => now(), 'finished_at' => now(),
+        ]);
     }
 
     /** A verified link from one legal entity to one company, with an entity created for it. */

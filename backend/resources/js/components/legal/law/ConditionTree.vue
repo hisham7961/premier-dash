@@ -1,0 +1,38 @@
+<script setup>
+/*
+ * What a rule asks, or how it was answered, as sentences under sentences. A branch that was not
+ * settled says what was missing.
+ */
+import StatusChip from '../../StatusChip.vue';
+import { isolateFigures } from '../../figureText.js';
+import { ANSWER_TONES } from '../../../lib/legalLaw.js';
+import { said } from '../../../lib/legalDuty.js';
+import { useI18n } from '../../../i18n/index.js';
+
+defineOptions({ name: 'ConditionTree' });
+defineProps({
+    /** `{ text, children }`, with `answer`, `said` and `because` where it was answered. */
+    node: { type: Object, required: true },
+});
+
+const { locale } = useI18n();
+</script>
+
+<template>
+  <div class="node">
+    <p class="node__text">
+      <span>{{ isolateFigures(said(node.text, locale)) }}</span>
+      <StatusChip v-if="node.answer" :tone="ANSWER_TONES[node.answer] ?? 'neutral'" :label="said(node.said, locale)" />
+    </p>
+    <p v-if="node.because && said(node.because, locale)" class="node__because">{{ isolateFigures(said(node.because, locale)) }}</p>
+    <ul v-if="node.children?.length > 0" class="node__under">
+      <li v-for="(child, index) in node.children" :key="index"><ConditionTree :node="child" /></li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.node__text { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
+.node__because { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.node__under { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; padding-inline-start: 14px; list-style: none; border-inline-start: 2px solid var(--border); }
+</style>

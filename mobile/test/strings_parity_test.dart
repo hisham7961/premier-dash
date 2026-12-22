@@ -38,6 +38,81 @@ Set<String> keysOf(String map) {
   ).allMatches(body).map((match) => match.group(1)!).toSet();
 }
 
+/// Every `.dart` file under `lib/`, with its path.
+Map<String, String> sources() => {
+  for (final entity in Directory('lib').listSync(recursive: true))
+    if (entity is File && entity.path.endsWith('.dart')) entity.path: entity.readAsStringSync(),
+};
+
+/// The same files, each followed by the class its own are built on where that one stands in another
+/// file: the helper a page asks for its words with may be written there.
+Map<String, String> sourcesWithTheirBases() {
+  final files = sources();
+  final bases = {
+    for (final source in files.values)
+      for (final base in RegExp(
+        r'^abstract class (\w+)[^{]*\{[\s\S]*?^\}',
+        multiLine: true,
+      ).allMatches(source))
+        base[1]!: base[0]!,
+  };
+
+  return files.map(
+    (path, source) => MapEntry(
+      path,
+      [
+        source,
+        for (final name in {
+          for (final found in RegExp(r'\bextends (\w+)').allMatches(source)) found[1]!,
+        })
+          if (!source.contains('abstract class $name')) ?bases[name],
+      ].join('\n'),
+    ),
+  );
+}
+
+/// The keys one screen asks for: by name, through a helper that adds the first half of the key, or
+/// with a choice written inside it.
+///
+/// A key put together from a code the server sends cannot be read here. Those are held by
+/// `WordsOfCodesTest` on the server, which sees the lists they come from.
+Iterable<String> askedForIn(String source, Set<String> families) sync* {
+  final whole = RegExp(
+    r"\b(?:strings|Strings\.of\(\w+\))(?:\.call|\.plural)?\(\s*'([A-Za-z]\w*(?:\.\w+)+)'",
+  );
+  for (final found in whole.allMatches(source)) {
+    yield found[1]!;
+  }
+
+  final helper = RegExp(
+    r"String (\w+)\(\s*(?:BuildContext \w+,\s*)?String (\w+)[^)]*\)\s*(?:=>|\{\s*return)\s*"
+    r"(?:strings|Strings\.of\(\w+\))(?:\.plural)?\(\s*'([\w.]+)\$\{?(\w+)\}?([\w.]*)'",
+  );
+  for (final found in helper.allMatches(source)) {
+    if (found[2] != found[4]) continue;
+    // One file may define the same name again further down, for another family.
+    final places = [
+      for (final place in RegExp('String ${found[1]}\\(').allMatches(source)) place.start,
+    ];
+    final reach = places.length == 1
+        ? source
+        : source.substring(found.start, places.where((at) => at > found.start).firstOrNull);
+    for (final call in RegExp(
+      "(?<![\\w.])${found[1]}\\(\\s*(?:context,\\s*)?'([\\w.]+)'",
+    ).allMatches(reach)) {
+      yield '${found[3]}${call[1]}${found[5]}';
+    }
+  }
+
+  final chosen = RegExp(r"'((?:[a-z]\w*\.)+[\w.]*)\$\{([^{}\n]*)\}([\w.]*)'");
+  for (final found in chosen.allMatches(source)) {
+    if (!families.contains(found[1]!.split('.').first)) continue;
+    for (final word in RegExp(r"[?:]\s*'([\w.]*)'(?!\s*[\])])").allMatches(found[2]!)) {
+      yield '${found[1]}${word[1]}${found[3]}';
+    }
+  }
+}
+
 void main() {
   late Set<String> english;
   late Set<String> arabic;
@@ -131,13 +206,25 @@ void main() {
     }
   });
 
-  group('counts reach the reader through the formatter', () {
-    /// Every `.dart` file under `lib/`, with its path.
-    Map<String, String> sources() => {
-      for (final entity in Directory('lib').listSync(recursive: true))
-        if (entity is File && entity.path.endsWith('.dart')) entity.path: entity.readAsStringSync(),
-    };
+  test('every phrase a screen asks for has words in both languages', () {
+    final families = {for (final key in english) key.split('.').first};
+    final missing = <String>{};
+    var asked = 0;
 
+    sourcesWithTheirBases().forEach((path, source) {
+      if (path.contains('/l10n/')) return;
+      for (final key in askedForIn(source, families)) {
+        asked++;
+        if (!english.contains(key)) missing.add('$key (en, $path)');
+        if (!arabic.contains(key)) missing.add('$key (ar, $path)');
+      }
+    });
+
+    expect(asked, greaterThan(4000), reason: 'the screens are not being read');
+    expect(missing, isEmpty, reason: 'printed as they are:\n  ${missing.join('\n  ')}');
+  });
+
+  group('counts reach the reader through the formatter', () {
     test('no plural() call hands it a bare interpolation of its own count', () {
       // `Strings.plural` already groups the count and, in Arabic, isolates it: see its own
       // body, which builds `{'n': rendered}`. Thirteen call sites then passed

@@ -139,6 +139,7 @@ return [
         'nothing_shows_it_was_met_yet' => 'The duty applies and nothing accepted shows yet that it was met.',
         'nothing_shows_it_was_met_and_no_date_is_known' => 'The duty applies, nothing accepted shows that it was met, and no due date is known.',
         'an_approved_override' => 'A person replaced the worked-out status, with a reason and an approval.',
+        'nobody_has_worked_it_out_yet' => 'Its status has not been worked out from its rule and its evidence yet.',
     ],
 
     'rule_standing' => [
@@ -314,6 +315,7 @@ return [
         'unverified' => 'Nobody has compared it with the official text.',
         'unknown' => 'Nothing is recorded about where it came from or whether anybody checked it.',
         'disputed' => 'Somebody disputes that this is what the official text says.',
+        'no_longer_stands' => 'The official text no longer stands: it ran out, or its acceptance was taken back.',
     ],
 
     // What kind of difference it is, once a person has read it.
@@ -607,6 +609,7 @@ return [
         'its_text_has_changed' => 'The official text behind it has changed, and nobody has decided what that means yet.',
         'its_source_was_not_read_in_time' => 'The official source behind it was not read in time, so it may have changed.',
         'its_text_is_disputed' => 'The official text behind it is disputed.',
+        'its_text_no_longer_stands' => 'The official text behind it no longer stands: it ran out, or its acceptance was taken back.',
         'a_rule_somebody_checked' => 'Worked out from an approved rule whose text a person checked.',
         'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',
@@ -697,7 +700,10 @@ return [
         'compliance_review' => 'Review a compliance record',
         'guardrail_escalation' => 'Answer for an operation that was held',
         'guardrail_remediation' => 'Put right what stopped an operation',
+        'outward_answer' => 'Find out whether it arrived',
         'lifecycle_stage' => 'Take a step in forming or closing an entity',
+        'adviser_review' => 'Give a verdict as an outside adviser',
+        'adviser_request' => 'Answer what an adviser asked for',
         'general' => 'Other legal work',
     ],
     'cadence' => [
@@ -867,6 +873,9 @@ return [
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
         'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
+        'the_person_is_from_outside' => 'That person is an outside adviser. The business\'s own work stays with its own people; ask an adviser for a verdict instead.',
+        'this_stays_with_the_adviser' => 'This was asked of one adviser. To ask another, ask them from their own engagement.',
+        'this_ends_with_its_answer' => 'This work ends when it is answered. Open it and answer there.',
         'title_is_blank' => 'Give it a title.',
         'it_did_not_finish' => 'It was cut off before it finished.',
     ],

@@ -36,6 +36,7 @@ final class TaskClass
         'the question\'s vocabulary' => 'مفردات السؤال',
         'the record the reader is looking at' => 'السجل المعروض أمام القارئ',
         'the question\'s vocabulary and the record the reader is looking at' => 'مفردات السؤال والسجل المعروض أمام القارئ',
+        'the step of a review this was asked for' => 'خطوة المراجعة التي طُلب شرحها',
         'nothing in the question placed it' => 'لا شيء في السؤال يحدّد موضعه',
         'the specialist for this question needs a permission the reader does not hold' => 'المختص بهذا السؤال يحتاج صلاحية لا يملكها القارئ',
     ];

@@ -67,6 +67,34 @@ return [
         'added_not_certified' => 'On the list. None of its law is in force here.',
     ],
 
+    'level' => [
+        'country' => 'Country',
+        'federal' => 'Federal level',
+        'state' => 'State',
+        'province' => 'Province',
+        'emirate' => 'Emirate',
+        'governorate' => 'Governorate',
+        'region' => 'Region',
+        'free_zone' => 'Free zone',
+        'municipality' => 'City or municipality',
+        'local' => 'Local district',
+        'economic_bloc' => 'Group of countries',
+    ],
+
+    'authority' => [
+        'tax' => 'Tax authority',
+        'registrar' => 'Register of companies',
+        'ministry' => 'Ministry',
+        'customs' => 'Customs',
+        'labor' => 'Labour authority',
+        'regulator' => 'Regulator',
+        'court' => 'Court',
+        'municipality' => 'Municipality',
+        'central_bank' => 'Central bank',
+        'statistics' => 'Statistics office',
+        'other' => 'Another authority',
+    ],
+
     'step' => [
         'written' => 'Written',
         'claimed' => 'Somebody answers for it',
@@ -87,7 +115,7 @@ return [
         'claimed' => 'A model wrote this. Read it against its text, then answer for it or leave it as it is.',
         'cited' => 'Name the accepted text it rests on.',
         'dated' => 'Give the day it takes effect.',
-        'tested' => 'One of its cases does not come out as expected. Put the rule or the case right.',
+        'tested' => 'It needs at least one case, and every case has to come out as its text says.',
         'filled' => 'Write its first rule.',
         'tried_out' => 'Try the whole version out. It cannot be approved before that.',
         'reviewed' => 'Read it against its text and mark it as checked.',
@@ -114,6 +142,14 @@ return [
     ],
 
     // The kinds of answer a question may have.
+    'unit' => [
+        'percent' => 'Percent',
+        'days' => 'Days',
+        'months' => 'Months',
+        'years' => 'Years',
+        'count' => 'How many',
+    ],
+
     'type' => [
         'decimal' => 'A figure',
         'integer' => 'A whole number',
@@ -197,7 +233,7 @@ return [
     'field' => [
         'tax' => 'Tax',
         'scope' => 'What it covers',
-        'evidence' => 'Papers it asks for',
+        'evidence' => 'Documents it asks for',
         'restriction' => 'Limited by',
         'amount' => 'Amount',
         'unit' => 'Counted in',
@@ -449,6 +485,62 @@ return [
         'or' => ' or ',
         'and_more' => '{1} and one more|[2,*] and :count more',
     ],
+    'file_is_a_draft' => 'What a file brings in is a draft. Nobody here has approved it.',
+
+    // The conditions a writer can choose from.
+    'operator' => [
+        'all' => 'All of these hold',
+        'any' => 'At least one of these holds',
+        'not' => 'This does not hold',
+        'always' => 'No condition',
+        'compare' => 'Compared with a value',
+        'in' => 'One of a list',
+        'known' => 'Anything on record',
+        'any_in' => 'At least one of its values is in a list',
+        'all_in' => 'Every one of its values is in a list',
+        'any_ranked_in' => 'Of the largest or smallest, at least one is in a list',
+        'all_ranked_in' => 'Of the largest or smallest, every one is in a list',
+    ],
+    'comparison' => [
+        '=' => 'is',
+        '!=' => 'is anything but',
+        '<' => 'is less than',
+        '<=' => 'is at most',
+        '>' => 'is more than',
+        '>=' => 'is at least',
+    ],
+    'comparison_of_days' => [
+        '=' => 'is on',
+        '!=' => 'is any day but',
+        '<' => 'is before',
+        '<=' => 'is on or before',
+        '>' => 'is after',
+        '>=' => 'is on or after',
+    ],
+
+    'cross_border_answer' => [
+        'supplier_country' => 'In the country of the supplier',
+        'customer_country' => 'In the country of the customer',
+        'dispatch_country' => 'Where the goods leave from',
+        'destination_country' => 'Where the goods go to',
+        'document_required' => 'A document is needed',
+        'restricted' => 'Restricted',
+        'prohibited' => 'Prohibited',
+        'no_formality' => 'Nothing extra is needed',
+        'exposure_indicated' => 'It points to a taxable presence',
+        'no_exposure' => 'It points to no taxable presence',
+        'permitted' => 'It may leave',
+        'permitted_with_safeguards' => 'It may leave with safeguards',
+        'documentation_required' => 'A file is required',
+        'no_documentation_required' => 'No file is required',
+        'residence_indicated' => 'It points to residence',
+        'no_residence_indicated' => 'It points to no residence',
+        'nexus_indicated' => 'It points to tax owed there',
+        'no_nexus_indicated' => 'It points to no tax owed there',
+        'entitlement_indicated' => 'It points to the treaty rate',
+        'no_entitlement_indicated' => 'It points to no treaty rate',
+    ],
+
     'order_end' => ['highest' => 'largest', 'lowest' => 'smallest'],
 
     // Why one condition came out as it did, about this entity on that day.
@@ -539,7 +631,7 @@ return [
         'ends_before_it_starts' => 'The last day comes before the first.',
         'dated_by_is_not_for_this_kind' => 'Only a return, a registration limit or a duty after an event is given a last day by another rule.',
         'already_taken:key' => 'This pack already has a rule with that key.',
-        'already_taken:version_label' => 'The pack already has a version with that name.',
+        'already_taken:version_label' => 'There is already a version with that name.',
         'already_taken:code' => 'A place with that code is already on record.',
         'already_taken' => 'Something with that name is already on record.',
         'already_covered' => 'This place already has a pack for that subject.',
@@ -561,6 +653,7 @@ return [
         'not_reachable_without_an_approval' => 'Putting it in force needs an approval.',
         'status_is_not_set_by_hand' => 'Its standing follows from what was done to it and is not typed in.',
         'coverage_is_not_set_by_hand' => 'What is covered follows from the packs in force and is not typed in.',
+        'has_no_case_to_pass' => 'Nobody has written a case for it yet. Write at least one: what is on record, and what its text says should come of it.',
         'a_case_fails' => 'One of its own cases does not come out as expected. Put the rule or the case right first.',
         'unknown:kind' => 'Choose what it is from the list.',
         'unknown:topic' => 'Choose the subject from the list.',

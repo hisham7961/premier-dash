@@ -37,7 +37,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 final class LegalDocumentView
 {
     /** Everything a row reads; the presenter queries for nothing itself. */
-    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
+    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity'];
 
     /** Opening the same page again within this long is one viewing of it. */
     private const ONE_VIEWING_MINUTES = 10;
@@ -79,6 +79,15 @@ final class LegalDocumentView
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
         return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
+    }
+
+    /**
+     * Whether this reader could take the file away themselves, which is what handing it to somebody
+     * else costs.
+     */
+    public function mayHandOn(LegalDocument $document, User $reader): bool
+    {
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files;
     }
 
     /** @return array<string, mixed> */
@@ -124,6 +133,7 @@ final class LegalDocumentView
             ],
             ...$this->decisions($document, $disclosure),
             'version_chain' => $this->chain($document),
+            ...$this->redactions($document, $disclosure),
             'readings' => $readings->map($disclosure->reading(...))->all(),
             'values' => $this->values($document, $disclosure),
             'clauses' => $latest === null ? [] : $this->clauses($document, $latest, $disclosure),
@@ -196,6 +206,40 @@ final class LegalDocumentView
         return [
             'retirement' => $retired === null ? null : $disclosure->decision($retired),
             'past_holds' => array_reverse($past),
+        ];
+    }
+
+    /**
+     * What it was made from by taking passages out, and the copies made from it the same way. What was
+     * taken out is on record nowhere, only how much and of what kind.
+     *
+     * @return array{redacted_from: array<string, mixed>|null, redacted_copies: list<array<string, mixed>>, may_be_redacted: bool}
+     */
+    private function redactions(LegalDocument $document, DocumentDisclosure $disclosure): array
+    {
+        // Null as well where the source is one this reader may not know of.
+        $source = $document->redacted_from_id === null ? null : $document->redactedFrom()->with('attachment')->first();
+        $what = (array) $document->redaction;
+
+        return [
+            'redacted_from' => $document->redacted_from_id === null ? null : [
+                'document' => $source === null || ! $this->reaches($source) ? null : [
+                    'id' => (int) $source->id, 'title' => $source->title, 'title_ar' => $source->title_ar, 'version' => (int) $source->version,
+                ],
+                'sha256' => $document->redacted_from_sha256,
+                'passages' => (int) ($what['passages'] ?? 0),
+                'places' => (int) ($what['places'] ?? 0),
+                'kinds' => array_map(static fn (string $kind, int $count): array => [
+                    'key' => $kind, 'count' => $count, ...Words::name(RoomView::WORDS.'.redacted.kinds.'.$kind),
+                ], array_keys((array) ($what['kinds'] ?? [])), array_values((array) ($what['kinds'] ?? []))),
+                'reason' => $what['reason'] ?? null,
+            ],
+            'redacted_copies' => $document->redactedCopies()->with('attachment')->orderByDesc('id')->get()
+                ->filter(fn (LegalDocument $copy): bool => $this->reaches($copy))
+                ->map(static fn (LegalDocument $copy): array => [
+                    'id' => (int) $copy->id, 'title' => $copy->title, 'title_ar' => $copy->title_ar, 'made_at' => $copy->created_at?->toIso8601String(),
+                ])->values()->all(),
+            'may_be_redacted' => $disclosure->files && ! $document->bytesAreGone(),
         ];
     }
 

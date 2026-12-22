@@ -94,7 +94,7 @@ export function formatBucket(value, grain, locale = 'en', { long = false } = {})
 }
 
 /** 13 Dec 2026, 15:04 */
-export function formatDateTime(value, locale = 'en') {
+export function formatDateTime(value, locale = 'en', zone = TZ) {
     if (!value) return '—';
     return dtf(locale, {
         day: '2-digit',
@@ -103,7 +103,7 @@ export function formatDateTime(value, locale = 'en') {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
-    }).format(new Date(value));
+    }, zone).format(new Date(value));
 }
 
 /** 15:04 — used where the date is already obvious from context. */

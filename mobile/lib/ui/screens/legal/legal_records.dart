@@ -25,22 +25,29 @@ import 'decision_screen.dart';
 import 'document_screen.dart';
 import 'duty_screen.dart';
 import 'entity_access_screen.dart';
+import 'expansion_study_screen.dart';
 import 'filing_screen.dart';
 import 'guardrail_decision_screen.dart';
 import 'guardrail_pieces.dart';
 import 'guardrail_policy_screen.dart';
 import 'inbox_screen.dart';
+import 'jurisdiction_screen.dart';
 import 'legal_modules.dart';
 import 'letter_screen.dart';
 import 'monitoring_screen.dart';
 import 'of_entity.dart';
+import 'pack_screen.dart';
 import 'paper_pieces.dart';
 import 'pricing_file_screen.dart';
 import 'product_cases_screen.dart';
 import 'product_file_screen.dart';
 import 'product_markets_screen.dart';
 import 'risk_screen.dart';
+import 'risks_screen.dart';
+import 'rule_version_screen.dart';
+import 'scenario_screen.dart';
 import 'source_screen.dart';
+import 'status_screen.dart';
 import 'tax_alternatives_screen.dart';
 import 'tax_matters_screen.dart';
 import 'tax_reconciliation_screen.dart';
@@ -87,6 +94,19 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
   }
   if (asked('request') case final request? when address.path == LegalModule.approvals.address) {
     return ApprovalsScreen(auth: auth, filters: filters, request: request);
+  }
+
+  // A list that opens on the part of it a figure counted.
+  Map<String, String> only(List<String> names) => {
+    for (final name in names) name: ?address.queryParameters[name],
+  };
+  if (only(const ['status', 'topic', 'due']) case final part
+      when part.isNotEmpty && address.path == LegalModule.status.address) {
+    return StatusScreen(auth: auth, filters: filters, only: part);
+  }
+  if (only(const ['severity', 'likelihood', 'determination']) case final part
+      when part.isNotEmpty && address.path == LegalModule.risks.address) {
+    return RisksScreen(auth: auth, filters: filters, only: part);
   }
 
   // What was looked at belongs to one entity, so without its number there is only the list.
@@ -144,6 +164,9 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
 
   return switch (match[1]) {
     '/legal/status' => DutyScreen(desk: desk, id: id),
+    '/legal/jurisdictions' => JurisdictionScreen(auth: auth, filters: filters, id: id),
+    '/legal/rules/packs' => PackScreen(desk: desk, id: id, version: asked('version')),
+    '/legal/rules/versions' => RuleVersionScreen(desk: desk, id: id),
     '/legal/sources' => SourceScreen(desk: desk, id: id),
     '/legal/sources/changes' => ChangeScreen(desk: desk, id: id),
     '/legal/closing' => ClosingPeriodScreen(
@@ -197,6 +220,8 @@ Widget? legalRecord(Uri address, AuthController auth, FiltersController filters)
       LegalModule.correspondence,
       (desk) => LetterScreen(desk: desk, id: id),
     ),
+    '/legal/expansion' => ExpansionStudyScreen(auth: auth, filters: filters, id: id),
+    '/legal/simulator' => ScenarioScreen(auth: auth, filters: filters, id: id),
     '/legal/guardrails/decisions' => GuardrailDecisionScreen(desk: guards, id: id),
     '/legal/guardrails/policies' => GuardrailPolicyScreen(desk: guards, id: id),
     _ => complianceAt(address, auth: auth, filters: filters),

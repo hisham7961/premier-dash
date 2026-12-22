@@ -4,11 +4,13 @@
  * they were asked to step in on.
  *
  * It keeps nothing of its own. A decision is taken on the approvals page and a duty is answered on
- * its own; only a piece of work is started, stopped and finished from here.
+ * its own; only a piece of work is started, stopped and finished from here. What they were told
+ * about the center and have not read stands beneath it.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
+import CenterAlerts from '../../components/legal/work/CenterAlerts.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
 import FilterBar from '../../components/legal/FilterBar.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -43,6 +45,7 @@ const { filters, answer } = list;
 
 const items = computed(() => answer.value?.data ?? []);
 const meta = computed(() => answer.value?.meta);
+watch(meta, () => auth.heardWaiting(meta.value?.waiting));
 const whose = computed(() => filters.value.entity === '' && list.entities.value.length > 0);
 
 const lines = computed(() => DUE_STATES.filter((code) => meta.value.counts[code] > 0)
@@ -163,6 +166,8 @@ const refusedOn = (item) => (doing.value?.item.key === item.key && !asking('done
         <ListNotes :notes="cut" />
       </div>
     </ResourceState>
+
+    <CenterAlerts v-if="meta?.alerts?.unread > 0" :alerts="meta.alerts" @changed="list.resource.load()" />
 
     <RecurringWork :entity="filters.entity" :may-write="auth.can('legal.manage_obligations')" />
 

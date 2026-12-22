@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Domain\Legal\Fetch\SourceFetcher;
 use App\Domain\Legal\SourceRegistry;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalSource;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,23 +39,24 @@ use Throwable;
  * and then record one row describing the third attempt. The scan brings the source back round on its
  * own cadence, and `consecutive_failures` is what turns repeated failure into `unreachable`.
  *
- * The `default` queue, because this is general-purpose work with no account to lane it by: the sync
- * lanes belong to one Odoo connection each, and a gazette belongs to a country.
+ * On the legal queue, which has workers of its own: the sync lanes belong to one Odoo connection each,
+ * and a gazette belongs to a country.
  */
-class CheckLegalSource implements ShouldBeUnique, ShouldQueue
+class CheckLegalSource implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> Not tried again by the queue: the next hourly look asks for the page anew. */
+    public array $backoff = [];
 
     /** Generous beside the fetcher's own per-request timeout, because a chain of redirects pays it per hop. */
     public int $timeout = 180;
 
     public function __construct(public readonly int $sourceId)
     {
-        // The only general-purpose queue a Horizon supervisor reads. A job on a queue no supervisor
-        // reads neither runs nor fails, which `QueueNameTest` exists to catch.
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     /** One check in flight per source. A second scheduled scan must not double-fetch an authority. */

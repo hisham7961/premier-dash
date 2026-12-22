@@ -8,6 +8,7 @@ use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Support\Redactor;
 use App\Models\Company;
 use App\Models\OdooConnection;
@@ -103,7 +104,8 @@ final class CompletenessVerifier
             try {
                 $capability = $discovery->ensure($step['model']);
             } catch (OdooException $e) {
-                $rows[] = SyncCompletenessCheck::create([...$base, 'status' => $e instanceof OdooPermissionException ? 'access_restricted' : 'unverifiable',
+                $refused = ModelRegistry::mayBeLeftOut($step['model']) ? 'unavailable' : 'access_restricted';
+                $rows[] = SyncCompletenessCheck::create([...$base, 'status' => $e instanceof OdooPermissionException ? $refused : 'unverifiable',
                     'local_count' => $this->localCount($table), 'note' => Redactor::string(mb_substr($e->getMessage(), 0, 280))]);
 
                 continue;
@@ -117,15 +119,28 @@ final class CompletenessVerifier
             }
 
             if (! $capability->readable) {
-                $rows[] = SyncCompletenessCheck::create([...$base, 'status' => 'access_restricted', 'local_count' => $this->localCount($table),
+                // What the account may do without is not there, rather than kept from it.
+                $rows[] = SyncCompletenessCheck::create([...$base, 'local_count' => $this->localCount($table),
+                    'status' => ModelRegistry::mayBeLeftOut($step['model']) ? 'unavailable' : 'access_restricted',
                     'note' => 'The integration user cannot read this model.']);
+
+                continue;
+            }
+
+            if (ModelRegistry::mayBeLeftOut($step['model']) && $capability->obstacle() !== null) {
+                $rows[] = SyncCompletenessCheck::create([...$base, 'status' => 'unavailable', 'local_count' => $this->localCount($table),
+                    'note' => 'Odoo does not offer: '.implode(', ', $capability->requiredButMissing()).'.']);
 
                 continue;
             }
 
             $rows[] = $this->compare($base, $step, $table, $step['domain'], $companyOdooIds, null, $compareIds, $liveSince, $running);
 
-            $field = $capability->fields['company_id'] ?? null;
+            // A model whose own company says something else than whose record it is (the company of
+            // whoever attached a file) is compared as a whole only.
+            $field = (ModelRegistry::get($step['model'])['company_field'] ?? null) === null
+                ? null
+                : ($capability->fields['company_id'] ?? null);
             $scalarCompany = is_array($field) && ($field['type'] ?? null) === 'many2one';
 
             if ($perCompany && $scalarCompany && $step['key'] !== 'companies' && Schema::hasColumn($table, 'company_id') && $companies->count() > 1) {

@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityAccessDesk;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -97,7 +98,7 @@ final class LegalEntityAccessController extends Controller
         return response()->json(['data' => $this->grant($grant->load(LegalEntityAccessDesk::SHOWN_WITH), $by)], 201);
     }
 
-    public function revoke(Request $request, LegalEntity $entity, int $grant): JsonResponse
+    public function revoke(Request $request, LegalEntity $entity, int $grant, EngagementDesk $engagements): JsonResponse
     {
         // Before the reason is looked at. "You left out the reason" about somebody else's grant
         // would say that there is one.
@@ -109,7 +110,10 @@ final class LegalEntityAccessController extends Controller
         /** @var User $by */
         $by = $request->user();
 
-        [$ended, $problems] = $this->desk->takeBack($by, $row, $asked['reason']);
+        // An engagement ends with everything asked under it, whichever page it is ended on.
+        [$ended, $problems] = $row->isAnEngagement()
+            ? $engagements->end($by, $row, $asked['reason'])
+            : $this->desk->takeBack($by, $row, $asked['reason']);
 
         if ($ended === null) {
             return $this->refused($problems);

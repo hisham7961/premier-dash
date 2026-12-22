@@ -26,6 +26,8 @@ return [
         'entities' => 'Entities',
         'governance' => 'Governance',
         'onboarding' => 'Add a company',
+        'jurisdictions' => 'Countries & places',
+        'rules' => 'Rules',
         'sources' => 'Official sources',
         'taxPosition' => 'Tax position',
         'otherTaxes' => 'Other taxes',
@@ -51,6 +53,10 @@ return [
         'inbox' => 'My work',
         'approvals' => 'Approvals',
         'monitoring' => 'Monitoring',
+        'workspace' => 'Legal assistant',
+        'officer' => 'Legal officer',
+        'advisors' => 'Advisers',
+        'dataRoom' => 'Data rooms',
         'settings' => 'Center settings',
         'guardrails' => 'Guardrails',
     ],
@@ -78,7 +84,7 @@ return [
         'official_forms' => [
             'name' => 'The authority’s own form',
             'who' => 'Somebody who records the form or the taxonomy as the authority published it, and a second person who approves it.',
-            'until_then' => 'A filing can be planned and its papers gathered. No form is filled in.',
+            'until_then' => 'A filing can be planned and its documents gathered. No form is filled in.',
         ],
         'qualified_review' => [
             'name' => 'A qualified person’s judgement',
@@ -91,7 +97,7 @@ return [
             'until_then' => 'A change in the text is noticed only when somebody records it.',
         ],
         'authority_papers' => [
-            'name' => 'The paper the authority issued',
+            'name' => 'The document the authority issued',
             'who' => 'Whoever applied to the authority, by adding its certificate, licence or receipt.',
             'until_then' => 'It is shown as asked for, and never as granted.',
         ],
@@ -138,7 +144,7 @@ return [
         'language_model' => [
             'name' => 'A language model',
             'who' => 'Whoever administers the assistant, with a provider’s key and a spending limit.',
-            'until_then' => 'Papers and changed texts are read by a person. Nothing is put into plain words.',
+            'until_then' => 'Documents and changed texts are read by a person. Nothing is put into plain words.',
         ],
         'odoo_account' => [
             'name' => 'An Odoo account that has been read once in full',
@@ -149,6 +155,16 @@ return [
             'name' => 'A mail service',
             'who' => 'Whoever runs the company’s mail. None is supplied.',
             'until_then' => 'Letters are the ones somebody adds. No mailbox is read.',
+        ],
+        'outgoing_mail' => [
+            'name' => 'A service that sends mail',
+            'who' => 'Whoever runs the company’s mail. None is supplied.',
+            'until_then' => 'An invitation and the link to a room are passed on by whoever makes them. The platform sends neither.',
+        ],
+        'professional_register' => [
+            'name' => 'A professional body’s register',
+            'who' => 'The body that licenses accountants or lawyers in the place, where it lets its register be asked.',
+            'until_then' => 'A licence is recorded as somebody here was shown it. The body that issued it was not asked.',
         ],
     ],
 

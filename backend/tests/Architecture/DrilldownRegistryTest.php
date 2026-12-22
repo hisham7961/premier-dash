@@ -31,6 +31,14 @@ use Tests\TestCase;
  */
 final class DrilldownRegistryTest extends TestCase
 {
+    /**
+     * The records of the Legal Center are this platform's own. No metric counts them, because the
+     * metric registry is about the mirror, so only the legal reports can name them.
+     */
+    private const NAMED_BY_REPORTS_ALONE = [
+        'legal-obligations', 'legal-documents', 'legal-rule-versions', 'legal-cases', 'legal-filings',
+    ];
+
     #[Test]
     public function every_metric_that_offers_a_drilldown_names_a_registered_target(): void
     {
@@ -97,11 +105,11 @@ final class DrilldownRegistryTest extends TestCase
             }
         }
 
-        $onlyReports = array_diff_key($fromReports, $fromMetrics);
+        $onlyReports = array_keys(array_diff_key($fromReports, $fromMetrics));
 
-        self::assertSame(
-            [],
-            array_keys($onlyReports),
+        self::assertEqualsCanonicalizing(
+            self::NAMED_BY_REPORTS_ALONE,
+            $onlyReports,
             'reports open into targets no metric names, which is how the two spellings diverged before',
         );
     }
@@ -224,7 +232,7 @@ final class DrilldownRegistryTest extends TestCase
         $words = [
             1 => 'One', 2 => 'Two', 3 => 'Three', 4 => 'Four', 5 => 'Five', 6 => 'Six',
             7 => 'Seven', 8 => 'Eight', 9 => 'Nine', 10 => 'Ten', 11 => 'Eleven', 12 => 'Twelve',
-            13 => 'Thirteen', 14 => 'Fourteen', 15 => 'Fifteen', 16 => 'Sixteen',
+            13 => 'Thirteen', 14 => 'Fourteen', 15 => 'Fifteen', 16 => 'Sixteen', 17 => 'Seventeen',
         ];
 
         self::assertArrayHasKey(

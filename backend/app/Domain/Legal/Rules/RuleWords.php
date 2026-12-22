@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
@@ -170,6 +171,13 @@ final class RuleWords
                 'source' => ['code' => (string) ($spec['source'] ?? ''), ...self::say('source.'.($spec['source'] ?? ''))],
                 'reads' => ['code' => (string) ($spec['reads'] ?? RuleInputs::READS_ONE), ...self::say('reads.'.($spec['reads'] ?? RuleInputs::READS_ONE))],
                 'unit' => $spec['unit'] ?? null,
+                'unit_name' => is_string($spec['unit'] ?? null) ? self::unit($spec['unit']) : null,
+                'order_unit' => $spec['order_unit'] ?? null,
+                'order_unit_name' => is_string($spec['order_unit'] ?? null) ? self::unit($spec['order_unit']) : null,
+                // What it can say, where the rule closes the list.
+                'values' => array_map(static fn (string $value): array => ['code' => $value, ...self::value($value, $spec)], array_values((array) ($spec['values'] ?? []))),
+                // Whether somebody trying the rule may say that a list they give is the whole of it.
+                'may_be_whole' => SetCompleteness::claimable((string) ($spec['source'] ?? ''), SetCompleteness::THE_CALLER_STATES_IT_IS_THE_WHOLE_LIST),
                 'is_protected' => ProtectedEvidence::isProtected($spec),
             ];
         }
@@ -228,7 +236,7 @@ final class RuleWords
     }
 
     /** @return array{en: string, ar: string} */
-    private static function fact(string $key, string $type): array
+    public static function fact(string $key, string $type): array
     {
         $what = ['en' => (string) __('legal_entities.asked.'.$key, [], 'en'), 'ar' => (string) __('legal_entities.asked.'.$key, [], 'ar')];
         $field = FactEvidence::fieldRead($key, $type)
@@ -412,6 +420,10 @@ final class RuleWords
             return self::figure($value, $outcome['unit']);
         }
 
+        if ($field === 'answer' && is_string($value) && in_array($value, array_merge(...array_values(CrossBorderVocabulary::ANSWERS)), true)) {
+            return self::say('cross_border_answer.'.$value);
+        }
+
         if ($field === 'most_held_from_abroad') {
             return self::figure($value, 'percent');
         }
@@ -563,10 +575,14 @@ final class RuleWords
         return ['en' => $on->locale('en')->isoFormat('MMMM'), 'ar' => $on->locale('ar')->isoFormat('MMMM')];
     }
 
-    /** @return array{en: string, ar: string} */
-    private static function unit(string $unit): array
+    /**
+     * What a figure is counted in: a currency by its own code, and anything else by its name.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function unit(string $unit): array
     {
-        return str_starts_with($unit, 'currency:') ? self::same(substr($unit, 9)) : self::same($unit === 'percent' ? '%' : $unit);
+        return str_starts_with($unit, 'currency:') ? self::same(substr($unit, 9)) : self::say('unit.'.$unit);
     }
 
     /** @return array{en: string, ar: string} */

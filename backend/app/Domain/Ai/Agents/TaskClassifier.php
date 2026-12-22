@@ -467,8 +467,10 @@ final class TaskClassifier
 
         // An explicit task word wins: "give me a tax report" is a report, and "check last
         // month's margin" is an audit, whatever topic vocabulary sits beside it.
-        $task = $explicit ?? $topic ?? $subject ?? 'unclassified';
+        $task = $about?->task ?? $explicit ?? $topic ?? $subject ?? 'unclassified';
         $why = match (true) {
+            // A review asks each executive for their own step, whatever words it is asked in.
+            $about?->task !== null => 'the step of a review this was asked for',
             $explicit !== null => 'the question names the task',
             $topic !== null => 'the question\'s vocabulary',
             $subject !== null => 'the record the reader is looking at',
@@ -477,7 +479,7 @@ final class TaskClassifier
 
         // A topic that the subject screen agrees with is reported as both, because that is the
         // case the owner is most likely to be looking at in the execution history.
-        if ($explicit === null && $topic !== null && $subject === $topic) {
+        if ($about?->task === null && $explicit === null && $topic !== null && $subject === $topic) {
             $why = 'the question\'s vocabulary and the record the reader is looking at';
         }
 

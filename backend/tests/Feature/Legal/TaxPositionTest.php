@@ -8,10 +8,12 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Simulation\ChargeBasis;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
+use App\Domain\Legal\Tax\TaxType;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -224,6 +226,29 @@ final class TaxPositionTest extends TestCase
         self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $position['figures']['tax_estimated']->reason);
         self::assertStringContainsString('names no jurisdiction', (string) $position['figures']['tax_estimated']->detail);
         self::assertSame([], $position['basis']['rules_ambiguous']);
+    }
+
+    /** The same tax, charged on goods as they come in. It is no rate on what is sold here. */
+    #[Test]
+    public function the_rate_charged_at_the_border_does_not_compete_with_the_one_on_a_sale(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $this->rateRule('5', publish: false);
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '7', 'unit' => 'percent', 'tax' => TaxType::VAT, 'basis' => ChargeBasis::CUSTOMS_VALUE_AND_DUTY],
+            key: 'vat.on_import',
+            packCode: 'AE.vat',
+        );
+
+        $estimated = $this->position($entity)['figures']['tax_estimated'];
+
+        self::assertSame([Metric::ESTIMATED, '50.000'], [$estimated->state, $estimated->decimal()]);
+        self::assertSame(['vat.standard'], array_column($estimated->meta['rates'], 'rule_key'));
     }
 
     /**
@@ -658,7 +683,7 @@ final class TaxPositionTest extends TestCase
 
         foreach (['sales_base', 'base_at_a_decided_rate', 'base_without_a_decided_rate', 'tax_estimated'] as $name) {
             self::assertStringEndsWith(
-                'Missing XAF, XOF, XPF exchange rates on 3 dates between 2026-02-10 and 2026-03-03.',
+                'Missing XAF, XOF, XPF exchange rates on 3 dates between 10 February 2026 and 3 March 2026.',
                 (string) $figures[$name]->detail,
                 $name,
             );

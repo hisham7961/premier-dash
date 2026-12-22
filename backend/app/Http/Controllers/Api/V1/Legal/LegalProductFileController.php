@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Products\ProductClaims;
 use App\Domain\Legal\Products\ProductComposition;
 use App\Domain\Legal\Products\ProductFiles;
@@ -36,7 +37,7 @@ final class LegalProductFileController extends Controller
 {
     private const CATALOGUE = 'legal_products';
 
-    public function __construct(private readonly ProductFileView $view) {}
+    public function __construct(private readonly ProductFileView $view, private readonly EntityClock $clock) {}
 
     /** Open a file, or answer with the one already open for this product, market and role. */
     public function store(Request $request, Product $product, ProductFiles $files): JsonResponse
@@ -61,15 +62,15 @@ final class LegalProductFileController extends Controller
         }
 
         return response()->json([
-            'data' => $this->view->full($profile, CarbonImmutable::today(), $request->user()),
+            'data' => $this->view->full($profile, $this->clock->date($entity), $request->user()),
             'meta' => ['already_open' => ! $profile->wasRecentlyCreated],
         ], 201);
     }
 
     public function show(Request $request, ProductComplianceProfile $profile): JsonResponse
     {
-        $asOf = LegalProductController::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]));
-        $profile->loadMissing('product');
+        $profile->loadMissing(['product', 'legalEntity']);
+        $asOf = LegalProductController::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]), $profile->legalEntity);
 
         return response()->json([
             'data' => [
@@ -276,7 +277,9 @@ final class LegalProductFileController extends Controller
     /** @return array<string, mixed> */
     private function fresh(ProductComplianceProfile $profile, Request $request): array
     {
-        return $this->view->full($profile->fresh() ?? $profile, CarbonImmutable::today(), $request->user());
+        $file = $profile->fresh('legalEntity') ?? $profile;
+
+        return $this->view->full($file, $this->clock->date($file->legalEntity), $request->user());
     }
 
     /** @return array<string, list<string>> */

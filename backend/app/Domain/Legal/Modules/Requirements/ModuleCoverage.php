@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Requirements;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\Places;
@@ -48,7 +49,7 @@ final readonly class ModuleCoverage
      */
     public function of(LegalEntity $entity, ComplianceModule $module, ?CarbonImmutable $asOf = null): array
     {
-        $asOf ??= CarbonImmutable::now();
+        $asOf ??= (new EntityClock)->date($entity);
         $asked = ComplianceRequirement::query()
             ->where('legal_entity_id', $entity->id)
             ->where('module_key', $module->key)

@@ -276,6 +276,8 @@ class _PanelDashboardClient extends http.BaseClient {
     ('insights', 'insights', 'What needs you'),
     ('expense_analysis', 'finance.expenses', 'Expenses'),
     ('target_achievement', 'targets', 'Targets'),
+    // Added after the catalogue these tests fetch was recorded, so its own name stands for it.
+    ('legal_standing', 'legal.control-tower', 'legal_standing'),
   ];
 
   @override
@@ -749,11 +751,11 @@ void main() {
     /// mapping, so five of the ten panels told a reader their screen was on the web when it
     /// was on the phone they were holding.
     ///
-    /// What this group proves is that each of the ten sources in [_PanelDashboardClient.panels]
+    /// What this group proves is that each of the sources in [_PanelDashboardClient.panels]
     /// reaches a screen. It does NOT prove the list is the registry's: `panels` is copied by
     /// hand from `backend/app/Domain/Dashboards/WidgetKind.php`, and the recorded
     /// `dashboard-catalogue` fixture these tests fetch carries no `source` key at all, so an
-    /// eleventh source added to the registry would leave this file green. The half that reads
+    /// source added to the registry would leave this file green. The half that reads
     /// the registry is `backend/tests/Feature/Dashboards/PanelParityTest.php`, which reads
     /// `_panelScreen()` as text and fails when a panel source is not mapped there.
     Future<void> openDashboard(WidgetTester tester) async {

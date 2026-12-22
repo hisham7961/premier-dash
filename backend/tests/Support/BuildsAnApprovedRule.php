@@ -132,6 +132,7 @@ trait BuildsAnApprovedRule
             'expression' => $expression,
             'inputs' => $inputs,
             'outcome' => $outcome,
+            'cases' => RuleCase::withNothingOnRecord($expression, $inputs),
             'effective_from' => $effectiveFrom,
             'effective_to' => $effectiveTo,
         ], $this->ruleCurator());

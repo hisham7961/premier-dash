@@ -23,6 +23,7 @@ import LetterReply from '../../components/legal/letters/LetterReply.vue';
 import LetterStanding from '../../components/legal/letters/LetterStanding.vue';
 import LetterTasks from '../../components/legal/letters/LetterTasks.vue';
 import LetterTimeline from '../../components/legal/letters/LetterTimeline.vue';
+import OfficerMark from '../../components/legal/officer/OfficerMark.vue';
 import MoveDialog from '../../components/legal/letters/MoveDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
@@ -122,6 +123,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
 
       <LetterDeadline v-if="incoming" :letter="letter" @changed="changed" />
       <LetterStanding v-else :letter="letter" />
+      <OfficerMark :trace="letter.from_the_officer" />
 
       <div class="columns">
         <div class="column">

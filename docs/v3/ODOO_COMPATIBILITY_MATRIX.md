@@ -8,7 +8,10 @@ explicit about what it has actually been run against. This file is that statemen
 `unverified` or `unknown`, and the product says so on the connection screen rather than
 guessing.
 
-Last checked 2026-12-18 against `app/Domain/Odoo/`.
+Last checked 2026-12-18 against `app/Domain/Odoo/`. Since then two older protocols were written and
+more kinds of record are read. Which protocol, series, edition and hosting were tried, and what of the
+legal centre depends on each, is now written from the code itself:
+[LEGAL_CAPABILITIES.md](../LEGAL_CAPABILITIES.md) §4 and §5. Where the two differ, that one is right.
 
 ---
 
@@ -17,8 +20,8 @@ Last checked 2026-12-18 against `app/Domain/Odoo/`.
 | Transport | Status | Verified against |
 |---|---|---|
 | JSON-2 (`/json/2/<model>/<method>`, bearer API key) | **in use** | Odoo **19.0** |
-| XML-RPC | not implemented | — |
-| JSON-RPC (`/jsonrpc`, Odoo ≤ 18) | not implemented | — |
+| XML-RPC (`/xmlrpc/2/`) | written later; tried with invented answers only | no series |
+| JSON-RPC (`/jsonrpc`) | written later; tried with invented answers only | no series |
 
 `ServerIdentity::VERIFIED` holds exactly `['json2' => ['19.0']]`. Adding a series to that list
 without a test that exercises it is the claim §10 forbids, and the comment above the constant
@@ -53,7 +56,7 @@ error. §3 below is how that difference is carried.
 
 ## 3. Models
 
-33 models are registered in `app/Domain/Odoo/ModelRegistry.php`. A model that is not registered
+36 models are registered in `app/Domain/Odoo/ModelRegistry.php`. A model that is not registered
 cannot be read at all: `ModelRegistry::assertRegistered()` throws before a request is built, so
 an injected model name reaches no network call.
 
@@ -62,12 +65,19 @@ an injected model name reaches no network call.
 | `probe` | 1 | `ir.module.module` |
 | `core` | 8 | `res.company`, `res.currency`, `res.currency.rate`, `account.account`, `account.journal`, `account.tax.group`, `account.tax`, `account.fiscal.position` |
 | `master` | 6 | `res.partner`, `uom.uom`, `product.template`, `product.product`, `product.category`, `sale.subscription.plan` |
-| `transaction` | 8 | `sale.order`, `sale.order.line`, `account.move`, `account.move.line`, `account.payment`, `account.partial.reconcile`, `purchase.order`, `purchase.order.line` |
+| `transaction` | 11 | `sale.order`, `sale.order.line`, `account.move`, `account.move.line`, `account.payment`, `account.partial.reconcile`, `account.bank.statement`, `account.bank.statement.line`, `ir.attachment`, `purchase.order`, `purchase.order.line` |
 | `inventory` | 6 | `stock.warehouse`, `stock.location`, `stock.quant`, `stock.lot`, `stock.picking`, `stock.move` |
 | `discovery` | 4 | `sale.subscription`, `sale.subscription.template`, `contract.contract`, `contract.line` |
 
 The tier decides sync order, and `discovery` means *probe for it, do not assume it*: those four
 models exist only on some databases.
+
+Three entries carry `may_be_left_out`: `account.bank.statement`, `account.bank.statement.line` and
+`ir.attachment`. An account without them, or whose integration user may not read them, is as healthy as
+one with them — see [ODOO_INTEGRATION.md §4](../ODOO_INTEGRATION.md). Their field names were read in the
+public sources of 17.0, 18.0 and 19.0 and are the same in all three, with one difference that discovery
+settles: `account.bank.statement.currency_id` is stored only in 19.0. The figures copied from it are the
+same either way.
 
 Each registration names **required** fields and **optional** ones.
 `CapabilityDiscovery::discover()` asks the server `fields_get` for the model and records what it
@@ -144,12 +154,16 @@ because nothing has been probed is stating a fact about the business that it doe
 Stated plainly, because §10 forbids the opposite:
 
 - **Only 19.0 has been run against.** 17.0 and 18.0 are not verified. The JSON-2 transport does
-  not exist before 19.0, so an older server would need the JSON-RPC provider that is not written.
+  not exist before 19.0, so an older server is read over JSON-RPC or XML-RPC. Both are written now, and
+  neither has been tried with a server.
 - **Community edition has not been run against.** The code paths that handle a missing
   `sale.subscription` are exercised by the mock provider and by tests, not by a real Community
   database.
 - **`contract.contract` (OCA) has not been run against a real installation.** It is registered,
   probed and reported; its figures are not mirrored.
+- **Bank statements and attachments have not been read from a real database.** What is known of them
+  comes from Odoo's public sources and from the demonstration data. Until a real account has been read,
+  what the two checks say about it should be compared with the bank reconciliation screen in Odoo.
 - The owner's live connection is Odoo **19.0+e**, which is the one configuration with real
   evidence behind it.
 

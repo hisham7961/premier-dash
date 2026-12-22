@@ -13,6 +13,7 @@ use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\Derived\ThresholdCrossing;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
@@ -58,6 +59,7 @@ class LegalThresholdController extends Controller
         private readonly DerivedFigures $figures = new DerivedFigures,
         private readonly ThresholdCrossing $crossings = new ThresholdCrossing,
         private readonly ForecastEngine $forecasts = new ForecastEngine,
+        private readonly EntityClock $clock = new EntityClock,
     ) {}
 
     public function show(Request $request, LegalEntity $entity): JsonResponse
@@ -67,7 +69,7 @@ class LegalThresholdController extends Controller
         // everybody and withhold the figures from the readers entitled to them.
         $mayReadFigures = $request->user()?->hasPermission(Permissions::FINANCE_VIEW) === true;
 
-        $position = $this->thresholds->for($entity, CarbonImmutable::now(), $mayReadFigures);
+        $position = $this->thresholds->for($entity, $this->clock->date($entity), $mayReadFigures);
         $everyBookIsOpen = EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) === null;
 
         return response()->json([
@@ -133,18 +135,14 @@ class LegalThresholdController extends Controller
              * crossing DATE without the figure behind it is not: it is this business's own
              * turnover expressed as a date, which is the same disclosure in a different unit.
              */
-            return response()->json([
-                'message' => __('legal.threshold_forecast_needs_finance_view'),
-            ], 403);
+            return self::refused('legal.threshold_forecast_needs_finance_view');
         }
 
         if (EntityBooks::whyNotReadable(EntityBooks::verifiedCompanies($entity)) !== null) {
-            return response()->json([
-                'message' => __('legal.threshold_forecast_needs_every_company'),
-            ], 403);
+            return self::refused('legal.threshold_forecast_needs_every_company');
         }
 
-        $asOf = CarbonImmutable::now();
+        $asOf = $this->clock->date($entity);
         $horizon = (int) ($data['horizon'] ?? 12);
         $historyMonths = (int) ($data['history_months'] ?? 36);
 
@@ -180,6 +178,15 @@ class LegalThresholdController extends Controller
                 'crossing_note' => __('legal.threshold_crossing_is_not_an_obligation'),
             ],
         ]);
+    }
+
+    private static function refused(string $why): JsonResponse
+    {
+        return response()->json([
+            'error' => 'not_permitted',
+            'message' => __($why, [], 'en'),
+            'message_ar' => __($why, [], 'ar'),
+        ], 403);
     }
 
     /**

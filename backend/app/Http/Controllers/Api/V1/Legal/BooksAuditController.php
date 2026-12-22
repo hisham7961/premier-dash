@@ -20,6 +20,7 @@ use App\Domain\Legal\Audit\AuditProblems;
 use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Reporting\AuditFindingsView;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -274,8 +275,7 @@ final class BooksAuditController extends Controller
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ]);
-        $today = BusinessTime::today();
-        $to = isset($asked['to']) ? CarbonImmutable::parse($asked['to'], BusinessTime::zone()) : $today;
+        $to = CarbonImmutable::parse($asked['to'] ?? (new EntityClock)->today($entity)->toDateString(), BusinessTime::zone());
         $from = isset($asked['from'])
             ? CarbonImmutable::parse($asked['from'], BusinessTime::zone())
             : $to->startOfMonth()->subMonthsNoOverflow(BooksSweep::RECENT_MONTHS);

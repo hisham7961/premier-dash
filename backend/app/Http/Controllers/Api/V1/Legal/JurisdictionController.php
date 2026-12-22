@@ -8,7 +8,9 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Legal\DependentsInReach;
 use App\Domain\Legal\JurisdictionRegistry;
 use App\Domain\Legal\JurisdictionRetention;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Http\Controllers\Controller;
+use App\Http\Support\Refusal;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use Illuminate\Http\JsonResponse;
@@ -131,7 +133,10 @@ class JurisdictionController extends Controller
                     ->map(fn (LegalAuthority $a): array => $this->presentAuthority($a))
                     ->all(),
             ],
-            'meta' => ['dependents' => $reach->ofJurisdiction($row)],
+            'meta' => [
+                'dependents' => $reach->ofJurisdiction($row),
+                'authority_kinds' => RuleWords::offered('authority', LegalAuthority::KINDS),
+            ],
         ]);
     }
 
@@ -171,7 +176,7 @@ class JurisdictionController extends Controller
 
         if ($row === null) {
             return response()->json(
-                ['message' => $this->refusalMessage($problems), 'problems' => $problems],
+                ['message' => $this->refusalMessage($problems), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 in_array('unknown:parent', $problems, true) ? 404 : 422,
             );
         }
@@ -215,7 +220,7 @@ class JurisdictionController extends Controller
 
         if ($updated === null) {
             return response()->json(
-                ['message' => $this->refusalMessage($problems), 'problems' => $problems],
+                ['message' => $this->refusalMessage($problems), 'problems' => $problems, 'details' => Refusal::sentences($problems, 'legal_rules')],
                 in_array('unknown:parent', $problems, true) ? 404 : 422,
             );
         }
@@ -302,10 +307,7 @@ class JurisdictionController extends Controller
         );
 
         if ($row === null) {
-            return response()->json(
-                ['message' => __('legal.authority_rejected'), 'problems' => $problems],
-                422,
-            );
+            return Refusal::because($problems, 'legal_rules');
         }
 
         $this->audit->log('legal.authority.created', $row, [], [
@@ -338,10 +340,7 @@ class JurisdictionController extends Controller
         [$updated, $problems] = $this->registry->updateAuthority($row, $data);
 
         if ($updated === null) {
-            return response()->json(
-                ['message' => __('legal.authority_rejected'), 'problems' => $problems],
-                in_array('unknown:jurisdiction', $problems, true) ? 404 : 422,
-            );
+            return Refusal::because($problems, 'legal_rules', in_array('unknown:jurisdiction', $problems, true) ? 404 : 422);
         }
 
         $this->audit->log('legal.authority.updated', $updated, array_keys($data), [
@@ -412,6 +411,7 @@ class JurisdictionController extends Controller
             'id' => (int) $jurisdiction->id,
             'code' => $jurisdiction->code,
             'level' => $jurisdiction->level,
+            'level_name' => RuleWords::say('level.'.$jurisdiction->level),
             'country_code' => $jurisdiction->country_code,
             'name' => $jurisdiction->name,
             'name_ar' => $jurisdiction->name_ar,
@@ -449,6 +449,7 @@ class JurisdictionController extends Controller
             'jurisdiction_id' => (int) $authority->jurisdiction_id,
             'code' => $authority->code,
             'kind' => $authority->kind,
+            'kind_name' => RuleWords::say('authority.'.$authority->kind),
             'name' => $authority->name,
             'name_ar' => $authority->name_ar,
             'website' => $authority->website,

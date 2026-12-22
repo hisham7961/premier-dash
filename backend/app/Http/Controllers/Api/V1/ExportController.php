@@ -8,11 +8,9 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
-use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportAvailability;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
-use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Reporting\ExportNames;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportMeta;
@@ -23,6 +21,7 @@ use App\Domain\Support\ArtifactClass;
 use App\Http\Controllers\Concerns\SendsExportedFiles;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReportRunRequest;
+use App\Http\Support\ExportContents;
 use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\Currency;
@@ -37,24 +36,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 final class ExportController extends Controller
 {
     use SendsExportedFiles;
-
-    /**
-     * The ad-hoc views that are not engine questions, and what their own route demands.
-     *
-     * Keyed by the `view` each surface records on the export row. The values are the figure
-     * permissions on that surface's export route — `reports.export` is on all four and is
-     * checked separately in {@see self::stillReadsItsOwnFigures()}.
-     *
-     * @var array<string, list<string>>
-     */
-    private const AD_HOC_VIEW_PERMISSIONS = [
-        'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
-        'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
-        'budget_variance' => [Permissions::TARGETS_VIEW],
-        'reorder' => [Permissions::INVENTORY_VIEW],
-        'audit_findings' => [Permissions::LEGAL_VIEW],
-        'compliance_report' => [Permissions::LEGAL_VIEW],
-    ];
 
     public function __construct(
         private readonly CompanyContext $companies,
@@ -377,7 +358,7 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.self::extensionOf($export);
+        $filename = ExportNames::file($export, app()->getLocale()).'.'.self::extensionOf($export);
         $companies = array_values((array) ($export->filters['companies'] ?? []));
 
         return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
@@ -450,112 +431,7 @@ final class ExportController extends Controller
             return 'combined_not_permitted';
         }
 
-        if ($export->report_key === ReportRunner::AD_HOC) {
-            return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
-        }
-
-        if (ReportPackages::has($export->report_key)) {
-            $carries = array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)));
-
-            return ReportPackages::permits($export->report_key, $user, $carries) ? null : 'not_permitted';
-        }
-
-        if (! ReportCatalogue::has($export->report_key)) {
-            return 'not_permitted';
-        }
-
-        return ReportCatalogue::get($export->report_key)->permits($user) && self::stillHoldsWhatItReliesOn($export, $user)
-            ? null : 'not_permitted';
-    }
-
-    /** What some of a file's cells needed beyond its own report or route, as it was recorded when the file was written. */
-    private static function stillHoldsWhatItReliesOn(ReportExport $export, User $user): bool
-    {
-        foreach (array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...)) as $permission) {
-            if (! $user->hasPermission($permission)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Whether a self-assembled view's reader may still see every figure in it.
-     *
-     * The question the screen asked is on the row — *"which figures left the building"* — so
-     * this asks the registry the same question again, including the components of any ratio,
-     * which is what `readableBy()` is for. A catalogue report leaves out a column the reader
-     * may no longer see, because the catalogue chose that column and not them; a view they
-     * built themselves is theirs entirely, so a figure they have lost withdraws the file.
-     *
-     * A row whose query has gone, or that names no metric at all, is treated as withdrawn: a
-     * file whose contents cannot be described cannot be authorised either. The sort needs no
-     * separate check — `AnalyticsQuery` refuses a sort that is not among the metrics asked
-     * for, and the recorded sort may be `change:revenue` or `label`, neither of which is a
-     * registry id.
-     */
-    private function stillReadsItsOwnFigures(ReportExport $export, User $user): bool
-    {
-        if (! $user->hasPermission(Permissions::REPORTS_EXPORT)) {
-            return false;
-        }
-
-        $query = $export->filters['query'] ?? null;
-
-        if (! is_array($query)) {
-            /*
-             * Not every self-assembled view is an engine question.
-             *
-             * `/analytics/query/export` records the query on the row, so its figures can be
-             * re-checked one metric at a time. The other three callers of
-             * `ReportRunner::runView()` — the what-if comparison, the budget variance and the
-             * reorder list — record what they are (`view`) and the companies they covered, and
-             * no `query`, because the figures they publish are not registry metrics. Falling
-             * through to `false` therefore refused those three files permanently, to the
-             * reader who had just made them, holding every permission there is: the response
-             * handed over a download URL and the download route answered 403 for the whole 48
-             * hours of the row's life.
-             *
-             * So a view with no query is judged on the permissions its own route checked at
-             * the door — which is the same question, asked the way that surface asks it. An
-             * unknown view still fails closed: a file whose contents cannot be described
-             * cannot be authorised.
-             */
-            return $this->stillReadsItsOwnView($export, $user);
-        }
-
-        $asked = array_values(array_filter(
-            (array) ($query['metrics'] ?? []),
-            static fn (mixed $id): bool => is_string($id) && $id !== '',
-        ));
-
-        return $asked !== [] && MetricRegistry::readableBy($user, $asked) === $asked;
-    }
-
-    /**
-     * Whether this reader still holds what the originating surface asked for at the door.
-     *
-     * The table is the permissions on each surface's own export route in `routes/api.php`,
-     * written here because the row records the surface and not the gate. `RouteExportGateTest`
-     * checks the two against each other, so a route whose middleware changes cannot leave this
-     * table saying something the application no longer believes.
-     */
-    private function stillReadsItsOwnView(ReportExport $export, User $user): bool
-    {
-        $view = $export->filters['view'] ?? null;
-
-        if (! is_string($view) || ! array_key_exists($view, self::AD_HOC_VIEW_PERMISSIONS)) {
-            return false;
-        }
-
-        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
-            if (! $user->hasPermission($permission)) {
-                return false;
-            }
-        }
-
-        return self::stillHoldsWhatItReliesOn($export, $user);
+        return ExportContents::readableBy($export, $user) ? null : 'not_permitted';
     }
 
     /**

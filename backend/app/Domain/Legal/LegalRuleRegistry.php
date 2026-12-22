@@ -39,9 +39,9 @@ use Illuminate\Support\Facades\DB;
  *
  * §29 lists `legal.rule_version.activate` as an approved operation and §7 gives it a qualified
  * reviewer. `activate()` consumes an approval bound to the expression digest and the outcome, so a
- * rule edited between the request and the activation no longer matches the approval. Three database
- * guards sit under that: an active row must name an approval, must cite an accepted text, and must
- * not be `ai_proposed`.
+ * rule edited between the request and the activation no longer matches the approval. Four database
+ * guards sit under that: an active row must name an approval, must cite an accepted text, must have a
+ * case it can be held to, and must not be `ai_proposed`.
  *
  * ## What a model may do here
  *
@@ -268,6 +268,8 @@ final class LegalRuleRegistry
 
         if (! is_string($label) || trim($label) === '' || mb_strlen($label) > 64) {
             $problems[] = 'malformed:version_label';
+        } elseif (self::labelIsTaken($rule, trim($label), $existing)) {
+            $problems[] = 'already_taken:version_label';
         }
 
         $inputs = $attributes['inputs'] ?? $existing?->inputs ?? [];
@@ -408,6 +410,32 @@ final class LegalRuleRegistry
         $version->forceFill($written)->save();
 
         return [$version->fresh(), []];
+    }
+
+    /**
+     * The label if no version of the rule has it, and the first free one after it otherwise.
+     *
+     * For versions written by the dozen, from an earlier version of a pack or from a file. Somebody
+     * writing one by hand is told that the name is taken.
+     */
+    public static function freeLabel(LegalRule $rule, string $label): string
+    {
+        $free = $label;
+
+        for ($more = 2; self::labelIsTaken($rule, $free); $more++) {
+            $free = mb_substr($label, 0, 58).' ('.$more.')';
+        }
+
+        return $free;
+    }
+
+    private static function labelIsTaken(LegalRule $rule, string $label, ?LegalRuleVersion $but = null): bool
+    {
+        return LegalRuleVersion::query()
+            ->where('legal_rule_id', $rule->id)
+            ->where('version_label', $label)
+            ->when($but, static fn ($versions, $own) => $versions->whereKeyNot($own->id))
+            ->exists();
     }
 
     /**
@@ -706,9 +734,12 @@ final class LegalRuleRegistry
 
         $place = $version->rule?->pack?->jurisdiction;
 
-        // Its own cases, and no others: a rule that already answers wrongly is not put in front of
-        // whoever has to sign for it.
-        if ($place !== null && $this->cases->run($version, $place)['failed'] > 0) {
+        if (($version->cases ?? []) === []) {
+            // Until somebody writes what the text answers, nothing shows that the rule answers it.
+            $problems[] = 'has_no_case_to_pass';
+        } elseif ($place !== null && $this->cases->run($version, $place)['failed'] > 0) {
+            // Its own cases, and no others: a rule that already answers wrongly is not put in front
+            // of whoever has to sign for it.
             $problems[] = 'a_case_fails';
         }
 

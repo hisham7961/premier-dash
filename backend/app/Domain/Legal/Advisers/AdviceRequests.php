@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Advisers;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Access\OutsideAdvisers;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
+use App\Domain\Legal\Work\WorkHolder;
+use App\Models\LegalAdviceRequest;
+use App\Models\LegalAdviceReview;
+use App\Models\LegalDocument;
+use App\Models\Task;
+use App\Models\User;
+use App\Models\UserLegalEntityAccess;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+/**
+ * What an adviser asks of the business: something to be done, or a paper or a figure that is missing.
+ *
+ * It becomes a task on the one board, on the list of somebody the adviser already works with. They
+ * cannot name anybody else, because a list of the business's people is not something they were given.
+ */
+final class AdviceRequests
+{
+    public const OPENED = 'advisor.request_opened';
+
+    public const ANSWERED = 'advisor.request_answered';
+
+    public const CLOSED = 'advisor.request_closed';
+
+    public const WITHDRAWN = 'advisor.request_withdrawn';
+
+    public function __construct(
+        private readonly TaskBoard $board,
+        private readonly TaskTrail $tasks,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * Ask, or find the same question where it was asked already and not finished with.
+     *
+     * @param  array{kind: string, title: string, detail?: ?string, needed_on?: ?string, asked_of?: ?int}  $given
+     * @return array{0: LegalAdviceRequest|null, 1: list<string>}
+     */
+    public function raise(User $adviser, UserLegalEntityAccess $engagement, ?AdviceSubject $about, array $given): array
+    {
+        $contacts = $this->contacts($engagement);
+        $asked = isset($given['asked_of']) ? $contacts->firstWhere('id', (int) $given['asked_of']) : $contacts->first();
+        $neededOn = $given['needed_on'] ?? null;
+
+        $problems = array_keys(array_filter([
+            'kind_unknown' => ! in_array($given['kind'], LegalAdviceRequest::KINDS, true),
+            'not_somebody_you_work_with' => isset($given['asked_of']) && $asked === null,
+            'needed_on_has_passed' => $neededOn !== null && $neededOn < EngagementTerms::today(),
+            'area_not_opened:'.($about?->area() ?? '') => $about !== null && ! in_array($about->area(), $engagement->areas ?? [], true),
+        ]));
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $key = self::keyOf($given['kind'], $given['title'], $about);
+
+        return DB::transaction(function () use ($adviser, $engagement, $about, $given, $asked, $neededOn, $key): array {
+            // Two presses of the same button meet here, and the second finds what the first wrote.
+            OutsideAdvisers::engagementsFor((int) $engagement->legal_entity_id)->whereKey($engagement->id)->lockForUpdate()->first();
+
+            $before = LegalAdviceRequest::query()
+                ->where('legal_entity_id', $engagement->legal_entity_id)
+                ->where('engagement_id', $engagement->id)
+                ->where('dedupe_key', $key)
+                ->live()
+                ->first();
+
+            if ($before !== null) {
+                return [$before, []];
+            }
+
+            $request = LegalAdviceRequest::query()->create([
+                'legal_entity_id' => $engagement->legal_entity_id,
+                'engagement_id' => $engagement->id,
+                'asked_by' => $adviser->id,
+                'kind' => $given['kind'],
+                'title' => mb_substr(trim($given['title']), 0, 200),
+                'detail' => filled($given['detail'] ?? null) ? trim((string) $given['detail']) : null,
+                'subject_kind' => $about?->kind,
+                'subject_id' => $about?->record->getKey(),
+                'needed_on' => $neededOn,
+                'asked_of' => $asked?->id,
+                'dedupe_key' => $key,
+                'state' => LegalAdviceRequest::OPEN,
+            ]);
+
+            [$task, $refused] = $this->board->openFor($request, Task::ADVISER_REQUEST, [
+                'title' => $request->title,
+                'detail' => $request->detail,
+                'target_on' => $neededOn,
+            ], $adviser, $asked);
+
+            // Everybody they can ask can open the work, so a refusal here is a fault and takes the
+            // question with it.
+            $this->tasks->opened($task ?? throw new LogicException(implode(' ', $refused)), $adviser);
+            $this->audit->log(self::OPENED, $request, [], self::said($request) + ['asked_of' => $asked?->id], $adviser);
+
+            return [$request, []];
+        });
+    }
+
+    /**
+     * Answer it, in words or with a paper that is in the register already.
+     *
+     * @return list<string>
+     */
+    public function answer(User $by, LegalAdviceRequest $request, ?string $answer, ?LegalDocument $paper): array
+    {
+        $answer = filled($answer) ? trim((string) $answer) : null;
+        $engagement = $request->engagement;
+
+        $problems = array_keys(array_filter([
+            'request_is_settled' => ! $request->isOpen(),
+            'answer_says_nothing' => $answer === null && $paper === null,
+            'needs_copies' => $paper !== null && $engagement?->may_take_copies !== true,
+            // It would be an address that answers nobody: the paper does not exist for them.
+            'paper_is_privileged' => $paper?->privileged_at !== null && $engagement?->opens_privileged !== true,
+            'paper_has_no_file' => $paper !== null && $paper->ai_attachment_id === null,
+        ]));
+
+        if ($problems !== []) {
+            return $problems;
+        }
+
+        $this->settle($by, $request, [
+            'state' => LegalAdviceRequest::ANSWERED,
+            'answer' => $answer,
+            'answer_document_id' => $paper?->id,
+            'answered_by' => $by->id,
+            'answered_at' => now(),
+        ], Task::DONE, self::ANSWERED);
+
+        return [];
+    }
+
+    /**
+     * The adviser has what they asked for, or no longer needs it.
+     *
+     * @return list<string>
+     */
+    public function close(User $adviser, LegalAdviceRequest $request): array
+    {
+        if ($request->state === LegalAdviceRequest::ANSWERED) {
+            $this->settle($adviser, $request, ['state' => LegalAdviceRequest::CLOSED, 'closed_at' => now()], null, self::CLOSED);
+
+            return [];
+        }
+
+        if ($request->state === LegalAdviceRequest::OPEN) {
+            $this->settle($adviser, $request, ['state' => LegalAdviceRequest::WITHDRAWN, 'closed_at' => now()], Task::CANCELLED, self::WITHDRAWN);
+
+            return [];
+        }
+
+        return ['request_is_settled'];
+    }
+
+    /** Nobody waits for an answer to somebody who no longer comes. */
+    public function endAllUnder(UserLegalEntityAccess $engagement, User $by): void
+    {
+        LegalAdviceRequest::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)
+            ->where('engagement_id', $engagement->id)
+            ->live()
+            ->get()
+            ->each(fn (LegalAdviceRequest $request) => $this->close($by, $request));
+    }
+
+    /**
+     * The people an adviser can ask: whoever engaged them and whoever has asked them for something,
+     * as long as they can open the work.
+     *
+     * @return Collection<int, User>
+     */
+    public function contacts(UserLegalEntityAccess $engagement): Collection
+    {
+        $asked = LegalAdviceReview::query()
+            ->where('legal_entity_id', $engagement->legal_entity_id)
+            ->where('engagement_id', $engagement->id)
+            ->whereNotNull('asked_by')
+            ->distinct()
+            ->pluck('asked_by');
+
+        return User::query()
+            ->whereKey($asked->push($engagement->granted_by)->filter()->unique()->all())
+            ->with(['role.permissions', 'permissionOverrides'])
+            ->orderByRaw('id = ? desc', [(int) $engagement->granted_by])
+            ->orderBy('name')
+            ->get()
+            ->filter(static fn (User $person): bool => WorkHolder::problems($person, (int) $engagement->legal_entity_id) === [])
+            ->values();
+    }
+
+    /** @param  array<string, mixed>  $columns */
+    private function settle(User $by, LegalAdviceRequest $request, array $columns, ?string $taskState, string $act): void
+    {
+        DB::transaction(function () use ($by, $request, $columns, $taskState, $act): void {
+            $request->update($columns);
+            $task = $taskState === null ? null : Task::query()->forSubject($request)->where('kind', Task::ADVISER_REQUEST)->whereIn('state', Task::LIVE)->first();
+
+            if ($task !== null) {
+                $before = $this->tasks->of($task);
+                [$moved, $problems] = $this->board->move($task, (string) $taskState, $by);
+
+                if ($moved !== null && $problems === []) {
+                    $this->tasks->changed($moved, $before, $by);
+                }
+            }
+
+            $this->audit->log($act, $request, [], self::said($request) + array_filter(['document_id' => $columns['answer_document_id'] ?? null]), $by);
+        });
+    }
+
+    /** The same question in other capitals or with another space is the same question. */
+    private static function keyOf(string $kind, string $title, ?AdviceSubject $about): string
+    {
+        return hash('sha256', implode('|', [
+            $kind,
+            $about === null ? '-' : $about->kind.':'.$about->record->getKey(),
+            mb_strtolower((string) preg_replace('/\s+/u', ' ', trim($title))),
+        ]));
+    }
+
+    /** @return array<string, mixed> */
+    private static function said(LegalAdviceRequest $request): array
+    {
+        return array_filter([
+            'legal_entity_id' => (int) $request->legal_entity_id,
+            'engagement_id' => (int) $request->engagement_id,
+            'kind' => (string) $request->kind,
+            'subject_kind' => $request->subject_kind,
+            'subject_id' => $request->subject_id,
+        ], static fn (mixed $value): bool => $value !== null);
+    }
+}

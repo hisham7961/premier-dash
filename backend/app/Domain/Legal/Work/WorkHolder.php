@@ -25,11 +25,21 @@ final class WorkHolder
 
     public const NOT_THIS_COMPANY = 'the_person_does_not_reach_this_company';
 
-    /** @return list<string> */
-    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null): array
+    /** The business's own duties stay with its own people. An adviser is asked for a verdict and nothing else. */
+    public const FROM_OUTSIDE = 'the_person_is_from_outside';
+
+    /**
+     * @param  bool  $askedForAdvice  whether the work is a verdict an adviser was asked for
+     * @return list<string>
+     */
+    public static function problems(User $person, ?int $legalEntityId, ?int $companyId = null, bool $askedForAdvice = false): array
     {
         if (! $person->is_active) {
             return [self::NO_ACCOUNT];
+        }
+
+        if ($person->isFromOutside() && ! $askedForAdvice) {
+            return [self::FROM_OUTSIDE];
         }
 
         if (! $person->hasPermission(Permissions::LEGAL_VIEW)) {

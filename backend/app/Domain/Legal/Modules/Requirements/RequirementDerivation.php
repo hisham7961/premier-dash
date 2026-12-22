@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
@@ -33,7 +34,7 @@ final readonly class RequirementDerivation
      */
     public function refresh(LegalEntity $entity, ?User $by = null, ?CarbonImmutable $asOf = null): array
     {
-        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
+        $asOf = ($asOf ?? (new EntityClock)->date($entity))->startOfDay();
 
         /** @var array<string, list<RuleAnswer>> $grouped One requirement per rule, country and record. */
         $grouped = [];

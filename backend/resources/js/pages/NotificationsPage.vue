@@ -20,16 +20,12 @@ import UiButton from '../components/UiButton.vue';
 import WaysToArrive from '../components/notices/WaysToArrive.vue';
 import { notifications as api } from '../api/endpoints.js';
 import { inLanguage } from '../lib/notices.js';
-import { useAct } from '../composables/useAct.js';
-import { useAuthStore } from '../stores/auth.js';
-import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import { useNotices } from '../composables/useNotices.js';
 import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
-const auth = useAuthStore();
-const filters = useFilterStore();
 const ui = useUiStore();
 
 const tab = ref('inbox');
@@ -64,25 +60,7 @@ async function markAllRead() {
     }
 }
 
-/** Opening one is reading it. Whether that was kept must not hold the reader back. */
-function open(item, event) {
-    if (!item.read_at) api.markRead({ ids: [item.id] }).catch(() => {});
-
-    // Opened in another tab, it leaves this one as it is.
-    const company = event.defaultPrevented ? filters.bringIntoView(item.companies ?? []) : null;
-    if (company === null) return;
-
-    const { display_name: shown, name } = auth.companies.find(({ id }) => id === company) ?? {};
-    ui.toast(t('notifications.nowShowing', { company: shown ?? name ?? '' }));
-}
-
-const { busy, refusals, run } = useAct();
-const taking = ref(null);
-
-async function takeOn(item) {
-    taking.value = item.id;
-    if (await run(() => api.acknowledge(item.id))) await feed.load();
-}
+const { open, takeOn, busyWith, refusedOn } = useNotices(() => feed.load());
 
 /* ── What they are to be told of ───────────────────────────────────────────────────────── */
 
@@ -112,8 +90,8 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
             v-for="item in items"
             :key="item.id"
             :item="item"
-            :busy="busy && taking === item.id"
-            :refusals="taking === item.id ? refusals : []"
+            :busy="busyWith(item)"
+            :refusals="refusedOn(item)"
             @open="open(item, $event)"
             @take-on="takeOn(item)"
           />

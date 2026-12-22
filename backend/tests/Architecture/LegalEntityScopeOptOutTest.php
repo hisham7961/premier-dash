@@ -24,7 +24,7 @@ use Tests\TestCase;
  * this test exists at all — a reader who believed it would have stopped looking for the grant check
  * in exactly the five methods that have one.
  *
- * ## Four kinds, each held to something a machine can check
+ * ## Five kinds, each held to something a machine can check
  *
  * An allowlist whose only requirement is "be on the list" excuses the tree instead of describing it.
  * So each entry declares *why* it is safe, and the reason has to be of a kind this test can verify:
@@ -37,6 +37,9 @@ use Tests\TestCase;
  *   do: no `first()`, `get()`, `pluck()` or `value()`, so there is no row to leak a field from.
  * - **`derives`** — it computes the scope. Nothing can be checked against the scope here without a
  *   cycle, so instead the kind is pinned to the one file allowed to use it.
+ * - **`presents`** — somebody with no account presents a secret, and the secret is the grant. Pinned
+ *   to the one method that does it, which may look a row up by the digest of that secret and by
+ *   nothing else.
  *
  * Adding a site means adding a line here, with its kinds and its reason, which is the point.
  */
@@ -129,10 +132,17 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
                 .'here would make the scope depend on itself.',
         ],
+        'Domain/Legal/DataRooms/RoomLinks.php::presented' => [
+            'kinds' => ['presents'],
+            'why' => 'Somebody outside holds a link and no account, so there is nobody to scope for. The '
+                .'secret they present is the whole of what they are let in by: sixty-four characters '
+                .'from the machine\'s own randomness, looked up by its digest, naming one link to one '
+                .'room of one entity. Everything after it runs held to that entity.',
+        ],
     ];
 
     /** The kinds an entry may declare. */
-    private const KINDS = ['rechecks', 'creates', 'probes', 'derives'];
+    private const KINDS = ['rechecks', 'creates', 'probes', 'derives', 'presents'];
 
     /**
      * Every place under `app/` that lifts the legal-entity scope for a whole callback.
@@ -233,17 +243,23 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'The schedule has to choose which entities to look at and there is no caller to '
                 .'scope the choice to. It reads ids alone and queues one job for each.',
         ],
-        'Domain/Legal/Work/Inbox.php::elsewhere' => [
-            'kinds' => ['enumerates'],
-            'why' => 'Choosing one company narrows every legal page to it, and a person\'s own list would '
-                .'then read as empty while work for another of their entities waits. This counts only what '
-                .'is assigned to the reader, only in entities they are granted, and answers a number.',
-        ],
         'Console/Commands/OpenStandingTasks.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The hourly choice of which recurring work is due, made by a schedule that has no '
                 .'signed-in reader. It reads ids and queues a job each; the job asks again whether whoever '
                 .'set the work may still give it out for that entity.',
+        ],
+        'Console/Commands/RunLegalOfficers.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly choice of whose turn it is, made by a schedule that has no signed-in reader. '
+                .'It reads who gave leave for which entity and queues a job each. The job asks again whether '
+                .'the leave stands and whether whoever gave it still reaches that one entity.',
+        ],
+        'Console/Commands/WatchLegalWork.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly look at the platform itself, with no reader signed in to be scoped by. This '
+                .'lists the entities and nothing about them. Each is then counted held to itself, and only '
+                .'how many there are is added up, for a line in the log that names nobody.',
         ],
         'Console/Commands/WatchLegalEntities.php::handle' => [
             'kinds' => ['enumerates'],
@@ -301,6 +317,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'A licence comes near its end because a day has passed, so nobody is signed in and '
                 .'nothing about the company has changed. This reads the ids of the registered companies '
                 .'and queues one look for each, which is held to that company and to nothing else.',
+        ],
+        'Console/Commands/UpgradeInstallation.php::entities' => [
+            'kinds' => ['enumerates'],
+            'why' => 'An upgrade is of the installation, and nobody is signed in while it runs. It counts '
+                .'the entities nothing was ever worked out for and lists the countries they are in, to say '
+                .'what is left for a person; the evaluation is queued by its own command.',
         ],
         'Console/Commands/BringInExistingCompanies.php::handle' => [
             'kinds' => ['run_by_hand'],
@@ -464,6 +486,19 @@ final class LegalEntityScopeOptOutTest extends TestCase
     }
 
     #[Test]
+    public function only_a_link_to_a_room_is_looked_up_by_the_secret_somebody_presents(): void
+    {
+        $found = $this->optOutSites();
+
+        self::assertSame(['Domain/Legal/DataRooms/RoomLinks.php::presented'], $this->sitesOfKind('presents'));
+
+        $body = $this->normalise($found['Domain/Legal/DataRooms/RoomLinks.php::presented'] ?? '');
+
+        self::assertStringContainsString("->withoutLegalEntityScope()->where('token_hash',LinkSecret::digest(\$secret))->first()", $body);
+        self::assertSame(1, substr_count($body, '->where'), 'The digest of what was presented is the only thing it may be found by.');
+    }
+
+    #[Test]
     public function the_traits_docblock_does_not_claim_the_list_is_empty(): void
     {
         $trait = (string) file_get_contents(app_path('Models/Concerns/LegalEntityScoped.php'));
@@ -595,6 +630,31 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 'Domain/Legal/Calendar/Dates/DocumentDates.php', 'Domain/Legal/Documents/Correspondence/StatementSupport.php', 'Domain/Legal/Documents/DocumentPrivilege.php', 'Models/LegalObligationEvidence.php',
             ],
         ], array_map(static fn (array $files): array => collect($files)->sort()->values()->all(), $found));
+    }
+
+    /**
+     * Reading over everything a person may open, whichever companies they chose, is for a number about
+     * the person. A figure read that way would be out of the books of several companies, added up
+     * without anybody having asked for them together.
+     */
+    #[Test]
+    public function only_the_count_of_a_readers_own_work_is_read_over_all_they_may_open(): void
+    {
+        $callers = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), '->runOverGranted(')) {
+                $callers[] = str_replace(app_path().'/', '', $file->getPathname());
+            }
+        }
+
+        self::assertSame(['Domain/Legal/Work/Inbox.php'], $callers);
+        self::assertStringContainsString(
+            'return $reader->hasPermission(Permissions::LEGAL_VIEW)
+            ? $this->context->runOverGranted($reader, fn (): int => count($this->all($reader)))
+            : 0;',
+            (string) file_get_contents(app_path('Domain/Legal/Work/Inbox.php')),
+        );
     }
 
     #[Test]

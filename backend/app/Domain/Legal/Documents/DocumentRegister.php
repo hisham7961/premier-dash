@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Domain\Legal\EntityClock;
 use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
@@ -288,7 +289,7 @@ final class DocumentRegister
             return [null, ['unknown:legal_entity']];
         }
 
-        if ($retainUntil !== null && $retainUntil <= BusinessTime::today()->toDateString()) {
+        if ($retainUntil !== null && $retainUntil <= (new EntityClock)->today($document->loadMissing('legalEntity')->legalEntity)->toDateString()) {
             return [null, ['not_ahead:retain_until']];
         }
 
@@ -565,11 +566,11 @@ final class DocumentRegister
         };
     }
 
-    /** Kept through the whole of its last day, and the day is the business's and not the server's. */
+    /** Kept through the whole of its last day, and the day is the entity's and not the server's. */
     private static function retentionHasEnded(LegalDocument $document, CarbonImmutable $asOf): bool
     {
-        return $document->retain_until !== null
-            && $document->retain_until->toDateString() < $asOf->setTimezone(BusinessTime::zone())->toDateString();
+        return $document->retain_until !== null && $document->retain_until->toDateString()
+            < BusinessTime::dayOf($asOf, (new EntityClock)->zoneOf($document->loadMissing('legalEntity')->legalEntity)['zone']);
     }
 
     /**
@@ -749,7 +750,8 @@ final class DocumentRegister
         foreach ([
             'jurisdiction_id', 'authority_id', 'classification_method', 'classification_version',
             'classification_confidence', 'reference', 'issued_on', 'expires_on', 'expiry_provenance',
-            'expiry_citation', 'expiry_confidence', 'retain_until',
+            'expiry_citation', 'expiry_confidence', 'retain_until', 'engagement_id',
+            'redacted_from_id', 'redacted_from_sha256', 'redaction',
         ] as $optional) {
             if (array_key_exists($optional, $attributes)) {
                 $writable[$optional] = $attributes[$optional];

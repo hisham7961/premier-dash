@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Requirements;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\ComplianceModule;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Records\RecordField;
@@ -64,7 +64,7 @@ final readonly class RequiredVersusHeld
             return [];
         }
 
-        $today ??= BusinessTime::today();
+        $today ??= (new EntityClock)->today($entity);
         $held = ComplianceRecord::query()
             ->where('legal_entity_id', $entity->id)
             ->ofKind($kind->key)

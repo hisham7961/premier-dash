@@ -7,6 +7,7 @@ namespace App\Domain\Ai\Chat;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\AiMessage;
+use App\Models\Company;
 use App\Models\User;
 
 /**
@@ -83,6 +84,25 @@ final readonly class ReadScope
         );
     }
 
+    /**
+     * Everything this person holds today, whichever company is picked at the top of the page.
+     *
+     * For a history that belongs to one legal entity and is read as such. What is on show elsewhere
+     * says nothing about who may read it; what they hold does.
+     */
+    public static function heldBy(User $reader, CompanyContext $companies): self
+    {
+        $held = $companies->grantedIds();
+
+        return new self(
+            $held,
+            Company::query()->whereKey($held)->distinct()->pluck('odoo_connection_id')->map(intval(...))->values()->all(),
+            app(LegalEntityContext::class)->grantedIds(),
+            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            (bool) $reader->is_owner,
+        );
+    }
+
     /** Readable now? */
     public function permits(AiMessage $message): bool
     {
@@ -98,36 +118,35 @@ final readonly class ReadScope
      */
     public function refusedFor(AiMessage $message): ?string
     {
-        if (array_diff($message->companyIds(), $this->companyIds) !== []) {
-            return self::COMPANY;
-        }
+        $entities = $message->legalEntityIds();
 
         // Null means the turn predates the column: its companies are the evidence, and they
         // have just been checked. An empty array means a turn that touched no connection —
         // a refusal, or an answer that called no tool — and nothing to check.
-        $connections = $message->connectionIds();
+        return $this->refuses($message->companyIds(), $message->connectionIds() ?? [], $entities ?? [], [])
+            // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
+            // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
+            ?? ($entities === null && $message->restsOnLegalRecords() ? self::LEGAL_ENTITY : null)
+            ?? $this->refuses([], [], [], $message->requiredPermissions());
+    }
 
-        if ($connections !== null && array_diff($connections, $this->connectionIds) !== []) {
-            return self::CONNECTION;
-        }
-
-        $entities = $message->legalEntityIds();
-
-        // Null means nobody recorded whom the answer could have spoken of. That is no evidence that
-        // it spoke of nobody, so an answer that needed the legal centre is not shown on it.
-        if ($entities === null
-            ? $message->restsOnLegalRecords()
-            : array_diff($entities, $this->legalEntityIds) !== []) {
-            return self::LEGAL_ENTITY;
-        }
-
-        foreach ($message->requiredPermissions() as $permission) {
-            if (! $this->holds($permission)) {
-                return self::PERMISSION;
-            }
-        }
-
-        return null;
+    /**
+     * The same question about anything that was stored with the scope it rests on.
+     *
+     * @param  list<int>  $companyIds
+     * @param  list<int>  $connectionIds
+     * @param  list<int>  $legalEntityIds
+     * @param  list<string>  $permissions
+     */
+    public function refuses(array $companyIds, array $connectionIds, array $legalEntityIds, array $permissions): ?string
+    {
+        return match (true) {
+            array_diff($companyIds, $this->companyIds) !== [] => self::COMPANY,
+            array_diff($connectionIds, $this->connectionIds) !== [] => self::CONNECTION,
+            array_diff($legalEntityIds, $this->legalEntityIds) !== [] => self::LEGAL_ENTITY,
+            array_filter($permissions, fn (string $permission): bool => ! $this->holds($permission)) !== [] => self::PERMISSION,
+            default => null,
+        };
     }
 
     /** Does the reader hold this permission right now? */

@@ -77,6 +77,7 @@ final class Finding implements JsonSerializable
      * @param  array<string, mixed>  $evidence  the measurements the finding rests on
      * @param  list<string>  $affectedMetrics  registry metric ids this condition makes wrong or unavailable
      * @param  array{en: string, ar: string}  $remediation
+     * @param  string|null  $link  the page of this platform the finding is put right on
      */
     public function __construct(
         public readonly string $check,
@@ -95,6 +96,7 @@ final class Finding implements JsonSerializable
         public readonly ?int $companyId = null,
         public readonly ?string $company = null,
         public readonly ?string $lastVerifiedAt = null,
+        public readonly ?string $link = null,
     ) {}
 
     /**
@@ -130,6 +132,7 @@ final class Finding implements JsonSerializable
             'companyId' => $this->companyId,
             'company' => $this->company,
             'lastVerifiedAt' => $this->lastVerifiedAt,
+            'link' => $this->link,
         ];
     }
 
@@ -153,6 +156,7 @@ final class Finding implements JsonSerializable
             companyId: isset($row['companyId']) ? (int) $row['companyId'] : null,
             company: $row['company'] ?? null,
             lastVerifiedAt: $row['lastVerifiedAt'] ?? null,
+            link: $row['link'] ?? null,
         );
     }
 
@@ -184,7 +188,14 @@ final class Finding implements JsonSerializable
             companyId: $this->companyId,
             company: $this->company,
             lastVerifiedAt: $this->lastVerifiedAt,
+            link: $this->link,
         );
+    }
+
+    /** The same finding, opening the page of this platform it is put right on. */
+    public function opens(string $link): self
+    {
+        return self::fromCacheArray([...$this->toCacheArray(), 'link' => $link]);
     }
 
     /** Sorts worst first inside a state. */
@@ -219,6 +230,7 @@ final class Finding implements JsonSerializable
             'retry_available' => $this->retryAvailable,
             'retry_action' => $this->retryAction,
             'last_verified_at' => $this->lastVerifiedAt,
+            'link' => $this->link,
         ];
     }
 }

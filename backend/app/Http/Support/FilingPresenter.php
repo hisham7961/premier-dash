@@ -14,6 +14,7 @@ use App\Domain\Legal\Filings\FilingContent;
 use App\Domain\Legal\Filings\FilingContents;
 use App\Domain\Legal\Filings\FilingLine;
 use App\Domain\Legal\Filings\FilingReadiness;
+use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Domain\Reporting\Definition\ReportPackages;
 use App\Domain\Support\ArtifactClass;
@@ -145,10 +146,11 @@ final class FilingPresenter
                 ->with(['submitter', 'outcomeRecorder', 'receipt', 'outcomeDocument'])
                 ->orderByDesc('id')
                 ->get()
-                ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $reader))
+                ->map(static fn (LegalFilingSubmission $row): array => self::submission($row, $filing, $reader))
                 ->all(),
             'versions' => self::versions($filing),
             'may' => self::may($filing, $readiness, $reads, $approved !== [], $reader),
+            'from_the_officer' => OfficerTrace::of('filing', (int) $filing->id),
         ];
     }
 
@@ -291,7 +293,7 @@ final class FilingPresenter
     }
 
     /** @return array<string, mixed> */
-    private static function submission(LegalFilingSubmission $row, User $reader): array
+    private static function submission(LegalFilingSubmission $row, LegalFiling $filing, User $reader): array
     {
         $papers = DocumentDisclosure::visibleTo($reader);
         $named = static function (?LegalDocument $paper) use ($papers): ?array {
@@ -309,6 +311,7 @@ final class FilingPresenter
             'document_id' => (int) $row->artifact_id,
             'channel' => (string) $row->channel,
             'submitted_at' => $row->submitted_at->toIso8601String(),
+            'submitted_on' => FilingSubmissions::handedInOn($row, $filing),
             'submitted_by' => $row->submitter?->name,
             'reference' => $row->submission_reference,
             'receipt' => $named($row->receipt),

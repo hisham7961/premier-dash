@@ -185,8 +185,12 @@ final class LegalEntityAccessDesk
         return $problems;
     }
 
-    /** @return list<string> */
-    private function problemsWithTheGiver(User $by, LegalEntity $entity, string $kind, ?CarbonImmutable $until): array
+    /**
+     * Why this person may not hand on what they have here, or nothing. An engagement asks it too.
+     *
+     * @return list<string>
+     */
+    public function problemsWithTheGiver(User $by, LegalEntity $entity, string $kind, ?CarbonImmutable $until): array
     {
         if ($by->is_owner) {
             return [];
@@ -218,6 +222,8 @@ final class LegalEntityAccessDesk
             $to === null => ['nobody_signs_in_with_that'],
             $to->is_owner => ['an_owner_reaches_everything'],
             $to->is($by) => ['your_own_access'],
+            // What an outside account reaches is an engagement, which also says for what and what it opens.
+            $to->isFromOutside() => ['engaged_and_not_let_in'],
             // A second way in would outlast the first, and taking the company away has to be enough.
             $this->reachesThroughACompany($to, $entity) => ['already_through_a_company'],
             default => [],

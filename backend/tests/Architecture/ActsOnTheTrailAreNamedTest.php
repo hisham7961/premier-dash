@@ -6,6 +6,9 @@ namespace Tests\Architecture;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Legal\Advisers\AdviceRequests;
+use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\EngagementDesk;
 use App\Domain\Legal\Closing\ClosingWorkspace;
 use App\Domain\Legal\CrossBorder\ArrangementEvidence;
 use App\Domain\Legal\CrossBorder\Arrangements;
@@ -17,6 +20,8 @@ use App\Domain\Legal\Documents\Correspondence\Checklist;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Monitoring\SourceChanges;
+use App\Domain\Legal\Officer\OfficerProposals;
+use App\Domain\Legal\Outward\OutwardDoor;
 use App\Domain\Legal\Tax\TaxLedger;
 use App\Domain\Legal\Work\TaskTrail;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
@@ -60,6 +65,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
         Checklist::class => ['legal.correspondence.requirement_added', 'legal.correspondence.requirement_decided', 'legal.correspondence.requirement_removed'],
         DocumentPrivilege::class => [DocumentPrivilege::MARKED, DocumentPrivilege::LIFTED, DocumentPrivilege::READ],
         SourceChanges::class => ['legal.source_change.accepted', 'legal.source_change.refused'],
+        EngagementDecision::class => [EngagementDesk::GIVEN],
+        AdviceRequests::class => [AdviceRequests::OPENED, AdviceRequests::ANSWERED, AdviceRequests::CLOSED, AdviceRequests::WITHDRAWN],
         EstablishmentConclusions::class => ['legal.permanent_establishment.concluded', 'legal.tax_standing.concluded'],
         Workpapers::class => ['legal.transfer_pricing_workpaper.drafted', 'legal.transfer_pricing_workpaper.revised', 'legal.transfer_pricing_workpaper.approved'],
         Arrangements::class => [
@@ -74,6 +81,8 @@ final class ActsOnTheTrailAreNamedTest extends TestCase
             'legal.treaty_version.drafted', 'legal.treaty_version.redrafted', 'legal.treaty_version.verified',
             'legal.treaty_version.activated', 'legal.treaty_version.withdrawn',
         ],
+        OutwardDoor::class => [OutwardDoor::BLOCKED, OutwardDoor::HANDED_OVER, OutwardDoor::NO_ANSWER],
+        OfficerProposals::class => [OfficerProposals::ACCEPTED, OfficerProposals::DECLINED],
         ApprovalGate::class => [
             'legal.approval.requested', 'legal.approval.granted', 'legal.approval.refused', 'legal.approval.withdrawn',
             'legal.approval.superseded', 'legal.approval.used', 'legal.approval.decision_refused',

@@ -9,6 +9,10 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Officer\AutonomyCatalogue;
+use App\Domain\Legal\Outward\OutwardAct;
+use App\Domain\Legal\Outward\OutwardCaller;
+use App\Domain\Legal\Outward\OutwardDoor;
 use App\Domain\Legal\PublicUrl;
 use App\Models\Approval;
 use App\Models\LegalFiling;
@@ -16,16 +20,15 @@ use App\Models\LegalFilingArtifact;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFilingSubmission;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
- * The one door through which a filing could leave this platform, and everything that keeps it shut.
+ * What a filing brings to the door before it could leave this platform, and everything that is missing.
  *
- * It is shut as shipped. Opening it takes a setting on the server, a permission, an address that
- * was confirmed to be the authority's own and allowed, a connection to it, a filing approved on the
- * document it has now, and an approval of this one act. Everything missing is named, and nothing is
- * attempted while anything is.
+ * The door is shut as shipped. For a filing, opening it takes a setting on the server, a permission,
+ * an address that was confirmed to be the authority's own and allowed, a connection to it, a filing
+ * approved on the document it has now, and an approval of this one act. Everything missing is named,
+ * each time somebody tries is written down, and nothing is handed over while anything is missing.
  */
 final class SubmissionGate
 {
@@ -35,6 +38,7 @@ final class SubmissionGate
         private readonly FilingConnectors $connectors,
         private readonly FilingSubmissions $submissions,
         private readonly ApprovalGate $approvals,
+        private readonly OutwardDoor $door,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -88,6 +92,23 @@ final class SubmissionGate
     }
 
     /**
+     * Somebody is trying to hand it over. Where anything is missing they are turned away, with every
+     * reason, and it is written down that they tried.
+     *
+     * @return list<string> nothing, where nothing is missing
+     */
+    public function turnAway(LegalFiling $filing, User $by): array
+    {
+        $unmet = $this->unmet($filing, $by);
+
+        if ($unmet !== []) {
+            $this->door->refuse(self::actOf($filing), OutwardCaller::person($by), $unmet, $this->approvalOf($filing)?->id);
+        }
+
+        return $unmet;
+    }
+
+    /**
      * Hand the document over, if nothing is missing.
      *
      * The approval is spent before the document leaves, so two people pressing at once send one.
@@ -96,46 +117,34 @@ final class SubmissionGate
      */
     public function send(LegalFiling $filing, User $by): array
     {
-        $unmet = $this->unmet($filing, $by);
+        $unmet = $this->turnAway($filing, $by);
+        $endpoint = self::endpointFor($filing);
+        $document = FilingApproval::documentOf($filing);
 
-        if ($unmet !== []) {
+        if ($unmet !== [] || $endpoint === null || $document === null) {
             return [null, $unmet];
         }
 
-        $endpoint = self::endpointFor($filing);
-        $document = FilingApproval::documentOf($filing);
-        $payload = self::payload($filing, $document, $endpoint);
-        $bytes = (string) Storage::disk((string) config('premier.exports.disk', 'local'))->get((string) $document->export?->file_path);
+        $answer = $this->door->attempt(
+            self::actOf($filing),
+            OutwardCaller::person($by),
+            new FilingCarrier($this->connectors, $endpoint, $document),
+            $this->approvalOf($filing)?->id,
+        );
 
-        // Of the bytes in hand, and not of the ones that were looked at a moment ago.
-        if (hash('sha256', $bytes) !== $document->content_sha256) {
-            return [null, ['file_not_as_approved']];
-        }
-
-        [$spent, $problems] = $this->approvals->consume((int) $this->approvalOf($filing)?->id, $by, $payload, 'filing:'.$filing->id);
-
-        if ($spent === null) {
-            return [null, $problems];
-        }
-
-        try {
-            $answered = $this->connectors->get((string) $endpoint->connector)->send($endpoint, new FilingEnvelope(
-                bytes: $bytes,
-                format: (string) $document->format,
-                sha256: (string) $document->content_sha256,
-                about: $payload,
-                idempotencyKey: hash('sha256', $filing->id.':'.$document->content_sha256),
-            ));
-        } catch (Throwable $e) {
+        if ($answer->reasons === ['no_answer']) {
             // Nobody knows whether it arrived, and the filing is not said to have been submitted.
-            $this->audit->log(self::FAILED, $filing, [
-                'document_id' => (int) $document->id, 'error_class' => $e::class,
-            ], actor: $by, companyId: (int) $filing->company_id);
-
-            return [null, ['no_answer']];
+            $this->audit->log(self::FAILED, $filing, ['document_id' => (int) $document->id], actor: $by, companyId: (int) $filing->company_id);
         }
 
-        return [$this->submissions->recordSent($filing, $document, (string) $endpoint->connector, $answered, $by), []];
+        if (! $answer->wentOut() || $answer->answered === null) {
+            return [null, array_values(array_unique(array_map(
+                static fn (string $reason): string => str_starts_with($reason, 'approval_') ? 'sending_not_approved' : $reason,
+                $answer->reasons,
+            )))];
+        }
+
+        return [$this->submissions->recordSent($filing, $document, (string) $endpoint->connector, $answer->answered, $by), []];
     }
 
     /**
@@ -210,6 +219,25 @@ final class SubmissionGate
         $approval = $this->approvals->standingFor(ApprovalOperation::FILING_SUBMIT_EXTERNAL, LegalFiling::class, (int) $filing->id);
 
         return $approval !== null && $approval->subject_version === $document?->content_sha256 ? $approval : null;
+    }
+
+    /** The act as the door is asked about it. Without a document or an address there is nothing yet to approve. */
+    private static function actOf(LegalFiling $filing): OutwardAct
+    {
+        $endpoint = self::endpointFor($filing);
+        $document = FilingApproval::documentOf($filing);
+
+        return new OutwardAct(
+            operation: AutonomyCatalogue::SUBMIT_A_FILING,
+            legalEntityId: (int) $filing->legal_entity_id,
+            companyId: (int) $filing->company_id,
+            subjectKind: 'filing',
+            subjectType: LegalFiling::class,
+            subjectId: (int) $filing->id,
+            subjectVersion: $document?->content_sha256,
+            payload: $endpoint === null || $document === null ? null : self::payload($filing, $document, $endpoint),
+            destination: $endpoint === null ? null : PublicUrl::hostOf((string) $endpoint->url),
+        );
     }
 
     /** @return array<string, mixed> */

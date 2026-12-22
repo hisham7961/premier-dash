@@ -112,7 +112,7 @@ Schedule::command('odoo:key-reminders')
 // the most expensive of the three by far: it runs every insight detector once per reader.
 Schedule::command('notifications:evaluate --type=sync_failing --type=security_event '
     .'--type=large_order --type=large_payment --type=overdue_invoice '
-    .'--type=low_stock --type=expiring_stock')
+    .'--type=low_stock --type=expiring_stock --type=legal_work_health')
     ->everyTenMinutes()
     ->name('notifications-evaluate')
     ->withoutOverlapping(10)
@@ -156,14 +156,15 @@ Schedule::command('premier:escalate-guardrail-holds')
     ->onOneServer()
     ->description('Put a held operation nobody has answered in front of more people');
 
-// Somebody is waiting for the answer, so this one does not wait for the morning.
-Schedule::command('notifications:evaluate --type=legal_approval_pending')
+// Somebody is waiting for the answer, so this one does not wait for the morning. The legal officer runs
+// at an hour each entity chose, on its own clock, so what a run left is told here too.
+Schedule::command('notifications:evaluate --type=legal_approval_pending --type=legal_officer')
     ->hourlyAt(25)
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
     ->name('notifications-legal-approvals')
     ->withoutOverlapping(30)
     ->onOneServer()
-    ->description('Tell whoever can decide that a decision is waiting for them');
+    ->description('Tell whoever can decide that a decision or a piece of work is waiting for them');
 
 // Hourly, because the window a notice is given to be answered in is counted in hours. Nothing is
 // written when everything has been answered.
@@ -365,6 +366,29 @@ Schedule::command('premier:open-standing-tasks')
     ->withoutOverlapping(30)
     ->onOneServer()
     ->description('Open the recurring legal tasks whose turn has come');
+
+/*
+ * The legal officer, for each entity somebody gave it leave to work on, at the hour they chose where
+ * that entity is. Hourly, a few minutes past, so that what the other hourly looks found is there to be
+ * read. A turn is taken by one conditional UPDATE, so a second run in the same hour does nothing.
+ */
+Schedule::command('premier:run-legal-officer')
+    ->hourlyAt(8)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-officer')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Queue the legal officer for every legal entity whose turn has come');
+
+// One line in the log for each thing the legal work depends on, over its limit or not, so that a missing
+// line is noticed as well as a high one.
+Schedule::command('premier:watch-legal-work')
+    ->hourlyAt(52)
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('legal-work-watch')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Count what the legal work depends on and write a line for each');
 
 // A signed close whose figures move is no longer signed, and it says so when somebody opens it. This
 // is for the ones nobody opens. Hourly, a quarter past, so it follows the reads from Odoo that move

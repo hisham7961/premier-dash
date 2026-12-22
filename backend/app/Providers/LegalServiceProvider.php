@@ -5,16 +5,24 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
+use App\Domain\Ai\Chat\ConsultationsInMemory;
+use App\Domain\Ai\Executives\ExecutiveReview;
+use App\Domain\Ai\Executives\ReviewsInMemory;
+use App\Domain\Ai\Executives\TaxOnProfit;
 use App\Domain\Ai\Research\ChangeExplainer;
 use App\Domain\Ai\Tools\AdvisorPackOffer;
 use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Legal\Advisers\EngagementDecision;
+use App\Domain\Legal\Advisers\SignOffDecision;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Capabilities\TellsWhatIsThere;
 use App\Domain\Legal\Closing\ClosingApproval;
@@ -22,6 +30,8 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\DataRooms\RoomReleaseDecision;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
 use App\Domain\Legal\Filings\FilingConnectors;
@@ -37,11 +47,22 @@ use App\Domain\Legal\JurisdictionRetention;
 use App\Domain\Legal\Monitoring\ReadsSourceText;
 use App\Domain\Legal\Monitoring\Watch\ExplainsChanges;
 use App\Domain\Legal\Monitoring\Watch\ReadsTheBooks;
+use App\Domain\Legal\Officer\ReviewsTogether;
+use App\Domain\Legal\Outward\OutwardCarriers;
+use App\Domain\Legal\Work\WorkFailures;
+use App\Domain\Legal\Workspace\Acts\ProposalDecision;
 use App\Domain\Legal\Workspace\LegalSearch;
+use App\Domain\Legal\Workspace\Memory\CorporateMemory;
+use App\Domain\Legal\Workspace\Memory\DecisionsInMemory;
+use App\Domain\Legal\Workspace\Memory\FilingsInMemory;
+use App\Domain\Legal\Workspace\Memory\LettersInMemory;
+use App\Domain\Legal\Workspace\Memory\PapersInMemory;
 use App\Domain\Notifications\LegalNotices;
 use App\Domain\Notifications\PartsAtRest;
+use App\Domain\Quality\LegalReadiness;
 use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Providers\Legal\AdvisorPacks;
@@ -52,11 +73,15 @@ use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\LegalReportRows;
+use App\Providers\Legal\ProfitTaxStated;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
 use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
+use App\Providers\Legal\WhatRecordsLack;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Queue\Events\JobFailed;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -120,15 +145,34 @@ class LegalServiceProvider extends ServiceProvider
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
 
+        // The data quality page asks what the legal records lack, and may not read them itself.
+        $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);
+
         // What the assistant is told by things it may not reach for itself.
         $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
         $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
+        // The executives' review: what the law makes of a profit is told to it, and the officer's round
+        // asks for one without knowing what is in it.
+        $this->app->bind(TaxOnProfit::class, ProfitTaxStated::class);
+        $this->app->bind(ReviewsTogether::class, ExecutiveReview::class);
+        // An entity's history is read out of these and out of nothing else. A store added here is read
+        // under the same question, and stops answering with everything else when somebody's access ends.
+        $this->app->bind(CorporateMemory::class, static fn (Application $app): CorporateMemory => new CorporateMemory([
+            $app->make(ConsultationsInMemory::class),
+            $app->make(LettersInMemory::class),
+            $app->make(DecisionsInMemory::class),
+            $app->make(FilingsInMemory::class),
+            $app->make(PapersInMemory::class),
+            $app->make(ReviewsInMemory::class),
+        ], $app->make(EntityClock::class)));
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.
         $this->app->bind(TaxonomyValidator::class, NoTaxonomyValidator::class);
         // Where a connection to an authority is built, it is registered on this. None is shipped.
         $this->app->singleton(FilingConnectors::class);
+        // And one for anything else that would be done outside. None is shipped, so all of it is blocked.
+        $this->app->singleton(OutwardCarriers::class);
 
         // What a decision on the shared approval gate means for the thing it was about. One list for
         // the whole request, because a gate holding an empty one would let every decision through
@@ -146,6 +190,14 @@ class LegalServiceProvider extends ServiceProvider
 
             foreach (PublishedLibrary::OPERATIONS as $operation) {
                 $rules->register($operation, AdoptionDecision::class);
+            }
+
+            $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
+            $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
+            $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
+
+            foreach (AdviceSubject::SIGNED as $operation) {
+                $rules->register($operation, SignOffDecision::class);
             }
 
             return $rules;
@@ -167,6 +219,16 @@ class LegalServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Legal work that gave up is counted, so that whoever keeps the platform running is told. What
+        // became of the record it was working on is said on that record, by the job itself.
+        Queue::failing(static function (JobFailed $event): void {
+            $job = $event->job->resolveName();
+
+            if (is_subclass_of($job, LegalWork::class)) {
+                WorkFailures::count($job, $event->job->uuid(), $event->exception);
+            }
+        });
+
         /*
          * Deleting a jurisdiction or an authority is guarded, from here.
          *

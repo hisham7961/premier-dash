@@ -187,6 +187,8 @@ final class LegalApprovalApiTest extends TestCase
             ['rate' => '5', 'unit' => 'percent'],
             key: 'vat.standard',
             packCode: 'AE.vat',
+            expression: ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+            inputs: ['activity' => ['type' => 'string', 'source' => 'fact', 'fact_key' => LegalFactKey::LICENSED_ACTIVITY]],
             activate: false,
             publish: false,
         );

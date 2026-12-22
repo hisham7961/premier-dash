@@ -190,7 +190,7 @@ final class LegalRuleApiTest extends TestCase
             ->assertJsonPath('data.is_proposal', true)
             ->assertJsonPath('data.confidence', '0.820');
 
-        $version = LegalRuleVersion::query()->findOrFail($proposed->json('data.id'));
+        $version = $this->withACase(LegalRuleVersion::query()->findOrFail($proposed->json('data.id')));
         $this->cite($pack, $rule, $version);
         $this->review($pack, $rule, $version);
 
@@ -593,7 +593,19 @@ final class LegalRuleApiTest extends TestCase
             ->postJson($this->versionsUrl($pack, $rule), $this->versionPayload($packVersion))
             ->assertCreated();
 
-        return LegalRuleVersion::query()->findOrFail($response->json('data.id'));
+        return $this->withACase(LegalRuleVersion::query()->findOrFail($response->json('data.id')));
+    }
+
+    /** With nothing on record the limit cannot be said to be crossed, or not to be. */
+    private function withACase(LegalRuleVersion $version): LegalRuleVersion
+    {
+        [$kept, $problems] = app(LegalRuleRegistry::class)->setCases($version, [
+            ['name' => 'Nothing on record', 'evidence' => [], 'expects' => 'unknown'],
+        ]);
+
+        self::assertSame([], $problems);
+
+        return $kept ?? $version;
     }
 
     private function review(CountryPack $pack, LegalRule $rule, LegalRuleVersion $version): void

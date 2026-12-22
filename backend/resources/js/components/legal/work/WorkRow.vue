@@ -6,6 +6,7 @@
  * can be read. A piece of work is started, stopped and finished from here.
  */
 import { computed } from 'vue';
+import OfficerMark from '../officer/OfficerMark.vue';
 import RefusalNote from '../RefusalNote.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -15,6 +16,7 @@ import { formatDate } from '../../../lib/format.js';
 import { howFar, inOneLine, periodName, said } from '../../../lib/legalDuty.js';
 import { stepsFor } from '../../../lib/legalWork.js';
 import { useI18n } from '../../../i18n/index.js';
+import { useOpenable } from '../../../composables/useOpenable.js';
 
 const props = defineProps({
     /** A row of `GET /legal/inbox`. */
@@ -30,6 +32,10 @@ const props = defineProps({
 defineEmits(['step']);
 
 const { t, tn, locale } = useI18n();
+const openable = useOpenable();
+
+/** What a decision is about, on its own page. The title opens the request, where it is decided. */
+const record = computed(() => openable(props.item.record));
 
 const title = computed(() => (props.item.is_title_withheld ? t('legal.calendar.withheld') : said(props.item.title, locale.value)));
 
@@ -75,7 +81,11 @@ const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
       <p class="work__line">{{ isolateFigures(about) }}</p>
       <p v-if="item.detail" class="work__detail"><bdi>{{ item.detail }}</bdi></p>
       <p v-if="item.blocked_reason" class="work__detail">{{ t('legal.inbox.stopped', { reason: asWritten(item.blocked_reason) }) }}</p>
-      <p v-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+      <OfficerMark v-if="item.from_the_officer" :trace="item.from_the_officer" />
+      <p v-else-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+      <p v-if="record" class="work__line">
+        <router-link :to="record" :aria-label="t('legal.inbox.stepOn', { step: t('legal.approval.openRecord'), what: title })">{{ t('legal.approval.openRecord') }}</router-link>
+      </p>
     </div>
     <div class="work__when">
       <p v-if="item.on" class="work__far figures" :class="{ 'work__far--late': item.due.code === 'overdue' }">{{ howFar(item.days_left, { t, tn }) }}</p>
@@ -108,6 +118,7 @@ const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
 .work__title a:hover { text-decoration: underline; }
 .work__title--withheld { font-weight: 500; color: var(--text-muted); }
 .work__line { font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+.work__line a { font-weight: 600; color: var(--brand-ink); }
 .work__detail { font-size: 14px; line-height: 1.7; color: var(--text); }
 .work__far { font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); }
 .work__far--late { color: var(--danger-text); }
