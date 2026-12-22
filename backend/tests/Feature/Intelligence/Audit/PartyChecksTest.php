@@ -58,7 +58,7 @@ final class PartyChecksTest extends AuditTestCase
         self::assertSame(['INV/2', 'BILL/1', 'PAY/1'], $this->references($result), 'Before, after and somebody of the same name are not listed.');
         self::assertSame(['Fixture sister company'], self::values($result->evidence[0]));
         self::assertSame(['Fixture sister company', 'Received'], self::values($result->evidence[2]));
-        self::assertStringNotContainsString('Fixture Holding', (string) json_encode($result->jsonSerialize()));
+        self::assertStringNotContainsString('Fixture Holding', self::written($result->jsonSerialize()));
     }
 
     /** A model proposed one, and another was recorded without a number. Neither names a contact. */
@@ -162,7 +162,7 @@ final class PartyChecksTest extends AuditTestCase
 
         self::assertSame([$this->home->id], $report['companies']);
         self::assertSame(CheckResult::NEEDS_ANOTHER_COMPANY, $row['code']);
-        self::assertStringNotContainsString((string) $this->sister->name, (string) json_encode($report));
+        self::assertStringNotContainsString((string) $this->sister->name, self::written($report));
 
         // And a run for one company that may look beside it finds the fact, marked with both.
         $check = app(BooksAudit::class)->check('intercompany_mirrors');
@@ -257,7 +257,7 @@ final class PartyChecksTest extends AuditTestCase
 
         self::assertSame([true, null], [$row['values'][1]['withheld'], $row['values'][1]['value']]);
         self::assertSame([false, '50'], [$row['values'][2]['withheld'], self::bare($row['values'][2]['value'])]);
-        self::assertStringNotContainsString('43.21', (string) json_encode($report));
+        self::assertStringNotContainsString('43.21', self::written($report));
     }
 
     #[Test]

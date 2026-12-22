@@ -305,7 +305,7 @@ final class LedgerChecksTest extends AuditTestCase
         $raw = $this->examine('unusual_entries');
         self::assertNull($raw->amount);
         self::assertNull($raw->evidence[0]['amount'], 'Not beside the finding, where no permission guards it.');
-        self::assertStringNotContainsString('8000', (string) json_encode($raw->figures));
+        self::assertStringNotContainsString('8000', self::written($raw->figures));
 
         $base = [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES, Permissions::FINANCE_VIEW_BANK_BALANCES];
         $clerk = $this->userWith($base, [$this->home->id]);

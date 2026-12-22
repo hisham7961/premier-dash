@@ -141,7 +141,7 @@ final class FinancialAuditTest extends TestCase
 
         self::assertSame(CheckResult::NOT_CHECKED, $result['status']);
         self::assertSame(CheckResult::NOTHING_TO_EXAMINE, $result['code']);
-        self::assertStringNotContainsString('ENT/2026/0009', json_encode($this->report()));
+        self::assertStringNotContainsString('ENT/2026/0009', (string) json_encode($this->report(), JSON_UNESCAPED_SLASHES));
     }
 
     #[Test]

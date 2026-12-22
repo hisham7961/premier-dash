@@ -196,9 +196,29 @@ final class IntercompanyMirrors extends CompanyCheck
      */
     private static function pair(array $ours, array $theirs): array
     {
+        $numbered = $quoting = $worth = [];
+
+        foreach ($theirs as $at => $other) {
+            $numbered[self::plain($other->name)][] = $at;
+            $worth[self::worth($other)][] = $at;
+
+            foreach (self::quoted($other->ref) as $number) {
+                $quoting[$number][] = $at;
+            }
+        }
+
+        // The buyer quotes the seller's number, whichever of the two is being examined.
+        $byNumber = static fn (object $document): array => array_merge(
+            $document->name === null ? [] : $quoting[self::plain($document->name)] ?? [],
+            ...array_map(static fn (string $number): array => $numbered[$number] ?? [], self::quoted($document->ref)),
+        );
+        $byWorth = static fn (object $document): array => array_filter(
+            $worth[self::worth($document)] ?? [],
+            static fn (int $at): bool => self::daysApart($document, $theirs[$at]) <= self::WINDOW_DAYS,
+        );
         $pairs = $taken = [];
 
-        foreach ([self::quotes(...), self::looksLike(...)] as $matches) {
+        foreach ([$byNumber, $byWorth] as $candidates) {
             foreach ($ours as $place => $document) {
                 if (isset($pairs[$place])) {
                     continue;
@@ -206,12 +226,12 @@ final class IntercompanyMirrors extends CompanyCheck
 
                 $nearest = null;
 
-                foreach ($theirs as $at => $other) {
-                    if (isset($taken[$at]) || $other->type !== self::OTHER_SIDE[$document->type] || ! $matches($document, $other)) {
+                foreach ($candidates($document) as $at) {
+                    if (isset($taken[$at]) || $theirs[$at]->type !== self::OTHER_SIDE[$document->type]) {
                         continue;
                     }
 
-                    if ($nearest === null || self::daysApart($document, $other) < self::daysApart($document, $theirs[$nearest])) {
+                    if ($nearest === null || self::daysApart($document, $theirs[$at]) < self::daysApart($document, $theirs[$nearest])) {
                         $nearest = $at;
                     }
                 }
@@ -226,18 +246,23 @@ final class IntercompanyMirrors extends CompanyCheck
         return $pairs;
     }
 
-    /** The buyer quotes the seller's number, whichever of the two is being examined. */
-    private static function quotes(object $ours, object $theirs): bool
+    private static function plain(?string $number): string
     {
-        $names = static fn (?string $reference, ?string $number): bool => $number !== null && $number !== '' && $reference !== null
-            && in_array(mb_strtolower(trim($number)), array_map(static fn (string $part): string => mb_strtolower(trim($part)), preg_split('/[,;\s]+/', $reference) ?: []), true);
-
-        return $names($theirs->ref, $ours->name) || $names($ours->ref, $theirs->name);
+        return mb_strtolower(trim((string) $number));
     }
 
-    private static function looksLike(object $ours, object $theirs): bool
+    /** @return list<string> the document numbers written in a reference */
+    private static function quoted(?string $reference): array
     {
-        return self::agree($ours, $theirs) && self::daysApart($ours, $theirs) <= self::WINDOW_DAYS;
+        return array_values(array_unique(array_filter(
+            array_map(self::plain(...), preg_split('/[,;\s]+/', (string) $reference) ?: []),
+            static fn (string $number): bool => $number !== '',
+        )));
+    }
+
+    private static function worth(object $document): string
+    {
+        return $document->currency.'|'.BigDecimal::of($document->total)->strippedOfTrailingZeros();
     }
 
     private static function agree(object $ours, object $theirs): bool

@@ -95,7 +95,7 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
         self::assertContains('recorded_tax_while_not_registered', array_column($byCheck['tax_settings_agreement']['evidence'], 'condition'));
         self::assertSame(CheckResult::CLEAN, $byCheck['tax_collected_and_paid']['status']);
         self::assertSame('50', self::bare($byCheck['tax_collected_and_paid']['figures']['tax_on_sales']), 'The setting does not erase what was posted.');
-        self::assertStringNotContainsStringIgnoringCase('estimated', (string) json_encode($byCheck['tax_collected_and_paid']['figures']));
+        self::assertStringNotContainsStringIgnoringCase('estimated', self::written($byCheck['tax_collected_and_paid']['figures']));
     }
 
     /** Two sides are compared, and an owner who has said nothing has given one. */
@@ -168,7 +168,7 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
 
         // What somebody is paid is not on the row, and the value beside it asks for its own permission.
         self::assertNull($rows['610000']['amount']);
-        self::assertStringNotContainsString('5000', (string) json_encode(array_diff_key($rows['610000'], ['values' => true])));
+        self::assertStringNotContainsString('5000', self::written(array_diff_key($rows['610000'], ['values' => true])));
         self::assertSame([[], [Permissions::FINANCE_VIEW_PAYROLL_EXPENSES]], [$rows['620000']['values'][1]['needs'], $rows['610000']['values'][1]['needs']]);
 
         foreach ($result->evidence as $row) {

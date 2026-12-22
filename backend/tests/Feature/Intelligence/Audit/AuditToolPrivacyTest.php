@@ -37,7 +37,7 @@ final class AuditToolPrivacyTest extends AuditTestCase
         $payload = app(AuditTool::class)->run(['range' => 'this_month'], new ToolContext($reader, app(CompanyContext::class)->resolve($reader)))->data;
 
         $detail = array_column($payload['findings'], null, 'check');
-        $sent = (string) json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $sent = self::written($payload);
 
         self::assertSame([[], true, null], [$detail['owner_movements']['examples'], $detail['owner_movements']['examples_are_in_the_audit_page_only'], $detail['owner_movements']['amount']]);
         self::assertGreaterThan(0, $detail['owner_movements']['affected']);

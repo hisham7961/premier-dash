@@ -108,7 +108,7 @@ final class EveryCheckIsolationTest extends AuditTestCase
 
         self::defects()[$key]($this->books);
 
-        self::assertSame(CheckResult::NOT_CHECKED, $before->status, 'Nothing was looked at: '.json_encode($before->jsonSerialize()));
+        self::assertSame(CheckResult::NOT_CHECKED, $before->status, 'Nothing was looked at: '.self::written($before->jsonSerialize()));
         self::assertEquals($before, $this->examine($key, [$empty], to: '2026-07-31'));
     }
 
@@ -124,14 +124,15 @@ final class EveryCheckIsolationTest extends AuditTestCase
     #[Test]
     public function a_company_named_beside_the_scope_is_not_itself_examined(): void
     {
-        $sister = (new MirroredBooks($this->sister, 50000))->readEverything();
-        self::defects()['entries_balance']($sister);
+        self::defects()['entries_balance']((new MirroredBooks($this->sister, 50000))->readEverything());
+        $this->books->invoice('INV/1', '2026-03-10');
 
         $scope = new AuditScope([(int) $this->home->id], DateRange::of('2026-01-01', '2026-07-31'), besideIds: [(int) $this->sister->id]);
         $report = app(BooksAudit::class)->runForTheBooks($scope);
 
         self::assertSame([(int) $this->home->id], $report['companies']);
-        self::assertStringNotContainsString('OFF/1', (string) json_encode($report));
+        self::assertContains('entries_balance', array_column($report['findings'], 'check'), 'Something was examined.');
+        self::assertStringNotContainsString('OFF/1', self::written($report));
     }
 
     /**

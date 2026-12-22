@@ -9,6 +9,8 @@ use App\Domain\Intelligence\Audit\AuditCoverage;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Intelligence\Audit\Evidence;
+use App\Domain\Intelligence\Audit\Fact;
 use App\Domain\Intelligence\Audit\LedgerCheck;
 use App\Models\Company;
 use Illuminate\Support\Facades\DB;
@@ -105,7 +107,7 @@ final class BooksAuditEngineTest extends AuditTestCase
         $report = app(BooksAudit::class)->run($this->scope([$this->home, $this->sister]), $reader);
 
         self::assertSame([$this->home->id], $report['companies']);
-        self::assertStringNotContainsString('SIST/SECRET', (string) json_encode($report));
+        self::assertStringNotContainsString('SIST/SECRET', self::written($report));
         self::assertSame([$this->home->id], array_column($report['coverage'], 'company_id'));
     }
 
@@ -119,7 +121,7 @@ final class BooksAuditEngineTest extends AuditTestCase
 
         self::assertFalse($report['clean']);
         self::assertSame(0, $report['checks_run']);
-        self::assertStringNotContainsString('HOME/1', (string) json_encode($report));
+        self::assertStringNotContainsString('HOME/1', self::written($report));
         self::assertSame([CheckResult::NO_COMPANY], array_values(array_unique(array_column($report['not_checked'], 'code'))));
     }
 
@@ -264,6 +266,64 @@ final class BooksAuditEngineTest extends AuditTestCase
         app(BooksAudit::class)->run($this->scope([$this->home]), $reader);
 
         self::assertSame([], $writes);
+    }
+
+    // ─── The run a close is held against ───
+
+    /**
+     * Only the checks that ask whether the books agree with themselves. One of the others waits for
+     * a bank statement nobody mirrors, and a close held by it would be held for ever.
+     */
+    #[Test]
+    public function a_close_is_held_against_the_seven_checks_the_engine_began_with(): void
+    {
+        $this->books->invoice('INV/1', '2026-03-10');
+
+        $report = app(BooksAudit::class)->runForTheBooks($this->scope());
+        $asked = [...array_column($report['findings'], 'check'), ...array_column($report['not_checked'], 'check')];
+
+        self::assertEqualsCanonicalizing([
+            'entries_balance', 'reconciliation_consistency', 'invoice_tax_agreement', 'tax_settings_agreement',
+            'exchange_rates_present', 'posting_dates', 'unposted_documents',
+        ], array_values(array_unique($asked)));
+        self::assertSame([], $report['withheld']);
+        self::assertSame(
+            array_map(static fn (array $row): bool => $row['code'] === CheckResult::NOTHING_TO_EXAMINE, $report['not_checked']),
+            array_column($report['not_checked'], 'nothing_to_check'),
+        );
+    }
+
+    /** A rate for reading the books in another currency is a reader's concern, and not the close's. */
+    #[Test]
+    public function a_close_does_not_wait_for_a_rate_only_a_reader_would_need(): void
+    {
+        $sister = (new MirroredBooks($this->sister, 5000))->readEverything();
+        $sister->invoice('INV/1', '2026-03-10');
+        $scope = $this->scope([$this->sister]);
+
+        self::assertSame(CheckResult::FOUND, $this->examine('exchange_rates_present', [$this->sister])->status);
+
+        $report = app(BooksAudit::class)->runForTheBooks(new AuditScope($scope->companyIds, $scope->range, booksAlone: true));
+        self::assertTrue($this->notChecked($report, 'exchange_rates_present')['nothing_to_check']);
+    }
+
+    /** With no reader to ask, a value that needs a permission stays shut, in both languages. */
+    #[Test]
+    public function evidence_shown_to_nobody_opens_nothing(): void
+    {
+        $rows = [['reference' => 'A', 'values' => [
+            Fact::words('Open', 'مفتوح', 'yes', 'نعم'),
+            Fact::behind(Fact::words('Shut', 'مغلق', 'no', 'لا'), Permissions::FINANCE_VIEW),
+        ]]];
+
+        $values = Evidence::allShownToNobody($rows)[0]['values'];
+
+        self::assertSame(['yes', false, false], [$values[0]['value'], $values[0]['withheld'], $values[0]['restricted']]);
+        self::assertSame([null, true, true], [$values[1]['value'], $values[1]['withheld'], $values[1]['restricted']]);
+        self::assertStringNotContainsString('لا', (string) ($values[1]['value_ar'] ?? ''));
+
+        $opened = Evidence::allShownTo($this->userWith([Permissions::FINANCE_VIEW]), $rows)[0]['values'];
+        self::assertSame(['no', false, true], [$opened[1]['value'], $opened[1]['withheld'], $opened[1]['restricted']]);
     }
 
     #[Test]

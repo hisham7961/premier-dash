@@ -128,7 +128,7 @@ final class RoleChecksTest extends AuditTestCase
         self::assertSame([$owner, '1000.000000', '2026-02-05'], [$rows['MISC/1']['party_odoo_id'], $rows['MISC/1']['amount'], $rows['MISC/1']['date']]);
         self::assertSame(['211000'], array_column($rows['MISC/2']['values'], 'value'));
         self::assertSame(['211000', 'None, or more than one'], array_column($rows['MISC/3']['values'], 'value'));
-        self::assertStringNotContainsString('Fixture Owner A', (string) json_encode($result->jsonSerialize()), 'A name is looked up when somebody who may see it asks.');
+        self::assertStringNotContainsString('Fixture Owner A', self::written($result->jsonSerialize()), 'A name is looked up when somebody who may see it asks.');
     }
 
     #[Test]
@@ -144,7 +144,7 @@ final class RoleChecksTest extends AuditTestCase
 
         self::assertContains('owner_movements', $report['withheld']);
         self::assertNotContains('owner_movements', array_column($report['findings'], 'check'));
-        self::assertStringNotContainsString('MISC/1', (string) json_encode($report));
+        self::assertStringNotContainsString('MISC/1', self::written($report));
 
         $report = app(BooksAudit::class)->run($this->scope(), $this->userWith($everything, [$this->home->id]));
         self::assertContains('owner_movements', array_column($report['findings'], 'check'));

@@ -123,6 +123,17 @@ abstract class AuditTestCase extends TestCase
         return array_column($row['values'], 'value');
     }
 
+    /**
+     * An answer as the text a reader would search.
+     *
+     * Plain `json_encode()` writes `INV\/1` and `\u0644`, so an assertion that a document number or
+     * an Arabic word is absent passes whatever the answer holds.
+     */
+    protected static function written(mixed $answer): string
+    {
+        return (string) json_encode($answer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+    }
+
     /** @return list<string> every permission a check of this engine asks for, and the ones those refine */
     protected function everyPermission(): array
     {
