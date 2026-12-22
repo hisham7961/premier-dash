@@ -182,6 +182,23 @@ final class DocumentReadingTest extends TestCase
         self::assertSame(2, LegalDocumentExtraction::query()->withoutLegalEntityScope()->whereNotNull('text')->count(), 'both readings keep their words');
     }
 
+    /** The register went on showing the date and asking for somebody to confirm it. */
+    #[Test]
+    public function an_end_date_somebody_turned_down_does_not_wait_on_the_register_to_be_confirmed(): void
+    {
+        $filed = $this->file($this->licencePaper('31/01/2027'), 'licence.pdf');
+        self::assertSame(['2027-01-31', 'ai_proposed'], [$filed['expires_on'], $filed['expiry_provenance']]);
+
+        $after = $this->decide($filed, $this->read($filed, 'expires'), 'rejection', ['reason' => 'That is the day it was printed']);
+        self::assertSame([null, null, false], [$after['expires_on'], $after['expiry_provenance'], $after['expiry']['proposed']]);
+
+        // A date a person stands behind is theirs, whatever is turned down afterwards.
+        $second = $this->file($this->licencePaper('31/01/2028'), 'second.pdf');
+        $this->actingAs($this->clerk())->patchJson($this->documentsUrl().'/'.$second['id'], ['expires_on' => '2028-02-28'])->assertOk();
+        $after = $this->decide($second, $this->read($second, 'expires'), 'rejection');
+        self::assertSame(['2028-02-28', 'asserted'], [$after['expires_on'], $after['expiry_provenance']]);
+    }
+
     /** The dialog asks for the reason "if it helps the next reader". The next reader was never shown it. */
     #[Test]
     public function why_a_value_was_turned_down_is_told_to_whoever_may_read_the_line_it_came_from(): void

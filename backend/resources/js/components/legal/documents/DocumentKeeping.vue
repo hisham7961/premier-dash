@@ -27,7 +27,9 @@ const { busy, refusals, act, forget, mayFile, mayKeep } = useDocumentActs(props,
 const day = (value) => formatDate(value, locale.value);
 const lines = computed(() => {
     const paper = props.document;
-    const until = paper.retain_until ? t('legal.document.keep.until', { date: day(paper.retain_until) }) : t('legal.document.keep.none');
+    const until = paper.retain_until
+        ? t(`legal.document.keep.${paper.legal_hold && paper.removal_due ? 'overdue' : 'until'}`, { date: day(paper.retain_until) })
+        : t('legal.document.keep.none');
 
     return [
         paper.legal_hold && t('legal.document.keep.held', { date: day(paper.legal_hold_at) }),
@@ -52,12 +54,13 @@ const past = computed(() => props.document.past_holds.map(({ placed, lifted, end
 /** hold | lift | retire while its dialog is open; `date` for the day the file is kept until. */
 const asking = ref(null);
 const reason = ref('');
-const ASKS = {
+const asks = computed(() => ({
     hold: { title: 'legal.document.keep.hold', act: 'hold', payload: () => ({ legal_hold: true, reason: reason.value.trim() }) },
-    lift: { title: 'legal.document.keep.lift', act: 'hold', payload: () => ({ legal_hold: false, reason: reason.value.trim() }) },
-    retire: { title: 'legal.document.keep.retire', body: 'legal.document.keep.retireBody', act: 'retirement', payload: () => ({ reason: reason.value.trim() }) },
-};
-const ask = computed(() => ASKS[asking.value] ?? null);
+    // Lifting it can cost the file the same night, which has to be said before and not after.
+    lift: { title: 'legal.document.keep.lift', body: props.document.removal_due ? isolateFigures(t('legal.document.keep.liftBody', { date: day(props.document.retain_until) })) : null, act: 'hold', payload: () => ({ legal_hold: false, reason: reason.value.trim() }) },
+    retire: { title: 'legal.document.keep.retire', body: t('legal.document.keep.retireBody'), act: 'retirement', payload: () => ({ reason: reason.value.trim() }) },
+}));
+const ask = computed(() => asks.value[asking.value] ?? null);
 
 function open(what) {
     forget();
@@ -86,7 +89,7 @@ async function keepUntil(date) {
     </details>
     <div class="acts">
       <template v-if="mayKeep">
-        <UiButton size="sm" variant="secondary" @click="open(document.legal_hold ? 'lift' : 'hold')">
+        <UiButton v-if="document.legal_hold || !document.bytes_discarded_at" size="sm" variant="secondary" @click="open(document.legal_hold ? 'lift' : 'hold')">
           {{ t(document.legal_hold ? 'legal.document.keep.lift' : 'legal.document.keep.hold') }}
         </UiButton>
         <template v-if="!document.bytes_discarded_at">
@@ -103,7 +106,7 @@ async function keepUntil(date) {
     :open="ask !== null"
     :title="ask ? t(ask.title) : ''"
     :action="ask ? t(ask.title) : ''"
-    :body="ask?.body ? t(ask.body) : null"
+    :body="ask?.body ?? null"
     size="sm"
     :busy="busy"
     :refusals="refusals"

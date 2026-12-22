@@ -908,6 +908,10 @@ export default {
                 one: '{n} document was not searched, because its words are withheld from you.',
                 other: '{n} documents were not searched, because their words are withheld from you.',
             },
+            withoutWords: {
+                one: '{n} document has no readable text, so the search covered only its title, number and confirmed values.',
+                other: '{n} documents have no readable text, so the search covered only their titles, numbers and confirmed values.',
+            },
             withheldCount: {
                 one: '{n} document belongs to a company you no longer reach.',
                 other: '{n} documents belong to companies you no longer reach.',
@@ -1095,7 +1099,9 @@ export default {
                 date: 'Keep the file until',
                 clear: 'Remove the date',
                 retire: 'Take it out of use',
-                retireBody: 'The record and its file stay. It no longer counts as a current document.',
+                retireBody: 'Nothing is removed. It no longer counts as a current document.',
+                overdue: 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+                liftBody: 'Its time ended on {date}, so the file is removed tonight. To keep it, set a later date first.',
                 reason: 'Reason',
                 heldByOnly: 'Placed by {who}. The reason is withheld from you.',
                 pastHolds: 'Earlier holds',
@@ -1236,6 +1242,10 @@ export default {
             notSearched: {
                 one: '{n} letter was not searched, because its words are withheld from you.',
                 other: '{n} letters were not searched, because their words are withheld from you.',
+            },
+            withoutWords: {
+                one: '{n} letter has no paper that could be read, so the search covered only what was written about it.',
+                other: '{n} letters have no paper that could be read, so the search covered only what was written about them.',
             },
             withheldCount: {
                 one: '{n} letter belongs to a company you no longer reach.',
@@ -1644,6 +1654,7 @@ export default {
             'unconfirmed:clause': 'Somebody has to agree that the clause says this first.',
             'unconfirmed:expires_on': 'Confirm the end date first.',
             'nothing_found:clause': 'There is no clause here to record.',
+            'hold:file_gone': 'The file was removed when its time ended, so a hold has nothing to keep.',
             'hold:set': 'It is under a legal hold.',
             'not_ahead:retain_until': 'Choose a day that has not come yet.',
             'duplicate:file': 'This file is already here.',

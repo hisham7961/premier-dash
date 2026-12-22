@@ -58,7 +58,7 @@ export const paperRow = (over = {}) => ({
     issued_on: '2026-01-31', expires_on: '2027-01-31', expiry_provenance: 'verified', expiry_is_authoritative: true,
     version: 1, supersedes_id: null, superseded_by_id: null, state: 'active',
     legal_hold: false, legal_hold_reason: null, legal_hold_reason_withheld: false, legal_hold_at: null, retain_until: null,
-    bytes_discarded_at: null, bytes_available: true, may_download: true,
+    removal_due: false, bytes_discarded_at: null, bytes_available: true, may_download: true,
     sha256: 'ab'.repeat(32), original_name: 'licence.pdf', bytes: 1400000,
     extraction_state: 'extracted', scan_state: 'not_scanned', encrypted_at_rest: true, content_flags: [],
     jurisdiction: PLACE, authority: AUTHORITY, expiry: ends('2027-01-31', 40), to_check: 0,
@@ -70,7 +70,7 @@ export const papers = (rows, { summary = {}, ...meta } = {}) => ({
     data: rows,
     meta: {
         legal_entity_id: 1, total: rows.length, per_page: 25, current_page: 1, last_page: 1,
-        withheld_count: 0, not_searched_count: 0, parties_visible: true,
+        withheld_count: 0, not_searched_count: 0, without_words_count: 0, parties_visible: true,
         summary: { total: rows.length, current: rows.length, lapsed: 0, lapsing: 0, awaiting_review: 0, on_hold: 0, ...summary },
         ...meta,
     },
@@ -179,7 +179,7 @@ export const letters = (rows, { summary = {}, next = null, ...meta } = {}) => ({
     data: rows,
     meta: {
         legal_entity_id: 1, total: rows.length, per_page: 25, current_page: 1, last_page: 1,
-        withheld_count: 0, not_searched_count: 0, parties_visible: true, transmission: 'blocked',
+        withheld_count: 0, not_searched_count: 0, without_words_count: 0, parties_visible: true, transmission: 'blocked',
         summary: { total: rows.length, unanswered: rows.length, overdue: 0, due_soon: 0, deadline_not_settled: 0, replies_in_preparation: 0, ...summary },
         next_to_answer: next && waiting(next),
         ...meta,

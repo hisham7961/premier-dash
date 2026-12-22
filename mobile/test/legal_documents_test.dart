@@ -212,6 +212,22 @@ void main() {
     expect(page.says('Add a document'), isFalse);
   });
 
+  testWidgets('a search that found nothing says how many papers it could not look through', (
+    tester,
+  ) async {
+    final page = await _register(
+      tester,
+      papers([], meta: {'without_words_count': 3}, summary: {'total': 9}),
+    );
+
+    expect(
+      page.says(
+        '3 documents have no readable text, so the search covered only their titles, numbers and confirmed values.',
+      ),
+      isTrue,
+    );
+  });
+
   // ─── A file from this phone ───
 
   testWidgets('a file is chosen before anything is sent, and one too large is refused here', (
@@ -556,6 +572,95 @@ void main() {
       );
     },
   );
+
+  testWidgets('a file whose time ended is said to be gone, and nothing is offered for it', (
+    tester,
+  ) async {
+    final page = await _paper(
+      tester,
+      paper({
+        'retain_until': '2026-12-20',
+        'bytes_discarded_at': '2026-12-21T23:35:00+00:00',
+        'bytes_available': false,
+        'may_download': false,
+        'encrypted_at_rest': null,
+        'values': <Json>[],
+        'clauses': [
+          readClause({
+            'review_state': 'confirmed',
+            'quote': null,
+            'review_note': 'Read with counsel.',
+          }),
+        ],
+        'file': {
+          'state': 'removed',
+          'readable': false,
+          'sentence': 'What was read from it went with it.',
+          'scan': null,
+        },
+      }),
+    );
+    expect(page.reads(['File removed', 'What was read from it went with it.']), isTrue);
+
+    await page.tap('How long the file is kept');
+    await page.tap('The file');
+    expect(page.says('The file was removed on 22 Dec 2026, when its time ended.'), isTrue);
+    // Nothing about it is said as if it were still here, and nothing is offered that would be refused.
+    for (final gone in const [
+      'Download',
+      'Read it again',
+      'Place a legal hold',
+      'Set the date',
+      'Encrypted',
+      'No number, date or name',
+      'not scanned',
+      'quoted from their place',
+      'It does not',
+      'null',
+    ]) {
+      expect(page.says(gone), isFalse, reason: gone);
+    }
+    // What a person agreed with stays, and can still become a duty.
+    for (final kept in const ['Agreed', 'Read with counsel.', 'Record as an obligation']) {
+      expect(page.says(kept), isTrue, reason: kept);
+    }
+    expect(page.says('Add a newer version'), isTrue);
+  });
+
+  testWidgets('lifting a hold says first that the file goes the same night', (tester) async {
+    Json held([Json over = const {}]) => paper({
+      'legal_hold': true,
+      'legal_hold_reason': 'A dispute.',
+      'legal_hold_at': '2026-12-01T09:00:00+00:00',
+      'legal_hold_by': 'Owner',
+      'retain_until': '2026-12-20',
+      'removal_due': true,
+      ...over,
+    });
+
+    final due = await _paper(tester, held());
+    await due.tap('How long the file is kept');
+    expect(
+      due.says(
+        'Its time ended on 20 Dec 2026. Once the hold is lifted, the file is removed that night and this record stays.',
+      ),
+      isTrue,
+    );
+    expect(due.says('Kept until'), isFalse);
+    await due.tap('Lift the legal hold');
+    expect(
+      due.says(
+        'Its time ended on 20 Dec 2026, so the file is removed tonight. To keep it, set a later date first.',
+      ),
+      isTrue,
+    );
+
+    final ahead = await _paper(tester, held({'retain_until': '2027-12-20', 'removal_due': false}));
+    await ahead.tap('How long the file is kept');
+    expect(ahead.says('Kept until 20 Dec 2027.'), isTrue);
+    await ahead.tap('Lift the legal hold');
+    expect(ahead.says('tonight'), isFalse);
+  });
 
   testWidgets('a hold is lifted with a reason, by whoever keeps the rules', (tester) async {
     final held = {

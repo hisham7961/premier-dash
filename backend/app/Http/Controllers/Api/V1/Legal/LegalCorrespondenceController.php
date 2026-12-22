@@ -305,6 +305,7 @@ final class LegalCorrespondenceController extends Controller
                 'last_page' => max(1, (int) ceil($found['total'] / $perPage)),
                 'withheld_count' => $found['withheld'],
                 'not_searched_count' => $found['not_searched'],
+                'without_words_count' => $found['without_words'],
                 'parties_visible' => $disclosure->parties,
                 'summary' => $this->search->summary($companies, $entityId),
                 'next_to_answer' => $next === null ? null : array_intersect_key(

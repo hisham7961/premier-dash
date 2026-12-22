@@ -288,6 +288,22 @@ void main() {
     expect(page.says('Record a letter'), isFalse);
   });
 
+  testWidgets('a search that found nothing says how many letters it could not look through', (
+    tester,
+  ) async {
+    final page = await _inbox(
+      tester,
+      letters([], meta: {'without_words_count': 2}, summary: {'total': 5}),
+    );
+
+    expect(
+      page.says(
+        '2 letters have no paper that could be read, so the search covered only what was written about them.',
+      ),
+      isTrue,
+    );
+  });
+
   testWidgets('no mailbox is said to be read, whatever mailboxes are named', (tester) async {
     const named = {
       'id': 1,

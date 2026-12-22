@@ -100,11 +100,12 @@ const authorities = computed(() => (words.read('authorities') ?? []).map((row) =
 const directions = computed(() => (words.read('letters')?.directions ?? []).map((key) => ({ value: key, label: t(`legal.letter.direction.${key}`) })));
 
 const notes = computed(() => {
-    const { withheld_count: withheld = 0, not_searched_count: silent = 0 } = meta.value ?? {};
+    const { withheld_count: withheld = 0, not_searched_count: silent = 0, without_words_count: wordless = 0 } = meta.value ?? {};
 
     return [
         meta.value?.parties_visible === false && rows.value.some((row) => row.masked) && t('legal.letter.subjectsWithheldWhy'),
         silent > 0 && tn('legal.letter.notSearched', silent),
+        wordless > 0 && tn('legal.letter.withoutWords', wordless),
         withheld > 0 && tn('legal.letter.withheldCount', withheld),
     ].filter(Boolean);
 });

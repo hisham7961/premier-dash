@@ -64,6 +64,9 @@ const ends = computed(() => paper.value.expires_on !== null
 /** Whether anything was read off it. A paper that gave nothing is its details, across the page. */
 const says = computed(() => paper.value.values.length > 0 || paper.value.clauses.length > 0);
 
+/** How a file nobody can read is announced. One whose time ended is as it should be. */
+const FILE_NOTE = { quarantined: { tone: 'danger' }, removed: { tone: 'info', icon: 'i' } };
+
 const newest = computed(() => paper.value.version_chain.at(-1));
 /** Who took it out of use, and why. */
 const retired = computed(() => {
@@ -109,7 +112,7 @@ function replaced(document) {
       </AlertBanner>
       <AlertBanner v-else-if="paper.state === 'retired'" tone="info" icon="i" :title="t('legal.document.retiredNote')" :body="retired" />
 
-      <AlertBanner v-if="paper.file && !paper.file.readable" :tone="paper.file.state === 'quarantined' ? 'danger' : 'warning'" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
+      <AlertBanner v-if="paper.file && !paper.file.readable" v-bind="FILE_NOTE[paper.file.state] ?? {}" :title="t(`legal.document.file.${paper.file.state}`)" :body="paper.file.sentence" />
       <AlertBanner v-for="warning in paper.file?.warnings ?? []" :key="warning" :title="t('legal.document.file.instructions')" :body="warning" />
 
       <DocumentStanding v-if="ends" :document="paper" @changed="changed" />

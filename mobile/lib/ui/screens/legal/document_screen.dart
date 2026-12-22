@@ -55,6 +55,9 @@ class _Paper {
   int get id => idOf(paper['id']);
   bool get active => paper['state'] == 'active';
   Json? get file => mapOrNull(paper['file']);
+
+  /// Its time ended and the file was removed. The record of it stays.
+  bool get _gone => paper['bytes_discarded_at'] != null;
   TextTheme get _text => Theme.of(context).textTheme;
 
   String _day(Object? value) => formatsOf(context).date(value as String?);
@@ -145,7 +148,12 @@ class _Paper {
         ),
       if (file != null && file!['readable'] != true)
         NoteBox(
-          tone: state == 'quarantined' ? Urgency.danger : Urgency.warning,
+          // One whose time ended is as it should be.
+          tone: switch (state) {
+            'quarantined' => Urgency.danger,
+            'removed' => Urgency.info,
+            _ => Urgency.warning,
+          },
           title: _w('file.$state'),
           lines: [if (file!['sentence'] != null) '${file!['sentence']}'],
         ),
@@ -321,7 +329,7 @@ class _Paper {
 
     return Panel(
       title: _w('clauses.title'),
-      note: found.isEmpty
+      note: found.isEmpty || _gone
           ? null
           : [
               _w('clauses.subtitle'),
@@ -347,6 +355,8 @@ class _Paper {
     final days = (clause['stated_days'] as num?)?.toInt();
     final path = 'clauses/${clause['id']}';
     final note = clause['review_note'];
+    // Nobody settles a passage that went with its file.
+    final mayReview = desk.mayFile && !_gone;
 
     return ReadRow(
       name: words.clause(strings, clause['clause']),
@@ -367,7 +377,7 @@ class _Paper {
       ],
       acts: [
         if (clause['legal_obligation_id'] == null) ...[
-          if (desk.mayFile && state != 'confirmed')
+          if (mayReview && state != 'confirmed')
             RecordAct(_w('clauses.agree'), () => _act('$path/review', {'confirmed': true})),
           if (desk.mayOblige && state == 'confirmed')
             RecordAct.asking(
@@ -381,7 +391,7 @@ class _Paper {
                 send: (day) => _act('$path/obligation', {'due_on': day}),
               ),
             ),
-          if (desk.mayFile && state != 'rejected')
+          if (mayReview && state != 'rejected')
             RecordAct(
               _w('clauses.disagree'),
               () => _act('$path/review', {'confirmed': false}),
@@ -570,12 +580,12 @@ class _Paper {
   /// authority of their own; a reader without it is told where things stand.
   ({String title, String? said, List<Widget> children}) _keeping() {
     final held = paper['legal_hold'] == true;
-    final gone = paper['bytes_discarded_at'];
     final until = paper['retain_until'];
-    final kept = gone != null
-        ? _w('keep.removed', {'date': _day(gone)})
+    final due = paper['removal_due'] == true;
+    final kept = _gone
+        ? _w('keep.removed', {'date': _day(paper['bytes_discarded_at'])})
         : until != null
-        ? _w('keep.until', {'date': _day(until)})
+        ? _w(held && due ? 'keep.overdue' : 'keep.until', {'date': _day(until)})
         : _w('keep.none');
 
     FormSheet why(String act, {String? body, required Json Function(String reason) payload}) =>
@@ -604,14 +614,17 @@ class _Paper {
         const SizedBox(height: 10),
         ActRow([
           if (desk.mayKeep) ...[
-            RecordAct.asking(
-              _w(held ? 'keep.lift' : 'keep.hold'),
-              () => why(
-                held ? 'lift' : 'hold',
-                payload: (reason) => {'legal_hold': !held, 'reason': reason},
+            if (held || !_gone)
+              RecordAct.asking(
+                _w(held ? 'keep.lift' : 'keep.hold'),
+                () => why(
+                  held ? 'lift' : 'hold',
+                  // Lifting it can cost the file the same night, which has to be said before.
+                  body: held && due ? _w('keep.liftBody', {'date': _day(until)}) : null,
+                  payload: (reason) => {'legal_hold': !held, 'reason': reason},
+                ),
               ),
-            ),
-            if (gone == null) ...[
+            if (!_gone) ...[
               RecordAct.asking(
                 _w('keep.set'),
                 () => daySheet(
@@ -658,7 +671,7 @@ class _Paper {
         : [
             if (file!['readable'] == true) '${file!['sentence']}',
             if (file!['readable'] == true && listOf(paper['values']).isEmpty) _w('values.none'),
-            if (!quarantined) '${mapOf(file!['scan'])['sentence']}',
+            if (!quarantined) ?mapOrNull(file!['scan'])?['sentence'] as String?,
             if (reading?['truncated'] == true) _w('about.cut'),
           ];
 
@@ -692,10 +705,9 @@ class _Paper {
               }),
             ),
           if (reading != null) Fact(_w('about.readAt'), _day(reading['read_at'])),
-          Fact(
-            _w('about.storage'),
-            _w(paper['encrypted_at_rest'] == true ? 'about.sealed' : 'about.unsealed'),
-          ),
+          // A file that was removed is not stored in any way.
+          if (paper['encrypted_at_rest'] case final bool sealed)
+            Fact(_w('about.storage'), _w(sealed ? 'about.sealed' : 'about.unsealed')),
           if (paper['sha256'] case final String sum) _Fingerprint(strings, sum),
         ],
         if (same.isNotEmpty) ...[

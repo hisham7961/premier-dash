@@ -342,6 +342,8 @@ const Map<String, String> _en = {
       '{n} documents were not searched, because their words are withheld from you.',
   'legal.document.notSearchedOne':
       '{n} document was not searched, because its words are withheld from you.',
+  'legal.document.withoutWords': '{n} documents have no readable text, so the search covered only their titles, numbers and confirmed values.',
+  'legal.document.withoutWordsOne': '{n} document has no readable text, so the search covered only its title, number and confirmed values.',
   'legal.document.withheldCount': '{n} documents belong to companies you no longer reach.',
   'legal.document.withheldCountOne': '{n} document belongs to a company you no longer reach.',
   'legal.document.emptyTitle': 'No documents yet',
@@ -502,7 +504,9 @@ const Map<String, String> _en = {
   'legal.document.keep.clear': 'Remove the date',
   'legal.document.keep.retire': 'Take it out of use',
   'legal.document.keep.retireBody':
-      'The record and its file stay. It no longer counts as a current document.',
+      'Nothing is removed. It no longer counts as a current document.',
+  'legal.document.keep.overdue': 'Its time ended on {date}. Once the hold is lifted, the file is removed that night and this record stays.',
+  'legal.document.keep.liftBody': 'Its time ended on {date}, so the file is removed tonight. To keep it, set a later date first.',
   'legal.document.keep.reason': 'Reason',
   'legal.document.keep.heldByOnly': 'Placed by {who}. The reason is withheld from you.',
   'legal.document.keep.pastHolds': 'Earlier holds',
@@ -619,6 +623,8 @@ const Map<String, String> _en = {
       '{n} letters were not searched, because their words are withheld from you.',
   'legal.letter.notSearchedOne':
       '{n} letter was not searched, because its words are withheld from you.',
+  'legal.letter.withoutWords': '{n} letters have no paper that could be read, so the search covered only what was written about them.',
+  'legal.letter.withoutWordsOne': '{n} letter has no paper that could be read, so the search covered only what was written about it.',
   'legal.letter.withheldCount': '{n} letters belong to companies you no longer reach.',
   'legal.letter.withheldCountOne': '{n} letter belongs to a company you no longer reach.',
   'legal.letter.emptyTitle': 'No letters yet',
@@ -987,6 +993,8 @@ const Map<String, String> _en = {
   'legal.problem.unconfirmed:clause': 'Somebody has to agree that the clause says this first.',
   'legal.problem.unconfirmed:expires_on': 'Confirm the end date first.',
   'legal.problem.nothing_found:clause': 'There is no clause here to record.',
+  'legal.problem.hold:file_gone':
+      'The file was removed when its time ended, so a hold has nothing to keep.',
   'legal.problem.hold:set': 'It is under a legal hold.',
   'legal.problem.not_ahead:retain_until': 'Choose a day that has not come yet.',
   'legal.problem.duplicate:file': 'This file is already here.',
@@ -4188,6 +4196,14 @@ const Map<String, String> _ar = {
   'legal.document.notSearchedOne': 'لم يشمل البحث مستنداً واحداً لأن نصه محجوب عنك.',
   'legal.document.notSearchedTwo': 'لم يشمل البحث مستندين لأن نصيهما محجوبان عنك.',
   'legal.document.notSearchedFew': 'لم يشمل البحث {n} مستندات لأن نصوصها محجوبة عنك.',
+  'legal.document.withoutWords':
+      '{n} مستنداً ليس لها نص مقروء، فاقتصر البحث على عناوينها وأرقامها وقيمها المؤكَّدة.',
+  'legal.document.withoutWordsOne':
+      'مستند واحد ليس له نص مقروء، فاقتصر البحث على عنوانه ورقمه وقيمه المؤكَّدة.',
+  'legal.document.withoutWordsTwo':
+      'مستندان ليس لهما نص مقروء، فاقتصر البحث على عنوانيهما ورقميهما وقيمهما المؤكَّدة.',
+  'legal.document.withoutWordsFew':
+      '{n} مستندات ليس لها نص مقروء، فاقتصر البحث على عناوينها وأرقامها وقيمها المؤكَّدة.',
   'legal.document.withheldCount': '{n} مستنداً تخص شركات لم تعد تصل إليها.',
   'legal.document.withheldCountOne': 'مستند واحد يخص شركة لم تعد تصل إليها.',
   'legal.document.withheldCountTwo': 'مستندان يخصان شركات لم تعد تصل إليها.',
@@ -4352,7 +4368,11 @@ const Map<String, String> _ar = {
   'legal.document.keep.date': 'حفظ الملف حتى',
   'legal.document.keep.clear': 'إلغاء الموعد',
   'legal.document.keep.retire': 'إخراجه من الاستعمال',
-  'legal.document.keep.retireBody': 'يبقى السجل وملفه، ولا يُعد بعدها مستنداً سارياً.',
+  'legal.document.keep.retireBody': 'لا يُزال شيء، ولا يُعد بعدها مستنداً سارياً.',
+  'legal.document.keep.overdue':
+      'انتهت مدة حفظه في {date}. إذا رُفع الحجز أُزيل الملف في الليلة نفسها وبقي هذا السجل.',
+  'legal.document.keep.liftBody':
+      'انتهت مدة حفظه في {date}، فيُزال الملف الليلة. وللإبقاء عليه حدِّد موعداً لاحقاً أولاً.',
   'legal.document.keep.reason': 'السبب',
   'legal.document.keep.heldByOnly': 'وضعه {who}، وسببه محجوب عنك.',
   'legal.document.keep.pastHolds': 'حالات حجز سابقة',
@@ -4471,6 +4491,13 @@ const Map<String, String> _ar = {
   'legal.letter.notSearchedOne': 'لم يشمل البحث رسالة واحدة لأن نصها محجوب عنك.',
   'legal.letter.notSearchedTwo': 'لم يشمل البحث رسالتين لأن نصيهما محجوبان عنك.',
   'legal.letter.notSearchedFew': 'لم يشمل البحث {n} رسائل لأن نصوصها محجوبة عنك.',
+  'legal.letter.withoutWords': '{n} رسالة ليس لأوراقها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
+  'legal.letter.withoutWordsOne':
+      'رسالة واحدة ليس لورقتها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
+  'legal.letter.withoutWordsTwo':
+      'رسالتان ليس لورقتيهما نص مقروء، فاقتصر البحث على ما دُوِّن عنهما.',
+  'legal.letter.withoutWordsFew':
+      '{n} رسائل ليس لأوراقها نص مقروء، فاقتصر البحث على ما دُوِّن عنها.',
   'legal.letter.withheldCount': '{n} رسالة تخص شركات لم تعد تصل إليها.',
   'legal.letter.withheldCountOne': 'رسالة واحدة تخص شركة لم تعد تصل إليها.',
   'legal.letter.withheldCountTwo': 'رسالتان تخصان شركات لم تعد تصل إليها.',
@@ -4839,6 +4866,7 @@ const Map<String, String> _ar = {
   'legal.problem.unconfirmed:clause': 'يجب أن يؤكد شخص أولاً أن البند ينص على ذلك.',
   'legal.problem.unconfirmed:expires_on': 'أكّد تاريخ الانتهاء أولاً.',
   'legal.problem.nothing_found:clause': 'لا يوجد هنا بند يُسجَّل.',
+  'legal.problem.hold:file_gone': 'أُزيل الملف بانتهاء مدة حفظه، فلم يبقَ ما يحفظه الحجز.',
   'legal.problem.hold:set': 'هو تحت الحجز القانوني.',
   'legal.problem.not_ahead:retain_until': 'اختر يوماً لم يأتِ بعد.',
   'legal.problem.duplicate:file': 'هذا الملف موجود من قبل.',

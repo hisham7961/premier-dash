@@ -155,6 +155,8 @@ final readonly class DocumentDisclosure
             'legal_hold_reason_withheld' => ! $this->parties && $document->legal_hold_reason !== null,
             'legal_hold_at' => $document->legal_hold_at?->toIso8601String(),
             'retain_until' => $document->retain_until?->toDateString(),
+            // Its day has passed and the file is still here: the next purge takes it unless a hold stands.
+            'removal_due' => DocumentRegister::removalIsDue($document),
             'bytes_discarded_at' => $document->bytes_discarded_at?->toIso8601String(),
             'bytes_available' => ! $document->bytesAreGone(),
             'may_download' => $this->files && $attachment !== null && ! $attachment->isQuarantined() && ! $document->bytesAreGone(),
@@ -166,7 +168,8 @@ final readonly class DocumentDisclosure
             'bytes' => $attachment === null ? null : (int) $attachment->bytes,
             'extraction_state' => $attachment?->state,
             'scan_state' => $attachment?->scan_state,
-            'encrypted_at_rest' => $attachment?->encryption !== null,
+            // How the file is stored, where there is one. A file that was removed is not stored at all.
+            'encrypted_at_rest' => $document->bytesAreGone() ? null : $attachment?->encryption !== null,
 
             // R22.13: the detection, rendered. Never the text it was detected in.
             'content_flags' => $attachment?->flags ?? [],

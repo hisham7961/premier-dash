@@ -84,6 +84,13 @@ test('an empty register says what would fill it, and a search that found nothing
     assert.match(nothing, /Documents found\nShow all\nNo document matches\nChange the search/);
 });
 
+test('a search that found nothing says how many papers it could not look through', async () => {
+    const text = await read('/legal/documents?q=guarantee', { [LIST]: papers([], { summary: { total: 9 }, without_words_count: 3 }) });
+
+    assert.match(text, /No document matches/);
+    assert.match(text, /3 documents have no readable text, so the search covered only their titles, numbers and confirmed values\./);
+});
+
 test('what was withheld is said once, and only somebody who files papers may add one', async () => {
     const text = await register(papers(
         [paperRow({ id: 1, classification: 'contract', masked: true, title: '•••', title_ar: '•••', reference: '•••' }),
@@ -219,6 +226,24 @@ test('a file that was set aside offers no download and no second reading, and on
     assert.ok(!/safe|clean/i.test(unscanned));
 });
 
+test('a file whose time ended is said to be gone, and nothing is offered for it', async () => {
+    const text = await record(paper({
+        retain_until: '2026-12-20', bytes_discarded_at: '2026-12-21T23:35:00+00:00', bytes_available: false, may_download: false,
+        encrypted_at_rest: null, values: [], clauses: [readClause({ review_state: 'confirmed', quote: null, review_note: 'Read with counsel.' })],
+        file: { state: 'removed', readable: false, sentence: 'What was read from it went with it.', scan: null },
+    }));
+
+    assert.match(text, /File removed\nWhat was read from it went with it\./);
+    assert.match(text, /The file was removed on Dec 22, 2026, when its time ended\./);
+    // Nothing about it is said as if it were still here, and nothing is offered that would be refused.
+    for (const gone of ['Download', 'Read it again', 'Place a legal hold', 'Set the date', 'Encrypted', 'No number, date or name', 'not scanned', 'quoted from their place', 'It does not']) {
+        assert.ok(!text.includes(gone), gone);
+    }
+    // What a person agreed with stays, and can still become a duty.
+    assert.match(text, /Agreed[^]*Read with counsel\.[^]*Record as an obligation/);
+    assert.match(text, /Add a newer version/);
+});
+
 test('a paper that tried to instruct the assistant says so to the person reading it', async () => {
     const text = await record(paper({ content_flags: ['instruction'], file: { warnings: ['This file contains text that tries to give the assistant instructions.'] } }));
 
@@ -242,6 +267,25 @@ test('a hold and a removal date are for whoever keeps the rules, and a reader se
         assert.deepEqual(last(page, `${ONE}/hold`).body, { legal_hold: false, reason: 'Settled on 20 December.' });
         assert.match(page.text(), /Place a legal hold/);
     }, { [`POST ${ONE}/hold`]: paper() });
+});
+
+test('lifting a hold says first that the file goes the same night', async () => {
+    const held = (over = {}) => paper({ legal_hold: true, legal_hold_reason: 'A dispute.', legal_hold_at: '2026-12-01T09:00:00+00:00', legal_hold_by: 'Owner', retain_until: '2026-12-20', removal_due: true, ...over });
+
+    await record(held(), {}, async (page) => {
+        assert.match(page.text(), /Its time ended on Dec 20, 2026\. Once the hold is lifted, the file is removed that night and this record stays\./);
+        assert.ok(!page.text().includes('Kept until'));
+
+        await page.click('Lift the legal hold');
+        assert.match(page.text(), /Its time ended on Dec 20, 2026, so the file is removed tonight\. To keep it, set a later date first\./);
+    });
+
+    await record(held({ retain_until: '2027-12-20', removal_due: false }), {}, async (page) => {
+        assert.match(page.text(), /Kept until Dec 20, 2027\./);
+
+        await page.click('Lift the legal hold');
+        assert.ok(!page.text().includes('tonight'));
+    });
 });
 
 test('a paper says what it was held for before, and who took it out of use', async () => {

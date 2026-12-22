@@ -110,7 +110,11 @@ final class LegalDocumentView
         $latest = $readings->first();
 
         return $this->row($document, $reader) + [
-            'file' => $document->attachment === null ? null : AttachmentView::asRecord($document->attachment, $arabic),
+            'file' => match (true) {
+                $document->attachment === null => null,
+                $document->bytes_discarded_at !== null => self::removedFile($arabic),
+                default => AttachmentView::asRecord($document->attachment, $arabic),
+            },
             'legal_hold_by' => $document->holder?->name,
             ...$this->decisions($document, $disclosure),
             'version_chain' => $this->chain($document),
@@ -129,6 +133,27 @@ final class LegalDocumentView
             'links' => $this->links->of($document, $disclosure),
             'same_file_as' => $this->mentions($this->register->sameFileAs($document), $reader),
             'access_history' => $this->history($document),
+        ];
+    }
+
+    /**
+     * The account of a file that its retention has removed.
+     *
+     * Whether it could be read or was scanned is no longer the news about it, and advice on opening
+     * it would send a reader looking for a file that is not there.
+     *
+     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, scan: null}
+     */
+    private static function removedFile(bool $arabic): array
+    {
+        return [
+            'state' => 'removed',
+            'readable' => false,
+            'sentence' => $arabic
+                ? 'ذهب معه ما قُرئ منه وكل ما لم يؤكّده أحد، وبقي هذا السجل.'
+                : 'What was read from it went with it, and so did whatever nobody had confirmed. This record stays.',
+            'warnings' => [],
+            'scan' => null,
         ];
     }
 

@@ -244,6 +244,74 @@ final class DocumentCustodyTest extends TestCase
         self::assertSame(0, AuditLog::query()->where('action', 'legal.document.integrity_failed')->count(), 'retention is not a finding');
     }
 
+    /**
+     * Once the words are gone there is nothing to check a finding against. One left behind would be
+     * counted as waiting for a person for ever, with buttons that every press refuses.
+     */
+    #[Test]
+    public function what_nobody_settled_goes_with_the_file_and_asks_nothing_of_anybody(): void
+    {
+        $filed = $this->file($this->contractPaper(), 'contract.pdf', ['classification' => DocumentCategory::CONTRACT]);
+        $url = $this->documentsUrl().'/'.$filed['id'];
+        $found = collect($filed['clauses'])->where('found', true);
+        $settled = $found->first();
+        self::assertGreaterThan(1, $found->count());
+
+        $this->actingAs($this->clerk())->postJson($url.'/clauses/'.$settled['id'].'/review', ['confirmed' => true, 'note' => 'Read with counsel'])->assertOk();
+        DB::table('legal_documents')->update(['retain_until' => now()->subDays(3)->toDateString()]);
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+
+        $gone = $this->actingAs($this->clerk())->getJson($url)->assertOk()->json('data');
+        self::assertSame([[$settled['id'], null, 'Read with counsel']], collect($gone['clauses'])->where('found', true)
+            ->map(static fn (array $clause): array => [$clause['id'], $clause['quote'], $clause['review_note']])->values()->all());
+        self::assertSame(
+            collect($filed['clauses'])->where('found', false)->pluck('clause')->all(),
+            collect($gone['clauses'])->where('found', false)->pluck('clause')->all(),
+            'that a clause was looked for and not found is no copy of the file',
+        );
+        self::assertSame([], $gone['values']);
+
+        $list = $this->actingAs($this->clerk())->getJson($this->documentsUrl())->assertOk();
+        self::assertSame([0, 0], [$list->json('data.0.to_check'), $list->json('meta.summary.awaiting_review')]);
+    }
+
+    #[Test]
+    public function a_file_that_was_removed_is_said_to_be_gone_and_is_not_described_as_if_it_were_here(): void
+    {
+        [$expired, $held] = $this->threeWithRetention();
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+
+        $gone = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$expired)->assertOk()->json('data');
+        self::assertSame(['removed', false, null, []], [$gone['file']['state'], $gone['file']['readable'], $gone['file']['scan'], $gone['file']['warnings']]);
+        self::assertStringContainsString('went with it', $gone['file']['sentence']);
+        self::assertNull($gone['encrypted_at_rest'], 'nothing is stored, sealed or otherwise');
+        self::assertFalse($gone['removal_due']);
+        self::assertSame([null, null], [$gone['expires_on'], $gone['expiry_provenance']], 'an end date nobody confirmed went with the page it was on');
+
+        $here = $this->actingAs($this->clerk())->getJson($this->documentsUrl().'/'.$held)->assertOk()->json('data');
+        self::assertSame(['extracted', true, 'not_scanned'], [$here['file']['state'], $here['file']['readable'], $here['file']['scan']['state']]);
+        self::assertTrue($here['encrypted_at_rest']);
+        self::assertTrue($here['removal_due'], 'its day has passed, and only the hold keeps it');
+        self::assertSame(['2028-01-31', 'ai_proposed'], [$here['expires_on'], $here['expiry_provenance']]);
+    }
+
+    /** "Nothing removes the file while the hold is in place", beside a file removed last night. */
+    #[Test]
+    public function a_hold_is_not_placed_on_a_file_that_is_already_gone(): void
+    {
+        [$expired] = $this->threeWithRetention();
+        $this->artisan('premier:prune-legal-documents')->assertSuccessful();
+
+        $this->actingAs($this->clerk())
+            ->postJson($this->documentsUrl().'/'.$expired.'/hold', ['legal_hold' => true, 'reason' => 'A dispute is open'])
+            ->assertStatus(422)
+            ->assertJsonPath('problems', ['hold:file_gone']);
+
+        self::assertFalse($this->reload($expired)->legal_hold);
+        self::assertSame(0, LegalDocumentDecision::query()->withoutLegalEntityScope()->where('legal_document_id', $expired)->count());
+        self::assertSame(1, AuditLog::query()->where('action', 'legal.document.hold_placed')->count(), 'only the one that was placed in time');
+    }
+
     #[Test]
     public function a_dry_run_says_what_would_go_and_removes_nothing(): void
     {

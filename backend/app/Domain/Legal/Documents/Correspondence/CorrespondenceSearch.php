@@ -30,7 +30,7 @@ final class CorrespondenceSearch
     /**
      * @param  array<string, mixed>  $filters
      * @param  list<int>  $companyIds  the companies this reader reaches now
-     * @return array{rows: Collection<int, LegalCorrespondence>, total: int, withheld: int, not_searched: int}
+     * @return array{rows: Collection<int, LegalCorrespondence>, total: int, withheld: int, not_searched: int, without_words: int}
      */
     public function page(
         array $filters,
@@ -46,13 +46,17 @@ final class CorrespondenceSearch
         $all = $this->all($entityId);
         $withheld = (clone $all)->count() - $this->reached($entityId, $companyIds)->count();
         $query = $filters === [] ? $all : $this->narrow($this->reached($entityId, $companyIds), $filters);
-        $notSearched = 0;
+        [$notSearched, $withoutWords] = [0, 0];
 
         if ($term !== '' && ! $disclosure->parties) {
             // Every word of a letter is masked for this reader, so there is none to look through.
             $notSearched = (clone $query)->count();
             $query->whereRaw('false');
         } elseif ($term !== '') {
+            // A letter kept as a picture, or without its paper: only what a person wrote about it is searched.
+            $withoutWords = (clone $query)
+                ->whereRaw('NOT '.DocumentSearch::latestReading('legal_correspondence.legal_document_id', 'read.text IS NOT NULL'))
+                ->count();
             $this->matching($query, $term);
         }
 
@@ -65,6 +69,7 @@ final class CorrespondenceSearch
             'total' => $total,
             'withheld' => $withheld,
             'not_searched' => $notSearched,
+            'without_words' => $withoutWords,
         ];
     }
 
@@ -271,10 +276,7 @@ final class CorrespondenceSearch
             'subject' => '(legal_correspondence.subject ~* ? OR legal_correspondence.subject_ar ~* ?)',
             'reference' => "coalesce(legal_correspondence.authority_reference, '') ~* ?",
             'demand' => "coalesce(legal_correspondence.requested_action, '') ~* ?",
-            'text' => 'EXISTS (SELECT 1 FROM legal_document_extractions read
-                WHERE read.legal_document_id = legal_correspondence.legal_document_id AND read.text ~* ?
-                AND read.version = (SELECT max(latest.version) FROM legal_document_extractions latest
-                    WHERE latest.legal_document_id = legal_correspondence.legal_document_id))',
+            'text' => DocumentSearch::latestReading('legal_correspondence.legal_document_id', 'read.text ~* ?'),
         ];
 
         foreach ($places as $name => $sql) {

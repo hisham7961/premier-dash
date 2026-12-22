@@ -50,7 +50,7 @@ final class DocumentSearch
      *
      * @param  array<string, mixed>  $filters
      * @param  list<int>  $companyIds  the companies this reader reaches now
-     * @return array{rows: Collection<int, LegalDocument>, total: int, withheld: int, not_searched: int, narrowed: bool}
+     * @return array{rows: Collection<int, LegalDocument>, total: int, withheld: int, not_searched: int, without_words: int, narrowed: bool}
      */
     public function page(
         array $filters,
@@ -66,13 +66,17 @@ final class DocumentSearch
         $all = $this->all($entityId);
         $withheld = (clone $all)->count() - $this->reached($entityId, $companyIds)->count();
         $query = $filters === [] ? $all : $this->narrow($this->reached($entityId, $companyIds), $filters);
-        $notSearched = 0;
+        [$notSearched, $withoutWords] = [0, 0];
 
         if ($term !== '') {
             if (! $disclosure->parties) {
                 $notSearched = (clone $query)->where(self::wordsAreMasked(...))->count();
                 $query->whereNot(self::wordsAreMasked(...));
             }
+
+            // A picture nobody read, or a file since removed. Finding nothing among those is not the
+            // same as it being in none of them.
+            $withoutWords = (clone $query)->whereRaw('NOT '.self::latestReading('legal_documents.id', 'read.text IS NOT NULL'))->count();
 
             $this->matching($query, $term);
         }
@@ -92,6 +96,7 @@ final class DocumentSearch
             'total' => $total,
             'withheld' => $withheld,
             'not_searched' => $notSearched,
+            'without_words' => $withoutWords,
             'narrowed' => $filters !== [],
         ];
     }
@@ -195,9 +200,7 @@ final class DocumentSearch
 
         $named = '(legal_documents.title ~* ? OR legal_documents.title_ar ~* ?)';
         $referred = "coalesce(legal_documents.reference, '') ~* ?";
-        $said = 'EXISTS (SELECT 1 FROM legal_document_extractions read WHERE read.legal_document_id = legal_documents.id'
-            .' AND read.text ~* ? AND read.version = (SELECT max(latest.version) FROM legal_document_extractions latest'
-            .' WHERE latest.legal_document_id = legal_documents.id))';
+        $said = self::latestReading('legal_documents.id', 'read.text ~* ?');
         // What a person wrote in place of a misread value is not in the text, so it is asked for here.
         $confirmed = 'EXISTS (SELECT 1 FROM legal_entity_facts stated WHERE stated.legal_document_id = legal_documents.id'
             ." AND stated.provenance = 'verified' AND stated.superseded_by_id IS NULL"
@@ -209,6 +212,18 @@ final class DocumentSearch
             ->selectRaw($said.' AS matched_text', [$pattern])
             ->selectRaw($confirmed.' AS matched_value', [$pattern])
             ->whereRaw('('.implode(' OR ', [$named, $referred, $said, $confirmed]).')', array_fill(0, 5, $pattern));
+    }
+
+    /**
+     * Whether the last reading of the document named by a column satisfies a condition on `read`.
+     *
+     * The last one only: an earlier reading may have misread a word that a better one corrected.
+     */
+    public static function latestReading(string $document, string $satisfies): string
+    {
+        return 'EXISTS (SELECT 1 FROM legal_document_extractions read WHERE read.legal_document_id = '.$document
+            .' AND '.$satisfies.' AND read.version = (SELECT max(latest.version) FROM legal_document_extractions latest'
+            .' WHERE latest.legal_document_id = '.$document.'))';
     }
 
     /**

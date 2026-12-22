@@ -146,6 +146,7 @@ Json paperRow([Json over = const {}]) => {
   'legal_hold_reason_withheld': false,
   'legal_hold_at': null,
   'retain_until': null,
+  'removal_due': false,
   'bytes_discarded_at': null,
   'bytes_available': true,
   'may_download': true,
@@ -174,6 +175,7 @@ Json papers(List<Json> rows, {Json summary = const {}, Json meta = const {}}) =>
     'last_page': 1,
     'withheld_count': 0,
     'not_searched_count': 0,
+    'without_words_count': 0,
     'parties_visible': true,
     'summary': {
       'total': rows.length,

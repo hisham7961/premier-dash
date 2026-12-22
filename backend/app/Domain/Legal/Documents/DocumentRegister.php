@@ -464,7 +464,15 @@ final class DocumentRegister
             return [$document, []];
         }
 
-        DB::transaction(function () use ($document, $hold, $reason, $by): void {
+        $done = DB::transaction(function () use ($document, $hold, $reason, $by): bool {
+            // Asked with the row held: the purge may have taken the file while this was being typed,
+            // and a hold on a file that is gone would say that it is being kept.
+            $gone = LegalDocument::query()->whereKey($document->id)->lockForUpdate()->value('bytes_discarded_at') !== null;
+
+            if ($hold && $gone) {
+                return false;
+            }
+
             $document->forceFill($hold ? [
                 'legal_hold' => true,
                 'legal_hold_reason' => trim($reason),
@@ -477,7 +485,13 @@ final class DocumentRegister
                 'legal_hold_at' => null,
             ])->save();
             $this->decided($document, $hold ? LegalDocumentDecision::HOLD_PLACED : LegalDocumentDecision::HOLD_LIFTED, $reason, $by);
+
+            return true;
         });
+
+        if (! $done) {
+            return [null, ['hold:file_gone']];
+        }
 
         $this->audit->log(
             $hold ? 'legal.document.hold_placed' : 'legal.document.hold_lifted',
@@ -560,10 +574,26 @@ final class DocumentRegister
         return match (true) {
             $document->legal_hold === true => ['hold:set'],
             $document->retain_until === null => ['retention:not_set'],
-            // Kept through the whole of that day, and the day is the business's and not the server's.
-            $document->retain_until->toDateString() >= $asOf->setTimezone(BusinessTime::zone())->toDateString() => ['retention:not_reached'],
+            ! self::retentionHasEnded($document, $asOf) => ['retention:not_reached'],
             default => [],
         };
+    }
+
+    /** Kept through the whole of its last day, and the day is the business's and not the server's. */
+    private static function retentionHasEnded(LegalDocument $document, CarbonImmutable $asOf): bool
+    {
+        return $document->retain_until !== null
+            && $document->retain_until->toDateString() < $asOf->setTimezone(BusinessTime::zone())->toDateString();
+    }
+
+    /**
+     * Whether the next purge would take the file if no hold stood in its way.
+     *
+     * Somebody about to lift a hold has to know it: the file goes that same night.
+     */
+    public static function removalIsDue(LegalDocument $document): bool
+    {
+        return $document->bytes_discarded_at === null && self::retentionHasEnded($document, CarbonImmutable::now());
     }
 
     /**
