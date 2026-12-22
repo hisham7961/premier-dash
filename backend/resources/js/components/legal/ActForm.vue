@@ -40,7 +40,7 @@ watch(() => props.open, (open) => {
 
 async function submit() {
     let answer = null;
-    const done = await run(async () => { answer = await props.send(sendable(props.fields, values.value)); });
+    const done = await run(async () => { answer = await props.send(sendable(props.fields, values.value, props.held)); });
     if (!done) return;
 
     if (props.said) useUiStore().toast(props.said, 'success');

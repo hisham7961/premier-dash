@@ -1116,6 +1116,12 @@ export default {
             emptyTitle: 'لا يوجد ما يُعرض بعد',
             emptyBody: 'لا يوجد كيان قانوني ضمن نطاق الشركات التي اخترتها.',
         },
+        form: {
+            remove: 'إزالة {name}',
+            removeRow: 'حذف السطر {n}',
+            addWord: 'اكتب واحداً ثم اضغط Enter',
+            addAnother: 'إضافة آخر',
+        },
     },
     auth: {
         lead: 'كل أرقام شركاتك في مكان واحد.',

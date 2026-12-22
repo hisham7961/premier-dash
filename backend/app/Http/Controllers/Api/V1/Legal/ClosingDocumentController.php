@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Ai\Attachments\AttachmentRefused;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Legal\Closing\ClosingDocuments;
+use App\Domain\Legal\Closing\ClosingProblems;
 use App\Http\Controllers\Controller;
 use App\Models\ClosingDocument;
 use App\Models\ClosingPeriod;
@@ -113,7 +114,7 @@ class ClosingDocumentController extends Controller
     /** @param  list<string>  $problems */
     private function refused(array $problems): JsonResponse
     {
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json(['error' => 'unprocessable', 'problems' => $problems, 'details' => ClosingProblems::explain($problems)], 422);
     }
 
     private function user(Request $request): User

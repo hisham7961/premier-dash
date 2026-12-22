@@ -184,6 +184,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'it could read neither. Everything it writes is on that entity: what the entity owes, '
                 .'through the engine that names it in every query, and the answer on the change itself.',
         ],
+        'Console/Commands/RecheckFilings.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The same for filings that were reviewed or approved. It reads three ids a row and '
+                .'queues a job each; the job reads one filing under the one company and the one entity '
+                .'it belongs to and decides there.',
+        ],
     ];
 
     /** @var list<string> */

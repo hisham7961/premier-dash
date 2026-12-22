@@ -110,7 +110,7 @@ final class VatReturn
         return new TaxComputation(self::KIND, $from, $to, $currency, [
             TaxComputationLine::heading('sales', 'Tax on sales', 'الضريبة على المبيعات'),
             ...$sales,
-            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, madeOf: TaxComputation::adding($sales)),
+            new TaxComputationLine(self::OUTPUT_TAX, TaxComputationLine::TOTAL, 'Output tax', 'ضريبة المخرجات', $output, $position['figures']['sales_base'], madeOf: TaxComputation::adding($sales)),
             ...self::besideTheBooks($position),
             TaxComputationLine::heading('purchases', 'Tax on purchases', 'الضريبة على المشتريات'),
             ...$purchases,

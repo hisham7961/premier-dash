@@ -3,7 +3,11 @@
 import { isolateFigures } from '../figureText.js';
 
 defineProps({
-    /** `{ key, label, value, note?, mono? }`. A fact with no value is not drawn. */
+    /**
+     * `{ key, label, value, note?, sentence?, mono? }`. A value keeps its own direction, unless it
+     * is a `sentence` of this page: one that begins with a name in the other alphabet would be
+     * turned round by it. A fact with no value is not drawn.
+     */
     facts: { type: Array, required: true },
 });
 </script>
@@ -14,8 +18,9 @@ defineProps({
       <div v-if="fact.value !== null && fact.value !== undefined && fact.value !== ''" class="facts__row">
         <dt>{{ fact.label }}</dt>
         <dd>
-          <bdi :class="{ mono: fact.mono }">{{ fact.mono ? fact.value : isolateFigures(String(fact.value)) }}</bdi>
-          <span v-if="fact.note" class="facts__note">{{ fact.note }}</span>
+          <template v-if="fact.sentence">{{ isolateFigures(String(fact.value)) }}</template>
+          <bdi v-else :class="{ mono: fact.mono }">{{ fact.mono ? fact.value : isolateFigures(String(fact.value)) }}</bdi>
+          <div v-if="fact.note" class="facts__note">{{ fact.note }}</div>
         </dd>
       </div>
     </template>
@@ -35,5 +40,5 @@ defineProps({
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
 .facts .mono { font-size: 12px; }
-.facts__note { display: block; font-size: 13px; color: var(--text-muted); }
+.facts__note { font-size: 13px; color: var(--text-muted); }
 </style>

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Providers\Legal;
 
 use App\Domain\Access\CompanyContext;
-use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\PackVersions;
@@ -29,12 +28,6 @@ final readonly class RuleReportRows implements RuleReports
     private const BLANK = [
         'place' => null, 'place_ar' => null, 'base' => null, 'rate' => null, 'amount' => null,
         'currency' => null, 'rule' => null, 'rule_ar' => null, 'rule_version' => null,
-    ];
-
-    /** Reasons whose general sentence says nothing that the particular one beside it does not. */
-    private const SAID_BY_ITS_DETAIL = [
-        Unavailable::DATA_NOT_AVAILABLE, Unavailable::NO_RATE_RULE_IN_FORCE, Unavailable::RATE_NOT_SETTLED,
-        Unavailable::RULES_DO_NOT_SETTLE_IT, Unavailable::WORKED_OUT_FROM_AN_UNKNOWN, Unavailable::NOBODY_RECORDED_IT,
     ];
 
     /** @var WeakMap<Request, array<string, TaxComputation>> */
@@ -135,7 +128,7 @@ final readonly class RuleReportRows implements RuleReports
 
         return array_map(static function (TaxComputationLine $line) use ($company, $worked, $titles): array {
             $rule = $line->ruleVersionId === null ? null : $titles->get($line->ruleVersionId);
-            $because = $line->amount !== null && ! $line->amount->isAvailable() ? self::because($line->amount) : null;
+            $because = $line->amount !== null && ! $line->amount->isAvailable() ? Unavailable::because($line->amount) : null;
 
             return [
                 'company' => $company->displayName(),
@@ -158,15 +151,5 @@ final readonly class RuleReportRows implements RuleReports
                 'note_ar' => $because['ar'] ?? $line->howAr,
             ];
         }, $worked->lines);
-    }
-
-    /** @return array{en: string, ar: string} */
-    private static function because(Metric $amount): array
-    {
-        $particular = $amount->detail !== null && $amount->detailAr !== null;
-
-        return $particular && in_array($amount->reason, self::SAID_BY_ITS_DETAIL, true)
-            ? ['en' => $amount->detail, 'ar' => $amount->detailAr]
-            : Unavailable::describe((string) $amount->reason, $amount->detail, $amount->detailAr);
     }
 }

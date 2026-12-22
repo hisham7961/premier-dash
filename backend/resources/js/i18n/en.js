@@ -1053,6 +1053,12 @@ export default {
             emptyTitle: 'Nothing to report yet',
             emptyBody: 'No legal entity is in scope for the companies you selected.',
         },
+        form: {
+            remove: 'Remove {name}',
+            removeRow: 'Remove row {n}',
+            addWord: 'Type one and press Enter',
+            addAnother: 'Add another',
+        },
     },
     auth: {
         lead: 'Every figure from your companies, in one place.',

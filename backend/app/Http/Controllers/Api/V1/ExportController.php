@@ -338,6 +338,7 @@ final class ExportController extends Controller
                 'message' => match ($reason) {
                     'company_revoked' => 'This file covers a company you no longer have access to.',
                     'combined_not_permitted' => 'This file covers several companies at once, and your role no longer includes combined reporting.',
+                    'legal_entity_revoked' => 'This file is about a legal entity you no longer have access to.',
                     default => 'Your role no longer includes the figures in this report.',
                 },
             ], 403);
@@ -358,7 +359,7 @@ final class ExportController extends Controller
             ], 410);
         }
 
-        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.$export->format;
+        $filename = $export->report_key.'-'.$export->created_at?->format('Y-m-d').'.'.self::extensionOf($export);
         $companies = array_values((array) ($export->filters['companies'] ?? []));
 
         return $this->sendExportedFile($export, $filename, fn () => $this->audit->log(
@@ -422,17 +423,21 @@ final class ExportController extends Controller
             return 'combined_not_permitted';
         }
 
+        // A legal entity is granted on its own, so a file about one is refused with that grant.
+        $entity = $export->filters['legal_entity_id'] ?? null;
+
+        if ($entity !== null && ! $this->entities->isGranted((int) $entity)) {
+            return 'legal_entity_revoked';
+        }
+
         if ($export->report_key === ReportRunner::AD_HOC) {
             return $this->stillReadsItsOwnFigures($export, $user) ? null : 'not_permitted';
         }
 
         if (ReportPackages::has($export->report_key)) {
-            // A filing is an entity's, and holding the company is not holding the entity.
-            $entity = $export->filters['legal_entity_id'] ?? null;
+            $carries = array_values(array_filter((array) ($export->filters['carries'] ?? []), is_string(...)));
 
-            return ReportPackages::permits($export->report_key, $user) && ($entity === null || $this->entities->isGranted((int) $entity))
-                ? null
-                : 'not_permitted';
+            return ReportPackages::permits($export->report_key, $user, $carries) ? null : 'not_permitted';
         }
 
         if (! ReportCatalogue::has($export->report_key)) {

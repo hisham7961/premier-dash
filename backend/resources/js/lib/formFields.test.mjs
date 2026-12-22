@@ -34,3 +34,29 @@ test('a box left empty is not sent, and neither is one that is not on show', () 
 test('a currency with no amount beside it says nothing', () => {
     assert.deepEqual(sendable(fields, { ...openWith(fields), basis: 'assumed', penalty_currency: 'AED' }), { basis: 'assumed' });
 });
+
+test('what a record holds is shown in its box, and a box emptied is taken away rather than left as it was', () => {
+    const held = { title: 'Late', title_ar: 'متأخر', confidence: '0.5700', insured: false, documents: ['a'], penalty: '100', penalty_currency: 'KWD', basis: 'assumed' };
+    const values = openWith(fields, held);
+
+    assert.deepEqual([values.confidence, values.insured], ['57', 'no']);
+    assert.deepEqual(sendable(fields, values, held), { ...held, confidence: 0.57 });
+
+    Object.assign(values, { confidence: '', documents: [], penalty: '' });
+    const body = sendable(fields, values, held);
+    assert.deepEqual([body.confidence, body.documents, body.penalty, body.penalty_currency], [null, [], null, null]);
+});
+
+test('words are sent as they were chosen, a percentage as it is written, and a row nobody filled in not at all', () => {
+    const asked = [
+        { key: 'activities', type: 'words' },
+        { key: 'share', type: 'percent' },
+        { key: 'bands', type: 'rows', of: [{ key: 'headcount', type: 'number' }, { key: 'salary', type: 'number' }] },
+    ];
+    const values = openWith(asked);
+    assert.deepEqual(values.bands, [{ headcount: '', salary: '' }], 'a list of rows opens with one to fill in');
+    assert.deepEqual(sendable(asked, values), {});
+
+    Object.assign(values, { activities: ['trading'], share: '49٫5', bands: [{ headcount: '3', salary: '12,000' }, { headcount: '', salary: '' }] });
+    assert.deepEqual(sendable(asked, values), { activities: ['trading'], share: '49.5', bands: [{ headcount: '3', salary: '12000' }] });
+});

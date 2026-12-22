@@ -72,6 +72,9 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        // What was filed under this country's law, with whom and when.
+        'legal_filings',
+
         /*
          * §10's three tax registers. Counted among the records, and they are the clearest case of
          * the set: each row is a figure *this business* asserted about its own tax under a named
@@ -160,7 +163,7 @@ final class JurisdictionRetention
      *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'tax_treaty_parties'];
+    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources', 'tax_treaty_parties', 'legal_form_definitions', 'legal_taxonomies'];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.
@@ -202,6 +205,13 @@ final class JurisdictionRetention
         // nobody can identify, which is the same hole a registration without its registrar is.
         'legal_documents' => ['documents', 'legal documents'],
         'legal_correspondence' => ['correspondence', 'letters'],
+
+        // A filing names who it was handed to, and a form and a taxonomy who published them. The
+        // address of its system goes with an authority, and is counted so that the refusal says so.
+        'legal_filings' => ['filings', 'filings'],
+        'legal_form_definitions' => ['forms', 'filing forms'],
+        'legal_taxonomies' => ['taxonomies', 'taxonomies'],
+        'legal_filing_endpoints' => ['connections', 'connections'],
 
         'legal_sources' => ['sources', 'legal sources'],
     ];

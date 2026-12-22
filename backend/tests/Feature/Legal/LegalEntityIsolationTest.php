@@ -44,6 +44,7 @@ use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditPeriod;
 use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
+use App\Models\LegalAuthority;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalCost;
@@ -54,6 +55,9 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalFiling;
+use App\Models\LegalFilingArtifact;
+use App\Models\LegalFilingSubmission;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligation;
@@ -204,6 +208,9 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'control test' => [ComplianceControlTest::class, 'legal_entity_id'];
         yield 'control exception' => [ComplianceControlException::class, 'legal_entity_id'];
         yield 'legal cost' => [LegalCost::class, 'legal_entity_id'];
+        yield 'filing' => [LegalFiling::class, 'legal_entity_id'];
+        yield 'filing document' => [LegalFilingArtifact::class, 'legal_entity_id'];
+        yield 'filing submission' => [LegalFilingSubmission::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -272,6 +279,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->potentialMatchFor($this->screeningRunFor($entity));
         $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
         $this->legalCostFor($entity);
+        $this->filingFor($obligation, $first);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -315,6 +323,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->potentialMatchFor($this->screeningRunFor($entity));
             $this->controlExceptionFor($this->controlTestFor($this->controlFor($entity)));
             $this->legalCostFor($entity);
+            $this->filingFor($obligation, $entity->is($mine) ? $first : $second);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -1664,6 +1673,51 @@ final class LegalEntityIsolationTest extends TestCase
         );
 
         return $version;
+    }
+
+    /** A filing somebody handed in, with the document they handed in and the record of it. */
+    private function filingFor(LegalObligation $obligation, Company $company): LegalFiling
+    {
+        $authority = LegalAuthority::query()->firstOrCreate(
+            ['jurisdiction_id' => $obligation->jurisdiction_id, 'code' => 'ISO'],
+            ['kind' => 'tax', 'name' => 'Isolation fixture authority', 'name_ar' => 'جهة تثبيت العزل'],
+        );
+        $of = ['legal_entity_id' => $obligation->legal_entity_id, 'company_id' => $company->id];
+
+        $filing = LegalFiling::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
+            ...$of,
+            'jurisdiction_id' => $obligation->jurisdiction_id,
+            'authority_id' => $authority->id,
+            'legal_obligation_id' => $obligation->id,
+            'period_from' => '2026-10-01',
+            'period_to' => '2026-12-31',
+            'status' => LegalFiling::SUBMITTED,
+            'version' => 1,
+            'answers' => [],
+        ]);
+
+        $lines = DB::table('calculation_artifacts')->insertGetId([
+            'company_id' => $company->id, 'kind' => 'filing', 'subject' => 'filing:'.$filing->id,
+            'artifact_key' => str_repeat('a', 64), 'metric_ids' => '[]', 'scope_fingerprint' => str_repeat('b', 64),
+            'engine_version' => 'fixture', 'rule_pack_versions' => '[]', 'payload' => '{}', 'payload_digest' => str_repeat('c', 64),
+            'inputs' => '{}', 'record_references' => '[]', 'created_at' => now(),
+        ]);
+        $file = DB::table('report_exports')->insertGetId([
+            'user_id' => User::factory()->create()->id, 'report_key' => 'package:filing', 'format' => 'csv', 'filters' => '{}',
+            'status' => 'completed', 'download_token' => 'isolation-'.$filing->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $document = LegalFilingArtifact::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
+            ...$of, 'legal_filing_id' => $filing->id, 'report_export_id' => $file, 'kind' => LegalFilingArtifact::STATEMENT,
+            'format' => 'csv', 'language' => 'en', 'calculation_artifact_id' => $lines, 'figures_digest' => str_repeat('d', 64),
+            'content_sha256' => str_repeat('e', 64), 'validation' => ['outcome' => 'complete'], 'made_from' => [],
+        ]);
+        LegalFilingSubmission::query()->withoutLegalEntityScope()->withoutCompanyScope()->create([
+            ...$of, 'legal_filing_id' => $filing->id, 'artifact_id' => $document->id,
+            'channel' => LegalFilingSubmission::MANUAL, 'submitted_at' => now(), 'submission_reference' => 'ISO-REF',
+        ]);
+
+        return $filing;
     }
 
     /** The one jurisdiction these fixtures hang obligations from. */

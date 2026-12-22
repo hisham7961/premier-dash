@@ -54,11 +54,29 @@ final readonly class TaxComputation
     /** One of its figures by name, with the reason where there is none. */
     public function figure(string $key): Metric
     {
+        return $this->read($key, static fn (TaxComputationLine $line): ?Metric => $line->amount);
+    }
+
+    /** What a figure was worked out on. */
+    public function base(string $key): Metric
+    {
+        return $this->read($key, static fn (TaxComputationLine $line): ?Metric => $line->base);
+    }
+
+    /** @param  callable(TaxComputationLine): ?Metric  $part */
+    private function read(string $key, callable $part): Metric
+    {
         if ($this->refused !== null) {
             return Metric::unavailable(Unavailable::NO_RATE_RULE_IN_FORCE, $this->refused['en'], [], $this->refused['ar']);
         }
 
-        return $this->line($key)->amount ?? Metric::unavailable(
+        if ($this->notApplicable !== null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, $this->notApplicable['en'], [], $this->notApplicable['ar']);
+        }
+
+        $line = $this->line($key);
+
+        return ($line === null ? null : $part($line)) ?? Metric::unavailable(
             Unavailable::DATA_NOT_AVAILABLE,
             'This computation has no such figure.',
             [],

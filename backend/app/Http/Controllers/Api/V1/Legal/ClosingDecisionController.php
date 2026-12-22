@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Legal;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingExplanations;
+use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingReviewers;
 use App\Http\Controllers\Controller;
@@ -138,15 +139,17 @@ class ClosingDecisionController extends Controller
      */
     private function refused(array $problems): JsonResponse
     {
+        $said = ['problems' => $problems, 'details' => ClosingProblems::explain($problems)];
+
         if (in_array('not_permitted', $problems, true)) {
-            return response()->json(['error' => 'forbidden', 'problems' => $problems], 403);
+            return response()->json(['error' => 'forbidden', ...$said], 403);
         }
 
         if (array_intersect($problems, ['digest_mismatch', 'state_moved', 'finding_changed']) !== []) {
-            return response()->json(['error' => 'conflict', 'problems' => $problems], 409);
+            return response()->json(['error' => 'conflict', ...$said], 409);
         }
 
-        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+        return response()->json(['error' => 'unprocessable', ...$said], 422);
     }
 
     private function user(Request $request): User

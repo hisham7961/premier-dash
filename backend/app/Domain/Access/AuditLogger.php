@@ -83,6 +83,16 @@ class AuditLogger
         // change in who can see what, and nobody's own permissions were touched to make it.
         'legal.intercompany_relationship_approved',
         'legal.intercompany_relationship_revoked',
+
+        // What was said to an authority in the owner's name: signed, refused, taken out of here,
+        // handed in and answered. And an address this platform was allowed to talk to.
+        'legal.filing_approved',
+        'legal.filing_approval_refused',
+        'legal.filing_document_downloaded',
+        'legal.filing_submission_recorded',
+        'legal.filing_outcome_recorded',
+        'legal.filing_sending_failed',
+        'legal.filing_address_allowed',
     ];
 
     public function __construct(private readonly ?Request $request = null) {}

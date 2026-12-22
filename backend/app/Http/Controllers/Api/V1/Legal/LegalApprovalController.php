@@ -6,6 +6,9 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Closing\ClosingApproval;
+use App\Domain\Legal\Closing\ClosingProblems;
+use App\Domain\Legal\Filings\FilingWords;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Models\Approval;
@@ -230,6 +233,19 @@ class LegalApprovalController extends Controller
     }
 
     /**
+     * Why it was refused, in the words of whatever was being decided.
+     *
+     * @param  list<string>  $problems
+     * @return list<array{code: string, en: string, ar: string}>
+     */
+    private static function inWords(mixed $asked, array $problems): array
+    {
+        return $asked instanceof Approval && in_array($asked->operation, ClosingApproval::STAGES, true)
+            ? ClosingProblems::explain($problems)
+            : FilingWords::explain($problems);
+    }
+
+    /**
      * The gate's own answer, turned into a status code.
      *
      * `not_permitted` is 403 and everything else a refusal, because the two are different
@@ -245,6 +261,7 @@ class LegalApprovalController extends Controller
             return response()->json([
                 'message' => __('legal.approval_rejected'),
                 'problems' => $problems,
+                'details' => self::inWords($request->route('approval'), $problems),
             ], in_array('not_permitted', $problems, true) ? 403 : 422);
         }
 
