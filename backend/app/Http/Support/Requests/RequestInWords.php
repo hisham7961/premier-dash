@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support\Requests;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Capabilities\PagesOfParts;
+use App\Http\Support\RecordNames;
+use App\Models\Approval;
+use App\Models\User;
+
+/**
+ * What a request for approval is about, in words: what, whose, for when, which version and which figures.
+ *
+ * Said from what was signed, so nobody agrees to a sentence the request does not hold. The records it
+ * names are named by what they are called today, and only to a reader who may open them.
+ */
+final readonly class RequestInWords
+{
+    /** @var array<string, class-string<SaysWhatIsAsked>> */
+    private const SAID_BY = [
+        ApprovalOperation::RULE_ACTIVATE => AboutTheLaw::class,
+        ApprovalOperation::RULE_MERGE => AboutTheLaw::class,
+        ApprovalOperation::COUNTRY_PACK_PUBLISH => AboutTheLaw::class,
+        ApprovalOperation::SOURCE_ACCEPT => AboutTheLaw::class,
+        ApprovalOperation::SOURCE_CHANGE_ACCEPT => AboutTheLaw::class,
+        ApprovalOperation::JURISDICTION_CERTIFY => AboutTheLaw::class,
+        ApprovalOperation::TREATY_ACTIVATE => AboutTheLaw::class,
+        ApprovalOperation::FILING_FORM_ADOPT => AboutTheLaw::class,
+        ApprovalOperation::TAXONOMY_ADOPT => AboutTheLaw::class,
+
+        ApprovalOperation::OBLIGATION_CLOSE => AboutARecord::class,
+        ApprovalOperation::EVIDENCE_ACCEPT => AboutARecord::class,
+        ApprovalOperation::STATUS_OVERRIDE => AboutARecord::class,
+        ApprovalOperation::RISK_CLOSE => AboutARecord::class,
+        ApprovalOperation::COMPLIANCE_RECORD_DECIDE => AboutARecord::class,
+        ApprovalOperation::COMPLIANCE_NOTICE_RELEASE => AboutARecord::class,
+        ApprovalOperation::WORKFLOW_STEP_APPROVE => AboutARecord::class,
+        ApprovalOperation::PRODUCT_CLAIM_DECIDE => AboutARecord::class,
+        ApprovalOperation::RECALL_TEXT_APPROVE => AboutARecord::class,
+        ApprovalOperation::GOVERNANCE_ACT_RECORD => AboutARecord::class,
+        ApprovalOperation::GOVERNANCE_ACT_WITHDRAW => AboutARecord::class,
+        ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST => AboutARecord::class,
+        ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW => AboutARecord::class,
+        ApprovalOperation::INTERCOMPANY_RELATE => AboutARecord::class,
+
+        ApprovalOperation::TAX_PROVISION_APPROVE => AboutFigures::class,
+        ApprovalOperation::TAX_CREDIT_APPROVE => AboutFigures::class,
+        ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => AboutFigures::class,
+        ApprovalOperation::TAX_LEDGER_RELEASE => AboutFigures::class,
+        ApprovalOperation::CLOSING_REVIEW => AboutFigures::class,
+        ApprovalOperation::CLOSING_APPROVE => AboutFigures::class,
+        ApprovalOperation::TRANSFER_PRICING_APPROVE => AboutFigures::class,
+        ApprovalOperation::ESTABLISHMENT_CONCLUDE => AboutFigures::class,
+        ApprovalOperation::TAX_STANDING_CONCLUDE => AboutFigures::class,
+        ApprovalOperation::PLANNING_SCENARIO_APPROVE => AboutFigures::class,
+        ApprovalOperation::FILING_REVIEW => AboutFigures::class,
+        ApprovalOperation::FILING_APPROVE => AboutFigures::class,
+        ApprovalOperation::FILING_SUBMIT_EXTERNAL => AboutFigures::class,
+
+        ApprovalOperation::CORRESPONDENCE_SEND => AboutTheOutside::class,
+        ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => AboutTheOutside::class,
+        ApprovalOperation::PAYMENT_AUTHORISE => AboutTheOutside::class,
+        ApprovalOperation::CONTRACT_SIGN => AboutTheOutside::class,
+        ApprovalOperation::PROCEDURE_PERFORM => AboutTheOutside::class,
+        ApprovalOperation::AI_PROPOSAL_ACCEPT => AboutTheOutside::class,
+        ApprovalOperation::CONSOLIDATION_ENABLE => AboutTheOutside::class,
+
+        ApprovalOperation::POLICY_CHANGE => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ENFORCEMENT_ACTIVATE => AboutWhoMayDoWhat::class,
+        ApprovalOperation::GUARDRAIL_RELEASE => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ADVISER_ENGAGE => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ADVISER_RULE_SIGN_OFF => AboutWhoMayDoWhat::class,
+        ApprovalOperation::ADVISER_REPORT_APPROVAL => AboutWhoMayDoWhat::class,
+    ];
+
+    /** These say themselves which entities they are for. */
+    private const NAME_THEIR_ENTITIES = [
+        ApprovalOperation::INTERCOMPANY_RELATE, ApprovalOperation::POLICY_CHANGE, ApprovalOperation::ENFORCEMENT_ACTIVATE,
+    ];
+
+    public function __construct(
+        private RecordNames $records,
+        private CompanyContext $companies,
+        private PagesOfParts $pages,
+    ) {}
+
+    /** @return list<string> the operations somebody can be asked about and read in words */
+    public static function operations(): array
+    {
+        return array_keys(self::SAID_BY);
+    }
+
+    /**
+     * @param  array<string, mixed>  $asked  the payload as this reader is shown it
+     * @return list<array<string, mixed>>
+     */
+    public function of(Approval $request, array $asked, User $reader): array
+    {
+        $family = self::SAID_BY[(string) $request->operation] ?? null;
+
+        if ($family === null) {
+            return [];
+        }
+
+        $said = new Said($reader, $this->records, $this->companies);
+        (new $family)->say($request, $asked, $said);
+        $lines = $said->lines();
+
+        // What first and then whose, which every request has in the same place.
+        array_splice($lines, 1, 0, $this->whose($request, $asked, $reader));
+
+        return array_map(fn (array $line): array => $this->reachable($line, $request), $lines);
+    }
+
+    /**
+     * @param  array<string, mixed>  $asked
+     * @return list<array<string, mixed>>
+     */
+    private function whose(Approval $request, array $asked, User $reader): array
+    {
+        $said = new Said($reader, $this->records, $this->companies);
+
+        if (! in_array($request->operation, self::NAME_THEIR_ENTITIES, true)) {
+            $said->record('for_whom', 'entity', $request->legal_entity_id);
+        }
+
+        return $said->company($request->company_id ?? $asked['company_id'] ?? null)->lines();
+    }
+
+    /**
+     * A line without the way to a page this reader could not open.
+     *
+     * @param  array<string, mixed>  $line
+     * @return array<string, mixed>
+     */
+    private function reachable(array $line, Approval $request): array
+    {
+        $entity = $request->legal_entity_id === null ? null : (int) $request->legal_entity_id;
+        $company = $request->company_id === null ? null : (int) $request->company_id;
+        $open = fn (?string $page): ?string => $this->pages->isOpen($page, $entity, $company) ? $page : null;
+
+        if (array_key_exists('href', $line)) {
+            $line['href'] = $open($line['href']);
+        }
+
+        if (isset($line['items'])) {
+            $line['items'] = array_map(static fn (array $one): array => ['href' => $open($one['href'])] + $one, $line['items']);
+        }
+
+        return $line;
+    }
+}

@@ -32,7 +32,7 @@ import { useResource } from '../composables/useResource.js';
 import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
+import { formatDate, formatFacts, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
@@ -175,7 +175,7 @@ watch(() => route.params.id, () => load());
         <template v-else>
             <PageHeader
                 :title="supplier.name"
-                :subtitle="[supplier.city, supplier.country_name].filter(Boolean).join(' · ') || null"
+                :subtitle="formatFacts([supplier.city, supplier.country_name], locale) || null"
                 show-range
                 @open-filters="filterOpen = true"
             >

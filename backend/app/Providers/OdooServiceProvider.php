@@ -16,11 +16,13 @@ use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\SubscriptionConnectors;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -175,5 +177,8 @@ class OdooServiceProvider extends ServiceProvider
         OdooConnection::deleting(static function (OdooConnection $connection): void {
             ConnectionRetention::assertSafeToDelete($connection);
         });
+
+        // For the same reason a record of what an account offers is told here what it has to offer.
+        OdooCapability::cannotDoWithout(static fn (string $model): array => ModelRegistry::get($model)['required'] ?? []);
     }
 }

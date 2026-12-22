@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Domain\Platform\Restore;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Models\AiBenchmarkRun;
+use App\Models\LegalEntity;
+use App\Models\LegalExecutiveRun;
+use App\Models\LegalOfficerRun;
+use App\Models\LegalOfficerStep;
 use App\Models\ReconciliationRun;
 use App\Models\ReportExport;
 use App\Models\SyncJob;
 use App\Models\SyncRun;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -22,20 +28,26 @@ final class CutOffWork
 {
     public const WHY = 'It was under way when the backup that has been restored was taken.';
 
+    public function __construct(private readonly LegalEntityContext $entities) {}
+
     /** @return array<string, int> */
     public function counts(): array
     {
-        return array_map(static fn (array $one): int => $one[0]->count(), $this->under());
+        $count = static fn (array $one): int => $one[0]->count();
+
+        return [...array_map($count, $this->ofThePlatform()), ...$this->ofEveryEntity($count)];
     }
 
     /** @return array<string, int> how many were closed */
     public function close(): array
     {
-        return array_map(static fn (array $one): int => $one[0]->update($one[1]), $this->under());
+        $close = static fn (array $one): int => $one[0]->update($one[1]);
+
+        return [...array_map($close, $this->ofThePlatform()), ...$this->ofEveryEntity($close)];
     }
 
     /** @return array<string, array{0: Builder<covariant \Illuminate\Database\Eloquent\Model>, 1: array<string, mixed>}> what is open, and what closes it */
-    private function under(): array
+    private function ofThePlatform(): array
     {
         $now = now();
 
@@ -61,5 +73,49 @@ final class CutOffWork
                 ['state' => AiBenchmarkRun::STOPPED, 'finished_at' => $now, 'detail' => self::WHY],
             ],
         ];
+    }
+
+    /** @return array<string, array{0: Builder<covariant \Illuminate\Database\Eloquent\Model>, 1: array<string, mixed>}> the same, of the one entity in view */
+    private function ofOneEntity(): array
+    {
+        $now = now();
+
+        return [
+            'turns of the legal officer' => [
+                LegalOfficerRun::query()->where('state', LegalOfficerRun::RUNNING),
+                ['state' => LegalOfficerRun::FAILED, 'why' => 'it_was_cut_off', 'finished_at' => $now],
+            ],
+            'steps of a turn' => [
+                LegalOfficerStep::query()->where('state', LegalOfficerStep::RUNNING),
+                ['state' => LegalOfficerStep::FAILED, 'why' => 'it_was_cut_off', 'finished_at' => $now],
+            ],
+            'reviews by the executives' => [
+                LegalExecutiveRun::query()->whereNotIn('state', LegalExecutiveRun::OVER),
+                ['state' => LegalExecutiveRun::FAILED, 'why' => 'was_cut_off', 'finished_at' => $now],
+            ],
+        ];
+    }
+
+    /**
+     * @param  Closure(array{0: Builder<covariant \Illuminate\Database\Eloquent\Model>, 1: array<string, mixed>}): int  $each
+     * @return array<string, int>
+     */
+    private function ofEveryEntity(Closure $each): array
+    {
+        $sums = array_map(static fn (): int => 0, $this->ofOneEntity());
+
+        foreach ($this->everyEntity() as $id) {
+            foreach ($this->entities->runOnly($id, fn (): array => array_map($each, $this->ofOneEntity())) as $what => $count) {
+                $sums[$what] += $count;
+            }
+        }
+
+        return $sums;
+    }
+
+    /** @return list<int> */
+    private function everyEntity(): array
+    {
+        return $this->entities->runUnscoped(static fn (): array => LegalEntity::query()->orderBy('id')->pluck('id')->map(intval(...))->all());
     }
 }

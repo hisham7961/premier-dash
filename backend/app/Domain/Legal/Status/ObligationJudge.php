@@ -219,6 +219,8 @@ final readonly class ObligationJudge
             'activity_code' => (string) $line->activity_code,
             'answered' => (string) $line->applicability,
             'reasoned' => EvaluationReplay::reasoning($line->applicability_reason ?? []),
+            // Whether the thing it is about was the first of its kind is no answer of the rule's.
+            ...(is_string($line->applicability_reason['event']['doubt'] ?? null) ? ['doubt' => $line->applicability_reason['event']['doubt']] : []),
             'facts_read' => $line->facts_read ?? [],
         ])->values()->all();
 

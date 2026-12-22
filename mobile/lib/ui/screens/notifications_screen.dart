@@ -12,6 +12,7 @@ import '../../models/papers.dart';
 import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import 'alert_rules_screen.dart';
 import 'legal/act_sheet.dart';
 import 'list_screens.dart';
 import 'notice_pieces.dart';
@@ -96,6 +97,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         actions: [
           if (_unread > 0)
             TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),
+          IconButton(
+            tooltip: strings('notifications.rules'),
+            icon: const Icon(Icons.tune_rounded, size: 20),
+            onPressed: () => openPage<void>(context, AlertRulesScreen(auth: widget.auth)),
+          ),
         ],
       ),
       body: PagedList<Json>(

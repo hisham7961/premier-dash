@@ -26,6 +26,7 @@ import UiButton from '../components/UiButton.vue';
 import UiIcon from '../components/UiIcon.vue';
 import { ai, conversations as api } from '../api/endpoints.js';
 import { saveResponse } from '../lib/download.js';
+import { formatFacts } from '../lib/format.js';
 import { reasonOf } from '../lib/refusals.js';
 import { canRecord, canSpeak, elapsed, record, recordingName, speak, spokenText, stopSpeaking } from '../lib/voice.js';
 import { useUiStore } from '../stores/ui.js';
@@ -394,7 +395,7 @@ function fileRead(file) {
 
     if (file.truncated) parts.push(t('assistant.fileTruncated'));
 
-    return parts.filter(Boolean).join(' · ');
+    return formatFacts(parts, locale.value);
 }
 
 function fileSize(bytes) {

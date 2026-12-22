@@ -16,9 +16,11 @@ import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'closing_period_screen.dart';
 import 'compliance_pieces.dart' show StateChip;
+import 'duty_pieces.dart' show linkerOf;
 import 'filing_acts.dart';
 import 'filing_pieces.dart';
 import 'market_pieces.dart' show NothingYet, RecordRow, StandingLead;
+import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
@@ -55,6 +57,8 @@ class FilingScreen extends StatelessWidget {
               inLanguage(strings, one['legal_entity'], one['legal_entity_ar']),
             ],
           ),
+          if (one['from_the_officer'] case final trace?)
+            OfficerMark(trace, link: linkerOf(context, desk)),
           _Standing(desk: desk, one: one),
           _Parts(desk: desk, one: one, start: view),
           ProseText(

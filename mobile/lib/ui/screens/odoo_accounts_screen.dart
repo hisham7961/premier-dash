@@ -373,7 +373,7 @@ class _KeyAttentionNotice extends StatelessWidget {
               for (final account in accounts)
                 ActionChip(
                   onPressed: () => onPick(account.id),
-                  label: Text('${isolated(account.name)} · ${_keyWhen(strings, account.key)}'),
+                  label: Text('${isolated(account.name)}: ${_keyWhen(strings, account.key)}'),
                 ),
             ],
           ),
@@ -1048,14 +1048,14 @@ class _SyncCard extends StatelessWidget {
     //
     // Every category's advice ends by naming the sanitised message and the stage, and until an
     // owner photographed a real account in this state neither was on either screen: *the cause of
-    // this failure has not been classified* was a true sentence nobody could act on. Joined into
-    // one line rather than laid out in a grid, because on a phone this is a line to read.
+    // this failure has not been classified* was a true sentence nobody could act on. One beneath
+    // the other rather than laid out in a grid, because on a phone each is a line to read.
     final last = mapOf(answer['last_error']);
     final evidence = [
       if (last['exception'] != null) '${strings('odoo.diagnosis.threw')}: ${last['exception']}',
       if (last['stage'] != null) '${strings('odoo.diagnosis.stage')}: ${last['stage']}',
       if (last['message'] != null) '${last['message']}',
-    ].join(' · ');
+    ].join('\n');
 
     return SectionCard(
       title: strings('odoo.sync'),

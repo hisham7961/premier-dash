@@ -7,16 +7,19 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/money.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import '../../widgets/figure_text.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'document_screen.dart';
+import 'legal_links.dart';
 import 'paper_pieces.dart';
 
 /// Whether a request is about sending one of our letters, which has a page of its own.
@@ -134,7 +137,8 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
                   AsyncSection<_Asked>(
                     load: _ask,
                     rows: 4,
-                    builder: (context, asked) => _Asking(asked),
+                    builder: (context, asked) =>
+                        _Asking(asked, auth: widget.auth, filters: widget.filters),
                   ),
                   if (mayDecide || isMine) ...[
                     const SizedBox(height: 16),
@@ -239,9 +243,11 @@ class _ApprovalSheetState extends State<ApprovalSheet> with Acts {
 
 /// Who asked, what for, and what became of it so far.
 class _Asking extends StatelessWidget {
-  const _Asking(this.asked);
+  const _Asking(this.asked, {required this.auth, required this.filters});
 
   final _Asked asked;
+  final AuthController auth;
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) {
@@ -283,14 +289,8 @@ class _Asking extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
             )
           else
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                [for (final MapEntry(key: name, :value) in payload.entries) '$name: $value']
-                    .join('\n'),
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
+            for (final line in rowsOf(request['summary']))
+              _About(line, auth: auth, filters: filters),
         ],
         const SizedBox(height: 8),
         ExpansionTile(
@@ -330,10 +330,96 @@ class _Asking extends StatelessWidget {
               strings('legal.letter.approval.digestNote'),
               style: theme.textTheme.bodySmall,
             ),
+            if (payload != null && letter == null) ...[
+              const SizedBox(height: 10),
+              Text(strings('legal.approval.asSigned'), style: theme.textTheme.labelLarge),
+              const SizedBox(height: 2),
+              SelectableText(
+                [for (final MapEntry(key: name, :value) in payload.entries) '$name: $value']
+                    .join('\n'),
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ],
         ),
       ],
     );
+  }
+}
+
+/// One line of what a request is about, in the server's own words.
+class _About extends StatelessWidget {
+  const _About(this.line, {required this.auth, required this.filters});
+
+  final Json line;
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final formats = formatsOf(context);
+    String said(Object? words) => '${mapOf(words)[strings.isArabic ? 'ar' : 'en'] ?? ''}';
+    String day(Object? on) => formats.date('$on');
+    final label = said(line['label']);
+
+    Widget words(Json one, String text) {
+      final open = legalLink(context, one['href'] as String?, auth: auth, filters: filters);
+
+      return open == null
+          ? Text(isolateFiguresInProse(text), style: theme.textTheme.bodyLarge)
+          : LinkText(text, onTap: open);
+    }
+
+    return switch (line['kind']) {
+      'money' => Fact(
+        label,
+        figureRun(
+          formats.money(
+            Decimal.tryParse('${line['amount']}'),
+            decimals: (line['decimals'] as num?)?.toInt() ?? 3,
+          ),
+          currency: '${line['currency']}',
+        ),
+      ),
+      'count' => Fact(label, formats.count(line['count'] as num?)),
+      'day' => Fact(label, day(line['on'])),
+      'days' => Fact(label, switch ((line['from'], line['to'])) {
+        (final from?, final to?) => strings('legal.record.heldBetween', {
+          'from': day(from),
+          'to': day(to),
+        }),
+        (final from?, _) => strings('legal.approval.withNoEnd', {'from': day(from)}),
+        (_, final to) => strings('legal.record.heldUntil', {'on': day(to)}),
+      }),
+      _ => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 2,
+          children: [
+            Text(label, style: theme.textTheme.bodyMedium),
+            if (line['kind'] == 'typed')
+              Text(
+                said(line['text']),
+                textDirection: directionOf(said(line['text'])),
+                style: theme.textTheme.bodyLarge,
+              )
+            else if (line['kind'] == 'list') ...[
+              for (final one in rowsOf(line['items'])) words(one, said(one)),
+              if (((line['more'] as num?)?.toInt() ?? 0) > 0)
+                ProseText(
+                  strings('legal.approval.andMore', {'n': formats.count(line['more'] as num?)}),
+                  style: theme.textTheme.bodyMedium,
+                ),
+            ] else
+              words(line, said(line['text'])),
+          ],
+        ),
+      ),
+    };
   }
 }
 

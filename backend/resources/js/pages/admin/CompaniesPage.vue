@@ -136,9 +136,9 @@ onMounted(load);
 
                 <UiCard v-for="company in group.companies" :key="company.id" :title="company.display_name">
                     <template #header>
-                        <p class="t-body-sm sub">
-                            {{ t('admin.companies.name') }}: {{ company.name }}
-                            <template v-if="company.legal_name"> &middot; {{ company.legal_name }}</template>
+                        <p class="t-body-sm sub facts-line">
+                            <span>{{ t('admin.companies.name') }}: {{ company.name }}</span>
+                            <span v-if="company.legal_name">{{ company.legal_name }}</span>
                         </p>
                     </template>
                     <template #actions>
@@ -168,10 +168,10 @@ onMounted(load);
                         </div>
                     </div>
 
-                    <p class="t-body-sm meta num">
-                        <span v-if="company.vat">{{ company.vat }} &middot; </span>
-                        <span v-if="company.country_code">{{ company.country_code }} &middot; </span>
-                        <span>{{ t('freshness.lastUpdated') }}: {{ formatDateTime(company.synced_at, locale) }}</span>
+                    <p class="t-body-sm meta facts-line">
+                        <span v-if="company.vat" class="num">{{ company.vat }}</span>
+                        <span v-if="company.country_code">{{ company.country_code }}</span>
+                        <span class="datetime">{{ t('freshness.lastUpdated') }}: {{ formatDateTime(company.synced_at, locale) }}</span>
                     </p>
                 </UiCard>
             </section>

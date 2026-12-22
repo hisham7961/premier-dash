@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Domain\Odoo\ModelRegistry;
+use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use LogicException;
 
 /**
  * What a specific Odoo database actually exposes to the integration user.
@@ -28,7 +29,21 @@ class OdooCapability extends Model
     /** It can be read, and a field it cannot be copied without is not offered. */
     public const FIELDS_MISSING = 'fields_missing';
 
+    /** @var (Closure(string): list<string>)|null which fields a model cannot be copied without */
+    private static ?Closure $cannotDoWithout = null;
+
     protected $guarded = ['id'];
+
+    /**
+     * What is read from Odoo is decided where Odoo is read, and a record does not reach there for it.
+     * That part says it here when the application starts.
+     *
+     * @param  Closure(string): list<string>  $fieldsOf
+     */
+    public static function cannotDoWithout(Closure $fieldsOf): void
+    {
+        self::$cannotDoWithout = $fieldsOf;
+    }
 
     protected function casts(): array
     {
@@ -67,10 +82,9 @@ class OdooCapability extends Model
     /** @return list<string> */
     public function requiredButMissing(): array
     {
-        return array_values(array_diff(
-            ModelRegistry::get((string) $this->model)['required'] ?? [],
-            array_keys($this->fields ?? []),
-        ));
+        $required = self::$cannotDoWithout ?? throw new LogicException('Nobody has said which fields a model cannot be copied without.');
+
+        return array_values(array_diff($required((string) $this->model), array_keys($this->fields ?? [])));
     }
 
     /**

@@ -2,10 +2,12 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:premier_dashboard/core/formats.dart';
 import 'package:premier_dashboard/models/metric.dart';
 import 'package:premier_dashboard/models/records.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
+import 'package:premier_dashboard/ui/widgets/primitives.dart' show isolated;
 
 void main() {
   group('CustomerRow', () {
@@ -30,7 +32,14 @@ void main() {
       // its way to the screen.
       expect(row.revenue.raw, '347991.791');
       expect(row.revenue.decimals, 3);
-      expect(row.place, 'Ajman · United Arab Emirates');
+      expect(
+        row.place(const Formats('en')),
+        '${isolated('Ajman')}, ${isolated('United Arab Emirates')}',
+      );
+      expect(
+        row.place(const Formats('ar')),
+        '${isolated('Ajman')}، ${isolated('United Arab Emirates')}',
+      );
     });
 
     test('an unavailable balance is a state, never a zero', () {

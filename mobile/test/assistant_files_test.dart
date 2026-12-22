@@ -181,13 +181,13 @@ void main() {
     });
 
     test('the size stays beside the word it belongs to in Arabic', () {
-      // Measured, not eyeballed. A line like `CSV · 5 صفوف · 1 KB` is Arabic with two Latin
+      // Measured, not eyeballed. A line like `CSV، 5 صفوف، 1 KB` is Arabic with two Latin
       // runs in it, and the one defect that matters is a figure drifting away from the word
       // it qualifies. Reading it off a screenshot cannot settle that — a crop of shaped
       // Arabic is not something to judge order from — so the boxes are measured instead.
       final fsi = String.fromCharCode(0x2068);
       final pdi = String.fromCharCode(0x2069);
-      final line = '${fsi}CSV$pdi · 5 صفوف · ${fsi}1 KB$pdi';
+      final line = '${fsi}CSV$pdi، 5 صفوف، ${fsi}1 KB$pdi';
 
       double leftOf(String needle) {
         final painter = TextPainter(
@@ -358,7 +358,7 @@ void main() {
       await open(tester);
 
       // The count first — only two or three chips fit on a handset — then what matters.
-      expect(find.text('4 files · Nothing could be read from one of these files.'), findsOneWidget);
+      expect(find.text('4 files. Nothing could be read from one of these files.'), findsOneWidget);
     });
 
     testWidgets('a question is about the files that were ticked for it', (tester) async {
@@ -419,8 +419,11 @@ void main() {
       // test asserts the characters are there rather than pretending they are not.
       final fsi = String.fromCharCode(0x2068);
       final pdi = String.fromCharCode(0x2069);
-      expect(find.text('${fsi}CSV$pdi · 5 rows · ${fsi}1 KB$pdi'), findsOneWidget);
-      expect(find.text('${fsi}XLSX$pdi · 1 sheet · 4 rows · ${fsi}4 KB$pdi'), findsOneWidget);
+      expect(find.text('${fsi}CSV$pdi, ${fsi}5 rows$pdi, ${fsi}1 KB$pdi'), findsOneWidget);
+      expect(
+        find.text('${fsi}XLSX$pdi, ${fsi}1 sheet$pdi, ${fsi}4 rows$pdi, ${fsi}4 KB$pdi'),
+        findsOneWidget,
+      );
 
       // The attempt, in the server's words, where the reader can see it.
       expect(find.textContaining('tries to give the assistant instructions'), findsOneWidget);
@@ -453,7 +456,7 @@ void main() {
       // had already rendered. In Arabic the isolate is what keeps the digits from resolving
       // against the sentence around them, so it belongs in the assertion.
       expect(
-        find.text('${_isolatedCount('4')} ملفات · لم يُقرأ شيء من أحد هذه الملفات.'),
+        find.text('${_isolatedCount('4')} ملفات. لم يُقرأ شيء من أحد هذه الملفات.'),
         findsOneWidget,
       );
 
@@ -469,7 +472,7 @@ void main() {
       // `Strings.plural` rendered. The order this line is read in is measured separately,
       // above; this only asserts the string the screen builds.
       expect(
-        find.text('${fsi}CSV$pdi · ${_isolatedCount('5')} صفوف · ${fsi}1 KB$pdi'),
+        find.text('${fsi}CSV$pdi، ${_isolatedCount('5')} صفوف، ${fsi}1 KB$pdi'),
         findsOneWidget,
       );
       // The server answers in the reader's language, and the warning arrives in it too.

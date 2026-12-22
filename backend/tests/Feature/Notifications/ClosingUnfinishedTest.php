@@ -64,7 +64,7 @@ final class ClosingUnfinishedTest extends TestCase
         self::assertSame(1, $open['missing']);
 
         self::assertSame(['warning', '/legal/closing/'.$period, (int) $this->company->id], [$told[0]->severity, $told[0]->deep_link, (int) $told[0]->company_id]);
-        self::assertStringContainsString('2026-12-24', $told[0]->title);
+        self::assertStringContainsString('24 December 2026', $told[0]->title);
         self::assertStringContainsString("Steps still open: {$open['steps']}. Missing information: 1.", (string) $told[0]->body);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $told[0]->title_ar.$told[0]->body_ar);
         self::assertSame([14, 1], [$told[0]->data['days_remaining'], $told[0]->data['missing_open']]);

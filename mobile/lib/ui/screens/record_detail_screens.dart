@@ -1264,9 +1264,8 @@ class _Line extends StatelessWidget {
     final discounted = discount != null && !discount.isZero;
 
     /// A muted line under the figures: a qualification, never a figure of its own.
-    Widget aside(String text) => Text(
-      text,
-      textDirection: directionOf(text),
+    Widget aside(List<String> facts) => FactsLine(
+      facts,
       style: theme.textTheme.bodySmall?.copyWith(
         fontSize: 11,
         color: PremierColors.of(context).subtle,
@@ -1384,39 +1383,35 @@ class _Line extends StatelessWidget {
             if (discounted)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: aside(
-                  '${strings('orders.unitPrice')} ${_trim(line['unit_price'])}'
-                  ' · ${strings('orders.discount')} ${_trim(line['discount_percent'])}%',
-                ),
+                child: aside([
+                  '${strings('orders.unitPrice')} ${_trim(line['unit_price'])}',
+                  '${strings('orders.discount')} ${_trim(line['discount_percent'])}%',
+                ]),
               ),
             if (line['subtotal'] != null && (line['tax'] != null || line['taxes'] != null))
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: aside(
-                  [
-                    '${strings('orders.subtotal')} ${_trim(line['subtotal'])}',
-                    // Null tax is a figure withheld with a reason, never a zero.
-                    if (line['tax'] != null)
-                      '${strings('orders.tax')} ${_trim(line['tax'])}'
-                    else
-                      '${strings('orders.tax')} —',
-                    // `[]` is a decision Odoo recorded and needs no words; null is a gap in this
-                    // mirror's own history and says so.
-                    if (line['taxes'] == null) strings('status.line_tax_state.unread'),
-                  ].join(' · '),
-                ),
+                child: aside([
+                  '${strings('orders.subtotal')} ${_trim(line['subtotal'])}',
+                  // Null tax is a figure withheld with a reason, never a zero.
+                  if (line['tax'] != null)
+                    '${strings('orders.tax')} ${_trim(line['tax'])}'
+                  else
+                    '${strings('orders.tax')} —',
+                  // `[]` is a decision Odoo recorded and needs no words; null is a gap in this
+                  // mirror's own history and says so.
+                  if (line['taxes'] == null) strings('status.line_tax_state.unread'),
+                ]),
               ),
             if (line['delivered'] != null || line['invoiced'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: aside(
-                  [
-                    if (line['delivered'] != null)
-                      '${strings('orders.delivered')} ${_trim(line['delivered'])}',
-                    if (line['invoiced'] != null)
-                      '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
-                  ].join(' · '),
-                ),
+                child: aside([
+                  if (line['delivered'] != null)
+                    '${strings('orders.delivered')} ${_trim(line['delivered'])}',
+                  if (line['invoiced'] != null)
+                    '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
+                ]),
               ),
           ],
         ],

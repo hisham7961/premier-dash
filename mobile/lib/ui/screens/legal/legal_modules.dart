@@ -27,6 +27,7 @@ import 'inbox_screen.dart';
 import 'industries_screen.dart';
 import 'jurisdictions_screen.dart';
 import 'monitoring_screen.dart';
+import 'officer_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
@@ -103,6 +104,8 @@ enum LegalModule {
   approvals(LegalGroup.work, ['legal.view']),
   monitoring(LegalGroup.work, ['legal.view']),
 
+  officer(LegalGroup.assistant, ['legal.view']),
+
   guardrails(LegalGroup.settings, ['legal.view']);
 
   const LegalModule(this.group, this.permissions);
@@ -156,6 +159,7 @@ enum LegalModule {
     inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
     monitoring => MonitoringScreen(auth: auth, filters: filters),
+    officer => OfficerScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }

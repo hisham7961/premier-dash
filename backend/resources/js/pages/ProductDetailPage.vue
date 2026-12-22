@@ -437,7 +437,10 @@ watch(() => route.params.id, () => load());
             <UiCard
                 v-if="available && performance.customers?.available"
                 :title="t('products.buyers')"
-                :subtitle="`${t('products.ofCustomers', { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) })} · ${currency}`"
+                :subtitle="t('app.inCurrency', {
+                    label: t('products.ofCustomers', { count: formatNumber(performance.customers.total, { locale, decimals: 0 }) }),
+                    currency,
+                })"
             >
                 <BarList
                     :rows="buyers"

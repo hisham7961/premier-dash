@@ -218,9 +218,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
                               // themselves are not repeated here: three bare digits need a
                               // legend, and the figures they came from do not.
                               Text(
-                                '${member.daysSinceOrder == 0 ? strings('segments.orderedToday') : strings.plural('segments.daysAgo', member.daysSinceOrder, {'count': formats.count(member.daysSinceOrder)})}'
-                                ' · '
-                                '${strings.plural('customers.ordersCount', member.orders, {'count': formats.count(member.orders)})}',
+                                formats.facts([
+                                  member.daysSinceOrder == 0
+                                      ? strings('segments.orderedToday')
+                                      : strings.plural('segments.daysAgo', member.daysSinceOrder, {
+                                          'count': formats.count(member.daysSinceOrder),
+                                        }),
+                                  strings.plural('customers.ordersCount', member.orders, {
+                                    'count': formats.count(member.orders),
+                                  }),
+                                ]),
                                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: PremierColors.of(context).muted,
                                   fontSize: 11,
@@ -325,7 +332,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  customer.place ?? '—',
+                  customer.place(formats) ?? '—',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
@@ -597,7 +604,10 @@ class CustomerDetailScreen extends StatelessWidget {
                     : row['amount_total'],
                 currency: (row) => row['currency'] as String?,
                 caption: (row) => row['is_credit_note'] == true
-                    ? '${strings('invoices.creditNote')} · ${formats.date(row['invoice_date'] as String?)}'
+                    ? formats.facts([
+                        strings('invoices.creditNote'),
+                        formats.date(row['invoice_date'] as String?),
+                      ])
                     : formats.date(row['invoice_date'] as String?),
                 filters: filters,
                 onTap: _opener(context, RecordKind.invoice),
@@ -648,10 +658,7 @@ class _Facts extends StatelessWidget {
       // Not the name: the screen is already titled with it, and a card headed with the
       // same words twice tells the reader nothing the second time.
       title: strings('details.title'),
-      subtitle: [
-        data['city'],
-        data['country_name'],
-      ].whereType<String>().where((p) => p.isNotEmpty).join(' · '),
+      subtitle: formats.facts([data['city'] as String?, data['country_name'] as String?]),
       child: Column(
         children: [
           for (final (label, value) in facts)

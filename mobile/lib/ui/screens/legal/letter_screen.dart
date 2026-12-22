@@ -11,11 +11,13 @@ import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
 import 'act_sheet.dart';
+import 'duty_pieces.dart' show linkerOf;
 import 'letter_acts.dart';
 import 'letter_answer.dart';
 import 'letter_parts.dart';
 import 'letter_words.dart';
 import 'letter_writing.dart';
+import 'officer_pieces.dart' show OfficerMark;
 import 'paper_pieces.dart';
 
 class LetterScreen extends StatelessWidget {
@@ -105,6 +107,8 @@ class LetterScreen extends StatelessWidget {
           named(desk.entityName(strings)),
         ],
       ),
+      if (letter['from_the_officer'] case final trace?)
+        OfficerMark(trace, link: linkerOf(context, desk)),
       ..._notes(strings, letter),
       if (open.ours) ...[
         LetterStanding(open),

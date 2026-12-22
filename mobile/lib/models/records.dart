@@ -4,6 +4,7 @@
 /// this file, deliberately.
 library;
 
+import '../core/formats.dart';
 import 'metric.dart';
 import 'json.dart';
 
@@ -475,9 +476,9 @@ class CustomerRow {
   final String? lastOrderAt;
 
   /// Where the customer is, in one line, with whichever of the two parts exists.
-  String? get place {
-    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
-    return parts.isEmpty ? null : parts.join(' · ');
+  String? place(Formats formats) {
+    final place = formats.facts([city, country]);
+    return place.isEmpty ? null : place;
   }
 
   factory CustomerRow.from(Map<String, dynamic> map) => CustomerRow(
@@ -542,9 +543,9 @@ class SupplierRow {
   final List<int> companyIds;
 
   /// Where the supplier is, in one line, with whichever of the two parts exists.
-  String? get place {
-    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
-    return parts.isEmpty ? null : parts.join(' · ');
+  String? place(Formats formats) {
+    final place = formats.facts([city, country]);
+    return place.isEmpty ? null : place;
   }
 
   factory SupplierRow.from(Map<String, dynamic> map) => SupplierRow(
@@ -676,6 +677,7 @@ class SessionUser {
     this.roleNameAr,
     this.partsOff = const [],
     this.legalWaiting,
+    this.reportingCurrency,
   });
 
   final int id;
@@ -735,6 +737,9 @@ class SessionUser {
   /// open. Null where the center is not theirs or the server could not say.
   final int? legalWaiting;
 
+  /// The currency this reader's figures are shown in, for a limit that names none of its own.
+  final String? reportingCurrency;
+
   bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
 
   /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
@@ -773,6 +778,7 @@ class SessionUser {
       roleNameAr: mapOf(user['role'])['name_ar'] as String?,
       partsOff: [for (final part in listOf(user['legal_parts_off'])) '$part'],
       legalWaiting: (user['legal_waiting'] as num?)?.toInt(),
+      reportingCurrency: mapOf(user['preferences'])['reporting_currency'] as String?,
     );
   }
 }

@@ -31,6 +31,8 @@ import 'legal/act_sheet.dart' show openPage;
 import 'legal/legal_modules.dart';
 import 'legal/market_pieces.dart' show Rights;
 import 'legal/scenario_payments.dart';
+import 'legal/legal_links.dart';
+import 'legal/legal_payments.dart';
 import 'legal/tax_payments.dart';
 
 class CashFlowScreen extends StatefulWidget {
@@ -124,6 +126,8 @@ class _CashFlowScreenState extends State<CashFlowScreen> {
                     LegalModule.taxLedger.screen(widget.auth, widget.filters),
                   )
                 : null,
+            onOpenLegalCost: (link) =>
+                legalLink(context, link, auth: widget.auth, filters: widget.filters),
           ),
           (plan: _, :final refused) => ScenarioNotLaidIn(refused!, onLeave: _leaveScenario),
         },
@@ -146,6 +150,7 @@ class _Body extends StatelessWidget {
     required this.onScenario,
     required this.onLeaveScenario,
     required this.onOpenTaxes,
+    required this.onOpenLegalCost,
   });
 
   final CashStatement plan;
@@ -160,10 +165,14 @@ class _Body extends StatelessWidget {
   /// Null for a reader who has no part in the tax ledger.
   final VoidCallback? onOpenTaxes;
 
-  /// What the server says of a scenario of the simulator or of the taxes stands beside them; the
-  /// rest is about the balance.
+  /// Opens the register a legal cost is written in. Gives null where this reader has no part in it.
+  final VoidCallback? Function(String? link) onOpenLegalCost;
+
+  /// What the server says of a scenario of the simulator, of the taxes or of legal costs stands
+  /// beside them; the rest is about the balance.
   static const _besideTheScenario = 'a_scenario_';
   static const _besideTheTaxes = 'tax_';
+  static const _besideTheLegalCosts = 'legal_costs_';
 
   /// Whether a scenario can move anything on the basis in force.
   ///
@@ -186,12 +195,16 @@ class _Body extends StatelessWidget {
     final presets = plan.horizonPresets.isEmpty ? const [30, 60, 90, 180] : plan.horizonPresets;
     final supposed = plan.legalScenario;
     final taxes = plan.taxes;
+    final legalCosts = plan.legalCosts;
     List<String> sentences(bool Function(String code) wanted) => [
       for (final warning in plan.warnings)
         if (wanted(warning.code)) warning.text(arabic) ?? warning.code,
     ];
     final cautions = sentences(
-      (code) => !code.startsWith(_besideTheScenario) && !code.startsWith(_besideTheTaxes),
+      (code) =>
+          !code.startsWith(_besideTheScenario) &&
+          !code.startsWith(_besideTheTaxes) &&
+          !code.startsWith(_besideTheLegalCosts),
     );
 
     return ListView(
@@ -388,7 +401,7 @@ class _Body extends StatelessWidget {
                   if (index > 0) const Divider(height: 18),
                   _BucketRow(
                     bucket: plan.buckets[index],
-                    isSupposing: supposed != null || taxes != null,
+                    isSupposing: supposed != null || taxes != null || legalCosts != null,
                   ),
                 ],
               ],
@@ -402,6 +415,15 @@ class _Body extends StatelessWidget {
             taxes,
             said: sentences((code) => code.startsWith(_besideTheTaxes)),
             onOpen: onOpenTaxes,
+          ),
+        ],
+
+        if (legalCosts != null) ...[
+          const SizedBox(height: 14),
+          LegalPayments(
+            legalCosts,
+            said: sentences((code) => code.startsWith(_besideTheLegalCosts)),
+            opens: onOpenLegalCost,
           ),
         ],
 

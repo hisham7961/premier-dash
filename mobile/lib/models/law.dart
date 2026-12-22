@@ -68,6 +68,12 @@ String? lawHeld(Strings strings, Json held) {
   return parts.isEmpty ? null : together(strings, parts);
 }
 
+/// "2 subjects invented, for trying the software", kept apart from the law. Null where there is none.
+String? lawInvented(Strings strings, Json held) => switch (_count(held['invented'])) {
+  0 => null,
+  final n => strings.plural('legal.place.invented', n),
+};
+
 /// A version by its name and the days it covers.
 String versionLine(Strings strings, Json version) => together(strings, [
   named(version['version_label']),

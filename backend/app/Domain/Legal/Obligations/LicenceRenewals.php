@@ -6,7 +6,7 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
-use App\Models\Jurisdiction;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalObligation;
@@ -17,10 +17,13 @@ use Illuminate\Support\Facades\DB;
 /**
  * A licence or a certificate that is about to end is a duty to renew it.
  *
- * The date is the licence's own, as somebody recorded it: no rule is read and none is needed. The
- * duty goes on the register every other duty is on, so it is reminded about, given to somebody and
- * closed the way they are. When the record changes, because the licence was renewed, ended or never
- * there, the duty it made is closed with the reason and stays readable.
+ * The date is the licence's own, as somebody recorded it, and no rule is needed for it. Where an
+ * approved rule of the place says how renewal works, the engine puts the duty on under that rule and
+ * this one steps aside, so that one licence is one duty.
+ *
+ * The duty goes on the register every other duty is on, so it is reminded about, given to somebody
+ * and closed the way they are. When the record changes, because the licence was renewed, ended or
+ * never there, the duty it made is closed with the reason and stays readable.
  */
 final class LicenceRenewals
 {
@@ -53,12 +56,13 @@ final class LicenceRenewals
             // One run at a time for this company, so that two of them make one duty.
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first();
 
-            $due = $this->endingAround($entity, $today);
+            $byRule = $this->datedByARule($entity);
+            $due = $this->endingAround($entity, $today)->except($byRule);
             $raised = 0;
             $nowhere = [];
 
             foreach ($due as $licence) {
-                $place = $this->placeOf($licence, $entity);
+                $place = LicencesOnRecord::placeOf($licence, $entity);
 
                 if ($place === null) {
                     $nowhere[] = (int) $licence->id;
@@ -69,7 +73,7 @@ final class LicenceRenewals
                 $raised += $this->raise($entity, $licence, $place) ? 1 : 0;
             }
 
-            return ['raised' => $raised, 'closed' => $this->closeWhatIsNoLongerDue($entity, $due), 'nowhere' => $nowhere];
+            return ['raised' => $raised, 'closed' => $this->closeWhatIsNoLongerDue($entity, $due, $byRule), 'nowhere' => $nowhere];
         });
     }
 
@@ -77,6 +81,7 @@ final class LicenceRenewals
     private function endingAround(LegalEntity $entity, CarbonImmutable $today): Collection
     {
         return LicencesOnRecord::heldBy((int) $entity->id, $today->toDateString())
+            ->unique(LicencesOnRecord::says(...))
             ->filter(static function (LegalEntityFact $licence) use ($today): bool {
                 $ends = LicencesOnRecord::endOf($licence);
 
@@ -110,8 +115,35 @@ final class LicenceRenewals
         ]);
     }
 
-    /** @param  Collection<int, LegalEntityFact>  $due */
-    private function closeWhatIsNoLongerDue(LegalEntity $entity, Collection $due): int
+    /**
+     * The licences whose renewal is on the register by an approved rule, which says when better than
+     * the last day of the licence does.
+     *
+     * Only where the rule says yes. One that nobody can answer yet has settled nothing, and the
+     * licence ends on its day all the same.
+     *
+     * @return list<int>
+     */
+    private function datedByARule(LegalEntity $entity): array
+    {
+        return LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('recurrence', 'event_driven')
+            ->where('applicability', 'yes')
+            ->where('lifecycle_state', '!=', LegalObligation::CLOSED)
+            ->whereHas('rule', static fn ($rule) => $rule->where('kind', RuleOutcome::RENEWAL_CYCLE))
+            ->get(['id', 'legal_entity_id', 'applicability_reason'])
+            ->map(static fn (LegalObligation $duty): array => (array) ($duty->applicability_reason['event']['record'] ?? []))
+            ->where('table', 'legal_entity_facts')
+            ->map(static fn (array $record): int => (int) $record['id'])
+            ->unique()->values()->all();
+    }
+
+    /**
+     * @param  Collection<int, LegalEntityFact>  $due
+     * @param  list<int>  $byRule  licences an approved rule dates now
+     */
+    private function closeWhatIsNoLongerDue(LegalEntity $entity, Collection $due, array $byRule): int
     {
         $closed = 0;
         $open = LegalObligation::query()
@@ -128,7 +160,9 @@ final class LicenceRenewals
                 continue;
             }
 
-            [, $problems] = $this->obligations->close($duty, $this->whyNot((int) $duty->due_fact_id));
+            [, $problems] = $this->obligations->close($duty, in_array((int) $duty->due_fact_id, $byRule, true)
+                ? 'An approved rule now says when this has to be renewed, and the duty it makes is on the register.'
+                : $this->whyNot((int) $duty->due_fact_id));
             $closed += $problems === [] ? 1 : 0;
         }
 
@@ -145,14 +179,5 @@ final class LicenceRenewals
             $licence->effective_to !== null => 'The licence is recorded as ended.',
             default => 'The licence ended more than a year ago and nobody renewed it.',
         };
-    }
-
-    /** Where it is owed: the place the licence names, or the company's own. */
-    private function placeOf(LegalEntityFact $licence, LegalEntity $entity): ?int
-    {
-        $code = $licence->value['jurisdiction_code'] ?? null;
-        $named = is_string($code) && $code !== '' ? Jurisdiction::query()->where('code', $code)->value('id') : null;
-
-        return $named === null ? ($entity->jurisdiction_id === null ? null : (int) $entity->jurisdiction_id) : (int) $named;
     }
 }

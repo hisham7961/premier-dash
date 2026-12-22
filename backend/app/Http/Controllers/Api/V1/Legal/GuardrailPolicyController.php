@@ -89,7 +89,7 @@ final class GuardrailPolicyController extends Controller
         $today = BusinessTime::today()->toDateString();
 
         $rules = LegalRuleVersion::query()
-            ->with(['rule'])
+            ->with(['rule.pack'])
             ->where('status', 'active')
             ->orderBy('legal_rule_id')
             ->orderByDesc('id')

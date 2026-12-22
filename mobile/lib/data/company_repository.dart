@@ -22,6 +22,9 @@ class CompanyRepository {
   /// Where the company stands: every part of its record, what each lacks, what its books say.
   Future<Json> twin() => _data(_api.get('$_company/twin'));
 
+  /// Where its books in Odoo show it buying and selling, beside where its record says it does.
+  Future<Json> footprint() => _data(_api.get('$_company/footprint'));
+
   /// The kinds of fact with their fields, and what else a form offers.
   Future<Json> kinds() => _api.get('/legal/fact-keys');
 

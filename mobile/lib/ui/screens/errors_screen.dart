@@ -36,6 +36,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
+import 'legal/work_health.dart';
 
 class ErrorsScreen extends StatefulWidget {
   const ErrorsScreen({super.key, required this.auth});
@@ -57,6 +58,10 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
   String _state = 'open_ish';
   String _surface = '';
 
+  /// How often the page was pulled down. The legal work is counted again with it, and not each time
+  /// the faults are narrowed.
+  int _pulled = 0;
+
   Future<PlatformErrorList> _load() => _repository.list(state: _state, surface: _surface);
 
   void _filter({String? state, String? surface}) {
@@ -77,7 +82,10 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
         key: _view,
         load: _load,
         builder: (context, list, state) => RefreshIndicator(
-          onRefresh: () async => _view.currentState?.refresh(),
+          onRefresh: () async {
+            setState(() => _pulled += 1);
+            await _view.currentState?.refresh();
+          },
           child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
             children: [
@@ -123,6 +131,9 @@ class _ErrorsScreenState extends State<ErrorsScreen> {
                 const SizedBox(height: 6),
                 ProseText(strings.isArabic ? (list.noteAr ?? list.note!) : list.note!),
               ],
+
+              const SizedBox(height: 18),
+              LegalWorkHealth(key: ValueKey(_pulled), auth: widget.auth),
             ],
           ),
         ),
