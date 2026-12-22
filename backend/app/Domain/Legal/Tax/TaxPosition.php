@@ -533,7 +533,9 @@ final class TaxPosition
 
         if ($refused !== null) {
             // Which kinds of sale are held is still worth listing. What they come to is not known.
-            $answered['groups'] = array_map(static fn (array $group): array => [...$group, 'base' => $refused], $groups);
+            $answered['groups'] = array_map(static fn (array $group): array => [
+                ...$group, 'base' => $refused, 'tax' => $group['tax'] === null ? null : $refused, 'working' => null,
+            ], $groups);
 
             return ['total' => $refused, 'covered' => $refused, 'relieved' => $refused, 'uncovered' => $refused, ...$answered];
         }
