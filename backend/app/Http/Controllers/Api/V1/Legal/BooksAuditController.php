@@ -158,8 +158,7 @@ final class BooksAuditController extends Controller
         $page = $reading->findings((int) $company->id)
             ->with('how')
             ->when($check, static fn ($query, LedgerCheck $one) => $query->where('check_key', $one->key()))
-            ->when($asked['from'] ?? null, static fn ($query, string $from) => $query->where('ends_on', '>=', $from))
-            ->when($asked['to'] ?? null, static fn ($query, string $to) => $query->where('starts_on', '<=', $to))
+            ->when(isset($asked['from']) || isset($asked['to']), static fn ($query) => $query->concerning($asked['from'] ?? null, $asked['to'] ?? null))
             ->when($request->boolean('new') && $last !== null, static fn ($query) => $query->newIn($last))
             ->tap(static fn ($query) => match ($asked['state'] ?? BooksReading::OPEN) {
                 BooksReading::GONE => $query->whereNotNull('gone_at'),

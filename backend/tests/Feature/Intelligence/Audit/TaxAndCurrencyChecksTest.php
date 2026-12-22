@@ -6,14 +6,12 @@ namespace Tests\Feature\Intelligence\Audit;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Business\ExpenseCategory;
-use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Intelligence\Audit\Checks\DeductionCandidates;
 use App\Domain\Intelligence\Audit\DeductionLaw;
 use App\Domain\Intelligence\Audit\DeductionRule;
 use App\Domain\Intelligence\Audit\DeductionRules;
-use App\Models\AccountingAccount;
 use App\Models\CompanyTaxSetting;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
@@ -200,8 +198,8 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
         foreach ($result->evidence as $row) {
             self::assertSame(DeductionCandidates::REVIEW_REQUIRED, $row['review']);
             self::assertSame('Needs review', $row['values'][0]['value']);
-            self::assertNotSame('', $row['values'][2]['value'], 'The gap that keeps it provisional.');
-            self::assertSame('Invented requirement.', $row['values'][4]['value']);
+            self::assertNotSame('', $row['values'][4]['value'], 'The gap that keeps it provisional.');
+            self::assertSame('Invented requirement.', $row['values'][6]['value']);
         }
 
         self::assertSame([[77], [78]], [$rows['620000']['rule_version_ids'], $rows['610000']['rule_version_ids']]);
@@ -358,10 +356,5 @@ final class TaxAndCurrencyChecksTest extends AuditTestCase
     private function settle(string $name, string $date, string $amount): void
     {
         $this->books->entry($name, $date, [[$this->taxAccount(), $amount, '0'], [$this->books->account('asset_cash', 'Fixture bank'), '0', $amount]], ['journal' => 'bank']);
-    }
-
-    private function classify(object $account, string $category): void
-    {
-        ExpenseClassification::assign($this->home, AccountingAccount::query()->withoutGlobalScopes()->findOrFail($account->id), $category);
     }
 }

@@ -20,6 +20,7 @@ use App\Models\Company;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -146,7 +147,7 @@ final class AuditFindingsView
                 'amount' => self::money($finding->amount, $finding->currency_code, $company),
                 'currency' => $finding->currency_code,
                 'evidence' => self::evidence($row, $company, $arabic),
-                'periods' => implode(', ', $finding->affected_periods ?? []),
+                'periods' => self::months($finding->affected_periods ?? [], $arabic),
                 'severity' => self::SEVERITIES[(string) $finding->how?->severity][$words] ?? null,
                 'confidence' => self::CONFIDENCES[(string) $finding->how?->confidence][$words] ?? null,
                 'state' => self::STATES[BooksReading::stateOf($finding)][$words],
@@ -158,6 +159,32 @@ final class AuditFindingsView
 
             yield array_map(static fn (array $column): string => (string) ($cells[$column['key']] ?? ''), self::COLUMNS);
         }
+    }
+
+    /**
+     * The months, each unbroken run of them by its first and last.
+     *
+     * @param  list<string>  $months  in order
+     */
+    private static function months(array $months, bool $arabic): string
+    {
+        $runs = [];
+
+        foreach ($months as $month) {
+            $last = array_key_last($runs);
+
+            if ($last !== null && CarbonImmutable::parse($runs[$last][1].'-01')->addMonth()->format('Y-m') === $month) {
+                $runs[$last][1] = $month;
+            } else {
+                $runs[] = [$month, $month];
+            }
+        }
+
+        return implode($arabic ? '، ' : ', ', array_map(static fn (array $run): string => match (true) {
+            $run[0] === $run[1] => $run[0],
+            $arabic => 'من '.$run[0].' إلى '.$run[1],
+            default => $run[0].' to '.$run[1],
+        }, $runs));
     }
 
     /**

@@ -685,6 +685,12 @@ final class BooksAuditApiTest extends AuditTestCase
     {
         $this->offBalance('OFF/1');
         $this->books->bill('BILL/1', '2026-03-10', ['ref' => null]);
+        $sundries = $this->books->account('expense', 'Fixture sundries', '690000');
+
+        foreach (['2026-01-10', '2026-02-10', '2026-04-10'] as $place => $date) {
+            $this->books->bill('BILL/S'.$place, $date, ['untaxed' => '10.000', 'account' => $sundries]);
+        }
+
         $this->look();
         $reader = $this->reader([...$this->everyPermission(), Permissions::REPORTS_EXPORT]);
 
@@ -698,7 +704,7 @@ final class BooksAuditApiTest extends AuditTestCase
         $file = $this->get('/api/v1/exports/download/'.$export->download_token)->assertOk()->streamedContent();
         $check = app(BooksAudit::class)->check('entries_balance');
 
-        foreach (['OFF/1', 'BILL/1', $check->title()['en'], $check->method()['en'], $check->remediation()['en'], '2026-03', 'not an auditor', 'Nothing was written to Odoo'] as $needed) {
+        foreach (['OFF/1', 'BILL/1', $check->title()['en'], $check->method()['en'], $check->remediation()['en'], '2026-03', '"2026-01 to 2026-02, 2026-04"', 'not an auditor', 'Nothing was written to Odoo'] as $needed) {
             self::assertStringContainsString($needed, str_replace('""', '"', $file));
         }
 

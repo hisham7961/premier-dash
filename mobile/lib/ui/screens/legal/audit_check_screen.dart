@@ -183,6 +183,9 @@ class _FoundState extends State<_Found> {
     );
   }
 
+  static bool _foundAfter(AuditRow row, String year) =>
+      '${listOf(row['affected_periods']).lastOrNull ?? ''}'.compareTo('$year-12') > 0;
+
   Widget _rows(BuildContext context, Map<String, dynamic> answer) {
     final strings = Strings.of(context);
     final rows = rowsOf(answer['data']);
@@ -195,6 +198,15 @@ class _FoundState extends State<_Found> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: ProseText(
             strings('legal.audit.each', {'said': said}),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      // An account stands under every year it was found in, and its amount is that of the latest.
+      if (_year case final only? when rows.any((row) => _foundAfter(row, only)))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: ProseText(
+            strings('legal.audit.check.foundLater'),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),

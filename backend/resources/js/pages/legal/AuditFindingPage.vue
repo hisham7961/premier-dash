@@ -29,8 +29,8 @@ import { useAct } from '../../composables/useAct.js';
 import { useNamedBooks } from '../../composables/useBooks.js';
 import { useEntityResource, useRecordId } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
-import { formatDate, formatList } from '../../lib/format.js';
-import { inLanguage, monthLabel, SEVERITY_TONES } from '../../lib/legalAudit.js';
+import { formatDate } from '../../lib/format.js';
+import { inLanguage, monthsLabel, SEVERITY_TONES } from '../../lib/legalAudit.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, locale } = useI18n();
@@ -126,7 +126,7 @@ function asked() {
           </div>
           <div v-if="finding.affected_periods.length > 0">
             <dt>{{ t('legal.audit.finding.months') }}</dt>
-            <dd>{{ formatList(finding.affected_periods.map((month) => monthLabel(month, locale)), locale) }}</dd>
+            <dd>{{ monthsLabel(finding.affected_periods, { t, locale }) }}</dd>
           </div>
           <div>
             <dt>{{ t('legal.audit.finding.firstFound') }}</dt>

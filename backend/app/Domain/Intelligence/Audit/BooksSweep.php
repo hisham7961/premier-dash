@@ -354,7 +354,7 @@ final class BooksSweep
     {
         $sweep->forceFill(['last_advanced_at' => now()])->save();
 
-        if ($this->waiting((int) $sweep->id)->exists()) {
+        if ($this->waiting((int) $sweep->id)->exists() || $this->lookFurtherBack($sweep)) {
             return true;
         }
 
@@ -362,6 +362,28 @@ final class BooksSweep
         $this->close($sweep, BooksAuditSweep::COMPLETE);
 
         return false;
+    }
+
+    /**
+     * Before anything is called gone, ask about the months it was also found in and this run was not
+     * opened to look at. An account put right in the last year may still be as it was in the year
+     * before, and a run that never looked there cannot say it is not.
+     *
+     * Work like any other, so a second look that takes too long is cut off on its own.
+     */
+    private function lookFurtherBack(BooksAuditSweep $sweep): bool
+    {
+        $since = $this->register->monthsNotLookedAt($sweep);
+        $upTo = $sweep->covers_from->subDay()->toDateString();
+        $rows = [];
+
+        foreach ($this->audit->checks() as $position => $check) {
+            if (isset($since[$check->key()])) {
+                $rows[] = self::unit($sweep, $check, $position, $since[$check->key()].'-01', $upTo);
+            }
+        }
+
+        return $rows !== [] && BooksAuditUnit::query()->insert($rows);
     }
 
     /** @return Builder<BooksAuditUnit> what is left of a run, the latest stretch first */
@@ -412,23 +434,29 @@ final class BooksSweep
             $rows = [];
 
             foreach ($this->audit->checks() as $position => $check) {
-                $rows[] = [
-                    'books_audit_sweep_id' => $sweep->id,
-                    'company_id' => $companyId,
-                    'check_key' => $check->key(),
-                    'position' => $position,
-                    'starts_on' => $stretch->startDate(),
-                    'ends_on' => $stretch->endDate(),
-                    'state' => BooksAuditUnit::NOT_ATTEMPTED,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ];
+                $rows[] = self::unit($sweep, $check, $position, $stretch->startDate(), $stretch->endDate());
             }
 
             BooksAuditUnit::query()->insert($rows);
         }
 
         return $sweep;
+    }
+
+    /** @return array<string, mixed> */
+    private static function unit(BooksAuditSweep $sweep, LedgerCheck $check, int $position, string $from, string $to): array
+    {
+        return [
+            'books_audit_sweep_id' => $sweep->id,
+            'company_id' => $sweep->company_id,
+            'check_key' => $check->key(),
+            'position' => $position,
+            'starts_on' => $from,
+            'ends_on' => $to,
+            'state' => BooksAuditUnit::NOT_ATTEMPTED,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
     }
 
     /** One caller at a time decides whether a company needs a new run. The sync is not held up by it. */

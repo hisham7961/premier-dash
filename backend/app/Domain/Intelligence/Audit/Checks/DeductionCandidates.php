@@ -233,6 +233,8 @@ final class DeductionCandidates extends CompanyCheck
                     $row->category === ExpenseCategory::PAYROLL
                         ? Fact::behind($posted, Permissions::FINANCE_VIEW_PAYROLL_EXPENSES)
                         : $posted,
+                    Fact::date('From', 'من', $books->from()),
+                    Fact::date('To', 'إلى', $books->to()),
                     Fact::words('Missing evidence', 'الدليل الناقص', $gap['en'], $gap['ar']),
                     ...array_merge(...array_map(static fn (DeductionRule $rule): array => self::theRule($books, $rule), $under)),
                 ],

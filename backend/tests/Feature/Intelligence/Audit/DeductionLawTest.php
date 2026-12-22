@@ -6,13 +6,11 @@ namespace Tests\Feature\Intelligence\Audit;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Business\ExpenseCategory;
-use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Audit\CheckResult;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Models\AccountingAccount;
 use App\Models\BooksAuditFinding;
 use App\Models\Company;
 use App\Models\Jurisdiction;
@@ -83,6 +81,8 @@ final class DeductionLawTest extends AuditTestCase
         self::assertSame([
             'Needs review',
             '300.000000',
+            '2026-01-01',
+            '2026-06-30',
             'The bills themselves are not held here, so what was bought and for whom has not been seen.',
             $rule->rule->title,
             'An invented lease',
@@ -90,7 +90,7 @@ final class DeductionLawTest extends AuditTestCase
         ], self::values($result->evidence[0]));
         self::assertSame(
             [$rule->rule->title_ar, 'عقد إيجار مُختلَق', 'نصفها، بموجب قانون مُختلَق'],
-            array_column(array_slice($result->evidence[0]['values'], 3), 'value_ar'),
+            array_column(array_slice($result->evidence[0]['values'], 5), 'value_ar'),
         );
         self::assertSame([1, 1], array_column($result->unjudged, 'count'), 'The account nobody classified, and the one of a kind no rule speaks about.');
     }
@@ -106,7 +106,7 @@ final class DeductionLawTest extends AuditTestCase
         $result = $this->examine('deduction_candidates');
 
         self::assertSame([['620000', '70.000000', ['2026-03']]], self::told($result));
-        self::assertSame(['Counted from', '2026-03-01'], [$result->evidence[0]['values'][5]['label'], $result->evidence[0]['values'][5]['value']]);
+        self::assertSame(['Counted from', '2026-03-01'], [$result->evidence[0]['values'][7]['label'], $result->evidence[0]['values'][7]['value']]);
         self::assertSame([31 + 28], array_column($result->unjudged, 'count'), 'And how many days had no rule is said.');
     }
 
@@ -131,7 +131,7 @@ final class DeductionLawTest extends AuditTestCase
                 ['The rule', $old->rule->title], ['What the rule asks for', 'An invented lease'], ['Counted to', '2026-03-31'],
                 ['The rule', $new->rule->title], ['What the rule asks for', 'An invented stamped lease'], ['Counted from', '2026-04-01'],
             ],
-            array_map(static fn (array $fact): array => [$fact['label'], $fact['value']], array_slice($both->evidence[0]['values'], 3)),
+            array_map(static fn (array $fact): array => [$fact['label'], $fact['value']], array_slice($both->evidence[0]['values'], 5)),
         );
         self::assertSame([], $both->unjudged, 'Between them they cover every day.');
     }
@@ -222,7 +222,7 @@ final class DeductionLawTest extends AuditTestCase
 
         self::assertSame([['620000', '70.000000', ['2026-04']]], self::told($result));
         self::assertSame([(int) $rule->id], $result->evidence[0]['rule_version_ids']);
-        self::assertSame(['Counted from', '2026-04-01'], [$result->evidence[0]['values'][5]['label'], $result->evidence[0]['values'][5]['value']]);
+        self::assertSame(['Counted from', '2026-04-01'], [$result->evidence[0]['values'][7]['label'], $result->evidence[0]['values'][7]['value']]);
         self::assertSame([31 + 28 + 31], array_column($result->unjudged, 'count'), 'Three months it did not meet it, and none left open.');
         // What is put before a reader of the books is the rule, never the fact that decided it.
         self::assertStringNotContainsString('Fixture Entity', self::written($result->evidence));
@@ -403,10 +403,5 @@ final class DeductionLawTest extends AuditTestCase
             'effective_from' => $from,
             'effective_to' => $until,
         ]);
-    }
-
-    private function classify(object $account, string $category, ?Company $company = null): void
-    {
-        ExpenseClassification::assign($company ?? $this->home, AccountingAccount::query()->withoutGlobalScopes()->findOrFail($account->id), $category);
     }
 }

@@ -388,6 +388,20 @@ final class RuleOutcomeTest extends TestCase
         self::assertSame($problems, RuleOutcome::problemsWith(RuleOutcome::LOSS_RELIEF, self::relief($with)));
     }
 
+    #[Test]
+    public function a_retention_period_is_named_once_and_only_once(): void
+    {
+        self::assertContains(
+            'needs_a_period:record_keeping',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['scope' => 'Invoices']),
+        );
+
+        self::assertContains(
+            'one_period_only:record_keeping',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => 5, 'months' => 60]),
+        );
+    }
+
     /** @return iterable<string, array{array<string, mixed>, list<string>}> */
     public static function costsThatSayTooLittleOrTooMuch(): iterable
     {
@@ -422,20 +436,6 @@ final class RuleOutcomeTest extends TestCase
     public function the_costs_a_rule_may_name_are_the_kinds_an_account_is_sorted_into(): void
     {
         self::assertEqualsCanonicalizing(ExpenseCategory::all(), RuleOutcome::COSTS);
-    }
-
-    #[Test]
-    public function a_retention_period_is_named_once_and_only_once(): void
-    {
-        self::assertContains(
-            'needs_a_period:record_keeping',
-            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['scope' => 'Invoices']),
-        );
-
-        self::assertContains(
-            'one_period_only:record_keeping',
-            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => 5, 'months' => 60]),
-        );
     }
 
     #[Test]

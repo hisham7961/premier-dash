@@ -285,6 +285,16 @@ test('a check keeps what was asked of it in the address, and says which kind of 
     assert.match(text, /Nothing this check found has gone since\./);
 });
 
+test('an account found again in a later year stands under the earlier one, and whose amount it shows is said', async () => {
+    const account = (periods) => list([line(1, { kind: 'account', reference: '690000', affected_periods: periods })]);
+    const later = /What was found again in a later year shows that year's date and amount\./;
+    const opened = (periods, path = '/legal/audit/checks/payment_status?year=2025') => read(path, { [`${BOOKS}/findings`]: account(periods) });
+
+    assert.match(await opened(['2025-11', '2026-02']), later);
+    assert.doesNotMatch(await opened(['2024-11', '2025-12']), later);
+    assert.doesNotMatch(await opened(['2025-11', '2026-02'], '/legal/audit/checks/payment_status'), later, 'nobody asked for one year');
+});
+
 test('the same check answers about other days, with its figures month by month', async () => {
     const answer = {
         data: {
@@ -366,6 +376,13 @@ test('a finding shows the record, what the books say, and what to do about it', 
     assert.match(text, /Months concerned\nMar 2026/);
     assert.match(text, /The records say so/);
     assert.match(text, /look at its reconciliation/);
+});
+
+test('a long run of months is told by its first and its last', async () => {
+    const months = ['2025-01', '2025-11', '2025-12', '2026-01', '2026-03', '2026-04'];
+    const text = await read('/legal/audit/findings/1', { [FINDING]: finding({ affected_periods: months }) });
+
+    assert.match(text, /Months concerned\nJan 2025, Nov 2025 to Jan 2026, Mar 2026, Apr 2026\n/);
 });
 
 test('a name kept from this reader is said to be kept, and so is a name the books do not hold', async () => {

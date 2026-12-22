@@ -107,8 +107,10 @@ final class UnclassifiedExpenses extends CompanyCheck
                 static fn (object $row): array => [
                     'values' => [
                         Fact::text('Account', 'الحساب', $row->account),
-                        Fact::money('Posted in this period', 'المُرحَّل في هذه الفترة', $row->amount, (string) $row->currency),
+                        Fact::money('Posted', 'المُرحَّل', $row->amount, (string) $row->currency),
                         Fact::count('Lines', 'السطور', $row->lines),
+                        Fact::date('From', 'من', $books->from()),
+                        Fact::date('To', 'إلى', $books->to()),
                     ],
                 ], monthsAreListed: true)
             ->result($examined, ['expense_accounts_examined' => $examined], [self::unjudged(

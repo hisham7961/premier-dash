@@ -5,6 +5,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/core/formats.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
 import 'package:premier_dashboard/models/audit.dart';
 import 'package:premier_dashboard/state/app_state.dart';
 import 'package:premier_dashboard/ui/screens/legal/audit_check_screen.dart';
@@ -799,6 +800,23 @@ void main() {
       expect(screen.lines, contains(_about['title']), reason: 'the page about it stays');
     });
 
+    testWidgets('says whose amount an account has that was found again in a later year', (
+      tester,
+    ) async {
+      Future<bool> said(List<String> months) async {
+        final screen = await open(tester, {
+          '$_books/findings': _list([
+            {..._line(1), 'kind': 'account', 'reference': '690000', 'affected_periods': months},
+          ]),
+        }, page: (books) => AuditCheckScreen(books: books, check: 'payment_status', year: '2025'));
+
+        return screen.says('What was found again in a later year shows that year');
+      }
+
+      expect(await said(['2025-11', '2026-02']), isTrue);
+      expect(await said(['2024-11', '2025-12']), isFalse);
+    });
+
     testWidgets('answers about other days, with its figures month by month', (tester) async {
       final screen = await open(tester, {
         '$_books/findings': _list([]),
@@ -1479,6 +1497,15 @@ void main() {
           outcomes.made,
         ],
         [2, 1, 1, 3, 1, 3],
+      );
+    });
+
+    test('a long run of months is told by its first and its last', () {
+      const months = ['2025-01', '2025-11', '2025-12', '2026-01', '2026-03', '2026-04'];
+
+      expect(
+        monthsLabel(const Strings(Locale('en')), formats, months),
+        'January 2025, November 2025 to January 2026, March 2026 and April 2026',
       );
     });
 
