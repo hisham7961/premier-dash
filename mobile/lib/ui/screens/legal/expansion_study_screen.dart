@@ -240,16 +240,20 @@ class _Comparison extends StatelessWidget {
 
   bool _can(String permission) => auth.user?.can(permission) ?? false;
 
+  // The place and the day somebody chose are kept with the other choices of the center.
   @override
-  Widget build(BuildContext context) => AsyncSection<Json>(
-    key: ValueKey('comparison/${study['id']}'),
-    load: () => ExpansionRepository(auth.api).comparison(idOf(study['id'])),
-    rows: 8,
-    // The place somebody chose is kept with the other choices of the center.
-    builder: (context, comparison) => ListenableBuilder(
-      listenable: filters.legal,
-      builder: (context, _) => _sideBySide(context, comparison),
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: filters.legal,
+    builder: (context, _) {
+      final day = filters.legal.rulesOn;
+
+      return AsyncSection<Json>(
+        key: ValueKey('comparison/${study['id']}/$day'),
+        load: () => ExpansionRepository(auth.api).comparison(idOf(study['id']), on: day),
+        rows: 8,
+        builder: _sideBySide,
+      );
+    },
   );
 
   Widget _sideBySide(BuildContext context, Json comparison) {
@@ -284,6 +288,13 @@ class _Comparison extends StatelessWidget {
               onChanged: filters.legal.choosePlace,
             ),
           ),
+        if (compared.isNotEmpty)
+          DayField(
+            label: strings('legal.expansion.rulesOn'),
+            value: '${comparison['rules_as_of']}',
+            required: filters.legal.rulesOn == null,
+            onChanged: filters.legal.readRulesOn,
+          ),
         if (groups.isEmpty)
           NoteBox(
             lines: [
@@ -310,6 +321,7 @@ class _Comparison extends StatelessWidget {
                         study: study,
                         subject: '${subject['dimension']}',
                         first: comparison,
+                        on: filters.legal.rulesOn,
                         onRecorded: () => SectionedPage.refresh(context),
                       ),
                     ),

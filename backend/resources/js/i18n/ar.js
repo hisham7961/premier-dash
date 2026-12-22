@@ -6190,6 +6190,7 @@ export default {
             },
             whatRulesSay: 'ما تشمله القواعد المسجَّلة',
             whatRulesSayNote: 'القواعد المعتمدة السارية في {date}.',
+            rulesOn: 'القواعد السارية في',
             topic: 'الموضوع',
             rulesOnFile: { one: 'قاعدة واحدة', two: 'قاعدتان', few: '{n} قواعد', many: '{n} قاعدة', other: '{n} قاعدة' },
             saysNothing: 'لا تقول شيئاً',

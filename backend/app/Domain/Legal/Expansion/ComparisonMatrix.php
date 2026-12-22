@@ -57,8 +57,9 @@ use Illuminate\Support\Collection;
  *
  * ## Taxes and reliefs come from the approved rules, never from a researched cell
  *
- * {@see PlaceTaxRules} reads them from the versions in force today, which are the ones the tax
- * centre reads. A place whose rules say nothing about a tax is shown saying nothing about it.
+ * {@see PlaceTaxRules} reads them from the versions in force on the day asked about, which are the
+ * ones the tax centre reads for that day. A place whose rules say nothing about a tax is shown
+ * saying nothing about it.
  *
  * ## Nothing here ranks anything
  *
@@ -117,6 +118,8 @@ final class ComparisonMatrix
      *
      * @param  list<int>  $jurisdictionIds  as the replay resolved them, in the order the owner wrote
      * @param  int|null  $ratesOf  the company whose exchange rates price a cost, from {@see StudyRates}
+     * @param  string|null  $on  the day whose rules are read, today where none is given. What people looked up keeps
+     *                           the day it was looked up on.
      * @return array<string, mixed>
      */
     public function for(
@@ -125,6 +128,7 @@ final class ComparisonMatrix
         ExpansionProfile $profile,
         ?User $reader = null,
         ?int $ratesOf = null,
+        ?string $on = null,
     ): array {
         $currency = (string) $study->reporting_currency;
         $this->currency = $currency;
@@ -144,11 +148,11 @@ final class ComparisonMatrix
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
         $this->called = $this->activities->of(self::activitiesIn($facts, $profile));
-        $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
+        $on ??= CarbonImmutable::now(BusinessTime::zone())->toDateString();
         $rules = [];
 
         foreach (array_keys($comparable) as $id) {
-            $rules[$id] = $this->taxRules->for($id, $today);
+            $rules[$id] = $this->taxRules->for($id, $on);
         }
 
         $rows = [];
@@ -199,7 +203,7 @@ final class ComparisonMatrix
             // Whose rates turned a quoted cost into the study's currency. Another company's could
             // give another figure.
             'converted_with' => $ratesOf === null ? null : Company::query()->whereKey($ratesOf)->value('name'),
-            'rules_as_of' => $today,
+            'rules_as_of' => $on,
             'jurisdictions' => array_values(array_map(
                 static fn (Jurisdiction $j): array => [
                     'id' => (int) $j->id,

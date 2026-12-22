@@ -27,14 +27,16 @@ class ExpansionSubjectScreen extends StatelessWidget {
     required this.subject,
     required this.first,
     required this.onRecorded,
+    this.on,
   });
 
   final AuthController auth;
   final Json study;
   final String subject;
 
-  /// The comparison it was opened from.
+  /// The comparison it was opened from, and the day its rules were read for where one was chosen.
   final Json first;
+  final String? on;
 
   /// Something was written down, so the page behind this one has to ask again.
   final Future<void> Function() onRecorded;
@@ -70,7 +72,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
       body: SectionedPage(
         child: AsyncSection<Json>(
           initial: first,
-          load: () => ExpansionRepository(auth.api).comparison(idOf(study['id'])),
+          load: () => ExpansionRepository(auth.api).comparison(idOf(study['id']), on: on),
           builder: (context, comparison) {
             final row = rowsOf(comparison['dimensions'])
                 .firstWhere((row) => row['dimension'] == subject);

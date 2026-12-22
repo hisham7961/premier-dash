@@ -5808,6 +5808,7 @@ export default {
             },
             whatRulesSay: 'What the rules on file cover',
             whatRulesSayNote: 'Approved rules in force on {date}.',
+            rulesOn: 'Rules in force on',
             topic: 'Topic',
             rulesOnFile: { one: '1 rule', other: '{n} rules' },
             saysNothing: 'Says nothing',
