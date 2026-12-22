@@ -1386,6 +1386,13 @@ class LegalRepository {
   /// The legal entities this reader reaches, for the chooser above a tax position.
   Future<Map<String, dynamic>> entities() => _api.get('/legal/entities');
 
+  /// One entity's identity: §5's facts, registrations, establishments and ownership arithmetic.
+  ///
+  /// Sensitive facts come back masked rather than omitted for a reader without
+  /// `legal.view_sensitive_parties` — a shareholder list that vanished would read as a company
+  /// with no shareholders, which is a false fact about the company.
+  Future<Map<String, dynamic>> entity(int entityId) => _api.get('/legal/entities/$entityId');
+
   /// One entity's tax position over one filing period.
   ///
   /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing
