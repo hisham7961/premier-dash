@@ -181,6 +181,36 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($onlooker)->postJson($this->url('legal-cost-entries'), $this->cost('10'))->assertForbidden();
     }
 
+    // ------------------------------------------------------------------ the list of modules
+
+    #[Test]
+    public function the_list_says_what_each_module_holds_and_nothing_about_a_closed_one(): void
+    {
+        $this->record('insurance_policy', 'Lapsed cover', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-06-14']);
+        $this->record('insurance_policy', 'Cover near its end', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-07-01']);
+        $this->record('insurance_policy', 'Long cover', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2027-06-01']);
+        $this->record('kyc_party', '', ['party_role' => 'customer', 'party_kind' => 'company', 'party_name' => 'Fixture Party'], ['retain_until' => '2030-01-01']);
+        $this->actingAs($this->manager())->postJson($this->url('compliance-requirements'), [
+            'module_key' => 'insurance', 'source_class' => 'internal_policy', 'title' => 'Insure the shop', 'approved_by_name' => 'A Director', 'approved_on' => '2026-01-01',
+        ])->assertCreated();
+        // A neighbour's entry is in nobody's count here.
+        $neighbour = $this->entityIn($this->country(), 'Neighbour Fixture LLC');
+        $this->grant($this->manager(), $neighbour);
+        $this->record('insurance_policy', 'Theirs', ['cover_type' => 'property', 'insurer' => 'Fixture Insurance', 'starts_on' => '2026-01-01', 'ends_on' => '2026-06-01'], entity: $neighbour);
+
+        $listed = fn (User $who) => collect($this->actingAs($who)->getJson('/api/v1/legal/compliance-modules?workspace=controls&legal_entity_id='.$this->entity()->id)->assertOk()->json('data.modules'))->keyBy('key');
+
+        $insurance = $listed($this->manager())['insurance']['standing'];
+        self::assertSame(['live' => 3, 'expired' => 1, 'expiring' => 1], $insurance['entries']);
+        self::assertSame(1, $insurance['requirements']['unknown']);
+        self::assertSame(0, $insurance['requirements']['met']);
+        self::assertSame(1, $listed($this->manager())['banking_kyc']['standing']['entries']['live']);
+
+        $closed = $listed($this->reader())['banking_kyc'];
+        self::assertFalse($closed['permitted']);
+        self::assertNull($closed['standing'], 'a reader learned how many parties a module closed to them holds');
+    }
+
     // ------------------------------------------------------------------ invoices
 
     private function owns(Company $company, string $state = LegalEntityCompany::VERIFIED): void

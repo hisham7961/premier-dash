@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\Adapters\ExternalSource;
 use App\Domain\Legal\Modules\Adapters\ExternalSourceRegistry;
 use App\Domain\Legal\Modules\ComplianceModule;
@@ -12,16 +11,15 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Due\DueItem;
 use App\Domain\Legal\Modules\Due\DueItems;
 use App\Domain\Legal\Modules\ModuleApplicability;
+use App\Domain\Legal\Modules\ModuleStanding;
 use App\Domain\Legal\Modules\OnFile\EntityFile;
 use App\Domain\Legal\Modules\Records\RecordKind;
-use App\Domain\Legal\Modules\Records\RecordVocabulary;
 use App\Domain\Legal\Modules\Requirements\ModuleCoverage;
 use App\Domain\Legal\Modules\Requirements\PrivacyRegime;
 use App\Domain\Legal\Modules\Requirements\RequiredVersusHeld;
 use App\Domain\Legal\Modules\Requirements\RequirementSummary;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
-use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -94,10 +92,18 @@ class ComplianceModuleController extends Controller
         $applicability = $entity === null ? [] : $this->applicability->forEntity($entity, null, $shown);
         $sources = ExternalSourceRegistry::all();
 
+        // Not even how many: a count of a module this reader may not open is something about it.
+        $standing = $entity === null || ! $user instanceof User
+            ? []
+            : ModuleStanding::of($entity, array_values(array_intersect(array_keys($shown), $this->readableModules($user))));
+
         $modules = [];
 
         foreach ($shown as $key => $module) {
-            $modules[] = $this->entry($module, $applicability[$key] ?? null, $sources, $user);
+            $modules[] = [
+                ...$this->entry($module, $applicability[$key] ?? null, $sources, $user),
+                'standing' => $standing[$key] ?? null,
+            ];
         }
 
         return response()->json([
@@ -223,24 +229,11 @@ class ComplianceModuleController extends Controller
     /** @return list<array<string, mixed>> Each register with how many entries it holds and how many ran out. */
     private function registers(LegalEntity $entity, ComplianceModule $module): array
     {
-        $today = BusinessTime::today();
-        $counts = ComplianceRecord::query()
-            ->where('legal_entity_id', $entity->id)
-            ->where('module_key', $module->key)
-            ->live()
-            ->selectRaw('kind, count(*) as live, count(*) filter (where ends_on < ?) as expired, count(*) filter (where ends_on between ? and ?) as expiring', [
-                $today->toDateString(), $today->toDateString(), $today->addDays(RecordVocabulary::WARNING_DAYS)->toDateString(),
-            ])
-            ->groupBy('kind')
-            ->toBase()
-            ->get()
-            ->keyBy('kind');
+        $entries = ModuleStanding::entries($entity, [$module->key]);
 
         return array_values(array_map(static fn (RecordKind $kind): array => [
             ...$kind->toArray(),
-            'live' => (int) ($counts[$kind->key]->live ?? 0),
-            'expired' => (int) ($counts[$kind->key]->expired ?? 0),
-            'expiring' => (int) ($counts[$kind->key]->expiring ?? 0),
+            ...($entries[$kind->key][2] ?? ['live' => 0, 'expired' => 0, 'expiring' => 0]),
         ], $module->kinds()));
     }
 
