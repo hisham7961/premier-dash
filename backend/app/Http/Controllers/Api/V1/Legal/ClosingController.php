@@ -10,6 +10,7 @@ use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Closing\ClosingDeadlines;
 use App\Domain\Legal\Closing\ClosingLifecycle;
+use App\Domain\Legal\Closing\ClosingOffers;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingScope;
@@ -169,14 +170,18 @@ class ClosingController extends Controller
         return response()->json(['data' => $this->summarise($period)], 201);
     }
 
-    /** One period's whole workspace: readiness, checklist, register, reconciliation, approvals. */
-    public function show(Request $request, ClosingPeriod $period): JsonResponse
+    /** One period's whole workspace, what is waiting on it, and what this reader may do. */
+    public function show(Request $request, ClosingPeriod $period, ClosingOffers $offers): JsonResponse
     {
+        $reader = $this->user($request);
+        $readiness = $this->readiness->readFor($period, $reader);
+
         return response()->json([
             'data' => [
                 ...$this->summarise($period),
                 'next_filing' => ClosingDeadlines::nextFor([$period])[(int) $period->id] ?? null,
-                'readiness' => $this->readiness->readFor($period, $this->user($request)),
+                'readiness' => $readiness,
+                ...$offers->for($period, $readiness, $reader),
             ],
             'meta' => [
                 'closing_is_not_a_filing' => __('legal.closing_is_not_a_filing'),
