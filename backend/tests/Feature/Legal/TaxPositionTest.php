@@ -484,6 +484,26 @@ final class TaxPositionTest extends TestCase
         }
     }
 
+    /**
+     * An entity nobody has given a jurisdiction still has a tax position: what the books recorded is
+     * there, and the estimate says why it is not. This used to be a server error, because the branch
+     * that answers for no jurisdiction left out a key the caller reads.
+     */
+    #[Test]
+    public function an_entity_with_no_jurisdiction_still_shows_what_the_books_recorded(): void
+    {
+        $entity = $this->entity();
+        $entity->forceFill(['jurisdiction_id' => null])->save();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', '1000.000', '50.000');
+
+        $position = $this->position($entity->fresh());
+
+        self::assertSame('50.000', $position['figures']['tax_collected']->decimal());
+        self::assertFalse($position['figures']['tax_estimated']->isAvailable());
+        self::assertSame([], $position['basis']['rules_ambiguous']);
+    }
+
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */

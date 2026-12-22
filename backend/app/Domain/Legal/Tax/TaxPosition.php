@@ -129,9 +129,9 @@ final class TaxPosition
     ) {}
 
     /**
-     * @return array<string, mixed>
-     */
-    /**
+     * What the books recorded for a period, what the approved rules say it should have been, and
+     * the difference where both are known.
+     *
      * @param  ?string  $governingOn  the date whose law decides this period, for a **historical**
      *                                reading. Null — the default, and what every screen passes —
      *                                resolves the rules that apply *now* and is the only correct
@@ -145,6 +145,7 @@ final class TaxPosition
      *                                covers today, and admitting it everywhere would turn settled
      *                                estimates into "several rates apply" across every caller. V4
      *                                §11's historical audit is the one caller that passes it.
+     * @return array<string, mixed>
      */
     public function for(
         LegalEntity $entity,
@@ -396,6 +397,7 @@ final class TaxPosition
             return [
                 'versions' => [],
                 'rates' => [],
+                'ambiguous' => [],
                 'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
                 'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
             ];
