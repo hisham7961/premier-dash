@@ -12,6 +12,7 @@ use App\Models\AiAttachment;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -262,12 +263,12 @@ final class DocumentRegister
             return [null, ['not_active:document']];
         }
 
-        $document->forceFill(['state' => LegalDocument::RETIRED])->save();
+        DB::transaction(function () use ($document, $reason, $by): void {
+            $document->forceFill(['state' => LegalDocument::RETIRED])->save();
+            $this->decided($document, LegalDocumentDecision::RETIRED, $reason, $by);
+        });
 
-        $this->audit->log('legal.document.retired', $document, [], [
-            'legal_entity_id' => (int) $document->legal_entity_id,
-            'reason' => trim($reason),
-        ], $by);
+        $this->audit->log('legal.document.retired', $document, [], ['legal_entity_id' => (int) $document->legal_entity_id], $by);
 
         return [$document, []];
     }
@@ -443,7 +444,8 @@ final class DocumentRegister
      * Put a legal hold on a document, or lift one — R22.17.
      *
      * A hold is attributed by a database CHECK, because a hold nobody set is a hold nobody can
-     * lift. Lifting clears all three columns together for the same reason.
+     * lift. Lifting clears all three columns together for the same reason, and says why: what the
+     * hold was for and what ended it stay in the document's decisions.
      *
      * @return array{0: LegalDocument|null, 1: list<string>}
      */
@@ -453,27 +455,36 @@ final class DocumentRegister
             return [null, ['unknown:legal_entity']];
         }
 
-        if ($hold && ($reason === null || trim($reason) === '')) {
+        if ($reason === null || trim($reason) === '') {
             return [null, ['required:reason']];
         }
 
-        $document->forceFill($hold ? [
-            'legal_hold' => true,
-            'legal_hold_reason' => trim((string) $reason),
-            'legal_hold_by' => $by->id,
-            'legal_hold_at' => CarbonImmutable::now(),
-        ] : [
-            'legal_hold' => false,
-            'legal_hold_reason' => null,
-            'legal_hold_by' => null,
-            'legal_hold_at' => null,
-        ])->save();
+        // Nothing is lifted from a document that is not held, and nothing says it was.
+        if (! $hold && ! $document->legal_hold) {
+            return [$document, []];
+        }
+
+        DB::transaction(function () use ($document, $hold, $reason, $by): void {
+            $document->forceFill($hold ? [
+                'legal_hold' => true,
+                'legal_hold_reason' => trim($reason),
+                'legal_hold_by' => $by->id,
+                'legal_hold_at' => CarbonImmutable::now(),
+            ] : [
+                'legal_hold' => false,
+                'legal_hold_reason' => null,
+                'legal_hold_by' => null,
+                'legal_hold_at' => null,
+            ])->save();
+            $this->decided($document, $hold ? LegalDocumentDecision::HOLD_PLACED : LegalDocumentDecision::HOLD_LIFTED, $reason, $by);
+        });
 
         $this->audit->log(
             $hold ? 'legal.document.hold_placed' : 'legal.document.hold_lifted',
             $document,
             [],
-            ['legal_entity_id' => (int) $document->legal_entity_id, 'reason' => $hold ? trim((string) $reason) : null],
+            // The reason stays on the paper, which shows it to fewer people than read the trail.
+            ['legal_entity_id' => (int) $document->legal_entity_id],
             $by,
         );
 
@@ -625,6 +636,19 @@ final class DocumentRegister
         }
 
         return $problems;
+    }
+
+    /** Why, in the words of whoever decided it, kept with the document whatever becomes of it next. */
+    private function decided(LegalDocument $document, string $decision, string $reason, User $by): void
+    {
+        LegalDocumentDecision::query()->create([
+            'legal_entity_id' => (int) $document->legal_entity_id,
+            'legal_document_id' => (int) $document->id,
+            'decision' => $decision,
+            'reason' => trim($reason),
+            'decided_by' => $by->id,
+            'decided_at' => CarbonImmutable::now(),
+        ]);
     }
 
     /**

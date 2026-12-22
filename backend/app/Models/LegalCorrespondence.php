@@ -105,17 +105,17 @@ class LegalCorrespondence extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function demandReviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'requested_action_reviewed_by');
+        return $this->belongsTo(User::class, 'requested_action_reviewed_by')->withTrashed();
     }
 
     public function deadlineReviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'response_due_reviewed_by');
+        return $this->belongsTo(User::class, 'response_due_reviewed_by')->withTrashed();
     }
 
     /** The words of a reply, version by version, newest first. */

@@ -62,7 +62,7 @@ class LegalDocumentFinding extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by');
+        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
     }
 
     public function scopeAwaitingReview(Builder $query): Builder

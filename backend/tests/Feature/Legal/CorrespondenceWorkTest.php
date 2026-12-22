@@ -352,6 +352,39 @@ final class CorrespondenceWorkTest extends TestCase
 
     /* ── The trail ─────────────────────────────────────────────────────────────────────────── */
 
+    /** An account is closed so that nobody signs in with it, and not so that nobody approved the letter. */
+    #[Test]
+    public function everybody_with_a_hand_in_a_letter_is_named_after_their_account_is_closed(): void
+    {
+        $notice = $this->letterArrives()['id'];
+        $this->deadlineConfirmed($notice, '2027-02-10');
+        $licence = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->settles($notice, $this->lists($notice, 'Trade licence'), 'satisfied', $licence['id'])->assertOk();
+        $this->onLetter($notice, 'tasks', ['title' => 'Get the statements signed', 'assign_to' => $this->colleague()->id])->assertCreated();
+        $this->actingAs($this->clerk())->patchJson('/api/v1/legal/tasks/'.$this->letter($notice)['tasks'][0]['id'], [
+            'state' => 'done', 'completion_note' => 'Signed.', 'completion_document_id' => $licence['id'],
+        ])->assertOk();
+
+        $reply = $this->onLetter($notice, 'reply')->assertCreated()->json('data.id');
+        $this->writes($reply)->assertCreated();
+        $asked = $this->putUp($reply);
+        $this->decide($asked)->assertOk();
+        $this->onLetter($reply, 'state', ['to' => 'sent', 'approval_id' => $asked['id']] + self::RECEIPT)->assertOk();
+
+        [$clerk, $approver, $colleague] = [$this->clerk()->name, $this->approver()->name, $this->colleague()->name];
+        $later = $this->person([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_VIEW]);
+        User::query()->whereKeyNot($later->id)->get()->each->delete();
+
+        [$arrived, $answered] = [$this->letter($notice, $later), $this->letter($reply, $later)];
+
+        $steps = [...$arrived['timeline'], ...$answered['timeline']];
+        self::assertContains('approval_approved', array_column($steps, 'kind'));
+        self::assertSame([], array_values(array_filter($steps, static fn (array $step): bool => ! in_array($step['by'], [$clerk, $approver], true))));
+        self::assertSame([$clerk, $approver], [$answered['approval']['requested_by'], $answered['approval']['decided_by']]);
+        self::assertSame([$clerk], array_unique(array_column($answered['draft']['versions'], 'author')));
+        self::assertSame([$clerk, $colleague], [$arrived['requirements'][0]['decided_by'], $arrived['tasks'][0]['assignee_name']]);
+    }
+
     #[Test]
     public function everything_done_to_a_letter_is_one_row_under_the_company_of_its_books(): void
     {

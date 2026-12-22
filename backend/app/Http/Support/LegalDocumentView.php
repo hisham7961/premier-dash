@@ -15,6 +15,7 @@ use App\Domain\Legal\Documents\DocumentRegister;
 use App\Domain\Legal\Documents\Reading\Clause;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntity;
@@ -111,6 +112,7 @@ final class LegalDocumentView
         return $this->row($document, $reader) + [
             'file' => $document->attachment === null ? null : AttachmentView::asRecord($document->attachment, $arabic),
             'legal_hold_by' => $document->holder?->name,
+            ...$this->decisions($document, $disclosure),
             'version_chain' => $this->chain($document),
             'readings' => $readings->map($disclosure->reading(...))->all(),
             'values' => $this->values($document, $disclosure),
@@ -127,6 +129,42 @@ final class LegalDocumentView
             'links' => $this->links->of($document, $disclosure),
             'same_file_as' => $this->mentions($this->register->sameFileAs($document), $reader),
             'access_history' => $this->history($document),
+        ];
+    }
+
+    /**
+     * What was decided about keeping it that the document itself no longer says: the holds that have
+     * ended, the latest first, and who took it out of use. The hold that stands is on the document.
+     *
+     * @return array{retirement: array<string, mixed>|null, past_holds: list<array<string, mixed>>}
+     */
+    private function decisions(LegalDocument $document, DocumentDisclosure $disclosure): array
+    {
+        $decisions = LegalDocumentDecision::query()->where('legal_document_id', $document->id)->with('decider:id,name')->orderBy('id')->get();
+        [$retirements, $holds] = $decisions->partition('decision', LegalDocumentDecision::RETIRED);
+        $past = [];
+        $standing = null;
+
+        foreach ($holds as $decision) {
+            $lifts = $decision->decision === LegalDocumentDecision::HOLD_LIFTED;
+
+            if ($standing !== null) {
+                $past[] = [
+                    'placed' => $disclosure->decision($standing),
+                    // Nobody lifted the one that another hold took the place of.
+                    'lifted' => $lifts ? $disclosure->decision($decision) : null,
+                    'ended_at' => $decision->decided_at?->toIso8601String(),
+                ];
+            }
+
+            $standing = $lifts ? null : $decision;
+        }
+
+        $retired = $document->state === LegalDocument::RETIRED ? $retirements->last() : null;
+
+        return [
+            'retirement' => $retired === null ? null : $disclosure->decision($retired),
+            'past_holds' => array_reverse($past),
         ];
     }
 

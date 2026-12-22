@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\AuditLogger;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentRegister;
 use App\Models\AiAttachment;
 use App\Models\AuditLog;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalEntityFact;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\KeepsLegalDocuments;
 use Tests\TestCase;
@@ -302,6 +305,140 @@ final class DocumentCustodyTest extends TestCase
         }
 
         self::assertTrue(Storage::disk('local')->exists($path));
+    }
+
+    /**
+     * Each reason was asked for in a dialog. One was then written on the trail alone, one was dropped,
+     * and one was erased by the decision after it.
+     */
+    #[Test]
+    public function why_a_document_was_held_let_go_of_or_retired_stays_with_it_and_off_the_trail(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $url = $this->documentsUrl().'/'.$filed['id'];
+        $clerk = $this->clerk();
+        $decide = function (string $act, array $body) use ($clerk, $url): TestResponse {
+            $this->travel(1)->days();
+
+            return $this->actingAs($clerk)->postJson($url.'/'.$act, $body);
+        };
+
+        $decide('hold', ['legal_hold' => true, 'reason' => 'An objection to an assessment'])->assertOk()
+            ->assertJsonPath('data.past_holds', [])->assertJsonPath('data.retirement', null);
+
+        // Another matter takes the place of the first. Nobody lifted that one.
+        $decide('hold', ['legal_hold' => true, 'reason' => 'A claim by a former supplier'])->assertOk()
+            ->assertJsonPath('data.legal_hold_reason', 'A claim by a former supplier')
+            ->assertJsonPath('data.past_holds.0.placed.reason', 'An objection to an assessment')
+            ->assertJsonPath('data.past_holds.0.lifted', null);
+
+        $decide('hold', ['legal_hold' => false])->assertStatus(422)->assertJsonPath('problems', ['required:reason']);
+        self::assertTrue((bool) $this->reload($filed['id'])->legal_hold);
+
+        $decide('hold', ['legal_hold' => false, 'reason' => 'Both matters were settled'])->assertOk();
+        // Asked again of a document that is not held: nothing happened, so nothing says it did.
+        $decide('hold', ['legal_hold' => false, 'reason' => 'Lifted a second time'])->assertOk();
+        // The one that stands is on the document, and is not among those that ended.
+        $decide('hold', ['legal_hold' => true, 'reason' => 'An inspection was announced'])->assertOk()->assertJsonCount(2, 'data.past_holds');
+        $decide('retirement', ['reason' => 'The branch was closed'])->assertOk();
+
+        $shown = $this->actingAs($clerk)->getJson($url)->assertOk()->json('data');
+        self::assertSame(
+            [['A claim by a former supplier', 'Both matters were settled'], ['An objection to an assessment', null]],
+            array_map(static fn (array $hold): array => [$hold['placed']['reason'], $hold['lifted']['reason'] ?? null], $shown['past_holds']),
+        );
+        // The first ended the moment the second was placed.
+        self::assertSame(
+            [$shown['past_holds'][0]['lifted']['at'], $shown['past_holds'][0]['placed']['at']],
+            array_column($shown['past_holds'], 'ended_at'),
+        );
+        self::assertSame(
+            ['by' => $clerk->name, 'reason' => 'The branch was closed', 'reason_withheld' => false],
+            array_diff_key($shown['retirement'], ['at' => true]),
+        );
+
+        // A reason usually names a dispute, so it goes to whoever may see who a paper names.
+        $seen = $this->actingAs($this->onlooker())->getJson($url)->assertOk()->json('data');
+        foreach ([$seen['retirement'], $seen['past_holds'][0]['placed'], $seen['past_holds'][0]['lifted']] as $decision) {
+            self::assertSame([$clerk->name, null, true], [$decision['by'], $decision['reason'], $decision['reason_withheld']]);
+        }
+
+        $trail = AuditLog::query()->where('subject_type', LegalDocument::class)->get(['action', 'changes', 'context']);
+        self::assertSame(1, $trail->where('action', 'legal.document.hold_lifted')->count());
+        foreach (LegalDocumentDecision::query()->withoutLegalEntityScope()->pluck('reason') as $reason) {
+            self::assertStringNotContainsString((string) $reason, $trail->toJson(JSON_UNESCAPED_UNICODE));
+        }
+    }
+
+    #[Test]
+    public function whoever_decided_something_about_a_document_is_named_after_their_account_is_closed(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $url = $this->documentsUrl().'/'.$filed['id'];
+        $number = collect($filed['values'])->firstWhere('kind', 'licence');
+        $clerk = $this->clerk();
+
+        $this->actingAs($clerk)->postJson($url.'/values/'.$number['id'].'/confirmation', ['value_sha256' => $number['value_sha256']])->assertOk();
+        $this->hold($filed['id'], true);
+        $this->hold($filed['id'], false);
+        $this->hold($filed['id'], true);
+        $clerk->delete();
+
+        $seen = $this->actingAs($this->onlooker())->getJson($url)->assertOk()->json('data');
+        self::assertSame(
+            array_fill(0, 4, $clerk->name),
+            [$seen['legal_hold_by'], $seen['past_holds'][0]['placed']['by'], $seen['past_holds'][0]['lifted']['by'], collect($seen['values'])->firstWhere('state', 'confirmed')['decided_by']],
+        );
+    }
+
+    #[Test]
+    public function why_a_document_was_held_cannot_be_written_over_afterwards(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $this->hold($filed['id'], true);
+
+        foreach ([['reason' => 'Something else'], ['decision' => 'retired'], ['decided_at' => now()->subYear()], ['decided_by' => $this->onlooker()->id]] as $change) {
+            try {
+                DB::transaction(static fn () => DB::table('legal_document_decisions')->update($change));
+                self::fail('a recorded decision let somebody change its '.array_key_first($change));
+            } catch (QueryException $e) {
+                self::assertStringContainsString('stays as it was recorded', $e->getMessage());
+            }
+        }
+
+        // The account may be closed. What it decided stays, without a name.
+        DB::table('legal_document_decisions')->update(['decided_by' => null]);
+        self::assertSame(['A dispute is open', null], array_values((array) DB::table('legal_document_decisions')->first(['reason', 'decided_by'])));
+    }
+
+    /** A document retired before there was anywhere to keep the reason has it on the trail. */
+    #[Test]
+    public function what_the_trail_said_before_is_brought_to_the_document(): void
+    {
+        $filed = $this->file($this->licencePaper(), 'licence.pdf');
+        $held = $this->file($this->licencePaper('31/01/2029'), 'other.pdf');
+        $this->hold($held['id'], true);
+        $clerk = $this->clerk();
+
+        $table = require database_path('migrations/2027_02_06_095000_why_a_document_was_held_or_retired_stays_with_it.php');
+        $table->down();
+
+        foreach (['hold_placed' => 'An old dispute', 'hold_lifted' => null, 'retired' => 'Closed last year'] as $act => $reason) {
+            app(AuditLogger::class)->log('legal.document.'.$act, $this->reload($filed['id']), [], ['reason' => $reason], $clerk);
+        }
+        DB::table('legal_documents')->where('id', $filed['id'])->update(['state' => LegalDocument::RETIRED]);
+        $table->up();
+
+        $shown = $this->actingAs($clerk)->getJson($this->documentsUrl().'/'.$filed['id'])->assertOk()->json('data');
+        self::assertSame([$clerk->name, 'Closed last year'], [$shown['retirement']['by'], $shown['retirement']['reason']]);
+        self::assertSame(['An old dispute', null, false], [
+            $shown['past_holds'][0]['placed']['reason'], $shown['past_holds'][0]['lifted']['reason'], $shown['past_holds'][0]['lifted']['reason_withheld'],
+        ]);
+
+        // The trail did not repeat this one. The document still says it, while the hold stands.
+        $this->actingAs($clerk)->postJson($this->documentsUrl().'/'.$held['id'].'/hold', ['legal_hold' => false, 'reason' => 'Settled'])->assertOk()
+            ->assertJsonPath('data.past_holds.0.placed.reason', 'A dispute is open')
+            ->assertJsonPath('data.past_holds.0.lifted.reason', 'Settled');
     }
 
     #[Test]

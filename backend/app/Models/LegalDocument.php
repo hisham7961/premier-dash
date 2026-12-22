@@ -164,12 +164,12 @@ class LegalDocument extends Model
 
     public function recordedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function expiryVerifiedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'expiry_verified_by');
+        return $this->belongsTo(User::class, 'expiry_verified_by')->withTrashed();
     }
 
     /** Every reading of it, the latest first. */
@@ -202,7 +202,7 @@ class LegalDocument extends Model
 
     public function holder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'legal_hold_by');
+        return $this->belongsTo(User::class, 'legal_hold_by')->withTrashed();
     }
 
     /** Correspondence threads that cite this document as their letter or as a receipt. */

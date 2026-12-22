@@ -47,7 +47,7 @@ class LegalCorrespondenceEvent extends Model
 
     public function actedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'acted_by');
+        return $this->belongsTo(User::class, 'acted_by')->withTrashed();
     }
 
     /** The decision this move rests on: a reply becoming approved, and the send that spends it. */

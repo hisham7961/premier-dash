@@ -9,6 +9,7 @@ use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalDocument;
+use App\Models\LegalDocumentDecision;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
 use App\Models\LegalEntityFact;
@@ -257,6 +258,21 @@ final readonly class DocumentDisclosure
             'classifier_confidence' => $extraction->classifier_confidence === null ? null : (string) $extraction->classifier_confidence,
             'words_removed_at' => $extraction->text_discarded_at?->toIso8601String(),
             'read_at' => $extraction->read_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Who decided something about keeping the document, when, and why for a reader who may see parties.
+     *
+     * @return array{by: ?string, at: ?string, reason: ?string, reason_withheld: bool}
+     */
+    public function decision(LegalDocumentDecision $decision): array
+    {
+        return [
+            'by' => $decision->decider?->name,
+            'at' => $decision->decided_at?->toIso8601String(),
+            'reason' => $this->parties ? $decision->reason : null,
+            'reason_withheld' => ! $this->parties && $decision->reason !== null,
         ];
     }
 
