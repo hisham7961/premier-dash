@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\Legal\ClosingPackageController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\CustomReportController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
@@ -2133,6 +2134,27 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('task')->name('assign');
                     });
                 });
+
+                /*
+                 * Reports somebody puts together for an authority that has no form of its own here.
+                 * One is a stored question; every figure in it is asked for again on behalf of
+                 * whoever opens it, so these cost no more than the reports themselves do.
+                 */
+                Route::prefix('custom-reports')->name('custom-reports.')
+                    ->middleware('permission:reports.view')
+                    ->group(function (): void {
+                        Route::get('/', [CustomReportController::class, 'index'])->name('index');
+                        Route::post('/', [CustomReportController::class, 'store'])->name('store');
+                        Route::put('{report}', [CustomReportController::class, 'update'])
+                            ->whereNumber('report')->name('update');
+                        Route::delete('{report}', [CustomReportController::class, 'destroy'])
+                            ->whereNumber('report')->name('destroy');
+                        Route::get('{report}/run', [CustomReportController::class, 'run'])
+                            ->middleware('throttle:analytics')->whereNumber('report')->name('run');
+                        Route::post('{report}/export', [CustomReportController::class, 'export'])
+                            ->middleware(['permission:reports.export', 'throttle:exports'])
+                            ->whereNumber('report')->name('export');
+                    });
 
                 /*
                  * §12's closing workspace and §13's filing draft.
