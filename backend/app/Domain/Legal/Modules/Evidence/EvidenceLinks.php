@@ -7,7 +7,10 @@ namespace App\Domain\Legal\Modules\Evidence;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\LegalEntityContext;
 use App\Models\ComplianceAssessment;
+use App\Models\ComplianceControlException;
+use App\Models\ComplianceControlTest;
 use App\Models\ComplianceEvidence;
+use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
 use App\Models\ComplianceWorkflowRunStep;
@@ -31,6 +34,9 @@ final readonly class EvidenceLinks
         ComplianceRequirement::class => 'compliance_requirement_id',
         ComplianceAssessment::class => 'compliance_assessment_id',
         ComplianceWorkflowRunStep::class => 'compliance_workflow_run_step_id',
+        ComplianceControlTest::class => 'compliance_control_test_id',
+        ComplianceControlException::class => 'compliance_control_exception_id',
+        ComplianceNotice::class => 'compliance_notice_id',
     ];
 
     public function __construct(
@@ -41,7 +47,6 @@ final readonly class EvidenceLinks
     /** @return array{0: ComplianceEvidence|null, 1: list<string>} */
     public function link(Model $subject, int $documentId, ?string $note, User $by): array
     {
-        $column = self::columnFor($subject);
         $entityId = (int) $subject->getAttribute('legal_entity_id');
 
         if (! $this->entities->isGranted($entityId)) {
@@ -50,9 +55,19 @@ final readonly class EvidenceLinks
 
         $document = $this->documentOf($entityId, $documentId);
 
-        if (! $document instanceof LegalDocument) {
-            return [null, ['unknown:legal_document']];
-        }
+        return $document instanceof LegalDocument
+            ? [$this->keep($subject, $document, $note, $by), []]
+            : [null, ['unknown:legal_document']];
+    }
+
+    /**
+     * Write down that a paper already found to be this entity's was relied on, with the version and
+     * the fingerprint it has now. Once for one thing, however often it is said.
+     */
+    public function keep(Model $subject, LegalDocument $document, ?string $note, User $by): ComplianceEvidence
+    {
+        $column = self::columnFor($subject);
+        $entityId = (int) $subject->getAttribute('legal_entity_id');
 
         $existing = ComplianceEvidence::query()
             ->where($column, $subject->getKey())
@@ -60,7 +75,7 @@ final readonly class EvidenceLinks
             ->first();
 
         if ($existing instanceof ComplianceEvidence) {
-            return [$existing, []];
+            return $existing;
         }
 
         $row = ComplianceEvidence::query()->create([
@@ -68,7 +83,7 @@ final readonly class EvidenceLinks
             $column => $subject->getKey(),
             'legal_document_id' => $document->id,
             'document_version' => (int) $document->version,
-            'document_sha256' => $document->attachment?->sha256,
+            'document_sha256' => $document->loadMissing('attachment')->attachment?->sha256,
             'note' => $note === null || trim($note) === '' ? null : trim($note),
             'linked_by' => $by->id,
             'linked_at' => now(),
@@ -82,7 +97,7 @@ final readonly class EvidenceLinks
             'document_version' => (int) $document->version,
         ], $by);
 
-        return [$row, []];
+        return $row;
     }
 
     /**

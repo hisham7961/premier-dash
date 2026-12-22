@@ -23,6 +23,7 @@ use App\Models\ComplianceRecordLink;
 use App\Models\ComplianceRequirement;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -105,6 +106,7 @@ final readonly class ComplianceRecords
             ]);
 
             $this->saveParts($record, $payload);
+            $this->keepItsPaper($record, $by);
             $this->audit->log('legal.record.created', $record, [
                 'status' => ['from' => null, 'to' => $record->status],
             ], $this->context($record), $by);
@@ -161,6 +163,7 @@ final readonly class ComplianceRecords
 
             $record->save();
             $this->saveParts($record, $payload);
+            $this->keepItsPaper($record, $by);
 
             // Which fields, never what they hold: some of them are a person's name.
             $this->audit->log('legal.record.revised', $record, [], [...$this->context($record), 'changed' => $changed], $by);
@@ -240,6 +243,7 @@ final readonly class ComplianceRecords
             }
 
             $this->saveParts($next, $payload);
+            $this->keepItsPaper($next, $by);
 
             $before = $record->status;
             $lastDay = CarbonImmutable::parse($starts)->subDay()->toDateString();
@@ -612,6 +616,16 @@ final readonly class ComplianceRecords
                     ['legal_entity_id' => $record->legal_entity_id],
                 );
             }
+        }
+    }
+
+    /** The paper an entry is read from is evidence for it, and one it named before stays on its page. */
+    private function keepItsPaper(ComplianceRecord $record, User $by): void
+    {
+        $paper = $record->document()->first();
+
+        if ($paper instanceof LegalDocument) {
+            $this->evidence->keep($record, $paper, null, $by);
         }
     }
 

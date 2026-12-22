@@ -18,6 +18,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Defining a control, recording a test of it, and putting a failure right.
@@ -159,8 +160,13 @@ final readonly class ControlRegister
             $problems[] = 'in_the_future:period_end';
         }
 
-        [$examined, $unknown] = $this->documents((int) $control->legal_entity_id, (array) ($input['document_ids'] ?? []));
+        [$papers, $unknown] = $this->documents((int) $control->legal_entity_id, (array) ($input['document_ids'] ?? []));
         $problems = [...$problems, ...$unknown];
+        $examined = array_map(static fn (LegalDocument $paper): array => [
+            'legal_document_id' => (int) $paper->id,
+            'version' => (int) $paper->version,
+            'sha256' => $paper->attachment?->sha256,
+        ], $papers);
 
         foreach ((array) ($input['examined'] ?? []) as $what) {
             if (self::text($what) !== null) {
@@ -182,16 +188,24 @@ final readonly class ControlRegister
             return [null, array_values(array_unique($problems))];
         }
 
-        ['test' => $test, 'exception' => $exception] = $this->controls->recordTest(
-            $control, (int) $by->id, (string) $result, (string) $input['period_start'], (string) $input['period_end'],
-            $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'), CarbonImmutable::now(BusinessTime::zone()),
-        );
+        $test = DB::transaction(function () use ($control, $input, $result, $examined, $papers, $by): ComplianceControlTest {
+            ['test' => $test, 'exception' => $exception] = $this->controls->recordTest(
+                $control, (int) $by->id, (string) $result, (string) $input['period_start'], (string) $input['period_end'],
+                $examined, self::text($input['note'] ?? null), (string) ($input['severity'] ?? 'high'), CarbonImmutable::now(BusinessTime::zone()),
+            );
 
-        $this->audit->log('legal.control.tested', $test, ['result' => ['from' => null, 'to' => $test->result]], [
-            'legal_entity_id' => (int) $control->legal_entity_id,
-            'compliance_control_id' => (int) $control->id,
-            'exception_id' => $exception === null ? null : (int) $exception->id,
-        ], $by);
+            $this->audit->log('legal.control.tested', $test, ['result' => ['from' => null, 'to' => $test->result]], [
+                'legal_entity_id' => (int) $control->legal_entity_id,
+                'compliance_control_id' => (int) $control->id,
+                'exception_id' => $exception === null ? null : (int) $exception->id,
+            ], $by);
+
+            foreach ($papers as $paper) {
+                $this->evidence->keep($test, $paper, null, $by);
+            }
+
+            return $test;
+        });
 
         return [$test->refresh(), []];
     }
@@ -261,11 +275,15 @@ final readonly class ControlRegister
             return [null, $problems];
         }
 
-        $this->controls->closeException($exception, (int) $by->id, self::referenceTo($document));
+        DB::transaction(function () use ($exception, $document, $by): void {
+            $this->controls->closeException($exception, (int) $by->id, self::referenceTo($document));
 
-        $this->audit->log('legal.control_exception.closed', $exception, [
-            'state' => ['from' => ControlVocabulary::EXCEPTION_OPEN, 'to' => $exception->state],
-        ], ['legal_entity_id' => (int) $exception->legal_entity_id, 'legal_document_id' => (int) $document->id], $by);
+            $this->audit->log('legal.control_exception.closed', $exception, [
+                'state' => ['from' => ControlVocabulary::EXCEPTION_OPEN, 'to' => $exception->state],
+            ], ['legal_entity_id' => (int) $exception->legal_entity_id, 'legal_document_id' => (int) $document->id], $by);
+
+            $this->evidence->keep($exception, $document, null, $by);
+        });
 
         return [$exception->refresh(), []];
     }
@@ -286,7 +304,7 @@ final readonly class ControlRegister
 
     /**
      * @param  array<int, mixed>  $ids
-     * @return array{0: list<array<string, mixed>>, 1: list<string>}
+     * @return array{0: list<LegalDocument>, 1: list<string>}
      */
     private function documents(int $entityId, array $ids): array
     {
@@ -299,11 +317,7 @@ final readonly class ControlRegister
                 return [[], ['unknown:legal_document']];
             }
 
-            $found[] = [
-                'legal_document_id' => (int) $document->id,
-                'version' => (int) $document->version,
-                'sha256' => $document->attachment?->sha256,
-            ];
+            $found[] = $document;
         }
 
         return [$found, []];

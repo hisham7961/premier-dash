@@ -186,9 +186,11 @@ final readonly class ComplianceNotices
             $problems[] = 'before_the_approval:given_at';
         }
 
-        $proof = $input['proof_document_id'] ?? null;
+        $proof = isset($input['proof_document_id'])
+            ? $this->evidence->documentOf((int) $notice->legal_entity_id, (int) $input['proof_document_id'])
+            : null;
 
-        if ($proof !== null && $this->evidence->documentOf((int) $notice->legal_entity_id, (int) $proof) === null) {
+        if (isset($input['proof_document_id']) && $proof === null) {
             $problems[] = 'unknown:proof_document_id';
         }
 
@@ -208,8 +210,12 @@ final readonly class ComplianceNotices
                 'given_by_name' => trim((string) $input['given_by_name']),
                 'given_how' => $input['given_how'],
                 'given_reference' => filled($input['given_reference'] ?? null) ? trim((string) $input['given_reference']) : null,
-                'proof_document_id' => $proof,
+                'proof_document_id' => $proof?->id,
             ])->save();
+
+            if ($proof !== null) {
+                $this->evidence->keep($notice, $proof, null, $by);
+            }
 
             $this->note('legal.notice.recorded_as_given', $notice->refresh(), $before, $by);
 

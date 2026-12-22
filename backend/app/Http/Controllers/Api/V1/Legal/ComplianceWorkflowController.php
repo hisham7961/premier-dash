@@ -30,7 +30,7 @@ class ComplianceWorkflowController extends Controller
 
     private const RUN_WITH = [
         'workflow', 'record', 'requirement', 'obligation.rule', 'steps.owner:id,name', 'steps.carriedOutBy:id,name',
-        'steps.approval.decider:id,name', 'steps.evidence.document',
+        'steps.approval.decider:id,name', 'steps.evidence.document.attachment',
     ];
 
     private const WORKFLOW_WITH = [

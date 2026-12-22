@@ -217,7 +217,9 @@ class ComplianceRegisterController extends Controller
     public function detach(Request $request, LegalEntity $entity, ComplianceRecord $record, ComplianceEvidence $evidence): JsonResponse
     {
         $this->reachable($request, $entity, $record);
-        abort_unless((int) $evidence->compliance_record_id === (int) $record->id, 404);
+        // The paper an entry is read from goes when the entry names another, and not from here.
+        abort_unless((int) $evidence->compliance_record_id === (int) $record->id
+            && $evidence->legal_document_id !== $record->legal_document_id, 404);
 
         $problems = $this->evidence->unlink($evidence, $this->reader($request));
 
