@@ -55,6 +55,7 @@ const untouched = computed(() => held.value.topics.filter((subject) => !begun.va
 const scope = computed(() => [
     t('legal.place.ofSubjects', { n: formatNumber(held.value.summary.of, { locale: locale.value }) }),
     held.value.summary.in_preparation > 0 && tn('legal.place.inPreparation', held.value.summary.in_preparation),
+    held.value.summary.invented > 0 && tn('legal.place.invented', held.value.summary.invented),
 ].filter(Boolean));
 
 const facts = computed(() => [

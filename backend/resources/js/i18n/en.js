@@ -5290,6 +5290,7 @@ export default {
             subjects: 'Its law here',
             inForce: { one: '1 subject in force', other: '{n} subjects in force' },
             inPreparation: { one: '1 being prepared', other: '{n} being prepared' },
+            invented: { one: '1 subject invented, for trying the software', other: '{n} subjects invented, for trying the software' },
             nothingHeld: 'Nothing on record',
             unsigned: 'Not signed',
             partOf: 'Part of {place}',
