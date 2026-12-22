@@ -1,7 +1,7 @@
 /* What can be recorded about people and premises in another country, and what is concluded from them. */
 import { crossBorder as api } from '../../../api/endpoints.js';
 import { useChoices } from '../../../composables/useChoices.js';
-import { useRecordActs } from '../../../composables/useRecordActs.js';
+import { useDatedRecordActs } from '../../../composables/useDatedRecordActs.js';
 import { useUiStore } from '../../../stores/ui.js';
 import { refusalsOf } from '../../../lib/refusals.js';
 import { asWritten } from '../../../lib/bilingual.js';
@@ -14,7 +14,7 @@ const RECORDED = ['kind', 'description', 'has_premises', 'personnel_count', 'day
 export function usePresenceActs(dialog, entity) {
     const { t, locale } = useI18n();
     const choices = useChoices();
-    const dated = useRecordActs(dialog);
+    const dated = useDatedRecordActs(dialog);
 
     const words = () => [
         { key: 'conclusion', type: 'choice', label: t('legal.crossBorder.presence.conclusionLabel'), options: listed(['not_established', 'established'], t, 'legal.crossBorder.presence.conclusion'), required: true, wide: true },

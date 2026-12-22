@@ -6,9 +6,12 @@ namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\ActField;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Models\Approval;
+use App\Models\ExpansionStudy;
+use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntitySuccession;
 use App\Models\LegalGovernanceAct;
@@ -92,8 +95,27 @@ final readonly class EntityActs
             'details' => array_map(static fn (string $field, mixed $value): array => [
                 ...self::field((string) $act->kind, $field, required: false),
                 'value' => $value,
+                'named' => self::named(ActField::typeOf((string) $act->kind, $field), $value),
             ], array_keys($said), array_values($said)),
         ];
+    }
+
+    /**
+     * What a place's code or a study's number stands for, so that a page never prints either.
+     *
+     * A study belongs to the company whose decision this is, so whoever reads the one reads the other.
+     *
+     * @return array{name: ?string, name_ar: ?string}|null
+     */
+    private static function named(string $type, mixed $value): ?array
+    {
+        return match ($type) {
+            FactField::JURISDICTION => Jurisdiction::query()->where('code', $value)->first(['name', 'name_ar'])?->only(['name', 'name_ar']),
+            ActField::STUDY => ($study = ExpansionStudy::query()->find($value, ['title', 'title_ar'])) === null
+                ? null
+                : ['name' => $study->title, 'name_ar' => $study->title_ar],
+            default => null,
+        };
     }
 
     /**
@@ -265,6 +287,7 @@ final readonly class EntityActs
             'role' => $said['role'] ?? null,
             'scope' => $said['scope'] ?? null,
             'signs' => $said['signs'] ?? null,
+            'signs_name' => isset($said['signs']) ? Words::name('legal_governance.choices.'.$said['signs']) : null,
             'jointly_with' => $said['jointly_with'] ?? null,
             'limit' => isset($said['limit_amount'], $said['limit_currency'])
                 ? ['amount' => (string) $said['limit_amount'], 'currency' => (string) $said['limit_currency']]

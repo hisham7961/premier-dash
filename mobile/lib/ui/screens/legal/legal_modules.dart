@@ -93,8 +93,14 @@ enum LegalModule {
       ? '/legal'
       : '/legal/${name.replaceAllMapped(RegExp('[A-Z]'), (capital) => '-${capital[0]!.toLowerCase()}')}';
 
-  static LegalModule? at(String address) =>
-      values.where((module) => module.address == address).firstOrNull;
+  /// The page an address belongs to: its own, or the list the record it names is on.
+  static LegalModule? at(String address) => values
+      .where(
+        (module) =>
+            address == module.address ||
+            (module != overview && address.startsWith('${module.address}/')),
+      )
+      .lastOrNull;
 
   Widget screen(AuthController auth, FiltersController filters) => switch (this) {
     overview => ControlTowerScreen(auth: auth, filters: filters),

@@ -1,5 +1,5 @@
 /*
- * The row a link was about: `?task=7` on a list of work, `?act=3` on the register of decisions.
+ * The row a link was about: `?task=7` on a list of work.
  *
  * The row carries the id `task:7`. It is brought into view once it is on the page, and a page can
  * say so where it is not: an entry that was followed to nowhere must not be looked for in silence.

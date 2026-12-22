@@ -390,20 +390,35 @@ export const routes = [
                 meta: { permission: 'legal.view' },
             },
             /*
-             * §5's legal entities: the identity half of the centre, and where the names in every other
-             * screen's entity chooser come from. Read-only — §5's writes carry an approval behind them and
-             * are their own piece of work, and half a write surface strands a reader inside a mistake.
-             *
-             * `legal.view`, like every other read in the module. The masking inside it is narrower and the
-             * server applies it per fact: `legal.view_sensitive_parties` decides whether a shareholding, a
-             * beneficial owner, a bank account or an advisor comes back with its values or with bullets, and
-             * a reader without it still has a register worth reading.
+             * The companies, and each one's own page. `legal.view` opens both, like every other read in
+             * the module: the server withholds a protected value inside them by the reader's own
+             * permission, and gates every write by itself.
              */
             {
                 path: '/legal/entities',
                 name: 'legal.entities',
                 component: () => import('./pages/legal/EntitiesPage.vue'),
                 meta: { permission: 'legal.view' },
+                // A link that names one company opens that company.
+                beforeEnter: ({ query }) => (Number(query.entity) > 0 ? { name: 'legal.entity', params: { entity: query.entity } } : true),
+            },
+            {
+                path: '/legal/entities/:entity(\\d+)/:part?',
+                name: 'legal.entity',
+                component: () => import('./pages/legal/EntityPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/onboarding',
+                name: 'legal.onboarding',
+                component: () => import('./pages/legal/OnboardingPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_entities'] },
+            },
+            {
+                path: '/legal/onboarding/:entity(\\d+)/:step?',
+                name: 'legal.onboarding.steps',
+                component: () => import('./pages/legal/OnboardingStepsPage.vue'),
+                meta: { permission: ['legal.view', 'legal.manage_entities'] },
             },
             { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), beforeEnter: openingRecord('legal.risk', 'risk'), meta: { permission: 'legal.view' } },
             // Either of two permissions opens it, which the server decides and a list of keys cannot say.
@@ -452,6 +467,12 @@ export const routes = [
                 path: '/legal/governance',
                 name: 'legal.governance',
                 component: () => import('./pages/legal/GovernancePage.vue'),
+                meta: { permission: 'legal.view' },
+            },
+            {
+                path: '/legal/governance/:act(\\d+)',
+                name: 'legal.decision',
+                component: () => import('./pages/legal/DecisionPage.vue'),
                 meta: { permission: 'legal.view' },
             },
             /*

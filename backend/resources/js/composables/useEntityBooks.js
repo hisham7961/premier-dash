@@ -17,9 +17,11 @@ export function useEntityBooks() {
 
     const books = computed(() => (entity.value?.company_links ?? [])
         .filter(({ link_state: state }) => state === 'verified')
-        .map(({ company_id: id, company_name: name }) => ({
-            id, name, currency: auth.companies.find((company) => company.id === id)?.currency_code ?? null,
-        })));
+        .flatMap(({ company_id: id, company_name: name }) => {
+            const held = auth.companies.find((company) => company.id === id);
+
+            return held ? [{ id, name, currency: held.currency_code ?? null }] : [];
+        }));
     const book = computed(() => books.value.find(({ id }) => id === asked.value) ?? books.value[0] ?? null);
 
     return {

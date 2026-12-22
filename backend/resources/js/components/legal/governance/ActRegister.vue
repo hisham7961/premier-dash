@@ -1,0 +1,95 @@
+<script setup>
+/*
+ * The decisions of a company's bodies, the latest first, each opening on its own page.
+ *
+ * `kinds` keeps it to some of them, for a page about dividends or meetings.
+ */
+import { computed, ref } from 'vue';
+import FilterBar from '../FilterBar.vue';
+import ResourceState from '../../ResourceState.vue';
+import StatusChip from '../../StatusChip.vue';
+import UiField from '../../UiField.vue';
+import UiSelect from '../../UiSelect.vue';
+import { chipOf, titleOfAct, whenDecided } from '../../../lib/decisionWords.js';
+import { isolateFigures } from '../../figureText.js';
+import { legal as api } from '../../../api/endpoints.js';
+import { useAbout, useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useI18n } from '../../../i18n/index.js';
+
+const props = defineProps({
+    kinds: { type: Array, default: null },
+    /** Draws the two menus that narrow the whole register. */
+    filters: { type: Boolean, default: false },
+    empty: { type: String, required: true },
+});
+
+const { t, locale } = useI18n();
+const { entityId, words, catalogue } = useEntityRecord();
+const kind = ref('');
+const state = ref('');
+
+if (props.filters) catalogue.ensureDecisions();
+
+const acts = useAbout((entity, signal) => api.governanceActs(entity, {
+    ...(kind.value ? { kind: kind.value } : {}), ...(state.value ? { record_state: state.value } : {}),
+}, signal), () => [kind.value, state.value].join());
+
+const kindOptions = computed(() => catalogue.decisionKinds.map(({ key }) => ({ value: key, label: t(`legal.governance.kind.${key}`) }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale.value)));
+const stateOptions = computed(() => ['drafted', 'recorded', 'withdrawn', 'superseded'].map((key) => ({ value: key, label: t(`legal.governance.state.${key}`) })));
+
+const rows = computed(() => (acts.data.value?.data ?? [])
+    .filter((act) => props.kinds === null || props.kinds.includes(act.kind))
+    .map((act) => ({
+        id: act.id, title: titleOfAct(act, words.value), chip: chipOf(act, words.value),
+        about: [t(`legal.governance.kind.${act.kind}`), whenDecided(act, words.value)].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+    })));
+const narrowed = computed(() => kind.value !== '' || state.value !== '');
+</script>
+
+<template>
+  <FilterBar v-if="filters" class="register__filters">
+    <UiField :label="t('legal.governance.kindFilter')" for-id="decision-kind">
+      <UiSelect id="decision-kind" v-model="kind" :options="kindOptions" :placeholder="t('legal.governance.anyKind')" />
+    </UiField>
+    <UiField :label="t('legal.governance.stateFilter')" for-id="decision-state">
+      <UiSelect id="decision-state" v-model="state" :options="stateOptions" :placeholder="t('legal.governance.anyState')" />
+    </UiField>
+  </FilterBar>
+  <ResourceState :resource="acts" :rows="3">
+    <ul v-if="rows.length > 0" class="register">
+      <li v-for="row in rows" :key="row.id">
+        <router-link class="register__one" :to="{ name: 'legal.decision', params: { act: row.id }, query: { entity: entityId } }">
+          <span class="register__what">
+            <bdi class="register__title">{{ row.title }}</bdi>
+            <span class="register__about">{{ isolateFigures(row.about) }}</span>
+          </span>
+          <StatusChip :tone="row.chip.tone" :label="row.chip.label" />
+        </router-link>
+      </li>
+    </ul>
+    <p v-else class="register__none">{{ narrowed ? t('table.noResults') : empty }}</p>
+  </ResourceState>
+</template>
+
+<style scoped>
+.register { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.register > li + li { border-block-start: 1px solid var(--border); }
+.register__one {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    color: inherit;
+    text-decoration: none;
+}
+.register__one:hover .register__title { color: var(--brand-ink); text-decoration: underline; }
+.register__one:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: -2px; border-radius: var(--radius-lg); }
+.register__what { min-width: 0; }
+.register__title { display: block; font-size: 14px; font-weight: 600; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.register__about { font-size: 13px; line-height: 1.65; color: var(--text-muted); }
+.register__none { margin: 0; padding: 12px 16px; border: 1px dashed var(--border-control); border-radius: var(--radius-lg); font-size: 13.5px; line-height: 1.7; color: var(--text-muted); }
+.register__filters { margin-block-end: 12px; }
+@media (max-width: 480px) { .register__one { flex-direction: column; align-items: flex-start; } }
+</style>

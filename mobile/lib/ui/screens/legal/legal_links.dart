@@ -24,11 +24,10 @@ VoidCallback? legalLink(
   if (address == null || address.hasScheme) return null;
   if (!'${address.path}/'.startsWith('/legal/')) return null;
 
+  // A record is open to whoever may open the page it is listed on, and opens that page where this
+  // phone has none of its own for it.
   final record = legalRecord(address, auth, filters);
-  // A record is open to whoever may open the page it is listed on.
-  final module = record == null
-      ? LegalModule.at(address.path) ?? otherwise
-      : LegalModule.values.where((page) => '${address.path}/'.startsWith('${page.address}/')).last;
+  final module = LegalModule.at(address.path) ?? otherwise;
   if (module == null) return null;
   if (!module.permissions.every((permission) => auth.user?.can(permission) ?? false)) return null;
 

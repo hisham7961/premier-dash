@@ -100,6 +100,12 @@ void main() {
       );
     });
 
+    test('a reference stays whole, and its hyphen is not read as a minus', () {
+      expect(isolateFiguresInProse('رقم السجل CR-1001.'), 'رقم السجل ${lri}CR-1001$pdi.');
+      expect(isolateFiguresInProse('AED, SAR'), 'AED, SAR');
+      expect(isolateFiguresInProse('أقل بمقدار KWD -1,250.500'), 'أقل بمقدار KWD $lri-1,250.500$pdi');
+    });
+
     test('a sentence with no figure in it is handed back unchanged', () {
       expect(isolateFiguresInProse('لا توجد بيانات لهذه الفترة.'), 'لا توجد بيانات لهذه الفترة.');
       expect(isolateFiguresInProse(''), '');

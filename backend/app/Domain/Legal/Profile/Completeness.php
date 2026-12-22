@@ -108,12 +108,16 @@ final class Completeness
      * How many of the things asked for stand where. Counts, with what they are counted out of.
      *
      * @param  list<Gap>  $gaps
-     * @return array{state: string, asked: int, on_record: int, to_check: int, not_recorded: int, falls_short: int}
+     * @return array{state: string, asked: int, on_record: int, to_check: int, not_recorded: int, withheld: int, falls_short: int}
      */
     public static function counted(array $gaps): array
     {
         // One thing asked for can fall short in two ways, and is still one thing.
-        $worst = collect($gaps)->groupBy('about')->map(static fn (Collection $same): string => Gap::worstOf($same));
+        $worst = collect($gaps)->groupBy('about')->map(static fn (Collection $same): string => match (true) {
+            // Somebody recorded it and this reader may not see it, which is not a thing nobody recorded.
+            $same->contains('because', self::NOT_YOURS_TO_SEE) => self::NOT_YOURS_TO_SEE,
+            default => Gap::worstOf($same),
+        });
 
         return [
             'state' => Gap::worstOf($gaps),
@@ -121,6 +125,7 @@ final class Completeness
             'on_record' => $worst->filter(static fn (string $state): bool => $state === Gap::HEALTHY)->count(),
             'to_check' => $worst->filter(static fn (string $state): bool => $state === Gap::WARNING)->count(),
             'not_recorded' => $worst->filter(static fn (string $state): bool => $state === Gap::UNKNOWN)->count(),
+            'withheld' => $worst->filter(static fn (string $state): bool => $state === self::NOT_YOURS_TO_SEE)->count(),
             'falls_short' => $worst->filter(static fn (string $state): bool => $state === Gap::CONFIRMED)->count(),
         ];
     }

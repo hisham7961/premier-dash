@@ -645,6 +645,12 @@ final class LegalEntityApiTest extends TestCase
             }
         }
 
+        // So has every kind of fact, every field of it and every choice of a field. An account's
+        // number is not called an identity number.
+        $named = $keys->flatMap(static fn (array $kind): array => [$kind, ...$kind['fields'], ...collect($kind['fields'])->flatMap(static fn (array $field): array => $field['choices'])->all()]);
+        $this->assertSame([], $named->filter(static fn (array $row): bool => str_starts_with($row['name'], 'legal_entities.') || preg_match('/\p{Arabic}/u', $row['name_ar']) !== 1)->pluck('key')->all());
+        $this->assertSame('Account number', collect($keys[LegalFactKey::BANK_ACCOUNT]['fields'])->firstWhere('key', 'identifier')['name']);
+
         foreach ($body['meta']['decided_by'] as $about => $kinds) {
             $this->assertNotSame([], $kinds, $about);
             $this->assertSame([], array_diff($kinds, GovernanceActKind::all()), $about);

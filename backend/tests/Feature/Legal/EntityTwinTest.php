@@ -95,7 +95,7 @@ final class EntityTwinTest extends TestCase
                 $this->assertGreaterThan(0, $section['not_recorded'], $section['key']);
             }
 
-            $this->assertSame($section['asked'], $section['on_record'] + $section['to_check'] + $section['not_recorded'] + $section['falls_short'], $section['key']);
+            $this->assertSame($section['asked'], $section['on_record'] + $section['to_check'] + $section['not_recorded'] + $section['withheld'] + $section['falls_short'], $section['key']);
         }
 
         $this->assertSame(Gap::UNKNOWN, $twin['obligations']['state']);
