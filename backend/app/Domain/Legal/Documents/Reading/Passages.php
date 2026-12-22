@@ -19,6 +19,21 @@ final class Passages
     private const NUMBERED = '/^\s*(?:(?:clause|article|section|الماده|ماده|البند|بند)\s*\(?\s*(\d{1,3}(?:\.\d{1,3}){0,4})|\(?(\d{1,3}(?:\.\d{1,3}){1,4})\s*[.):\-]?\s|\(?(\d{1,3})\s*[.):\-]\s)/ui';
 
     /**
+     * A line that belongs to the top of a letter and not to what it says: its number, its date, whom
+     * it is to, what it is about, and the greeting. Matched against folded text.
+     */
+    private const HEADING = '/^\s*(?:'
+        .'(?=\p{Lu})(?i:(?:(?:our|your|letter|notice|file|case|circular)\s+)?(?:ref(?:erence)?|no|number)\.?(?:\s*(?:no|number)\.?)?'
+        .'|date|dated|to|from|attention|attn\.?|subject|re|cc|copy\s+to|tel(?:ephone)?\.?|fax|e-?mail|p\.?\s?o\.?\s+box|address)\s*(?::|(?<=[eo.x])\s+(?=\d))\s*\S'
+        .'|(?=\p{Lu})(?i:dear\s+\S.{0,60}|to\s+whom\s+it\s+may\s+concern)[,:]?\s*$'
+        .'|(?:رقم\s+(?:ال)?(?:كتاب|اشعار|مرجع|معامله|خطاب|ملف)|(?:ال)?(?:رقم|مرجع|اشاره|تاريخ|موضوع|عنوان|بريد\s+(?:ال)?الكتروني)|اشارتنا|اشارتكم|الي|من|عنايه|هاتف|فاكس|ص\.?\s?ب\.?)\s*:\s*\S'
+        .'|(?:الساده|السيد|السيده|حضره)\s*[\/:]|(?:تحيه\s+طيبه|السلام\s+عليكم)(?!\p{L})'
+        .')|(?<!\p{L})المحترم(?:ين|ون|ه)?\s*[،,]?\s*$/u';
+
+    /** The top of a letter is a handful of lines. A page of a table is not one. */
+    private const LONGEST_HEADING = 20;
+
+    /**
      * @return list<Passage>
      */
     public static function lines(string $text, bool $paged): array
@@ -45,6 +60,10 @@ final class Passages
         $paragraph = [];
 
         $close = static function () use (&$paragraph, &$out): void {
+            foreach (array_splice($paragraph, 0, self::headingOf($paragraph)) as [$line, $page, $section, $alone]) {
+                $out[] = new Passage(self::cut(trim($alone)), $line, $page, $section);
+            }
+
             if ($paragraph === []) {
                 return;
             }
@@ -125,6 +144,33 @@ final class Passages
         }
 
         return null;
+    }
+
+    /**
+     * How many lines at the start of a paragraph are the top of a letter.
+     *
+     * Text read off a page often comes without its blank lines, and the office, the number, the date
+     * and the subject end in no full stop. They would be quoted as the beginning of the first
+     * sentence, and cited at the line the letter starts on. Only lines above the text are taken: once
+     * a line ends a sentence, or leads into a list, what follows belongs to it.
+     *
+     * @param  list<array{0: int, 1: ?int, 2: ?string, 3: string}>  $paragraph
+     */
+    private static function headingOf(array $paragraph): int
+    {
+        $lines = 0;
+
+        foreach (array_slice($paragraph, 0, self::LONGEST_HEADING) as $index => [, , , $words]) {
+            $words = trim(Folded::text($words));
+
+            if (preg_match(self::HEADING, $words) === 1) {
+                $lines = $index + 1;
+            } elseif (preg_match('/[.;:؛؟?!]$/u', $words) === 1) {
+                break;
+            }
+        }
+
+        return $lines;
     }
 
     private static function flat(string $words): string

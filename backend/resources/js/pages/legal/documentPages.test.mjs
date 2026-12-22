@@ -230,13 +230,14 @@ test('a file whose time ended is said to be gone, and nothing is offered for it'
     const text = await record(paper({
         retain_until: '2026-12-20', bytes_discarded_at: '2026-12-21T23:35:00+00:00', bytes_available: false, may_download: false,
         encrypted_at_rest: null, values: [], clauses: [readClause({ review_state: 'confirmed', quote: null, review_note: 'Read with counsel.' })],
+        classification_is_suggested: true,
         file: { state: 'removed', readable: false, sentence: 'What was read from it went with it.', scan: null },
     }));
 
     assert.match(text, /File removed\nWhat was read from it went with it\./);
     assert.match(text, /The file was removed on Dec 22, 2026, when its time ended\./);
     // Nothing about it is said as if it were still here, and nothing is offered that would be refused.
-    for (const gone of ['Download', 'Read it again', 'Place a legal hold', 'Set the date', 'Encrypted', 'No number, date or name', 'not scanned', 'quoted from their place', 'It does not']) {
+    for (const gone of ['Download', 'Read it again', 'Place a legal hold', 'Set the date', 'Encrypted', 'No number, date or name', 'not scanned', 'quoted from their place', 'It does not', 'Confirm the kind']) {
         assert.ok(!text.includes(gone), gone);
     }
     // What a person agreed with stays, and can still become a duty.

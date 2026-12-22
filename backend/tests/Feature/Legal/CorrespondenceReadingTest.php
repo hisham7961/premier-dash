@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Domain\Legal\Documents\Reading\Finding;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,6 +59,54 @@ final class CorrespondenceReadingTest extends TestCase
         self::assertSame('unavailable', $letter['deadline']['days_remaining']['state']);
         self::assertNull($letter['deadline']['days_remaining']['value']);
         self::assertStringContainsString('no reviewed response deadline', $letter['severity_reason']);
+    }
+
+    #[Test]
+    public function what_is_asked_for_is_quoted_from_where_it_starts_and_not_from_the_top_of_the_letter(): void
+    {
+        // Every line in one run, which is how the words of many letters come off the page.
+        $letter = $this->letterArrives($this->pdf([
+            "SYNTHETIC TAX OFFICE\nLarge Taxpayers Unit\nLetter No: STO/2027/0412\nDate: 14 January 2027\n"
+            ."To: Cedarline Trading Co.\nSubject: Audited statements for 2026\n"
+            ."You must provide the audited statements for\nthe year 2026. Please reply no later than 28 February 2027.",
+        ]));
+
+        self::assertSame("You must provide the audited statements for\nthe year 2026.", $letter['requested_action']);
+        self::assertSame([['page' => 1, 'line' => 7]], $letter['requested_action_places']);
+        self::assertSame('STO/2027/0412', $letter['authority_reference']);
+        self::assertSame('2027-02-28', $letter['deadline']['on']);
+    }
+
+    /** @return iterable<string, array{string, list<string>}> */
+    public static function lettersInOneRun(): iterable
+    {
+        yield 'a subject over two lines, and a greeting' => [
+            "Our Ref 2027/14\nDate 5 May 2027\nSubject: Audited statements for the year ended\n31 December 2026\nDear Sir or Madam,\nPlease provide the statements for\nthe year 2026.",
+            ["Please provide the statements for\nthe year 2026."],
+        ];
+        yield 'in Arabic' => [
+            "مكتب الضرائب التجريبي\nرقم الكتاب: ٤٥/٢٠٢٧\nالسادة/ شركة سيدارلاين المحترمين\nالموضوع: دفتر المبيعات\nتحية طيبة وبعد،\nيرجى تزويدنا بدفتر المبيعات للربع الثالث\nخلال ٢١ يوماً من تاريخ الاستلام.",
+            ["يرجى تزويدنا بدفتر المبيعات للربع الثالث\nخلال ٢١ يوماً من تاريخ الاستلام."],
+        ];
+        // What is asked for in a list is asked for whole.
+        yield 'a list under the request' => [
+            "You are required to send:\nSubject: the ledger of 2026\nDate: the day of each invoice",
+            ["You are required to send:\nSubject: the ledger of 2026\nDate: the day of each invoice"],
+        ];
+        yield 'an address inside the sentence' => [
+            "You must pay the amount within ten days\nto: the Example Bank, account 55.",
+            ["You must pay the amount within ten days\nto: the Example Bank, account 55."],
+        ];
+    }
+
+    /** @param  list<string>  $quoted */
+    #[Test]
+    #[DataProvider('lettersInOneRun')]
+    public function the_top_of_a_letter_is_not_part_of_its_first_sentence(string $words, array $quoted): void
+    {
+        $found = (new ClauseReader)->read(new DocumentText('extracted', hash('sha256', $words), $words), DocumentCategory::GOVERNMENT_CORRESPONDENCE);
+
+        self::assertSame($quoted, array_map(static fn (Finding $finding): ?string => $finding->passage?->words, $found));
     }
 
     #[Test]

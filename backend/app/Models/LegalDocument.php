@@ -262,6 +262,12 @@ class LegalDocument extends Model
         return $this->classification_method !== null;
     }
 
+    /** Its kind is a suggestion, and the file it was read from is still here to check it against. */
+    public function kindAwaitsAPerson(): bool
+    {
+        return $this->classifiedByMachine() && $this->bytes_discarded_at === null;
+    }
+
     /** The bytes are gone — retention took them — but the account of them is still here. */
     public function bytesAreGone(): bool
     {

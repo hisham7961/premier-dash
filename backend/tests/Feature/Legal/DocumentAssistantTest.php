@@ -128,10 +128,12 @@ final class DocumentAssistantTest extends TestCase
         $aside = $this->file($eicar, 'notice.txt', ['classification' => DocumentCategory::TAX_CERTIFICATE])['id'];
         self::assertSame(DocumentReading::QUARANTINED, $this->ask(['document_id' => $aside])->data['why_not']);
 
-        $filed = $this->certificate('Certificate for the year 2026');
-        LegalDocumentExtraction::query()->withoutLegalEntityScope()->where('legal_document_id', $filed)
-            ->update(['text' => null, 'text_discarded_at' => now()]);
-        self::assertSame(DocumentReading::WORDS_DISCARDED, $this->ask(['document_id' => $filed])->data['why_not']);
+        // The second is of a kind nobody confirmed, which is not why its words cannot be read.
+        foreach ([$this->certificate('Certificate for the year 2026'), $this->file($this->licencePaper(), 'licence.pdf')['id']] as $filed) {
+            LegalDocumentExtraction::query()->withoutLegalEntityScope()->where('legal_document_id', $filed)
+                ->update(['text' => null, 'text_discarded_at' => now()]);
+            self::assertSame(DocumentReading::WORDS_DISCARDED, $this->ask(['document_id' => $filed])->data['why_not']);
+        }
     }
 
     #[Test]

@@ -326,6 +326,10 @@ final class CorrespondenceReplyTest extends TestCase
             ->assertForbidden()->assertJsonPath('error', 'reauth_required');
         self::assertSame(Approval::PENDING, Approval::query()->withoutGlobalScopes()->findOrFail($asked['id'])->status);
 
+        // Who may not approve hears that, and is not asked to prove who they are first.
+        $this->fromDevice($this->deviceOf($this->clerk(), false), '/api/v1/legal/approvals/'.$asked['id'].'/approval', ['seen_digest' => $asked['digest']])
+            ->assertForbidden()->assertJsonPath('problems', ['not_permitted']);
+
         $this->fromDevice($this->deviceOf($this->approver(), true), '/api/v1/legal/approvals/'.$asked['id'].'/approval', ['seen_digest' => $asked['digest']])
             ->assertOk()->assertJsonPath('data.status', 'approved');
 
