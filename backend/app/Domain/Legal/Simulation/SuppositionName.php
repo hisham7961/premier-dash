@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\SaleAttribute;
 
 /**
  * The names under which a rule may read what a scenario supposes.
@@ -179,6 +180,22 @@ final class SuppositionName
     }
 
     /**
+     * Each property of a sale a rule may read, where it is not already a name above.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private static function sales(): array
+    {
+        return [
+            SaleAttribute::PRODUCT_CATEGORY => ['en' => 'Product category', 'ar' => 'فئة المنتج'],
+            SaleAttribute::PRODUCT_REFERENCE => ['en' => 'Product reference', 'ar' => 'مرجع المنتج'],
+            SaleAttribute::CUSTOMER_COUNTRY => ['en' => 'Country of the customer', 'ar' => 'دولة العميل'],
+            SaleAttribute::CUSTOMER_HAS_A_TAX_NUMBER => ['en' => 'The customer has a tax number', 'ar' => 'للعميل رقم ضريبي'],
+            SaleAttribute::FISCAL_POSITION => ['en' => 'Tax treatment recorded on the invoice', 'ar' => 'المعاملة الضريبية المسجَّلة على الفاتورة'],
+        ];
+    }
+
+    /**
      * What an input of a rule is called: the curator's own words first, then this platform's.
      *
      * @param  array<string, mixed>  $spec
@@ -196,6 +213,7 @@ final class SuppositionName
         $known = self::facts()[(string) ($spec['fact_key'] ?? '')]
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
+            ?? self::sales()[(string) ($spec['sale_key'] ?? '')]
             ?? null;
 
         if ($known !== null) {

@@ -7,6 +7,7 @@ namespace Tests\Unit\Legal;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Simulation\SuppositionName;
+use App\Domain\Legal\Tax\SaleAttribute;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
 use Tests\TestCase;
@@ -28,6 +29,17 @@ final class SuppositionNameTest extends TestCase
 
         // Nobody named it, so it is asked under the rule's own name rather than an invented one.
         self::assertSame(['free zone', 'free zone'], SuppositionName::called('free_zone', []));
+    }
+
+    #[Test]
+    public function every_property_of_a_sale_a_rule_can_read_has_a_name(): void
+    {
+        foreach (SaleAttribute::all() as $key) {
+            [$en, $ar] = SuppositionName::called('anything', ['sale_key' => $key]);
+
+            self::assertNotSame('anything', $en, $key.' has no name');
+            self::assertMatchesRegularExpression('/\p{Arabic}/u', $ar, $key.' has no Arabic name');
+        }
     }
 
     #[Test]

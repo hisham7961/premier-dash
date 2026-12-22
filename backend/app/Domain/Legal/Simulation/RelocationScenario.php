@@ -47,6 +47,7 @@ final class RelocationScenario implements ScenarioBlocks
                 'side' => $side,
                 'legal_entity_id' => (int) $entity->id,
                 'name' => (string) $entity->name,
+                'name_ar' => (string) ($entity->name_ar ?? $entity->name),
                 'jurisdiction_id' => (int) $entity->jurisdiction_id,
                 'reachable' => true,
                 'note' => null,
@@ -118,7 +119,7 @@ final class RelocationScenario implements ScenarioBlocks
         $answer['comparisons'][] = [
             'side' => $side,
             'title' => (string) $entity->name,
-            'title_ar' => (string) $entity->name,
+            'title_ar' => (string) ($entity->name_ar ?? $entity->name),
             ...ScenarioComparison::between(
                 ScenarioComparison::CHANGE,
                 ['key' => 'before', 'en' => 'Today', 'ar' => 'اليوم'],
@@ -162,6 +163,7 @@ final class RelocationScenario implements ScenarioBlocks
             'side' => $side,
             'legal_entity_id' => $entity === null ? null : (int) $entity->id,
             'name' => $entity === null ? null : (string) $entity->name,
+            'name_ar' => $entity === null ? null : (string) ($entity->name_ar ?? $entity->name),
             'jurisdiction_id' => null,
             'reachable' => false,
             'note' => $entity === null
