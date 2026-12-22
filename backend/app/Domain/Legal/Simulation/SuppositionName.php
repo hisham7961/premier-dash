@@ -7,6 +7,9 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\Records\Places;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Tax\SaleAttribute;
 
 /**
  * The names under which a rule may read what a scenario supposes.
@@ -116,6 +119,73 @@ final class SuppositionName
     }
 
     /**
+     * What an input may be, where that is a closed list and the words for it are this platform's.
+     *
+     * @return array<string, array<string, array{en: string, ar: string}>>
+     */
+    public static function values(): array
+    {
+        return [
+            self::ESTABLISHMENT_KIND => [
+                self::BRANCH => ['en' => 'Branch', 'ar' => 'فرع'],
+                self::SUBSIDIARY => ['en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+            ],
+            self::PRODUCT_KIND => [
+                'goods' => ['en' => 'Goods', 'ar' => 'سلع'],
+                'service' => ['en' => 'A service', 'ar' => 'خدمة'],
+            ],
+        ];
+    }
+
+    /**
+     * The answers a question can be given, where its rule or this platform closes the list.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<array{value: string, en: string, ar: string}>
+     */
+    public static function choices(string $name, array $spec): array
+    {
+        $words = self::values()[$name] ?? [];
+
+        return array_map(
+            static fn (string $value): array => ['value' => $value, ...($words[$value] ?? ['en' => $value, 'ar' => $value])],
+            is_array($spec['values'] ?? null) ? array_values($spec['values']) : array_keys($words),
+        );
+    }
+
+    /**
+     * What a value is called where the value itself is a code: one of a closed list, or a country.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return array{says: string|null, says_ar: string|null}
+     */
+    public static function says(string $name, array $spec, mixed $value): array
+    {
+        $words = array_column(self::choices($name, $spec), null, 'value');
+        $isACountry = ($spec['type'] ?? null) === RuleInputs::COUNTRY_CODE;
+        $says = [];
+
+        foreach (is_array($value) ? $value : [$value] as $one) {
+            $word = match (true) {
+                ! is_string($one) => null,
+                $isACountry => array_combine(['value', 'en', 'ar'], array_values(Places::named(mb_strtoupper($one)))),
+                default => $words[$one] ?? null,
+            };
+
+            if ($word === null) {
+                return ['says' => null, 'says_ar' => null];
+            }
+
+            $says[] = $word;
+        }
+
+        return $says === [] ? ['says' => null, 'says_ar' => null] : [
+            'says' => implode(', ', array_column($says, 'en')),
+            'says_ar' => implode('، ', array_column($says, 'ar')),
+        ];
+    }
+
+    /**
      * Each recorded fact with what it is called, in the words the entity's own page uses.
      *
      * @return array<string, array{en: string, ar: string}>
@@ -146,6 +216,22 @@ final class SuppositionName
     }
 
     /**
+     * Each property of a sale a rule may read, where it is not already a name above.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    private static function sales(): array
+    {
+        return [
+            SaleAttribute::PRODUCT_CATEGORY => ['en' => 'Product category', 'ar' => 'فئة المنتج'],
+            SaleAttribute::PRODUCT_REFERENCE => ['en' => 'Product reference', 'ar' => 'مرجع المنتج'],
+            SaleAttribute::CUSTOMER_COUNTRY => ['en' => 'Country of the customer', 'ar' => 'دولة العميل'],
+            SaleAttribute::CUSTOMER_HAS_A_TAX_NUMBER => ['en' => 'The customer has a tax number', 'ar' => 'للعميل رقم ضريبي'],
+            SaleAttribute::FISCAL_POSITION => ['en' => 'Tax treatment recorded on the invoice', 'ar' => 'المعاملة الضريبية المسجَّلة على الفاتورة'],
+        ];
+    }
+
+    /**
      * What an input of a rule is called: the curator's own words first, then this platform's.
      *
      * @param  array<string, mixed>  $spec
@@ -163,6 +249,7 @@ final class SuppositionName
         $known = self::facts()[(string) ($spec['fact_key'] ?? '')]
             ?? self::labels()[$name]
             ?? self::labels()[(string) ($spec['sale_key'] ?? '')]
+            ?? self::sales()[(string) ($spec['sale_key'] ?? '')]
             ?? null;
 
         if ($known !== null) {

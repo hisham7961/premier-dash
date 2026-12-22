@@ -6,7 +6,6 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Risk\RiskVocabulary;
-use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
@@ -32,13 +31,10 @@ final class DistributionScenario implements ScenarioBlocks
         $liability = null;
 
         foreach ($run->places() as $place) {
-            $decision = ScenarioRates::decide(ScenarioRates::ofTax(
-                $run->read($place, [RuleOutcome::RATE], $supposed),
-                TaxType::WITHHOLDING,
-            ));
+            $decision = ScenarioRates::decide(ScenarioRates::read($run, $place, [TaxType::WITHHOLDING], $supposed));
 
             if ($decision['reading'] === null) {
-                $legal[] = $this->undecided($place, $decision, $run->asOf());
+                $legal[] = $this->undecided($place, $decision);
 
                 continue;
             }
@@ -151,24 +147,22 @@ final class DistributionScenario implements ScenarioBlocks
      * @param  array{status: string, applying: list<RuleReading>, undecided: list<RuleReading>}  $decision
      * @return array<string, mixed>
      */
-    private function undecided(int $place, array $decision, string $asOf): array
+    private function undecided(int $place, array $decision): array
     {
         [$en, $ar] = match ($decision['status']) {
             RateDecision::SEVERAL_RATES_APPLY => [
-                count($decision['applying']).' approved rules state a withholding rate for this '
-                    .'jurisdiction on '.$asOf.'. Which applies depends on facts about the recipient '
-                    .'that this scenario does not state, so none is applied.',
-                'تنصّ '.count($decision['applying']).' قواعد معتمدة على نسبة استقطاع لهذه الولاية '
-                    .'القضائية في '.$asOf.'. وأيُّها ينطبق يتوقّف على وقائع عن المستفيد لا يذكرها '
-                    .'هذا السيناريو، فلا يُطبَّق أيٌّ منها.',
+                count($decision['applying']).' approved rules here state a withholding rate. Which '
+                    .'applies depends on facts about the recipient that this scenario does not state, '
+                    .'so none is applied.',
+                'تنصّ '.count($decision['applying']).' قواعد معتمدة هنا على نسبة استقطاع. وأيُّها ينطبق '
+                    .'يتوقّف على وقائع عن المستفيد لا يذكرها هذا السيناريو، فلا يُطبَّق أيٌّ منها.',
             ],
             ScenarioRates::NOBODY_WROTE_ONE => [
-                'No approved rule states a withholding rate for this jurisdiction on '.$asOf.'. The '
-                    .'withholding is unknown, which is not nought.',
-                'لا توجد قاعدة معتمدة تنصّ على نسبة استقطاع لهذه الولاية القضائية في '.$asOf.'. '
-                    .'والاستقطاع غير معروف، وهذا ليس صفراً.',
+                'No approved rule here states a withholding rate. The withholding is unknown, which is '
+                    .'not nought.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على نسبة استقطاع. والاستقطاع غير معروف، وهذا ليس صفراً.',
             ],
-            default => ScenarioRates::whyNone($decision['status'], 'withholding', 'الاستقطاع', $asOf),
+            default => ScenarioRates::whyNone($decision['status'], 'withholding', 'الاستقطاع'),
         };
 
         return [

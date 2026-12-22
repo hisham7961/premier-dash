@@ -5,7 +5,7 @@
  * Above every filter, because a filter that hid one would look exactly like the breach being over.
  */
 import PenaltyAmount from './PenaltyAmount.vue';
-import { inLanguage, titleOf } from '../../../lib/legalRisk.js';
+import { inLanguage, nameIn, titleOf } from '../../../lib/legalRisk.js';
 import { formatDate } from '../../../lib/format.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
@@ -19,7 +19,7 @@ defineProps({
 const { t, tn, locale } = useI18n();
 const { choose } = useLegalEntity();
 
-const nameOf = (one) => inLanguage(locale.value, one.legal_entity, one.legal_entity_ar);
+const nameOf = (one) => nameIn(inLanguage(locale.value, one.legal_entity, one.legal_entity_ar));
 </script>
 
 <template>

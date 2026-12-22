@@ -9,6 +9,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 
 /**
  * Being somewhere, or being something else: a new company, a branch, an added activity, a change of
@@ -20,6 +21,12 @@ use App\Models\LegalEntity;
  */
 final class EstablishmentScenario implements ScenarioBlocks
 {
+    /** What a rule reads when it treats one business differently from another in the same place. */
+    private const SHAPE = [
+        SuppositionName::ENTITY_FORM, SuppositionName::ESTABLISHMENT_KIND, SuppositionName::ACTIVITY_CODE,
+        SuppositionName::ACTIVITY_CODES, SuppositionName::IS_IN_A_TAX_GROUP, SuppositionName::HAS_A_HOLDING_COMPANY,
+    ];
+
     public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
 
     public function blocks(ScenarioRun $run): array
@@ -73,14 +80,16 @@ final class EstablishmentScenario implements ScenarioBlocks
         $asBranch = [];
         $asCompany = [];
         $rates = [];
+        $called = SuppositionName::values()[SuppositionName::ESTABLISHMENT_KIND];
 
         foreach ($run->places() as $place) {
             $found = $this->at($run, $place, $branch, 'branch');
             $other = $this->at($run, $place, $company, 'company', asks: false);
 
-            $asBranch = [...$asBranch, ...$found['asked'], ...$this->treatment($run, $place, $branch)];
-            $asCompany = [...$asCompany, ...$other['asked'], ...$this->treatment($run, $place, $company)];
-            $rates = [...$rates, ...$this->treatment($run, $place, $branch)];
+            $treated = $this->treatment($run, $place, $branch);
+            $asBranch = [...$asBranch, ...$found['asked'], ...$treated];
+            $asCompany = [...$asCompany, ...$other['asked'], ...$this->treatment($run, $place, $company, asks: false)];
+            $rates = [...$rates, ...$treated];
 
             $answer['legal_impact'] = [
                 ...$answer['legal_impact'],
@@ -97,8 +106,8 @@ final class EstablishmentScenario implements ScenarioBlocks
             'tax' => $this->treatedAs($rates),
             'comparisons' => [ScenarioComparison::between(
                 ScenarioComparison::CHOICE,
-                ['key' => 'branch', 'en' => 'Branch', 'ar' => 'فرع'],
-                ['key' => 'company', 'en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+                ['key' => 'branch', ...$called[SuppositionName::BRANCH]],
+                ['key' => 'company', ...$called[SuppositionName::SUBSIDIARY]],
                 $asBranch,
                 $asCompany,
             )],
@@ -120,14 +129,17 @@ final class EstablishmentScenario implements ScenarioBlocks
             // about each of them, and a rule reading the list sees all of them.
             foreach ($codes as $code) {
                 $supposed = $this->doing($codes, $code);
-                $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency());
+                $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency(), about: self::turnsOnTheActivity(...));
 
                 foreach ($found['asked'] as $index => $entry) {
                     $id = (int) $entry['rule_version_id'];
 
-                    // Whichever activity a rule says yes to is the one that brings the duty.
+                    // Whichever activity a rule says yes to is the one that brings the duty, if the
+                    // rule asks about an activity at all. A licence renewed every year is owed for
+                    // having a licence, not for this one.
                     if (! isset($after[$place.':'.$id]) || $entry['applies'] === 'yes') {
-                        $after[$place.':'.$id] = [...$entry, 'because_of' => $entry['applies'] === 'yes' ? $code : null];
+                        $brings = $entry['applies'] === 'yes' && self::readsAnActivity($found['readings'][$index]->version);
+                        $after[$place.':'.$id] = [...$entry, 'because_of' => $brings ? $code : null];
                     }
 
                     if ($this->names($found['readings'][$index], $code)) {
@@ -154,7 +166,7 @@ final class EstablishmentScenario implements ScenarioBlocks
             }
 
             if ($run->entity !== null) {
-                $today = $this->duties->at($run, $place, new Supposition, $run->entity, asks: false);
+                $today = $this->duties->at($run, $place, new Supposition, $run->entity, asks: false, about: self::turnsOnTheActivity(...));
                 $before = [...$before, ...$today['asked']];
             }
 
@@ -210,7 +222,7 @@ final class EstablishmentScenario implements ScenarioBlocks
             $was = $this->at($run, $place, $today, 'before', asks: false);
             $found = $this->at($run, $place, $then, 'after');
 
-            $before = [...$before, ...$was['asked'], ...$this->treatment($run, $place, $today, $run->entity)];
+            $before = [...$before, ...$was['asked'], ...$this->treatment($run, $place, $today, $run->entity, asks: false)];
             $treated = $this->treatment($run, $place, $then, $run->entity);
             $after = [...$after, ...$found['asked'], ...$treated];
             $rates = [...$rates, ...$treated];
@@ -327,12 +339,22 @@ final class EstablishmentScenario implements ScenarioBlocks
      *
      * @return list<array<string, mixed>>
      */
-    private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null): array
+    private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null, bool $asks = true): array
     {
         return array_map(
             static fn (RuleReading $r): array => ScenarioRates::entry($r, RuleOutcome::RATE),
-            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: false),
+            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: $asks, about: self::isAboutTheBusiness(...)),
         );
+    }
+
+    /**
+     * What goods are charged at a border turns on the goods. Such a rule has a place here only where
+     * it reads what the business is as well.
+     */
+    private static function isAboutTheBusiness(LegalRuleVersion $version): bool
+    {
+        return ! ChargeBasis::isAtTheBorder($version->outcome['basis'] ?? null)
+            || array_intersect(self::SHAPE, array_keys($version->inputs ?? [])) !== [];
     }
 
     /**
@@ -356,20 +378,38 @@ final class EstablishmentScenario implements ScenarioBlocks
         return ['liability' => SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $ar), 'trace' => []];
     }
 
+    /**
+     * The rules an added activity could change: those that ask what is done, and those of the subjects
+     * that license it. A return the business files whatever it does is not a consequence of this.
+     */
+    private static function turnsOnTheActivity(LegalRuleVersion $version): bool
+    {
+        return in_array((string) $version->packVersion?->pack?->topic, ['licensing', 'sector_specific'], true)
+            || self::readsAnActivity($version);
+    }
+
+    private static function readsAnActivity(LegalRuleVersion $version): bool
+    {
+        return self::activitiesAskedBy($version->inputs ?? []) !== [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $declared
+     * @return list<string> the inputs that ask what the business does
+     */
+    private static function activitiesAskedBy(array $declared): array
+    {
+        return array_keys(array_filter(
+            $declared,
+            static fn (mixed $spec, string $name): bool => in_array($name, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true)
+                || in_array(is_array($spec) ? ($spec['fact_key'] ?? null) : null, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+    }
+
     /** Whether a rule's own condition mentions this activity by its code. */
     private function names(RuleReading $reading, string $code): bool
     {
-        $asked = [];
-
-        foreach ($reading->declared as $name => $spec) {
-            $key = is_array($spec) ? ($spec['fact_key'] ?? null) : null;
-
-            if (in_array($name, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true)
-                || in_array($key, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
-                $asked[$name] = true;
-            }
-        }
-
-        return in_array($code, RuleExpression::literalsFor($reading->version->expression, array_keys($asked)), true);
+        return in_array($code, RuleExpression::literalsFor($reading->version->expression, self::activitiesAskedBy($reading->declared)), true);
     }
 }

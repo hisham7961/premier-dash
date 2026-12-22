@@ -16,7 +16,7 @@ const entity = computed(() => directory.entity);
 <template>
   <nav class="whose" :aria-label="label">
     <router-link :to="{ name: list, query: entity ? { entity: entity.id } : {} }" class="whose__back">{{ label }}</router-link>
-    <span v-if="entity" class="whose__entity"><bdi>{{ entity.display_name || entity.name }}</bdi></span>
+    <p v-if="entity" class="whose__entity"><bdi>{{ entity.display_name || entity.name }}</bdi></p>
   </nav>
 </template>
 
@@ -30,5 +30,5 @@ const entity = computed(() => directory.entity);
     line-height: 1.7;
 }
 .whose__back { font-weight: 600; color: var(--brand-ink); }
-.whose__entity { color: var(--text-muted); }
+.whose__entity { margin: 0; color: var(--text-muted); }
 </style>

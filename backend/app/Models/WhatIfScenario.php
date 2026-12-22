@@ -52,6 +52,12 @@ class WhatIfScenario extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The company a legal scenario is about, or null where that is out of this reader's reach. */
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
     /** The decision that made this the plan, where one has. */
     public function planningApproval(): BelongsTo
     {

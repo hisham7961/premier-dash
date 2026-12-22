@@ -808,3 +808,33 @@ export const benchmarks = {
     stop: (id) => api.post(`/ai/benchmarks/${id}/stop`, {}),
     promote: (id, payload) => api.post(`/ai/benchmarks/${id}/promote`, payload),
 };
+
+/** The case file: each matter, what it contests, and the papers only some people may know of. */
+const casesOf = (entity) => `/legal/entities/${entity}/cases`;
+export const cases = {
+    list: (entity, params, signal) => api.get(casesOf(entity), { params, signal }),
+    one: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}`, { signal }),
+    history: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}/history`, { signal }),
+    open: (entity, payload) => api.post(casesOf(entity), payload),
+    revise: (entity, id, payload) => api.patch(`${casesOf(entity)}/${id}`, payload),
+    move: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/stage`, payload),
+    linkRisk: (entity, id, payload) => api.post(`${casesOf(entity)}/${id}/risks`, payload),
+    contest: (entity, id, contested) => api.post(`${casesOf(entity)}/${id}/contest`, { contests_case_id: contested }),
+    papers: (entity, id, signal) => api.get(`${casesOf(entity)}/${id}/privileged-documents`, { signal }),
+    documents: (entity, signal) => api.get(`/legal/entities/${entity}/documents`, { signal }),
+    markPaper: (entity, document, payload) => api.post(`/legal/entities/${entity}/documents/${document}/privilege`, payload),
+    liftPaper: (entity, document, payload) => api.post(`/legal/entities/${entity}/documents/${document}/privilege-lift`, payload),
+};
+
+/* Comparing places before a company is opened there. A study holds the question; the comparison is
+   worked out again each time it is asked for. */
+export const expansion = {
+    subjects: (signal) => api.get('/legal/expansion-dimensions', { signal }),
+    choices: (signal) => api.get('/legal/expansion-choices', { signal }),
+    list: (signal) => api.get('/legal/expansion-studies', { signal }),
+    one: (id, signal) => api.get(`/legal/expansion-studies/${id}`, { signal }),
+    comparison: (id, signal) => api.get(`/legal/expansion-studies/${id}/comparison`, { signal }),
+    suggestions: (id, signal) => api.get(`/legal/expansion-studies/${id}/recommendations`, { signal }),
+    save: (payload) => api.post('/legal/expansion-studies', payload),
+    record: (place, subject, payload) => api.put(`/legal/jurisdictions/${place}/research/${subject}`, payload),
+};

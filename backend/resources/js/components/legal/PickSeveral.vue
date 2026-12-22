@@ -6,7 +6,7 @@
  * reader moves on is taken: the save button is where they go next, and it would have been lost.
  */
 import { computed, ref, useId } from 'vue';
-import { isolate } from '../figureText.js';
+import { nameIn } from '../../lib/legalRisk.js';
 import { useI18n } from '../../i18n/index.js';
 
 const props = defineProps({
@@ -36,7 +36,8 @@ function takeWords() {
 }
 
 function choose(event) {
-    take(event.target.value);
+    const [picked] = left.value.filter(({ value }) => String(value) === event.target.value);
+    if (picked) take(picked.value);
     event.target.value = '';
 }
 
@@ -48,7 +49,7 @@ const drop = (value) => { chosen.value = chosen.value.filter((one) => one !== va
     <ul v-if="chosen.length > 0" class="pick__chosen">
       <li v-for="value in chosen" :key="value" class="pick__one">
         <bdi>{{ named(value) }}</bdi>
-        <button type="button" class="pick__drop" :aria-label="t('legal.form.remove', { name: isolate(String(named(value))) })" @click="drop(value)">
+        <button type="button" class="pick__drop" :aria-label="t('legal.form.remove', { name: nameIn(String(named(value))) })" @click="drop(value)">
           <span aria-hidden="true">×</span>
         </button>
       </li>

@@ -1,0 +1,322 @@
+/*
+ * The studies of where to open next, and one study's comparison, opened and read.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../testing/openPage.mjs';
+import { estimate, legalEntities, money, unavailable } from '../../testing/legal.mjs';
+
+const KUWAIT = 1;
+const DUBAI = 3;
+const OMAN = 4;
+
+const places = [
+    { id: KUWAIT, name: 'Kuwait', name_ar: 'الكويت', within: null, within_ar: null, is_covered: true },
+    { id: DUBAI, name: 'Dubai', name_ar: 'دبي', within: 'United Arab Emirates', within_ar: 'الإمارات العربية المتحدة', is_covered: true },
+    { id: OMAN, name: 'Oman', name_ar: 'عُمان', within: null, within_ar: null, is_covered: false },
+];
+
+const study = (over = {}) => ({
+    id: 2, title: 'Where to open next', title_ar: 'أين نفتح تالياً', legal_entity_id: null, legal_entity: null, legal_entity_ar: null, legal_entity_kind: null,
+    is_about_a_prospect: true, revises_id: 1, jurisdiction_ids: places.map(({ id }) => id), places, reporting_currency: 'KWD', version: 2,
+    profile: { activities: ['medical_supplies_wholesale'], target_markets: ['IQ'], owner_nationalities: ['LB'], intended_ownership_percent: '100', residence_needed: true, headcount: 9, premises_needed: false, warehousing_needed: false, turnover_band: { low: '120000', high: '300000' } },
+    named: { activities: ['medical supplies wholesale'], target_markets: [{ code: 'IQ', name: 'Iraq', name_ar: 'العراق' }], owner_nationalities: [{ code: 'LB', name: 'Lebanon', name_ar: 'لبنان' }] },
+    definition_version: 2, author: 'Owner', recorded_at: '2026-12-22T09:00:00Z', ...over,
+});
+
+const versions = [
+    { id: 1, version: 1, is_this: false, changed: [], author: 'Owner', recorded_at: '2026-12-01T09:00:00Z' },
+    { id: 2, version: 2, is_this: true, changed: ['jurisdiction_ids', 'headcount'], author: 'Owner', recorded_at: '2026-12-22T09:00:00Z' },
+];
+
+const one = (over = {}) => ({ data: { ...study(), runnable: true, problems: [], details: [], profile_problems: [], versions, ...over } });
+
+const LABELS = {
+    foreign_ownership: ['Foreign ownership', 'الملكية الأجنبية'], formation_cost: ['Formation cost', 'تكلفة التأسيس'], dissolution: ['Dissolution', 'التصفية'],
+    taxes: ['Taxes', 'الضرائب'], reliefs: ['Reliefs and exemptions', 'الإعفاءات والحوافز'], import_export: ['Import and export', 'الاستيراد والتصدير'], banking: ['Banking', 'الخدمات المصرفية'],
+};
+
+/** One place's answer on one subject; nothing on record unless told otherwise. */
+const cell = (dimension, over = {}) => ({
+    dimension, statement: null, statement_ar: null, figure: null, native_figure: null, outcome: null, cap_percent: null, as_of: null, assumptions: [], applicability: {}, holds_under: [],
+    provenance: null, source_status: null, authoritative: false, legal_source_version_id: null, source_locator: null, needs_expert_verification: true,
+    unavailable: unavailable('not_yet_measured'), label: LABELS[dimension][0], label_ar: LABELS[dimension][1], note: '', note_ar: '', rules: null, answered_against: [],
+    for_this_study: null, for_these_markets: null, breakdown: null, ...over,
+});
+
+const found = (dimension, statement, over = {}) => cell(dimension, {
+    statement, statement_ar: 'عبارة مثال.', as_of: '2026-08-24', provenance: 'observed', source_locator: 'Example schedule, page 4', needs_expert_verification: false, unavailable: null, ...over,
+});
+
+const row = (dimension, group, shape, cells, state = 'same_conditions') => ({
+    dimension, shape, group, evaluated: false, cells, comparable: state === 'same_conditions',
+    comparability: { state, note: state === 'conditions_differ' ? 'These hold under different conditions.' : null, note_ar: state === 'conditions_differ' ? 'تصحّ بشروط مختلفة.' : null },
+});
+
+const column = (id, over = {}) => ({
+    id, country_code: 'KW', level: 'country', code: 'KW', name: places.find((place) => place.id === id).name, name_ar: places.find((place) => place.id === id).name_ar,
+    coverage_status: 'active', contributes: true, has_rules: true, topics: [{ topic: 'vat', label: 'Tax on sales', label_ar: 'ضريبة المبيعات', state: 'stated', rules: 2, packs: [] }, { topic: 'privacy', label: 'Data and privacy', label_ar: 'البيانات والخصوصية', state: 'silent', rules: 0, packs: [] }], ...over,
+});
+
+const uncovered = (dimension) => cell(dimension, { unavailable: unavailable('no_legal_coverage') });
+
+const matrix = (over = {}) => ({
+    data: {
+        study_id: 2, reporting_currency: 'KWD', converted_with: 'First Trading', rules_as_of: '2026-12-22',
+        jurisdictions: [column(KUWAIT), column(DUBAI, { topics: [{ topic: 'vat', label: 'Tax on sales', label_ar: 'ضريبة المبيعات', state: 'silent', rules: 0, packs: [] }, { topic: 'privacy', label: 'Data and privacy', label_ar: 'البيانات والخصوصية', state: 'silent', rules: 0, packs: [] }] }), column(OMAN, { contributes: false, has_rules: false, topics: [] })],
+        dimensions: [
+            row('formation_cost', 'cost', 'money', {
+                [KUWAIT]: found('formation_cost', 'A licence and a notary.', {
+                    figure: estimate('1450.000'), holds_under: [{ key: 'zone', label: 'Where', label_ar: 'أين', says: 'On the mainland', says_ar: 'في البرّ الرئيسي' }],
+                    breakdown: { total: estimate('1450.000'), items: [{ label: 'Licence', label_ar: 'رخصة', native_amount: '900', native_currency: 'KWD', native_figure: money('900.000'), amount: '900', currency: 'KWD', as_of: '2026-05-26' }], oldest_as_of: '2026-05-26', unpriceable: [] },
+                }),
+                [DUBAI]: found('formation_cost', 'A free-zone package.', { figure: estimate('1171.314'), native_figure: money('14000.00', { currency: 'AED', decimals: 2 }), holds_under: [{ key: 'zone', label: 'Where', label_ar: 'أين', says: 'In a free zone', says_ar: 'في منطقة حرة' }] }),
+                [OMAN]: uncovered('formation_cost'),
+            }, 'conditions_differ'),
+            row('dissolution', 'cost', 'money', {
+                [KUWAIT]: cell('dissolution'),
+                [DUBAI]: found('dissolution', 'Closing through an agent.', { figure: unavailable('missing_exchange_rate', 'A long generic sentence.'), native_figure: money('1900.00', { currency: 'GBP', decimals: 2 }), needs_expert_verification: true }),
+                [OMAN]: uncovered('dissolution'),
+            }),
+            row('foreign_ownership', 'eligibility', 'permission', {
+                [KUWAIT]: found('foreign_ownership', 'Up to 49% without a licence for more.', { outcome: 'capped', cap_percent: '49.0000', for_this_study: { outcome: 'capped', reason: 'The intended 100% is above the 49% limit.', reason_ar: 'نسبة 100% تتجاوز حدّ 49%.', basis: {} } }),
+                [DUBAI]: found('foreign_ownership', 'It depends on the authority.', { outcome: 'unknown', for_this_study: { outcome: 'unknown', reason: 'The general position is not known.', reason_ar: 'الوضع العام غير معروف.', basis: {} } }),
+                [OMAN]: uncovered('foreign_ownership'),
+            }),
+            row('taxes', 'tax', 'rules', {
+                [KUWAIT]: cell('taxes', { unavailable: null, rules: { as_of: '2026-12-22', groups: [
+                    { tax: 'corporate_tax', label: 'Tax on profits', label_ar: 'ضريبة الأرباح', state: 'stated', not_settled: [], lines: [{ title: 'Example profit rule', title_ar: 'قاعدة مثال', rule_version_id: 5, rate: '9', unit: 'percent', applies_per: null, charged_on: { label: 'the profit', label_ar: 'الربح', band: null }, depends_on: [] }] },
+                    { tax: 'excise', label: 'Excise', label_ar: 'الضريبة الانتقائية', state: 'silent', not_settled: [], lines: [] },
+                ] } }),
+                [DUBAI]: cell('taxes', { unavailable: unavailable('not_yet_measured'), rules: { as_of: '2026-12-22', groups: [{ tax: 'corporate_tax', label: 'Tax on profits', label_ar: 'ضريبة الأرباح', state: 'silent', not_settled: [], lines: [] }] } }),
+                [OMAN]: uncovered('taxes'),
+            }, 'rates_are_not_ranked'),
+            row('reliefs', 'tax', 'rules', { [KUWAIT]: cell('reliefs', { rules: { as_of: '2026-12-22', groups: [] } }), [DUBAI]: cell('reliefs', { rules: { as_of: '2026-12-22', groups: [] } }), [OMAN]: uncovered('reliefs') }),
+            row('import_export', 'trade', 'requirement', {
+                [KUWAIT]: found('import_export', 'Importers register first.', { for_these_markets: {
+                    requirements: [{ statement: 'A certificate of origin.', statement_ar: 'شهادة منشأ.', markets: ['IQ'], triggered_by: ['IQ'], triggered_by_named: [{ code: 'IQ', name: 'Iraq', name_ar: 'العراق' }], applies_to_all_markets: false }],
+                    set_aside: 1, set_aside_markets: ['IR'], set_aside_named: [{ code: 'IR', name: 'Iran', name_ar: 'إيران' }], markets: ['IQ'],
+                } }),
+                [DUBAI]: cell('import_export'),
+                [OMAN]: uncovered('import_export'),
+            }),
+            row('banking', 'operations', 'requirement', { [KUWAIT]: cell('banking'), [DUBAI]: cell('banking'), [OMAN]: uncovered('banking') }),
+        ],
+        notice: 'This is not advice and guarantees nothing.', notice_ar: 'هذه ليست استشارة ولا تضمن شيئاً.', ...over,
+    },
+});
+
+const suggestions = { data: { state: 'not_about_an_entity', reason: 'Nothing on file.', reason_ar: 'لا شيء على الملف.', recommendations: [], facts_considered: [], facts_excluded: [] }, meta: {} };
+
+const choices = { data: { activities: [{ value: 'medical_supplies_wholesale', label: 'medical supplies wholesale' }], countries: Array.from({ length: 14 }, (_, at) => ({ value: `X${at}`, label: `Country ${at}`, label_ar: `دولة ${at}` })).concat({ value: 'LB', label: 'Lebanon', label_ar: 'لبنان' }, { value: 'IQ', label: 'Iraq', label_ar: 'العراق' }), places, currencies: ['KWD', 'AED'] } };
+
+const subjects = { data: {
+    foreign_ownership: { evaluated: true, shape: 'permission', group: 'eligibility', en: 'Foreign ownership', ar: 'الملكية الأجنبية' },
+    formation_cost: { evaluated: false, shape: 'money', group: 'cost', en: 'Formation cost', ar: 'تكلفة التأسيس' },
+    taxes: { evaluated: false, shape: 'rules', group: 'tax', en: 'Taxes', ar: 'الضرائب' },
+    banking: { evaluated: false, shape: 'requirement', group: 'operations', en: 'Banking', ar: 'الخدمات المصرفية' },
+}, meta: {} };
+
+const answers = (over = {}) => ({
+    '/legal/entities': legalEntities(),
+    '/legal/expansion-studies': { data: [study(), study({ id: 3, title: 'The Levant company', title_ar: 'شركة بلاد الشام', legal_entity_id: 1, legal_entity: 'First Trading Company W.L.L.', legal_entity_ar: 'شركة الأولى للتجارة ذ.م.م', is_about_a_prospect: false, places: [places[2]], version: 1 })], meta: {} },
+    '/legal/expansion-studies/2': one(),
+    '/legal/expansion-studies/2/comparison': matrix(),
+    '/legal/expansion-studies/2/recommendations': suggestions,
+    '/legal/expansion-choices': choices,
+    '/legal/expansion-dimensions': subjects,
+    ...over,
+});
+
+/** Opens a page with these answers, reads it, and closes it. */
+async function read(path, given, options = {}, look = () => {}) {
+    const page = await openPage(path, { ...options, answers: given });
+    try {
+        await look(page);
+
+        return page.text();
+    } finally {
+        page.close();
+    }
+}
+
+const sent = (page) => page.asked.filter(({ method }) => method !== 'GET').at(-1);
+
+/* ── The studies ──────────────────────────────────────────────────────────────────────── */
+
+test('the list says what each study is about and which of its places nobody has reviewed', async () => {
+    const text = await read('/legal/expansion', answers());
+
+    assert.match(text, /Where to open next ?A company not yet formed\nKuwait, Dubai, Oman ?one has no reviewed rules\nDec 22, 2026 ?Owner ?Version 2/);
+    assert.match(text, /The Levant company ?First Trading Company W\.L\.L\.\nOman ?No place here has reviewed rules on file/);
+});
+
+test('a new study is sent as the question it asks and nothing else, and then opened', async () => {
+    await read('/legal/expansion', answers({ 'POST /legal/expansion-studies': { data: study() } }), {}, async (page) => {
+        await page.click('Start a study');
+        assert.match(page.text(), /Oman: no reviewed rules/, 'a place nobody reviewed is offered like any other');
+        await page.fill('Name of the study (In English)', 'Where to open next');
+        await page.fill('Name of the study (In Arabic)', 'أين نفتح تالياً');
+        await page.fill('Kuwait', true);
+        await page.fill('Dubai', true);
+        await page.fill('What the company would do', 'Medical supplies wholesale');
+        await page.fill('Nationalities of the owners', 'LB');
+        await page.fill('Share they want to hold', '١٠٠');
+        await page.fill('Lowest turnover expected a year', '120,000');
+        await page.fill('Highest turnover expected a year', '300,000');
+        await page.fill('Residence', true);
+        await page.click('Save the study');
+
+        assert.deepEqual(sent(page).body, {
+            title: 'Where to open next', title_ar: 'أين نفتح تالياً', jurisdiction_ids: [DUBAI, KUWAIT].sort((a, b) => a - b), reporting_currency: 'KWD', legal_entity_id: null,
+            profile: {
+                activities: ['medical_supplies_wholesale'], owner_nationalities: ['LB'], intended_ownership_percent: '100',
+                residence_needed: true, premises_needed: false, warehousing_needed: false, turnover_band: { low: '120000', high: '300000' },
+            },
+        });
+        assert.equal(page.where().path, '/legal/expansion/2', 'the new study is not opened');
+    });
+});
+
+test('a reader who may not write studies is not offered a form that would be refused', async () => {
+    const text = await read('/legal/expansion', answers({ '/legal/expansion-studies': { data: [], meta: {} } }), { permissions: ['legal.view'] });
+
+    assert.match(text, /No study yet/);
+    assert.ok(!text.includes('Start a study'));
+});
+
+/* ── One study ────────────────────────────────────────────────────────────────────────── */
+
+test('a place nobody has reviewed is named as that and is never a column beside the others', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /What can be compared\nReviewed rules are on file for 2 places of 3\nNothing is said about Oman\. Nobody has reviewed the rules there, which makes them neither better nor worse than the others\./);
+    assert.match(text, /Subject\nKuwait\nDubai\nWhether it can be done there/);
+    assert.ok(!/No reviewed rules on file/.test(text), 'an unreviewed place has a cell');
+});
+
+test('what decides whether it can be done comes before what it costs, and each answer says why', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.ok(text.indexOf('Foreign ownership') < text.indexOf('Formation cost'));
+    assert.match(text, /Above the limit\nThe intended 100% is above the 49% limit\.\nRead on Aug 24, 2026/);
+    // Where the place itself gives no answer, what was found stands rather than a sentence about it.
+    assert.match(text, /Not known\nIt depends on the authority\.\nRead on/);
+});
+
+test('costs under different conditions are not set against each other, and a converted one says what was quoted', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /Formation cost ?These hold under different conditions\./);
+    assert.match(text, /1,450\.000 ?KWD ?Estimate\nA licence and a notary\.\nOn the mainland/);
+    assert.match(text, /1,171\.314 ?KWD ?Estimate\nQuoted as ?14,000\.00 ?AED\nA free-zone package\.\nIn a free zone/);
+    assert.match(text, /converted at the exchange rates of First Trading, each on the day it was read/);
+    assert.ok(!/cheap|better place|recommend/i.test(text.replace('neither better', '')), 'the page prefers a place');
+});
+
+test('a cost no rate converts is shown as it was quoted, with the reason, and never as nothing', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /1,900\.00 ?GBP\nNo exchange rate is on file for Aug 24, 2026, so it is shown as quoted\.\nClosing through an agent\.\nNot checked by an expert/);
+    assert.ok(!text.includes('A long generic sentence.'));
+});
+
+test('a tax is read from the rules, a silent rule is not a tax of nought, and what nobody looked up is said once', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /Tax on profits\n9% on the profit/);
+    assert.match(text, /The rules on file state no tax rate/);
+    assert.match(text, /say nothing about: Excise\. That does not mean nothing is charged\./);
+    assert.match(text, /Nobody has looked these up for any of the places: Banking\. That does not mean there is no requirement\./);
+    assert.match(text, /The rules on file say nothing here about: Reliefs and exemptions\. Whether the law does is not known\./);
+});
+
+test('a requirement names the market that calls for it, and the ones set aside are counted', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /A certificate of origin\. ?For Iraq/);
+    assert.match(text, /One more requirement concerns markets this study does not name: Iran\./);
+});
+
+test('nothing on the page promises anything, and what the rules leave unsaid is told topic by topic', async () => {
+    const text = await read('/legal/expansion/2', answers());
+
+    assert.match(text, /This is not advice and guarantees nothing\./);
+    assert.match(text, /Topic\nKuwait\nDubai\nTax on sales\n2 rules\nSays nothing\n?.*None of these places has an approved rule on: Data and privacy\./s);
+    assert.match(text, /Version 2 ?Changed: the places, the number of employees/);
+});
+
+test('an older version says so, and only the latest can be changed', async () => {
+    const older = one({ versions: versions.map((version) => ({ ...version, is_this: version.id === 2 })).concat({ id: 5, version: 3, is_this: false, changed: ['title'], author: 'Owner', recorded_at: '2026-12-22T10:00:00Z' }) });
+    const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2': older }));
+
+    assert.match(text, /This is version 2\. The question has changed since\.\nOpen the latest version/);
+    assert.ok(!text.includes('Change the question'));
+});
+
+test('changing the question saves a new version that keeps what was not touched', async () => {
+    await read('/legal/expansion/2', answers({ 'POST /legal/expansion-studies': { data: study({ id: 8 }) }, '/legal/expansion-studies/8': one({ id: 8 }), '/legal/expansion-studies/8/comparison': matrix(), '/legal/expansion-studies/8/recommendations': suggestions }), {}, async (page) => {
+        await page.click('Change the question');
+        await page.fill('Employees expected', '20');
+        await page.click('Save as a new version');
+
+        const { body } = sent(page);
+        assert.equal(body.revises_id, 2);
+        assert.equal(body.title, 'Where to open next');
+        assert.deepEqual(body.jurisdiction_ids, [KUWAIT, DUBAI, OMAN]);
+        assert.deepEqual([body.profile.headcount, body.profile.residence_needed, body.profile.turnover_band], ['20', true, { low: '120000', high: '300000' }]);
+        assert.equal(page.where().path, '/legal/expansion/8');
+    });
+});
+
+test('what was found is written down for a place and a subject, with the day and where it was read', async () => {
+    await read('/legal/expansion/2', answers({ [`PUT /legal/jurisdictions/${DUBAI}/research/formation_cost`]: { data: {} } }), {}, async (page) => {
+        await page.click('Record what was found');
+        assert.ok(!page.all('option').some((option) => option.textContent === 'Taxes'), 'a tax is offered for somebody to type');
+        await page.fill('Place', String(DUBAI));
+        await page.fill('Subject', 'formation_cost');
+        await page.fill('What was found (In English)', 'A free-zone package.');
+        await page.fill('What was found (In Arabic)', 'باقة منطقة حرة.');
+        await page.fill('How the cost is known', 'range');
+        await page.fill('From', '14,000');
+        await page.fill('To', '22,000');
+        await page.fill('Currency', 'AED');
+        await page.fill('Where in the country it holds', 'free_zone');
+        await page.fill('Where it was read', 'Example schedule, page 4');
+        await page.fill('Read on', '2026-12-20');
+        await page.fill('How it is known', 'observed');
+        await page.click('Save');
+
+        assert.deepEqual(sent(page).body, {
+            statement: 'A free-zone package.', statement_ar: 'باقة منطقة حرة.', amount_low: '14000', amount_high: '22000', currency: 'AED',
+            zone: 'free_zone', source_locator: 'Example schedule, page 4', as_of: '2026-12-20', provenance: 'observed', needs_expert_verification: true,
+        });
+    });
+});
+
+test('a reader without the financial exposure is told a cost is withheld, once, and is not asked to rewrite it', async () => {
+    const withheld = matrix();
+    for (const place of [KUWAIT, DUBAI]) {
+        const cost = withheld.data.dimensions[0].cells[place];
+        Object.assign(cost, { figure: unavailable('not_permitted'), unavailable: unavailable('not_permitted'), native_figure: null, breakdown: null });
+    }
+    const text = await read('/legal/expansion/2', answers({ '/legal/expansion-studies/2/comparison': withheld }), { permissions: ['legal.view', 'legal.manage_jurisdictions'] });
+
+    assert.match(text, /Withheld\nA licence and a notary\./);
+    assert.equal(text.match(/Costs are withheld\. Your role does not include the financial exposure\./g).length, 1);
+    const cost = text.slice(text.indexOf('Formation cost'), text.indexOf('Dissolution'));
+    assert.ok(!cost.includes('Correct this'), 'a cost they cannot see can be written over');
+    assert.ok(text.includes('Correct this'), 'what they can see cannot be corrected');
+});
+
+test('the page reads right in Arabic, with every figure kept in order', async () => {
+    const page = await openPage('/legal/expansion/2', { answers: answers(), locale: 'ar' });
+    try {
+        assert.deepEqual(page.driftingFigures(), []);
+        assert.match(page.text(), /لدى مكانين من أصل 3 قواعد مُراجَعة مسجَّلة/);
+        assert.match(page.text(), /9% على الربح/);
+        assert.ok(!/[٠-٩]/.test(page.text()), 'Arabic-Indic digits');
+    } finally {
+        page.close();
+    }
+});

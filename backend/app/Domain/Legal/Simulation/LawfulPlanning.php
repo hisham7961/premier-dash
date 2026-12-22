@@ -6,9 +6,9 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 
@@ -74,7 +74,7 @@ final class LawfulPlanning
         .'القاعدة لا إثباتاً لتحققه، والاستحقاق يحتاج مستشاراً مؤهَّلاً يؤكّده بحسب الوقائع. ولا شيء '
         .'هنا مضمون.';
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 
     /**
      * The options in force for a scenario's jurisdictions on its date.
@@ -98,14 +98,12 @@ final class LawfulPlanning
 
         return [
             'options' => $options,
-            'coverage' => $options === [] ? Metric::unavailable(
+            'coverage' => $options === [] ? SimulatedBasis::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule grants a relief or exemption for these jurisdictions on '.$asOf.'. '
-                    .'That is the absence of curated rules here, not a finding that the law grants '
-                    .'none.',
+                'No approved rule on file grants a relief or exemption in these places. Whether the law '
+                    .'grants one is not known.',
+                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً أو استثناءً في هذه الأماكن. ولا يُعرف هل يمنحه القانون.',
                 ['jurisdictions' => $definition->jurisdictionIds, 'as_of' => $asOf],
-                'لا توجد قاعدة معتمدة تمنح إعفاءً أو استثناءً لهذه الولايات القضائية في '.$asOf.'. '
-                    .'وهذا غياب قواعد منسَّقة هنا، لا إثباتٌ بأن القانون لا يمنح شيئاً.',
             ) : null,
             'verification' => self::VERIFICATION,
             'verification_ar' => self::VERIFICATION_AR,
@@ -165,8 +163,12 @@ final class LawfulPlanning
                 continue;
             }
 
+            [$label, $labelAr] = SuppositionName::called((string) $name, $spec);
+
             $conditions[] = [
                 'input' => (string) $name,
+                'label' => $label,
+                'label_ar' => $labelAr,
                 'type' => isset($spec['type']) ? (string) $spec['type'] : null,
                 'source' => isset($spec['source']) ? (string) $spec['source'] : null,
                 'fact_key' => $spec['fact_key'] ?? null,

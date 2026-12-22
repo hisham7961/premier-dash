@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\NamedPlaces;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -73,6 +74,7 @@ final class LegalScenarioLibrary
      * it rather than accumulating "threshold test 2".
      *
      * @param  array<string, mixed>  $financialDefinition  as the what-if engine serialises one
+     * @param  bool  $isNew  the author means to write another one, so a name already used is refused
      * @return array{0: WhatIfScenario|null, 1: list<string>}
      */
     public function save(
@@ -83,6 +85,7 @@ final class LegalScenarioLibrary
         array $financialDefinition,
         LegalScenarioDefinition $legal,
         ?int $legalEntityId = null,
+        bool $isNew = false,
     ): array {
         $problems = [];
 
@@ -119,10 +122,14 @@ final class LegalScenarioLibrary
             $problems[] = 'legal_entity_not_found';
         }
 
-        if (WhatIfScenario::query()->where('user_id', $author->id)->where('name', $name)->whereNull('legal_scenario_type')->exists()) {
+        $held = WhatIfScenario::query()->where('user_id', $author->id)->where('name', $name)->first(['id', 'legal_scenario_type']);
+
+        if ($held !== null && $held->legal_scenario_type === null) {
             // The finance simulator keeps its scenarios in the same table, and a name is one slot
             // across both. Overwriting that one would lose a question asked somewhere else.
             $problems[] = 'name_is_taken_by_a_finance_scenario';
+        } elseif ($held !== null && $isNew) {
+            $problems[] = 'name_is_taken';
         }
 
         if ($problems !== []) {
@@ -388,11 +395,14 @@ final class LegalScenarioLibrary
      * a client should not have to know the vocabulary to render the badge. An approved planning
      * scenario is still a supposition; what was approved is the plan, not the law.
      *
+     * @param  array<int, array<string, mixed>>|null  $places  already read, by id
      * @return array<string, mixed>
      */
-    public function present(WhatIfScenario $scenario, User $reader): array
+    public function present(WhatIfScenario $scenario, User $reader, ?array $places = null): array
     {
         $replay = $this->replay($scenario);
+        $asked = $replay['definition']->jurisdictionIds;
+        $places ??= NamedPlaces::of($asked);
 
         return [
             'id' => (int) $scenario->id,
@@ -402,7 +412,14 @@ final class LegalScenarioLibrary
             'scenario_type_label' => LegalScenarioType::catalogue()[(string) $scenario->legal_scenario_type]['en'] ?? null,
             'scenario_type_label_ar' => LegalScenarioType::catalogue()[(string) $scenario->legal_scenario_type]['ar'] ?? null,
             'legal_entity_id' => $scenario->legal_entity_id === null ? null : (int) $scenario->legal_entity_id,
-            'is_about_a_prospect' => $scenario->legal_entity_id === null,
+            'legal_entity' => $scenario->legalEntity?->name,
+            'legal_entity_ar' => $scenario->legalEntity?->name_ar,
+
+            // A move is between two companies that both exist, and is about neither alone.
+            'is_about_a_prospect' => $scenario->legal_entity_id === null && $scenario->legal_scenario_type !== LegalScenarioType::RELOCATION,
+
+            // In the order they were asked about, each with whether anything reviewed is on file.
+            'places' => array_values(array_filter(array_map(static fn (int $id): ?array => $places[$id] ?? null, $asked))),
             'shared' => (bool) $scenario->shared,
             'is_mine' => $scenario->isOwnedBy($reader),
             'may_edit' => $scenario->isOwnedBy($reader),

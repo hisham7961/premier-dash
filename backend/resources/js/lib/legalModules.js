@@ -38,6 +38,8 @@ export const LEGAL_MODULES = [
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
+    { to: '/legal/expansion', key: 'expansion', group: 'crossBorder', permission: ['legal.view'] },
+
     { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },

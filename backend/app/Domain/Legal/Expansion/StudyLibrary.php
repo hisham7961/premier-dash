@@ -149,6 +149,29 @@ final class StudyLibrary
         return $versions;
     }
 
+    /**
+     * Which version each study is, for every study this reader may open.
+     *
+     * @return array<int, int>
+     */
+    public function versionNumbers(): array
+    {
+        $before = ExpansionStudy::query()->pluck('revises_id', 'id')->all();
+        $numbers = [];
+
+        foreach (array_keys($before) as $id) {
+            $seen = [];
+
+            for ($at = $id; $at !== null && array_key_exists($at, $before) && ! isset($seen[$at]); $at = $before[$at]) {
+                $seen[$at] = true;
+            }
+
+            $numbers[$id] = count($seen);
+        }
+
+        return $numbers;
+    }
+
     /** @return list<string> */
     private static function changedBetween(ExpansionStudy $before, ExpansionStudy $after): array
     {

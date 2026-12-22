@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\ProblemSentences;
 use App\Http\Controllers\Controller;
@@ -86,11 +87,15 @@ class LegalDocumentPrivilegeController extends Controller
     /** @return array<string, mixed> */
     private function marked(LegalDocument $document): array
     {
+        $kind = DocumentCategory::labels()[$document->classification] ?? null;
+
         return [
             'id' => (int) $document->id,
             'title' => $document->title,
             'title_ar' => $document->title_ar,
             'classification' => $document->classification,
+            'classification_label' => $kind['en'] ?? null,
+            'classification_label_ar' => $kind['ar'] ?? null,
             'version' => (int) $document->version,
             'is_privileged' => $document->privileged_at !== null,
             'privileged_at' => $document->privileged_at?->toIso8601String(),

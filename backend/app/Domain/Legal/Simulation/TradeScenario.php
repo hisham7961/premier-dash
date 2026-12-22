@@ -11,6 +11,7 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 
 /**
@@ -63,9 +64,9 @@ final class TradeScenario implements ScenarioBlocks
                     $place,
                     RuleOutcome::REGISTRATION_THRESHOLD,
                     'No approved rule here states when a seller must register. Whether these sales '
-                        .'would require it on '.$run->asOf().' is unknown.',
+                        .'would require it is unknown.',
                     'لا توجد هنا قاعدة معتمدة تنصّ على متى يجب على البائع أن يسجّل. وهل تستدعي هذه '
-                        .'المبيعات ذلك في '.$run->asOf().' أمرٌ غير معروف.',
+                        .'المبيعات ذلك أمرٌ غير معروف.',
                     ScenarioEntries::REGISTRATION,
                 );
             }
@@ -115,12 +116,15 @@ final class TradeScenario implements ScenarioBlocks
         ?string $currency,
         array $limits,
     ): array {
-        $decision = ScenarioRates::decide(ScenarioRates::ofTax($run->read($place, [RuleOutcome::RATE], $supposed), TaxType::VAT));
+        $decision = ScenarioRates::decide(ScenarioRates::read(
+            $run, $place, [TaxType::VAT], $supposed,
+            about: static fn (LegalRuleVersion $version): bool => ! ChargeBasis::isAtTheBorder($version->outcome['basis'] ?? null),
+        ));
         $line = null;
 
         if ($decision['reading'] === null || $sales === null || $currency === null) {
             [$en, $ar] = $decision['reading'] === null
-                ? ScenarioRates::whyNone($decision['status'], 'tax on sales', 'ضريبة المبيعات', $run->asOf(), count($decision['applying']))
+                ? ScenarioRates::whyNone($decision['status'], 'tax on sales', 'ضريبة المبيعات', count($decision['applying']))
                 : ['The rate is known. The sales it would apply to are not stated for this destination.', 'النسبة معروفة. أما المبيعات التي تنطبق عليها فغير مذكورة لهذه الوجهة.'];
             $tax = SimulatedBasis::unavailable(
                 $decision['status'] === ScenarioRates::NOBODY_WROTE_ONE ? Unavailable::NO_LEGAL_COVERAGE
@@ -188,7 +192,7 @@ final class TradeScenario implements ScenarioBlocks
             $answer['ruled_out'] = [...$answer['ruled_out'], ...$found['ruled_out']];
             $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $supposed, $found['entries'])];
 
-            $rates = $run->read($place, [RuleOutcome::RATE], $supposed, asks: $definition->text('classification_code') !== null);
+            $rates = ScenarioRates::read($run, $place, [TaxType::CUSTOMS, TaxType::VAT], $supposed, asks: $definition->text('classification_code') !== null);
             [$duty, $dutyAmount] = $this->duty($run, $place, $rates, $value, $currency);
             [$tax, $taxAmount] = $this->importTax($run, $place, $rates, $value, $dutyAmount, $currency);
 
@@ -255,7 +259,7 @@ final class TradeScenario implements ScenarioBlocks
         $decision = ScenarioRates::decide(ScenarioRates::ofTax($rates, TaxType::CUSTOMS));
 
         if ($decision['reading'] === null) {
-            return [$this->component($place, 'duty', $label, $this->unsettled($decision, 'duty', 'الرسوم الجمركية', $run->asOf())), null];
+            return [$this->component($place, 'duty', $label, $this->unsettled($decision, 'duty', 'الرسوم الجمركية')), null];
         }
 
         $amount = ScenarioRates::percentOf($value, (string) $decision['rate']);
@@ -278,13 +282,13 @@ final class TradeScenario implements ScenarioBlocks
         $onImports = array_values(array_filter(
             ScenarioRates::ofTax($rates, TaxType::VAT),
             static fn (RuleReading $r): bool => $r->isAbout('import')
-                || in_array($r->outcome()['basis'] ?? null, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true),
+                || ChargeBasis::isAtTheBorder($r->outcome()['basis'] ?? null),
         ));
 
         $decision = ScenarioRates::decide($onImports);
 
         if ($decision['reading'] === null) {
-            return [$this->component($place, 'import_tax', $label, $this->unsettled($decision, 'tax on importing', 'ضريبة الاستيراد', $run->asOf())), null];
+            return [$this->component($place, 'import_tax', $label, $this->unsettled($decision, 'tax on importing', 'ضريبة الاستيراد')), null];
         }
 
         $on = $decision['reading']->outcome()['basis'] ?? null;
@@ -297,7 +301,7 @@ final class TradeScenario implements ScenarioBlocks
             )), null];
         }
 
-        if (! in_array($on, [ChargeBasis::CUSTOMS_VALUE, ChargeBasis::CUSTOMS_VALUE_AND_DUTY], true)) {
+        if (! ChargeBasis::isAtTheBorder($on)) {
             return [$this->component($place, 'import_tax', $label, SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The rule states a rate and not what it is charged on, so no amount is worked out.',
@@ -315,9 +319,9 @@ final class TradeScenario implements ScenarioBlocks
     }
 
     /** @param  array{status: string, applying: list<RuleReading>, undecided: list<RuleReading>, rate: string|null, reading: RuleReading|null}  $decision */
-    private function unsettled(array $decision, string $en, string $ar, string $asOf): Metric
+    private function unsettled(array $decision, string $en, string $ar): Metric
     {
-        [$why, $whyAr] = ScenarioRates::whyNone($decision['status'], $en, $ar, $asOf, count($decision['applying']));
+        [$why, $whyAr] = ScenarioRates::whyNone($decision['status'], $en, $ar, count($decision['applying']));
 
         return SimulatedBasis::unavailable(
             $decision['status'] === ScenarioRates::NOBODY_WROTE_ONE ? Unavailable::NO_LEGAL_COVERAGE : Unavailable::RATE_NOT_SETTLED,

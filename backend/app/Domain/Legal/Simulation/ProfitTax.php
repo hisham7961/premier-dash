@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Money\Money;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -51,8 +52,13 @@ final class ProfitTax
         $bands = [];
         $undecided = [];
 
-        foreach ($run->read($place, [RuleOutcome::RATE], $this->profitOf($money), $run->entity) as $reading) {
-            if ($reading->topic() !== self::TOPIC || ($reading->outcome()['unit'] ?? null) !== 'percent') {
+        $rates = $run->read(
+            $place, [RuleOutcome::RATE], $this->profitOf($money), $run->entity,
+            about: static fn (LegalRuleVersion $version): bool => RuleReading::topicOf($version) === self::TOPIC,
+        );
+
+        foreach ($rates as $reading) {
+            if (($reading->outcome()['unit'] ?? null) !== 'percent') {
                 continue;
             }
 
@@ -130,8 +136,8 @@ final class ProfitTax
         if ($bands === []) {
             return $undecided === []
                 ? SimulatedBasis::noCoverage(
-                    'No approved rule states a rate of tax on profits here on '.$run->asOf().'. The tax is unknown, which is not nought.',
-                    'لا توجد هنا قاعدة معتمدة تنصّ على نسبة ضريبة على الأرباح في '.$run->asOf().'. والضريبة غير معروفة، وهذا ليس صفراً.',
+                    'No approved rule states a rate of tax on profits here. The tax is unknown, which is not nought.',
+                    'لا توجد هنا قاعدة معتمدة تنصّ على نسبة ضريبة على الأرباح. والضريبة غير معروفة، وهذا ليس صفراً.',
                 )
                 : SimulatedBasis::unavailable(
                     Unavailable::RATE_NOT_SETTLED,

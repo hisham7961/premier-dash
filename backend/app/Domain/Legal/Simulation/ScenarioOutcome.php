@@ -8,9 +8,9 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Derived\ThresholdPosition;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 
@@ -40,7 +40,7 @@ final class ScenarioOutcome
     ];
 
     public function __construct(
-        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly LawOfAPlace $rules = new LawOfAPlace,
         private readonly ScenarioThresholds $thresholds = new ScenarioThresholds,
         private readonly ScenarioPenalties $penalties = new ScenarioPenalties,
         private readonly ScenarioCosts $costs = new ScenarioCosts,
@@ -104,10 +104,12 @@ final class ScenarioOutcome
             'ruled_out' => [],
             'comparisons' => [],
             ...$blocks,
+            'penalties_naming_no_duty' => $this->penalties->namingNoDuty($run, array_values(array_filter(array_column($blocks['risks'], 'jurisdiction_id')))),
             'counts' => ScenarioEntries::counts($blocks['legal_impact']),
             'costs' => $this->costs->for($run, $form),
             'researched' => $this->costs->worthReading($run),
             'assumptions' => $run->stated(),
+            'answered' => $run->answered(),
             'taken_as' => $run->takenAs(),
             'open_questions' => $run->questions(),
             'answers_nobody_asked_for' => $this->unread($run),
@@ -146,11 +148,10 @@ final class ScenarioOutcome
                 $legal[] = ScenarioEntries::unknown(
                     $place,
                     RuleOutcome::REGISTRATION_THRESHOLD,
-                    'No approved rule states a registration threshold for this jurisdiction on '
-                        .$run->asOf().'. Whether this turnover would cross one is unknown, which is '
-                        .'not the same as not crossing it.',
-                    'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في '.$run->asOf()
-                        .'. وتجاوز هذا الإيراد لحدٍّ ما غير معروف، وهذا ليس كعدم التجاوز.',
+                    'No approved rule here states a registration limit. Whether this turnover would pass '
+                        .'one is unknown, which is not the same as not passing it.',
+                    'لا توجد هنا قاعدة معتمدة تنصّ على حدّ تسجيل. وتجاوز هذا الإيراد لحدٍّ ما غير معروف، '
+                        .'وهذا ليس كعدم التجاوز.',
                     ScenarioEntries::REGISTRATION,
                 );
 

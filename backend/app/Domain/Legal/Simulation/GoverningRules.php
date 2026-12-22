@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,7 +23,7 @@ final class GoverningRules implements RuleSource
     /** @var array<string, array{governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}> */
     private array $settled = [];
 
-    public function __construct(private readonly RulesInForce $rules = new RulesInForce) {}
+    public function __construct(private readonly LawOfAPlace $rules = new LawOfAPlace) {}
 
     public function governingOn(int $jurisdictionId, string $date, array $kinds): array
     {
@@ -58,6 +58,8 @@ final class GoverningRules implements RuleSource
                 $versions[(int) $version->id] = [
                     'id' => (int) $version->id,
                     'rule_key' => (string) $rule->key,
+                    'title' => (string) $rule->title,
+                    'title_ar' => (string) $rule->title_ar,
                     'version_label' => (string) $version->version_label,
                     'status' => (string) $version->status,
                     'pack' => $version->packVersion?->pack?->code,

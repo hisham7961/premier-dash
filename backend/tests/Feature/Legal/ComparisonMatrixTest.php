@@ -195,6 +195,7 @@ final class ComparisonMatrixTest extends TestCase
         self::assertFalse($cell['figure']->isAvailable());
         self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $cell['figure']->reason);
         self::assertStringContainsString('XOF', (string) $cell['figure']->detail);
+        self::assertSame('XOF', $cell['native_figure']->value->currency, 'what the schedule says is still read');
         self::assertNotSame('', trim((string) $cell['figure']->detailAr));
 
         // And again on the envelope's own key, for a client that reads the cell rather than the
@@ -400,7 +401,7 @@ final class ComparisonMatrixTest extends TestCase
 
         // And the answer to the question asked sits beside it.
         self::assertSame(ExpansionDimension::CAPPED, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('above the 49.0000% cap', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('above the 49% limit', $cell['for_this_study']['reason']);
         self::assertStringContainsString('local shareholder', $cell['for_this_study']['reason']);
         self::assertNotSame('', trim($cell['for_this_study']['reason_ar']));
         self::assertSame('100', $cell['for_this_study']['basis']['intended_percent']);
@@ -422,7 +423,7 @@ final class ComparisonMatrixTest extends TestCase
 
         self::assertSame(ExpansionDimension::CAPPED, $cell['outcome'], 'the jurisdiction still caps');
         self::assertSame(ExpansionDimension::PERMITTED, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('within the 49.0000% cap', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('within the 49% limit', $cell['for_this_study']['reason']);
     }
 
     #[Test]
@@ -444,8 +445,8 @@ final class ComparisonMatrixTest extends TestCase
 
         self::assertSame(ExpansionDimension::PERMITTED, $cell['outcome']);
         self::assertSame(ExpansionDimension::UNKNOWN, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('Nobody has researched cosmetics', $cell['for_this_study']['reason']);
-        self::assertStringContainsString('not a statement that it is prohibited', $cell['for_this_study']['reason']);
+        self::assertMatchesRegularExpression('/Nobody has looked up \W*cosmetics\W* here/u', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('does not mean it is prohibited', $cell['for_this_study']['reason']);
         self::assertSame(['cosmetics'], $cell['for_this_study']['basis']['unresearched_activities']);
         self::assertSame(['trading'], $cell['for_this_study']['basis']['covered_activities']);
     }
@@ -471,7 +472,7 @@ final class ComparisonMatrixTest extends TestCase
         $cell = $this->cellOf($this->matrix($this->studyBanded('250000', '400000')), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
 
         self::assertSame(ExpansionDimension::CAPPED, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('falls inside the expected turnover band', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('The limit of 300,000.000 KWD falls inside the expected turnover', $cell['for_this_study']['reason']);
         self::assertSame('300000', $cell['for_this_study']['basis']['turnover_threshold']);
         self::assertSame('KWD', $cell['for_this_study']['basis']['threshold_currency']);
         self::assertSame('2026-06-01', $cell['for_this_study']['basis']['as_of']);
@@ -482,7 +483,7 @@ final class ComparisonMatrixTest extends TestCase
 
         self::assertSame(ExpansionDimension::PERMITTED, $below['for_this_study']['outcome']);
         self::assertSame(ExpansionDimension::NOT_PERMITTED, $above['for_this_study']['outcome']);
-        self::assertStringContainsString('Even the low end', $above['for_this_study']['reason']);
+        self::assertStringContainsString('Even the lowest expected turnover', $above['for_this_study']['reason']);
     }
 
     #[Test]
@@ -533,7 +534,7 @@ final class ComparisonMatrixTest extends TestCase
         $cell = $this->cellOf($this->matrix($this->study()), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait);
 
         self::assertSame(ExpansionDimension::UNKNOWN, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('No statutory audit threshold is researched', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('Nobody has recorded the size at which an audit becomes compulsory', $cell['for_this_study']['reason']);
     }
 
     #[Test]
@@ -550,7 +551,41 @@ final class ComparisonMatrixTest extends TestCase
         $cell = $this->cellOf($this->matrix($this->studyWanting('5')), ExpansionDimension::FOREIGN_OWNERSHIP, $kuwait);
 
         self::assertSame(ExpansionDimension::NOT_PERMITTED, $cell['for_this_study']['outcome']);
-        self::assertStringContainsString('whatever the profile asks for', $cell['for_this_study']['reason']);
+        self::assertStringContainsString('not permitted here at any share', $cell['for_this_study']['reason']);
+    }
+
+    /** What is said about one activity is not said about another, whichever way it was answered. */
+    #[Test]
+    public function a_prohibition_is_about_the_activities_it_was_looked_up_for(): void
+    {
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::PERMITTED_ACTIVITIES, [
+            'outcome' => ExpansionDimension::NOT_PERMITTED,
+            'applicability' => ['activities' => ['currency_exchange']],
+        ]);
+
+        $answer = fn (string ...$activities): array => $this->cellOf(
+            $this->matrix($this->studyDoing($activities)),
+            ExpansionDimension::PERMITTED_ACTIVITIES,
+            $kuwait,
+        )['for_this_study'];
+
+        self::assertSame(ExpansionDimension::UNKNOWN, $answer('trading')['outcome']);
+
+        $both = $answer('trading', 'currency_exchange');
+        self::assertSame(ExpansionDimension::NOT_PERMITTED, $both['outcome']);
+        self::assertMatchesRegularExpression('/^\W*currency exchange\W* is not permitted here/u', $both['reason']);
+    }
+
+    #[Test]
+    public function an_audit_owed_whatever_the_size_is_not_worded_as_a_prohibition(): void
+    {
+        $kuwait = $this->jurisdiction('KW', 'active');
+        $this->fact($kuwait, ExpansionDimension::AUDIT_REQUIREMENTS, ['outcome' => ExpansionDimension::NOT_PERMITTED]);
+
+        $answer = $this->cellOf($this->matrix($this->study()), ExpansionDimension::AUDIT_REQUIREMENTS, $kuwait)['for_this_study'];
+
+        self::assertSame('An audit is required here whatever the size of the company.', $answer['reason']);
     }
 
     #[Test]
@@ -658,7 +693,7 @@ final class ComparisonMatrixTest extends TestCase
         self::assertSame('420.000', $breakdown['total']->decimal());
         self::assertSame([], $breakdown['items']);
         self::assertTrue($breakdown['total']->meta['stated_rather_than_itemised'] ?? false);
-        self::assertStringContainsString('stated_schedule', (string) $breakdown['total']->basis);
+        self::assertStringContainsString('Given as one figure', (string) $breakdown['total']->basis);
     }
 
     #[Test]

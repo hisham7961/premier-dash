@@ -5,45 +5,21 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Expansion;
 
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Support\Figures;
 use App\Models\ExpansionFact;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 
 /**
- * The four dimensions answered against the study's own profile — V4 §19 R19.11, R19.12, R19.14.
+ * The four dimensions answered against the study's own profile: what a place allows, and whether
+ * what this study intends is within it.
  *
- * *"Evaluate the eligibility-shaped dimensions — foreign ownership cap, permitted activities,
- * residence — against the study's own profile and return a per-jurisdiction outcome (permitted /
- * capped / not permitted / unknown) naming the rule version it came from, rather than displaying
- * prose."*
+ * A cell saying "foreign ownership up to 49%" is true of the place and says nothing about a study
+ * that intends to hold 100%. The narrowed answer travels beside the general one and never instead
+ * of it: somebody deciding between two places needs both.
  *
- * ## Why the general answer is not the answer
- *
- * A cell says what a jurisdiction allows: *"foreign ownership capped at 49%."* That is true of the
- * jurisdiction and says nothing about THIS study, which intends to hold 100%. The general answer and
- * the answer to the question asked are different claims, and a comparison that showed only the first
- * would leave every reader doing the same arithmetic in their head — getting it wrong whenever the
- * cap and the intention are close.
- *
- * So each of the four is narrowed here: the cap against the intended share, the permitted activities
- * against the intended activities, residence against whether residence is needed at all, and the
- * audit threshold against the turnover band and the headcount. The narrowed answer travels beside
- * the general one, never instead of it, because a reader deciding between two jurisdictions needs to
- * know both what is allowed and whether what they want is.
- *
- * ## A band crossing a threshold answers `capped`
- *
- * Nobody knows the turnover of a company that does not exist, which is why R19.1 asks for a band
- * rather than a figure. When a statutory audit threshold falls INSIDE that band, the honest answer
- * is neither "you will need an audit" nor "you will not" — it is that the question turns on where in
- * the band the business lands, and `capped` with the threshold stated is how this vocabulary says
- * so.
- *
- * ## And `unknown` stays `unknown`
- *
- * A cell nobody has researched cannot be narrowed. The narrowing answers `unknown` and says the
- * general answer was unknown too, rather than assuming either that the restriction does not exist or
- * that it does.
+ * `capped` also answers a question that turns on something nobody knows yet, such as an audit limit
+ * that falls inside the expected turnover. A cell nobody has looked up stays unknown.
  */
 final class ProfileOutcome
 {
@@ -59,32 +35,21 @@ final class ProfileOutcome
         ExpansionProfile $profile,
         string $currency,
         ?CurrencyConverter $converter = null,
+        ?int $ratesOf = null,
     ): array {
         if (! $fact instanceof ExpansionFact || $fact->outcome === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'Nobody has researched this, so it cannot be answered against your own profile.',
-                'لم يبحث أحد هذا، فلا يمكن الإجابة عنه بحسب ملفك.',
+                'Nobody has looked this up here.',
+                'لم يبحث أحد هذا هنا.',
             );
         }
 
-        $general = (string) $fact->outcome;
-
-        if ($general === ExpansionDimension::UNKNOWN) {
+        if ((string) $fact->outcome === ExpansionDimension::UNKNOWN) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'The general position is not researched, so your own case cannot be read from it.',
-                'الوضع العام غير مبحوث، فلا تُقرأ حالتك منه.',
-            );
-        }
-
-        if ($general === ExpansionDimension::NOT_PERMITTED) {
-            // Nothing in a profile makes a prohibition permissive. Answered without narrowing, and
-            // said so, rather than silently returning the general answer as though it had been.
-            return $this->answer(
-                ExpansionDimension::NOT_PERMITTED,
-                'Not permitted here at all, whatever the profile asks for.',
-                'غير مسموح به هنا أصلاً، مهما طلب الملف.',
+                'The general position is not known, so this study cannot be answered from it.',
+                'الوضع العام غير معروف، فلا يُجاب منه عن هذه الدراسة.',
             );
         }
 
@@ -92,35 +57,37 @@ final class ProfileOutcome
             ExpansionDimension::FOREIGN_OWNERSHIP => $this->ownership($fact, $profile),
             ExpansionDimension::PERMITTED_ACTIVITIES => $this->activities($fact, $profile),
             ExpansionDimension::RESIDENCE => $this->residence($fact, $profile),
-            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter),
-
-            // A dimension that is not evaluated has no narrowed answer, and saying it is `unknown`
-            // would be saying something false about a cell that may be perfectly well researched.
-            default => $this->answer(
-                $general,
-                'This dimension is described rather than answered against a profile.',
-                'يُوصَف هذا البُعد ولا يُجاب عنه بحسب ملف.',
-            ),
+            ExpansionDimension::AUDIT_REQUIREMENTS => $this->audit($fact, $profile, $currency, $converter, $ratesOf),
+            default => throw new \LogicException("{$dimension} is described and not answered against a profile."),
         };
     }
 
     /**
-     * The intended share against the cap — R19.11's own example.
+     * The intended share against the limit.
      *
-     * The comparison is arithmetic and the answer is a word, which is the whole point of the
-     * permission shape: a reader looking at "capped at 49%" beside "you want 100%" should not have
-     * to do the subtraction, and whoever does it in their head gets it wrong when the two are close.
+     * The comparison is arithmetic and the answer is a word: a reader looking at "up to 49%" beside
+     * "you want 100%" should not have to do the subtraction, and whoever does it in their head gets
+     * it wrong when the two are close.
      */
     private function ownership(ExpansionFact $fact, ExpansionProfile $profile): array
     {
         $wanted = BigDecimal::of($profile->intendedOwnershipPercent);
         $cap = $fact->cap_percent === null ? null : BigDecimal::of((string) $fact->cap_percent);
+        $share = self::percent($wanted);
+
+        if ((string) $fact->outcome === ExpansionDimension::NOT_PERMITTED) {
+            return $this->answer(
+                ExpansionDimension::NOT_PERMITTED,
+                'Foreign ownership is not permitted here at any share.',
+                'الملكية الأجنبية غير مسموح بها هنا بأي نسبة.',
+            );
+        }
 
         if ((string) $fact->outcome === ExpansionDimension::PERMITTED) {
             return $this->answer(
                 ExpansionDimension::PERMITTED,
-                'Full foreign ownership is permitted, so the intended '.$profile->intendedOwnershipPercent.'% is within it.',
-                'الملكية الأجنبية الكاملة مسموح بها، فنسبة '.$profile->intendedOwnershipPercent.'% المقصودة داخلها.',
+                "Full foreign ownership is permitted, so the intended {$share} is allowed.",
+                "الملكية الأجنبية الكاملة مسموح بها، فنسبة {$share} المقصودة مقبولة.",
                 ['intended_percent' => $profile->intendedOwnershipPercent],
             );
         }
@@ -128,35 +95,36 @@ final class ProfileOutcome
         if ($cap === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'A cap is recorded without the share it caps at, so your intended share cannot be measured against it.',
-                'سُجِّل قيدٌ دون النسبة التي يقف عندها، فلا يمكن قياس نسبتك المقصودة عليه.',
+                'A limit is recorded without the share it stops at, so the intended share cannot be measured against it.',
+                'سُجِّل حدٌّ دون النسبة التي يقف عندها، فلا يمكن قياس النسبة المقصودة عليه.',
             );
         }
 
-        if ($wanted->isLessThanOrEqualTo($cap)) {
-            return $this->answer(
+        $limit = self::percent($cap);
+        $basis = ['intended_percent' => $profile->intendedOwnershipPercent, 'cap_percent' => (string) $fact->cap_percent];
+
+        return $wanted->isLessThanOrEqualTo($cap)
+            ? $this->answer(
                 ExpansionDimension::PERMITTED,
-                'The intended '.$profile->intendedOwnershipPercent.'% is within the '.$fact->cap_percent.'% cap.',
-                'نسبة '.$profile->intendedOwnershipPercent.'% المقصودة داخل حدّ '.$fact->cap_percent.'%.',
-                ['intended_percent' => $profile->intendedOwnershipPercent, 'cap_percent' => (string) $fact->cap_percent],
+                "The intended {$share} is within the {$limit} limit.",
+                "نسبة {$share} المقصودة ضمن حدّ {$limit}.",
+                $basis,
+            )
+            : $this->answer(
+                ExpansionDimension::CAPPED,
+                "The intended {$share} is above the {$limit} limit, so a local shareholder or another kind of company would be needed.",
+                "نسبة {$share} المقصودة تتجاوز حدّ {$limit}، فيلزم شريك محلي أو نوع آخر من الشركات.",
+                $basis,
             );
-        }
-
-        return $this->answer(
-            ExpansionDimension::CAPPED,
-            'The intended '.$profile->intendedOwnershipPercent.'% is above the '.$fact->cap_percent.'% cap, so a local shareholder or another entity form would be needed.',
-            'نسبة '.$profile->intendedOwnershipPercent.'% المقصودة تتجاوز حدّ '.$fact->cap_percent.'%، فيلزم شريك محلي أو شكل قانوني آخر.',
-            ['intended_percent' => $profile->intendedOwnershipPercent, 'cap_percent' => (string) $fact->cap_percent],
-        );
     }
 
     /**
-     * The intended activities against the permitted ones.
+     * The intended activities against the ones this was looked up for.
      *
-     * The cell's own applicability names which activities it was researched for. An activity the
-     * study intends and the cell does not name is NOT answered as prohibited: nobody researched it,
-     * and the difference between "this is not allowed" and "nobody checked whether this is allowed"
-     * is the difference between abandoning a plan and commissioning a question.
+     * An activity the study intends and the record does not name is not answered as prohibited:
+     * nobody looked, and the difference between "this is not allowed" and "nobody checked" is the
+     * difference between abandoning a plan and asking a question. The same holds for a prohibition,
+     * which is about the activities it was found for and no others.
      */
     private function activities(ExpansionFact $fact, ExpansionProfile $profile): array
     {
@@ -165,34 +133,37 @@ final class ProfileOutcome
         if ($researched === []) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'The cell does not say which activities it was researched for, so it cannot be read against yours.',
-                'لا تذكر الخانة الأنشطة التي بُحثت من أجلها، فلا تُقرأ على أنشطتك.',
+                'It is not recorded which activities this was looked up for, so it cannot be read against yours.',
+                'لم يُسجَّل لأي أنشطة بُحث هذا، فلا يُقرأ على أنشطتك.',
                 ['intended_activities' => $profile->activities],
             );
         }
 
         $missing = array_values(array_diff($profile->activities, $researched));
         $covered = array_values(array_intersect($profile->activities, $researched));
+        $basis = ['intended_activities' => $profile->activities, 'researched_activities' => $researched];
+        $outcome = (string) $fact->outcome;
+
+        if ($outcome === ExpansionDimension::NOT_PERMITTED && $covered !== []) {
+            return $this->answer(
+                $outcome,
+                self::named($covered, 'en').(count($covered) === 1 ? ' is' : ' are').' not permitted here.',
+                'غير مسموح هنا بما يلي: '.self::named($covered, 'ar').'.',
+                [...$basis, 'covered_activities' => $covered],
+            );
+        }
 
         if ($missing === []) {
-            return $this->answer(
-                (string) $fact->outcome,
-                'Every activity this study intends is among those researched here.',
-                'كل نشاط تقصده هذه الدراسة من بين ما بُحث هنا.',
-                ['intended_activities' => $profile->activities, 'researched_activities' => $researched],
-            );
+            return $outcome === ExpansionDimension::PERMITTED
+                ? $this->answer($outcome, 'Every activity this study intends is permitted here.', 'كل نشاط تقصده هذه الدراسة مسموح به هنا.', $basis)
+                : $this->answer($outcome, 'Every activity this study intends is open here, under the condition stated.', 'كل نشاط تقصده هذه الدراسة متاح هنا بالشرط المذكور.', $basis);
         }
 
         return $this->answer(
             ExpansionDimension::UNKNOWN,
-            'Nobody has researched '.implode(', ', $missing).' here. That is not a statement that it is prohibited.',
-            'لم يبحث أحد هنا: '.implode('، ', $missing).'. وليس هذا قولاً بأنه محظور.',
-            [
-                'intended_activities' => $profile->activities,
-                'researched_activities' => $researched,
-                'unresearched_activities' => $missing,
-                'covered_activities' => $covered,
-            ],
+            'Nobody has looked up '.self::named($missing, 'en').' here. That does not mean it is prohibited.',
+            'لم يبحث أحد هنا: '.self::named($missing, 'ar').'. وهذا لا يعني أنه محظور.',
+            [...$basis, 'unresearched_activities' => $missing, 'covered_activities' => $covered],
         );
     }
 
@@ -200,43 +171,56 @@ final class ProfileOutcome
      * Residence, asked only where the study needs it.
      *
      * A study that does not need residence gets the general answer and a sentence saying the
-     * question was not asked — rather than `permitted`, which would read as an assurance about a
+     * question was not asked, rather than `permitted`, which would read as an assurance about a
      * thing nobody enquired into.
      */
     private function residence(ExpansionFact $fact, ExpansionProfile $profile): array
     {
-        if (! $profile->residenceNeeded) {
-            return $this->answer(
-                (string) $fact->outcome,
-                'This study does not ask for residence, so the position is shown and not applied.',
-                'لا تطلب هذه الدراسة إقامة، فيُعرض الوضع ولا يُطبَّق.',
-                ['residence_needed' => false],
-            );
-        }
+        $outcome = (string) $fact->outcome;
 
-        return $this->answer(
-            (string) $fact->outcome,
-            (string) $fact->outcome === ExpansionDimension::CAPPED
-                ? 'Residence is available under the condition this cell states, which this study needs to meet.'
-                : 'Residence is available through this entity form, which this study needs.',
-            (string) $fact->outcome === ExpansionDimension::CAPPED
-                ? 'الإقامة متاحة بالشرط الذي تذكره هذه الخانة، وعلى هذه الدراسة استيفاؤه.'
-                : 'الإقامة متاحة عبر هذا الشكل القانوني، وهو ما تحتاجه هذه الدراسة.',
-            ['residence_needed' => true, 'cap_percent' => $fact->cap_percent === null ? null : (string) $fact->cap_percent],
-        );
+        [$said, $saidAr] = match (true) {
+            ! $profile->residenceNeeded => [
+                'This study does not need residence, so this is shown and not applied.',
+                'لا تحتاج هذه الدراسة إلى إقامة، فيُعرض هذا ولا يُطبَّق.',
+            ],
+            $outcome === ExpansionDimension::NOT_PERMITTED => [
+                'Residence is not available through a company here, and this study needs it.',
+                'لا تتاح الإقامة هنا عن طريق شركة، وهذه الدراسة تحتاجها.',
+            ],
+            $outcome === ExpansionDimension::CAPPED => [
+                'Residence is available under the condition stated, which this study would have to meet.',
+                'الإقامة متاحة بالشرط المذكور، وعلى هذه الدراسة استيفاؤه.',
+            ],
+            default => [
+                'Residence is available through a company here, which this study needs.',
+                'الإقامة متاحة هنا عن طريق شركة، وهو ما تحتاجه هذه الدراسة.',
+            ],
+        };
+
+        return $this->answer($outcome, $said, $saidAr, [
+            'residence_needed' => $profile->residenceNeeded,
+            ...$profile->residenceNeeded ? ['cap_percent' => $fact->cap_percent === null ? null : (string) $fact->cap_percent] : [],
+        ]);
     }
 
     /**
-     * The statutory audit threshold against the turnover band and the headcount — R19.12.
+     * The size at which an audit becomes compulsory, against the expected turnover and headcount.
      *
-     * The band is the reason this cannot be a yes or a no. Nobody knows the turnover of a company
-     * that does not exist, so §19 asks for a band — and when the threshold falls inside it, the
-     * honest answer is that the question turns on where in the band the business lands. `capped`
-     * with the threshold stated is how that is said; answering `permitted` or `not_permitted` would
-     * be picking an end of the band and calling it the figure.
+     * Nobody knows the turnover of a company that does not exist, so a study states a band. Where
+     * the limit falls inside it the honest answer is that it depends on where in the band the
+     * company lands; answering yes or no would be picking an end of the band and calling it the
+     * figure.
      */
-    private function audit(ExpansionFact $fact, ExpansionProfile $profile, string $studyCurrency, ?CurrencyConverter $converter): array
+    private function audit(ExpansionFact $fact, ExpansionProfile $profile, string $studyCurrency, ?CurrencyConverter $converter, ?int $ratesOf): array
     {
+        if ((string) $fact->outcome === ExpansionDimension::NOT_PERMITTED) {
+            return $this->answer(
+                ExpansionDimension::NOT_PERMITTED,
+                'An audit is required here whatever the size of the company.',
+                'التدقيق مطلوب هنا أياً كان حجم الشركة.',
+            );
+        }
+
         $conditions = $fact->conditions();
         $threshold = $conditions['turnover_threshold'] ?? null;
         $headcountThreshold = $conditions['headcount_threshold'] ?? null;
@@ -257,8 +241,8 @@ final class ProfileOutcome
         if ($threshold === null && $headcountThreshold === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'No statutory audit threshold is researched here, so this study cannot be measured against one.',
-                'لا يوجد حدّ تدقيق نظامي مبحوث هنا، فلا يمكن قياس هذه الدراسة عليه.',
+                'Nobody has recorded the size at which an audit becomes compulsory here, so this study cannot be measured against it.',
+                'لم يُسجَّل الحجم الذي يصبح عنده التدقيق إلزامياً هنا، فلا يمكن قياس هذه الدراسة عليه.',
                 $basis,
             );
         }
@@ -268,8 +252,8 @@ final class ProfileOutcome
             && $profile->headcount >= (int) $headcountThreshold) {
             return $this->answer(
                 ExpansionDimension::NOT_PERMITTED,
-                'A headcount of '.$profile->headcount.' reaches the statutory threshold of '.$headcountThreshold.', so an audit is required.',
-                'عدد موظفين قدره '.$profile->headcount.' يبلغ الحدّ النظامي '.$headcountThreshold.'، فالتدقيق مطلوب.',
+                "The expected number of employees, {$profile->headcount}, reaches the limit of {$headcountThreshold}, so an audit is required.",
+                "عدد الموظفين المتوقع {$profile->headcount} يبلغ الحدّ {$headcountThreshold}، فالتدقيق مطلوب.",
                 $basis,
             );
         }
@@ -277,21 +261,21 @@ final class ProfileOutcome
         if ($threshold === null || $profile->turnoverBandLow === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'There is a threshold but this study states no turnover band to measure against it.',
-                'يوجد حدٌّ لكن هذه الدراسة لا تذكر نطاق إيرادات يُقاس عليه.',
+                'There is a limit, but this study does not say what turnover is expected.',
+                'يوجد حدٌّ، لكن هذه الدراسة لا تذكر الإيراد المتوقع.',
                 $basis,
             );
         }
 
         // The turnover is in the study's currency and the threshold is in the place's own. Set side
         // by side as bare numbers they would answer a question about neither.
-        $limit = $this->thresholdIn($studyCurrency, (string) $threshold, $fact, $converter);
+        $limit = $this->thresholdIn($studyCurrency, (string) $threshold, $fact, $converter, $ratesOf);
 
         if ($limit === null) {
             return $this->answer(
                 ExpansionDimension::UNKNOWN,
-                'The threshold is in '.($currency ?? 'a currency nobody recorded').' and the expected turnover in '.$studyCurrency.', with no exchange rate on file to compare them.',
-                'الحدّ بعملة '.($currency ?? 'لم تُسجَّل').' والإيرادات المتوقعة بعملة '.$studyCurrency.'، ولا يوجد سعر صرف مسجَّل للمقارنة بينهما.',
+                'The limit is in '.($currency ?? 'a currency nobody recorded').' and the expected turnover in '.$studyCurrency.', with no exchange rate on file to compare them.',
+                'الحدّ بعملة '.($currency ?? 'لم تُسجَّل').' والإيراد المتوقع بعملة '.$studyCurrency.'، ولا يوجد سعر صرف مسجَّل للمقارنة بينهما.',
                 $basis,
             );
         }
@@ -299,35 +283,51 @@ final class ProfileOutcome
         $basis['threshold_in_study_currency'] = $currency === $studyCurrency ? null : (string) $limit;
         $low = BigDecimal::of($profile->turnoverBandLow);
         $high = BigDecimal::of((string) $profile->turnoverBandHigh);
+        $written = (string) Figures::money((string) $threshold, $currency);
 
-        if ($low->isGreaterThanOrEqualTo($limit)) {
-            return $this->answer(
+        return match (true) {
+            $low->isGreaterThanOrEqualTo($limit) => $this->answer(
                 ExpansionDimension::NOT_PERMITTED,
-                'Even the low end of the expected turnover is at or above the threshold of '.$threshold.' '.$currency.', so an audit is required.',
-                'حتى الطرف الأدنى من الإيرادات المتوقعة يبلغ الحدّ '.$threshold.' '.$currency.' أو يتجاوزه، فالتدقيق مطلوب.',
+                "Even the lowest expected turnover reaches the limit of {$written}, so an audit is required.",
+                "حتى أدنى إيراد متوقع يبلغ الحدّ {$written}، فالتدقيق مطلوب.",
                 $basis,
-            );
-        }
-
-        if ($high->isLessThan($limit)) {
-            return $this->answer(
+            ),
+            $high->isLessThan($limit) => $this->answer(
                 ExpansionDimension::PERMITTED,
-                'The whole expected turnover band is below the threshold of '.$threshold.' '.$currency.', so no statutory audit is triggered by turnover.',
-                'نطاق الإيرادات المتوقعة كله دون الحدّ '.$threshold.' '.$currency.'، فلا يترتب تدقيق نظامي على الإيرادات.',
+                "The whole expected turnover is below the limit of {$written}, so its size does not call for an audit.",
+                "الإيراد المتوقع كله دون الحدّ {$written}، فلا يستدعي حجمه تدقيقاً.",
                 $basis,
-            );
-        }
+            ),
+            default => $this->answer(
+                ExpansionDimension::CAPPED,
+                "The limit of {$written} falls inside the expected turnover, so whether an audit is required depends on how much the company sells.",
+                "يقع الحدّ {$written} داخل نطاق الإيراد المتوقع، فوجوب التدقيق يتوقف على حجم المبيعات.",
+                $basis,
+            ),
+        };
+    }
 
-        return $this->answer(
-            ExpansionDimension::CAPPED,
-            'The threshold of '.$threshold.' '.$currency.' falls inside the expected turnover band, so whether an audit is required turns on where in that band the business lands.',
-            'يقع الحدّ '.$threshold.' '.$currency.' داخل نطاق الإيرادات المتوقعة، فوجوب التدقيق يتوقف على موضع المنشأة داخل ذلك النطاق.',
-            $basis,
-        );
+    /** A share as a person writes it: 49%, not 49.0000%. */
+    private static function percent(BigDecimal $share): string
+    {
+        return $share->strippedOfTrailingZeros().'%';
+    }
+
+    /**
+     * Activities in a sentence. A code written with underscores is read as the words in it.
+     *
+     * @param  list<string>  $activities
+     */
+    private static function named(array $activities, string $language): string
+    {
+        return implode($language === 'ar' ? '، ' : ', ', array_map(
+            static fn (string $activity): string => (string) Figures::name(str_replace('_', ' ', $activity)),
+            $activities,
+        ));
     }
 
     /** The threshold in the study's currency, on the day it was read, or null where no rate says. */
-    private function thresholdIn(string $studyCurrency, string $threshold, ExpansionFact $fact, ?CurrencyConverter $converter): ?BigDecimal
+    private function thresholdIn(string $studyCurrency, string $threshold, ExpansionFact $fact, ?CurrencyConverter $converter, ?int $ratesOf): ?BigDecimal
     {
         if ($fact->currency === null) {
             return null;
@@ -337,7 +337,7 @@ final class ProfileOutcome
             return $fact->currency === $studyCurrency
                 ? BigDecimal::of($threshold)
                 : ($converter ?? CurrencyConverter::make())
-                    ->convertRaw($threshold, (string) $fact->currency, $studyCurrency, $fact->as_of ?? CarbonImmutable::now())
+                    ->convertRaw($threshold, (string) $fact->currency, $studyCurrency, $fact->as_of ?? CarbonImmutable::now(), $ratesOf)
                     ->amount;
         } catch (\Throwable) {
             return null;

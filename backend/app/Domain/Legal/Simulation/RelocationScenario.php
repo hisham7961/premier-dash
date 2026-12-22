@@ -47,6 +47,7 @@ final class RelocationScenario implements ScenarioBlocks
                 'side' => $side,
                 'legal_entity_id' => (int) $entity->id,
                 'name' => (string) $entity->name,
+                'name_ar' => (string) ($entity->name_ar ?? $entity->name),
                 'jurisdiction_id' => (int) $entity->jurisdiction_id,
                 'reachable' => true,
                 'note' => null,
@@ -118,7 +119,7 @@ final class RelocationScenario implements ScenarioBlocks
         $answer['comparisons'][] = [
             'side' => $side,
             'title' => (string) $entity->name,
-            'title_ar' => (string) $entity->name,
+            'title_ar' => (string) ($entity->name_ar ?? $entity->name),
             ...ScenarioComparison::between(
                 ScenarioComparison::CHANGE,
                 ['key' => 'before', 'en' => 'Today', 'ar' => 'اليوم'],
@@ -147,9 +148,9 @@ final class RelocationScenario implements ScenarioBlocks
             $place,
             ScenarioEntries::INTERCOMPANY,
             'No approved rule here says what two companies of one group must document when one sells '
-                .'through the other on '.$run->asOf().'. Whether a report or a file is due is unknown.',
+                .'through the other. Whether a report or a file is due is unknown.',
             'لا توجد هنا قاعدة معتمدة تقول ما الذي توثّقه شركتان من مجموعة واحدة حين تبيع إحداهما عبر '
-                .'الأخرى في '.$run->asOf().'. وهل يلزم تقرير أو ملف أمرٌ غير معروف.',
+                .'الأخرى. وهل يلزم تقرير أو ملف أمرٌ غير معروف.',
             ScenarioEntries::INTERCOMPANY,
             $side,
         )];
@@ -162,6 +163,7 @@ final class RelocationScenario implements ScenarioBlocks
             'side' => $side,
             'legal_entity_id' => $entity === null ? null : (int) $entity->id,
             'name' => $entity === null ? null : (string) $entity->name,
+            'name_ar' => $entity === null ? null : (string) ($entity->name_ar ?? $entity->name),
             'jurisdiction_id' => null,
             'reachable' => false,
             'note' => $entity === null

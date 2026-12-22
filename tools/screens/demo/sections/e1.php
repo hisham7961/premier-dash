@@ -14,7 +14,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\CountryPack;
-use App\Models\ExpansionFact;
+use App\Models\Currency;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
@@ -291,32 +291,47 @@ return static function (LegalDemoWorld $world): void {
             throw new RuntimeException('documents: '.json_encode($stored, JSON_UNESCAPED_UNICODE));
         }
 
-        // ── Research on four places, each fact with its date ────────────────────────────────
-        $learned = function (Jurisdiction $place, string $dimension, string $said, string $saidAr, array $more = []) use ($day): void {
-            ExpansionFact::query()->create([
-                'jurisdiction_id' => $place->id, 'dimension' => $dimension, 'statement' => $said, 'statement_ar' => $saidAr,
-                'provenance' => 'observed', 'as_of' => $day(-120), 'recorded_at' => now(), 'recorded_by' => $this->owner->id, ...$more,
+        // ── What was found out about four places, each with its day and where it was read ───
+        $packs($this->dubai, 'company_formation', [
+            'formation.free_zone' => ['Rent a desk in the zone before the licence (example)', 'استئجار مكتب في المنطقة قبل الرخصة (مثال)', RuleOutcome::APPLICABILITY, [], null, null],
+        ]);
+
+        $learned = function (Jurisdiction $place, string $subject, string $said, string $saidAr, array $more = [], int $ago = 120) use ($day): void {
+            $this->call($this->owner, 'PUT', "/legal/jurisdictions/{$place->id}/research/{$subject}", [
+                'statement' => $said, 'statement_ar' => $saidAr, 'as_of' => $day(-$ago), 'provenance' => 'observed', 'needs_expert_verification' => false,
+                'source_locator' => 'Example fee schedule, page '.strlen($subject), ...$more,
             ]);
         };
-        $doubtful = ['provenance' => 'asserted', 'needs_expert_verification' => true];
+        $doubtful = ['provenance' => 'asserted', 'needs_expert_verification' => true, 'source_locator' => 'Said by an example agent on the phone'];
+        $supplies = ['activities' => ['medical_supplies_wholesale']];
+        $needs = static fn (string $said, string $saidAr, string ...$markets): array => ['statement' => $said, 'statement_ar' => $saidAr, 'markets' => $markets];
 
-        $learned($this->kuwait, 'formation_cost', 'A commercial licence, registration and a notary (example).', 'رخصة تجارية وقيد وتوثيق (مثال).', ['amount' => '1450', 'currency' => 'KWD', 'items' => [
+        $learned($this->kuwait, 'formation_cost', 'A commercial licence, registration and a notary (example).', 'رخصة تجارية وقيد وتوثيق (مثال).', ['zone' => 'mainland', 'items' => [
             ['label' => 'Commercial licence', 'label_ar' => 'الرخصة التجارية', 'amount' => '900', 'currency' => 'KWD', 'as_of' => $day(-120)],
             ['label' => 'Registration and notary', 'label_ar' => 'القيد والتوثيق', 'amount' => '550', 'currency' => 'KWD', 'as_of' => $day(-210)],
         ]]);
         $learned($this->kuwait, 'operating_and_renewal_costs', 'Yearly renewal of the licence and the chamber fee (example).', 'التجديد السنوي للرخصة ورسم الغرفة (مثال).', ['amount_low' => '600', 'amount_high' => '950', 'currency' => 'KWD']);
         $learned($this->kuwait, 'foreign_ownership', 'A foreign owner may hold up to 49% without a licence for more (example).', 'للمالك الأجنبي أن يملك حتى 49% دون ترخيص بما يزيد (مثال).', ['outcome' => 'capped', 'cap_percent' => '49']);
-        $learned($this->kuwait, 'permitted_activities', 'Wholesale of medical supplies is open to a trading company (example).', 'تجارة المستلزمات الطبية بالجملة متاحة لشركة تجارية (مثال).', ['outcome' => 'permitted']);
+        $learned($this->kuwait, 'permitted_activities', 'Wholesale of medical supplies is open to a trading company (example).', 'تجارة المستلزمات الطبية بالجملة متاحة لشركة تجارية (مثال).', ['outcome' => 'permitted', ...$supplies]);
         $learned($this->kuwait, 'audit_requirements', 'Every company files audited accounts (example).', 'تقدّم كل شركة حسابات مدققة (مثال).', ['outcome' => 'not_permitted']);
+        $learned($this->kuwait, 'residence', 'A partner may apply for residence through the company (example).', 'للشريك أن يطلب الإقامة عن طريق الشركة (مثال).', ['outcome' => 'permitted']);
+        $learned($this->kuwait, 'import_export', 'An importer is registered with customs before the first shipment (example).', 'يُقيَّد المستورد لدى الجمارك قبل أول شحنة (مثال).', ['requirements' => [
+            $needs('An importer\'s card, renewed every year.', 'بطاقة مستورد تُجدَّد كل سنة.'), $needs('A certificate of origin on every shipment.', 'شهادة منشأ مع كل شحنة.', 'IQ'),
+            $needs('A label in the language of the market.', 'ملصق بلغة السوق.', 'TR', 'IR'),
+        ]]);
 
-        $learned($this->dubai, 'formation_cost', 'A free-zone package with one visa (example).', 'باقة منطقة حرة بتأشيرة واحدة (مثال).', ['amount_low' => '14000', 'amount_high' => '22000', 'currency' => 'AED', 'as_of' => $day(-40)]);
-        $learned($this->dubai, 'operating_and_renewal_costs', 'Licence renewal and a flexible desk (example).', 'تجديد الرخصة ومكتب مرن (مثال).', ['amount' => '15500', 'currency' => 'AED', 'as_of' => $day(-40)]);
-        $learned($this->dubai, 'foreign_ownership', 'A foreign owner may hold all of a free-zone company (example).', 'للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة (مثال).', ['outcome' => 'permitted', 'as_of' => $day(-40)]);
-        $learned($this->dubai, 'permitted_activities', 'Medical supplies need the health authority\'s consent first (example).', 'تحتاج المستلزمات الطبية إلى موافقة الجهة الصحية أولاً (مثال).', ['outcome' => 'unknown', ...$doubtful]);
-        $learned($this->dubai, 'banking', 'Opening an account took two to three months for similar companies (example).', 'استغرق فتح الحساب شهرين إلى ثلاثة لشركات مماثلة (مثال).', $doubtful);
+        $learned($this->dubai, 'formation_cost', 'A free-zone package with one visa (example).', 'باقة منطقة حرة بتأشيرة واحدة (مثال).', ['zone' => 'free_zone', 'amount_low' => '14000', 'amount_high' => '22000', 'currency' => 'AED'], 40);
+        $learned($this->dubai, 'operating_and_renewal_costs', 'Licence renewal and a flexible desk (example).', 'تجديد الرخصة ومكتب مرن (مثال).', ['amount' => '15500', 'currency' => 'AED'], 40);
+        $learned($this->dubai, 'foreign_ownership', 'A foreign owner may hold all of a free-zone company (example).', 'للمالك الأجنبي أن يملك شركة المنطقة الحرة كاملة (مثال).', ['outcome' => 'permitted'], 40);
+        $learned($this->dubai, 'permitted_activities', 'Medical supplies need the health authority\'s consent first (example).', 'تحتاج المستلزمات الطبية إلى موافقة الجهة الصحية أولاً (مثال).', ['outcome' => 'unknown', ...$supplies, ...$doubtful], 40);
+        $learned($this->dubai, 'audit_requirements', 'An audit is owed from a turnover of 3 million dirhams (example).', 'يجب التدقيق ابتداءً من إيراد 3 ملايين درهم (مثال).', ['outcome' => 'permitted', 'turnover_threshold' => '3000000', 'currency' => 'AED'], 40);
+        $learned($this->dubai, 'banking', 'Opening an account took two to three months for similar companies (example).', 'استغرق فتح الحساب شهرين إلى ثلاثة لشركات مماثلة (مثال).', $doubtful, 40);
 
         $learned($oman, 'formation_cost', 'Registration, a licence and a chamber fee (example).', 'قيد ورخصة ورسم غرفة (مثال).', ['amount' => '780', 'currency' => 'KWD', ...$doubtful]);
-        $learned($oman, 'foreign_ownership', 'Full foreign ownership is open in most activities (example).', 'الملكية الأجنبية الكاملة متاحة في معظم الأنشطة (مثال).', ['outcome' => 'permitted', ...$doubtful]);
+        // The agent quotes in a currency no rate is on file for, so one cost cannot be converted.
+        Currency::query()->firstOrCreate(['code' => 'GBP'], ['name' => 'GBP', 'symbol' => 'GBP', 'decimal_places' => 2, 'is_active' => true]);
+        cache()->forget('currency_codes');
+        $learned($this->dubai, 'dissolution', 'Closing the company through an agent, about two months (example).', 'إغلاق الشركة عن طريق وكيل، نحو شهرين (مثال).', ['amount' => '1900', 'currency' => 'GBP', ...$doubtful], 40);
 
         $question = [
             'title' => 'Where to open the second medical supplies company', 'title_ar' => 'أين تُفتح الشركة الثانية للمستلزمات الطبية',
@@ -334,7 +349,12 @@ return static function (LegalDemoWorld $world): void {
         ]);
         $this->call($this->owner, 'POST', '/legal/expansion-studies', [
             ...$question, 'title' => 'A distribution company for the Levant', 'title_ar' => 'شركة توزيع لبلاد الشام',
-            'legal_entity_id' => $this->entities['planned']->id, 'jurisdiction_ids' => [$this->emirates->id, $iraq->id],
+            'legal_entity_id' => $this->entities['planned']->id, 'jurisdiction_ids' => [$oman->id, $iraq->id],
+        ]);
+        $this->call($this->owner, 'POST', "/legal/entities/{$trading}/facts", ['fact_key' => 'employee_count', 'value' => ['count' => 14], 'provenance' => 'observed', 'effective_from' => $day(-200)]);
+        $this->call($this->owner, 'POST', '/legal/expansion-studies', [
+            ...$question, 'title' => 'Moving the trading company\'s warehouse to Dubai', 'title_ar' => 'نقل مستودع شركة التجارة إلى دبي',
+            'legal_entity_id' => $trading, 'jurisdiction_ids' => [$this->kuwait->id, $this->dubai->id],
         ]);
 
         // ── Planning scenarios ──────────────────────────────────────────────────────────────

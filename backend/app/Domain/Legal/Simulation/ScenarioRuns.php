@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use App\Models\WhatIfScenario;
 use App\Models\WhatIfScenarioRun;
@@ -32,12 +33,19 @@ final class ScenarioRuns
     ];
 
     /**
+     * Every rule that governed is kept, so that the run can be worked out again from the same set.
+     * The ones the answer actually read are named apart: they are what it rested on.
+     *
      * @param  array<string, mixed>  $rules  as `GoverningRules::kept()` gives them
+     * @param  list<LegalRuleVersion>  $consulted
      * @param  array<string, mixed>  $readings  as `ScenarioRecord::all()` gives them
      * @param  array<string, mixed>  $answer
      */
-    public function keep(WhatIfScenario $scenario, User $runner, array $rules, array $readings, array $answer): WhatIfScenarioRun
+    public function keep(WhatIfScenario $scenario, User $runner, array $rules, array $consulted, array $readings, array $answer): WhatIfScenarioRun
     {
+        $rules['consulted'] = array_map(static fn (LegalRuleVersion $version): int => (int) $version->id, $consulted);
+        sort($rules['consulted']);
+
         $question = self::questionOf($scenario);
         $grants = self::grantsOf($runner);
         $digest = self::digestOf($answer);
@@ -117,6 +125,9 @@ final class ScenarioRuns
     /** @return array<string, mixed> */
     public function present(WhatIfScenarioRun $run): array
     {
+        $versions = $run->rules['versions'] ?? [];
+        $consulted = $run->rules['consulted'] ?? array_column($versions, 'id');
+
         return [
             'id' => (int) $run->id,
             'first_ran_at' => $run->first_ran_at?->toJSON(),
@@ -125,7 +136,7 @@ final class ScenarioRuns
             'as_of' => $run->question['legal_definition']['as_of'] ?? null,
             'rule_versions' => array_map(
                 static fn (array $kept): array => array_diff_key($kept, ['digest' => true]),
-                $run->rules['versions'] ?? [],
+                array_values(array_filter($versions, static fn (array $kept): bool => in_array($kept['id'], $consulted, true))),
             ),
             'answer_digest' => $run->answer_digest,
         ];

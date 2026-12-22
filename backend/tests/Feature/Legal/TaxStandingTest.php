@@ -200,7 +200,7 @@ final class TaxStandingTest extends TestCase
         ])->assertUnprocessable()->json();
 
         self::assertSame(['the_supplier_is_not_in_these_books'], $refused['problems']);
-        self::assertNotSame('', $refused['reasons'][0]['text_ar']);
+        self::assertStringContainsString('المورّد', $refused['details'][0]['ar']);
         self::assertSame(0, CrossBorderDetermination::query()->withoutLegalEntityScope()->count());
     }
 

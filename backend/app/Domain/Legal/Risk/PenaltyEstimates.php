@@ -7,9 +7,9 @@ namespace App\Domain\Legal\Risk;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleCitation;
 use App\Domain\Legal\Rules\RuleOutcome;
-use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Legal\Simulation\SuppositionName;
 use App\Domain\Money\Money;
@@ -44,7 +44,7 @@ final class PenaltyEstimates
     private const WORKING = ['base', 'base_currency', 'late_from', 'late_until', 'days_late', 'times', 'periods', 'reached_the_cap'];
 
     public function __construct(
-        private readonly RulesInForce $rules,
+        private readonly LawOfAPlace $rules,
         private readonly RiskRegister $register,
     ) {}
 
@@ -292,7 +292,7 @@ final class PenaltyEstimates
         );
 
         if ($governs === []) {
-            return [(int) $version->packVersion?->pack?->jurisdiction_id === (int) $risk->jurisdiction_id
+            return [in_array((int) $version->packVersion?->pack?->jurisdiction_id, LawOfAPlace::reaching((int) $risk->jurisdiction_id), true)
                 ? 'not_in_force_on:'.$on->toDateString()
                 : 'another_jurisdictions_rule'];
         }

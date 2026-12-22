@@ -102,7 +102,9 @@ final class DocumentPrivilegeTest extends TestCase
         $this->actingAs($counsel)->postJson($mark, ['reason' => 'again'])->assertStatus(422)->assertJsonPath('problems', ['already_privileged']);
 
         $ofCase = '/api/v1/legal/entities/'.$this->company()->id.'/cases/'.$case->id.'/privileged-documents';
-        self::assertSame([(int) $advice->id], $this->actingAs($counsel)->getJson($ofCase)->assertOk()->json('data.*.id'));
+        $papers = $this->actingAs($counsel)->getJson($ofCase)->assertOk();
+        self::assertSame([(int) $advice->id], $papers->json('data.*.id'));
+        self::assertSame(DocumentCategory::labels()[(string) $advice->classification]['ar'], $papers->json('data.0.classification_label_ar'));
         $this->actingAs($this->clerk())->getJson($ofCase)->assertForbidden();
 
         $lift = $this->url('/'.$advice->id.'/privilege-lift');

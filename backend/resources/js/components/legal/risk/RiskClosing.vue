@@ -12,7 +12,7 @@ import UiButton from '../../UiButton.vue';
 import { legal, risks as api } from '../../../api/endpoints.js';
 import { useAct } from '../../../composables/useAct.js';
 import { formatDate, formatDateTime, formatList } from '../../../lib/format.js';
-import { choices } from '../../../lib/legalRisk.js';
+import { choices, nameIn } from '../../../lib/legalRisk.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -41,12 +41,12 @@ const missing = computed(() => {
 
 const sentence = computed(() => {
     const { state, close_as: as, asked_by: by, asked_at: at, decided_by: judge, decided_at: judged, expires_at: until } = closure.value;
-    const asked = { by: by ?? t('legal.risk.closingWords.somebody'), date: on(at), as: as ? named(as) : '' };
+    const asked = { by: by ? nameIn(by) : t('legal.risk.closingWords.somebody'), date: on(at), as: as ? named(as) : '' };
 
     if (state === 'closed') return t('legal.risk.closingWords.closed', { as: named(props.risk.remediation_state), date: formatDate(props.risk.closed_at, locale.value) });
     if (state === 'waiting') return t('legal.risk.closingWords.waiting', asked);
-    if (state === 'approved') return t('legal.risk.closingWords.approved', { by: judge, date: on(judged), until: until ? on(until) : '' });
-    if (state === 'refused') return t('legal.risk.closingWords.refused', { by: judge, date: on(judged) });
+    if (state === 'approved') return t('legal.risk.closingWords.approved', { by: nameIn(judge), date: on(judged), until: until ? on(until) : '' });
+    if (state === 'refused') return t('legal.risk.closingWords.refused', { by: nameIn(judge), date: on(judged) });
     if (state === 'lapsed') return t('legal.risk.closingWords.lapsed');
 
     return t('legal.risk.closingWords.notAsked');

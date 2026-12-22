@@ -6,7 +6,7 @@ import { risks as api } from '../../../api/endpoints.js';
 import { useLegalEntity } from '../../../composables/useLegalScope.js';
 import { useResource } from '../../../composables/useResource.js';
 import { placeOptions } from '../../../lib/legalPlaces.js';
-import { choices, today } from '../../../lib/legalRisk.js';
+import { choices, EVIDENCE_KINDS, LIKELIHOODS, SEVERITIES, SOURCES, today } from '../../../lib/legalRisk.js';
 import { useAuthStore } from '../../../stores/auth.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -29,9 +29,9 @@ watch(() => props.open, (open) => {
 const fields = computed(() => [
     { key: 'title', type: 'both', label: t('legal.risk.form.title'), required: true },
     { key: 'description', type: 'bothLong', label: t('legal.risk.form.description'), required: true },
-    { key: 'severity', type: 'choice', label: t('legal.risk.form.severity'), options: choices(['critical', 'high', 'medium', 'low', 'none'], t, 'legal.risk.severity'), required: true },
-    { key: 'likelihood', type: 'choice', label: t('legal.risk.form.likelihood'), options: choices(['almost_certain', 'likely', 'possible', 'unlikely', 'rare'], t, 'legal.risk.likelihood'), required: true },
-    { key: 'provenance', type: 'choice', label: t('legal.risk.form.source'), options: choices(['observed', 'asserted', 'verified'], t, 'legal.risk.source'), start: 'observed', required: true },
+    { key: 'severity', type: 'choice', label: t('legal.risk.form.severity'), options: choices(SEVERITIES, t, 'legal.risk.severity'), required: true },
+    { key: 'likelihood', type: 'choice', label: t('legal.risk.form.likelihood'), options: choices(LIKELIHOODS, t, 'legal.risk.likelihood'), required: true },
+    { key: 'provenance', type: 'choice', label: t('legal.risk.form.source'), options: choices(SOURCES, t, 'legal.risk.source'), start: 'observed', required: true },
     { key: 'confidence', type: 'share', label: t('legal.risk.confidenceLabel'), hint: t('legal.risk.form.confidenceHint') },
     { key: 'jurisdiction_id', type: 'choice', label: t('legal.risk.place'), options: placeOptions(places.data.value?.data, locale.value) },
     { key: 'responsible_user_id', type: 'choice', label: t('legal.risk.form.responsible'), options: (people.data.value?.data ?? []).map(({ id, name }) => ({ value: id, label: name })), placeholder: t('legal.risk.unassigned') },
@@ -40,7 +40,7 @@ const fields = computed(() => [
     { key: 'penalty_basis', type: 'choice', label: t('legal.risk.form.amountKnown'), options: choices(['actual', 'confirmed', 'assumed'], t, 'legal.risk.penaltyBasis'), placeholder: t('legal.risk.form.noAmountYet'), hint: t('legal.risk.form.amountHint') },
     { key: 'penalty_amount', type: 'money', label: t('legal.risk.penalty'), currency: 'penalty_currency', startCurrency: auth.reportingCurrency, required: true, when: (values) => values.penalty_basis !== '' },
     { key: 'remediation_plan', type: 'long', label: t('legal.risk.form.plan') },
-    { key: 'required_closure_documents', type: 'several', label: t('legal.risk.form.neededToClose'), options: choices(['document', 'transaction', 'filing_receipt', 'correspondence', 'calculation', 'external_reference'], t, 'legal.risk.evidenceKind') },
+    { key: 'required_closure_documents', type: 'several', label: t('legal.risk.form.neededToClose'), options: choices(EVIDENCE_KINDS, t, 'legal.risk.evidenceKind') },
 ]);
 </script>
 

@@ -190,6 +190,41 @@ final class ScenarioTypesTest extends TestCase
         self::assertStringContainsString('is unknown', $silent['note']);
     }
 
+    /** Two shapes of one business turn on the business: on its rates, and on no box of goods. */
+    #[Test]
+    public function what_goods_are_charged_at_a_border_does_not_leave_a_choice_of_shape_open(): void
+    {
+        $code = fn (string $value): array => [
+            ['compare' => ['input' => 'classification_code', 'op' => '=', 'value' => $value]],
+            ['classification_code' => $this->supplied('string')],
+        ];
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.duty.dressings' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], ...$code('3005.90')],
+            'customs.duty.zone' => [
+                RuleOutcome::RATE, ['rate' => '0', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'],
+                ['compare' => ['input' => 'entity_form', 'op' => '=', 'value' => 'FZE']],
+                ['entity_form' => $this->supplied('string')],
+            ],
+        ]);
+        $this->pack($this->here, 'corporate_tax', [
+            'corporate_tax.small' => [
+                RuleOutcome::RATE, ['rate' => '0', 'unit' => 'percent', 'tax' => 'corporate_income', 'basis' => 'taxable_profit'],
+                ['compare' => ['input' => 'headcount', 'op' => '<', 'value' => 10]],
+                ['headcount' => $this->supplied('integer')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_BRANCH, ['jurisdiction_ids' => [$this->here->id]]);
+        $rows = array_column($answer['comparisons'][0]['rows'], 'effect', 'rule_key');
+
+        self::assertArrayNotHasKey('customs.duty.dressings', $rows);
+        self::assertSame(ScenarioComparison::NOT_SETTLED, $rows['customs.duty.zone'], 'a charge that reads the form of the company is about the company');
+
+        // Everything left open is a question its author can answer.
+        self::assertSame(ScenarioComparison::NOT_SETTLED, $rows['corporate_tax.small']);
+        self::assertEqualsCanonicalizing(['entity_form', 'headcount'], array_column($answer['open_questions'], 'input'));
+    }
+
     // ─────────────────────── another activity and another legal form ──────────────────────────
 
     #[Test]
@@ -206,12 +241,24 @@ final class ScenarioTypesTest extends TestCase
                 ['any_in' => ['input' => 'activity_codes', 'values' => ['clinic', 'pharmacy']]],
                 ['activity_codes' => $this->supplied('string', ['reads' => 'set'])],
             ],
+            'licence.renewal' => [RuleOutcome::FILING_REQUIREMENT, ['form' => 'EXAMPLE-RENEWAL', 'frequency' => 'year']],
+        ]);
+        $books = $this->pack($this->here, 'accounting_and_audit', [
+            'accounting.books' => [RuleOutcome::RECORD_KEEPING, ['years' => 5]],
         ]);
 
         $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_ACTIVITY, [
             'jurisdiction_ids' => [$this->here->id],
             'activity_codes' => ['food_trading', 'astrology'],
         ]);
+
+        // Owed for holding a licence at all, so it is on the list and is not put down to the activity.
+        self::assertNull($this->lineOf($answer['legal_impact'], $licences['licence.renewal'])['because_of']);
+
+        // Owed by every business here whatever it does, so adding an activity says nothing about it.
+        self::assertNotContains($books['accounting.books'], array_column([...$answer['legal_impact'], ...$answer['ruled_out']], 'rule_version_id'));
+        self::assertSame('1 duty would come with it', $answer['headline']['statement']);
+        self::assertSame(['No approved rule names the activity astrology.', '1 duty is owed whatever the activity.'], array_column($answer['headline']['also'], 'en'));
 
         $food = $this->lineOf($answer['legal_impact'], $licences['licence.food']);
         self::assertSame('yes', $food['applies']);
@@ -282,6 +329,11 @@ final class ScenarioTypesTest extends TestCase
             'vat.standard' => [RuleOutcome::RATE, ['rate' => '7', 'unit' => 'percent', 'tax' => 'vat']],
         ]);
 
+        // What importing them is charged is another tax on another value, and does not contest it.
+        $this->pack($this->here, 'customs_and_trade', [
+            'customs.import_tax' => [RuleOutcome::RATE, ['rate' => '3', 'unit' => 'percent', 'tax' => 'vat', 'basis' => 'customs_value_plus_duty']],
+        ]);
+
         $planner = $this->planner($this->companyIds);
         $answer = $this->answered($planner, LegalScenarioType::NEW_MARKET, [
             'jurisdiction_ids' => [$this->here->id, $this->nowhere->id],
@@ -344,6 +396,176 @@ final class ScenarioTypesTest extends TestCase
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $unsaid['tax']['liability']['reason']);
         self::assertSame(['customer_is_a_business'], array_column($unsaid['open_questions'], 'input'));
         self::assertTrue($unsaid['open_questions'][0]['answerable']);
+    }
+
+    #[Test]
+    public function a_question_offers_the_answers_its_rules_would_understand(): void
+    {
+        $this->pack($this->here, 'licensing', [
+            'formation.register' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'entity_form', 'values' => ['free_zone_company', 'mainland_company']]],
+                ['entity_form' => $this->supplied('string')],
+            ],
+            'formation.minutes' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'entity_form', 'values' => ['mainland_company', 'partnership']]],
+                ['entity_form' => $this->supplied('string')],
+            ],
+            'formation.branch' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'branch']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.board' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'headcount', 'op' => '>=', 'value' => 5]],
+                ['headcount' => $this->supplied('integer')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
+            'jurisdiction_ids' => [$this->here->id],
+            'supply_country' => 'KW',
+            'product_kind' => 'service',
+        ]);
+        $asked = array_column($answer['open_questions'], null, 'input');
+
+        // Codes of the law: what the rules compare with, each once. Another may still be typed.
+        self::assertSame(['free_zone_company', 'mainland_company', 'partnership'], $asked['entity_form']['suggested']);
+        self::assertSame([], $asked['entity_form']['values']);
+
+        // Words of this platform: all of them, although the rule names only one, because "not a
+        // branch" is an answer too.
+        self::assertSame(['branch', 'subsidiary'], array_column($asked['establishment_kind']['values'], 'value'));
+        self::assertSame(['فرع', 'شركة مستقلة'], array_column($asked['establishment_kind']['values'], 'ar'));
+        self::assertSame([], $asked['establishment_kind']['suggested']);
+
+        // A size a rule turns on is a limit, and offering it as the answer would invite the author to
+        // state the limit as their own figure.
+        self::assertSame([], $asked['headcount']['suggested']);
+
+        $supposed = array_column($answer['assumptions'], null, 'input');
+        self::assertSame(['Kuwait', 'الكويت'], [$supposed['supply_country']['says'], $supposed['supply_country']['says_ar']]);
+        self::assertSame(['A service', 'خدمة'], [$supposed['product_kind']['says'], $supposed['product_kind']['says_ar']]);
+    }
+
+    #[Test]
+    public function a_rule_about_another_subject_asks_nothing_and_does_not_hold_the_plan(): void
+    {
+        $asks = static fn (string $input): array => ['compare' => ['input' => $input, 'op' => '=', 'value' => 'x']];
+        $rules = [
+            ...$this->pack($this->here, 'payroll_and_social', [
+                'payroll.register' => [RuleOutcome::APPLICABILITY, [], $asks('kind_of_work'), ['kind_of_work' => $this->supplied('string')]],
+                'payroll.employer' => [RuleOutcome::RATE, ['rate' => '10', 'unit' => 'percent', 'tax' => 'payroll', 'basis' => 'employer_salary']],
+            ]),
+            ...$this->pack($this->here, 'company_formation', [
+                'formation.register' => [RuleOutcome::APPLICABILITY, [], $asks('entity_form'), ['entity_form' => $this->supplied('string')]],
+            ]),
+            ...$this->pack($this->here, 'customs_and_trade', [
+                'customs.duty' => [RuleOutcome::RATE, ['rate' => '5', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], $asks('classification_code'), ['classification_code' => $this->supplied('string')]],
+            ]),
+        ];
+
+        $reader = $this->planner($this->companyIds);
+        $scenario = $this->saved($reader, LegalScenarioType::HIRING, [
+            'jurisdiction_ids' => [$this->here->id], 'currency' => 'AED',
+            'salary_bands' => [['headcount' => 2, 'annual_salary' => '60000']],
+        ]);
+        $outcome = $this->outcomeOf($reader, $scenario);
+
+        // What a company is called in the register, and what a parcel is called at the border, are
+        // not asked of somebody who is thinking of hiring.
+        self::assertSame(['kind_of_work'], array_column($outcome['data']['open_questions'], 'input'));
+
+        // Nor would a change to either of those rules stop the plan from being read again.
+        $rested = array_column($outcome['meta']['run']['rule_versions'], 'id');
+        self::assertEqualsCanonicalizing([(int) $rules['payroll.register']->id, (int) $rules['payroll.employer']->id], $rested);
+        self::assertEqualsCanonicalizing($rested, $outcome['meta']['scenario']['pinned_rule_versions']);
+    }
+
+    #[Test]
+    public function a_penalty_that_names_no_duty_is_not_the_price_of_missing_one(): void
+    {
+        $rules = [
+            ...$this->pack($this->here, 'licensing', [
+                'licence.trade' => [RuleOutcome::APPLICABILITY, []],
+                'licence.late' => [RuleOutcome::PENALTY, ['amount' => '250', 'unit' => 'currency:AED']],
+            ]),
+            ...$this->pack($this->here, 'company_formation', ['formation.minutes' => [RuleOutcome::APPLICABILITY, []]]),
+            ...$this->pack($this->here, 'penalties', [
+                'penalty.late_return' => [RuleOutcome::PENALTY, ['amount' => '100', 'unit' => 'currency:AED', 'per' => 'month', 'cap' => '1200']],
+            ]),
+        ];
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_ENTITY, [
+            'jurisdiction_ids' => [$this->here->id], 'entity_form' => 'WLL',
+        ]);
+        $risks = array_column($answer['risks'], null, 'topic');
+
+        // Priced by the rule filed under its own subject, and by no other.
+        self::assertSame('250.00', $risks['licensing']['potential_penalty']['value']);
+        self::assertSame([(int) $rules['licence.late']->id], array_column($risks['licensing']['penalties'], 'rule_version_id'));
+
+        // Nothing prices this one, and a penalty for late returns is not offered in its place.
+        self::assertSame('no_legal_coverage', $risks['company_formation']['potential_penalty']['reason']);
+        self::assertSame([], $risks['company_formation']['penalties']);
+
+        // It is stated all the same, once, in the rule's own terms.
+        self::assertCount(1, $answer['penalties_naming_no_duty']);
+        $general = $answer['penalties_naming_no_duty'][0];
+        self::assertSame((int) $rules['penalty.late_return']->id, $general['rule_version_id']);
+        self::assertSame(['100.00', 'month', '1200.00'], [$general['terms']['amount_figure']['value'], $general['terms']['per'], $general['terms']['cap_figure']['value']]);
+    }
+
+    #[Test]
+    public function what_the_author_answers_is_said_back_as_theirs_and_is_a_question_no_longer(): void
+    {
+        $rules = $this->pack($this->here, 'licensing', [
+            'formation.branch' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'branch']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.name' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'establishment_kind', 'op' => '=', 'value' => 'subsidiary']],
+                ['establishment_kind' => $this->supplied('string')],
+            ],
+            'formation.passport' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['in' => ['input' => 'manager_country', 'values' => ['LB', 'JO']]],
+                ['manager_country' => ['type' => 'country_code', 'source' => 'supplied', 'label' => 'Country of the manager', 'label_ar' => 'دولة المدير']],
+            ],
+            'formation.seal' => [
+                RuleOutcome::APPLICABILITY, [],
+                ['compare' => ['input' => 'has_a_seal', 'op' => '=', 'value' => true]],
+                ['has_a_seal' => $this->supplied('boolean')],
+            ],
+        ]);
+
+        $answer = $this->answered($this->planner($this->companyIds), LegalScenarioType::NEW_MARKET, [
+            'jurisdiction_ids' => [$this->here->id],
+            'answers' => ['establishment_kind' => 'branch', 'manager_country' => 'LB', 'has_a_seal' => false, 'colour_of_the_door' => 'blue'],
+        ]);
+        $said = array_column($answer['answered'], null, 'input');
+
+        self::assertSame([], $answer['open_questions']);
+        self::assertSame(['colour_of_the_door'], $answer['answers_nobody_asked_for']);
+        self::assertEqualsCanonicalizing(['establishment_kind', 'manager_country', 'has_a_seal'], array_keys($said));
+
+        self::assertSame(['branch', 'Branch', 'فرع'], [$said['establishment_kind']['value'], $said['establishment_kind']['says'], $said['establishment_kind']['says_ar']]);
+        self::assertSame(['Branch or separate company', 'فرع أم شركة مستقلة'], [$said['establishment_kind']['label'], $said['establishment_kind']['label_ar']]);
+        self::assertSame(['Country of the manager', 'Lebanon', 'لبنان'], [$said['manager_country']['label'], $said['manager_country']['says'], $said['manager_country']['says_ar']]);
+
+        // "No" is an answer, and it has no words of its own to be given.
+        self::assertSame([false, null], [$said['has_a_seal']['value'], $said['has_a_seal']['says']]);
+
+        // Two rules asked the first one, and it is still one answer.
+        self::assertEqualsCanonicalizing(
+            [(int) $rules['formation.branch']->id, (int) $rules['formation.name']->id],
+            array_column($said['establishment_kind']['asked_by'], 'rule_version_id'),
+        );
     }
 
     // ───────────────────────────────────── importing ──────────────────────────────────────────

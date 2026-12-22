@@ -7,8 +7,11 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxType;
+use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
+use Closure;
 
 /**
  * Which approved rate a supposed situation falls under, and what it comes to.
@@ -22,6 +25,30 @@ final class ScenarioRates
 {
     /** No approved rule of this tax exists here at all, which is not the same as none applying. */
     public const NOBODY_WROTE_ONE = 'no_rate_rule';
+
+    /**
+     * The rate rules of these taxes put to a situation. No other rate is read, so a duty on goods
+     * asks nothing of somebody who is thinking of hiring.
+     *
+     * @param  list<string>  $taxes
+     * @param  (Closure(LegalRuleVersion): bool)|null  $about  which of them, where it is not every one
+     * @return list<RuleReading>
+     */
+    public static function read(
+        ScenarioRun $run,
+        int $place,
+        array $taxes,
+        Supposition $supposition,
+        ?LegalEntity $entity = null,
+        bool $asks = true,
+        ?Closure $about = null,
+    ): array {
+        return $run->read($place, [RuleOutcome::RATE], $supposition, $entity, $asks, static fn (LegalRuleVersion $version): bool => in_array(
+            TaxType::of(is_array($version->outcome) ? $version->outcome : [], (string) $version->rule?->key),
+            $taxes,
+            true,
+        ) && ($about === null || $about($version)));
+    }
 
     /**
      * The percentage rates of one tax among these readings.
@@ -112,12 +139,12 @@ final class ScenarioRates
      *
      * @return array{0: string, 1: string}
      */
-    public static function whyNone(string $status, string $taxEn, string $taxAr, string $asOf, int $applying = 0): array
+    public static function whyNone(string $status, string $taxEn, string $taxAr, int $applying = 0): array
     {
         return match ($status) {
             self::NOBODY_WROTE_ONE => [
-                'No approved rule states a rate of '.$taxEn.' here on '.$asOf.'. It is unknown, which is not nought.',
-                'لا توجد هنا قاعدة معتمدة تنصّ على نسبة '.$taxAr.' في '.$asOf.'. وهي غير معروفة، وهذا ليس صفراً.',
+                'No approved rule states a rate of '.$taxEn.' here. It is unknown, which is not nought.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على نسبة '.$taxAr.'. وهي غير معروفة، وهذا ليس صفراً.',
             ],
             RateDecision::NO_RULE_APPLIES => [
                 'Approved rules state rates of '.$taxEn.' here, and none of them covers what this scenario supposes. That is not a rate of nought.',

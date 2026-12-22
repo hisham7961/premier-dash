@@ -421,10 +421,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if (! is_string($raw) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw) !== 1) {
             return [null, [self::problem(
                 'a_scenario_names_no_date',
-                'This scenario does not say which date its rules are read on, so there is no answer '
-                    .'it can be given. Every legal consequence rests on the rules in force on a day.',
-                'لا يذكر هذا السيناريو التاريخ الذي تُقرأ عليه قواعده، فلا جواب يمكن أن يُعطى له. '
-                    .'فكل أثر قانوني يقوم على القواعد النافذة في يوم بعينه.',
+                'Say on which day the rules are read. The answer rests on the rules in force on that day.',
+                'اذكر اليوم الذي تُقرأ فيه القواعد. فالجواب يقوم على القواعد النافذة في ذلك اليوم.',
             )]];
         }
 
@@ -437,8 +435,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if ($parsed === null || $parsed->toDateString() !== $raw) {
             return [null, [self::problem(
                 'a_scenario_date_is_not_a_date',
-                'The stored date "'.$raw.'" is not a date in the calendar.',
-                'التاريخ المحفوظ «'.$raw.'» ليس تاريخاً في التقويم.',
+                'The day the rules are read on, "'.$raw.'", is not a date in the calendar.',
+                'اليوم الذي تُقرأ فيه القواعد «'.$raw.'» ليس تاريخاً في التقويم.',
             )]];
         }
 
@@ -456,8 +454,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if (! is_array($raw)) {
             return [[], [self::problem(
                 'the_jurisdictions_are_not_readable',
-                'The stored jurisdictions of this scenario are not readable.',
-                'الولايات القضائية المحفوظة لهذا السيناريو غير قابلة للقراءة.',
+                'The places this scenario asks about cannot be read.',
+                'يتعذّر قراءة الأماكن التي يسأل عنها هذا السيناريو.',
             )]];
         }
 
@@ -476,9 +474,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if ($ids === []) {
             return [[], [self::problem(
                 'a_scenario_names_no_jurisdiction',
-                'This scenario names no jurisdiction, so there is no law for it to be answered '
-                    .'under.',
-                'لا يسمّي هذا السيناريو ولاية قضائية، فلا قانون يُجاب بموجبه.',
+                'Choose at least one place. Without one there are no rules to answer from.',
+                'اختر مكاناً واحداً على الأقل. فبدونه لا قواعد يُجاب منها.',
             )]];
         }
 
@@ -504,8 +501,8 @@ final class LegalScenarioDefinition implements JsonSerializable
                 if ($required) {
                     $problems[] = self::problem(
                         'a_required_input_is_missing',
-                        'This scenario needs "'.($labels[$name]['en'] ?? $name).'" and does not carry it.',
-                        'يلزم هذا السيناريو «'.($labels[$name]['ar'] ?? $name).'» ولا يحمله.',
+                        '"'.($labels[$name]['en'] ?? $name).'" has to be filled in.',
+                        'يلزم ملء «'.($labels[$name]['ar'] ?? $name).'».',
                     );
                 }
 
@@ -526,8 +523,8 @@ final class LegalScenarioDefinition implements JsonSerializable
         if (array_intersect(self::MONEY, array_keys($inputs)) !== [] && ! isset($inputs['currency'])) {
             $problems[] = self::problem(
                 'an_amount_has_no_currency',
-                'This scenario states an amount and no currency, so it cannot be set against a limit.',
-                'يذكر هذا السيناريو مبلغاً بلا عملة، فلا يمكن مقارنته بحدّ.',
+                'Choose the currency of the amount. Without it the amount cannot be set against a limit.',
+                'اختر عملة المبلغ. فبدونها لا يمكن مقارنته بحدّ.',
             );
         }
 
@@ -535,16 +532,16 @@ final class LegalScenarioDefinition implements JsonSerializable
             && $inputs['from_legal_entity_id'] === $inputs['to_legal_entity_id']) {
             $problems[] = self::problem(
                 'a_move_needs_two_entities',
-                'This scenario moves sales from a company to itself. Name two different ones.',
-                'ينقل هذا السيناريو مبيعات من شركة إلى نفسها. سمِّ شركتين مختلفتين.',
+                'Sales cannot move from a company to itself. Choose two different companies.',
+                'لا تنتقل المبيعات من شركة إلى نفسها. اختر شركتين مختلفتين.',
             );
         }
 
         if (isset($inputs['from_form'], $inputs['to_form']) && $inputs['from_form'] === $inputs['to_form']) {
             $problems[] = self::problem(
                 'a_change_needs_two_forms',
-                'This scenario changes a legal form into itself. Name two different ones.',
-                'يغيّر هذا السيناريو شكلاً قانونياً إلى نفسه. سمِّ شكلين مختلفين.',
+                'The legal form considered is the one it has today. Name two different ones.',
+                'الشكل القانوني قيد الدراسة هو شكلها اليوم. سمِّ شكلين مختلفين.',
             );
         }
 

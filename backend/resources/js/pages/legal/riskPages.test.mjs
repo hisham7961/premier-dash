@@ -186,7 +186,7 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
     const given = answers({
         '/legal/jurisdictions': { data: [{ id: 1, name: 'Kuwait', name_ar: 'الكويت', parent: null }] },
         '/legal/entities/1/risks/people': { data: [{ id: 9, name: 'Reviewer' }] },
-        'POST /legal/entities/1/risks': ({ body }) => (body.severity ? { data: risk() } : new Response(JSON.stringify({
+        'POST /legal/entities/1/risks': ({ body }) => (body.severity !== 'none' ? { data: risk() } : new Response(JSON.stringify({
             error: 'unprocessable', problems: ['unknown:severity'], details: [{ code: 'unknown:severity', en: 'Choose how serious it is.', ar: 'اختر درجة الخطورة.' }],
         }), { status: 422 })),
     });
@@ -198,13 +198,23 @@ test('recording a risk sends what was typed, as a plain figure, and nothing that
         await page.fill('Is the penalty known?', 'actual');
         await page.fill('Penalty', '١٬٢٥٠٫٥');
         await page.click('Record it');
+        // Said by the form itself, before anything is sent.
+        assert.match(page.text(), /Still needed: What is wrong, or may be, How serious it is, How likely it is\./);
+        assert.ok(!page.asked.some(({ method }) => method === 'POST'), 'a risk nobody finished was sent');
+
+        await page.fill('What is wrong, or may be (In English)', 'The October tax was paid after the last day.');
+        await page.fill('How likely it is', 'likely');
+        // And what the server refuses is still said where it was typed.
+        await page.fill('How serious it is', 'none');
+        await page.click('Record it');
         assert.match(page.text(), /Choose how serious it is\./);
 
         await page.fill('How serious it is', 'high');
         await page.click('Record it');
         const { body } = page.asked.filter(({ method }) => method === 'POST').at(-1);
         assert.deepEqual(body, {
-            title: 'Paid late', title_ar: 'سداد متأخر', severity: 'high', provenance: 'observed', detected_on: body.detected_on,
+            title: 'Paid late', title_ar: 'سداد متأخر', description: 'The October tax was paid after the last day.', severity: 'high', likelihood: 'likely',
+            provenance: 'observed', detected_on: body.detected_on,
             penalty_basis: 'actual', penalty_amount: '1250.5', penalty_currency: 'KWD',
         });
         assert.ok(!page.text().includes('Record it'), 'the form is still open');
@@ -239,10 +249,10 @@ test('one risk says what it costs, by when, who confirmed it and what was done t
     const text = await read('/legal/risks/2', onePage());
 
     assert.match(text, /Tax was paid short/);
-    assert.match(text, /Penalty: Estimated from a rule\n736\.000 ?KWD ?Estimate/);
+    assert.match(text, /Penalty\n736\.000 ?KWD ?Estimate/);
     assert.match(text, /Legal deadline\nJan 15, 2027/);
     assert.match(text, /Certainty of the facts\n57%/);
-    assert.match(text, /Confirmed ?Owner, on Dec 20, 2026/);
+    assert.match(text, /Confirmed\nOwner, on Dec 20, 2026/);
     assert.match(text, /Standing of a risk changed: Confirmed \(was Possible\)/);
     assert.match(text, /Still needed on file: Filing receipt\./);
 });
@@ -251,7 +261,7 @@ test('a risk nobody has priced says so and offers a rule, and one an authority p
     const unpriced = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: unavailable('not_yet_measured'), amount: null, low: null, high: null, currency: null, basis: null }) }));
     assert.match(unpriced, /Penalty\nNot worked out\nNobody has recorded an amount for it\.\nWork it out from a rule/);
 
-    const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual' }) }));
+    const imposed = await read('/legal/risks/2', onePage({ penalty: penalty({ figure: money('90.000'), basis: 'actual', is_imposed: true }) }));
     assert.match(imposed, /Penalty: Imposed by an authority\n90\.000 ?KWD/);
     assert.ok(!imposed.includes('Work it out from a rule'));
 });

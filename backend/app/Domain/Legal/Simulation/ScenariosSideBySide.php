@@ -27,7 +27,7 @@ final class ScenariosSideBySide
     public static function of(array $asked): array
     {
         $rows = [
-            self::row('liability', 'Tax this would bring', 'الضريبة التي يجلبها', 'money', $asked, static fn (array $a): Metric => $a['tax']['liability']),
+            self::row('liability', 'Taxes and contributions this would bring', 'ما يجلبه من ضرائب واشتراكات', 'money', $asked, static fn (array $a): Metric => $a['tax']['liability']),
             self::row('cost', 'Researched cost', 'التكلفة المبحوثة', 'money', $asked, static fn (array $a): Metric => $a['costs']['total']),
             self::row('limits_crossed', 'Registration limits passed', 'حدود التسجيل المتجاوَزة', 'count', $asked, static fn (array $a): int => count(array_filter(
                 $a['legal_impact'],
@@ -36,10 +36,13 @@ final class ScenariosSideBySide
         ];
 
         foreach (self::categoriesIn($asked) as $category => $label) {
-            $rows[] = self::row($category, $label['en'], $label['ar'], 'count', $asked, static fn (array $a): int => array_sum(array_map(
-                static fn (array $c): int => $c['category'] === $category ? $c['would_apply'] : 0,
-                $a['counts'],
-            )));
+            $rows[] = [
+                ...self::row($category, $label['en'], $label['ar'], 'count', $asked, static fn (array $a): int => array_sum(array_map(
+                    static fn (array $c): int => $c['category'] === $category ? $c['would_apply'] : 0,
+                    $a['counts'],
+                ))),
+                'group' => 'duties',
+            ];
         }
 
         $rows[] = self::row('risks', 'Risks named', 'المخاطر المذكورة', 'count', $asked, static fn (array $a): int => count($a['risks']));
@@ -52,6 +55,9 @@ final class ScenariosSideBySide
         return [
             'scenarios' => array_column($asked, 'scenario'),
             'rows' => $rows,
+
+            // What the rows of a group count together, which none of their own names says.
+            'groups' => ['duties' => ['en' => 'Duties that would apply', 'ar' => 'الواجبات التي تنطبق']],
             'note' => 'Nothing here is ranked. A scenario with fewer duties may simply be about a place with fewer approved rules, which the last two rows show.',
             'note_ar' => 'لا ترتيب هنا. فقد يكون السيناريو الأقل واجباتٍ متعلقاً بمكان قواعده المعتمدة أقل، وهو ما يبيّنه الصفّان الأخيران.',
         ];
@@ -91,6 +97,7 @@ final class ScenariosSideBySide
             'kind' => $kind,
             'cells' => $cells,
             'reads_across' => ! $mixed,
+            'group' => null,
             'why_not' => $mixed ? 'These amounts are in different currencies, so they are not compared.' : null,
             'why_not_ar' => $mixed ? 'هذه المبالغ بعملات مختلفة، فلا تُقارَن.' : null,
         ];
