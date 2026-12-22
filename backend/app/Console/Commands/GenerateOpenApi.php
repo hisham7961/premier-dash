@@ -1123,8 +1123,13 @@ final class GenerateOpenApi extends Command
                     'type' => 'object',
                     'properties' => [
                         'error' => ['type' => 'string'],
-                        'message' => ['type' => 'string'],
-                        'errors' => ['type' => 'object'],
+                        'message' => ['type' => 'string', 'description' => 'Why, in English.'],
+                        'message_ar' => ['type' => 'string', 'description' => 'The same in Arabic.'],
+                        'errors' => [
+                            'type' => 'object',
+                            'description' => 'What was wrong with each field, in the language of `X-Locale` alone. '
+                                .'Read these before the message, which repeats the first and counts the others.',
+                        ],
                     ],
                 ],
             ],

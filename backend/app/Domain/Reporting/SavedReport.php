@@ -76,7 +76,7 @@ final class SavedReport implements JsonSerializable
 
         if (($grain = self::text($input, 'grain')) !== null) {
             if (! in_array('grain', $report->filters, true)) {
-                throw new InvalidAnalyticsQuery('grain', 'This report does not offer a bucket size.');
+                throw new InvalidAnalyticsQuery('grain', 'This report does not offer a bucket size.', arabic: 'لا تُقسَّم أرقام هذا التقرير على فترات.');
             }
 
             if (! in_array($grain, Grain::all(), true)) {
@@ -88,7 +88,7 @@ final class SavedReport implements JsonSerializable
 
         if (($tax = self::text($input, 'tax')) !== null) {
             if (! $report->respondsToTaxSwitch) {
-                throw new InvalidAnalyticsQuery('tax', 'The tax switch does not change this report.');
+                throw new InvalidAnalyticsQuery('tax', 'The tax switch does not change this report.', arabic: 'لا يتغير هذا التقرير باختيار المبالغ مع الضريبة أو من دونها.');
             }
 
             if (! in_array($tax, TaxPresentation::all(), true)) {
@@ -136,7 +136,7 @@ final class SavedReport implements JsonSerializable
         }
 
         if ($visualisation !== null && $visualisation !== 'table' && ! $report->isAnalysis()) {
-            throw new InvalidAnalyticsQuery('visualisation', 'A register of records is drawn as a table.');
+            throw new InvalidAnalyticsQuery('visualisation', 'A register of records is drawn as a table.', arabic: 'يُعرض هذا التقرير جدولاً فقط، لأنه قائمة سجلات.');
         }
 
         [$range, $start, $end] = self::period($input);
@@ -223,6 +223,7 @@ final class SavedReport implements JsonSerializable
                 throw new InvalidAnalyticsQuery(
                     'dimensions',
                     "This report cannot be grouped by '{$dimension}'.",
+                    arabic: 'لا يمكن تجميع هذا التقرير بهذه الطريقة.',
                 );
             }
         }
@@ -285,7 +286,7 @@ final class SavedReport implements JsonSerializable
 
         foreach (['start' => $start, 'end' => $end] as $field => $value) {
             if ($value === null) {
-                throw new InvalidAnalyticsQuery($field, 'A custom period needs a start and an end date.');
+                throw new InvalidAnalyticsQuery($field, 'A custom period needs a start and an end date.', arabic: 'أدخل تاريخ بداية الفترة وتاريخ نهايتها.');
             }
 
             if (! self::isDate($value)) {
@@ -294,7 +295,7 @@ final class SavedReport implements JsonSerializable
         }
 
         if ($start > $end) {
-            throw new InvalidAnalyticsQuery('end', 'The end date cannot be before the start date.');
+            throw new InvalidAnalyticsQuery('end', 'The end date cannot be before the start date.', arabic: 'لا يجوز أن تنتهي الفترة قبل أن تبدأ.');
         }
 
         return [$range, $start, $end];

@@ -39,8 +39,7 @@ class CompanySelectionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'companies.array' => 'A company selection is a list of company ids. '
-                .'"all" asks a report to cover everything and is not a place to be.',
+            'companies.array' => (string) __('requests.selection_is_a_list'),
         ];
     }
 

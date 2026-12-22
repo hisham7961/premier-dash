@@ -100,7 +100,7 @@ class ReauthenticationController extends Controller
 
         if (blank($recovery) && blank($code)) {
             throw ValidationException::withMessages([
-                'code' => ['Enter the code from your authenticator app.'],
+                'code' => [__('auth.code_missing')],
             ]);
         }
 
@@ -109,7 +109,7 @@ class ReauthenticationController extends Controller
                 $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'recovery_code']);
 
                 throw ValidationException::withMessages([
-                    'recovery_code' => ['That recovery code is not correct.'],
+                    'recovery_code' => [__('auth.recovery_code_wrong')],
                 ]);
             }
 
@@ -127,7 +127,7 @@ class ReauthenticationController extends Controller
             $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'totp']);
 
             throw ValidationException::withMessages([
-                'code' => ['That code is not correct.'],
+                'code' => [__('auth.code_wrong')],
             ]);
         }
     }

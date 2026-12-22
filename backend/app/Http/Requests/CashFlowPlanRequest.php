@@ -55,13 +55,13 @@ class CashFlowPlanRequest extends AnalyticsRequest
     {
         return [
             ...parent::messages(),
-            'company.required' => 'Name the company this plan is for.',
-            'direction.in' => 'A planned cash event is an inflow or an outflow.',
-            'amount.regex' => 'The amount must be a plain positive number; the direction carries the sign.',
-            'amount.not_in' => 'A plan for no money is not a plan.',
-            'amount_currency.required' => 'Name the currency this amount is written in.',
-            'amount_currency.size' => 'A currency is a three-letter code.',
-            'expected_on.after_or_equal' => 'A plan is about a day that has not happened yet.',
+            'company.required' => (string) __('requests.plan_company'),
+            'direction.in' => (string) __('requests.plan_direction'),
+            'amount.regex' => (string) __('requests.plan_amount'),
+            'amount.not_in' => (string) __('requests.plan_for_no_money'),
+            'amount_currency.required' => (string) __('requests.plan_currency'),
+            'amount_currency.size' => (string) __('requests.currency_code'),
+            'expected_on.after_or_equal' => (string) __('requests.plan_day_to_come'),
         ];
     }
 

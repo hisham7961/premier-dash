@@ -74,11 +74,11 @@ final class AnalysisDefinition implements JsonSerializable
         $end = self::date($input, 'end');
 
         if ($range === 'custom' && ($start === null || $end === null)) {
-            throw new InvalidAnalyticsQuery('range', 'A custom period needs a start date and an end date.');
+            throw new InvalidAnalyticsQuery('range', 'A custom period needs a start date and an end date.', arabic: 'أدخل تاريخ بداية الفترة وتاريخ نهايتها.');
         }
 
         if ($start !== null && $end !== null && $start > $end) {
-            throw new InvalidAnalyticsQuery('start', 'The period ends before it begins.');
+            throw new InvalidAnalyticsQuery('start', 'The period ends before it begins.', arabic: 'لا يجوز أن تنتهي الفترة قبل أن تبدأ.');
         }
 
         $compare = self::string($input, 'compare') ?? ComparisonMode::NONE;
@@ -91,7 +91,7 @@ final class AnalysisDefinition implements JsonSerializable
         $compareEnd = self::date($input, 'compare_end');
 
         if ($compare === ComparisonMode::CUSTOM && ($compareStart === null || $compareEnd === null)) {
-            throw new InvalidAnalyticsQuery('compare', 'A custom comparison needs its own start and end dates.');
+            throw new InvalidAnalyticsQuery('compare', 'A custom comparison needs its own start and end dates.', arabic: 'أدخل تاريخ بداية فترة المقارنة وتاريخ نهايتها.');
         }
 
         $visualisation = self::string($input, 'visualisation') ?? 'table';
@@ -103,7 +103,7 @@ final class AnalysisDefinition implements JsonSerializable
         $currency = self::string($input, 'currency');
 
         if ($currency !== null && preg_match('/^[A-Za-z]{3}$/', $currency) !== 1) {
-            throw new InvalidAnalyticsQuery('currency', 'A currency is a three-letter code.');
+            throw new InvalidAnalyticsQuery('currency', 'A currency is a three-letter code.', arabic: 'رمز العملة ثلاثة حروف.');
         }
 
         return new self(
@@ -138,6 +138,7 @@ final class AnalysisDefinition implements JsonSerializable
             throw new InvalidAnalyticsQuery(
                 'definition',
                 'This analysis was saved by a newer version of Premier than the one answering you.',
+                arabic: 'حُفظ هذا التحليل في إصدار أحدث من الإصدار الذي تستخدمه الآن.',
             );
         }
 

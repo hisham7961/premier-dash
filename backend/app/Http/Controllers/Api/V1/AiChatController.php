@@ -156,7 +156,7 @@ class AiChatController extends Controller
                     return;
                 }
 
-                $fail('The selected profile is not one this installation routes.');
+                $fail('validation.profile_not_here')->translate();
             }],
             // The screen the question came from. Shape-checked here; resolved, re-authorised
             // and read off the record in `Subjects`, which is where the real work is.

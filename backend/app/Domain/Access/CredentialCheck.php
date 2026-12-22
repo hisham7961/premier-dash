@@ -54,7 +54,7 @@ class CredentialCheck
         string $candidate,
         string $purpose,
         string $field = 'current_password',
-        string $message = 'That password is not correct.',
+        ?string $message = null,
     ): void {
         $this->assertNotLocked($user, $purpose);
 
@@ -72,7 +72,7 @@ class CredentialCheck
                 $this->refuse($user, $purpose);
             }
 
-            throw ValidationException::withMessages([$field => [$message]]);
+            throw ValidationException::withMessages([$field => [$message ?? __('auth.password_wrong')]]);
         }
 
         /*

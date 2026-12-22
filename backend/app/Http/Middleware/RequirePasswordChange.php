@@ -23,6 +23,7 @@ class RequirePasswordChange
             if (! $request->routeIs('api.v1.auth.password.update', 'api.v1.auth.logout', 'api.v1.auth.me')) {
                 return response()->json([
                     'message' => 'You must change your password before continuing.',
+                    'message_ar' => 'غيّر كلمة المرور أولاً ثم تابع.',
                     'error' => 'password_change_required',
                 ], 403);
             }
