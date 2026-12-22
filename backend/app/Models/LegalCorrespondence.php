@@ -69,7 +69,7 @@ class LegalCorrespondence extends Model
 
     public function authority(): BelongsTo
     {
-        return $this->belongsTo(LegalAuthority::class, 'legal_authority_id');
+        return $this->belongsTo(LegalAuthority::class, 'authority_id');
     }
 
     /** The letter itself, as a legal document. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Documents;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalDocument;
 use App\Models\User;
 
@@ -48,8 +49,15 @@ use App\Models\User;
  */
 final readonly class DocumentDisclosure
 {
-    /** What a masked field reads as. The same mark `LegalFactKey::MASK` puts on a fact. */
-    public const MASK = '•••';
+    /**
+     * What a masked field reads as — the mark `LegalFactKey` already owns, not a second copy of it.
+     *
+     * `RuleTracePrivacyTest::the_mask_has_one_definition` caught the duplicate, and it is right to:
+     * two spellings of a mask drift, and the day one of them becomes an empty string a masked field
+     * stops reading as withheld and starts reading as absent. Aliasing keeps the catalogue the
+     * single place it is written down while this class can still be read on its own.
+     */
+    public const MASK = LegalFactKey::MASK;
 
     public function __construct(
         /** The title and reference of a document whose kind names a party. */
@@ -90,7 +98,7 @@ final readonly class DocumentDisclosure
             'id' => (int) $document->id,
             'legal_entity_id' => (int) $document->legal_entity_id,
             'jurisdiction_id' => $document->jurisdiction_id === null ? null : (int) $document->jurisdiction_id,
-            'legal_authority_id' => $document->legal_authority_id === null ? null : (int) $document->legal_authority_id,
+            'authority_id' => $document->authority_id === null ? null : (int) $document->authority_id,
 
             'classification' => (string) $document->classification,
             'classification_method' => $document->classification_method,

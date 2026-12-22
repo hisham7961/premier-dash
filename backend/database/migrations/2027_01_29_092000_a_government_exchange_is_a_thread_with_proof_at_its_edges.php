@@ -76,7 +76,7 @@ return new class extends Migration
             $table->foreignId('company_id')->nullable()->constrained('companies')->nullOnDelete();
 
             $table->foreignId('jurisdiction_id')->nullable()->constrained('jurisdictions')->restrictOnDelete();
-            $table->foreignId('legal_authority_id')->nullable()->constrained('legal_authorities')->restrictOnDelete();
+            $table->foreignId('authority_id')->nullable()->constrained('legal_authorities')->restrictOnDelete();
 
             $table->string('direction', 16);
             $table->string('classification', 32);

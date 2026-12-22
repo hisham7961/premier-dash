@@ -183,7 +183,7 @@ final class LegalDocumentController extends Controller
             'title_ar' => ['required', 'string', 'max:255'],
             'reference' => ['sometimes', 'nullable', 'string', 'max:128'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
-            'legal_authority_id' => ['sometimes', 'nullable', 'integer'],
+            'authority_id' => ['sometimes', 'nullable', 'integer'],
             'issued_on' => ['sometimes', 'nullable', 'date'],
             'expires_on' => ['sometimes', 'nullable', 'date'],
             'expiry_provenance' => ['sometimes', 'nullable', 'string'],

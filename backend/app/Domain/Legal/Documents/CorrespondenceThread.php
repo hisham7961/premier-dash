@@ -246,7 +246,7 @@ final class CorrespondenceThread
         return [
             'correspondence_id' => (int) $thread->id,
             'legal_entity_id' => (int) $thread->legal_entity_id,
-            'legal_authority_id' => $thread->legal_authority_id === null ? null : (int) $thread->legal_authority_id,
+            'authority_id' => $thread->authority_id === null ? null : (int) $thread->authority_id,
             'authority_reference' => $thread->authority_reference,
             'direction' => (string) $thread->direction,
             'classification' => (string) $thread->classification,
@@ -322,8 +322,18 @@ final class CorrespondenceThread
             );
         }
 
+        /*
+         * An unconfirmed deadline weighs the same as a distant one, not less than one.
+         *
+         * The first draft of this scored an unknown deadline at zero, and `CorrespondenceThreadTest`
+         * caught what that means: a penalty notice whose deadline nobody had read graded *lower*
+         * than the same notice with a deadline six months away. "We have not checked the clock"
+         * would have made a letter look safer than "the clock says we have time", which is the
+         * exact inversion Â§35's "unknown is not compliant" forbids. So the floor is the same 1 a
+         * distant deadline scores, and the stored reason says the clock was not counted.
+         */
         $urgency = match (true) {
-            $daysLeft === null => 0,
+            $daysLeft === null => 1,
             $daysLeft < 0 => 3,
             $daysLeft <= 3 => 3,
             $daysLeft <= 14 => 2,
@@ -589,7 +599,7 @@ final class CorrespondenceThread
         ];
 
         foreach ([
-            'company_id', 'jurisdiction_id', 'legal_authority_id', 'authority_reference', 'received_on',
+            'company_id', 'jurisdiction_id', 'authority_id', 'authority_reference', 'received_on',
             'issued_on', 'requested_action', 'requested_action_ar', 'requested_action_citation',
             'requested_action_confidence', 'response_due_at', 'response_due_zone', 'response_due_citation',
             'response_due_confidence', 'legal_document_id', 'replies_to_id',

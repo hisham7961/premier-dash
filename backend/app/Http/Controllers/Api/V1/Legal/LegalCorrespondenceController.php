@@ -83,7 +83,7 @@ final class LegalCorrespondenceController extends Controller
             'classification' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::CLASSIFICATIONS)],
             'severity' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::SEVERITIES)],
             'state' => ['sometimes', 'string', 'in:'.implode(',', CorrespondenceVocabulary::STATES)],
-            'legal_authority_id' => ['sometimes', 'integer'],
+            'authority_id' => ['sometimes', 'integer'],
             'due_from' => ['sometimes', 'date'],
             'due_to' => ['sometimes', 'date'],
             'live' => ['sometimes', 'boolean'],
@@ -94,7 +94,7 @@ final class LegalCorrespondenceController extends Controller
             ->with(self::RELATIONS)
             ->orderByDesc('id');
 
-        foreach (['direction', 'classification', 'severity', 'state', 'legal_authority_id'] as $exact) {
+        foreach (['direction', 'classification', 'severity', 'state', 'authority_id'] as $exact) {
             if (isset($filters[$exact])) {
                 $query->where($exact, $filters[$exact]);
             }
@@ -159,7 +159,7 @@ final class LegalCorrespondenceController extends Controller
             'subject_ar' => ['required', 'string', 'max:255'],
             'company_id' => ['sometimes', 'nullable', 'integer'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
-            'legal_authority_id' => ['sometimes', 'nullable', 'integer'],
+            'authority_id' => ['sometimes', 'nullable', 'integer'],
             'authority_reference' => ['sometimes', 'nullable', 'string', 'max:128'],
             'received_on' => ['sometimes', 'nullable', 'date'],
             'issued_on' => ['sometimes', 'nullable', 'date'],
@@ -323,7 +323,7 @@ final class LegalCorrespondenceController extends Controller
             'legal_entity_id' => (int) $thread->legal_entity_id,
             'company_id' => $thread->company_id === null ? null : (int) $thread->company_id,
             'jurisdiction_id' => $thread->jurisdiction_id === null ? null : (int) $thread->jurisdiction_id,
-            'legal_authority_id' => $thread->legal_authority_id === null ? null : (int) $thread->legal_authority_id,
+            'authority_id' => $thread->authority_id === null ? null : (int) $thread->authority_id,
 
             'direction' => (string) $thread->direction,
             'classification' => (string) $thread->classification,

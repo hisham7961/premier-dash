@@ -93,6 +93,19 @@ final class JurisdictionRetention
          */
         'expansion_facts',
 
+        /*
+         * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
+         * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
+         * about a jurisdiction, it is a paper that jurisdiction issued to this business, and a
+         * penalty notice is a letter one of its authorities sent. Both refuse the delete rather
+         * than detaching, like `legal_cases` beside them — a licence belonging to no country is a
+         * document nobody can say which law it was issued under, and an owner tidying a country out
+         * of the list is exactly the person who should be told the filing cabinet still points at
+         * it.
+         */
+        'legal_documents',
+        'legal_correspondence',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
@@ -135,6 +148,12 @@ final class JurisdictionRetention
         'legal_entity_registrations',
         'legal_governance_act_registrations',
         'legal_sources',
+
+        // §22 and §23. A licence names the ministry that issued it and a notice names the one
+        // that sent it; an authority removed from under either leaves a document whose issuer
+        // nobody can identify, which is the same hole a registration without its registrar is.
+        'legal_documents',
+        'legal_correspondence',
     ];
 
     /**

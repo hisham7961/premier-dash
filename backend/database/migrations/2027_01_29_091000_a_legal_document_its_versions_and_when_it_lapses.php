@@ -77,7 +77,7 @@ return new class extends Migration
             // Under whose law, and who issued it. Both restricted: a licence detached from the
             // authority that granted it is a licence nobody can renew.
             $table->foreignId('jurisdiction_id')->nullable()->constrained('jurisdictions')->restrictOnDelete();
-            $table->foreignId('legal_authority_id')->nullable()->constrained('legal_authorities')->restrictOnDelete();
+            $table->foreignId('authority_id')->nullable()->constrained('legal_authorities')->restrictOnDelete();
 
             // The bytes. Nullable because retention may take them while the row stays, and because
             // a document recorded from a paper original that was never scanned is still a document
