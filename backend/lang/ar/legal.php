@@ -283,6 +283,7 @@ return [
         'legal.tax_provision.approve' => 'اعتماد مخصّص ضريبي وحمله',
         'legal.tax_credit.approve' => 'اعتماد ائتمان ضريبي في السجل',
         'legal.tax_period_result.approve' => 'اعتماد النتيجة الخاضعة للضريبة عن فترة',
+        'legal.tax_ledger.release' => 'رفع رقم ضريبي معتمد من سجله',
         'legal.closing_period.review' => 'تسجيل مراجعة محاسب لفترة إقفال',
         'legal.closing_period.approve' => 'اعتماد فترة إقفال',
         'legal.planning_scenario.approve' => 'اعتماد سيناريو تخطيطي أساساً للتخطيط',

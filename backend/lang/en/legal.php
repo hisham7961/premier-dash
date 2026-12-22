@@ -334,6 +334,7 @@ return [
         'legal.tax_provision.approve' => 'Carry a tax provision',
         'legal.tax_credit.approve' => 'Put a tax credit on the register',
         'legal.tax_period_result.approve' => 'Accept the taxable result of a period',
+        'legal.tax_ledger.release' => 'Take an approved tax figure off its register',
         // §12's two closing stages. Two entries because they are two claims: one says an
         // accountant looked at the close, the other that somebody signed it off.
         'legal.closing_period.review' => 'Record an accountant review of a closing period',

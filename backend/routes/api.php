@@ -2017,8 +2017,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ['approval', 'requestApproval', 'legal.manage_obligations'],
                         ['withdraw', 'withdraw', 'legal.manage_obligations'],
                         ['supersede', 'supersede', 'legal.manage_obligations'],
+                        ['release-approval', 'requestRelease', 'legal.manage_obligations'],
                         ['approve', 'approve', 'legal.approve_actions'],
                         ['reject', 'reject', 'legal.approve_actions'],
+                        ['release', 'release', 'legal.approve_actions'],
                     ] as [$step, $action, $permission]) {
                         Route::post($register.'/{'.$entry.'}/'.$step, [$controller, $action])
                             ->whereNumber($entry)

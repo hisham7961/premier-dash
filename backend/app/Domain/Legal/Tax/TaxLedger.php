@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Tax;
 
 use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\Concerns\TaxLedgerEntry;
 use App\Models\Currency;
@@ -78,6 +79,8 @@ abstract class TaxLedger
     public const CHANGED_WHILE_APPROVING = 'it_changed_while_it_was_being_approved';
 
     public const ONLY_CARRIED_IS_SUPERSEDED = 'only_a_carried_entry_can_be_superseded';
+
+    public const ONLY_CARRIED_IS_RELEASED = 'only_a_carried_entry_can_be_released';
 
     /** Whether two carried entries may share a day. The database holds the same rule. */
     protected const ONE_CARRIED_PER_DAY = true;
@@ -299,6 +302,94 @@ abstract class TaxLedger
         return $this->close($entry, $by, $entry::WITHDRAWN, $note);
     }
 
+    /**
+     * Ask for the approval that would take a carried entry off the register.
+     *
+     * For an entry recorded against the wrong period, tax or place, which a revision cannot correct
+     * because it keeps all three. The reason goes in front of whoever decides and is signed with the
+     * rest, so the reason kept on the row is the one that was agreed to.
+     *
+     * @param  TEntry  $entry
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    public function requestRelease(Model $entry, User $by, string $reason): array
+    {
+        $this->mustBeOurs($entry);
+
+        $reason = trim($reason);
+
+        if (mb_strlen($reason) < self::BASIS_FLOOR) {
+            return [null, [$reason === '' ? 'missing:reason' : 'too_short:reason']];
+        }
+
+        if (! $entry->isCarried()) {
+            return [null, [self::ONLY_CARRIED_IS_RELEASED]];
+        }
+
+        return $this->approvals->request(
+            ApprovalOperation::TAX_LEDGER_RELEASE,
+            $by,
+            $this->releasing($entry, $reason),
+            legalEntityId: (int) $entry->legal_entity_id,
+            jurisdictionId: (int) $entry->jurisdiction_id,
+            subjectType: $this->subject(),
+            subjectId: (int) $entry->id,
+            subjectVersion: $entry->signature(),
+        );
+    }
+
+    /**
+     * Spend a granted approval and stop carrying the entry.
+     *
+     * The row stays with its figure, its basis and who approved it. A set of accounts that cited it
+     * goes on citing something that can be read.
+     *
+     * @param  TEntry  $entry
+     * @return array{0: ?TEntry, 1: list<string>}
+     */
+    public function release(Model $entry, User $by, int $approvalId): array
+    {
+        $this->mustBeOurs($entry);
+
+        if (! $entry->isCarried()) {
+            return [null, [self::ONLY_CARRIED_IS_RELEASED]];
+        }
+
+        $signed = $entry->signature();
+        $asked = Approval::query()->forOperation(ApprovalOperation::TAX_LEDGER_RELEASE)->find($approvalId);
+        $reason = (string) ($asked?->payload['reason'] ?? '');
+
+        [$consumed, $problems] = $asked === null
+            ? [null, ['unknown:approval']]
+            : $this->approvals->consume(
+                $approvalId,
+                $by,
+                $this->releasing($entry, $reason),
+                reference: $this->subject().':'.$entry->id.':release',
+            );
+
+        if ($consumed === null) {
+            return [null, $problems];
+        }
+
+        return DB::transaction(function () use ($entry, $by, $signed, $reason): array {
+            $live = $this->query()->whereKey($entry->getKey())->lockForUpdate()->first();
+
+            if ($live === null || ! $live->isCarried() || ! hash_equals($signed, $live->signature())) {
+                return [null, [self::CHANGED_WHILE_APPROVING]];
+            }
+
+            $live->forceFill([
+                'status' => $live::RELEASED,
+                'released_by' => (int) $by->id,
+                'released_at' => CarbonImmutable::now(),
+                'release_note' => $reason,
+            ])->save();
+
+            return [$live, []];
+        });
+    }
+
     // ------------------------------------------------------------------ what a register publishes
 
     /**
@@ -348,12 +439,14 @@ abstract class TaxLedger
             'superseded_by_id' => $entry->superseded_by_id === null ? null : (int) $entry->superseded_by_id,
             'decided_at' => $entry->decided_at?->toIso8601String(),
             'decision_note' => $entry->decision_note,
+            'released_at' => $entry->released_at?->toIso8601String(),
+            'release_note' => $entry->release_note,
         ];
     }
 
     /**
      * @param  Collection<int, TEntry>  $entries
-     * @return array{carried: int, awaiting_decision: int, superseded: int}
+     * @return array{carried: int, awaiting_decision: int, superseded: int, released: int}
      */
     protected function counts(Collection $entries): array
     {
@@ -361,6 +454,7 @@ abstract class TaxLedger
             'carried' => $entries->filter(static fn (Model $e): bool => $e->isCarried())->count(),
             'awaiting_decision' => $entries->filter(static fn (Model $e): bool => $e->isOpen())->count(),
             'superseded' => $entries->filter(static fn (Model $e): bool => $e->superseded_by_id !== null)->count(),
+            'released' => $entries->filter(static fn (Model $e): bool => $e->status === $e::RELEASED)->count(),
         ];
     }
 
@@ -517,6 +611,17 @@ abstract class TaxLedger
             'supersedes_id' => $entry->supersedes_id === null ? null : (int) $entry->supersedes_id,
             'signature' => $entry->signature(),
         ];
+    }
+
+    /**
+     * What an approval to take an entry off is bound to.
+     *
+     * @param  TEntry  $entry
+     * @return array<string, scalar|null>
+     */
+    private function releasing(Model $entry, string $reason): array
+    {
+        return ['register' => $this->subject(), ...$this->payload($entry), 'reason' => $reason];
     }
 
     /**
