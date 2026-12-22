@@ -5568,7 +5568,7 @@ const Map<String, String> _en = {
   'payment.noReconciliation': '{count} closed with no matching entries in the mirror',
   'payment.excludedTooFewOne': '{count} customer had too few settled invoices to average.',
   'payment.excludedTooFew': '{count} customers had too few settled invoices to average.',
-  'payment.rowSummary': '{invoices} settled · {onTime} on time · worst {worst}',
+  'payment.rowSummary': '{invoices} settled, {onTime} on time, worst {worst}',
   'payment.rankEmpty': 'No customer has enough settled invoices to average yet.',
   'payment.notPermitted': 'Settlement history needs permission to view receivables.',
   'aging.current': 'Not yet due',
@@ -5890,7 +5890,7 @@ const Map<String, String> _en = {
   // "Free to use", not "available". The old word is also how the inventory tile labels stock
   // ON HAND, so one word named two different figures on two screens of the same module — which
   // is half of why the owner asked what the quantity on the tile actually was.
-  'stock.reservedAndAvailable': '{reserved} reserved · {available} free to use',
+  'stock.reservedAndAvailable': '{reserved} reserved, {available} free to use',
   'stock.valueHidden': 'Value not shown',
 
   'products.title': 'Products',
@@ -6142,7 +6142,7 @@ const Map<String, String> _en = {
   'update.serverBody':
       'This app is newer than the server it is pointed at. The server needs updating before '
       'the figures here can be trusted.',
-  'update.versions': 'App {app} · Server {server}',
+  'update.versions': 'App {app}, server {server}',
 
   // The words behind Odoo's own codes, for the record reports' status columns. The web
   // reads the same keys and the export files carry the same words from
@@ -7043,7 +7043,7 @@ const Map<String, String> _en = {
   'errors.show': 'Show',
   'errors.openTotal': 'Open',
   'errors.regressedTotal': 'Came back',
-  'errors.timesAndPeople': '{times} times · {people} people',
+  'errors.timesAndPeople': '{times} times, {people} people',
   'errors.stateNote': 'Reason given',
   'errors.noteHint':
       'Setting a fault aside stops it appearing on this screen. The reason is kept with it and '
@@ -15491,7 +15491,7 @@ const Map<String, String> _ar = {
   'payment.excludedTooFewTwo': 'عميلان فواتيرهما المسدَّدة أقل من أن تُتوسَّط.',
   'payment.excludedTooFewFew': '{count} عملاء فواتيرهم المسدَّدة أقل من أن تُتوسَّط.',
   'payment.excludedTooFew': '{count} عميل فواتيرهم المسدَّدة أقل من أن تُتوسَّط.',
-  'payment.rowSummary': '{invoices} مسدَّدة · {onTime} في الموعد · الأسوأ {worst}',
+  'payment.rowSummary': '{invoices} مسدَّدة، و{onTime} في الموعد، والأسوأ {worst}',
   'payment.rankEmpty': 'لا يوجد عميل لديه فواتير مسدَّدة كافية للمتوسط بعد.',
   'payment.notPermitted': 'يحتاج سجل السداد إلى صلاحية عرض الذمم المدينة.',
   'aging.current': 'لم تستحق بعد',
@@ -15810,7 +15810,7 @@ const Map<String, String> _ar = {
   'stock.empty': 'لا يوجد مخزون متوفر.',
   'stock.allWarehouses': 'كل المستودعات',
   'stock.onHandIs': 'الموجود فعلياً {n}',
-  'stock.reservedAndAvailable': 'المحجوز {reserved} · المتاح للاستخدام {available}',
+  'stock.reservedAndAvailable': 'المحجوز {reserved}، والمتاح للاستخدام {available}',
   'stock.valueHidden': 'القيمة غير معروضة',
 
   'products.title': 'المنتجات',
@@ -16057,7 +16057,7 @@ const Map<String, String> _ar = {
   'update.serverTitle': 'الخادم أقدم من التطبيق',
   'update.serverBody':
       'هذا التطبيق أحدث من الخادم المتصل به. يجب تحديث الخادم قبل الاعتماد على الأرقام هنا.',
-  'update.versions': 'التطبيق {app} · الخادم {server}',
+  'update.versions': 'التطبيق {app}، والخادم {server}',
 
   // The words behind Odoo's own codes, for the record reports' status columns. The web
   // reads the same keys and the export files carry the same words from
@@ -16991,7 +16991,7 @@ const Map<String, String> _ar = {
   'errors.show': 'العرض',
   'errors.openTotal': 'مفتوحة',
   'errors.regressedTotal': 'عادت',
-  'errors.timesAndPeople': '{times} مرة · {people} أشخاص',
+  'errors.timesAndPeople': '{times} مرة، {people} أشخاص',
   'errors.stateNote': 'السبب المذكور',
   'errors.noteHint':
       'تنحية العطل تمنع ظهوره في هذه الشاشة. ويُحفظ السبب معه ويُعرض لمن يفتحه بعدك.',

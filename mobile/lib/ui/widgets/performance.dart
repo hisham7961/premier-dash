@@ -686,12 +686,15 @@ class _Buyers extends StatelessWidget {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
+    final all = strings('products.ofCustomers', {
+      'count': formats.count(performance.customerTotal),
+    });
+
     return SectionCard(
       title: strings('products.buyers'),
-      subtitle: [
-        strings('products.ofCustomers', {'count': formats.count(performance.customerTotal)}),
-        ?currency,
-      ].join(' · '),
+      subtitle: currency == null
+          ? all
+          : strings('app.inCurrency', {'label': all, 'currency': currency}),
       child: BarList(
         rows: [
           for (final row in performance.customers)

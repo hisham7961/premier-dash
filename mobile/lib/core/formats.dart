@@ -160,6 +160,15 @@ class Formats {
     return arabic ? '$head و${items.last}' : '$head and ${items.last}';
   }
 
+  /// Facts of different kinds as one string, a city and its country: a comma and never an "and".
+  ///
+  /// Each is kept whole, or a Latin code would trade places with the Arabic word beside it.
+  String facts(Iterable<String?> facts) => [
+    for (final fact in facts)
+      if (fact != null && fact.isNotEmpty)
+        fact.contains(firstStrongIsolate) ? fact : '$firstStrongIsolate$fact$popDirectionalIsolate',
+  ].join(arabic ? '، ' : ', ');
+
   static DateTime? _parse(String? iso) {
     if (iso == null || iso.isEmpty) return null;
     // A month arrives as `2027-03`, which `tryParse` does not take for a date.

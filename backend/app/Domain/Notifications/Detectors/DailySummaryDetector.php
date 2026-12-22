@@ -14,6 +14,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\DetectionWindow;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\User;
 
 /**
@@ -135,8 +136,8 @@ final class DailySummaryDetector implements Detector
             companyId: null,
             dedupeKey: "daily_summary:{$yesterday->toDateString()}",
             severity: 'info',
-            title: 'Yesterday: '.self::isolated($yesterday->toDateString()),
-            titleAr: 'ملخص أمس: '.self::isolated($yesterday->toDateString()),
+            title: 'Yesterday: '.PeriodName::day($yesterday->toDateString(), 'en'),
+            titleAr: 'ملخص أمس: '.PeriodName::day($yesterday->toDateString(), 'ar'),
             body: implode(', ', $lines).'.',
             bodyAr: implode('، ', $linesAr).'.',
             data: $data,

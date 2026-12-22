@@ -226,7 +226,6 @@ watch(() => filters.currency, reload);
                 </p>
                 <p class="headline__when">
                     {{ t('cashFlow.minimumOn', { date: formatDate(plan.minimum_on, locale) }) }}
-                    ·
                     {{ t('cashFlow.throughTo', { date: formatDate(plan.horizon?.to, locale) }) }}
                 </p>
 

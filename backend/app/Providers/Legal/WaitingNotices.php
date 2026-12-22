@@ -11,6 +11,7 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Notifications\Candidate;
 use App\Domain\Notifications\Detectors\BidiText;
 use App\Domain\Notifications\NotificationTypes;
+use App\Domain\Support\PeriodName;
 use App\Models\Approval;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -77,7 +78,7 @@ final class WaitingNotices
                 $last = $source->last_succeeded_at?->toDateString();
                 $body = static fn (string $locale): string => (string) __(
                     'monitoring.notice_source.'.($last === null ? 'never' : 'since'),
-                    ['source' => self::isolated($locale === 'ar' ? ($source->name_ar ?? $source->name) : $source->name), 'on' => self::isolated($last)],
+                    ['source' => self::isolated($locale === 'ar' ? ($source->name_ar ?? $source->name) : $source->name), 'on' => $last === null ? '' : PeriodName::day($last, $locale)],
                     $locale,
                 );
 
@@ -106,7 +107,7 @@ final class WaitingNotices
         $called = ApprovalDates::called($operation);
         $said = static fn (string $what, ?string $name, string $locale): string => (string) __(
             'monitoring.notice_decision.'.($name === null ? 'law' : 'whose'),
-            ['what' => $what, 'whose' => self::isolated($name), 'on' => self::isolated($request->requested_at?->toDateString())],
+            ['what' => $what, 'whose' => self::isolated($name), 'on' => PeriodName::day((string) $request->requested_at?->toDateString(), $locale)],
             $locale,
         );
 

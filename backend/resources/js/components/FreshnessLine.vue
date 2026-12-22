@@ -1,7 +1,7 @@
 <script setup>
-/* "Last updated 4 min ago • refreshed every 15 min" — the line under the hero metric. */
+/* "Last updated 4 min ago, refreshed every 15 min" — the line under the hero metric. */
 import { computed } from 'vue';
-import { formatAge, formatDateTime } from '../lib/format.js';
+import { formatAge, formatDateTime, formatFacts } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -22,7 +22,7 @@ const cadence = computed(() => {
 
 <template>
     <p class="fresh" :class="{ 'fresh--dark': onDark }" :title="exact">
-        {{ t('freshness.lastUpdated') }} {{ age }}<template v-if="cadence"> &middot; {{ cadence }}</template>
+        {{ formatFacts([`${t('freshness.lastUpdated')} ${age}`, cadence], locale) }}
     </p>
 </template>
 

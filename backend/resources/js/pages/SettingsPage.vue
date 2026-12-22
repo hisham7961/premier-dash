@@ -280,11 +280,9 @@ onMounted(identities.load);
                             <bdi v-if="row.email_at_link">{{ row.email_at_link }}</bdi>
                             <span v-else>{{ t('settings.federated.noAddress') }}</span>
                         </p>
-                        <p class="t-body-sm federated__meta datetime">
-                            {{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}
-                            <template v-if="row.last_used_at">
-                                &middot; {{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}
-                            </template>
+                        <p class="t-body-sm federated__meta datetime facts-line">
+                            <span>{{ t('settings.federated.linkedAt') }}: {{ formatDateTime(row.linked_at, locale) }}</span>
+                            <span v-if="row.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(row.last_used_at, locale) }}</span>
                         </p>
                     </div>
                     <UiButton size="sm" variant="danger" @click="unlink(row.provider)">
@@ -309,11 +307,9 @@ onMounted(identities.load);
                         <!-- `.datetime`, not `.num`: a formatted date is not a figure, and
                              forcing it left to right throws the Arabic month name and the
                              comma to the wrong ends. -->
-                        <p class="t-body-sm sessions__meta datetime">
-                            {{ t('settings.created') }}: {{ formatDateTime(session.created_at, locale) }}
-                            <template v-if="session.last_used_at">
-                                &middot; {{ t('settings.lastUsed') }}: {{ formatDateTime(session.last_used_at, locale) }}
-                            </template>
+                        <p class="t-body-sm sessions__meta datetime facts-line">
+                            <span>{{ t('settings.created') }}: {{ formatDateTime(session.created_at, locale) }}</span>
+                            <span v-if="session.last_used_at">{{ t('settings.lastUsed') }}: {{ formatDateTime(session.last_used_at, locale) }}</span>
                         </p>
                     </div>
                     <UiButton size="sm" variant="ghost" @click="revoke(session)">{{ t('settings.revoke') }}</UiButton>

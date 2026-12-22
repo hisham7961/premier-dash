@@ -227,8 +227,8 @@ function sharePercent(fraction) {
 function cellLabel(day) {
     if (!day) return '';
     const date = formatDate(day.iso, locale.value);
-    if (day.value === null) return `${date} · ${t('metric.unavailable')}`;
-    return `${date} · ${day.metric?.value ?? ''} ${day.metric?.currency ?? ''}`.trim();
+    if (day.value === null) return `${date}: ${t('metric.unavailable')}`;
+    return `${date}: ${day.metric?.value ?? ''} ${day.metric?.currency ?? ''}`.trim();
 }
 
 function run() {

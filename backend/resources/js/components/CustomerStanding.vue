@@ -142,7 +142,8 @@ const unmeasured = computed(() => {
                                 :decimals="moneyDecimals(fact.money.currency_decimals)"
                             />
                             <span v-else>{{ fact.value }}</span>
-                            <small>{{ t('segments.band', { score: fact.score }) }} · {{ bandText(fact.band) }}</small>
+                            <small>{{ t('segments.band', { score: fact.score }) }}</small>
+                            <small>{{ bandText(fact.band) }}</small>
                         </dd>
                     </div>
                 </dl>

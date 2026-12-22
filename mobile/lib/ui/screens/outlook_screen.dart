@@ -215,7 +215,7 @@ class _Body extends StatelessWidget {
             (
               id: '',
               label: grain.isEmpty
-                  ? '${strings('grain.${forecast.grain}')} · ${strings('outlook.automaticBucket')}'
+                  ? '${strings('grain.${forecast.grain}')} (${strings('outlook.automaticBucket')})'
                   : strings('outlook.automaticBucket'),
             ),
             for (final option in grains) (id: option, label: strings('grain.$option')),
@@ -401,7 +401,7 @@ class _Body extends StatelessWidget {
                     name:
                         candidate.name(arabic) +
                         (candidate.method == projection.method
-                            ? ' · ${strings('outlook.chosen')}'
+                            ? ' (${strings('outlook.chosen')})'
                             : ''),
                     error: candidate.accuracy?.published ?? false
                         ? _printed(context, candidate.accuracy!.mae)
@@ -586,7 +586,7 @@ class _Anomaly extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '$when · $direction',
+                  '$when: $direction',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -596,10 +596,12 @@ class _Anomaly extends StatelessWidget {
           const SizedBox(height: 2),
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 21),
-            child: Text(
-              '${strings('outlook.observed')} $observed · '
-              '${strings('outlook.expected')} $expected · '
-              '${strings('outlook.gap')} $gap',
+            child: FactsLine(
+              [
+                '${strings('outlook.observed')} $observed',
+                '${strings('outlook.expected')} $expected',
+                '${strings('outlook.gap')} $gap',
+              ],
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colors.muted,
                 fontFeatures: const [FontFeature.tabularFigures()],

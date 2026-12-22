@@ -267,8 +267,8 @@ class _Place extends StatelessWidget {
         ),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 5),
-          Text(
-            notes.join(' · '),
+          FactsLine(
+            notes,
             style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5, color: colors.subtle),
           ),
         ],

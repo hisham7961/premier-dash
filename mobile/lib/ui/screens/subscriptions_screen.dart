@@ -1092,13 +1092,10 @@ class _RenewalRow extends StatelessWidget {
             children: [
               Text(renewal.customer, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 2),
-              Text(
-                [
-                  if (renewal.plan != null && renewal.plan!.isNotEmpty) renewal.plan!,
-                  '\u2066${renewal.dueOn}\u2069',
-                ].join(' · '),
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle),
-              ),
+              FactsLine([
+                if (renewal.plan != null && renewal.plan!.isNotEmpty) renewal.plan!,
+                '\u2066${renewal.dueOn}\u2069',
+              ], style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
             ],
           ),
         ),

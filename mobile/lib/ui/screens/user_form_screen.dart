@@ -34,6 +34,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api_client.dart';
+import '../../core/formats.dart';
 import '../../data/repositories.dart';
 import '../../l10n/strings.dart';
 import '../../models/user_admin.dart';
@@ -291,10 +292,10 @@ class _UserFormScreenState extends State<UserFormScreen> {
                       enableSuggestions: false,
                       decoration: InputDecoration(
                         labelText: strings('users.passwordLabel'),
-                        helperText: policy
-                            .describe()
-                            .map((key) => strings(key, {'n': '${policy.minLength}'}))
-                            .join(' · '),
+                        helperText: Formats(strings.locale.languageCode).list([
+                          for (final key in policy.describe())
+                            strings(key, {'n': '${policy.minLength}'}),
+                        ]),
                         helperMaxLines: 3,
                         errorText: _fieldError('password'),
                       ),
@@ -562,10 +563,9 @@ class _SetPasswordScreenState extends State<SetPasswordScreen> {
               enableSuggestions: false,
               decoration: InputDecoration(
                 labelText: strings('users.passwordLabel'),
-                helperText: policy
-                    .describe()
-                    .map((key) => strings(key, {'n': '${policy.minLength}'}))
-                    .join(' · '),
+                helperText: Formats(strings.locale.languageCode).list([
+                  for (final key in policy.describe()) strings(key, {'n': '${policy.minLength}'}),
+                ]),
                 helperMaxLines: 3,
                 errorText: _fieldErrors['password']?.first,
               ),
