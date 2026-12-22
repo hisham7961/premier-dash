@@ -224,18 +224,15 @@ final readonly class ComplianceReports
         $from = $filters['from'] ?? null;
         $to = $filters['to'] ?? null;
 
-        $rows = collect($entities)->flatMap(fn (LegalEntity $entity): iterable => match ($dataset) {
-            self::REQUIREMENTS => $this->requirements($entity),
-            self::REGISTERS => $this->registers($entity),
-            self::DATES => $this->due->of($entity, self::daysAhead($from, $to))['items'],
-            self::CONTROLS => $this->controls($entity),
-            self::EVIDENCE => $this->evidence($entity),
-        });
-
-        if ($dataset === self::DATES) {
+        $rows = $dataset === self::DATES
             // What comes next comes next, whichever entity it belongs to.
-            $rows = $rows->sortBy(static fn (DueItem $row): string => $row->dueOn)->values();
-        }
+            ? collect($this->due->ofSeveral(array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities), self::daysAhead($from, $to))['items'])
+            : collect($entities)->flatMap(fn (LegalEntity $entity): iterable => match ($dataset) {
+                self::REQUIREMENTS => $this->requirements($entity),
+                self::REGISTERS => $this->registers($entity),
+                self::CONTROLS => $this->controls($entity),
+                self::EVIDENCE => $this->evidence($entity),
+            });
 
         $asked = $rows->filter(static fn (object $row): bool => in_array(self::moduleOf($row), $wanted, true)
             && (blank($status) || self::statusOf($row) === $status)

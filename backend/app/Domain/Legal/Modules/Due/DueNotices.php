@@ -73,7 +73,6 @@ final readonly class DueNotices
         [$what, $whatAr] = self::register($item);
         $on = Figures::inline($item->dueOn);
         $module = ComplianceModuleRegistry::get($item->module);
-        $workspace = $module->workspaces[0];
 
         return new DueNotice(
             key: "compliance_due:{$item->key}:{$item->dueOn}:{$step}",
@@ -83,11 +82,7 @@ final readonly class DueNotices
             titleAr: $whatAr.': '.self::leftAr($item->daysLeft),
             body: "{$item->event}: {$on}.",
             bodyAr: "{$item->eventAr}: {$on}.",
-            link: "/legal/{$workspace}/{$item->module}".match ($item->subject) {
-                DueItem::RECORD => "/records/{$item->subjectId}",
-                DueItem::REQUIREMENT => "/requirements/{$item->subjectId}",
-                default => '',
-            }."?entity={$entityId}",
+            link: DueItem::page($item->module, $item->subject, $item->subjectId)."?entity={$entityId}",
             requires: $module->permission === Permissions::LEGAL_VIEW ? null : $module->permission,
         );
     }
