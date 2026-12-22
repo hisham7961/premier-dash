@@ -19,6 +19,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\AdviceView;
 use App\Http\Support\AdviserLog;
 use App\Http\Support\AskableRecords;
+use App\Http\Support\AskedEngagement;
 use App\Http\Support\EngagementView;
 use App\Http\Support\LegalDocumentView;
 use App\Http\Support\Refusal;
@@ -82,23 +83,11 @@ final class EngagementController extends Controller
      */
     public function store(Request $request, LegalEntity $entity): JsonResponse
     {
-        $asked = $request->validate([
-            'adviser_id' => ['required_without:signs_in_as', 'integer'],
-            'signs_in_as' => ['required_without:adviser_id', 'string', 'max:190'],
-            'discipline' => ['required', 'string', 'max:16'],
-            'purpose' => ['required', 'string', 'max:500'],
-            'from' => ['required', 'date_format:Y-m-d'],
-            'until' => ['required', 'date_format:Y-m-d'],
-            'areas' => ['required', 'array', 'max:20'],
-            'areas.*' => ['string', 'max:32'],
-            'opens' => ['sometimes', 'array', 'max:10'],
-            'opens.*' => ['string', 'max:32'],
-            'copies' => ['sometimes', 'boolean'],
-        ]);
+        $asked = $request->validate(AskedEngagement::RULES);
 
         /** @var User $by */
         $by = $request->user();
-        $adviser = OutsideAdvisers::find($by, isset($asked['adviser_id']) ? (int) $asked['adviser_id'] : null, $asked['signs_in_as'] ?? null);
+        $adviser = AskedEngagement::adviser($asked, $by);
 
         [$engagement, $approval, $problems] = $this->desk->engage($by, $entity, $adviser, ['copies' => $request->boolean('copies')] + $asked);
 
