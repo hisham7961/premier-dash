@@ -117,7 +117,7 @@ final class LicencesInScope
                 'place' => TowerScope::placed($this->placeCalled($value['jurisdiction_code'] ?? null) ?? $entity->jurisdiction),
                 'evidence' => $this->paper($held->evidence_document_id, $scope),
                 ...self::ending(LicencesOnRecord::endOf($held), $today),
-                ...self::whose($entity),
+                ...self::whose($entity, '/activities'),
             ];
         }
 
@@ -140,7 +140,7 @@ final class LicencesInScope
                 'place' => TowerScope::placed($registration->jurisdiction),
                 'evidence' => $this->paper($registration->evidence_document_id, $scope),
                 ...self::ending($registration->effective_to?->toDateString(), $today),
-                ...self::whose($entity),
+                ...self::whose($entity, '/who'),
             ];
         }
 
@@ -160,12 +160,15 @@ final class LicencesInScope
         }];
     }
 
-    /** @return array{company: array{id: int, name: string, name_ar: string}, link: string} */
-    private static function whose(LegalEntity $entity): array
+    /**
+     * @param  string  $part  the part of the company's page it is kept on
+     * @return array{company: array{id: int, name: string, name_ar: string}, link: string}
+     */
+    private static function whose(LegalEntity $entity, string $part): array
     {
         return [
             'company' => TowerScope::named($entity),
-            'link' => (string) RecordPage::of(RecordPage::about($entity), (int) $entity->id),
+            'link' => (string) RecordPage::of(RecordPage::about($entity).$part, (int) $entity->id),
         ];
     }
 
