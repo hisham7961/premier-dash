@@ -67,7 +67,7 @@ test('each operation says what would happen to it now, under which policy, and w
 
         await page.click('Why?');
         const why = page.text();
-        assert.match(why, /Files wait\nIt is the closest of the policies that cover this\./);
+        assert.match(why, /Put right what it names and close it with proof\.\nPolicy\nFiles wait\nIt is the closest of the policies that cover this\./);
         assert.match(why, /How severe\nHigh or worse\nHigh/);
         assert.match(why, /Which operation\nAny\nProducing a file from a report/);
         assert.match(why, /Say so ?Warns ?Does not speak here, because the other one is closer to this entity\./);
@@ -272,10 +272,14 @@ const answered = (over = {}) => ({
 test('a decision says what was tried, why it was stopped and what people did since', async () => {
     const text = await read('/legal/guardrails/decisions/3', { '/legal/guardrails/decisions/3': answered() });
 
-    assert.match(text, /^[\s\S]*Invoice register[\s\S]*Held\nThe policy “Files wait” holds this/);
+    assert.match(text, /^[\s\S]*Invoice register[\s\S]*Held\nThe policy “Files wait” holds this .*\nPut right what it names and close it with proof\./);
     assert.match(text, /Period\nNov 1 – 30, 2026\nFormat\nXLSX\nWho\nExample clerk\nWhen\nDec 18, 2026, 14:38/);
     assert.match(text, /Override ?Still in effect\nThe bank asked for it\.\nGiven by Test reader to Example clerk on Dec 18, 2026, 15:00, until Dec 25, 2026, 15:00\./);
     assert.match(text, /It is the closest of the policies that cover this\./);
+
+    const nothing = answered();
+    Object.assign(nothing.data, { effect: 'proceeded', finding: 'none', releases: [] });
+    assert.doesNotMatch(await read('/legal/guardrails/decisions/3', { '/legal/guardrails/decisions/3': nothing }), /Put right/, 'where nothing was found nobody is told to do anything');
 });
 
 test('a release that still stands can be taken back, with a reason, by somebody who may give one', async () => {
@@ -340,6 +344,16 @@ test('whoever agrees sees every word that would change, and agrees to those word
         await confirm(page, 'Agree');
         assert.deepEqual(sent(page).map(({ path, body }) => [path, body]), [['/legal/approvals/25/approval', { seen_digest: 'digest-25', qualification: 'Certified accountant' }]]);
     });
+});
+
+test('the business a policy is about is said by its name, and by its code where no record names it', async () => {
+    const about = (activity) => ({ ...policyAnswer().data.about, activity, activity_code: '46.30' });
+    const named = await read('/legal/guardrails/policies/2', { '/legal/guardrails/policies/2': policyAnswer({ about: about('Wholesale of tea') }) });
+    const unnamed = await read('/legal/guardrails/policies/2', { '/legal/guardrails/policies/2': policyAnswer({ about: about(null) }) });
+
+    assert.match(named, /\nActivity\nWholesale of tea/);
+    assert.ok(!named.includes('46.30'));
+    assert.match(unnamed, /\nActivity\n46\.30/);
 });
 
 test('nobody is offered to agree to their own proposal', async () => {

@@ -149,6 +149,28 @@ final class GuardrailApiTest extends TestCase
     }
 
     #[Test]
+    public function an_activity_is_called_what_the_records_a_reader_can_open_call_it(): void
+    {
+        $this->licensedFor($this->entity, ['label' => 'Wholesale of tea', 'code' => '46.30']);
+        $this->licensedFor($this->otherEntity, ['label' => 'Somebody else’s word for it', 'code' => '46.30']);
+        $named = $this->policyInForce($this->about('export.produce', ['activity_code' => '46.30']), self::says('approval'));
+        $unnamed = $this->policyInForce($this->about('export.produce', ['activity_code' => '01.27']), self::says('approval'));
+        $this->establishedBreach();
+        $reader = $this->staff();
+
+        $answers = $this->actingAs($reader)->getJson(self::API.'entities/'.$this->entity->id.'/guardrails')->assertOk()->json('data.operations');
+        $activity = array_column(array_column($answers, 'answers', 'operation')['export.produce'][0]['dimensions'], null, 'key')['activity'];
+        $said = ['en' => 'Wholesale of tea', 'ar' => 'Wholesale of tea'];
+        self::assertSame(['matched', $said, $said], [$activity['state'], $activity['wanted'], $activity['had']]);
+
+        $about = fn (User $by, LegalGuardrailPolicyVersion $version, string $of = ''): array => $this->actingAs($by)
+            ->getJson(self::API.'guardrails/policies/'.$version->legal_guardrail_policy_id.$of)->assertOk()->json('data.about');
+        self::assertSame('Somebody else’s word for it', $about($this->owner, $named, '?companies=all')['activity'], 'the owner reads both files');
+        self::assertSame(['46.30', 'Wholesale of tea'], [$about($reader, $named)['activity_code'], $about($reader, $named)['activity']]);
+        self::assertSame('01.27', $about($reader, $unnamed)['activity'], 'the code is said where no record names it');
+    }
+
+    #[Test]
     public function a_company_of_the_entity_that_a_policy_treats_differently_has_a_line_of_its_own(): void
     {
         DB::table('legal_entity_companies')->where('company_id', $this->otherCompany->id)->delete();

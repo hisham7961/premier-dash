@@ -462,12 +462,16 @@ final class CorrespondenceThread
         });
     }
 
-    /** Whether the person asking reaches the letter's own company, and every company its paper arrived under. */
+    /**
+     * Whether the person asking reaches the letter's own company, and every company its paper arrived
+     * under. `CorrespondenceSearch::reached()` asks the same of the database.
+     */
     public function reaches(LegalCorrespondence $letter): bool
     {
         $letter->loadMissing('document.attachment');
 
-        return ($letter->company_id === null || $this->companies->isGranted((int) $letter->company_id))
+        return ($letter->company_id === null || $this->companies->isGranted((int) $letter->company_id)
+                || in_array((int) $letter->company_id, $this->entities->givenWhole()[(int) $letter->legal_entity_id] ?? [], true))
             && ($letter->document?->attachment === null || $letter->document->attachment->stillReadableBy($this->companies->grantedIds()));
     }
 

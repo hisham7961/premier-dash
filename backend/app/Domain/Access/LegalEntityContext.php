@@ -104,6 +104,9 @@ final class LegalEntityContext
     /** @var list<int>|null */
     private ?array $connectionIds = null;
 
+    /** @var array<int, list<int>>|null each entity reached as a whole, with its own companies */
+    private ?array $whole = null;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /**
@@ -123,6 +126,7 @@ final class LegalEntityContext
         $this->upkeep = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
+        $this->whole = null;
 
         $allowed = $this->grantedIds();
 
@@ -157,6 +161,7 @@ final class LegalEntityContext
         $this->upkeep = false;
         $this->grantedIds = null;
         $this->connectionIds = null;
+        $this->whole = null;
 
         $this->entityIds = $this->grantedIds();
         $this->combined = count($this->entityIds) > 1;
@@ -236,12 +241,7 @@ final class LegalEntityContext
             ->distinct()
             ->pluck('l.legal_entity_id');
 
-        $direct = StandingGrant::only(DB::table(StandingGrant::TABLE))
-            ->where('user_id', $this->user->id)
-            ->distinct()
-            ->pluck('legal_entity_id');
-
-        $ids = $throughCompanies->concat($direct)
+        $ids = $throughCompanies->concat($this->letIntoByName($this->user))
             ->map(intval(...))
             ->unique()
             ->sort()
@@ -254,6 +254,55 @@ final class LegalEntityContext
     public function isGranted(int $entityId): bool
     {
         return in_array($entityId, $this->grantedIds(), true);
+    }
+
+    /**
+     * The entities this person was given as a whole, each with its own companies.
+     *
+     * Whoever comes to an entity through a company loses with that company what was filed under
+     * it. Somebody let in by name holds none of them and was given the file of the legal person
+     * itself, and an owner has every one: for them a paper or a letter is not kept back because it
+     * was filed under a company of this same entity. Filed under anybody else's, it still is.
+     *
+     * It opens no books. Those belong to the company and are read through {@see CompanyContext}.
+     *
+     * @return array<int, list<int>> by entity, and empty for one with no company
+     */
+    public function givenWhole(): array
+    {
+        if ($this->whole !== null) {
+            return $this->whole;
+        }
+
+        if ($this->user === null) {
+            return $this->whole = [];
+        }
+
+        $entities = $this->user->is_owner ? $this->grantedIds() : $this->letIntoByName($this->user);
+        $links = DB::table('legal_entity_companies')
+            ->whereIn('legal_entity_id', $entities)
+            ->where('link_state', 'verified')
+            ->get(['legal_entity_id', 'company_id'])
+            ->groupBy('legal_entity_id');
+        $whole = [];
+
+        foreach ($entities as $id) {
+            $whole[$id] = ($links->get($id) ?? collect())->pluck('company_id')->map(intval(...))->unique()->values()->all();
+        }
+
+        return $this->whole = $whole;
+    }
+
+    /** @return list<int> */
+    private function letIntoByName(User $user): array
+    {
+        return StandingGrant::only(DB::table(StandingGrant::TABLE))
+            ->where('user_id', $user->id)
+            ->distinct()
+            ->pluck('legal_entity_id')
+            ->map(intval(...))
+            ->values()
+            ->all();
     }
 
     /**
@@ -423,14 +472,14 @@ final class LegalEntityContext
      */
     public function runOnly(int $legalEntityId, callable $callback): mixed
     {
-        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds];
-        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds]
-            = [null, [$legalEntityId], false, false, false, [$legalEntityId], null];
+        $before = [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole];
+        [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole]
+            = [null, [$legalEntityId], false, false, false, [$legalEntityId], null, null];
 
         try {
             return $callback();
         } finally {
-            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds] = $before;
+            [$this->user, $this->entityIds, $this->combined, $this->unscoped, $this->upkeep, $this->grantedIds, $this->connectionIds, $this->whole] = $before;
         }
     }
 

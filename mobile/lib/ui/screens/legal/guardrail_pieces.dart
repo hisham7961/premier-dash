@@ -388,6 +388,8 @@ class WhyScreen extends StatelessWidget {
               alignment: AlignmentDirectional.centerStart,
               child: OutcomeChip(words, 'would', answer['effect']),
             ),
+            if (words.maybe(strings, 'what_to_do', answer['finding']) case final toDo?)
+              ProseText(toDo, style: Theme.of(context).textTheme.bodyMedium),
             HowReached(
               desk: desk,
               words: words,
