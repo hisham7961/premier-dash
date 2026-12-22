@@ -42,8 +42,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|
 | `planned` | 151 |
 | `partial` | 135 |
-| `implemented` | 55 |
-| `tested` | 230 |
+| `implemented` | 54 |
+| `tested` | 231 |
 | `verified` | 297 |
 | `externally blocked` | 10 |
 | **total** | **878** |
@@ -52,7 +52,7 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 |---|---:|---:|---:|---:|---:|---:|---:|
 | M1 | 14 | 35 | 6 | 43 | 37 | — | 135 |
 | M2 | 2 | 17 | 11 | 34 | 15 | 4 | 83 |
-| M3 | 6 | 20 | 32 | 28 | 21 | 1 | 108 |
+| M3 | 6 | 20 | 31 | 29 | 21 | 1 | 108 |
 | M4 | 7 | 12 | 3 | 52 | 42 | — | 116 |
 | M5 | 1 | 1 | 1 | 15 | 78 | — | 96 |
 | M6 | 27 | 8 | — | 39 | 18 | — | 92 |
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**41** now `partial`, **49** now `implemented`, **230** now `tested`, **297** now `verified`, **4** now `externally blocked` — 621 of 878 sub-capabilities.
+**41** now `partial`, **48** now `implemented`, **231** now `tested`, **297** now `verified`, **4** now `externally blocked` — 621 of 878 sub-capabilities.
 
 ## Index
 
@@ -209,11 +209,13 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 **`R1.1` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* app/Domain/<legal module>/ exists and a new row for it in backend/tests/Architecture/ModuleBoundaryTest.php::BOUNDARIES; ModuleBoundaryTest passes in both directions (no undeclared import, no stale declared dependency).
 
-*Evidence.* app/Domain/Legal/ and app/Domain/Approvals/ exist; ARCHITECTURE.md §2 carries a row for each; ModuleBoundaryTest::BOUNDARIES names both. 40 passed — including a_module_imports_nothing_the_boundary_map_does_not_name and a_module_still_has_every_dependency_the_map_claims, which fail in both directions.
+*Evidence.* app/Domain/Legal/ and app/Domain/Approvals/ are modules of the one application, named with what each may import in ARCHITECTURE.md §2.
+
+*Tests.* `a_module_imports_nothing_the_boundary_map_does_not_name`, `a_module_still_has_every_dependency_the_map_claims`, `the_map_and_the_tree_hold_the_same_modules`
 
 *Notes.* Confirmed absent: `ls backend/app/Domain` returns Access, Ai, Analytics, Budgeting, Business, Dashboards, Intelligence, Money, Navigation, Notifications, Odoo, Quality, Reconciliation, Reporting, Support, Sync, Tax — no Legal and no Compliance. The only file matching 'Legal' is backend/app/Http/Controllers/LegalController.php, an unauthenticated privacy-policy page for app-store reviewers, unrelated to this module. ModuleBoundaryTest::BOUNDARIES (line 60) currently lists 17 modules and fails if a row names a directory that does not exist, so the row and the directory must land in the same commit.
 
@@ -231,11 +233,13 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 **`R1.3` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* Permissions::catalogue() in backend/app/Domain/Access/Permissions.php contains legal keys with English and Arabic labels and descriptions, Permissions::groups() returns a `legal` group, and the register/gate consistency test (tests/Architecture/RegisterGateConsistencyTest.php) passes with the new keys.
 
-*Evidence.* Eleven legal.* keys in Permissions::catalogue() with English and Arabic names and descriptions; Permissions::groups() returns `legal`; two are refinements of legal.view. PermissionCatalogueTest, NarrowedGrantTest and EffectivePermissionTest: 30 passed. Migration 2026_12_30_090000 inserts them on a live database, insert-only.
+*Evidence.* The legal keys stand in app/Domain/Access/Permissions.php with a name and a description in both languages, in the group `legal`; the narrower ones refine their parent and are worthless without it.
+
+*Tests.* `every_declared_permission_exists_in_a_migrated_database`, `every_permission_is_declared_in_both_languages`, `a_refinement_without_its_parent_opens_no_report`, `a_refinement_held_without_its_parent_is_reported_as_granted_and_inert`
 
 *Notes.* Verified absent: Permissions::groups() derives from catalogue() and yields eleven groups (dashboard, sales, finance, inventory, products, purchases, reports, targets, notifications, admin, ai); `grep -rin 'legal\.|compliance\.' app/` finds only LegalController. Overlaps owner §32 (spec §29) for enforcement; this row is only the catalogue registration. Per the reuse inventory, an approval authority is an OPEN-new-capability key and must be granted to nobody but the owner by default, like finance.plan_cash.
 
@@ -275,11 +279,13 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 **`R1.9` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A standalone legal entity can be created and appears in the scope selector with no odoo_connection_id/odoo_id; an isolation test proves a reader without that entity gets it withheld, and that a request body naming its id is a request and not an authority.
 
-*Evidence.* legal_entities carries kind=planned and kind=registered with no Odoo column at all; a standalone entity is reachable through user_legal_entity_access. LegalEntityIsolationTest::a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one and ::the_owner_reaches_every_entity_including_the_ones_no_company_reaches.
+*Evidence.* A legal entity is planned or registered and has no Odoo column. One that no company reaches is opened by a grant of its own in user_legal_entity_access.
+
+*Tests.* `a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one`, `the_owner_reaches_every_entity_including_the_ones_no_company_reaches`, `the_four_kinds_of_entity_report_their_source_distinctly`
 
 *Notes.* Blocker found in the schema: `companies.odoo_connection_id` is `foreignId(...)->constrained()->cascadeOnDelete()` and `odoo_id` is a non-nullable unsignedBigInteger (2026_01_01_000300_create_company_currency_tables.php), so today a company row cannot exist without an Odoo account — and spec §2 forbids fake source IDs. Reuse target for the record shape: backend/app/Models/BudgetPlan.php:20-23 (local, connection-free, `use CompanyScoped;` so the boundary is structural) in preference to CashFlowAssumption, which is a plain Model whose isolation depends on every caller remembering the whereIn.
 
@@ -331,11 +337,13 @@ The owner wants one new first-class module inside Premier Dash — an AI Chief L
 
 **`R1.15` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* An approvals table with subject type/id, sha256 payload hash, recipient, company_id, jurisdiction, rule version, operation, expires_at, decided_by/at and stage; tests proving (a) a mutated payload fails hash verification and is refused, (b) an expired approval is refused, (c) an approval for operation A cannot authorize operation B, and (d) a replayed approval is refused.
 
-*Evidence.* App\Domain\Approvals\ApprovalGate with the approvals table; ApprovalDigest binds a canonical SHA-256 of the payload and the digest is checked at decision and again at consumption. ApprovalGateTest: 32 passed, including a_changed_payload_invalidates_the_approval and file_substitution_is_the_digest_check_with_a_document_in_place_of_a_figure.
+*Evidence.* app/Domain/Approvals/ApprovalGate.php over the one approvals table. ApprovalDigest binds the SHA-256 of the canonical payload, and it is worked out again when the request is decided and when it is used.
+
+*Tests.* `a_changed_payload_invalidates_the_approval`, `file_substitution_is_the_digest_check_with_a_document_in_place_of_a_figure`, `approval_replay_is_refused_the_second_time`
 
 *Notes.* Reuse targets, both named by the inventory: the SHA-256 primitive already used for stored originals (backend/app/Domain/Ai/Attachments/Attachments.php:98 and the char(64) ai_attachments.sha256 column — note it is recorded and never re-verified, which is exactly what V4 must add), and the only existing propose→decide state machine, PlanningAssumptionLog over cash_flow_assumptions (status proposed/approved/rejected/withdrawn, decided_by/at, approved figure immutable so you withdraw and re-enter). That log is hardcoded to one company, one amount, one currency, one date and one direction, with no assignee, stages or reopen; Intelligence\Reorder\DecisionLog is a second differently-shaped log. Spec §2 forbids adding a third legal-only one — build the shared primitive and move at least one existing log onto it.
 
@@ -412,7 +420,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 | `planned` | `partial` | `implemented` | `tested` | `verified` |
 |---|---|---|---|---|
-| 4 | 14 | 4 | 9 | 1 |
+| 4 | 14 | 3 | 10 | 1 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -440,7 +448,7 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 | `R2.22` | M1 | `tested` ⟵ | Authorize every legal business query on the server at run time: a company or connection id in a URL or request body is a request and never an authority, and a saved legal record is re-authorised against the access its reader holds now, not the access held when it was written. |
 | `R2.23` | M1 | `partial` ⟵ | Serve all legal modules from one shared jurisdiction / sub-jurisdiction registry — written by the Country Builder and read by everything else — with jurisdiction carried as a scope dimension on legal records and queries, and no module keeping its own country or authority list. |
 | `R2.24` | M1 | `tested` ⟵ | Enforce strict company and connection isolation across every legal table, query, job, export and notification — including group mode, standalone companies and planned companies — with the isolation tests written before the features they guard. |
-| `R2.25` | M3 | `implemented` ⟵ | Run continuous compliance monitoring on the existing scheduler, queues, notification engine and audit log — candidates yielded to the existing dispatcher with its permission and company checks, deduplication and escalation — with no legal-only scheduler, alert table or audit trail. |
+| `R2.25` | M3 | `tested` ⟵ | Run continuous compliance monitoring on the existing scheduler, queues, notification engine and audit log — candidates yielded to the existing dispatcher with its permission and company checks, deduplication and escalation — with no legal-only scheduler, alert table or audit trail. |
 | `R2.26` | M8 | `verified` ⟵ | Implement the Compliance Guardrails Engine with exactly three levels, as one enforcement point that every legal module and the AI CLCO pass through, with the active mode held in legal settings behind legal.manage_settings. |
 | `R2.27` | M8 | `planned` | Realize Level 3 autonomy as a registered runtime specialist (the AI CLCO) that coordinates approved shared services and scheduled jobs rather than a chat persona, with a single declaration of which operations it may perform autonomously and which require an authorized human approval and a separately authorized connector. |
 | `R2.28` | M8 | `planned` | Deliver AI executive collaboration on the existing assistant surface — the existing specialist registry server-side and the existing Ask/Answer components client-side — with no second assistant, chat renderer or conversation store. |
@@ -454,31 +462,37 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 **`R2.1` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* New legal module directories exist under backend/app/Domain/ alongside the current 18 modules; backend/composer.json and backend/package.json gain no second framework or HTTP runtime; tests/Architecture/ModuleBoundaryTest::every_module_named_in_the_boundary_map_exists_on_disk passes with the legal rows added.
 
-*Evidence.* Two bounded modules, Domain/Legal and Domain/Approvals, inside the existing monolith. No second backend, no service container of its own. ModuleBoundaryTest: 40 passed.
+*Evidence.* Two modules inside the existing monolith, Domain/Legal and Domain/Approvals; no second backend and no container of its own.
+
+*Tests.* `every_module_named_in_the_boundary_map_exists_on_disk`, `a_module_imports_nothing_the_boundary_map_does_not_name`
 
 *Notes.* Nothing legal exists in the backend today: backend/app/Domain holds Access, Ai, Analytics, Budgeting, Business, Dashboards, Intelligence, Money, Navigation, Notifications, Odoo, Quality, Reconciliation, Reporting, Support, Sync, Tax. The only file matching 'legal' is backend/app/Http/Controllers/LegalController.php, which renders the unauthenticated app-store privacy policy from docs/legal/ and is unrelated. Spec names directories as proposed conventions only — adapt to this repository's Domain/* layout rather than inventing a competing layer.
 
 **`R2.2` — M1 · `tested`**
 
-> Moved from `implemented`.
+> Moved from `implemented` (M10).
 
 *Acceptance.* Legal routes appear in backend/routes/api.php inside the existing api.v1 group; `php artisan premier:openapi --check` passes with docs/openapi.json regenerated to include them; tests/Architecture/OpenApiResponseContractTest passes with legal routes present.
 
-*Evidence.* Nine routes in the existing api/v1 group with the project's own envelope; docs/openapi.json regenerated by php artisan premier:openapi and `--check` reports it up to date; OpenApiResponseContractTest passes with the three 201s and three 409s declared in GenerateOpenApi::SUCCESSES and ::CONFLICTS.
+*Evidence.* Every legal address is in the api/v1 group with the project's envelope, and docs/openapi.json is generated from the routes.
+
+*Tests.* `every_status_a_controller_answers_with_is_one_the_document_declares`, `a_declared_created_or_accepted_status_is_one_the_controller_really_sends`, `an_endpoint_with_no_data_key_is_not_documented_as_the_envelope`
 
 *Notes.* The contract, generator, committed document and response-contract test all exist and are reused as-is; `grep -n legal backend/routes/api.php` returns nothing, so no legal route is in the document yet.
 
 **`R2.3` — M1 · `tested`**
 
-> Moved from `implemented`.
+> Moved from `implemented` (M10).
 
 *Acceptance.* The legal.* keys resolve through App\Domain\Access\Permissions::catalogue() and are granted/revoked in the existing permission centre screen; no legal controller calls Hash::check() or builds its own gate; tests/Architecture/RegisterGateConsistencyTest and the existing Access isolation suites pass with legal keys in place.
 
-*Evidence.* Every legal authority is a key in the existing catalogue. No legal permission table, no legal gate, no legal role. Permissions::refinements() carries the two sensitive-reading keys under legal.view.
+*Evidence.* Legal authority is keys in the one catalogue, app/Domain/Access/Permissions.php. There is no legal permission table, no legal gate and no legal role.
+
+*Tests.* `the_table_holds_no_permission_the_code_has_stopped_declaring`, `every_declared_permission_exists_in_a_migrated_database`, `the_narrowed_key_is_worthless_without_its_parent`
 
 *Notes.* Both of these are UNCOMMITTED working-tree changes (git status: ' M Permissions.php', '?? ...2026_12_30_090000...'). The keys are declared but nothing reads them — grep for LEGAL_VIEW outside Permissions.php returns no hits, no route or policy enforces one, and none is attached to a system role by design.
 
@@ -500,11 +514,13 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 **`R2.6` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* ARCHITECTURE.md §2 gains one row per legal module; tests/Architecture/ModuleBoundaryTest fails on both an undeclared import and a stale declared dependency for those rows.
 
-*Evidence.* ARCHITECTURE.md §2 now carries `Legal` → Access and `Approvals` → Access; ModuleBoundaryTest enforces both directions. A docblock {@see} tag that pint turned into a real import was caught by it and removed, and the lesson is recorded in the test's own docblock.
+*Evidence.* ARCHITECTURE.md §2 says what Legal and Approvals may import, and the test reads the map and the imports against each other in both directions.
+
+*Tests.* `a_module_imports_nothing_the_boundary_map_does_not_name`, `a_module_still_has_every_dependency_the_map_claims`
 
 *Notes.* No legal row exists. The test's own doc records that a row naming a directory which is not on disk once passed while asserting nothing, so the legal rows must be added together with the directories.
 
@@ -562,11 +578,13 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 **`R2.13` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* A standalone (non-Odoo) legal entity can be created and reached through the existing scope resolution, with no odoo_connection_id/odoo_id/synced_at columns on its table and no placeholder source id in any row; the Access isolation tests cover Odoo-linked, standalone and planned entities.
 
-*Evidence.* Implemented as a sibling rather than an extension: LegalEntityContext and LegalEntityScope stand beside CompanyContext and CompanyScope in Domain/Access, derived from the company scope but failing closed on their own predicate. The deviation and its four reasons are written into migration 2026_12_30_092000 and docs/v4/DATA_MODEL_AND_MIGRATION.md §1. LegalEntityIsolationTest: 23 passed; LegalSchemaScopeTest: 4 passed.
+*Evidence.* app/Domain/Access/LegalEntityContext.php stands beside CompanyContext and is derived from it, with a fail-closed condition of its own. The reasons are in docs/v4/DATA_MODEL_AND_MIGRATION.md.
+
+*Tests.* `narrowing_the_company_scope_narrows_the_legal_scope_but_keeps_unattached_entities`, `a_caller_with_no_legal_entities_reads_nothing`, `every_legal_scope_column_is_not_null`
 
 *Notes.* The services to extend are backend/app/Domain/Access/CompanyContext.php, ScopeSelection.php, backend/app/Models/Scopes/CompanyScope.php, backend/app/Models/Concerns/CompanyScoped.php and backend/app/Http/Middleware/ResolveCompanyContext.php — all currently shaped around an Odoo connection. docs/v4/ARCHITECTURE_AND_REUSE.md:1381-1967 is the area inventory; :1482 states the rule that a purely local table must carry none of the three Odoo columns. M1's acceptance requires Odoo-linked, standalone and planned entities to work.
 
@@ -652,11 +670,13 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 **`R2.22` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* Legal models use the fail-closed CompanyScoped global scope; every legal route resolves scope through ResolveCompanyContext; tests/Architecture/HttpCompanyScopeTest passes with any legal scope opt-out declared as 'rechecks' or 'narrowed'; a stored legal record written under one grant is withheld after that grant is removed, with the shape-preserving withholding response.
 
-*Evidence.* A company or legal-entity id in a request body is checked against the resolved context inside LegalEntityDirectory and ApprovalGate, not in a controller. LegalEntityApiTest: 17 passed; ApprovalGateTest::a_company_outside_the_readers_grant_cannot_be_named.
+*Evidence.* A company or a legal entity named in a request is held against what the reader may open, inside the domain and not in a controller. An address that names somebody else's record answers as for one that never was.
+
+*Tests.* `a_company_outside_the_readers_grant_cannot_be_named`, `an_explicit_request_for_an_entity_the_reader_does_not_hold_resolves_to_nothing`, `every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was`, `a_link_to_a_company_the_caller_does_not_hold_is_refused_as_unknown`
 
 *Notes.* The pattern and its guards exist and are named as THE pattern for V4 records; no legal record or route uses them yet.
 
@@ -672,23 +692,25 @@ Owner §2 is the decision register: ten architectural decisions are already appr
 
 **`R2.24` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* Legal tables carry company (and where applicable connection) scope and the fail-closed global scope; a test proves a reader of company A receives no legal record, document, alert, export or AI answer of company B, in group mode and single mode; group view is reachable only by explicit selection plus permission.
 
-*Evidence.* Every legal table carries a NOT NULL scope column and a fail-closed global scope. The fixtures collide on odoo_id across two Odoo accounts. LegalEntityIsolationTest::a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity and ApprovalGateTest::an_approval_for_another_odoo_account_is_invisible. A real leak was found this way and fixed: LegalEntityContext::connectionIds() derived connections from the entity rather than the reader.
+*Evidence.* Every legal table has a scope column that cannot be null and a global scope that fails closed. The fixtures collide on odoo_id across two Odoo accounts.
+
+*Tests.* `a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity`, `an_approval_for_another_odoo_account_is_invisible`, `one_legal_entity_may_hold_companies_in_two_odoo_accounts`
 
 *Notes.* The V3 isolation gate and its suites exist and apply in full (spec §29); not one legal table is covered because none exists. Owner §2 decision 9; owner §32 holds the detailed isolation requirements.
 
-**`R2.25` — M3 · `implemented`**
+**`R2.25` — M3 · `tested`**
 
-> Moved from `partial` (reconciliation).
+> Moved from `partial` (M10).
 
 *Acceptance.* Legal deadline, overdue, renewal, regulatory-change and pending-approval alerts are emitted as App\Domain\Notifications\Candidate instances through NotificationDispatcher with types registered in NotificationTypes; every legal act writes a dotted action through the existing AuditLogger with an explicit companyId; no second notifications or audit table appears in the migrations.
 
-*Evidence.* Existing scheduler only: backend/routes/console.php:217 (premier:check-legal-sources) and :228 (premier:evaluate-obligations) — no legal scheduler file. Existing queues: backend/app/Jobs/EvaluateLegalObligations.php and CheckLegalSource.php both onQueue('default'); backend/tests/Architecture/QueueNameTest.php::every_job_is_dispatched_to_a_queue_a_worker_reads was executed here and passed. Existing notification engine: backend/app/Domain/Notifications/Detectors/LegalDeadlineDetector.php yields Candidate objects to NotificationDispatcher and resolves a company precisely so the dispatcher's canAccessCompany() check works; its type is catalogued in backend/app/Domain/Notifications/NotificationTypes.php:132-145 with name_ar 'موعد نظامي للامتثال', permission Permissions::LEGAL_VIEW, configurable => true and thresholds ['threshold_days'], and the candidate carries a dedupeKey. Existing audit log: backend/app/Domain/Legal/Risk/RiskRegister.php uses the shared App\Domain\Access\AuditLogger. No legal-only tables: grep over backend/database/migrations finds no legal_notifications, legal_alerts or legal_audit table.
+*Evidence.* Legal work runs on the one scheduler (routes/console.php), the one queue system, on the queue `legal` with workers of its own in config/horizon.php, and tells people through the one notification engine: app/Domain/Notifications/Detectors/LegalNoticeDetector.php and LegalWorkDetector.php.
 
-*Remaining.* The reuse constraint is fully satisfied, but §11's continuous compliance audit itself is not built (tracker task 'M4: §11's continuous compliance audit' is still pending), so 'continuous compliance monitoring' today means only the nightly obligation evaluation, the source checks and the one deadline detector.
+*Tests.* `every_job_is_dispatched_to_a_queue_a_worker_reads`, `every_alert_type_is_named_by_something_that_runs`, `every_compliance_entry_is_named_described_guarded_and_on_the_business_clock`
 
 *Notes.* The dispatcher already enforces NotificationTypes::permissionFor($type) and User::canAccessCompany(), which gives V4 its isolation requirement for alerts for free (:3400). No legal detector or notification type is registered. Owner §2 decision 6; §8/§25 hold the functional monitoring requirements.
 
@@ -901,41 +923,49 @@ The owner adopts Level 3 autonomy for the AI CLCO and draws the line exactly: ni
 
 **`R3.10` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* A single approvals table and service exist; tests assert that an approved row cannot be edited, that a transition back to proposed is refused, that a request body naming a foreign company id is refused as not-found, and that audit_logs gains a row on every transition.
 
-*Evidence.* One approvals table, shared, in Domain/Approvals and not under Domain/Legal. ApprovalContractTest::only_the_gate_decides_a_status greps app/ and fails the build if anything outside the module writes a status, which is what keeps the transitions one-way.
+*Evidence.* One approvals table for the whole platform, in Domain/Approvals. Nothing outside that module writes a status, which keeps every step one-way.
+
+*Tests.* `only_the_gate_decides_a_status`, `a_decided_approval_is_not_decided_again`, `the_statuses_the_model_knows_are_the_statuses_the_database_allows`
 
 *Notes.* Neither is generic: PlanningAssumptionLog's payload is three hardcoded money columns on one table, it binds no operation (approving only flips a status the cash-flow engine reads), it writes NO audit row, and decide() lets the same user who recorded the row approve it. Spec §2 forbids a legal-only workflow engine; build the shared primitive and migrate both existing logs onto it rather than adding a fourth lifecycle (ARCHITECTURE_AND_REUSE.md:2335, 3788, 3801-3804).
 
 **`R3.11` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* A payload_digest char(64) column exists; a test mutates one byte of the payload after approval and asserts the execution attempt is refused with both digests reported and nothing executed; a second test asserts a client-supplied payload is never trusted at decision time.
 
-*Evidence.* ApprovalDigest sorts every map by key at every depth, keeps list order, and refuses floats and objects outright so a digest never depends on how a caller built the array. ApprovalDigestTest: 10 passed. The digest is recomputed server-side at decision and again at consumption.
+*Evidence.* app/Domain/Approvals/ApprovalDigest.php sorts every map by key at every depth, keeps the order of lists, and refuses floats and objects. The server works the digest out again at the decision and at the use.
+
+*Tests.* `the_same_payload_in_another_key_order_has_the_same_digest`, `nesting_is_sorted_at_every_depth`, `a_float_is_refused_outright`, `a_changed_payload_invalidates_the_approval`
 
 *Notes.* Nothing today binds an approval to a serialised payload: odoo_host_approvals approves a hostname string with no payload and no pending state (ARCHITECTURE_AND_REUSE.md:3696), and the attachment sha256 is recorded but never re-verified and never exposed by the API (:131 caveat).
 
 **`R3.12` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* The approvals migration carries all seven columns and a test matrix asserts one refusal per dimension — wrong recipient, wrong company, wrong jurisdiction, superseded rule version, past expiry, different operation key, changed payload digest.
 
-*Evidence.* Seven columns for §4's seven bindings: operation, payload + payload_digest, scope_kind + company_id, jurisdiction_id, subject_version, recipient, expires_at. Named in docs/v4/DATA_MODEL_AND_MIGRATION.md §2.4.
+*Evidence.* A request holds its operation, its payload and digest, the company or entity it is about, the place, the version of the subject, the recipient and the day it ends.
+
+*Tests.* `the_payload_digest_column_holds_exactly_a_sha256`, `the_database_refuses_a_scope_kind_whose_id_is_missing`, `naming_a_company_and_a_legal_entity_at_once_is_refused`, `approving_sets_an_expiry_from_the_operations_own_window`, `superseding_closes_a_pending_request_so_nobody_approves_a_stale_description`
 
 *Notes.* Spec §1: 'Approval is necessary but not sufficient'. The re-check-on-every-request rule (not at save time, 'because a revocation that only took effect at the next save would not be a revocation') is already argued at backend/app/Domain/Odoo/HostApprovals.php:68-77 — copy it. Spec §31 names stale approvals and approval replay as required security scenarios.
 
 **`R3.13` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* The key appears in Permissions and passes RegisterGateConsistencyTest; a feature test asserts a self-approval attempt is refused by identity, and that the approve route returns 403 with error reauth_required and window_minutes when no recent confirmation exists.
 
-*Evidence.* ApprovalOperation names the permission a decider must hold, per operation; ApprovalContractTest::every_operation_names_a_permission_that_exists fails the build if one names a key the catalogue does not have. No system role holds any legal permission; the owner holds them through is_owner. ApprovalGateTest::approving_needs_the_permission_the_operation_names.
+*Evidence.* app/Domain/Approvals/ApprovalOperation.php names, for each operation, the permission whoever decides must hold. The owner holds every legal permission; no role shipped with the platform holds one that decides.
+
+*Tests.* `every_operation_names_a_permission_that_exists`, `approving_needs_the_permission_the_operation_names`, `dual_control_does_not_exempt_the_owner`
 
 *Notes.* No approver permission key exists, and no four-eyes check exists on any decision path — PlanningAssumptionLog::decide() compares the decider against nothing, and Escalation::isOwnAuthority() is called only from UserAdminController and RoleAdminController (ARCHITECTURE_AND_REUSE.md:3806). Writing Hash::check() in a legal controller re-creates the hole CredentialCheck closes (:3638).
 
@@ -1323,11 +1353,13 @@ The owner asks for one central legal-management dashboard spanning the whole gro
 
 **`R4.21` — M1 · `tested`**
 
-> Moved from `planned`.
+> Moved from `planned` (M10).
 
 *Acceptance.* Metric gains a range factory (or a documented meta key with accessors) with a unit test covering serialization, and the accompanying basis/reason sentences exist in English and Arabic so UnavailableReasonCoverageTest and the i18n parity tests pass.
 
-*Evidence.* All named code exists at the exact claimed lines, but none of it is the requirement. backend/app/Domain/Analytics/Support/Metric.php — final class implements JsonSerializable; Metric::ok() (:49), Metric::estimated(value, basis, meta, basisAr) (:61), Metric::unavailable(reason, detail, meta, detailAr) (:67), isAvailable() (:72), isEstimated() (:77), money() (:82), decimal() (:88), withMeta() (:110), jsonSerialize() (:125) — all verified present at those lines. Constructor value type is Money|BigDecimal|int|null (:30) and the state constants are exactly OK/ESTIMATED/UNAVAILABLE (:22-26). backend/app/Domain/Analytics/Support/Unavailable.php — 20 reason constants, counted and confirmed, each with en+ar wording in describe() (:130). backend/app/Domain/Money/Money.php — exact-decimal immutable money; plus() (:77), minus() (:84) and MixedCurrencyException thrown at :192, so it does refuse to add two currencies. NOTHING of the range exists: no range/band factory, no RANGE state, no documented low/high meta key, no accessors. `grep -rn "Metric::range|const RANGE|self::RANGE" app/ tests/` returns nothing; the only $low/$high in the whole Money domain is the binary search in CurrencyConverter.php:494-498. No bilingual basis or reason sentence for a band exists in resources/js/i18n/en.js, ar.js or mobile/lib/l10n/strings.dart, and there is no Metric serialization unit test at all (tests/Unit/ has no Metric test; the nearest are tests/Architecture/UnavailableReasonCoverageTest.php and tests/Architecture/MetricVocabularyCoverageTest.php, which reflect over the constants and would have to be satisfied by any new reason). docs/v4/ARCHITECTURE_AND_REUSE.md:1030 records the caveat "There is no range/interval/band type", :1353 records the gap as "Searched for, not found", and :1354 is the forward-looking proposal.
+*Evidence.* app/Domain/Analytics/Support/Metric.php holds a range as its two bounds in one currency with the sentence that says where they came from. No second money object.
+
+*Tests.* `a_range_carries_both_bounds_and_no_value`, `the_currency_and_its_precision_travel_once`, `two_currencies_are_refused_rather_than_reconciled`, `a_range_always_says_where_its_ends_came_from`
 
 *Notes.* Missing: any low/high representation. The reuse inventory records this as a gap and proposes carrying low/high as additional Money values in Metric::$meta under a documented key, or a sibling range factory on Metric — explicitly not a second money value object. Needed by R4.13 (penalty exposure as a range) and by the normative §4 wording 'confirmed amounts, estimates, ranges and potential penalties'.
 
@@ -5865,7 +5897,7 @@ The owner asks for a specialised product-and-market compliance centre: per-marke
 
 *Evidence.* resources/js/pages/legal/ProductsPage.vue sets products against markets, searched and paged on the server; resources/js/pages/legal/ProductFilePage.vue holds every kind of record of one file; the makers, the reports and the recalls have their pages, all under the one legal center. An unknown standing is printed as its reason. Looked at in Arabic and English, light and dark, on a desk and at a phone's width.
 
-*Tests.* `the list is searched, narrowed and paged on the server, and a new search begins at the first page`, `a file of another company says that it is not here, and not that something broke`, `somebody who may only read is offered nothing to press, and is told that names are withheld`, `every page reads in Arabic, with its figures where they were written`, `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`
+*Tests.* `the list is searched, narrowed and paged on the server, and a new question begins at the first page`, `a file of another company says that it is not here, and not that something broke`, `somebody who may only read is offered nothing to press, and is told that names are withheld`, `every page reads in Arabic, with its figures where they were written`, `the tax settings screen is reachable: a route, a nav entry, and a label in both languages`
 
 *Notes.* Nothing legal exists in the web shell yet — `grep -ci legal backend/resources/js/router.js` returns 0. Imitation targets named in ARCHITECTURE_AND_REUSE.md:3284: ReportsPage.vue for a multi-module centre with in-page sub-navigation and deep links, InvoicesPage.vue for a record list, CustomerDetailPage.vue for a detail view. §3 is binding: one navigation destination, internal pages/tabs/routes only.
 
@@ -10405,11 +10437,13 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 **`R31.2` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* tests/Architecture/ModuleBoundaryTest.php BOUNDARIES holds a 'Legal' row, every_module_named_in_the_boundary_map_exists_on_disk passes, and the suite fails when a file under app/Domain/Legal imports a domain the row does not list.
 
-*Evidence.* ModuleBoundaryTest::BOUNDARIES carries Legal → Access and Approvals → Access, and fails on an undeclared import and on a declared dependency the module no longer has.
+*Evidence.* The map of modules in tests/Architecture/ModuleBoundaryTest.php names what Legal and Approvals may import, and fails on an import nobody declared and on a declared one that is gone.
+
+*Tests.* `a_module_imports_nothing_the_boundary_map_does_not_name`, `a_module_still_has_every_dependency_the_map_claims`
 
 *Notes.* The row currently permits only Access, which is right for M1 but will have to widen as legal code reaches Money, Analytics, Tax and Reporting. Each widening must be a deliberate edit with ARCHITECTURE.md §2 updated in the same commit; the test asserts the map matches disk, not that the map is wise. Also still uncommitted.
 
@@ -10431,11 +10465,13 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 **`R31.5` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* app/Domain/Legal/LegalEntityContext.php resolves as a scoped singleton that can only narrow, app/Models/Scopes/LegalEntityScope.php fails closed on an empty id set, the `companies` table gains no nullable columns in the V4 migrations, and tests/Feature/Legal/LegalEntityIsolationTest.php passes.
 
-*Evidence.* LegalEntityContext derives a reader's entities from verified links to companies in their existing user_company_access, with user_legal_entity_access only for entities no company reaches. The company selector narrows it — LegalEntityIsolationTest::narrowing_the_company_scope_narrows_the_legal_scope_but_keeps_unattached_entities.
+*Evidence.* app/Domain/Access/LegalEntityContext.php derives the entities a reader may open from verified links to their companies, and from user_legal_entity_access for those no company reaches. The company chosen narrows them.
+
+*Tests.* `narrowing_the_company_scope_narrows_the_legal_scope_but_keeps_unattached_entities`, `a_proposed_link_grants_nothing`, `an_unlinked_link_grants_nothing`
 
 *Notes.* Uncommitted, and the tests have not been run in this session — do not upgrade the state on the strength of the files existing. Mirrors app/Domain/Access/CompanyContext.php and app/Models/Scopes/CompanyScope.php deliberately; a later session extending scope must extend these, not add a third context.
 
@@ -10485,11 +10521,13 @@ Owner §31 requires the Legal & Compliance Center to be built on top of the Prem
 
 **`R31.12` — M1 · `tested`**
 
-> Moved from `partial`.
+> Moved from `partial` (M10).
 
 *Acceptance.* Legal create/update/link/verify/unlink/fact acts produce audit_logs rows with `legal.*` action keys via App\Domain\Access\AuditLogger::log(), no audit table is added by a V4 migration, and the recorded payload names the fact key without its value.
 
-*Evidence.* Every legal state change goes through the existing audit logger: legal.entity.created, legal.entity.updated, legal.link.proposed, legal.link.verified, legal.link.unlinked, legal.fact.recorded.
+*Evidence.* Every act of the centre goes through the one audit logger, and a test holds every write a request makes to a line in the trail.
+
+*Tests.* `every_act_has_a_name_in_both_languages`, `a_call_this_cannot_read_is_written_out_by_hand`
 
 *Notes.* Only M1's six acts are covered. Rule approval and activation, obligation state changes, filings, exports, data-room grants and external-action attempts do not exist yet and each must route here. AuditLogger::SECURITY_ACTIONS (the security-log mirror) carries no legal action yet — link verification widens derived grants and arguably belongs in it.
 
