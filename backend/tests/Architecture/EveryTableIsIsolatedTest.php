@@ -55,7 +55,7 @@ final class EveryTableIsIsolatedTest extends TestCase
         'How this installation is set up' => [
             'app_settings', 'odoo_connections', 'odoo_authorized_hosts', 'platform_integrations', 'locales', 'locale_messages',
             'ai_providers', 'ai_models', 'ai_routing_profiles', 'ai_routing_steps', 'ai_benchmark_cases', 'ai_benchmark_runs',
-            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role',
+            'product_brands', 'product_brand_mappings', 'roles', 'permissions', 'permission_role', 'legal_module_switches',
         ],
         'The people who may sign in. What each may see is in the two tables of grants' => ['users'],
         'Exchange rates, which every company converts with' => ['currency_rate_days', 'currency_rate_calendar_state'],
@@ -333,6 +333,7 @@ final class EveryTableIsIsolatedTest extends TestCase
     private const READ_AROUND_THE_SCOPE = [
         'app/Domain/Access/LegalEntityContext.php::legal_entity_companies' => 'Works out the scope, from the companies this one person was granted.',
         'app/Domain/Legal/Guardrails/GroupAuthority.php::legal_entities' => 'Asks whether one person holds the whole group, which only a look at the whole group can answer. A yes or a no comes out.',
+        'app/Domain/Legal/Capabilities/CapabilityStates.php::legal_entity_module_switches' => 'Every decision about which parts of the centre are on, kept together because each request asks. It is only ever asked about a legal person the caller already holds, and only a yes or a no comes out.',
         'app/Domain/Legal/Restore/EntityRestore.php::legal_entities' => 'A command run on the server, asking of one number whether it is still the entity the backup knew by it. Only its day of creation comes out.',
         'app/Domain/Notifications/Detectors/ReadsVerifiedLinks.php::legal_entity_companies' => 'A scheduled check, asking which company each legal person\'s notice is filed under. Only numbers come out, and the dispatcher then asks who may read that company.',
         'app/Providers/Legal/ClosingDeadlineDetector.php::legal_closing_periods' => 'A scheduled check, choosing which books have a period open. Only two numbers a row come out; each is then read under that one company and that one legal person, and the dispatcher asks who may be told.',

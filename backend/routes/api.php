@@ -109,6 +109,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
 use App\Http\Controllers\Api\V1\Legal\LegalIndustryController;
 use App\Http\Controllers\Api\V1\Legal\LegalIntercompanyController;
 use App\Http\Controllers\Api\V1\Legal\LegalLossScheduleController;
+use App\Http\Controllers\Api\V1\Legal\LegalModuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalOtherTaxesController;
 use App\Http\Controllers\Api\V1\Legal\LegalPenaltyEstimateController;
@@ -175,6 +176,7 @@ use App\Http\Controllers\Api\V1\SubscriptionIntelligenceController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TaxController;
 use App\Http\Controllers\Api\V1\WhatIfController;
+use App\Http\Middleware\CapabilityIsOn;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -1172,9 +1174,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | the canonical destination for tax-compliance workflows, and migrating the navigation is
         | M3's work with compatibility redirects; re-gating a screen a reader already holds would be
         | a silent revocation dressed up as a reorganisation.
+        |
+        | Which part of the centre each address belongs to is in `CapabilityRegister`, and a part that is
+        | turned off answers here, before anything below is asked.
         */
         Route::prefix('legal')->name('legal.')
-            ->middleware('permission:legal.view')
+            ->middleware(['permission:legal.view', CapabilityIsOn::class])
             ->group(function (): void {
 
                 // The vocabulary a client needs before it can offer a form: which fact keys exist,
@@ -2074,6 +2079,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::middleware('permission:legal.manage_settings')->group(function (): void {
                     Route::get('settings', [LegalSettingsController::class, 'show'])->name('settings.show');
                     Route::middleware('reauth')->patch('settings', [LegalSettingsController::class, 'update'])->name('settings.update');
+
+                    // Which parts of the centre are on, for everybody, a place or one company, and what
+                    // each needs from outside before what it says can be relied on.
+                    Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+                    Route::middleware('reauth')->put('modules/{module}', [LegalModuleController::class, 'update'])->name('modules.update');
                 });
 
                 /*

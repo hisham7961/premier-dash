@@ -11136,6 +11136,11 @@ export default {
                     standing_task_changed: 'عُدّلت مهمة متكررة',
                     standing_task_removed: 'حُذفت مهمة متكررة',
                     settings_changed: 'عُدّلت الإعدادات القانونية',
+                    module: {
+                        turned_on: 'فُعّل قسم من مركز الالتزام',
+                        turned_off: 'أُوقف قسم من مركز الالتزام',
+                        left_to_the_rest: 'سُحب قرار بشأن قسم من مركز الالتزام',
+                    },
                     holidays_recorded: 'سُجّلت عطل رسمية',
                     weekend_recorded: 'سُجّلت أيام العطلة الأسبوعية',
                     notice_raised: 'صدر تنبيه قانوني',
