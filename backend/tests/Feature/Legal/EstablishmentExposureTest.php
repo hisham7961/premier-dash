@@ -163,6 +163,7 @@ final class EstablishmentExposureTest extends TestCase
 
         $this->decided($approval, $approver);
         self::assertSame(['id' => $approval, 'status' => 'approved'], $waitsOn());
+        self::assertEquals($said, $this->ask($approver, 'GET', $this->presencesPath())->json('data.0.answer.approval.asked'), 'whoever carries it out is given the words that were approved');
 
         // The approval is for these words and no others.
         $this->ask($approver, 'POST', $this->presencesPath("answers/{$answer}/conclusion"), [

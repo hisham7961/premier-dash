@@ -84,7 +84,8 @@ final class TransferPricingView
 
         foreach ($paper['transactions'] as $one) {
             yield [
-                $say('parts.transactions'), $one['name'] ?? $word('flows', $one['flow']), $one['on'], $word('flows', $one['flow']),
+                $say('parts.transactions'), $one['name'] ?? $word('flows', $one['flow']), $one['on'],
+                $one['amount'] === null ? $say('withheld') : $word('flows', $one['flow']),
                 $one['amount']['amount'] ?? null, $one['currency'],
             ];
         }

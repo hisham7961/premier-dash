@@ -140,13 +140,27 @@ final class LegalTransferPricingController extends Controller
             ], 503);
         }
 
-        $paper = json_decode((string) json_encode($this->view->one($entity, $workpaper->load(['party', 'arrangement']), $request->user())), true);
+        $reader = $request->user();
+        $restsOn = $this->view->restsOn($entity, $workpaper, $reader);
+
+        // The download asks this of every file that covers several companies, so it is said before one is made.
+        if (count($restsOn['companies']) > 1 && ! $reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+            return Refusal::because(['a_file_of_several_companies_needs_combined_reporting'], self::CATALOGUE);
+        }
+
+        $paper = json_decode((string) json_encode($this->view->one($entity, $workpaper->load(['party', 'arrangement']), $reader)), true);
         $now = CarbonImmutable::now(BusinessTime::zone());
 
         $export = $runner->runView(
-            $request->user(),
+            $reader,
             $data['format'],
-            ['view' => 'transfer_pricing_workpaper', 'workpaper' => (int) $workpaper->id, 'version' => (int) $workpaper->version, 'legal_entity' => (int) $entity->id],
+            [
+                'view' => 'transfer_pricing_workpaper',
+                'workpaper' => (int) $workpaper->id,
+                'version' => (int) $workpaper->version,
+                'legal_entity_id' => (int) $entity->id,
+                ...$restsOn,
+            ],
             ['locale' => app()->getLocale(), 'period' => $paper['period_from'].' - '.$paper['period_to'], 'generated' => $now->format('Y-m-d H:i'), 'synced' => null],
             static fn (string $locale): array => $view->build($paper, $locale === 'ar' ? ($entity->name_ar ?? $entity->name) : $entity->name, $locale),
         );

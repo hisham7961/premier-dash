@@ -41,6 +41,7 @@ final class ExportController extends Controller
      * @var array<string, list<string>>
      */
     private const AD_HOC_VIEW_PERMISSIONS = [
+        'transfer_pricing_workpaper' => [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW],
         'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
         'budget_variance' => [Permissions::TARGETS_VIEW],
         'reorder' => [Permissions::INVENTORY_VIEW],
@@ -502,7 +503,10 @@ final class ExportController extends Controller
             return false;
         }
 
-        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
+        // A view whose rows needed more than its route did says so on the row, and that is asked again.
+        $needed = [...self::AD_HOC_VIEW_PERMISSIONS[$view], ...array_filter((array) ($export->filters['relies_on'] ?? []), is_string(...))];
+
+        foreach ($needed as $permission) {
             if (! $user->hasPermission($permission)) {
                 return false;
             }

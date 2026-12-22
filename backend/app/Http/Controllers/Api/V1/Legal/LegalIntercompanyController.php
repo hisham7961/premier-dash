@@ -38,6 +38,8 @@ final class LegalIntercompanyController extends Controller
         return response()->json([
             'data' => $rows->map(fn (IntercompanyRelationship $row): array => $this->shown($row, $people->all(), $open))->all(),
             'meta' => [
+                // Which of them can be named in a link, or as one's own on a register of related parties.
+                'entities' => array_map(self::named(...), $this->sides->everyHeld()),
                 'note' => __(self::CATALOGUE.'.notes.what_a_link_allows', locale: 'en'),
                 'note_ar' => __(self::CATALOGUE.'.notes.what_a_link_allows', locale: 'ar'),
             ],
@@ -99,12 +101,9 @@ final class LegalIntercompanyController extends Controller
      */
     private function shown(IntercompanyRelationship $row, array $people = [], array $open = []): array
     {
-        $named = static fn (?LegalEntity $entity): ?array => $entity === null ? null
-            : ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar];
-
         return [
             'id' => (int) $row->id,
-            'entities' => [$named($this->sides->held((int) $row->legal_entity_id)), $named($this->sides->held((int) $row->counterparty_legal_entity_id))],
+            'entities' => [self::named($this->sides->held((int) $row->legal_entity_id)), self::named($this->sides->held((int) $row->counterparty_legal_entity_id))],
             'state' => $row->state,
             'purpose' => $row->purpose,
             'requested_by' => $people[$row->requested_by] ?? null,
@@ -117,5 +116,11 @@ final class LegalIntercompanyController extends Controller
             'revoked_at' => $row->revoked_at?->toIso8601String(),
             'revoked_because' => $row->revoked_because,
         ];
+    }
+
+    /** @return array{id: int, name: string, name_ar: string|null}|null */
+    private static function named(?LegalEntity $entity): ?array
+    {
+        return $entity === null ? null : ['id' => (int) $entity->id, 'name' => $entity->name, 'name_ar' => $entity->name_ar];
     }
 }

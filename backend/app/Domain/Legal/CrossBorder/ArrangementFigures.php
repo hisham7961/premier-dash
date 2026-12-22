@@ -54,7 +54,7 @@ final class ArrangementFigures
 
         if (! $movements->contains('kind', CrossBorderVocabulary::DRAW)) {
             $nothing = Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 self::said('nothing_was_drawn', 'en'), [], self::said('nothing_was_drawn', 'ar'),
             );
 
@@ -135,7 +135,7 @@ final class ArrangementFigures
 
         if ($charges === []) {
             return ['total' => Metric::unavailable(
-                Unavailable::DATA_NOT_AVAILABLE,
+                Unavailable::NO_ACTIVITY,
                 self::said('nothing_was_recorded', 'en'), [], self::said('nothing_was_recorded', 'ar'),
             ), 'charges' => []];
         }

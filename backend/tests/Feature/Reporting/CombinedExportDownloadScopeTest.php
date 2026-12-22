@@ -208,6 +208,7 @@ final class CombinedExportDownloadScopeTest extends TestCase
     public static function adHocViews(): array
     {
         return [
+            'transfer pricing file' => ['transfer_pricing_workpaper', [Permissions::LEGAL_VIEW, Permissions::FINANCE_VIEW]],
             'what-if comparison' => ['what_if_scenarios', [
                 Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS,
             ]],
@@ -276,7 +277,8 @@ final class CombinedExportDownloadScopeTest extends TestCase
     #[Test]
     public function every_view_a_controller_records_is_classified(): void
     {
-        $controllers = glob(__DIR__.'/../../../app/Http/Controllers/Api/V1/*.php') ?: [];
+        $at = __DIR__.'/../../../app/Http/Controllers/Api/V1';
+        $controllers = [...(glob($at.'/*.php') ?: []), ...(glob($at.'/*/*.php') ?: [])];
 
         self::assertNotSame([], $controllers);
 

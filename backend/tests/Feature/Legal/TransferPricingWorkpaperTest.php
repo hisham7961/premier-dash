@@ -190,6 +190,13 @@ final class TransferPricingWorkpaperTest extends TestCase
         $this->attach($loan, 'rate_benchmark', $this->paperOf($this->entity));
         self::assertSame('review_required', $this->ask($this->both, 'GET', $this->agreements((string) $loan))->json('data.status'));
 
+        // What was drawn is in the books, and what it came to is an estimate of ours.
+        $clerk = $this->holderOf([$this->company, $this->otherCompany], [Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE]);
+        $partly = $this->ask($clerk, 'GET', $this->papers((string) $paper['id']))->json('data');
+        self::assertSame(['100000.000', null], [$partly['transactions'][0]['amount']['amount'], $partly['transactions'][1]['amount']]);
+        self::assertSame([false, true, ['draw']], [$partly['amounts_withheld'], $partly['estimates_withheld'], array_column($partly['totals'], 'flow')]);
+        self::assertStringNotContainsString('5000', (string) json_encode($partly['transactions']));
+
         $this->approve($paper['id']);
         $seen = $this->ask($this->both, 'GET', $this->agreements((string) $loan))->json('data');
         self::assertSame(['documented', []], [$seen['status'], $seen['reasons']], 'papers on file and a price somebody qualified accepted');
@@ -247,6 +254,52 @@ final class TransferPricingWorkpaperTest extends TestCase
 
         // The record of the export names the paper and none of its content.
         self::assertStringNotContainsString('range', (string) json_encode(ReportExport::query()->latest('id')->firstOrFail()->filters));
+    }
+
+    #[Test]
+    public function a_file_is_fetched_by_whoever_made_it_while_they_may_still_read_what_is_in_it(): void
+    {
+        Storage::fake('local');
+        $this->askingRule();
+        $this->sale('1000');
+        $paper = $this->draft();
+        $companies = [(int) $this->company->id, (int) $this->otherCompany->id];
+        $rights = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES];
+
+        $maker = $this->userWith($rights, $companies);
+        $link = $this->ask($maker, 'POST', $this->papers("{$paper}/export"), ['format' => 'csv'])->assertCreated()->json('data.download_url');
+        $fetch = fn (User $by) => $this->actingAs($by->fresh())->getJson($link);
+        $fileOf = fn (User $by) => ReportExport::query()->latest('id')->firstOrFail()->forceFill(['user_id' => $by->id])->save();
+
+        self::assertStringContainsString('Synthetic Sister', (string) $fetch($maker)->assertOk()->streamedContent());
+        $fetch($this->userWith($rights, $companies))->assertNotFound();
+
+        // The names in it, and the company it came from, each have to be theirs still.
+        $fileOf($nameless = $this->userWith(array_slice($rights, 0, 3), $companies));
+        $fetch($nameless)->assertForbidden()->assertJsonPath('error', 'not_permitted');
+        $fileOf($elsewhere = $this->userWith($rights, [(int) $this->otherCompany->id]));
+        $fetch($elsewhere)->assertForbidden()->assertJsonPath('error', 'company_revoked');
+    }
+
+    #[Test]
+    public function a_file_of_several_companies_is_refused_before_it_is_made_and_not_after(): void
+    {
+        Storage::fake('local');
+        $this->askingRule();
+        $extra = $this->thirdCompany();
+        $this->sale('1000');
+        $this->document($this->sisterAtOurs, of: $extra);
+        $companies = [(int) $this->company->id, (int) $this->otherCompany->id, (int) $extra->id];
+        $rights = [Permissions::LEGAL_VIEW, Permissions::REPORTS_EXPORT, Permissions::FINANCE_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS];
+        $paper = $this->ask($this->userWith($rights, $companies), 'POST', $this->papers(), [...$this->period(), ...self::ARGUMENT])->assertCreated()->json('data');
+        self::assertCount(2, $paper['transactions']);
+
+        $export = fn (array $rights) => $this->ask($this->userWith($rights, $companies), 'POST', $this->papers("{$paper['id']}/export"), ['format' => 'csv']);
+        $export($rights)->assertUnprocessable()->assertJsonPath('details.0.code', 'a_file_of_several_companies_needs_combined_reporting');
+        self::assertSame(0, ReportExport::query()->count());
+
+        $link = $export([...$rights, Permissions::REPORTS_VIEW_COMBINED])->assertCreated()->json('data.download_url');
+        $this->getJson($link)->assertOk();
     }
 
     #[Test]
