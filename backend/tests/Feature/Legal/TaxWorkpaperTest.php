@@ -216,8 +216,8 @@ final class TaxWorkpaperTest extends TestCase
     /** @return iterable<string, array{0: string, 1: string, 2: string}> */
     public static function languages(): iterable
     {
-        yield 'English' => ['en', 'Not available', 'A line above has no figure'];
-        yield 'Arabic' => ['ar', 'غير متاح', 'في أحد السطور أعلاه رقم غير محسوم'];
+        yield 'English' => ['en', 'Not available', 'One of its lines has no figure'];
+        yield 'Arabic' => ['ar', 'غير متاح', 'في أحد السطور رقم غير محسوم'];
     }
 
     #[Test]

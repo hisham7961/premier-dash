@@ -237,9 +237,9 @@ final readonly class TaxComputation
             if ($line->isUnsettled()) {
                 return Metric::unavailable(
                     Unavailable::WORKED_OUT_FROM_AN_UNKNOWN,
-                    'A line above has no figure, so what they come to is not known.',
+                    'One of its lines has no figure, so what they come to is not known.',
                     ['line' => $line->key],
-                    'في أحد السطور أعلاه رقم غير محسوم، فلا يُعرف مجموعها.',
+                    'في أحد السطور رقم غير محسوم، فلا يُعرف مجموعها.',
                 );
             }
 
