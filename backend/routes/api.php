@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
+use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
@@ -1061,6 +1062,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
                     ->name('risk-vocabulary');
 
+                // And §21's case file: the six types, the forums, the postures and — the part a
+                // client cannot guess — the stages each type may move through, which differ,
+                // because an objection has no pleadings and a dispute has no hearing.
+                Route::get('case-vocabulary', [LegalCaseController::class, 'vocabulary'])
+                    ->name('case-vocabulary');
+
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
@@ -1096,6 +1103,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->name('risk-heatmap');
 
                     /*
+                    | §21's case file. The same two gates as the register, applied in the
+                    | presenter: the counterparty and the words need
+                    | `legal.view_sensitive_parties`, and the penalty on every risk in the chain
+                    | needs `legal.view_financial_exposure`. What is never gated is that a matter
+                    | exists and must be answered by a date, which is what a compliance centre is
+                    | for.
+                    */
+                    Route::get('{entity}/cases', [LegalCaseController::class, 'index'])
+                        ->whereNumber('entity')->name('cases.index');
+                    Route::get('{entity}/cases/{case}', [LegalCaseController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('case')->name('cases.show');
+
+                    /*
                     | One risk's trail. Not behind `admin.view_audit_log`: that key opens every
                     | subject in the platform, and a compliance officer reading one risk's history
                     | should not need it. What makes this safe to serve on `legal.view` is that the
@@ -1120,6 +1140,32 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     | it outright for a risk a model proposed — §33's line, which no permission
                     | overrides. What gates a promotion is the evidence, not the grant.
                     */
+                    /*
+                    | §21's case writes. `legal.manage_obligations`, like the risk register: a case
+                    | is what a risk becomes when somebody else gets involved, and splitting the
+                    | two would mean a reader who may record a violation may not record the
+                    | objection to its penalty.
+                    |
+                    | Nothing here files anything with anybody. R21.19 keeps every act with an
+                    | effect outside the platform behind `legal.approve_actions`, and no route on
+                    | this controller has one: opening a case is this platform writing down that a
+                    | matter exists, and lodging it with an authority happens outside.
+                    */
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/cases')->name('cases.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalCaseController::class, 'store'])->name('store');
+                            Route::patch('{case}', [LegalCaseController::class, 'update'])
+                                ->whereNumber('case')->name('update');
+                            Route::post('{case}/stage', [LegalCaseController::class, 'moveStage'])
+                                ->whereNumber('case')->name('stage');
+                            Route::post('{case}/risks', [LegalCaseController::class, 'linkRisk'])
+                                ->whereNumber('case')->name('risks.store');
+                            Route::post('{case}/contest', [LegalCaseController::class, 'contest'])
+                                ->whereNumber('case')->name('contest');
+                        });
+
                     Route::middleware('permission:legal.manage_obligations')
                         ->prefix('{entity}/risks')->name('risks.')
                         ->whereNumber('entity')

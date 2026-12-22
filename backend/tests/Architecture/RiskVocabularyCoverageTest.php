@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Legal\Cases\CaseFile;
+use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\LegalRiskEvidence;
@@ -59,6 +61,14 @@ final class RiskVocabularyCoverageTest extends TestCase
         yield 'remediation states' => ['remediation', RiskVocabulary::REMEDIATION_STATES];
         yield 'evidence kinds' => ['evidenceKind', LegalRiskEvidence::KINDS];
         yield 'corrective action states' => ['actionState', Task::STATES];
+
+        // §21's case file, R21.18. Same dictionary block, because a case and a risk are read on one
+        // screen and two dictionaries for one screen is how half of it ends up untranslated.
+        yield 'case types' => ['caseType', CaseVocabulary::TYPES];
+        yield 'case forums' => ['caseForumKind', CaseVocabulary::FORUMS];
+        yield 'case postures' => ['casePosture', CaseVocabulary::POSTURES];
+        yield 'case stages' => ['caseStage', CaseVocabulary::STAGES];
+        yield 'case risk links' => ['caseRiskLink', CaseVocabulary::RISK_LINKS];
     }
 
     /**
@@ -189,7 +199,7 @@ final class RiskVocabularyCoverageTest extends TestCase
         foreach (self::WEB as $relative) {
             $contents = $this->read($relative);
 
-            foreach (RiskRegister::ACTIONS as $action) {
+            foreach ([...RiskRegister::ACTIONS, ...CaseFile::ACTIONS] as $action) {
                 [$family, $rest] = explode('.', $action, 2);
 
                 self::assertSame(

@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
@@ -16,6 +17,7 @@ use App\Models\Company;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
+use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
@@ -77,6 +79,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
+        yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
     }
@@ -133,6 +136,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
         $this->riskEvidenceFor($this->riskFor($entity));
+        $this->caseFor($entity);
         $this->governanceProofFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
@@ -163,6 +167,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
             $this->riskEvidenceFor($this->riskFor($entity));
+            $this->caseFor($entity);
             $this->governanceProofFor($entity);
         }
 
@@ -883,6 +888,22 @@ final class LegalEntityIsolationTest extends TestCase
             'likelihood' => RiskVocabulary::RARE,
             'provenance' => 'observed',
             'detected_on' => '2026-01-01',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** One case under that entity — §21's file, scoped like everything else here. */
+    private function caseFor(LegalEntity $entity): LegalCase
+    {
+        return LegalCase::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'type' => CaseVocabulary::DISPUTE,
+            'forum' => CaseVocabulary::BETWEEN_THE_PARTIES,
+            'posture' => CaseVocabulary::BROUGHT_AGAINST_US,
+            'title' => 'Written by the isolation fixture',
+            'title_ar' => 'كتبه تثبيت العزل التجريبي',
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
             'recorded_at' => now(),
         ]);
     }

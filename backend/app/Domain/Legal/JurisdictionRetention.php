@@ -78,6 +78,11 @@ final class JurisdictionRetention
         // open risks under it before the list goes quiet.
         'legal_risks',
 
+        // §21's case file, for the same reason one step on: a case is a matter under a named
+        // country's law, before a forum that sits in it. An owner removing a jurisdiction should
+        // be told there are live matters under it before the list goes quiet.
+        'legal_cases',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
@@ -113,6 +118,10 @@ final class JurisdictionRetention
      * @var list<string>
      */
     public const AUTHORITY_TABLES = [
+        // §21's case file: a matter before an authority names that authority, and removing it would
+        // leave a case whose forum nobody can identify. Counted here beside the registrations for
+        // the same reason — all three are records of what a named outside body did or is doing.
+        'legal_cases',
         'legal_entity_registrations',
         'legal_governance_act_registrations',
         'legal_sources',
