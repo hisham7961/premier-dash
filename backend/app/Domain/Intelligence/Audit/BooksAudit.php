@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Intelligence\Audit;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Intelligence\Audit\Checks\BankStatementAgreement;
 use App\Domain\Intelligence\Audit\Checks\CreditNoteOrigins;
 use App\Domain\Intelligence\Audit\Checks\DeliveredNotInvoiced;
 use App\Domain\Intelligence\Audit\Checks\DocumentNumbering;
@@ -14,7 +15,9 @@ use App\Domain\Intelligence\Audit\Checks\EntriesBalance;
 use App\Domain\Intelligence\Audit\Checks\ExchangeRatesPresent;
 use App\Domain\Intelligence\Audit\Checks\InvoicedBeyondOrdered;
 use App\Domain\Intelligence\Audit\Checks\InvoiceTaxAgreement;
+use App\Domain\Intelligence\Audit\Checks\LedgerRevenueAgreement;
 use App\Domain\Intelligence\Audit\Checks\PaymentStatusAgreement;
+use App\Domain\Intelligence\Audit\Checks\PeriodCutoff;
 use App\Domain\Intelligence\Audit\Checks\PossibleDuplicates;
 use App\Domain\Intelligence\Audit\Checks\PostingDates;
 use App\Domain\Intelligence\Audit\Checks\PurchaseAgreement;
@@ -22,7 +25,11 @@ use App\Domain\Intelligence\Audit\Checks\ReceivedNotBilled;
 use App\Domain\Intelligence\Audit\Checks\ReconciliationConsistency;
 use App\Domain\Intelligence\Audit\Checks\TaxSettingsAgreement;
 use App\Domain\Intelligence\Audit\Checks\UnclassifiedExpenses;
+use App\Domain\Intelligence\Audit\Checks\UnmatchedPayments;
 use App\Domain\Intelligence\Audit\Checks\UnpostedDocuments;
+use App\Domain\Intelligence\Audit\Checks\UnreconciledItems;
+use App\Domain\Intelligence\Audit\Checks\UnusualAccountTotals;
+use App\Domain\Intelligence\Audit\Checks\UnusualEntries;
 use App\Models\User;
 use Illuminate\Contracts\Container\Container;
 
@@ -80,12 +87,23 @@ final class BooksAudit
         DocumentNumbering::class,
         PossibleDuplicates::class,
 
+        // Payments and the bank.
+        UnmatchedPayments::class,
+        UnreconciledItems::class,
+        BankStatementAgreement::class,
+
         // Orders against what was delivered, received and invoiced.
         InvoicedBeyondOrdered::class,
         DeliveredNotInvoiced::class,
         PurchaseAgreement::class,
         ReceivedNotBilled::class,
         UnclassifiedExpenses::class,
+
+        // The ledger against the documents, and against its own habits.
+        LedgerRevenueAgreement::class,
+        PeriodCutoff::class,
+        UnusualEntries::class,
+        UnusualAccountTotals::class,
     ];
 
     /** @var list<LedgerCheck> */

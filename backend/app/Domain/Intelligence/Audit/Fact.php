@@ -15,7 +15,7 @@ namespace App\Domain\Intelligence\Audit;
  * amount of a journal entry that touches payroll, say. Such a value names the permissions that open
  * it, and `Evidence::shownTo()` withholds it from everybody else while the finding stays.
  *
- * @phpstan-type Value array{label: string, label_ar: string, value: ?string, kind: string, currency: ?string, needs: list<string>}
+ * @phpstan-type Value array{label: string, label_ar: string, value: ?string, value_ar?: string, kind: string, currency: ?string, needs: list<string>}
  */
 final class Fact
 {
@@ -58,6 +58,16 @@ final class Fact
     public static function text(string $label, string $labelAr, mixed $value): array
     {
         return self::of($label, $labelAr, $value, self::TEXT);
+    }
+
+    /**
+     * A value that is itself words, and therefore written in both languages.
+     *
+     * @return Value
+     */
+    public static function words(string $label, string $labelAr, string $value, string $valueAr): array
+    {
+        return [...self::of($label, $labelAr, $value, self::TEXT), 'value_ar' => $valueAr];
     }
 
     /**
