@@ -159,9 +159,10 @@ final class LegalEntityScopeOptOutTest extends TestCase
         ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesUnder' => [
             'kinds' => ['enumerates'],
-            'why' => 'A rule put in force applies to every entity in its jurisdiction, whoever approved '
-                .'it. The approver may not reach all of them, so the ids are read without the scope and '
-                .'one job each is queued. Only how many there are goes back to the approver.',
+            'why' => 'A rule put in force applies to every entity in its jurisdiction, and so do the days '
+                .'off recorded for it, whoever did that. They may not reach all of them, so the ids are '
+                .'read without the scope and one job each is queued. Only how many there are goes back '
+                .'to that person.',
         ],
         'Domain/Legal/Monitoring/ReEvaluation.php::entitiesConcernedBy' => [
             'kinds' => ['enumerates'],

@@ -85,13 +85,8 @@ final readonly class ReEvaluation
      */
     public function afterDaysOff(Jurisdiction $place, User $by): int
     {
-        $under = $this->entitiesUnder((int) $place->id);
-
         return $this->ask(
-            $this->context->runUnscoped(fn (): array => LegalObligation::query()
-                ->whereIn('legal_entity_id', $under)
-                ->whereHas('dueByVersion', fn (Builder $version): Builder => $version->whereNotNull('outcome->on_a_day_off'))
-                ->distinct()->orderBy('legal_entity_id')->pluck('legal_entity_id')->map(intval(...))->all()),
+            $this->entitiesUnder((int) $place->id, withADateThatCanMove: true),
             LegalMonitoringRun::BY_DAYS_OFF,
             // Nothing on record numbers a recording, and recording the first list again is another one.
             'days_off:'.$place->id.':'.Str::ulid(),
@@ -100,9 +95,13 @@ final readonly class ReEvaluation
     }
 
     /** @return list<int> */
-    private function entitiesUnder(int $jurisdictionId): array
+    private function entitiesUnder(int $jurisdictionId, bool $withADateThatCanMove = false): array
     {
-        return $this->context->runUnscoped(fn (): array => LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')->get()
+        return $this->context->runUnscoped(fn (): array => LegalEntity::query()->registered()->live()->with('jurisdiction')->orderBy('id')
+            ->when($withADateThatCanMove, fn (Builder $entities): Builder => $entities->whereIn('id', LegalObligation::query()
+                ->whereHas('dueByVersion', fn (Builder $version): Builder => $version->whereNotNull('outcome->on_a_day_off'))
+                ->select('legal_entity_id')))
+            ->get()
             ->filter(fn (LegalEntity $entity): bool => in_array(
                 $jurisdictionId,
                 EntityJurisdictions::idsOn($entity, $this->clock->today($entity)->toDateString()),
