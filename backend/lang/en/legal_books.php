@@ -39,6 +39,7 @@ return [
         'missing' => 'This is needed.',
         'unknown' => 'This was not found.',
         'not_a_table' => 'This could not be read as a table. Save it as csv or xlsx and choose it again.',
+        'letters_cannot_be_read' => 'The letters in this file cannot be read. Save it as xlsx, or as csv in UTF-8, and choose it again.',
         'too_large' => 'This file is larger than 10 MB. Split it by month or by quarter.',
         'too_many' => 'This file has more than 20,000 lines. Split it by month or by quarter.',
         'nothing_in_it' => 'There are no entries in this file.',
