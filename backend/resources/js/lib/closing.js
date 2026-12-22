@@ -1,6 +1,7 @@
 /*
  * How a closing period is put into words and colours. A colour only ever repeats the word beside it.
  */
+import { figure } from '../components/figureText.js';
 import { formatList, formatNumber } from './format.js';
 
 export const STAGE_TONES = { open: 'neutral', in_progress: 'info', in_review: 'brand', approved: 'positive', reopened: 'warning' };
@@ -39,5 +40,5 @@ export function fileSize(bytes, locale) {
     if (!Number.isFinite(bytes)) return null;
     const [n, unit] = bytes >= MB ? [Math.round((bytes / MB) * 10) / 10, 'MB'] : [Math.max(1, Math.round(bytes / 1024)), 'KB'];
 
-    return `${formatNumber(n, { locale, decimals: Number.isInteger(n) ? 0 : 1 })} ${unit}`;
+    return figure(formatNumber(n, { locale, decimals: Number.isInteger(n) ? 0 : 1 }), unit);
 }

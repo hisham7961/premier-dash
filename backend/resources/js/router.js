@@ -381,6 +381,12 @@ export const routes = [
              */
             { path: '/legal/closing', name: 'legal.closing', component: () => import('./pages/legal/ClosingPage.vue'), meta: { permission: 'legal.view' } },
             { path: '/legal/closing/:period(\\d+)', name: 'legal.closing.period', component: () => import('./pages/legal/ClosingPeriodPage.vue'), meta: { permission: 'legal.view' } },
+            /*
+             * What is filed with each authority. Where a filing stands is for everybody who may see the
+             * center; what it says is for those who may read the reports its figures come from.
+             */
+            { path: '/legal/filings', name: 'legal.filings', component: () => import('./pages/legal/FilingsPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/filings/:filing(\\d+)', name: 'legal.filing', component: () => import('./pages/legal/FilingPage.vue'), meta: { permission: 'legal.view' } },
         ],
     },
 

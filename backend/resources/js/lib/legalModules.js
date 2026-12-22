@@ -36,6 +36,7 @@ export const LEGAL_MODULES = [
     { to: '/legal/tax-position', key: 'taxPosition', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/other-taxes', key: 'otherTaxes', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/thresholds', key: 'thresholds', group: 'tax', permission: ['legal.view'] },
+    { to: '/legal/filings', key: 'filings', group: 'tax', permission: ['legal.view'] },
     { to: '/legal/tax', key: 'tax', group: 'tax', permission: ['admin.view', 'admin.manage_settings'] },
 
     { to: '/legal/closing', key: 'closing', group: 'audit', permission: ['legal.view'] },
