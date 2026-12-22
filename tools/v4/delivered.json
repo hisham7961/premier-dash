@@ -8522,6 +8522,17 @@
    "is the web’s, but for the pages that stay at a desk by name"
   ]
  },
+ "R35.5": {
+  "state": "implemented",
+  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md has a row for each of the owner's sections 1 to 34 with its entry in the navigation, its addresses, where it stands on each client and what is on the web alone, and a row for every page under `/legal` with the page of the web, the screen of the handset and the permission. resources/js/pages/legal/parityDocument.test.mjs reads it together with the router, the navigation, the handset's list of pages and the links the handset follows, both ways round, and names the row that is missing.",
+  "tests": [
+   "every page of the center stands in the table once, and the table names no other",
+   "each row says which page opens and what it asks for",
+   "each section of the owner says where it is, and every entry of the navigation belongs to one"
+  ],
+  "remaining": "The tests have not been run. Sections 27, 28 and 30 have no page yet; whoever adds one adds its row, which the test asks for.",
+  "landed": "M9"
+ },
  "R35.6": {
   "state": "implemented",
   "evidence": "backend/resources/js/pages/legal/ControlTowerPage.vue:42 imports useFilterStore from the one existing stores/filters.js and :58 passes filters.companies straight into api.controlTower(). There is no second selector component and no second scope store — backend/resources/js/stores/ holds only auth, filters, readerScoped, terminology and ui — and the store already persists and restores the company selection.",
@@ -8590,6 +8601,17 @@
   "remaining": "The tests have not been run.",
   "landed": "M9"
  },
+ "R35.14": {
+  "state": "implemented",
+  "evidence": "pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had.",
+  "tests": [
+   "nothing of the center stands under /admin, where the companies cannot be chosen",
+   "the companies the center is read for are chosen on its settings page like on any other",
+   "every redirect lands on a route that exists and declares its own requirement"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
+ },
  "R35.15": {
   "state": "implemented",
   "evidence": "backend/resources/js/router.js:215 keeps `{ path: '/admin/tax', redirect: { name: 'legal.tax' } }` so the pre-V4 deep link still arrives, and /legal/tax keeps the admin('admin.manage_settings') pair it had rather than being re-gated. The four pre-V4 tax API routes are deliberately reused, not duplicated, and pinned by backend/tests/Architecture/LegalBoundaryTest.php::the_migrated_tax_routes_keep_their_own_gate with OUTSIDE_THE_CENTRE (:36-63) recording why they stay. The tax-compliance screens — tax settings, tax position, thresholds — all sit inside the centre. layout.test.mjs:159, which asserts the redirect and the unchanged gate, EXECUTED and passed under `node --test`.",
@@ -8636,6 +8658,17 @@
    "offers a page only to somebody who may open it, and no empty group"
   ]
  },
+ "R35.21": {
+  "state": "partial",
+  "evidence": "docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead: the tax settings, how the center is run, writing the law, setting up filing, writing a policy, uploading a sanctions list and entering a company. mobile/lib/ui/screens/legal/legal_modules.dart gives the same reasons for whole pages. docs/v3/FEATURE_PARITY_MATRIX.md is corrected.",
+  "tests": [
+   "each page is on the phone as well, or the reason why not is given",
+   "a link to a record opens the screen that is named here",
+   "the pages in the navigation of the phone are the ones named here"
+  ],
+  "remaining": "The steps of forming and closing a company, requests to a bank, moving shares, takeovers and the writing of a decision can be read on the handset and not done there. They are being built.",
+  "landed": "M9"
+ },
  "R35.22": {
   "state": "implemented",
   "evidence": "tests/Architecture/ModuleBoundaryTest.php keeps what the legal domain may use to three other modules, and what joins it to the rest stands in controllers, jobs and providers. pages/legal/sharedParts.test.mjs holds each module of lib/legalModules.js to a route and a page of its own (internal controls and technology are kept alike and share one) and no page or part to more than 320 lines; mobile/test/legal_shared_parts_test.dart does the same for the handset with 520 lines to a class. The longest of both were taken apart: the tax settings, the navigation, a document, a duty and the forms of a company.",
@@ -8658,6 +8691,20 @@
    "a chart is one of the application, in its colours",
    "what a reader narrowed the center to is kept in one place",
    "a list of records is rows, and only what is compared is a grid"
+  ],
+  "remaining": "The tests have not been run.",
+  "landed": "M9"
+ },
+ "R35.25": {
+  "state": "implemented",
+  "evidence": "The lists were taken from the last commit before the center and written down: the 59 pages of the web, the 248 addresses of the API with the permissions they ask for (tests/Fixtures/routes_before_the_center.json), the fourteen tax reports, and the four tabs and 32 rows of the handset's menu. Each still stands and asks for what it asked. docs/v4/REQUIREMENT_COMPLETION_MATRIX.md has an entry for each of the 35 sections.",
+  "tests": [
+   "each opens a page of its own, or the page it was moved to",
+   "each asks for what it asked, and for no more",
+   "every_address_asks_for_the_permissions_it_asked_for",
+   "a_tax_report_opens_for_whoever_could_open_it",
+   "every row of the menu is there, for the same readers, and opens the same screen",
+   "the four tabs are the same, in the same order"
   ],
   "remaining": "The tests have not been run.",
   "landed": "M9"

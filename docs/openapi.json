@@ -55059,7 +55059,7 @@
         "/api/v1/legal/tasks/people": {
             "get": {
                 "operationId": "legalTasksPeople",
-                "summary": "Who a piece of work could be given to: people with an active account who can open it, by id and name. `kind` is the kind of work, as the board names it, and `entity`, `company` or both say whose it is; a changed official text (`source_review`) belongs to nobody and takes neither. Advisers from outside are never listed. Whoever would be refused the work is not here, because both are answered by one definition. Costs what giving that kind of work out costs: legal.manage_entities for a step of forming or closing a company, legal.manage_jurisdictions for a changed text, legal.manage_obligations for the rest.",
+                "summary": "Who a piece of work could be given to: people with an active account who can open it, by id and name, with `sign_in` where two of them share a name. `kind` is the kind of work, as the board names it, and `entity`, `company` or both say whose it is; a changed official text (`source_review`) belongs to nobody and takes neither. Advisers from outside are never listed. Whoever would be refused the work is not here, because both are answered by one definition. Costs what giving that kind of work out costs: legal.manage_entities for a step of forming or closing a company, legal.manage_jurisdictions for a changed text, legal.manage_obligations for the rest.",
                 "tags": [
                     "Analytics"
                 ],

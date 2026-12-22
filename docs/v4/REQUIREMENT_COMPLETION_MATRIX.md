@@ -40,9 +40,9 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 
 | State | Count |
 |---|---:|
-| `planned` | 22 |
-| `partial` | 75 |
-| `implemented` | 207 |
+| `planned` | 18 |
+| `partial` | 76 |
+| `implemented` | 210 |
 | `tested` | 261 |
 | `verified` | 303 |
 | `externally blocked` | 10 |
@@ -58,8 +58,8 @@ available. Counting `partial` as part-done is exactly the arithmetic §34 forbid
 | M6 | — | — | 9 | 65 | 18 | — | 92 |
 | M7 | — | 26 | 7 | 2 | 43 | 4 | 82 |
 | M8 | 8 | 11 | 43 | 14 | 18 | — | 94 |
-| M9 | 10 | 1 | 15 | 2 | 31 | — | 59 |
-| M10 | 1 | 6 | 3 | 2 | — | 1 | 13 |
+| M9 | 7 | 2 | 17 | 2 | 31 | — | 59 |
+| M10 | — | 6 | 4 | 2 | — | 1 | 13 |
 
 ## The third pass: reconciling the matrix against what actually landed
 
@@ -128,7 +128,7 @@ resolves is not evidence that the requirement is met.
 
 The two passes above ran against the repository as it stood before M1 was built, so their states are a snapshot. These have moved since. A `⟵` marks each of them below, with the state it moved from beside its evidence.
 
-**38** now `partial`, **201** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 807 of 878 sub-capabilities.
+**39** now `partial`, **204** now `implemented`, **261** now `tested`, **303** now `verified`, **4** now `externally blocked` — 811 of 878 sub-capabilities.
 
 ## Index
 
@@ -12748,9 +12748,9 @@ milestones.
 
 The owner requires every legal, tax, regulatory and governance capability of owner §§1–34 to live behind exactly one main-menu destination called `Legal & Compliance Center`, whose landing view is the Global Legal Control Tower, with its own internal grouped navigation, internal pages/tabs per module, a unified company selector, country/jurisdiction filters, scoped search, a unified notifications-tasks-approvals centre, one AI Legal Workspace and its own legal/tax settings. Selected company, jurisdiction, as-of and return context must survive navigation between internal pages, and the whole centre must be responsive in Arabic RTL and English LTR on Vue and Flutter. The centre is integrated with Premier Dash at code, data and service level — modular internally, unified externally — so other sections may show legal indicators with deep links but may never duplicate legal functions, and no earlier capability may be lost to UI consolidation.
 
-| `planned` | `implemented` | `tested` |
-|---|---|---|
-| 6 | 15 | 4 |
+| `planned` | `partial` | `implemented` | `tested` |
+|---|---|---|---|
+| 2 | 1 | 18 | 4 |
 
 | ID | Milestone | State | Requirement |
 |---|---|---|---|
@@ -12758,7 +12758,7 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.2` | M3 | `implemented` ⟵ | The `/legal` route's landing view is the Global Legal Control Tower — opening the centre with no sub-route selected renders the Control Tower, not a blank shell or a module list. |
 | `R35.3` | M3 | `tested` ⟵ | All internal module routes are children of one `/legal` parent record in the single existing `routes` array in router.js, each child declaring its own `meta.permission`, with no second `router.beforeEach` added. |
 | `R35.4` | M3 | `tested` ⟵ | The centre renders its own internal navigation menu, grouped by function into the thirteen groups named in spec §3 (Overview & actions; Companies & governance; Jurisdictions & legal rules; Tax & filings; Financial audit & closing; Industry/product/technology compliance; Cross-border & expansion; Risks & cases; Documents, correspondence & evidence; Calendar, workflows & approvals; Advisors & data room; AI Legal Workspace; Settings), and adding a fourteenth module requires no new navigation component. |
-| `R35.5` | M9 | `planned` | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
+| `R35.5` | M9 | `implemented` ⟵ | Every module of owner §§1–34 has one navigation entry inside the centre and one feature-parity entry in a published matrix, so that consolidation can be shown not to have dropped a capability. |
 | `R35.6` | M3 | `implemented` ⟵ | The centre uses the one existing persistent company/connection selector for "a specific company or all authorized companies" — no second selector UI and no second scope store — with the remembered company-specific default, and multi-company (group) view only on explicit selection and `reports.view_combined`. |
 | `R35.7` | M3 | `implemented` ⟵ | Country, sub-jurisdiction, activity and as-of date are added to the one existing scope store in place (state, `persist()`, `restore()` validation with fallback for unrecognised values, and the `query` getter) rather than to a new legal filters store, and are exposed through the existing filter sheet. |
 | `R35.8` | M3 | `implemented` ⟵ | Company, jurisdiction and date/as-of context survives navigation between every internal page and detail link of the centre, and a legal list or tower refetches when the scope changes rather than showing the previous company's figures. |
@@ -12767,18 +12767,18 @@ The owner requires every legal, tax, regulatory and governance capability of own
 | `R35.11` | M3 | `implemented` ⟵ | A unified search inside the legal centre over the centre's own records (entities, jurisdictions, obligations, filings, documents, cases), scoped to the selected companies and filtered per permission group — a group the reader cannot hold is not searched rather than searched and filtered. |
 | `R35.12` | M3 | `implemented` ⟵ | One unified legal alerts, tasks and approvals centre inside the section: deadline and change alerts, assigned obligation tasks, and pending approvals in a single internal destination rather than three scattered surfaces. |
 | `R35.13` | M9 | `planned` | Exactly one AI Legal Workspace, reachable as an internal route of the centre and not as a second main-menu assistant, and the existing general assistant keeps working and may link into the legal artifacts. |
-| `R35.14` | M9 | `planned` | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
+| `R35.14` | M9 | `implemented` ⟵ | Legal and tax settings for the centre live at `/legal/settings` inside the centre, and no legal route is placed under `/admin`, so the persistent company selector does not vanish on the settings screen. |
 | `R35.15` | M3 | `implemented` ⟵ | The centre becomes the canonical destination for tax-compliance workflows and reports while every pre-V4 tax deep link keeps working through compatibility redirects — existing tax functionality is migrated, never removed or re-gated. |
 | `R35.16` | M9 | `implemented` ⟵ | Other sections (sales, finance, reporting, dashboards) may show brief legal indicators, authorized summary widgets or alerts that deep-link into the centre, and must not implement any duplicate legal workflow — enforced on the client side as it already is on the API side. |
 | `R35.17` | M3 | `implemented` ⟵ | A direct or saved legal URL revalidates permissions on arrival: the single client guard refuses it and the server refuses the same request independently, so a bookmarked deep link grants nothing. |
 | `R35.18` | M9 | `implemented` ⟵ | Every string of the centre exists in both dictionaries on both clients — one `legal:` section in resources/js/i18n/en.js mirrored in ar.js, and every key in both `_en` and `_ar` of mobile/lib/l10n/strings.dart — including enumerated runtime-built key families such as status and reason codes. |
 | `R35.19` | M9 | `planned` | Every screen of the centre renders correctly responsive on Vue and Flutter, in Arabic RTL and English LTR, in light, dark and system themes, with accessible contrast, small readable explanations and real API-backed loading/empty/error/unknown/blocked states — not a mock-only dashboard. |
 | `R35.20` | M9 | `tested` ⟵ | The Flutter handset gains one Legal Center entry in the navigation sheet with the centre's own internal navigation inside it, gated by a single permission check applied both to the navigation row and at the top of the screen's build. |
-| `R35.21` | M9 | `planned` | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
+| `R35.21` | M9 | `partial` ⟵ | No end-user legal capability is omitted on mobile; only narrow administrative exceptions (sensitive source and credential administration) may be web-only, each named explicitly as a parity exception with its reason. |
 | `R35.22` | M1 | `implemented` ⟵ | Unifying the interface does not merge the engines: the centre stays modular internally — bounded legal domain modules with declared dependencies and one component per internal module rather than one giant legal service or one mega page. |
 | `R35.23` | M9 | `implemented` ⟵ | The centre's screens are built from the shared Premier Dash presentation layer — the one table, state block, analysis renderer, chart palette, page header, company chip and scope store — and introduce no legal-only duplicate of any of them. |
 | `R35.24` | M1 | `implemented` | Every legal API route lives under one `api/v1/legal/` prefix and nothing legal is reachable outside it, with pre-V4 tax and privacy surfaces listed explicitly as migrating exceptions — the server-side expression of "one unified workspace". |
-| `R35.25` | M10 | `planned` | No earlier capability is lost to the consolidation: the pre-V4 finance, sales, reports, tax, AI and business navigation and their deep links still resolve after the centre ships, and all 35 owner sections are mapped in the completion matrix. |
+| `R35.25` | M10 | `implemented` ⟵ | No earlier capability is lost to the consolidation: the pre-V4 finance, sales, reports, tax, AI and business navigation and their deep links still resolve after the centre ships, and all 35 owner sections are mapped in the completion matrix. |
 
 <details>
 <summary>Acceptance and evidence for §35</summary>
@@ -12831,9 +12831,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The precedent for one destination with many internal modules is backend/resources/js/pages/ReportsPage.vue's in-page `<nav class="rail">` plus `router.replace({ query })` deep links — but §35 asks for real internal routes, so the rail pattern supplies the look, not the routing.
 
-**`R35.5` — M9 · `planned`**
+**`R35.5` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md exists with one row per owner §1–34 naming its internal route, its web status, its Flutter status and any exception; a test asserts every child route declared under `/legal` in router.js appears in that document and vice versa.
+
+*Evidence.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md has a row for each of the owner's sections 1 to 34 with its entry in the navigation, its addresses, where it stands on each client and what is on the web alone, and a row for every page under `/legal` with the page of the web, the screen of the handset and the permission. resources/js/pages/legal/parityDocument.test.mjs reads it together with the router, the navigation, the handset's list of pages and the links the handset follows, both ways round, and names the row that is missing.
+
+*Tests.* `every page of the center stands in the table once, and the table names no other`, `each row says which page opens and what it asks for`, `each section of the owner says where it is, and every entry of the navigation belongs to one`
+
+*Remaining.* The tests have not been run. Sections 27, 28 and 30 have no page yet; whoever adds one adds its row, which the test asks for.
 
 *Notes.* Only docs/v4/ARCHITECTURE_AND_REUSE.md exists under docs/v4/. LEGAL_NAVIGATION_AND_PARITY.md is one of the fifteen documents required by spec §34. docs/IMPLEMENTATION_TRACKER.md has no V4 section yet (grep for 'v4' returns nothing).
 
@@ -12929,9 +12937,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* The workspace engine is owner §27 / spec §26 and lands in M8; this row is only its placement inside the one centre. The existing general AI centre at backend/resources/js/pages/AssistantPage.vue (`ai.use`) remains available per spec §3.
 
-**`R35.14` — M9 · `planned`**
+**`R35.14` — M9 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* Route `/legal/settings` exists and renders with the scope pill visible; a test asserts no route whose path starts with `/admin` belongs to the legal centre and no legal page is imported from pages/admin/.
+
+*Evidence.* pages/legal/SettingsPage.vue stands at `/legal/settings` in the one frame of the center, so the companies are chosen above it like above any other page. No page of the center is under `/admin`: the tax settings moved to `/legal/tax` and the old address leads there, with the permissions they had.
+
+*Tests.* `nothing of the center stands under /admin, where the companies cannot be chosen`, `the companies the center is read for are chosen on its settings page like on any other`, `every redirect lands on a route that exists and declares its own requirement`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* The trap is real and measured: ScopePill.vue computes `shown` as `auth.companies.length > 1 && !String(route?.path ?? '').startsWith('/admin')`, so legal settings under /admin/legal would silently lose the selector §35 mandates. Pre-V4 tax settings stay where they are at `/admin/tax` (pages/admin/TaxPage.vue, `admin.manage_settings`) — see R35.15.
 
@@ -13005,9 +13021,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* `grep -rniE 'obligation|jurisdiction|penalty|regulat|governance' mobile/lib --include=*.dart` → zero; the five `legal` hits are unrelated (a '/legal/privacy' URL, prose). There is no nested-shell precedent at all on the handset: zero TabBar/TabController/NestedScrollView hits, every one of the 46 screens builds its own Scaffold+AppBar reached by a bare `Navigator.push`, and the shell is an IndexedStack of four tabs plus a More sheet (`_openMore` in mobile/lib/ui/screens/shell_screen.dart, groups keyed nav.groupAnalytics/groupPlanning/groupRecords/groupTools). Keep the key as `legal.view`, not `admin.*`: `_openMore`'s gate auto-adds `admin.view` for any key starting with `admin.`.
 
-**`R35.21` — M9 · `planned`**
+**`R35.21` — M9 · `partial`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md carries a web/mobile row per internal module with each exception named and justified, and docs/v3/FEATURE_PARITY_MATRIX.md is corrected where it now contradicts the code; a test or review step asserts every module listed as mobile-available is reachable from the handset navigation sheet.
+
+*Evidence.* docs/v4/LEGAL_NAVIGATION_AND_PARITY.md says for every page which screen of the handset it is, and names what is on the web alone with the reason and with what the handset has instead: the tax settings, how the center is run, writing the law, setting up filing, writing a policy, uploading a sanctions list and entering a company. mobile/lib/ui/screens/legal/legal_modules.dart gives the same reasons for whole pages. docs/v3/FEATURE_PARITY_MATRIX.md is corrected.
+
+*Tests.* `each page is on the phone as well, or the reason why not is given`, `a link to a record opens the screen that is named here`, `the pages in the navigation of the phone are the ones named here`
+
+*Remaining.* The steps of forming and closing a company, requests to a bank, moving shares, takeovers and the writing of a decision can be read on the handset and not done there. They are being built.
 
 *Notes.* docs/v3/FEATURE_PARITY_MATRIX.md exists with no legal row and is already stale ('Administration destinations | 15 | 0' while OdooAccountsScreen, DataQualityScreen and UsersScreen are reachable on the handset; no reauth row). Real-device and iOS build verification cannot be done here and must be reported separately (spec §32).
 
@@ -13047,9 +13071,17 @@ The owner requires every legal, tax, regulatory and governance capability of own
 
 *Notes.* This is the API-level half only — it says nothing about the sidebar, which is still untouched (R35.1). The files are uncommitted M1 work (`git status`: modified routes/api.php and Permissions.php; untracked app/Domain/Legal/, tests/Feature/Legal/, LegalBoundaryTest.php), and no V4 test has been run in this session, so the guard is written but not observed passing. routes/api.php's docblock refers to a `LegalRouteShapeTest` that does not exist under that name — the guard now lives in LegalBoundaryTest; correct the comment.
 
-**`R35.25` — M10 · `planned`**
+**`R35.25` — M10 · `implemented`**
+
+> Moved from `planned` (M9).
 
 *Acceptance.* A regression run shows the 59 pre-V4 Vue routes, the fourteen tax reports and every handset navigation row still resolving for readers holding their original permissions, with no permission key re-gated; docs/v4/REQUIREMENT_COMPLETION_MATRIX.md carries an entry for each owner §1–35 with its state and evidence.
+
+*Evidence.* The lists were taken from the last commit before the center and written down: the 59 pages of the web, the 248 addresses of the API with the permissions they ask for (tests/Fixtures/routes_before_the_center.json), the fourteen tax reports, and the four tabs and 32 rows of the handset's menu. Each still stands and asks for what it asked. docs/v4/REQUIREMENT_COMPLETION_MATRIX.md has an entry for each of the 35 sections.
+
+*Tests.* `each opens a page of its own, or the page it was moved to`, `each asks for what it asked, and for no more`, `every_address_asks_for_the_permissions_it_asked_for`, `a_tax_report_opens_for_whoever_could_open_it`, `every row of the menu is there, for the same readers, and opens the same screen`, `the four tabs are the same, in the same order`
+
+*Remaining.* The tests have not been run.
 
 *Notes.* docs/v4/REQUIREMENT_COMPLETION_MATRIX.md does not exist (docs/v4/ holds only ARCHITECTURE_AND_REUSE.md) and docs/IMPLEMENTATION_TRACKER.md has no V4 section. The permission-regression half is the sharpest risk: spec §3 and Permissions.php's own comment both forbid re-gating a tax screen a reader already holds behind `legal.view`, because that is a silent revocation dressed as a reorganisation.
 

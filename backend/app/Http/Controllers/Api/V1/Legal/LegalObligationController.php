@@ -88,7 +88,7 @@ class LegalObligationController extends Controller
             ->with([
                 'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
                 'legalEntity:id,name,name_ar,short_name,country_code',
-                'rule:id,key,kind,title,title_ar',
+                'rule:id,country_pack_id,key,kind,title,title_ar',
                 'owner:id,name',
                 'dueDocument:id,legal_entity_id',
                 ...StatusView::LOADS,
@@ -181,7 +181,7 @@ class LegalObligationController extends Controller
             ->with([
                 'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone,weekend_days',
                 'legalEntity:id,name,name_ar,short_name,country_code',
-                'rule:id,key,kind,title,title_ar',
+                'rule:id,country_pack_id,key,kind,title,title_ar',
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'dueByVersion.rule:id,key,title,title_ar',
                 'owner:id,name',
