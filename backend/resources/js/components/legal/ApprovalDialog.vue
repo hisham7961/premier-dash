@@ -13,6 +13,7 @@
  * permissions. Where the act asks for a recent password, the sign-in prompt opens by itself.
  */
 import { computed, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import LetterRequest from './letters/LetterRequest.vue';
 import RefusalNote from './RefusalNote.vue';
 import RequestSummary from './RequestSummary.vue';
@@ -26,6 +27,7 @@ import { formatDateTime } from '../../lib/format.js';
 import { isolateFigures } from '../figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { useAct } from '../../composables/useAct.js';
+import { useOpenable } from '../../composables/useOpenable.js';
 import { useResource } from '../../composables/useResource.js';
 import { named } from '../../lib/legalWords.js';
 import { useI18n } from '../../i18n/index.js';
@@ -60,6 +62,15 @@ const isLetter = computed(() => request.value?.operation === 'legal.corresponden
 const payload = computed(() => (request.value?.payload ? JSON.stringify(request.value.payload, null, 2) : null));
 const waits = computed(() => request.value?.status === 'pending');
 
+/** The page of what it is about, unless this was opened from there. */
+const route = useRoute();
+const openable = useOpenable();
+const about = computed(() => {
+    const page = openable(request.value?.record);
+
+    return page?.split('?')[0] === route.path ? null : page;
+});
+
 const decisions = {
     approve: (row) => api.approveRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined, qualification: qualification.value || undefined }),
     reject: (row) => api.rejectRequest(row.id, { seen_digest: row.payload_digest, note: note.value || undefined }),
@@ -81,6 +92,7 @@ async function decide(how) {
         <div class="ask__head">
           <StatusChip :tone="TONES[request.status]" :label="t(`legal.approval.state.${request.status}`)" />
           <p>{{ isolateFigures(t('legal.letter.approval.askedBy', { who: named(request.requested_by), when: when(request.requested_at) ?? '' })) }}</p>
+          <router-link v-if="about" :to="about">{{ t(request.operation === 'legal.correspondence.send' ? 'legal.letter.openOne' : 'legal.approval.openRecord') }}</router-link>
         </div>
         <p v-if="request.request_note" class="ask__note"><bdi>{{ request.request_note }}</bdi></p>
 

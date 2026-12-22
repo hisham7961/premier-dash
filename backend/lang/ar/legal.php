@@ -314,6 +314,7 @@ return [
     'period_result_was_refused' => 'تعذّر تسجيل هذه النتيجة. الأسباب مذكورة.',
     'approval_is_necessary_but_not_sufficient' => 'الموافقة على الطلب تمنح صلاحية تنفيذه، ولا '
         .'تنفّذه. فالتنفيذ يتم منفصلاً ويستهلك الموافقة، ويُعاد التحقق من المحتوى في تلك اللحظة.',
+    'approval_about_number' => ':what رقم :number',
     'approval_rejected' => 'تعذّر تسجيل هذا القرار. الأسباب مذكورة.',
     'approval_operation' => [
         'legal.rule_version.activate' => 'وضع نسخة قاعدة مراجَعة موضع التنفيذ',

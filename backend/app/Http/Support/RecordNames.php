@@ -20,6 +20,7 @@ use App\Models\LegalFiling;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalOfficerProposal;
+use App\Models\LegalRuleVersion;
 use App\Models\LegalSourceChange;
 use App\Models\Task;
 use App\Models\User;
@@ -38,6 +39,7 @@ final class RecordNames
     /** Loaded with each kind, for its name. */
     private const NAMED_FROM = [
         'duty' => ['rule:id,title,title_ar'],
+        'rule_version' => ['rule:id,title,title_ar'],
         'filing' => ['obligation.rule:id,title,title_ar'],
         'proposal' => OfficerProposals::SAID_FROM,
         'source_change' => ['source:id,name,name_ar'],
@@ -101,12 +103,15 @@ final class RecordNames
     private function nameOf(string $kind, Model $row, User $reader): array
     {
         $parties = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
+        $needed = LegalRecords::get($kind)->permission;
 
-        if (in_array($kind, self::NAME_A_PARTY, true) && ! $parties) {
+        if ((in_array($kind, self::NAME_A_PARTY, true) && ! $parties) || ($needed !== null && ! $reader->hasPermission($needed))) {
             return [null, null];
         }
 
         return match (true) {
+            // A version is known by the rule it is one of.
+            $row instanceof LegalRuleVersion => [$row->rule?->title, $row->rule?->title_ar],
             $row instanceof LegalObligation => self::withPeriod($row->called(), $row->period_key),
             $row instanceof LegalFiling => self::withPeriod(
                 $row->obligation?->called() ?? ['en' => (string) $row->form_code, 'ar' => (string) $row->form_code],

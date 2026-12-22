@@ -1,0 +1,254 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Registry\LegalRecords;
+use App\Domain\Money\CurrencyPrecision;
+use App\Models\Approval;
+use App\Models\Company;
+use App\Models\ComplianceNotice;
+use App\Models\CountryPackVersion;
+use App\Models\CrossBorderDetermination;
+use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationOverride;
+use App\Models\LegalRuleMergeReview;
+use App\Models\LegalSourceVersion;
+use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxPeriodResult;
+use App\Models\LegalTaxProvision;
+use App\Models\ProductRecallText;
+use App\Models\TaxTreatyVersion;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * What a list of requests for approval says of each: the record it is about, whose it is, and the facts a
+ * decision turns on. Read for all of them at once.
+ *
+ * The names are those this reader may have. The facts come out of what was asked, so they go only to
+ * whoever may read the request itself.
+ */
+final readonly class RequestsInAList
+{
+    /** A version of something, a proof of it or a word about it is known by that thing: its kind, and where its number stands. */
+    private const PART_OF = [
+        CountryPackVersion::class => ['country_pack', 'country_pack_id'],
+        LegalRuleMergeReview::class => ['country_pack', 'country_pack_id'],
+        LegalSourceVersion::class => ['source', 'legal_source_id'],
+        TaxTreatyVersion::class => ['treaty', 'tax_treaty_id'],
+        LegalObligationEvidence::class => ['duty', 'legal_obligation_id'],
+        LegalObligationOverride::class => ['duty', 'legal_obligation_id'],
+        LegalGovernanceActRegistration::class => ['governance_act', 'legal_governance_act_id'],
+        ComplianceNotice::class => ['record', 'compliance_record_id'],
+        ProductRecallText::class => ['recall', 'product_recall_id'],
+        LegalTaxProvision::class => ['jurisdiction', 'jurisdiction_id'],
+        LegalTaxCredit::class => ['jurisdiction', 'jurisdiction_id'],
+        LegalTaxPeriodResult::class => ['jurisdiction', 'jurisdiction_id'],
+        CrossBorderDetermination::class => ['jurisdiction', 'jurisdiction_id'],
+    ];
+
+    private const A_VERSION = [['version', 'typed', 'version_label'], ['from', 'day', 'effective_from']];
+
+    private const A_FORM = [['version', 'typed', 'version'], ['from', 'day', 'effective_from']];
+
+    private const A_CLOSE = [['period', 'days', 'period_start', 'period_end']];
+
+    private const A_RETURN = [['form', 'typed', 'form'], ['version', 'typed', 'version']];
+
+    /**
+     * What a decision turns on, as the request holds it: the word for it, how it is written, and where it stands.
+     *
+     * @var array<string, list<array{0: string, 1: string, 2: string, 3?: string}>>
+     */
+    private const TURNS_ON = [
+        ApprovalOperation::PAYMENT_AUTHORISE => [['amount', 'money', 'amount', 'currency'], ['to', 'typed', 'pay_to'], ['due', 'day', 'due_on']],
+        ApprovalOperation::PROCEDURE_PERFORM => [['what', 'typed', 'what'], ['with', 'typed', 'with_whom'], ['due', 'day', 'due_on']],
+        ApprovalOperation::DOCUMENT_SHARE_EXTERNAL => [['to', 'typed', 'recipient'], ['until', 'day', 'until']],
+
+        ApprovalOperation::RULE_ACTIVATE => self::A_VERSION,
+        ApprovalOperation::COUNTRY_PACK_PUBLISH => self::A_VERSION,
+        ApprovalOperation::SOURCE_ACCEPT => self::A_VERSION,
+        ApprovalOperation::TREATY_ACTIVATE => self::A_VERSION,
+        ApprovalOperation::SOURCE_CHANGE_ACCEPT => [['from', 'day', 'takes_effect_on']],
+        ApprovalOperation::FILING_FORM_ADOPT => self::A_FORM,
+        ApprovalOperation::TAXONOMY_ADOPT => self::A_FORM,
+
+        ApprovalOperation::TAX_PROVISION_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::TAX_CREDIT_APPROVE => [['amount', 'money', 'amount', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::TAX_PERIOD_RESULT_APPROVE => [['amount', 'money', 'result', 'currency_code'], ['period', 'days', 'period_from', 'period_to']],
+        ApprovalOperation::CLOSING_REVIEW => self::A_CLOSE,
+        ApprovalOperation::CLOSING_APPROVE => self::A_CLOSE,
+        ApprovalOperation::FILING_REVIEW => self::A_RETURN,
+        ApprovalOperation::FILING_APPROVE => self::A_RETURN,
+        ApprovalOperation::FILING_SUBMIT_EXTERNAL => self::A_RETURN,
+
+        ApprovalOperation::EVIDENCE_ACCEPT => [['on', 'day', 'occurred_on']],
+        ApprovalOperation::STATUS_OVERRIDE => [['until', 'day', 'until']],
+        ApprovalOperation::WORKFLOW_STEP_APPROVE => [['what', 'typed', 'title']],
+        ApprovalOperation::PRODUCT_CLAIM_DECIDE => [['what', 'typed', 'claim']],
+        ApprovalOperation::GOVERNANCE_ACT_RECORD => [['on', 'day', 'decided_on']],
+        ApprovalOperation::ADVISER_ENGAGE => [['who', 'typed', 'adviser'], ['until', 'day', 'until']],
+        ApprovalOperation::GUARDRAIL_RELEASE => [['what', 'code', 'operation', 'guardrails.operation']],
+    ];
+
+    /** Longer than this and a line of a list is not a line any more. The request itself has the whole of it. */
+    private const A_LINE = 120;
+
+    public function __construct(
+        private RecordNames $names,
+        private CompanyContext $companies,
+    ) {}
+
+    /**
+     * @param  iterable<Approval>  $requests
+     * @param  array<int, ?Model>  $records  what each is about (`RequestedRecords::recordsOf()`)
+     * @param  callable(Approval): bool  $mayRead  whether this reader may read what one asks
+     * @return array<int, array{about: array{en: string, ar: string}|null, whose: array{en: string, ar: string}|null, turns_on: list<array<string, mixed>>}> by request
+     */
+    public function of(iterable $requests, array $records, ?User $reader, callable $mayRead): array
+    {
+        if ($reader === null) {
+            return [];
+        }
+
+        [$asked, $about] = [['entity' => []], []];
+
+        foreach ($requests as $one) {
+            $about[(int) $one->id] = $named = self::knownBy($records[(int) $one->id] ?? null);
+
+            if ($named !== null) {
+                $asked[$named[0]][] = $named[1];
+            }
+            if ($one->legal_entity_id !== null) {
+                $asked['entity'][] = (int) $one->legal_entity_id;
+            }
+        }
+
+        $names = [];
+        foreach ($asked as $kind => $ids) {
+            $names[$kind] = $this->names->of($kind, $ids, $reader);
+        }
+
+        $companies = $this->companiesNamed($requests);
+        $said = [];
+
+        foreach ($requests as $one) {
+            [$kind, $id] = $about[(int) $one->id] ?? [null, null];
+            $whose = $names['entity'][(int) $one->legal_entity_id] ?? null;
+            $company = $companies[(int) $one->company_id] ?? null;
+
+            $said[(int) $one->id] = [
+                // Of an entity itself nothing more is said than whose it is.
+                'about' => $kind === null || $kind === 'entity' ? null : self::both($names[$kind][$id] ?? null, $kind, $id),
+                'whose' => match (true) {
+                    $whose !== null && $whose['title'] !== null => ['en' => $whose['title'], 'ar' => (string) ($whose['title_ar'] ?? $whose['title'])],
+                    $company !== null => ['en' => $company, 'ar' => $company],
+                    default => null,
+                },
+                'turns_on' => $mayRead($one) ? self::factsOf($one) : [],
+            ];
+        }
+
+        return $said;
+    }
+
+    /** @return array{0: string, 1: int}|null the kind and the number of what somebody would call it by */
+    private static function knownBy(?Model $record): ?array
+    {
+        if ($record === null) {
+            return null;
+        }
+
+        [$kind, $column] = self::PART_OF[$record::class] ?? [LegalRecords::keyOf($record), $record->getKeyName()];
+        $id = $kind === null ? null : ($record->getAttributes()[$column] ?? null);
+
+        return $id === null ? null : [$kind, (int) $id];
+    }
+
+    /**
+     * A record by its name, or by its number for a reader who may not have the name.
+     *
+     * @param  array{title: ?string, title_ar: ?string, to: ?string}|null  $named
+     * @return array{en: string, ar: string}|null
+     */
+    private static function both(?array $named, string $kind, int $id): ?array
+    {
+        return match (true) {
+            $named === null => null,
+            $named['title'] !== null => ['en' => $named['title'], 'ar' => (string) ($named['title_ar'] ?? $named['title'])],
+            default => [
+                'en' => (string) __('legal.approval_about_number', ['what' => LegalRecords::get($kind)->label, 'number' => (string) $id], 'en'),
+                'ar' => (string) __('legal.approval_about_number', ['what' => LegalRecords::get($kind)->labelAr, 'number' => (string) $id], 'ar'),
+            ],
+        };
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function factsOf(Approval $request): array
+    {
+        $payload = (array) $request->payload;
+        $facts = [];
+
+        foreach (self::TURNS_ON[(string) $request->operation] ?? [] as $fact) {
+            [$word, $how, $key] = $fact;
+            $value = $payload[$key] ?? null;
+            $with = isset($fact[3]) && $how !== 'code' ? ($payload[$fact[3]] ?? null) : null;
+
+            $written = match ($how) {
+                'money' => is_numeric($value) && is_string($with) && $with !== ''
+                    ? ['amount' => (string) $value, 'currency' => $with, 'decimals' => CurrencyPrecision::for($with)] : null,
+                'day' => is_string($value) && $value !== '' ? ['on' => substr($value, 0, 10)] : null,
+                'days' => is_string($value) && is_string($with) ? ['from' => substr($value, 0, 10), 'to' => substr($with, 0, 10)] : null,
+                'code' => is_string($value) ? ['text' => self::called((string) $fact[3], $value)] : null,
+                default => is_scalar($value) && trim((string) $value) !== '' ? ['text' => self::typed((string) $value)] : null,
+            };
+
+            if ($written !== null) {
+                $facts[] = ['what' => $word, 'kind' => $how, ...$written];
+            }
+        }
+
+        return $facts;
+    }
+
+    /** What somebody wrote, on one line, in the language they wrote it in. @return array{en: string, ar: string} */
+    private static function typed(string $text): array
+    {
+        $line = mb_strimwidth((string) preg_replace('/\s+/u', ' ', trim($text)), 0, self::A_LINE, '…');
+
+        return ['en' => $line, 'ar' => $line];
+    }
+
+    /** Looked up in the list and not by its path, because the codes have dots of their own. @return array{en: string, ar: string} */
+    private static function called(string $list, string $code): array
+    {
+        $said = [];
+
+        foreach (['en', 'ar'] as $language) {
+            $words = __($list, [], $language);
+            $said[$language] = is_array($words) && is_string($words[$code] ?? null) ? $words[$code] : $code;
+        }
+
+        return $said;
+    }
+
+    /**
+     * @param  iterable<Approval>  $requests
+     * @return array<int, string> by number, those this reader may have the name of
+     */
+    private function companiesNamed(iterable $requests): array
+    {
+        $ids = [];
+        foreach ($requests as $one) {
+            $ids[] = (int) $one->company_id;
+        }
+        $ids = array_values(array_intersect(array_unique(array_filter($ids)), $this->companies->nameableCompanyIds()));
+
+        return $ids === [] ? [] : Company::query()->whereKey($ids)->pluck('name', 'id')->map(strval(...))->all();
+    }
+}

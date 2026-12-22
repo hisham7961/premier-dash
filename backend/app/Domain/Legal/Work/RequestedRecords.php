@@ -59,9 +59,31 @@ final class RequestedRecords
 
     /**
      * @param  iterable<Approval>  $requests
+     * @param  array<int, ?Model>|null  $records  what they are about, where it has been read already
      * @return array<int, ?string> by request: the address, or null where there is none to follow
      */
-    public static function pagesOf(iterable $requests): array
+    public static function pagesOf(iterable $requests, ?array $records = null): array
+    {
+        $records ??= self::recordsOf($requests);
+        $pages = [];
+
+        foreach ($requests as $request) {
+            $pages[(int) $request->id] = RecordPage::of(
+                RecordPage::about($records[(int) $request->id]),
+                $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
+            );
+        }
+
+        return $pages;
+    }
+
+    /**
+     * What each request is about, for a reader whose own scope reaches it.
+     *
+     * @param  iterable<Approval>  $requests
+     * @return array<int, ?Model> by request
+     */
+    public static function recordsOf(iterable $requests): array
     {
         $about = [];
         $found = [];
@@ -81,10 +103,7 @@ final class RequestedRecords
                 ->keyBy(static fn (Model $record): int => (int) $record->getKey());
 
             foreach ($asked as $request) {
-                $found[(int) $request->id] = RecordPage::of(
-                    RecordPage::about($records->get((int) $request->subject_id)),
-                    $request->legal_entity_id === null ? null : (int) $request->legal_entity_id,
-                );
+                $found[(int) $request->id] = $records->get((int) $request->subject_id);
             }
         }
 
