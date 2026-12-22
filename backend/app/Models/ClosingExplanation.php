@@ -38,6 +38,6 @@ class ClosingExplanation extends Model
     /** @return BelongsTo<User, $this> */
     public function explainer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'explained_by');
+        return $this->belongsTo(User::class, 'explained_by')->withTrashed();
     }
 }

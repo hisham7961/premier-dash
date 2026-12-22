@@ -51,7 +51,7 @@ class SanctionsPotentialMatch extends Model
 
     public function decider(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'decided_by');
+        return $this->belongsTo(User::class, 'decided_by')->withTrashed();
     }
 
     /** Whether a named person has decided this match either way. */

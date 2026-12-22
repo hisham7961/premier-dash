@@ -67,17 +67,17 @@ class LegalGuardrailRelease extends Model
 
     public function granter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'granted_by');
+        return $this->belongsTo(User::class, 'granted_by')->withTrashed();
     }
 
     public function holder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'granted_to');
+        return $this->belongsTo(User::class, 'granted_to')->withTrashed();
     }
 
     public function revoker(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'revoked_by');
+        return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
     }
 
     /** Releases that still let something through. */

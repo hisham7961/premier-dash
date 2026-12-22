@@ -56,7 +56,7 @@ class ExpansionStudy extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by')->withTrashed();
     }
 
     /** The study this one replaces. */

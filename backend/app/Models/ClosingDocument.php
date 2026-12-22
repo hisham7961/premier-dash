@@ -43,6 +43,6 @@ class ClosingDocument extends Model
     /** @return BelongsTo<User, $this> */
     public function attacher(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'attached_by');
+        return $this->belongsTo(User::class, 'attached_by')->withTrashed();
     }
 }

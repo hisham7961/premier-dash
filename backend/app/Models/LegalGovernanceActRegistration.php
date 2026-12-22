@@ -184,17 +184,17 @@ class LegalGovernanceActRegistration extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     public function withdrawer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'withdrawn_by');
+        return $this->belongsTo(User::class, 'withdrawn_by')->withTrashed();
     }
 
     /**

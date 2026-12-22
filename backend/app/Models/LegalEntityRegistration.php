@@ -83,7 +83,7 @@ class LegalEntityRegistration extends Model
 
     public function verifiedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by');
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
     }
 
     /** The fiscal position in the ERP whose foreign tax number bears this registration out. */

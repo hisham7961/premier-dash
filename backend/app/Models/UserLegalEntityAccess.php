@@ -56,7 +56,7 @@ class UserLegalEntityAccess extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 
     public function legalEntity(): BelongsTo
@@ -66,11 +66,11 @@ class UserLegalEntityAccess extends Model
 
     public function grantedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'granted_by');
+        return $this->belongsTo(User::class, 'granted_by')->withTrashed();
     }
 
     public function revokedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'revoked_by');
+        return $this->belongsTo(User::class, 'revoked_by')->withTrashed();
     }
 }

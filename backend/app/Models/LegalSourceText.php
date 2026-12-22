@@ -99,7 +99,7 @@ class LegalSourceText extends Model
 
     public function obtainer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'obtained_by');
+        return $this->belongsTo(User::class, 'obtained_by')->withTrashed();
     }
 
     /** Whether the words are still the ones that were kept. True of a row that never held any. */

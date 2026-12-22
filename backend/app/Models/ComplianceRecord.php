@@ -84,7 +84,7 @@ class ComplianceRecord extends Model
 
     public function recorder(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'recorded_by');
+        return $this->belongsTo(User::class, 'recorded_by')->withTrashed();
     }
 
     public function approval(): BelongsTo
@@ -94,7 +94,7 @@ class ComplianceRecord extends Model
 
     public function confirmer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'confirmed_by');
+        return $this->belongsTo(User::class, 'confirmed_by')->withTrashed();
     }
 
     public function document(): BelongsTo

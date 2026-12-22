@@ -43,7 +43,7 @@ class Locale extends Model
 
     public function addedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'added_by');
+        return $this->belongsTo(User::class, 'added_by')->withTrashed();
     }
 
     /** The languages a client may offer a reader. */

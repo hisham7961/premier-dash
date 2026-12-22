@@ -151,7 +151,7 @@ class LegalDocument extends Model
 
     public function privilegedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'privileged_by');
+        return $this->belongsTo(User::class, 'privileged_by')->withTrashed();
     }
 
     public function jurisdiction(): BelongsTo

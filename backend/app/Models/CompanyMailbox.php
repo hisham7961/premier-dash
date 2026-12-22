@@ -44,6 +44,6 @@ class CompanyMailbox extends Model
 
     public function authoriser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'authorised_by');
+        return $this->belongsTo(User::class, 'authorised_by')->withTrashed();
     }
 }

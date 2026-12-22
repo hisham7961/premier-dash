@@ -50,11 +50,11 @@ class LegalOnboarding extends Model
 
     public function startedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'started_by');
+        return $this->belongsTo(User::class, 'started_by')->withTrashed();
     }
 
     public function finishedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'finished_by');
+        return $this->belongsTo(User::class, 'finished_by')->withTrashed();
     }
 }
