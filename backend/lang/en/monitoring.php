@@ -314,6 +314,7 @@ return [
         'unverified' => 'Nobody has compared it with the official text.',
         'unknown' => 'Nothing is recorded about where it came from or whether anybody checked it.',
         'disputed' => 'Somebody disputes that this is what the official text says.',
+        'no_longer_stands' => 'The official text no longer stands: it ran out, or its acceptance was taken back.',
     ],
 
     // What kind of difference it is, once a person has read it.
@@ -607,6 +608,7 @@ return [
         'its_text_has_changed' => 'The official text behind it has changed, and nobody has decided what that means yet.',
         'its_source_was_not_read_in_time' => 'The official source behind it was not read in time, so it may have changed.',
         'its_text_is_disputed' => 'The official text behind it is disputed.',
+        'its_text_no_longer_stands' => 'The official text behind it no longer stands: it ran out, or its acceptance was taken back.',
         'a_rule_somebody_checked' => 'Worked out from an approved rule whose text a person checked.',
         'a_rule_only_a_machine_checked' => 'Worked out from an approved rule whose text only a machine has checked.',
         'nobody_checked_its_text' => 'Worked out from a rule whose text nobody has checked.',

@@ -6,7 +6,9 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Calendar\DateStanding;
 use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Legal\SourceRegistry;
@@ -18,6 +20,7 @@ use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
+use App\Models\LegalSourceVersion;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Carbon\CarbonImmutable;
@@ -213,6 +216,43 @@ final class RuleStandingTest extends TestCase
         DB::table('legal_rule_version_sources')->insert(['legal_rule_version_id' => $rule->id, 'legal_source_version_id' => $second->id, 'created_at' => now(), 'updated_at' => now()]);
         DB::statement('alter table legal_rule_version_sources enable trigger all');
         self::assertSame('disputed', $state());
+    }
+
+    /** Somebody compared it with the official text while it was one, and that is over. */
+    #[Test]
+    public function a_rule_whose_text_ran_out_or_was_taken_back_says_so_and_so_does_its_date(): void
+    {
+        $rule = $this->rate('5');
+        $text = $rule->sourceVersions()->sole();
+        $written = static function (array $as) use ($text): void {
+            // An accepted text is frozen, so the day it ends is put where whoever typed it in would have.
+            DB::statement('alter table legal_source_versions disable trigger all');
+            DB::table('legal_source_versions')->where('id', $text->id)->update($as);
+            DB::statement('alter table legal_source_versions enable trigger all');
+        };
+        $standing = function (): array {
+            $trust = $this->actingAs($this->person())
+                ->getJson("/api/v1/legal/rules/in-force?jurisdiction_id={$this->place->id}")->assertOk()->json('data.governing.0.trust');
+
+            return [$trust['verification']['code'], ...DateStanding::underARule($trust)];
+        };
+        $gone = ['no_longer_stands', DateStanding::UNCERTAIN, 'its_text_no_longer_stands'];
+
+        $written(['verification_state' => 'human_verified', 'effective_to' => '2026-12-20']);
+        self::assertSame(['human_verified', DateStanding::CONFIRMED, 'a_rule_somebody_checked'], $standing(), 'its last day is still one of its days');
+
+        $written(['effective_to' => '2026-12-19']);
+        self::assertSame($gone, $standing());
+
+        $written(['effective_to' => null]);
+        [, $problems] = app(SourceRegistry::class)->withdraw($text->refresh(), $this->ruleCurator(), 'Accepted in error.');
+        self::assertSame([], $problems);
+        self::assertSame($gone, $standing());
+
+        // A rule that was itself replaced rests on the text of its own time, which was meant to end.
+        $written(['status' => LegalSourceVersion::ACCEPTED, 'effective_to' => '2026-06-30']);
+        $this->supersedeApprovedRule($rule, ['rate' => '7', 'unit' => 'percent', 'tax' => 'vat'], effectiveFrom: '2026-07-01');
+        self::assertSame('human_verified', RuleProvenance::of([$rule->id])[$rule->id]['verification']['code']);
     }
 
     #[Test]
