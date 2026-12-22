@@ -31,6 +31,8 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/states.dart';
 import 'customers_screen.dart';
+import 'legal/legal_links.dart';
+import 'legal/legal_modules.dart';
 import 'purchase_orders_screen.dart';
 import 'record_detail_screens.dart';
 import 'suppliers_screen.dart';
@@ -139,6 +141,19 @@ class _SearchScreenState extends State<SearchScreen> {
   void _open(String type, SearchHit hit) {
     final auth = widget.auth;
     final filters = widget.filters;
+
+    // A legal record opens its register on the entity it belongs to, and the entity itself while
+    // this phone has no page for that register.
+    if (hit.link != null) {
+      legalLink(
+        context,
+        hit.link,
+        auth: auth,
+        filters: filters,
+        otherwise: LegalModule.entities,
+      )?.call();
+      return;
+    }
 
     final Widget? destination = switch (type) {
       'order' => RecordDetailScreen.order(

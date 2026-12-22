@@ -9,6 +9,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'list_screens.dart';
+import 'legal/legal_links.dart';
 import 'record_detail_screens.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -74,12 +75,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   ///
   /// Read off the server's own `deep_link`, which the detectors have written since alerts
   /// shipped and which neither client read: an alert about an overdue invoice was a dead end
-  /// on the device the owner is most likely to read it on. Only the three links that name a
-  /// record the handset has a screen for are honoured — a link to a section opens nothing,
+  /// on the device the owner is most likely to read it on. Beside the legal center's pages, only
+  /// the three links that name a record the handset has a screen for are honoured — a link to a section opens nothing,
   /// because pushing a whole tab over the alert list is not what tapping an alert means, and
   /// a row that cannot go anywhere draws no tap target at all rather than an affordance that
   /// does nothing.
   VoidCallback? _opener(BuildContext context, Map<String, dynamic> row, Strings strings) {
+    final chosen = widget.filters;
+
+    // An alert about a legal entity opens the page it is about, on that entity.
+    if (chosen != null) {
+      final legal = legalLink(
+        context,
+        row['deep_link'] as String?,
+        auth: widget.auth,
+        filters: chosen,
+      );
+      if (legal != null) return legal;
+    }
+
     final match = RegExp(r'^/(orders|invoices|products)/(\d+)$')
         .firstMatch('${row['deep_link'] ?? ''}');
     if (match == null) return null;
