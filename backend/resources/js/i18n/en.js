@@ -454,7 +454,7 @@ export default {
             file: {
                 action: 'Download',
                 title: 'Download the findings',
-                body: 'Findings that need the right to see parties are left out of the file, and it says so.',
+                body: 'Findings that need the right to see parties, and what was found between two companies, are left out of the file. It says so.',
                 which: 'Which findings',
                 format: 'Kind of file',
                 pdf: 'PDF',

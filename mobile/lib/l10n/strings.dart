@@ -2184,7 +2184,8 @@ const Map<String, String> _en = {
   'legal.audit.check.foundHereOne': '1 finding in this period.',
   'legal.audit.check.first': 'The first {n} are listed.',
   'legal.audit.finding.notHere': 'This finding is not here',
-  'legal.audit.finding.notHereBody': 'It may belong to another legal entity, or to a company or a check your role does not open.',
+  'legal.audit.finding.notHereBody':
+      'It may belong to another legal entity, or to a company or a check your role does not open.',
   'legal.audit.finding.one': 'Finding',
   'legal.audit.finding.record': 'Record',
   'legal.audit.finding.date': 'Date',
@@ -2306,8 +2307,7 @@ const Map<String, String> _en = {
   'legal.audit.law.type.period_precedes_formation': 'It is before the entity was formed.',
   'legal.audit.file.action': 'Download',
   'legal.audit.file.title': 'Download the findings',
-  'legal.audit.file.body':
-      'Findings that need the right to see parties are left out of the file, and it says so.',
+  'legal.audit.file.body': 'Findings that need the right to see parties, and what was found between two companies, are left out of the file. It says so.',
   'legal.audit.file.which': 'Which findings',
   'legal.audit.file.format': 'Kind of file',
   'legal.audit.file.pdf': 'PDF',
@@ -10911,8 +10911,7 @@ const Map<String, String> _ar = {
   'legal.audit.law.type.period_precedes_formation': 'هي قبل تأسيس الكيان.',
   'legal.audit.file.action': 'تنزيل',
   'legal.audit.file.title': 'تنزيل النتائج',
-  'legal.audit.file.body':
-      'لا يتضمن الملف النتائج التي تتطلب صلاحية الاطلاع على الأطراف، ويذكر ذلك.',
+  'legal.audit.file.body': 'لا يتضمن الملف النتائج التي تتطلب صلاحية الاطلاع على الأطراف، ولا ما وُجد بين شركتين، ويذكر ذلك.',
   'legal.audit.file.which': 'أي النتائج',
   'legal.audit.file.format': 'نوع الملف',
   'legal.audit.file.pdf': 'PDF',
