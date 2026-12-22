@@ -11,6 +11,7 @@ import '../../../state/app_state.dart';
 import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
+import 'cases_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
@@ -22,6 +23,7 @@ import 'inbox_screen.dart';
 import 'industries_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
+import 'risks_screen.dart';
 import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
@@ -66,6 +68,8 @@ enum LegalModule {
 
   crossBorder(LegalGroup.crossBorder, ['legal.view']),
 
+  risks(LegalGroup.risks, ['legal.view']),
+  cases(LegalGroup.risks, ['legal.view']),
   controls(LegalGroup.risks, ['legal.view']),
 
   documents(LegalGroup.documents, ['legal.view']),
@@ -100,6 +104,8 @@ enum LegalModule {
     audit => AuditScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
     products => ProductsScreen(auth: auth, filters: filters),
+    risks => RisksScreen(auth: auth, filters: filters),
+    cases => CasesScreen(auth: auth, filters: filters),
     documents => DocumentsScreen(auth: auth, filters: filters),
     // One page over two lists of areas; the server says which areas those are.
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),

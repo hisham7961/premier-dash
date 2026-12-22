@@ -56,7 +56,8 @@ const table = computed(() => ({
         place: props.reader.placeOf(entry.jurisdiction_id),
         applies: { tone: TONES[entry.applies], label: t(`legal.scenario.applies.${entry.applies}`) },
     })),
-    notes: [...new Set(ruled.value.map((entry) => words(entry, 'note')).filter(Boolean))],
+    // What is said of a limit stands beside its figures.
+    notes: [...new Set(ruled.value.filter((entry) => !isALimitHere(entry)).map((entry) => words(entry, 'note')).filter(Boolean))],
 }));
 
 /** One sentence for each thing nobody has written a rule for, whichever places it is missing in. */

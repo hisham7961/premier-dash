@@ -62,7 +62,7 @@ const offered = computed(() => {
         countries: countries.map((one) => ({ value: one.value, label: words(one, 'label') })),
         companies: directory.rows.map((one) => ({ value: one.id, label: one.display_name || one.name })),
         levers: (levers.data.value?.data ?? []).filter(({ modelled }) => modelled).map((one) => ({ value: one.lever, label: inLanguage(locale.value, one.en, one.ar) })),
-        volume: levers.data.value ? words(levers.data.value.meta, 'requires_volume_because') : null,
+        company: props.scenario ? null : directory.entity?.id ?? null,
     };
 });
 

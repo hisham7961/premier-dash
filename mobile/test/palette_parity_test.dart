@@ -176,6 +176,7 @@ void main() {
       final tokens = tokensOf(dark: dark);
       final ramp = [for (var step = 1; step <= 4; step++) tokens['--heat-$step']];
       expect(ramp, everyElement(isNotNull), reason: 'the stylesheet is missing a heat step');
+      expect(coloursOf(dark: dark).heat, ramp, reason: 'the app shades a count in its own colours');
 
       // Ascending in its own theme's terms: against the background behind it, each step must
       // read as busier than the one below. A ramp that dips says a busy day was a quiet one.
@@ -187,6 +188,23 @@ void main() {
           greaterThan(distances[at - 1]),
           reason:
               '${dark ? 'dark' : 'light'}: heat step ${at + 1} is no further from the page than step $at',
+        );
+      }
+    }
+  });
+
+  test('a count printed on a heat step reads at 4.5:1', () {
+    // The register's grid shades with the first, the second and the last step, and prints the
+    // count in the page's text colour on the first two and in its surface colour on the last.
+    for (final dark in [false, true]) {
+      final colours = coloursOf(dark: dark);
+      final surface = (dark ? AppTheme.dark() : AppTheme.light()).colorScheme.surfaceContainer;
+
+      for (final (step, ink) in [(0, colours.text), (1, colours.text), (3, surface)]) {
+        expect(
+          _contrast(ink, colours.heat[step]),
+          greaterThanOrEqualTo(4.5),
+          reason: '${dark ? 'dark' : 'light'}: the count on heat step ${step + 1}',
         );
       }
     }

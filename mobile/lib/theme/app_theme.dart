@@ -140,6 +140,12 @@ class AppTheme {
           // an exact figure. These two pairs measure 17.7:1 and 14.7:1.
           chartTooltipBackground: isDark ? const Color(0xFF16203A) : const Color(0xFFFFFFFF),
           chartTooltipText: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF111827),
+          // `--heat-1` to `--heat-4`. The brand ramp is not monotonic in the dark theme, so the
+          // steps are their own four values in each: one that is paler than the step below it
+          // reads as fewer, which would be the wrong fact.
+          heat: isDark
+              ? const [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF6366F1), Color(0xFFA5B4FC)]
+              : const [Color(0xFFE0E7FF), Color(0xFFA5B4FC), Color(0xFF6366F1), Color(0xFF4338CA)],
         ),
       ],
     );
@@ -186,6 +192,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
     required this.brand,
     required this.chartTooltipBackground,
     required this.chartTooltipText,
+    required this.heat,
   });
 
   final Color text;
@@ -214,6 +221,9 @@ class PremierColors extends ThemeExtension<PremierColors> {
   final Color chartTooltipBackground;
   final Color chartTooltipText;
 
+  /// Behind a count or an amount in a grid, from few to many.
+  final List<Color> heat;
+
   static PremierColors of(BuildContext context) =>
       Theme.of(context).extension<PremierColors>() ?? _fallback;
 
@@ -230,6 +240,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
     brand: Color(0xFF4F46E5),
     chartTooltipBackground: Color(0xFFFFFFFF),
     chartTooltipText: Color(0xFF111827),
+    heat: [Color(0xFFE0E7FF), Color(0xFFA5B4FC), Color(0xFF6366F1), Color(0xFF4338CA)],
   );
 
   @override
@@ -244,6 +255,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
     Color? brand,
     Color? chartTooltipBackground,
     Color? chartTooltipText,
+    List<Color>? heat,
   }) => PremierColors(
     text: text ?? this.text,
     muted: muted ?? this.muted,
@@ -255,6 +267,7 @@ class PremierColors extends ThemeExtension<PremierColors> {
     brand: brand ?? this.brand,
     chartTooltipBackground: chartTooltipBackground ?? this.chartTooltipBackground,
     chartTooltipText: chartTooltipText ?? this.chartTooltipText,
+    heat: heat ?? this.heat,
   );
 
   @override
@@ -275,5 +288,6 @@ class PremierColors extends ThemeExtension<PremierColors> {
             t,
           )!,
           chartTooltipText: Color.lerp(chartTooltipText, other.chartTooltipText, t)!,
+          heat: [for (final (step, color) in heat.indexed) Color.lerp(color, other.heat[step], t)!],
         );
 }

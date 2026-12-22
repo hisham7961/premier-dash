@@ -96,7 +96,8 @@ class CashFlowController extends Controller
                     'error' => 'unprocessable',
                     'message' => $problems[0]['en'],
                     'message_ar' => $problems[0]['ar'],
-                    'problems' => $problems,
+                    'problems' => array_column($problems, 'code'),
+                    'details' => $problems,
                 ], 422);
             }
         }

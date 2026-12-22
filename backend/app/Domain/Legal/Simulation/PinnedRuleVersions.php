@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Simulation;
 
+use App\Domain\Support\Figures;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonInterface;
 
@@ -52,6 +53,14 @@ use Carbon\CarbonInterface;
  */
 final class PinnedRuleVersions
 {
+    private const CODES = [
+        'gone' => 'a_pinned_rule_version_is_gone',
+        'replaced' => 'a_pinned_rule_version_is_no_longer_in_force',
+        'withdrawn' => 'a_pinned_rule_version_is_no_longer_in_force',
+        'silent' => 'a_pinned_rule_version_does_not_speak_on_this_date',
+        'changed' => 'a_pinned_rule_version_no_longer_matches_its_approval',
+    ];
+
     /**
      * The ids to store, from the versions a run actually read.
      *
@@ -79,12 +88,11 @@ final class PinnedRuleVersions
      * Everything about these pinned versions that would stop the scenario being computed.
      *
      * An empty list means every pinned version is still active and still speaks on the date the
-     * scenario asks about. Anything else is a refusal, and each entry says which rule, which
-     * version, and what became of it.
+     * scenario asks about. Anything else is a refusal, and each entry says what became of which rules.
      *
      * @param  mixed  $stored  the raw `pinned_rule_versions` column, trusted no further than read
      * @param  CarbonInterface|null  $ranAt  when the scenario last read them
-     * @return list<array{code: string, en: string, ar: string, rule_key?: string, version?: string, pack?: string|null, pack_version?: string|null}>
+     * @return list<array{code: string, en: string, ar: string, rules: list<array<string, mixed>>}> one for each reason, with the rules it is the reason for
      */
     public function problemsWith(mixed $stored, string $asOf, ?CarbonInterface $ranAt = null): array
     {
@@ -98,112 +106,49 @@ final class PinnedRuleVersions
             return [];
         }
 
-        $problems = [];
-
         /** @var array<int, LegalRuleVersion> $found */
         $found = LegalRuleVersion::query()
             ->whereIn('id', $ids)
-            ->with(['rule:id,key', 'supersededBy:id,version_label', 'packVersion.pack:id,code'])
+            ->with(['rule:id,key,title,title_ar', 'supersededBy:id,version_label', 'packVersion.pack:id,code'])
             ->get()
             ->keyBy(static fn (LegalRuleVersion $v): int => (int) $v->id)
             ->all();
 
+        $stopped = [];
+
         foreach ($ids as $id) {
-            $version = $found[$id] ?? null;
+            $why = $this->whyItStops($found[$id] ?? null, $asOf, $ranAt);
 
-            if (! $version instanceof LegalRuleVersion) {
-                /*
-                 * The row is gone. A rule version is not deleted in the ordinary course — nothing in
-                 * the registry deletes one — so this is a pack removed wholesale or a database
-                 * restored to a point before the version existed. Either way the scenario cannot be
-                 * computed under the rules it names.
-                 */
-                $problems[] = $this->problem(
-                    'a_pinned_rule_version_is_gone',
-                    'This scenario was answered under rule version #'.$id.', which this platform no '
-                        .'longer holds.',
-                    'أُجيب هذا السيناريو بموجب نسخة القاعدة رقم '.$id.' ولم تعد المنصّة تحتفظ بها.',
-                );
-
-                continue;
-            }
-
-            $key = (string) ($version->rule?->key ?? 'unknown');
-            $label = (string) $version->version_label;
-
-            $pack = $version->packVersion?->pack?->code;
-            $packVersion = $version->packVersion?->version_label;
-            $named = [
-                'rule_key' => $key,
-                'version' => $label,
-                'pack' => $pack === null ? null : (string) $pack,
-                'pack_version' => $packVersion === null ? null : (string) $packVersion,
-            ];
-            $inPack = $pack === null ? ['', ''] : [
-                ' of pack '.$pack.' '.$packVersion,
-                ' من الحزمة '.$pack.' '.$packVersion,
-            ];
-
-            if (! $version->isActive() && ! $this->wasReplacedAlready($version, $ranAt)) {
-                /*
-                 * Superseded, withdrawn, or marked unavailable. Named with its successor where it
-                 * has one, because the next thing the owner wants is to re-ask the question under
-                 * the current rule — and that is a NEW question, which is theirs to ask rather than
-                 * this platform's to answer on their behalf.
-                 */
-                $successor = $version->supersededBy;
-
-                $problems[] = $named + $this->problem(
-                    'a_pinned_rule_version_is_no_longer_in_force',
-                    'This scenario was answered under '.$key.' version '.$label.$inPack[0].', which is now '
-                        .$this->statusInEnglish((string) $version->status)
-                        .($successor === null ? '.' : ' by version '.$successor->version_label.'.')
-                        .' It is not recomputed under the current version, because that version may '
-                        .'say something different from the one the question was asked about.',
-                    'أُجيب هذا السيناريو بموجب '.$key.' النسخة '.$label.$inPack[1].' وهي الآن '
-                        .$this->statusInArabic((string) $version->status)
-                        .($successor === null ? '.' : ' بالنسخة '.$successor->version_label.'.')
-                        .' ولا يُعاد احتسابه بالنسخة الحالية، لأنها قد تقول غير ما قالته النسخة التي '
-                        .'سُئل عنها.',
-                );
-
-                continue;
-            }
-
-            if (! $version->spokeOn($asOf)) {
-                /*
-                 * Active, and silent on the date this scenario asks about. A version activated this
-                 * morning that takes effect next quarter says nothing about this quarter —
-                 * `RulesInForce` makes exactly this distinction for a measured period, and a
-                 * supposition is held to it too.
-                 */
-                $problems[] = $named + $this->problem(
-                    'a_pinned_rule_version_does_not_speak_on_this_date',
-                    'Rule '.$key.' version '.$label.' is in force, but not on '.$asOf.', which is '
-                        .'the date this scenario asks about.',
-                    'القاعدة '.$key.' النسخة '.$label.' نافذة، لكن ليس في '.$asOf.' وهو التاريخ '
-                        .'الذي يسأل عنه هذا السيناريو.',
-                );
-
-                continue;
-            }
-
-            if (! $version->digestMatches()) {
-                /*
-                 * The stored expression no longer hashes to the digest a reviewer approved. §4 makes
-                 * a change invalidate an approval and this is where a simulation feels it: a rule
-                 * edited under an approval is a rule nobody approved.
-                 */
-                $problems[] = $named + $this->problem(
-                    'a_pinned_rule_version_no_longer_matches_its_approval',
-                    'Rule '.$key.' version '.$label.' no longer matches the expression its approval '
-                        .'was given for.',
-                    'لم تعد القاعدة '.$key.' النسخة '.$label.' تطابق الصيغة التي مُنح الاعتماد عليها.',
-                );
+            if ($why !== null) {
+                $stopped[$why][] = $this->named($id, $found[$id] ?? null);
             }
         }
 
-        return $problems;
+        // A pack published again replaces all its rules at once. That is one thing to be told, not twenty.
+        return array_map(
+            fn (string $why, array $rules): array => $this->problem($why, $rules, $asOf),
+            array_keys($stopped),
+            $stopped,
+        );
+    }
+
+    /**
+     * What stands in the way of answering under a version that was answered under before.
+     *
+     * In force and silent on the day asked about is not the same as gone, and neither is a version
+     * whose expression no longer matches the digest its reviewer approved: a rule edited under an
+     * approval is a rule nobody approved.
+     */
+    private function whyItStops(?LegalRuleVersion $version, string $asOf, ?CarbonInterface $ranAt): ?string
+    {
+        return match (true) {
+            // Nothing in the registry deletes one, so a pack was removed whole or a backup restored.
+            $version === null => 'gone',
+            ! $version->isActive() && ! $this->wasReplacedAlready($version, $ranAt) => $version->supersededBy === null ? 'withdrawn' : 'replaced',
+            ! $version->spokeOn($asOf) => 'silent',
+            ! $version->digestMatches() => 'changed',
+            default => null,
+        };
     }
 
     /**
@@ -245,29 +190,40 @@ final class PinnedRuleVersions
         return $ids;
     }
 
-    private function statusInEnglish(string $status): string
+    /**
+     * The rule as a person knows it and as the registry does. The successor is named because the next
+     * thing its reader wants is to ask the question again under it, which is theirs to do.
+     *
+     * @return array{rule_version_id: int, rule_key: string|null, title: string|null, title_ar: string|null, version: string|null, pack: string|null, pack_version: string|null, status: string|null, replaced_by: string|null}
+     */
+    private function named(int $id, ?LegalRuleVersion $version): array
     {
-        return match ($status) {
-            LegalRuleVersion::SUPERSEDED => 'superseded',
-            LegalRuleVersion::UNAVAILABLE => 'recorded as unavailable',
-            LegalRuleVersion::UNSUPPORTED => 'recorded as unsupported',
-            default => 'no longer in force ('.$status.')',
-        };
+        return [
+            'rule_version_id' => $id,
+            'rule_key' => $version?->rule?->key,
+            'title' => $version?->rule?->title,
+            'title_ar' => $version?->rule?->title_ar,
+            'version' => $version?->version_label,
+            'pack' => $version?->packVersion?->pack?->code,
+            'pack_version' => $version?->packVersion?->version_label,
+            'status' => $version?->status,
+            'replaced_by' => $version?->supersededBy?->version_label,
+        ];
     }
 
-    private function statusInArabic(string $status): string
+    /**
+     * @param  list<array<string, mixed>>  $rules
+     * @return array{code: string, en: string, ar: string, rules: list<array<string, mixed>>}
+     */
+    private function problem(string $why, array $rules, string $asOf): array
     {
-        return match ($status) {
-            LegalRuleVersion::SUPERSEDED => 'مُحلَّة',
-            LegalRuleVersion::UNAVAILABLE => 'مسجَّلة كغير متاحة',
-            LegalRuleVersion::UNSUPPORTED => 'مسجَّلة كغير مدعومة',
-            default => 'لم تعد نافذة ('.$status.')',
-        };
-    }
+        $said = static fn (string $locale): string => trans_choice('legal.scenario_stopped.'.$why, count($rules), [
+            'date' => Figures::inline($asOf),
+            'rules' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (array $rule): string => Figures::name(
+                (string) (($locale === 'ar' ? $rule['title_ar'] : null) ?? $rule['title'] ?? $rule['rule_key'] ?? ''),
+            ), $rules)),
+        ], $locale);
 
-    /** @return array{code: string, en: string, ar: string} */
-    private function problem(string $code, string $en, string $ar): array
-    {
-        return ['code' => $code, 'en' => $en, 'ar' => $ar];
+        return ['code' => self::CODES[$why], 'en' => $said('en'), 'ar' => $said('ar'), 'rules' => $rules];
     }
 }

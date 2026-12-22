@@ -533,6 +533,15 @@ return [
     'recommendations_are_about_the_record' => 'Each of these is about what is on file here: something stated and not checked, a market with nothing recorded, a number that differs from the one on file. None of them says what a law requires. The comparison answers that from published rules, or says it cannot.',
     'recommendations_exclude_proposals' => 'What the assistant put forward and nobody has reviewed is left out and listed apart.',
 
+    // Why an answer that rested on a rule is not given again. `:rules` are their titles.
+    'scenario_stopped' => [
+        'replaced' => 'A rule has been replaced since this was worked out: :rules. The rule in force now may say something else, so the question is put to it only when you ask.|:count rules have been replaced since this was worked out: :rules. The rules in force now may say something else, so the question is put to them only when you ask.',
+        'withdrawn' => 'A rule this rests on is no longer in use, and nothing on file replaces it: :rules.|:count rules this rests on are no longer in use, and nothing on file replaces them: :rules.',
+        'gone' => 'A rule this rested on is no longer on file.|:count rules this rested on are no longer on file.',
+        'silent' => 'A rule this rests on says nothing about :date, the day the question asks about: :rules.|:count rules this rests on say nothing about :date, the day the question asks about: :rules.',
+        'changed' => 'A rule was changed after it was approved, so nothing may rest on it until it is approved again: :rules.|:count rules were changed after they were approved, so nothing may rest on them until they are approved again: :rules.',
+    ],
+
     // The compliance registers, sanctions lists and notices.
     'notice_is_never_delivered_from_here' => 'Nothing is delivered from here. Once the exact text is approved, a person gives it to whoever it is for and records that they did.',
     'sanctions_lists_come_from_people' => 'No sanctions feed is connected. Names are compared only with lists somebody has downloaded from the publisher and uploaded here.',

@@ -45,6 +45,8 @@ final class ScenarioCash
             return [null, $replay['problems']];
         }
 
+        // Found only by a reader who reaches the entity it is about, so an entity that is not here is
+        // never answered as if the scenario named none.
         $entity = $scenario->legal_entity_id === null ? null : LegalEntity::query()->findOrFail((int) $scenario->legal_entity_id);
 
         $worked = $this->simulation->answer(

@@ -101,6 +101,7 @@ final class LegalSimulation
         return [
             'answer' => [
                 ...$outcome,
+                'assumptions' => [...self::supposedOfTheBooks($legal, $financial), ...$outcome['assumptions']],
                 'optimization' => $planning,
                 'financial' => $figures,
                 'sensitivity' => $sensitivity,
@@ -109,6 +110,36 @@ final class LegalSimulation
             'versions' => array_values($versions),
             'rules' => $rules,
             'record' => $record,
+        ];
+    }
+
+    /**
+     * What is supposed of a company's own books: what changes, and the days it is changed over.
+     *
+     * Whoever may read the question may read these. What they come to is another matter.
+     *
+     * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed, says: null, says_ar: null}>
+     */
+    private static function supposedOfTheBooks(LegalScenarioDefinition $legal, ScenarioDefinition $financial): array
+    {
+        if (! in_array($legal->type, [LegalScenarioType::SALES_GROWTH, LegalScenarioType::RELOCATION], true)) {
+            return [];
+        }
+
+        $line = static fn (string $input, string $en, string $ar, string $kind, mixed $value): array => [
+            'input' => $input, 'label' => $en, 'label_ar' => $ar, 'kind' => $kind, 'value' => $value, 'says' => null, 'says_ar' => null,
+        ];
+        $changes = $legal->type === LegalScenarioType::SALES_GROWTH ? $financial->assumptions : [];
+        $levers = Lever::catalogue();
+        $over = $financial->dateRange();
+
+        return [
+            ...array_map(static fn (Assumption $one): array => $line(
+                $one->lever, $levers[$one->lever]['en'], $levers[$one->lever]['ar'], 'change', $one->changePercent,
+            ), array_values($changes)),
+            $line('period', 'From the figures of', 'من أرقام المدة', 'period', [
+                'from' => $over->start->toDateString(), 'to' => $over->end->toDateString(),
+            ]),
         ];
     }
 

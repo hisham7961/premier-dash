@@ -769,10 +769,6 @@ final class SimulationEngine
     /** Carry a withheld figure's own reason forward, so the hole keeps its name. */
     private function withhold(Metric $metric): Metric
     {
-        return Metric::unavailable(
-            $metric->reason ?? Unavailable::DATA_NOT_AVAILABLE,
-            $metric->detail,
-            $metric->meta,
-        );
+        return $metric->isAvailable() ? Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE, meta: $metric->meta) : $metric;
     }
 }
