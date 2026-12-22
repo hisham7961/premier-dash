@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/models/papers.dart' show Json;
 import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_links.dart';
 import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
-import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
 import 'package:premier_dashboard/ui/screens/legal/product_cases_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/product_file_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/product_makers_screen.dart';
@@ -1234,29 +1234,37 @@ void main() {
     expect(outside.says('not recorded in any market'), isFalse);
   });
 
-  testWidgets('an address that names a record is the page of that record', (tester) async {
+  testWidgets('an address that names a record opens the page of that record', (tester) async {
     late AuthController known;
     late FiltersController chosen;
-    await _open(tester, (auth, filters) {
-      (known, chosen) = (auth, filters);
+    final page = await _open(
+      tester,
+      (auth, filters) {
+        (known, chosen) = (auth, filters);
 
-      return _theFile(auth, filters);
-    }, {'/legal/product-files/7': _file()});
+        return _theFile(auth, filters);
+      },
+      {
+        '/legal/product-files/7': _file(),
+        '/legal/products/39': _whole,
+        '/legal/product-recalls/1': 404,
+      },
+    );
+    final here = tester.element(find.byType(ProductFileScreen));
+    VoidCallback? link(String address) => legalLink(here, address, auth: known, filters: chosen);
 
-    expect(
-      legalRecord(Uri.parse('/legal/products/files/7'), known, chosen),
-      isA<ProductFileScreen>(),
-    );
-    expect(
-      legalRecord(Uri.parse('/legal/products/39'), known, chosen),
-      isA<ProductMarketsScreen>(),
-    );
-    expect(
-      legalRecord(Uri.parse('/legal/products/recalls/1'), known, chosen),
-      isA<ProductRecallScreen>(),
-    );
-    expect(legalRecord(Uri.parse('/legal/products'), known, chosen), isNull);
-    expect(legalRecord(Uri.parse('/legal/elsewhere/3'), known, chosen), isNull);
+    for (final (address, screen) in const [
+      ('/legal/products/files/7', ProductFileScreen),
+      ('/legal/products/39', ProductMarketsScreen),
+      ('/legal/products/recalls/1?entity=1', ProductRecallScreen),
+    ]) {
+      link(address)!();
+      await page.settle();
+      expect(find.byType(screen), findsOneWidget, reason: address);
+      Navigator.of(here).pop();
+      await page.settle();
+    }
+    expect(link('/legal/elsewhere/3'), isNull);
   });
 
   // ─── In Arabic, at large text ───

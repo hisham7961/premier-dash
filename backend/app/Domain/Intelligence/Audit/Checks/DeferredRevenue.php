@@ -213,13 +213,12 @@ final class DeferredRevenue extends CompanyCheck
     {
         return (object) [
             'odoo_id' => $account['odoo_id'],
-            'reference' => $account['code'],
+            'reference' => trim($account['code'].' '.$account['name']),
             'on_date' => CarbonImmutable::parse($month.'-01')->endOfMonth()->toDateString(),
             'amount' => $balance,
             'currency' => $books->currency,
             'described' => [
                 'values' => Fact::held([
-                    Fact::text('Account', 'الحساب', $account['name']),
                     Fact::money('Balance', 'الرصيد', $balance, $books->currency),
                     Fact::date('Last released on', 'آخر تحرير في', $account['last_release']),
                 ]),

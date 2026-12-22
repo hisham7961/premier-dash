@@ -397,7 +397,7 @@ test('a workflow about something in a closed area says so and names nothing', as
 const column = (key, type, label, labelAr) => ({ key, type, label, label_ar: labelAr });
 const reportColumns = [column('title', 'text', 'Requirement', 'المتطلب'), column('status', 'text', 'Status', 'الحالة'), column('due_on', 'date', 'Due', 'الموعد')];
 const reportsArea = area({ key: 'compliance_reports', label: 'Reports', label_ar: 'التقارير', panels: ['reports'], record_kinds: [] });
-const reportAnswers = ({ saved = [], meta = {} } = {}) => ({
+const reportAnswers = ({ saved = [], meta = {}, entities = [] } = {}) => ({
     [`${OF}/compliance-modules/compliance_reports`]: areaPage({ ...reportsArea, requirements: {}, entries: {}, waiting: {} }),
     '/legal/compliance-modules': areas(reportsArea), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
     [`${OF}/compliance-reports`]: {
@@ -408,7 +408,7 @@ const reportAnswers = ({ saved = [], meta = {} } = {}) => ({
             ],
             saved,
         },
-        meta: { formats: ['csv'], documents: [{ value: 'with', label: 'With documents', label_ar: 'لها مستندات' }, { value: 'without', label: 'Without any document', label_ar: 'بلا أي مستند' }] },
+        meta: { formats: ['csv'], entities, documents: [{ value: 'with', label: 'With documents', label_ar: 'لها مستندات' }, { value: 'without', label: 'Without any document', label_ar: 'بلا أي مستند' }] },
     },
     [`${OF}/compliance-reports/requirements`]: {
         data: { dataset: 'requirements', columns: reportColumns, rows: [[{ en: 'Keep a register', ar: 'الاحتفاظ بسجل' }, { en: 'Not assessed', ar: 'لم يُقيَّم' }, '2027-01-31']] },
@@ -426,6 +426,7 @@ test('a report is narrowed on the page, says what it had to leave out, and is ke
         assert.match(page.text(), /1 line carries no day that would place it in the period, and is left out\./);
         assert.match(page.text(), /2 lines are withheld from you\./);
         assert.doesNotMatch(page.text(), /Only what falls due in the period\./, 'said once a period is chosen, and not before');
+        assert.doesNotMatch(page.text(), /Other legal entities/, 'there is nobody to add');
 
         await page.fill('Documents', 'without');
         await page.fill('From', '2027-04-01');
@@ -471,6 +472,50 @@ test('a kept report asks again exactly what it was kept with', async () => {
         const { query } = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/requirements`).at(-1);
         assert.deepEqual([query.get('from'), query.get('to'), query.get('documents'), query.get('status')], ['2027-04-01', '2027-06-30', 'with', null]);
         assert.ok(!buttons(page).some((one) => one === 'Keep this report' || one === 'Remove' || one === 'CSV'), 'a reader neither keeps, removes nor downloads');
+    });
+});
+
+test('a report about several entities is asked at their own address and says whose each line is', async () => {
+    const [first, second] = [{ en: 'Example Trading LLC', ar: 'شركة المثال' }, { en: 'Example Second LLC', ar: 'شركة المثال الثانية' }];
+    const answers = {
+        ...reportAnswers({
+            entities: [{ id: 2, label: second.en, label_ar: second.ar }],
+            saved: [
+                { id: 4, name: 'Both of us', dataset: 'dates', columns: ['title', 'status', 'due_on'], filters: { entities: [1, 2] }, entities_left_out: 0, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' },
+                { id: 5, name: 'The whole group', dataset: 'dates', columns: ['title'], filters: {}, entities_left_out: 2, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' },
+            ],
+        }),
+        '/legal/compliance-reports/dates': {
+            data: {
+                dataset: 'dates', columns: [column('entity', 'text', 'Legal entity', 'الكيان القانوني'), ...reportColumns],
+                rows: [[first, { en: 'Early permit', ar: 'تصريح أول' }, null, '2027-01-10'], [second, { en: 'Later permit', ar: 'تصريح لاحق' }, null, '2027-01-20']],
+            },
+            meta: { legal_entity_ids: [1, 2], total: 2, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 },
+        },
+        [`POST ${OF}/compliance-reports/saved`]: { data: {} },
+    };
+
+    await look('/legal/controls/compliance_reports', answers, {}, async (page) => {
+        const together = () => page.asked.filter(({ path }) => path === '/legal/compliance-reports/dates');
+        assert.match(page.text(), /It also covers 2 legal entities that are not open to you\./);
+        assert.equal(together().length, 0, 'nobody asked about another entity yet');
+
+        await page.click('Both of us');
+        assert.deepEqual(together().at(-1).query.getAll('entities[]'), ['1', '2']);
+        assert.match(page.text(), /Legal entity[\s\S]*Example Trading LLC[\s\S]*Early permit[\s\S]*Example Second LLC[\s\S]*Later permit/);
+
+        await page.click('Keep this report');
+        await page.fill('Name', 'Ours');
+        await page.click('Save');
+        assert.deepEqual(page.asked.find(({ method }) => method === 'POST').body.entities, [1, 2]);
+
+        // Taken out again, the question is this entity's own and goes to its own address.
+        const before = together().length;
+        page.fire(page.all('button').find((one) => /Remove .*Example Second LLC/.test(one.props['aria-label'] ?? '')), 'click');
+        await page.settle();
+        assert.equal(together().length, before);
+        const alone = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/dates`).at(-1);
+        assert.deepEqual(alone.query.getAll('entities[]'), [], 'an empty list would name no entity at all');
     });
 });
 

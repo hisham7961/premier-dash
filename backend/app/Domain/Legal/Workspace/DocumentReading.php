@@ -184,10 +184,11 @@ final class DocumentReading
         return match (true) {
             $file !== null && ! $file->stillReadableBy($this->companies->grantedIds()) => self::COMPANY_NOT_REACHED,
             $file !== null && $file->isQuarantined() => self::QUARANTINED,
+            // Before the reasons somebody could settle: no answer about its kind brings the words back.
+            $reading?->text_discarded_at !== null => self::WORDS_DISCARDED,
             in_array($document->classification, self::NEVER_QUOTED, true) => self::NAMES_PEOPLE,
             $document->classifiedByMachine(), $document->classification === DocumentCategory::UNCLASSIFIED => self::KIND_NOT_CONFIRMED,
             ! DocumentDisclosure::visibleTo($reader)->parties => self::NAMES_NOT_PERMITTED,
-            $reading?->text_discarded_at !== null => self::WORDS_DISCARDED,
             $reading === null || trim((string) $reading->text) === '' => self::NOT_READ,
             default => null,
         };

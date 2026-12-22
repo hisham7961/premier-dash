@@ -36,6 +36,7 @@ final class ProblemWords
         'provenance' => ['Where it came from', 'مصدره'],
         'kind' => ['Register', 'السجل'],
         'legal_entity' => ['Legal entity', 'الكيان القانوني'],
+        'entities' => ['Legal entities', 'الكيانات القانونية'],
         'module_key' => ['Area', 'المجال'],
         'source_class' => ['What asks for it', 'مصدر المتطلب'],
         'counterparty' => ['Other party', 'الطرف الآخر'],

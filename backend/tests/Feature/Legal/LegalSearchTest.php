@@ -67,11 +67,11 @@ final class LegalSearchTest extends TestCase
         ], array_column($answer['data']['groups'], 'total', 'type'));
 
         $case = collect($answer['data']['groups'])->firstWhere('type', 'legal_case')['results'][0];
-        self::assertSame(["/legal/cases?entity={$this->mine->id}&record={$case['id']}", 'Falcon Northern', (int) $this->mine->id], [$case['to'], $case['subtitle'], $case['legal_entity_id']]);
+        self::assertSame(["/legal/cases/{$case['id']}?entity={$this->mine->id}", 'Falcon Northern', (int) $this->mine->id], [$case['to'], $case['subtitle'], $case['legal_entity_id']]);
 
         foreach (collect($answer['data']['groups'])->pluck('results')->flatten(1) as $hit) {
             self::assertStringStartsWith('/legal/', $hit['to']);
-            self::assertStringContainsString('entity='.$this->mine->id, $hit['to'], 'a page shows one legal person, so the address says which');
+            self::assertMatchesRegularExpression("~^/legal/(entities/{$this->mine->id}$|[^?]+\\?entity={$this->mine->id}$)~", $hit['to'], 'a page shows one legal person, so the address says which');
             self::assertSame([], array_filter(array_keys($hit), static fn (string $key): bool => preg_match('/amount|exposure|penalty|value/', $key) === 1));
         }
     }

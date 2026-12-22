@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Status;
 
 use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\LegalEntity;
@@ -215,7 +216,7 @@ final class MissingFacts
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
-                    in_array($remedy, self::ON_THE_ENTITY, true) => '/legal/entities?entity='.$entity,
+                    in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
                     in_array($remedy, [self::ADD_RATE, self::ASK_FOR_ACCESS], true) => null,
                     default => '/legal/sources',
                 },

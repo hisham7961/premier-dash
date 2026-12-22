@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CombinedScopeNotPermitted;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Reports\ComplianceReports;
@@ -30,6 +33,9 @@ use Illuminate\Validation\Rule;
  * All three ask {@see ComplianceReports} the same question with the same columns, so the file is
  * what the reader was looking at. It leaves through the one export path, with its row, its token
  * and its audit entry.
+ *
+ * An address that names an entity answers about that one. Several are asked about at an address of
+ * their own, by naming each in `entities`, which costs the permission to read figures combined.
  */
 class ComplianceReportController extends Controller
 {
@@ -40,11 +46,17 @@ class ComplianceReportController extends Controller
     /** What a question can be narrowed by, on the screen, under a name and in a file alike. */
     private const NARROWED_BY = ['module', 'status', 'jurisdiction_id', 'documents', 'from', 'to'];
 
-    public function __construct(private readonly ComplianceReports $reports, private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly ComplianceReports $reports,
+        private readonly LegalEntityContext $context,
+        private readonly AuditLogger $audit,
+    ) {}
 
     /** The questions that can be asked, and the reports somebody saved. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
+        $mayCombine = $this->reader($request)->hasPermission(Permissions::REPORTS_VIEW_COMBINED);
+
         return response()->json([
             'data' => [
                 'reports' => array_map(
@@ -53,16 +65,30 @@ class ComplianceReportController extends Controller
                 ),
                 'saved' => ComplianceReportDefinition::query()->where('legal_entity_id', $entity->id)
                     ->with('creator:id,name')->orderBy('name')->get()
-                    ->map(static fn (ComplianceReportDefinition $saved): array => self::saved($saved))->all(),
+                    ->map(fn (ComplianceReportDefinition $saved): array => $this->saved($saved, $mayCombine))->all(),
             ],
             'meta' => [
                 'formats' => ReportWriter::browser() === null ? ['csv', 'xlsx'] : ['csv', 'xlsx', 'pdf'],
                 'documents' => self::choices(ComplianceReports::documentLabels()),
+                // For whoever may read several together.
+                'entities' => $mayCombine ? $this->reports->others($entity) : [],
             ],
         ]);
     }
 
     public function show(Request $request, LegalEntity $entity, string $dataset): JsonResponse
+    {
+        return $this->answer($request, [$entity], $dataset);
+    }
+
+    /** The same report about every entity named in `entities`, each line saying whose it is. */
+    public function across(Request $request, string $dataset): JsonResponse
+    {
+        return $this->answer($request, $this->named($request), $dataset);
+    }
+
+    /** @param  list<LegalEntity>  $entities  None where one that was named is not found. */
+    private function answer(Request $request, array $entities, string $dataset): JsonResponse
     {
         abort_unless(ComplianceReports::exists($dataset), 404);
         $data = $request->validate([
@@ -72,12 +98,12 @@ class ComplianceReportController extends Controller
         ]);
         $reader = $this->reader($request);
 
-        if (($problems = ComplianceReports::problemsWith($dataset, $data)) !== []) {
+        if (($problems = [...self::notFound($entities), ...ComplianceReports::problemsWith($dataset, $data)]) !== []) {
             return $this->refused($problems);
         }
 
-        $columns = $this->reports->chosen($dataset, $data['columns'] ?? [], $reader);
-        $answer = $this->reports->rows($entity, $dataset, $data, $reader);
+        $columns = $this->reports->chosen($dataset, $data['columns'] ?? [], $reader, $entities);
+        $answer = $this->reports->rows($entities, $dataset, $data, $reader);
         $page = (int) ($data['page'] ?? 1);
         $size = (int) ($data['per_page'] ?? self::PER_PAGE);
 
@@ -90,7 +116,7 @@ class ComplianceReportController extends Controller
                 ), array_slice($answer['rows'], ($page - 1) * $size, $size)),
             ],
             'meta' => [
-                'legal_entity_id' => (int) $entity->id,
+                ...self::about($entities),
                 'total' => count($answer['rows']),
                 'page' => $page,
                 'per_page' => $size,
@@ -112,12 +138,19 @@ class ComplianceReportController extends Controller
             ...self::question(),
         ]);
 
+        // Kept under this entity's name, and about the others too where they were named.
+        $entities = $request->has('entities') ? $this->named($request) : [$entity];
+
         $columns = array_map(
             static fn (ReportColumn $column): string => $column->key,
             $this->reports->chosen($data['dataset'], $data['columns'] ?? [], $this->reader($request)),
         );
 
-        $problems = [...($columns === [] ? ['required:columns'] : []), ...ComplianceReports::problemsWith($data['dataset'], $data)];
+        $problems = [
+            ...self::notFound($entities),
+            ...($columns === [] ? ['required:columns'] : []),
+            ...ComplianceReports::problemsWith($data['dataset'], $data),
+        ];
 
         if ($problems !== []) {
             return $this->refused($problems);
@@ -128,14 +161,14 @@ class ComplianceReportController extends Controller
             [
                 'dataset' => $data['dataset'],
                 'columns' => $columns,
-                'filters' => self::narrowed($data),
+                'filters' => [...self::narrowed($data), ...(count($entities) > 1 ? ['entities' => self::ids($entities)] : [])],
                 'created_by' => $this->reader($request)->id,
             ],
         );
 
         $this->audit->log('legal.compliance_report.saved', $saved, [], ['legal_entity_id' => (int) $entity->id, 'dataset' => $data['dataset']], $this->reader($request));
 
-        return response()->json(['data' => self::saved($saved->load('creator:id,name'))], 201);
+        return response()->json(['data' => $this->saved($saved->load('creator:id,name'), true)], 201);
     }
 
     public function destroy(Request $request, LegalEntity $entity, ComplianceReportDefinition $report): JsonResponse
@@ -149,6 +182,24 @@ class ComplianceReportController extends Controller
 
     /** The report as a file: the columns on the screen, every row of it. */
     public function export(Request $request, LegalEntity $entity, ReportRunner $runner): JsonResponse
+    {
+        $made = $this->write($request, [$entity], $runner);
+
+        return $made instanceof JsonResponse ? $made : response()->json($made, 201);
+    }
+
+    public function exportAcross(Request $request, ReportRunner $runner): JsonResponse
+    {
+        $made = $this->write($request, $this->named($request), $runner);
+
+        return $made instanceof JsonResponse ? $made : response()->json($made, 201);
+    }
+
+    /**
+     * @param  list<LegalEntity>  $entities  None where one that was named is not found.
+     * @return JsonResponse|array{data: array<string, mixed>, meta: array<string, int>} A refusal, or the file that was written.
+     */
+    private function write(Request $request, array $entities, ReportRunner $runner): JsonResponse|array
     {
         $data = $request->validate([
             'dataset' => ['required', 'string', Rule::in(array_column($this->reports->describe(), 'key'))],
@@ -166,16 +217,21 @@ class ComplianceReportController extends Controller
         }
 
         $reader = $this->reader($request);
-        $columns = $this->reports->chosen($data['dataset'], $data['columns'] ?? [], $reader);
+        $columns = $this->reports->chosen($data['dataset'], $data['columns'] ?? [], $reader, $entities);
 
-        $problems = [...($columns === [] ? ['required:columns'] : []), ...ComplianceReports::problemsWith($data['dataset'], $data)];
+        $problems = [
+            ...self::notFound($entities),
+            ...($columns === [] ? ['required:columns'] : []),
+            ...ComplianceReports::problemsWith($data['dataset'], $data),
+        ];
 
         if ($problems !== []) {
             return $this->refused($problems);
         }
 
-        $answer = $this->reports->rows($entity, $data['dataset'], $data, $reader);
+        $answer = $this->reports->rows($entities, $data['dataset'], $data, $reader);
         $asked = self::narrowed($data);
+        $locale = app()->getLocale();
 
         $export = $runner->runView(
             $reader,
@@ -183,34 +239,85 @@ class ComplianceReportController extends Controller
             [
                 'view' => 'compliance_report',
                 'dataset' => $data['dataset'],
-                'legal_entity_id' => (int) $entity->id,
+                ...self::about($entities),
                 'columns' => array_map(static fn (ReportColumn $column): string => $column->key, $columns),
                 'relies_on' => $answer['relies_on'],
                 ...$asked,
             ],
             [
-                'locale' => app()->getLocale(),
-                'period' => self::period($asked, app()->getLocale() === 'ar'),
-                'companies' => $entity->displayName(app()->getLocale()),
+                'locale' => $locale,
+                'period' => self::period($asked, $locale === 'ar'),
+                'companies' => implode($locale === 'ar' ? '، ' : ', ', array_map(static fn (LegalEntity $one): string => $one->displayName($locale), $entities)),
                 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
             ],
-            static fn (string $locale): array => self::file($entity, $data['dataset'], $columns, $answer, $asked, $locale),
+            static fn (string $locale): array => self::file($entities, $data['dataset'], $columns, $answer, $asked, $locale),
         );
 
-        return response()->json(['data' => self::exported($export), 'meta' => [
+        return ['data' => self::exported($export), 'meta' => [
             'rows' => count($answer['rows']),
             'withheld' => $answer['withheld'],
             'retention_hours' => (int) config('premier.exports.retention_hours', 48),
-        ]], 201);
+        ]];
     }
 
     /**
+     * The entities a question names, or none at all where one of them is not found: an answer that
+     * left it out would read as being about every one of them.
+     *
+     * @return list<LegalEntity>
+     */
+    private function named(Request $request): array
+    {
+        // An address carries them as a list or as one word with commas.
+        $asked = $request->input('entities');
+        $ids = array_values(array_unique(array_map(intval(...), is_array($asked) ? $asked : explode(',', (string) $asked))));
+
+        if (count($ids) > 1 && ! $this->reader($request)->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+            throw CombinedScopeNotPermitted::forLegalEntities();
+        }
+
+        $found = LegalEntity::query()->whereKey($ids)->orderBy('name')->orderBy('id')->get()->all();
+
+        return count($found) === count($ids) ? $found : [];
+    }
+
+    /**
+     * @param  list<LegalEntity>  $entities
+     * @return list<string>
+     */
+    private static function notFound(array $entities): array
+    {
+        return $entities === [] ? ['unknown:entities'] : [];
+    }
+
+    /**
+     * @param  list<LegalEntity>  $entities
+     * @return list<int>
+     */
+    private static function ids(array $entities): array
+    {
+        return array_map(static fn (LegalEntity $entity): int => (int) $entity->id, $entities);
+    }
+
+    /**
+     * Whose the answer is, as the row of a file records it for the day it is collected.
+     *
+     * @param  list<LegalEntity>  $entities
+     * @return array<string, int|list<int>>
+     */
+    private static function about(array $entities): array
+    {
+        return count($entities) === 1 ? ['legal_entity_id' => (int) $entities[0]->id] : ['legal_entity_ids' => self::ids($entities)];
+    }
+
+    /**
+     * @param  list<LegalEntity>  $entities
      * @param  list<ReportColumn>  $columns
      * @param  array{rows: list<object>, withheld: int, undated: int}  $answer
      * @param  array<string, mixed>  $asked
      * @return array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: Generator, notes: list<string>}
      */
-    private static function file(LegalEntity $entity, string $dataset, array $columns, array $answer, array $asked, string $locale): array
+    private static function file(array $entities, string $dataset, array $columns, array $answer, array $asked, string $locale): array
     {
         $arabic = $locale === 'ar';
         $notes = [$arabic
@@ -237,7 +344,8 @@ class ComplianceReportController extends Controller
         }
 
         return [
-            'title' => ComplianceReports::nameOf($dataset)[$arabic ? 1 : 0].' - '.$entity->displayName($locale),
+            // Several are named under the title, and again on every line.
+            'title' => ComplianceReports::nameOf($dataset)[$arabic ? 1 : 0].(count($entities) === 1 ? ' - '.$entities[0]->displayName($locale) : ''),
             'columns' => array_map(static fn (ReportColumn $column): string => $column->key, $columns),
             'types' => array_map(static fn (ReportColumn $column): string => $column->type, $columns),
             'headers' => array_map(static fn (ReportColumn $column): string => $arabic ? $column->labelAr : $column->label, $columns),
@@ -292,15 +400,28 @@ class ComplianceReportController extends Controller
         };
     }
 
-    /** @return array<string, mixed> */
-    private static function saved(ComplianceReportDefinition $saved): array
+    /**
+     * A saved question, as far as this reader can ask it.
+     *
+     * Somebody who may not read several entities together, or was never let into one of them, gets
+     * the question about the rest, and how many it leaves out.
+     *
+     * @return array<string, mixed>
+     */
+    private function saved(ComplianceReportDefinition $saved, bool $mayCombine): array
     {
+        $filters = $saved->filters;
+        $about = array_map(intval(...), $filters['entities'] ?? []);
+        $open = array_values(array_filter($about, fn (int $id): bool => $mayCombine && $this->context->isGranted($id)));
+        unset($filters['entities']);
+
         return [
             'id' => (int) $saved->id,
             'name' => $saved->name,
             'dataset' => $saved->dataset,
             'columns' => $saved->columns,
-            'filters' => (object) $saved->filters,
+            'filters' => (object) [...$filters, ...(count($open) > 1 ? ['entities' => $open] : [])],
+            'entities_left_out' => $about === [] ? 0 : count($about) - max(1, count($open)),
             'saved_by' => $saved->creator?->name,
             'saved_at' => $saved->updated_at?->toIso8601String(),
         ];

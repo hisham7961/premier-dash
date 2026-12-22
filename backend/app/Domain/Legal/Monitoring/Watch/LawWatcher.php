@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Legal\EntityJurisdictions;
 use App\Domain\Legal\Obligations\EntityVerdict;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalChangeImpact;
@@ -50,7 +51,7 @@ final class LawWatcher implements Watcher
             ->saw(new Sighting(
                 self::TEXT_CHANGED,
                 Sighting::records('legal_source_change', $changes),
-                link: count($changes) === 1 ? '/legal/sources/changes/'.$changes[0] : '/legal/sources',
+                link: count($changes) === 1 ? RecordPage::PAGES[LegalSourceChange::class].$changes[0] : '/legal/sources',
             ));
     }
 

@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
@@ -61,7 +62,7 @@ final class LegalSearch
                     'status' => $entity->status,
                     'company_id' => null,
                     'legal_entity_id' => (int) $entity->id,
-                    'to' => '/legal/entities?entity='.$entity->id,
+                    'to' => RecordPage::about($entity),
                 ])->all(),
             ],
             'legal_obligation' => [
@@ -77,7 +78,7 @@ final class LegalSearch
                         ->orWhere('title_ar', 'ilike', $like)
                         ->select('id')),
                 'present' => fn ($rows): array => $rows->map(fn (LegalObligation $row): array => $this->hit(
-                    $row, $row->legalEntity, '/legal/calendar', $row->rule?->title, $row->rule?->title_ar, $row->due_on?->toDateString(), $row->compliance_status,
+                    $row, $row->legalEntity, $row->rule?->title, $row->rule?->title_ar, $row->due_on?->toDateString(), $row->compliance_status,
                 ))->all(),
             ],
             'legal_document' => [
@@ -89,7 +90,7 @@ final class LegalSearch
                     ->with('legalEntity:id,name,name_ar,short_name')
                     ->whereKey($this->readableDocuments($reader, $like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalDocument $row): array => $this->hit(
-                    $row, $row->legalEntity, '/legal/documents', $row->title, $row->title_ar, $row->issued_on?->toDateString(), $row->state,
+                    $row, $row->legalEntity, $row->title, $row->title_ar, $row->issued_on?->toDateString(), $row->state,
                 ))->all(),
             ],
             'legal_governance_act' => [
@@ -105,7 +106,7 @@ final class LegalSearch
                         ->orWhere('title_ar', 'ilike', $like)
                         ->orWhere('minute_reference', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalGovernanceAct $row): array => $this->hit(
-                    $row, $row->entity, '/legal/governance', $row->title, $row->title_ar, $row->decided_on?->toDateString(), $row->record_state,
+                    $row, $row->entity, $row->title, $row->title_ar, $row->decided_on?->toDateString(), $row->record_state,
                 ))->all(),
             ],
             'legal_correspondence' => [
@@ -120,7 +121,7 @@ final class LegalSearch
                         ->orWhere('subject_ar', 'ilike', $like)
                         ->orWhere('authority_reference', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalCorrespondence $row): array => $this->hit(
-                    $row, $row->legalEntity, '/legal/correspondence', $row->subject, $row->subject_ar, ($row->received_on ?? $row->issued_on)?->toDateString(), $row->state,
+                    $row, $row->legalEntity, $row->subject, $row->subject_ar, ($row->received_on ?? $row->issued_on)?->toDateString(), $row->state,
                 ))->all(),
             ],
             'legal_case' => [
@@ -136,7 +137,7 @@ final class LegalSearch
                         ->orWhere('counterparty', 'ilike', $like)
                         ->orWhere('reference', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalCase $row): array => $this->hit(
-                    $row, $row->legalEntity, '/legal/cases', $row->title, $row->title_ar, $row->filed_on?->toDateString(), $row->stage,
+                    $row, $row->legalEntity, $row->title, $row->title_ar, $row->filed_on?->toDateString(), $row->stage,
                 ))->all(),
             ],
             'legal_risk' => [
@@ -150,7 +151,7 @@ final class LegalSearch
                         ->where('title', 'ilike', $like)
                         ->orWhere('title_ar', 'ilike', $like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalRisk $row): array => $this->hit(
-                    $row, $row->legalEntity, '/legal/risks', $row->title, $row->title_ar, $row->detected_on?->toDateString(), $row->remediation_state,
+                    $row, $row->legalEntity, $row->title, $row->title_ar, $row->detected_on?->toDateString(), $row->remediation_state,
                 ))->all(),
             ],
         ];
@@ -159,11 +160,9 @@ final class LegalSearch
     /**
      * Enough to recognise the record and go to it: its name, whose it is and when.
      *
-     * The address names the legal person as well, because the pages it opens show one at a time.
-     *
      * @return array<string, mixed>
      */
-    private function hit(Model $row, ?LegalEntity $whose, string $page, ?string $title, ?string $titleAr, ?string $date, ?string $status): array
+    private function hit(Model $row, ?LegalEntity $whose, ?string $title, ?string $titleAr, ?string $date, ?string $status): array
     {
         $arabic = app()->getLocale() === 'ar';
         $entity = (int) $row->getAttribute('legal_entity_id');
@@ -176,7 +175,7 @@ final class LegalSearch
             'status' => $status,
             'company_id' => null,
             'legal_entity_id' => $entity,
-            'to' => $page.'?entity='.$entity.'&record='.$row->getKey(),
+            'to' => RecordPage::of(RecordPage::about($row), $entity),
         ];
     }
 

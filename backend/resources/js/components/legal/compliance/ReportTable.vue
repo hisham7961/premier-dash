@@ -16,8 +16,10 @@ defineEmits(['page', 'per-page']);
 
 const { t, tn, locale } = useI18n();
 
+/** What a line is called. Whose it is comes before that, and is said of many lines alike. */
+const naming = computed(() => props.answer.data.columns.find((column) => column.key !== 'entity')?.key);
 const columns = computed(() => props.answer.data.columns.map((column, index) => ({
-    key: column.key, label: said(column, locale.value), numeric: column.type === 'number', primary: index === 0,
+    key: column.key, label: said(column, locale.value), numeric: column.type === 'number', primary: column.key === naming.value,
     mono: column.key === 'reference', type: column.type,
     // Whole titles get room to be read; everything shorter stays on one line, so a row is a row.
     ...(props.answer.data.rows.some((cells) => String(words(column, cells[index])).length > 28) ? { prose: true } : { nowrap: true }),

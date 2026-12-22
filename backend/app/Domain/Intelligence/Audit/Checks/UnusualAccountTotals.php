@@ -198,13 +198,13 @@ final class UnusualAccountTotals extends CompanyCheck
         return (object) [
             'record_id' => $account['id'],
             'odoo_id' => $account['odoo_id'],
-            'reference' => $account['code'],
+            'reference' => trim($account['code'].' '.$account['name']),
             'on_date' => CarbonImmutable::parse($anomaly->bucket)->endOfMonth()->toDateString(),
             // Salaries are read under a permission of their own, and so is how far they moved.
             'amount' => $account['payroll'] ? null : (string) $anomaly->deviation,
             'currency' => $account['payroll'] ? null : $books->currency,
             'described' => [
-                'values' => [Fact::text('Account', 'الحساب', $account['name']), ...$values],
+                'values' => $values,
                 'identity' => implode('|', [$condition, $account['odoo_id'], $month]),
             ],
         ];

@@ -5,6 +5,7 @@
  */
 import { computed, reactive, ref, watch } from 'vue';
 import PageSection from '../../../PageSection.vue';
+import PickSeveral from '../../PickSeveral.vue';
 import ReportTable from '../ReportTable.vue';
 import ResourceState from '../../../ResourceState.vue';
 import UiButton from '../../../UiButton.vue';
@@ -34,7 +35,7 @@ const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const ui = useUiStore();
 
-const everything = { columns: [], module: '', status: '', jurisdiction_id: '', documents: '', from: '', to: '' };
+const everything = { columns: [], module: '', status: '', jurisdiction_id: '', documents: '', from: '', to: '', others: [] };
 const asked = reactive({ dataset: props.only ?? 'requirements', ...everything });
 const page = ref(1);
 const perPage = ref(50);
@@ -45,13 +46,14 @@ const catalogue = useEntityResource((entity, signal) => Promise.all([
     ...reports.data,
     formats: reports.meta.formats,
     documents: reports.meta.documents,
+    others: (reports.meta.entities ?? []).map((one) => ({ ...one, value: String(one.id) })),
     // A module of both workspaces is one module.
     modules: [...new Map([...controls.data.modules, ...technology.data.modules].map((one) => [one.key, one])).values()]
         .filter((one) => one.permitted).map((one) => ({ ...one, value: one.key })),
     places: places.data.map((one) => ({ value: String(one.id), label: one.name, label_ar: one.name_ar })),
 })), () => props.version);
 
-const known = computed(() => catalogue.data.value ?? { reports: [], saved: [], modules: [], places: [], formats: [], documents: [] });
+const known = computed(() => catalogue.data.value ?? { reports: [], saved: [], modules: [], places: [], formats: [], documents: [], others: [] });
 const report = computed(() => known.value.reports.find((one) => one.key === asked.dataset));
 const hasCountry = (one) => one.columns.some((column) => column.key === 'jurisdiction');
 /** A period that ends before it begins is no question: no list is shown for it, and none is kept or taken. */
@@ -59,6 +61,8 @@ const backwards = computed(() => asked.from !== '' && asked.to !== '' && asked.t
 const question = computed(() => ({
     columns: asked.columns, module: asked.module || null, status: asked.status || null, jurisdiction_id: asked.jurisdiction_id || null,
     documents: asked.documents || null, from: asked.from || null, to: (!backwards.value && asked.to) || null,
+    // Left out altogether where nobody added another: an empty list would name no entity at all.
+    entities: asked.others.length > 0 ? [props.entity, ...asked.others.map(Number)] : undefined,
 }));
 
 const answer = useEntityResource(
@@ -82,10 +86,13 @@ function toggle(column) {
     const next = all.filter((key) => (key === column.key ? !now.includes(key) : now.includes(key)));
     asked.columns = next.length === all.length ? [] : next;
 }
-const recall = (saved) => Object.assign(asked, {
-    ...everything, ...saved.filters, dataset: saved.dataset, columns: saved.columns,
-    jurisdiction_id: saved.filters.jurisdiction_id ? String(saved.filters.jurisdiction_id) : '',
-});
+function recall({ dataset, columns, filters: { entities = [], ...filters } }) {
+    Object.assign(asked, {
+        ...everything, ...filters, dataset, columns,
+        jurisdiction_id: filters.jurisdiction_id ? String(filters.jurisdiction_id) : '',
+        others: entities.filter((one) => one !== props.entity).map(String),
+    });
+}
 
 const keep = () => props.actions.ask({
     title: t('legal.compliance.report.keep'),
@@ -118,6 +125,7 @@ async function take(format) {
         <li v-for="one in known.saved" :key="one.id">
           <button type="button" class="kept__name" @click="recall(one)"><bdi>{{ one.name }}</bdi></button>
           <span class="quiet"><bdi>{{ one.saved_by }}</bdi></span>
+          <span v-if="one.entities_left_out > 0" class="quiet">{{ isolateFigures(tn('legal.compliance.report.leftOut', one.entities_left_out, { n: formatNumber(one.entities_left_out, { locale }) })) }}</span>
           <UiButton v-if="actions.mayWrite.value" size="sm" variant="ghost" :loading="actions.busy.value === `forget-${one.id}`" @click="forget(one)">{{ t('legal.compliance.remove') }}</UiButton>
         </li>
       </ul>
@@ -151,6 +159,9 @@ async function take(format) {
         </UiField>
         <UiField :label="t('legal.compliance.report.to')" for-id="report-to" :error="backwards ? t('legal.compliance.report.backwards') : null">
           <UiInput id="report-to" v-model="asked.to" type="date" :min="asked.from || null" :invalid="backwards" />
+        </UiField>
+        <UiField v-if="known.others.length > 0" :label="t('legal.compliance.report.others')" for-id="report-others">
+          <PickSeveral id="report-others" v-model="asked.others" :options="choicesFrom(known.others, locale)" />
         </UiField>
         <p v-if="asked.from || asked.to" class="choices__wide quiet">{{ said(report, locale, 'period') }}</p>
         <details class="columns">

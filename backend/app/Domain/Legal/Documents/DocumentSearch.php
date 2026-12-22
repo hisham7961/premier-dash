@@ -270,7 +270,9 @@ final class DocumentSearch
     private static function awaitingReview(Builder $query): Builder
     {
         return $query->where(static fn (Builder $either): Builder => $either
-            ->whereNotNull('legal_documents.classification_method')
+            ->where(static fn (Builder $kind): Builder => $kind
+                ->whereNotNull('legal_documents.classification_method')
+                ->whereNull('legal_documents.bytes_discarded_at'))
             ->orWhereExists(self::proposedValues()->selectRaw('1'))
             ->orWhereExists(self::unreviewedClauses()->selectRaw('1')));
     }
@@ -304,7 +306,7 @@ final class DocumentSearch
     /** How many things about a document of {@see page()} are waiting for a person. */
     public static function toCheck(LegalDocument $document): int
     {
-        return ($document->classification_method === null ? 0 : 1)
+        return ($document->kindAwaitsAPerson() ? 1 : 0)
             + (int) $document->getAttribute('values_to_check')
             + (int) $document->getAttribute('clauses_to_check');
     }

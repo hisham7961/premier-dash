@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Models\ClosingPeriod;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,6 +25,21 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class RecordPage
 {
+    /** What a record is, and the address its number follows. The web has a page for each. */
+    public const PAGES = [
+        ClosingPeriod::class => '/legal/closing/',
+        LegalCase::class => '/legal/cases/',
+        LegalCorrespondence::class => '/legal/correspondence/',
+        LegalDocument::class => '/legal/documents/',
+        LegalEntity::class => '/legal/entities/',
+        LegalFiling::class => '/legal/filings/',
+        LegalGovernanceAct::class => '/legal/governance/',
+        LegalObligation::class => '/legal/status/',
+        LegalRisk::class => '/legal/risks/',
+        LegalSource::class => '/legal/sources/',
+        LegalSourceChange::class => '/legal/sources/changes/',
+    ];
+
     public static function of(?string $path, ?int $legalEntityId): ?string
     {
         if ($path === null || $legalEntityId === null || ! str_starts_with($path, '/legal/') || str_contains($path, 'entity=')) {
@@ -32,14 +52,8 @@ final class RecordPage
     /** The page of a record itself, where it has one. */
     public static function about(?Model $record): ?string
     {
-        return match (true) {
-            $record instanceof LegalObligation => '/legal/status/'.$record->id,
-            $record instanceof LegalRisk => '/legal/risks/'.$record->id,
-            $record instanceof LegalCase => '/legal/cases/'.$record->id,
-            $record instanceof LegalCorrespondence => '/legal/correspondence/'.$record->id,
-            $record instanceof LegalDocument => '/legal/documents/'.$record->id,
-            $record instanceof LegalSourceChange => '/legal/sources/changes/'.$record->id,
-            default => null,
-        };
+        $page = $record === null ? null : self::PAGES[$record::class] ?? null;
+
+        return $page === null ? null : $page.$record->getKey();
     }
 }

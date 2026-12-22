@@ -25,6 +25,7 @@ import 'industries_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
+import 'sources_screen.dart';
 import 'status_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
@@ -56,6 +57,8 @@ enum LegalModule {
 
   entities(LegalGroup.companies, ['legal.view']),
   governance(LegalGroup.companies, ['legal.view']),
+
+  sources(LegalGroup.rules, ['legal.view']),
 
   taxPosition(LegalGroup.tax, ['legal.view']),
   otherTaxes(LegalGroup.tax, ['legal.view']),
@@ -107,6 +110,7 @@ enum LegalModule {
     status => StatusScreen(auth: auth, filters: filters),
     entities => EntitiesScreen(auth: auth, filters: filters),
     governance => GovernanceScreen(auth: auth, filters: filters),
+    sources => SourcesScreen(auth: auth, filters: filters),
     taxPosition => TaxPositionScreen(auth: auth, filters: filters),
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),

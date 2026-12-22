@@ -31,7 +31,12 @@ VoidCallback? legalLink(
   if (module == null) return null;
   if (!module.permissions.every((permission) => auth.user?.can(permission) ?? false)) return null;
 
-  final entity = int.tryParse(address.queryParameters['entity'] ?? '');
+  // A company's own page is at its number, and every other page says whose it opens on.
+  final entity = int.tryParse(
+    address.queryParameters['entity'] ??
+        RegExp(r'^/legal/entities/(\d+)').firstMatch(address.path)?[1] ??
+        '',
+  );
 
   return () {
     // Before the page is built, so that it never opens on another entity first.
