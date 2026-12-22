@@ -120,8 +120,10 @@ return static function (LegalDemoWorld $world): void {
     }
 
     $world->afterwards[] = static function () use ($world, $owner, $trading, $emirates, $kwd, $aed, $kuwait, $uae, $post, $patch, $decide, $sector, &$codes): void {
-        // Whichever nobody closed is closed here, so that this section also stands by itself.
-        $open = CountryPackVersion::query()->whereHas('pack', fn ($pack) => $pack->whereIn('code', $codes))->where('status', '!=', CountryPackVersion::ACTIVE)->get();
+        // Whichever nobody closed is closed here, so that this section also stands by itself. One
+        // that a later version has replaced was closed long ago.
+        $open = CountryPackVersion::query()->whereHas('pack', fn ($pack) => $pack->whereIn('code', $codes)
+            ->whereDoesntHave('versions', fn ($version) => $version->where('status', CountryPackVersion::ACTIVE)))->get();
         foreach ($open as $version) {
             Closure::bind(fn () => $this->publishPackVersion($version), $world, LegalDemoWorld::class)();
         }
